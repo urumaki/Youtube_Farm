@@ -42,8 +42,9 @@ villager):
 - Spent in comment time order within a run. Gold never goes below 0.
 
 **Treasury** (`state.treasury = { target, raised, givers: { authorId: gold } }`):
-- The target is the lowest tier not reached yet that has a building with a model: the Dungeon, then the Hall of
-  Justice, the Bank, the Baths...
+- The first target is the Hall of Justice (owner 2026-12-01: the commenters have asked for the court for weeks, and the
+  Dungeon comes anyway at 3,250). After it comes the lowest tier not reached or funded yet that has a building with a
+  model: the Dungeon (unless the population got there first), the Bank, the Baths...
 - Price: 1,000 gold for the first funded goal, +500 for each one after.
 - When `raised` reaches the price:
   - the tier's buildings join `buildQueue` with tier `funded` and begin like any goal's;
