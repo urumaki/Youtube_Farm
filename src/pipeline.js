@@ -48,6 +48,9 @@ export function parseArgs(argv) {
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
     else if (k === '--church') a.church = true; // test renders: the church interior closes the video (not the tavern)
+    else if (k === '--patron') a.patron = v(); // test renders: this building was paid for by the Treasury (owner 2026-12-01)
+    else if (k === '--signs') a.signs = Number(v()); // test renders: N named villagers bought a sign, shown today (owner 2026-12-01)
+    else if (k === '--treasury') a.treasury = v(); // test renders: the Treasury's pot, "raised/price" (owner 2026-12-01)
     else if (k === '--crafters') a.crafters = v().split(',').map((s) => s.trim()); // test renders: the guild contest's four trades
     else if (k === '--built') a.built = v().split(',').map((s) => s.trim()).filter(Boolean); // test renders: these buildings stand finished
     else if (k === '--show') a.show = v().split(',').map((s) => s.trim()).filter(Boolean); // test renders: ...and get their "Completed!" shot
@@ -215,6 +218,22 @@ export async function testRender(args, log = console) {
   // (and the first of them wins, as one who joined would: owner 2026-11-25)
   if (args.crafters && diff.story?.crafters) { const w = diff.story.crafters[0].id; diff.story.winner = w; if (!diff.story.finalists.includes(w)) diff.story.finalists = [w, diff.story.finalists[0]]; }
   if (args.show) { diff.buildingsCompleted = [...args.show]; diff.buildingsStarted = []; }
+  // the Treasury's pot for the coin card (owner 2026-12-01): --treasury 340/1000 (a test render, never saved)
+  if (args.treasury) {
+    const [raised, price] = args.treasury.split('/').map(Number);
+    diff.treasury = { ...(diff.treasury || { goal: 'court', building: 'court', label: 'the Hall of Justice' }), raised, price };
+  }
+  // a building the Treasury paid for: the first named villager is its patron, 12 gave (a test render, never saved)
+  if (args.patron) {
+    const id = Object.keys(state.names || {}).map(Number).find((i) => state.villagers[i]);
+    state.patrons = { ...(state.patrons || {}), [args.patron]: { id, givers: 12, day: state.day } };
+  }
+  // signs bought with gold (owner 2026-12-01): the first N named villagers living in the kingdom (a test render, never saved)
+  if (args.signs) {
+    const ids = Object.keys(state.names || {}).map(Number).filter((id) => state.villagers[id]).slice(0, args.signs);
+    for (const id of ids) state.names[id].sign = state.day - 1;
+    diff.signs = ids.map((id) => ({ id, name: state.names[id].name, job: state.villagers[id].job, house: state.villagers[id].house }));
+  }
   if (args.pov && diff.scenes) {
     const f = (diff.featured || []).find((x) => (args.pov === 'work' ? !AWAY_VARIANTS.has(diff.scenes.variants?.[x.id]) : !x.with));
     diff.scenes = state.scenes = { ...diff.scenes, pov: f ? { id: f.id, mode: args.pov, forced: true } : null };

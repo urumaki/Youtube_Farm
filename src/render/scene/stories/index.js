@@ -27,7 +27,7 @@ import { buildHayCart } from './haycart.js';
 import { buildSnowballs } from './snowballs.js';
 import { buildRebel } from './rebel.js';
 import { buildJoust } from './joust.js';
-import { buildGamesAnnounce, buildDecree } from './games.js';
+import { buildGamesAnnounce, buildDecree, buildTreasuryDecree } from './games.js';
 import { buildThrone } from './throne.js';
 import { buildShip } from './ship.js';
 import { buildBell } from './bell.js';
@@ -40,6 +40,7 @@ import { buildDayInLife } from './dayinlife.js';
 import { buildEscape } from './escape.js';
 import { buildEclipse } from './eclipse.js';
 import { buildManor } from './manor.js';
+import { buildSign } from './sign.js';
 import { buildRiddle } from './riddle.js';
 import { buildVote } from './vote.js';
 import { buildCrusade } from './crusade.js';
@@ -58,7 +59,7 @@ const BUILDERS = {
   tourney: buildTourney, martinmas: buildMartinmas, christmas: buildChristmas, proclaim: buildProclaim, bigfish: buildBigFish,
   chicken: buildChicken, windmill: buildWindmill, tugofwar: buildTugOfWar, haycart: buildHayCart, snowballs: buildSnowballs,
   rebel: buildRebel, race: buildJoust, joust: buildJoust, ship: buildShip, bell: buildBell, fogboat: buildFogBoat, census: buildCensus, pies: buildPies, regatta: buildRegatta,
-  decree: buildDecree, raid: buildRaid, // the raid: one scene per shot (story.shot, raid.js)
+  decree: buildDecree, treasury: buildTreasuryDecree, raid: buildRaid, // the raid: one scene per shot (story.shot, raid.js)
   dayinlife: buildDayInLife, // a villager's day: one scene per shot too (dayinlife.js)
   escape: buildEscape, eclipse: buildEclipse,
   riddle: buildRiddle,
@@ -70,6 +71,7 @@ const BUILDERS = {
   // smugglers: one scene per shot
   football: buildFootball, guild: buildGuild, treasure: buildTreasure, smugglers: buildSmugglers,
   crusade: buildCrusade, // the Crusade's quest: one scene per shot (crusade.js); its call is 'crusade:announce' // the King's riddle: read out, then answered (riddle.js)
+  sign: buildSign, // a sign bought with gold (owner 2026-12-01, the coin shop): one shot each (sign.js)
   noble: buildThrone, // a villager the owner makes a Noble: the throne room, then the manor (step 'manor', manor.js) // the Dungeon escape and the eclipse: one scene per shot (escape.js, eclipse.js)
 };
 

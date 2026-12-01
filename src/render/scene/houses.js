@@ -11,6 +11,19 @@ import { gableGeo, boxGeo, cylGeo } from './kit.js';
 import { buildHouseVariant, propGeos } from './houseKit.js';
 import { shopsOf } from '../../sim/shops.js';
 import { shopFront } from './shopfronts.js';
+import { plaqueTexture } from './textures.js';
+
+// owner 2026-12-01, the coin shop ("!buy sign"): a sign on a post in front of a buyer's house near one corner, facing the
+// street; inside the house's width (houses in a row touch: past the corner it stood in the neighbour's wall)
+// (house frame: the street is -z). Every video shows a plain board; the name is on it only in the sign's own shot
+// (stories/sign.js: one texture per name would be heavy with many signs).
+export const SIGN = { x: (sh) => sh.W / 2 - 0.6, z: (sh) => -sh.D / 2 - 0.3, boardY: 1.55, boardZ: -0.08, boardW: 1.2, boardH: 0.62 };
+export const signGeos = () => ({
+  post: boxGeo(0.12, 1.9, 0.12).translate(0, 0.95, 0),
+  board: boxGeo(SIGN.boardW, SIGN.boardH, 0.07).translate(0, SIGN.boardY, SIGN.boardZ),
+});
+/** True when someone living in house `h` bought a sign. */
+export const hasSign = (state, h) => h.status === 'occupied' && h.occupants.some((id) => state.names?.[id]?.sign !== undefined);
 
 const ROOF_COLORS = ['#a24b31', '#8a3f2b', '#6e6f78', '#9a5c3c', '#7a4a3a', '#b0603c', '#c46a3c', '#5d4a40', '#8c5a48'].map((c) => new THREE.Color(c));
 // limewash in several earth pigments: cream, ochre, rose, pale grey-blue, buff, white
@@ -182,6 +195,7 @@ export function buildHouses(state, w, M, { animatedIds = new Set(), chunk = 300 
   };
   const chimneys = [];
   const shapes = new Map();
+  const sign = signGeos(), signMat = new THREE.MeshStandardMaterial({ map: plaqueTexture('', ''), roughness: 0.6 });
 
   for (const h of state.houses) {
     const plot = plots.get(h.plot);
@@ -216,6 +230,11 @@ export function buildHouses(state, w, M, { animatedIds = new Set(), chunk = 300 
     if (v.chimneyTop && !damaged) chimneys.push(new THREE.Vector3(...v.chimneyTop).applyMatrix4(sh.matrix));
     // the crofts of villagers named by commenters are kept clear for their work scenes (work.js)
     if (!h.occupants.some((id) => state.names?.[id])) addYard(ch.near, sh, h, seed, props, HM);
+    if (hasSign(state, h)) {
+      const at = local(sh, SIGN.x(sh), 0, SIGN.z(sh));
+      ch.near.push('sign|post', { geo: sign.post, mat: M.woodDark }, at);
+      ch.near.push('sign|board', { geo: sign.board, mat: signMat }, at);
+    }
     ch.far.push('far', { geo: unit.far, mat: farMat, shadow: false }, local(sh, 0, 0, 0, sh.W, v.height * 0.85, sh.D), roofC.clone().lerp(wall, 0.3));
   }
 

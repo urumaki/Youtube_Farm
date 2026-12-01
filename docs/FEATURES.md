@@ -39,6 +39,27 @@ Add new owner decisions here.
   [--save]`: all 3,089 comments up to `commentsSeen`, 1,165 wallets, the most 136). Every name tag shows it after the job:
   a gold coin and the number (`overlay.js` `.gold`, looked up by name; a name two villagers share shows none). `diff.coins`:
   coins paid that day. Test: "gold coins" in `tests/sim.test.js`; stills `npm run render -- --real --subs N --stills 6`.
+  The coin shop (owner 2026-12-01; spec `docs/superpowers/specs/2026-12-01-coin-shop-design.md`): +5 gold a video from
+  that day (`COIN_PER_VIDEO`; past balances kept). Two commands, fixed regexes (`giveFromText`, `buyFromText` in
+  `requests.js`; only the number and the item are kept), only from a commenter with a villager, gold never below 0
+  (`spend`):
+  - `!give N` (1-9999; more than one has gives all) to the Treasury (`src/sim/treasury.js`, `state.treasury`): it pays
+    for the next goal's building before the kingdom reaches it. First the Hall of Justice (owner's pick: asked for for
+    weeks), then the lowest goal not reached or paid for with a building (the Dungeon, the Bank...). Price 1,000, +500
+    for each goal paid for. Paid: the goal goes in `state.funded`, its buildings begin like a goal's (tier `funded`), its
+    jobs can be asked for (`availableJobs(pop, funded)`), but the goal is not reached (no villager's job changes); the
+    gold over the price starts the next pot. The top giver is the patron (`state.patrons[building]`): once it stands, a
+    plaque "PATRON" and the name at its front (`buildings.js`), and the narrator says how many paid for it.
+  - `!buy sign` (60 gold, once): `names[id].sign`; a plain sign on a post before the house in every video (`houses.js`
+    `SIGN`), and from the next day, two a day, a short shot (`stories/sign.js`): the camera on the sign, "HOME OF" and
+    the name, then back to the house, the villager waving, two neighbours clapping (`diff.signs`).
+  Explaining it: the Treasury's decree, read once from 2026-12-01 (story `treasury`, the crier's dais, title "The Royal
+  Treasury opens 🪙", the coin card's three lines one by one); every day the coin card from 21.0 to 23.4 s (`overlay.js`
+  `.coins`: +5 a video, the Treasury's pot and bar, the commands); the comment line of the narration, on its days, says
+  how to give; every description carries `COINS_LINE` (`src/publish/index.js`); the owner pins a comment with it.
+  Tests: "coins: +5", "!give and !buy sign", "treasury:", "signs:", "the Treasury decree" (`tests/sim.test.js`),
+  `tests/publish.test.js`, `tests/audio.test.js`. Stills: `npm run render -- --real --subs N --signs 2 --treasury 340/1000
+  --stills 6,22`; `--story treasury --show court --patron court --stills 2,3.5,5.5`.
 - `src/render/scene/` Three.js scene rendered frame by frame in headless Chromium (`capture.js`).
   Shot plan in `timeline.js`. Days with named villagers (owner's choice, 2026-10-19): the video opens on the
   caravan of today's named villagers with name tags (`caravan.js`, no castle hook; the counter shows over it

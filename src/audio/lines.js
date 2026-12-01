@@ -264,6 +264,7 @@ export const PAYOFF = {
   vote_result: ['The people have spoken!'],
   crusade: ['Tomorrow, the Crusaders ride!'],
   decree: ['Want a title? Win it in the lists.'],
+  treasury: ['Every coin counts. Comment tomorrow too!'],
   ship: ['And the cargo? Tomorrow, we unload.'],
   ship_unload: ['Every crate ashore, and none dropped!'],
   ship_leave: ['Fair winds, and come back soon!'],

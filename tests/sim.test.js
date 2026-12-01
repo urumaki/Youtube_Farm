@@ -2296,3 +2296,48 @@ test('treasury: no villager, no goal left (owner 2026-12-01)', async () => {
   assert.equal(donate(t, 'UCa', 50, { gifts: 0 }), 0);
   assert.equal(t.coins?.UCa?.gold ?? 100, 100);
 });
+
+test('signs: "!buy sign" once for 60 gold, shown from the next day, two a day (owner 2026-12-01)', async () => {
+  const { goldOf } = await import('../src/sim/coins.js');
+  let s = genesis({ seed: 9, date: '2026-01-01' });
+  s = advance(s, { subscribers: 40, date: '2026-01-02' }).state;
+  const C = (author, name, at, extra = {}) => ({ author, name, at, wants: [], ...extra });
+  s = advance(s, { subscribers: 40, date: '2026-01-03', commenters: ['a', 'b', 'c', 'd'].map((x, i) => C(`UC${x}`, `N${x}`, `2026-01-02T1${i}:00:00Z`)) }).state;
+  s.coins.UCd.gold = 59;
+  let r = advance(s, { subscribers: 40, date: '2026-01-04', commenters: [
+    C('UCa', 'Na', '2026-01-03T10:00:00Z', { buy: 'sign' }), C('UCa', 'Na', '2026-01-03T10:30:00Z', { buy: 'sign' }),
+    C('UCb', 'Nb', '2026-01-03T11:00:00Z', { buy: 'sign' }), C('UCc', 'Nc', '2026-01-03T12:00:00Z', { buy: 'sign' }),
+    C('UCd', 'Nd', '2026-01-03T13:00:00Z', { buy: 'sign' }),
+  ] });
+  assert.equal(goldOf(r.state, 'UCa'), 40, 'one sign, paid once');
+  assert.equal(goldOf(r.state, 'UCd'), 59, 'not enough gold: nothing');
+  assert.deepEqual(r.diff.signsBought.length, 3);
+  assert.deepEqual(r.diff.signs, [], 'shown from the next day');
+  const id = (a) => Number(Object.keys(r.state.names).find((k) => r.state.names[k].author === a));
+  r = advance(r.state, { subscribers: 40, date: '2026-01-05' });
+  assert.deepEqual(r.diff.signs.map((x) => x.id), [id('UCa'), id('UCb')]);
+  assert.equal(r.diff.signs[0].house, r.state.villagers[id('UCa')].house);
+  r = advance(r.state, { subscribers: 40, date: '2026-01-06' });
+  assert.deepEqual(r.diff.signs.map((x) => x.id), [id('UCc')]);
+  r = advance(r.state, { subscribers: 40, date: '2026-01-07' });
+  assert.deepEqual(r.diff.signs, []);
+});
+
+test('the Treasury decree: read once, from the launch day (owner 2026-12-01)', async () => {
+  const { TREASURY_LAUNCH } = await import('../src/sim/stories.js');
+  assert.equal(TREASURY_LAUNCH, '2026-12-01');
+  const days = (from) => {
+    let s = genesis({ seed: 21, date: from });
+    const ids = [];
+    for (let i = 1; i <= 12; i++) {
+      const date = new Date(Date.parse(from) + i * 86400000).toISOString().slice(0, 10);
+      const r = advance(s, { subscribers: 30 + i * 5, date });
+      s = r.state;
+      ids.push(r.diff.story?.id);
+    }
+    return ids;
+  };
+  assert.equal(days('2026-11-10').filter((id) => id === 'treasury').length, 0, 'never before the launch');
+  const after = days('2026-12-01');
+  assert.equal(after.filter((id) => id === 'treasury').length, 1, `read once: ${after}`);
+});

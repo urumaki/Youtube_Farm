@@ -1120,6 +1120,17 @@ export function buildBuildings(w, state, M, { season, progressOverride = {} } = 
     const out = { smoke: [], lights: [], flags: [], banners: [], focusH: 6, extras: [] };
     ctx.boats = []; ctx.sails = []; ctx.lamps = []; ctx.w = w; ctx.frame = frame;
     fn(b, lot, out, ctx);
+    // a building the Treasury paid for (owner 2026-12-01, the coin shop): once it stands, a plaque at the front with "PATRON"
+    // and the name of the one who gave most (state.patrons, src/sim/treasury.js)
+    const patron = bd.status === 'done' && state.patrons?.[bd.id] && state.names?.[state.patrons[bd.id].id]?.name;
+    if (patron) {
+      const key = `patron_${bd.id}`, x = lot.hw * 0.55, z = lot.hd + 0.25;
+      if (!mats[key]) mats[key] = new THREE.MeshStandardMaterial({ map: plaqueTexture('PATRON', patron), roughness: 0.6 });
+      for (const dx of [-0.85, 0.85]) b.add('woodDark', boxGeo(0.14, 2.0, 0.14), x + dx, 1.0, z);
+      b.add('woodDark', boxGeo(1.86, 0.95, 0.08), x, 1.5, z + 0.02);
+      // (clear of the board: kit.js `unfight` grows each part by up to 4.6 cm a side)
+      b.add(key, new THREE.PlaneGeometry(1.76, 0.88), x, 1.5, z + 0.14);
+    }
     // a leveled foundation pad (skip on water)
     const padH = frame.base - frame.lo + 1.2;
     const padGeo = boxGeo(lot.hw * 2 + 1, padH, lot.hd * 2 + 1, 3);

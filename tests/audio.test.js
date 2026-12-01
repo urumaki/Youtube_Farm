@@ -228,3 +228,23 @@ test('the narrator is Chatterbox from 2026-11-26, Kokoro before and as its fallb
   const fs = await import('node:fs');
   assert.ok(fs.existsSync(c.ref), 'the reference voice is in the repository');
 });
+
+test('a building the Treasury paid for opens with its givers counted (owner 2026-12-01)', async () => {
+  const { genesis, advance } = await import('../src/sim/simulate.js');
+  const { buildScript } = await import('../src/audio/narration.js');
+  let s = genesis({ seed: 5, date: '2026-01-01' });
+  s = advance(s, { subscribers: 40, date: '2026-01-02' }).state;
+  const C = (author, name, at, extra = {}) => ({ author, name, at, wants: [], ...extra });
+  s = advance(s, { subscribers: 40, date: '2026-01-03', commenters: [C('UCa', 'Anna', '2026-01-02T10:00:00Z'), C('UCb', 'Bruno', '2026-01-02T11:00:00Z')] }).state;
+  s.coins.UCa.gold = 700;
+  s.coins.UCb.gold = 700;
+  s = advance(s, { subscribers: 40, date: '2026-01-04', commenters: [C('UCa', 'Anna', '2026-01-03T10:00:00Z', { give: 600 }), C('UCb', 'Bruno', '2026-01-03T11:00:00Z', { give: 600 })] }).state;
+  let opening = null;
+  for (let d = 5; d < 15 && !opening; d++) {
+    const r = advance(s, { subscribers: 40, date: `2026-01-${String(d).padStart(2, '0')}` });
+    s = r.state;
+    if (r.diff.buildingsCompleted.includes('court')) opening = r;
+  }
+  assert.ok(opening, 'the Hall of Justice opens');
+  assert.match(buildScript(opening.state, opening.diff).text, /The Hall of Justice opens! Paid for by 2 villagers\./);
+});

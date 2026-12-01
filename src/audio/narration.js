@@ -7,6 +7,10 @@ import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
 import { NARRATION_FROM, routineRoles, turn } from './rotation.js';
 import { MORE, CARAVAN_QUIET, WISH, WORK, PAYOFF } from './lines.js';
+import { COIN_PER_VIDEO } from '../sim/coins.js';
+
+// owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
+const TREASURY_LINES = [(b) => `Comment exclamation mark give and a number, and your gold builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
 
 const L = {
   open: [
@@ -96,6 +100,8 @@ const L = {
     // owner 2026-11-07: the Crusade's call (its quest, the next day, has its own script)
     crusade: ['Hear ye! A Crusade to win back the lost Golden Apple! Guards: comment exclamation mark join to ride as Crusaders!', 'Guards of the kingdom! Comment exclamation mark join, and ride tomorrow as Crusaders!'],
     // owner 2026-10-28: the decree, read once
+    // owner 2026-12-01: the Royal Treasury opens (the coin shop), read once
+    treasury: [`Hear ye! Your gold is on your name tag. Comment on a video, earn ${COIN_PER_VIDEO} more. Give it to the Treasury, and the kingdom builds sooner!`],
     decree: ['Hear ye, hear ye! From this day, guards become Knights and Cavaliers only by winning at the Tournament Ground!', 'Hear ye! No more asking to be a knight: guards win the title at the Tournament Ground!'],
     // owner 2026-10-27: six more stories
     ship: [(e) => `A ship from ${e.from} sails into the harbor!`, (e) => `Ship ahoy! A merchant ship from ${e.from} comes in.`],
@@ -314,6 +320,8 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   }
   for (const b of diff.buildingsCompleted.slice(0, 2)) {
     if (b === 'fields') add('The fields are ready to sow!', 'completed', 8, null, b);
+    // a building the Treasury paid for (owner 2026-12-01): who paid for it, not how it was built
+    else if (state.patrons?.[b]) add(`${cap(bname(b))} opens! Paid for by ${state.patrons[b].givers} ${state.patrons[b].givers === 1 ? 'villager' : 'villagers'}. Read the patron's name!`, 'completed', 8, null, b);
     else addT(BUILDINGS[b].plural ? L.completedPlural : L.completed, [bname(b)], 'completed', 8, null, b, fresh);
   }
   if (diff.housesAbandoned.length) add(pick(L.abandoned)(diff.housesAbandoned.length), 'abandoned', 7);
@@ -335,6 +343,8 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   else addR([...L.cta, ...MORE.cta], [], 'cta', 10, 2);
   if (!v2) addT(L.comment, [], 'comment', 7);
   // (no shot of its own: it fills a silence; anchored to the tavern it was moved into an earlier gap, then waited there)
+  // owner 2026-12-01: while the Treasury saves for a goal, the comment line on its days tells how to give (the coin card)
+  else if (say.has('comment') && diff.treasury) { addR(TREASURY_LINES, [bname(diff.treasury.building)], 'comment', 7, 1); S.at(-1).free = true; }
   else if (say.has('comment')) { addR([...L.comment, ...MORE.comment], [], 'comment', 7, 1); S.at(-1).free = true; }
   if (!v2 && S.reduce((n, x) => n + words(x.text), 0) < 60) {
     const pop = state.subscriberCount.toLocaleString('en-US');

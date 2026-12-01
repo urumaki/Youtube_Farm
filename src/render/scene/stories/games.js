@@ -18,6 +18,14 @@ export function buildGamesAnnounce(args) {
 }
 
 // The decree of 2026-10-28 (owner), read once: guards become Knights and Cavaliers only by winning at the Tournament Ground
+// owner 2026-12-01: the Royal Treasury opens (the coin shop), read once; its three lines are the coin card over this shot
+export function buildTreasuryDecree(args) {
+  const st = buildProclaim(args);
+  if (!st) return null;
+  st.banner = 'The Royal Treasury opens!';
+  return st;
+}
+
 export function buildDecree(args) {
   const st = buildProclaim(args);
   if (!st) return null;

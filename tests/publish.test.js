@@ -95,3 +95,11 @@ test('the hook starts with the video of 2026-11-23 (owner 2026-11-21); HOOK=1/0 
   assert.equal(hookOn('2026-11-20', '1'), true);
   assert.equal(hookOn('2026-12-01', '0'), false);
 });
+
+test('the description tells how the gold works; the Treasury decree has its title (owner 2026-12-01)', async () => {
+  const { metadata, COINS_LINE } = await import('../src/publish/index.js');
+  const m = metadata({ state: { day: 47, subscriberCount: 3210 }, diff: { delta: 0, story: { id: 'treasury' } } });
+  assert.ok(m.description.includes(COINS_LINE));
+  assert.ok(COINS_LINE.includes('!give 20') && COINS_LINE.includes('!buy sign') && COINS_LINE.includes('+5'));
+  assert.ok(m.title.startsWith('Day 47: The Royal Treasury opens 🪙 '), m.title);
+});

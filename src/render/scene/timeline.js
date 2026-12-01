@@ -134,6 +134,10 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       });
     }
   }
+  // owner 2026-12-01, the coin shop: the signs bought with gold, one short shot each after the story (stories/sign.js)
+  for (const sg of diff.signs || []) {
+    targets.push({ kind: 'event', id: `sign_${sg.id}`, story: { id: 'sign', sign: sg }, pos: castle.keep.clone(), radius: 12, front: 0, label: null, labels: [], weight: 1, seconds: 3.6, cut: true });
+  }
   const INTEREST = ['blacksmith', 'toolsmith', 'woodcutter', 'baker', 'stonemason', 'fisherman', 'carpenter', 'miller', 'guard', 'knight', 'farmer', 'peasant'];
   // requests granted today come first ("you asked, the Lord granted"), then the newest names
   const asked = (n) => (n.requestDay === state.day ? 1 : 0);

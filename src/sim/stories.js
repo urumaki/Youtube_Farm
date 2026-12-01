@@ -165,6 +165,9 @@ export const STORIES = {
   // owner 2026-10-28: the crier proclaims once that guards become Knights and Cavaliers only by winning at the Tournament
   // Ground (asking makes a guard), on the first day it can be once the Tournament Ground stands
   decree: { minPop: 100, once: true, needs: (s) => built(s, 'tournament') },
+  // owner 2026-12-01, the coin shop: the crier proclaims once that the Royal Treasury opens (how gold is earned and spent:
+  // treasury.js, overlay.js's coin card), on the first day it can be from the launch
+  treasury: { minPop: 1, once: true, needs: (s) => s.date >= TREASURY_LAUNCH },
   // owner 2026-10-30 (the views were dropping: an event that breaks the format): the night raid, over two days that take
   // the whole video (`takeover`, timeline.js). Day 1 (`attack`): bandits out of the northern woods set roofs on fire with
   // burning arrows, the named guards run to the Second Wall, the gate gives way, a named villager's house burns, three
@@ -267,6 +270,7 @@ export const STORIES = {
 // the trades of the guild contest (owner 2026-11-23): those whose work makes a thing at a bench or a forge
 export const CRAFTS = ['blacksmith', 'toolsmith', 'carpenter', 'potter', 'cooper', 'cobbler', 'tailor', 'weaver', 'baker', 'brewer', 'fletcher', 'tanner', 'clockmaker', 'bellfounder'];
 const crafters = (s) => namedVillagers(s).filter((n) => CRAFTS.includes(n.job));
+export const TREASURY_LAUNCH = '2026-12-01'; // the Treasury's decree, read once from this day (owner 2026-12-01)
 export const FOOTBALL_SIDE = 10; // players a side (owner 2026-11-23)
 export const GUILD_SIZE = 4; // craftsmen in the contest
 /** Who may enter the open event by "!join" (simulate.js): football anyone named, the guild contest a craftsman. */
@@ -509,6 +513,12 @@ const BUILD = {
     const crier = roleCast(state, r, ['crier'], 1)[0] || null;
     const crowd = roleCast(state, r, Object.keys(JOB_COUNT(state)), 5, crier ? [crier] : []);
     return { tier: t.id, title: t.title, crier, cast: [...(crier ? [crier] : []), ...crowd] };
+  },
+  treasury(state, r) {
+    // the crier reads it out (a named one when there is one), today's commenters in front (namedVillagers' order)
+    const crier = roleCast(state, r, ['crier'], 1)[0] || null;
+    const crowd = namedVillagers(state).filter((n) => n.id !== crier?.id).slice(0, 5);
+    return { crier, cast: [...(crier ? [crier] : []), ...crowd] };
   },
   decree(state, r) {
     // the crier reads it out (a named one when there is one), five named guards in front

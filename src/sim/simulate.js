@@ -2,7 +2,7 @@
 import { hash, rng } from './prng.js';
 import { cleanName, isOffensive, looksLikeCode } from './names.js';
 import { availableJobs } from './requests.js';
-import { payComment, COIN_PER_VIDEO } from './coins.js';
+import { payComment, COIN_PER_VIDEO, SIGN_PRICE, goldOf, spend } from './coins.js';
 import { refreshTreasury, donate, treasuryCard } from './treasury.js';
 import { TIERS, BUILDINGS, JOBS, COMMISSIONS, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
 import { world } from './world.js';
@@ -227,6 +227,21 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   return { state: s, diff };
 }
 
+export const SIGNS_A_DAY = 2;
+/**
+ * The signs to show today (owner 2026-12-01): villagers living in the kingdom with a sign bought before today and not
+ * shown yet (or shown today: a day planned again shows the same), the oldest buy first, SIGNS_A_DAY at most.
+ */
+function signsToShow(s) {
+  const out = Object.entries(s.names || {})
+    .map(([id, n]) => ({ id: Number(id), n }))
+    .filter(({ id, n }) => n.sign !== undefined && n.sign < s.day && (n.signShown === undefined || n.signShown === s.day) && s.villagers[id])
+    .sort((a, b) => a.n.sign - b.n.sign || a.id - b.id)
+    .slice(0, SIGNS_A_DAY);
+  for (const { n } of out) n.signShown = s.day;
+  return out.map(({ id, n }) => ({ id, name: n.name, job: s.villagers[id].job, house: s.villagers[id].house }));
+}
+
 /**
  * The parts of the video the simulation picks (and remembers for the next days): at most one story event
  * with its own scene, the named villagers shown at work (not yesterday's jobs again;
@@ -242,6 +257,7 @@ export function planDay(s, prev, diff) {
     diff.story = s.story = null;
     diff.avoidJobs = [];
     diff.featured = s.featured = [];
+    diff.signs = [];
     const log = { ...(s.sceneLog || {}) };
     diff.scenes = s.scenes = planScenes(s, { featured: [], tavern: false, church: false, avoidJobs: [], buildingShots: 0 });
     s.sceneLog = log;
@@ -265,6 +281,8 @@ export function planDay(s, prev, diff) {
   diff.featured = takeover ? [] : pickFeatured(s, { avoidJobs: diff.avoidJobs, tavern, church, stale: (job) => staleJob(s, job), intro: (job) => !!introVariant(s, job),
     lastJob: (job) => jobLastShown(s, job), novel: (job) => novelJob(s, job) });
   s.featured = diff.featured;
+  // owner 2026-12-01: the signs bought ("!buy sign"), shown from the day after, two a day (stories/sign.js)
+  diff.signs = takeover ? [] : signsToShow(s);
   markShown(s, diff.featured);
   diff.scenes = planScenes(s, { featured: diff.featured, tavern, church, avoidJobs: diff.avoidJobs, buildingShots: Math.min(2, shownBuildings), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });
   s.scenes = diff.scenes;
@@ -317,6 +335,7 @@ function assignNames(s, commenters, blocked, diff) {
   diff.coins = 0; // owner 2026-11-25: coins paid today (src/sim/coins.js)
   diff.gifts = 0; // owner 2026-12-01: gold given to the Treasury today ("!give N", src/sim/treasury.js)
   diff.funded = null; // a goal the Treasury paid for today
+  diff.signsBought = []; // villagers who bought a sign today ("!buy sign")
   refreshTreasury(s);
   diff.newCommenters = 0; // people commenting for the first time (no story on busy days, stories.js)
   // names are untrusted: cleaned to letters, digits and . _ -, never one that reads like code or an instruction
@@ -375,6 +394,12 @@ function assignNames(s, commenters, blocked, diff) {
       if (id !== undefined) s.names[id].seenDay = s.day; else if (q) q.seenDay = s.day;
       // owner 2026-12-01, the coin shop: "!give N" to the Treasury, only from a commenter with a villager
       if (c.give && id !== undefined) diff.gifts += donate(s, c.author, c.give, diff);
+      // "!buy sign": a sign with the name at the gate, once, for SIGN_PRICE gold (never on credit)
+      if (c.buy === 'sign' && id !== undefined && s.names[id].sign === undefined && goldOf(s, c.author) >= SIGN_PRICE) {
+        spend(s, c.author, SIGN_PRICE);
+        s.names[id].sign = s.day;
+        diff.signsBought.push(Number(id));
+      }
       if (call && id !== undefined && s.names[id].name !== call) {
         diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call });
         s.names[id].name = call;

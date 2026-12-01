@@ -2,8 +2,11 @@
 // no key text in the top 220 px, the bottom 380 px or the right 160 px of the 1080x1920 frame.
 import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
-import { START_GOLD } from '../../sim/coins.js';
+import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE } from '../../sim/coins.js';
 import { UPDATE_END, WIDE_END } from './timeline.js';
+
+// the daily coin card (owner 2026-12-01: where viewers left the video, near 0:23)
+const COIN_CARD = [21.0, 23.4];
 
 export const SAFE = { top: 220, bottom: 380, right: 160, left: 60 };
 const W = 1080, H = 1920;
@@ -36,6 +39,10 @@ const CSS = `
 #ov .pin{position:absolute;width:4px;background:#e3b23c;transform:translateX(-50%)}
 #ov .goal{position:absolute;left:20px;right:20px;top:330px;text-align:center;font-weight:800;font-size:48px;line-height:1.2;text-shadow:0 3px 14px rgba(0,0,0,.9)}
 #ov .goal b{color:#e3b23c}
+#ov .coins{position:absolute;left:50px;right:50px;top:980px;padding:22px 26px;border-radius:28px;background:rgba(28,18,8,.86);border:3px solid rgba(255,214,94,.55);text-align:center;font-weight:800;font-size:40px;line-height:1.25;text-shadow:0 3px 10px rgba(0,0,0,.9);opacity:0}
+#ov .coins>div{margin:8px 0}
+#ov .coins b{color:#ffe08a}
+#ov .coins .bar{height:16px;margin:12px 40px 4px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#ov .coins .bar i{display:block;height:100%;background:linear-gradient(90deg,#d79a16,#ffe08a)}
 #ov .bar{margin:22px auto 0;width:640px;height:22px;border-radius:12px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.6);overflow:hidden}
 #ov .bar i{display:block;height:100%;background:linear-gradient(90deg,#b8862a,#ffe08a)}
 #ov .cta{position:absolute;left:0;right:0;top:380px;text-align:center}
@@ -82,6 +89,7 @@ export function createOverlay(root, data) {
     <div class="day"></div>
     <div class="counter"><div class="crown">${s.realm}</div><div class="num">0</div><div class="unit"></div><div class="delta"></div></div>
     <div class="goal"></div>
+    <div class="coins"></div>
     <div class="banner"></div>
     <div class="credits"><div class="roll"></div></div>
     <div class="cta"><div class="big">${s.cta1}<br>${s.cta2}</div><div class="btn">${s.btn}</div><div class="cmt">${s.cmt}</div></div>
@@ -110,6 +118,18 @@ export function createOverlay(root, data) {
     const frac = Math.max(0.03, Math.min(1, pop / diff.next.at));
     goal.innerHTML = `${s.until(diff.next.remaining.toLocaleString('en-US'), data.goalText || diff.next.goal)}<div class="bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>`;
   }
+  // owner 2026-12-01, the coin shop: how gold is earned and spent, and the Treasury's pot (diff.treasury, src/sim/treasury.js).
+  // Every day a short card near 0:22 (COIN_CARD); on the day of the Treasury's decree its three lines come one by one
+  // over the crier's shot.
+  const coins = $('.coins'), tr = diff.treasury;
+  const coinLines = [
+    `<span class="gold" style="margin:0"><i></i></span> <b>+${COIN_PER_VIDEO} gold</b> a video you comment on`,
+    ...(tr ? [`Treasury <b>${tr.raised.toLocaleString('en-US')} / ${tr.price.toLocaleString('en-US')}</b>: ${esc(tr.label)}<div class="bar"><i style="width:${Math.min(100, (100 * tr.raised) / tr.price).toFixed(1)}%"></i></div>`] : []),
+    `Comment <b>!give 20</b> · <b>!buy sign</b> (${SIGN_PRICE})`,
+  ];
+  coins.innerHTML = coinLines.map((l) => `<div>${l}</div>`).join('');
+  const coinRows = [...coins.children];
+  const decreeDay = diff.story?.id === 'treasury';
   // end credits: a short, still card during the wide shot. Only the newest named villagers fit (today's
   // first); the others are counted in one line, so the card stays readable however many names there are.
   const credits = $('.credits'), roll = $('.roll');
@@ -161,6 +181,14 @@ export function createOverlay(root, data) {
       goal.style.top = '420px';
       credits.style.opacity = wide && people.length ? Math.min(1, (t - UPDATE_END - 0.5) * 3, (WIDE_END - 0.1 - t) * 4) : 0;
       cta.style.opacity = ctaOn ? Math.min(1, (t - WIDE_END) * 4) : 0;
+      if (decreeDay) {
+        const on = ev.active?.kind === 'event' && ev.active.story?.id === 'treasury';
+        const u = on ? ev.activeU ?? 0 : 0;
+        coins.style.opacity = on ? Math.min(1, (u - 0.2) * 8, (0.98 - u) * 12) : 0;
+        coinRows.forEach((r, i) => { r.style.opacity = on ? Math.max(0, Math.min(1, (u - 0.22 - 0.2 * i) * 8)) : 0; });
+      } else {
+        coins.style.opacity = ev.takeover || wide || ctaOn ? 0 : Math.max(0, Math.min(1, (t - COIN_CARD[0]) * 4, (COIN_CARD[1] - t) * 4));
+      }
       // labels for the active target, projected and clamped to the safe zone
       for (const [, el] of labelEls) el.style.display = 'none';
       const tg = ev.active;

@@ -15,6 +15,8 @@ export const MAX_HASHTAGS = 5;
 // by its shape and length, and the metadata tags (`tags`, never shown) stay.
 export const HASHTAGS = false;
 const DESCRIPTION_TAGS = '#subscriberkingdom #medieval #citybuilder #castle';
+// owner 2026-12-01, the coin shop: how the gold works, on every daily video
+export const COINS_LINE = '🪙 Your gold is on your name tag: +5 for each video you comment on. Comment !give 20 to build the next building sooner, !buy sign (60) for a sign with your name at your house.';
 const hashtags = (text) => (HASHTAGS ? text : text.replace(/\s*#\w+/g, '').trim());
 
 export function metadata(args) {
@@ -41,6 +43,7 @@ function withHashtags({ state, diff }) {
     // owner 2026-11-13: the ambush in the forest, a cliffhanger, then the rescue
     : diff.story?.id === 'ambush' ? { ambush: 'Bandits attacked the royal cart 🗡️ ', rescue: 'The cavalry came just in time 🐎 ' }[diff.story.step] || ''
     : diff.story?.id === 'crusade' && diff.story.step === 'quest' ? 'The Crusaders found the Golden Apple 🍎 '
+    : diff.story?.id === 'treasury' ? 'The Royal Treasury opens 🪙 ' // owner 2026-12-01
     // owner 2026-11-23: the four new events
     : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join ⚽ ', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football ⚽ ` }[diff.story.step] || ''
     : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen 🔨 ', contest: 'A new Master of the Guild 🏅 ' }[diff.story.step] || ''
@@ -51,7 +54,7 @@ function withHashtags({ state, diff }) {
   const n = (diff.named || []).length;
   const change = d !== 0 ? `${d > 0 ? '+' : ''}${d} villagers — ` : n ? `${n} new villager${n === 1 ? '' : 's'} — ` : '';
   const title = `Day ${state.day}: ${raid}${change}${state.subscriberCount} in the kingdom 👑 #shorts`;
-  const description = `Every subscriber is one villager of Subscriber Kingdom. Subscribe to move in!\n${DESCRIPTION_TAGS}`;
+  const description = `Every subscriber is one villager of Subscriber Kingdom. Subscribe to move in!\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
   return { title, description, tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'shorts'] };
 }
 
