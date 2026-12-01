@@ -16779,8 +16779,8 @@
   },
   {
    "type": "spotlight",
-   "villager": 1031,
-   "name": "Randomteen2089",
+   "villager": 1032,
+   "name": "midnightplaz11",
    "job": "guard",
    "activity": "spots a fox on the walls and sounds a tiny alarm"
   }
@@ -24664,6 +24664,14 @@
    "bow": true,
    "job": "guard",
    "requestDay": 46
+  },
+  "1181": {
+   "name": "JenniferSirico",
+   "author": "UCwlpklVmqrKu95wcg5IJvMQ",
+   "seenDay": 47,
+   "day": 47,
+   "job": "astronomer",
+   "requestDay": 47
   }
  },
  "nameQueue": [],
@@ -25848,9 +25856,10 @@
   "UCfk1ATdPjPfwFkFJOhCWJPg",
   "UC5TgqfugMRN0r3rIIKC5L1Q",
   "UCKfpuPL9W1XI5zOpVQn2pQA",
-  "UCol9Z1EX28PhRwUnLAEzdag"
+  "UCol9Z1EX28PhRwUnLAEzdag",
+  "UCwlpklVmqrKu95wcg5IJvMQ"
  ],
- "commentsSeen": "2026-12-01T10:15:23Z",
+ "commentsSeen": "2026-12-01T20:56:32Z",
  "storyLog": {
   "royal": 12,
   "proclaim": 25,
@@ -25905,17 +25914,22 @@
    "pair": "visit"
   },
   {
+   "id": 1181,
+   "name": "JenniferSirico",
+   "job": "astronomer",
+   "today": true,
+   "with": {
+    "id": 877,
+    "name": "nertano2518",
+    "job": "baker",
+    "today": false
+   },
+   "pair": "visit"
+  },
+  {
    "id": 634,
    "name": "premierak56",
    "job": "apprentice",
-   "today": false,
-   "with": null,
-   "pair": null
-  },
-  {
-   "id": 255,
-   "name": "RezaSchuette",
-   "job": "guard",
    "today": false,
    "with": null,
    "pair": null
@@ -25948,7 +25962,6 @@
   "219": 41,
   "245": 38,
   "253": 8,
-  "255": 47,
   "269": 14,
   "272": 8,
   "276": 33,
@@ -26000,6 +26013,7 @@
   "823": 19,
   "846": 19,
   "872": 18,
+  "877": 47,
   "889": 39,
   "890": 17,
   "894": 25,
@@ -26024,7 +26038,8 @@
   "1085": 29,
   "1106": 33,
   "1126": 36,
-  "1158": 39
+  "1158": 39,
+  "1181": 47
  },
  "storyArc": null,
  "sceneLog": {
@@ -26061,7 +26076,7 @@
   "ambient:wheat": 44,
   "open:story": 47,
   "open:building": 43,
-  "guard:sparring": 31,
+  "guard:sparring": 47,
   "open:caravan": 46,
   "physicist:ramp": 33,
   "physician:herbs": 33,
@@ -26081,17 +26096,17 @@
   "scholar:desk": 41,
   "guard:dummy": 45,
   "beggar:hat": 45,
-  "guard:wall2": 47
+  "astronomer": 47
  },
  "scenes": {
   "tavern": false,
   "church": null,
   "variants": {
-   "255": "wall2",
    "634": "study",
-   "936": null
+   "936": null,
+   "1181": null
   },
-  "ambient": null,
+  "ambient": "sparring",
   "pov": null,
   "opening": "story"
  },
@@ -26348,7 +26363,7 @@
    ]
   },
   "UCRn79g9kHNpn1avTlvMH2vA": {
-   "gold": 142,
+   "gold": 146,
    "videos": [
     "eje0oYCi2w8",
     "aUlKLkUDX88",
@@ -26409,7 +26424,7 @@
    ]
   },
   "UC2C3QaTaPxrVuffUFhfZb8Q": {
-   "gold": 114,
+   "gold": 118,
    "videos": [
     "YQjmBQNZlo4",
     "2mydn7mgvjU",
@@ -26909,7 +26924,7 @@
    ]
   },
   "UCg6B1vTHDPanmz-EvB07eKw": {
-   "gold": 116,
+   "gold": 124,
    "videos": [
     "pE-BAt0TLR4",
     "EV7pTtaoLTQ",
@@ -27099,7 +27114,7 @@
    ]
   },
   "UCzY-N6EGhuXG_Qt0gS3HZeg": {
-   "gold": 130,
+   "gold": 134,
    "videos": [
     "pE-BAt0TLR4",
     "aUlKLkUDX88",
@@ -27857,7 +27872,7 @@
    ]
   },
   "UColA4TmDCm9N0HFy3vjmyTQ": {
-   "gold": 134,
+   "gold": 138,
    "videos": [
     "9M-MCnG8hzM",
     "bb3qhk45GRw",
@@ -27923,7 +27938,7 @@
    ]
   },
   "UCpKdhBONsE8GuMptsy7xh1A": {
-   "gold": 130,
+   "gold": 134,
    "videos": [
     "9M-MCnG8hzM",
     "bb3qhk45GRw",
@@ -31138,7 +31153,7 @@
    ]
   },
   "UCRFsLPOtf3_IWTQ5Xs0iJqg": {
-   "gold": 130,
+   "gold": 134,
    "videos": [
     "ZgXYT338-34",
     "EV7pTtaoLTQ",
@@ -31314,7 +31329,7 @@
    ]
   },
   "UCelKaQrfrfSCEdVx_X80L0Q": {
-   "gold": 111,
+   "gold": 115,
    "videos": [
     "ZgXYT338-34",
     "aUC-A_Qbiyg",
@@ -31482,7 +31497,7 @@
    ]
   },
   "UCVrXbkAodvLmay0NpeJFa_Q": {
-   "gold": 102,
+   "gold": 106,
    "videos": [
     "EV7pTtaoLTQ",
     "24ZYqPAe0Xs",
@@ -31812,7 +31827,7 @@
    ]
   },
   "UCUV9DJGkCHRq8JZztLrJFWg": {
-   "gold": 114,
+   "gold": 118,
    "videos": [
     "ZgXYT338-34",
     "txiwb0T5trM",
@@ -31857,7 +31872,7 @@
    ]
   },
   "UCFvoPoRYH7ED1yZblZK1dRQ": {
-   "gold": 105,
+   "gold": 109,
    "videos": [
     "txiwb0T5trM",
     "cbjoXa7aO4I",
@@ -32153,7 +32168,7 @@
    ]
   },
   "UCdUIcPmHB9V7j2IIc8gohmw": {
-   "gold": 119,
+   "gold": 123,
    "videos": [
     "24ZYqPAe0Xs",
     "cbjoXa7aO4I",
@@ -32284,7 +32299,7 @@
    ]
   },
   "UCyEc_kheCCJWHSSmZpnh6vg": {
-   "gold": 126,
+   "gold": 130,
    "videos": [
     "24ZYqPAe0Xs",
     "cbjoXa7aO4I",
@@ -33088,7 +33103,7 @@
    ]
   },
   "UCKvFc2EbnUMTEQELn6A7FIg": {
-   "gold": 108,
+   "gold": 112,
    "videos": [
     "FTeW0KmsV1c",
     "3oGS4YzZijE",
@@ -33180,7 +33195,7 @@
    ]
   },
   "UCU7Jwk9xQ5v5rl9uzNyPW6Q": {
-   "gold": 123,
+   "gold": 127,
    "videos": [
     "FTeW0KmsV1c",
     "tFB9-gbOLu8",
@@ -33275,7 +33290,7 @@
    ]
   },
   "UCi4gxGF3ISBnpmeOLRy-tiQ": {
-   "gold": 118,
+   "gold": 122,
    "videos": [
     "tFB9-gbOLu8",
     "3oGS4YzZijE",
@@ -33364,7 +33379,7 @@
    ]
   },
   "UCVPx1LGlXgFO-61as1pXljQ": {
-   "gold": 114,
+   "gold": 118,
    "videos": [
     "3oGS4YzZijE",
     "mIhumnsE0r4",
@@ -33424,7 +33439,7 @@
    ]
   },
   "UCFToNgB3Qk99tXrP_Ez5ypg": {
-   "gold": 101,
+   "gold": 105,
    "videos": [
     "mIhumnsE0r4",
     "DDYhuhHZMFE"
@@ -33445,7 +33460,7 @@
    ]
   },
   "UCliB9PmTC2i35qCYiVlRz3Q": {
-   "gold": 130,
+   "gold": 134,
    "videos": [
     "mIhumnsE0r4",
     "FTeW0KmsV1c",
@@ -34135,7 +34150,7 @@
    ]
   },
   "UC8ppqEMFx1GTcwE4Ndbzs5Q": {
-   "gold": 101,
+   "gold": 105,
    "videos": [
     "uyz5dLw9S1g",
     "sEI_De2qrMQ"
@@ -34421,7 +34436,7 @@
    ]
   },
   "UCUaHGPnRbl4toE6jWUVLqeQ": {
-   "gold": 121,
+   "gold": 125,
    "videos": [
     "Z3ifr-C4aRA",
     "A8Wod2pCAI4",
@@ -34612,7 +34627,7 @@
    ]
   },
   "UC5rStMfTTVYXNDnORM9Ukaw": {
-   "gold": 106,
+   "gold": 110,
    "videos": [
     "sHV1mIDYhYc",
     "uMmxxQGW5mg",
@@ -34788,7 +34803,7 @@
    ]
   },
   "UCUPe2_buFTSdnUNbMaWuyOg": {
-   "gold": 103,
+   "gold": 107,
    "videos": [
     "cIb4pJJ6Sws",
     "aRTlvNsAvxE",
@@ -34878,7 +34893,7 @@
    ]
   },
   "UCFIl2IGDFyeGqvKORLFFL8g": {
-   "gold": 106,
+   "gold": 110,
    "videos": [
     "aRTlvNsAvxE",
     "IIILdr8bp_Q",
@@ -35131,7 +35146,7 @@
    ]
   },
   "UCFLjllNTSZ22L_cf8w8mEdw": {
-   "gold": 104,
+   "gold": 108,
    "videos": [
     "NZQTLeTjjQ8",
     "-U-hJr5zqBw",
@@ -35182,7 +35197,21 @@
    "videos": [
     "Z3ifr-C4aRA"
    ]
+  },
+  "UCwlpklVmqrKu95wcg5IJvMQ": {
+   "gold": 100,
+   "videos": [
+    "DDYhuhHZMFE"
+   ]
   }
+ },
+ "funded": [],
+ "patrons": {},
+ "treasury": {
+  "goal": "court",
+  "raised": 0,
+  "price": 1000,
+  "givers": {}
  },
  "lastCast": {
   "1161": 47,
