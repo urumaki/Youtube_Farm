@@ -12,7 +12,7 @@ The judges and the would-be thieves have been asking for weeks.
   - `!give N`: a donation to the Kingdom's Treasury, which builds the next goal's building before its time;
   - `!buy sign`: a sign with your name at your house's gate.
 - Earning: +5 gold per video commented (was +1).
-- A short card in the video that says what coins are for. It doubles as the explainer the owner wanted near 0:23.
+- Tell people how coins work: a Treasury decree on the launch day, a daily coin card near 0:23, the video description, and a pinned comment.
 
 ## Non-goals (for now)
 - No stall, banner, house upgrade, moving into an empty house, or owning the mine. They can come later if this works.
@@ -66,6 +66,23 @@ on the sign with "HOME OF" and the name, pulling back to the house, the villager
 - One narration line on card days, rotated with the routine lines:
   "Comment exclamation mark give and a number, and your gold builds the Hall of Justice sooner."
 - The day a funded building opens, the opening shot shows the patron's plaque and the line "Paid for by N villagers!".
+
+**Explaining the coins** (owner 2026-12-01: nobody was ever told how the coins work). Four places, each saying how to
+earn and how to spend:
+1. **The launch day, the Treasury decree.** A story read once, on the first run with the shop (`once: true`, like the
+   Tournament's `decree`: the crier's dais of `proclaim.js`, named villagers in front, today's commenters first). It shows
+   three cards, one at a time:
+   - "The Royal Treasury opens!";
+   - "+5 gold for every video you comment on";
+   - "!give 20: build the Hall of Justice sooner · !buy sign: your name at your gate (60 gold)".
+
+   Narration: "Hear ye! Your gold is on your name tag. Comment on a video, earn five more. Give it to the Treasury, and the
+   kingdom builds sooner!" Title: "Day N: The Royal Treasury opens 🪙 ...".
+2. **Every day, the coin card** at about 0:21-0:24 (above). It gets a first line, "+5 🪙 for each video you comment on".
+3. **The video description** (`src/publish/index.js`), on every video: "🪙 Your gold is on your name tag: +5 for each video
+   you comment on. Comment !give 20 to build the next building sooner, !buy sign (60) for a sign with your name at your house."
+4. **A pinned comment**, written by the owner by hand, with the same text as the description. Claude drafts it; the owner
+   posts and pins it.
 
 **Test renders:**
 - `--treasury 940/1000` sets the treasury, to check the card.
