@@ -316,6 +316,10 @@ const REBEL_RE = new RegExp([
 // Owner 2026-11-24: "! join" with a space counts too, but not a sentence ending in "!" before it ("Great video! Join the rebels")
 const JOIN_RE = /!join\b|(?<![\p{L}\p{N}])! join\b|\bjoin ?!/iu;
 
+// owner 2026-12-01, the coin shop: "!give 20" gives gold to the Treasury (1 to 9999; only the number is kept), "!buy sign"
+// buys a sign with the name at the gate (only the item is kept)
+const GIVE_RE = /!\s*give\s*(\d{1,5})\b/i, BUY_RE = /!\s*buy\s+(?:a\s+)?sign\b/i;
+
 // owner 2026-11-10: "!vote A" or "!vote B" ("!vote 1", "!vote 2") is a vote in the kingdom's vote (stories.js `vote`), one for
 // each commenter; only the letter is kept
 const VOTE_RE = /!\s*vote\b[:\s-]*(?:for\s+)?(?:option\s+)?([ab12])\b/i;
@@ -324,6 +328,18 @@ const VOTE_RE = /!\s*vote\b[:\s-]*(?:for\s+)?(?:option\s+)?([ab12])\b/i;
 export function voteFromText(text) {
   const m = VOTE_RE.exec(plainText(text));
   return m ? { a: 'a', 1: 'a', b: 'b', 2: 'b' }[m[1].toLowerCase()] : null;
+}
+
+/** The gold a comment gives to the Treasury ("!give 20"), 1 to 9999, or null. */
+export function giveFromText(text) {
+  const m = GIVE_RE.exec(plainText(text));
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= 9999 ? n : null;
+}
+
+/** The item a comment buys ("!buy sign"), or null. */
+export function buyFromText(text) {
+  return BUY_RE.test(plainText(text)) ? 'sign' : null;
 }
 
 /** True when the comment asks to enter the games. */

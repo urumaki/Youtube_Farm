@@ -9,7 +9,7 @@ import { AWAY_VARIANTS } from './sim/scenes.js';
 import { baseStateFor, saveDay, lastKnownCount, migrate, STATE_DIR } from './sim/state.js';
 import { getSubscriberCount } from './fetch/youtube.js';
 import { fetchCommenters } from './fetch/comments.js';
-import { wantsFromText, nameFromText, complainsFromText } from './sim/requests.js';
+import { wantsFromText, nameFromText, complainsFromText, giveFromText, buyFromText } from './sim/requests.js';
 import { buildScript, sentenceAnchors } from './audio/narration.js';
 import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
@@ -133,7 +133,7 @@ export function testKingdom({ subs, from, date = today(), seed, names = [] }) {
 const fakeCommenter = (date, prefix) => (entry, i) => {
   const [name, text = ''] = entry.split('=');
   const call = nameFromText(text);
-  return { author: `${prefix}-${name}`, name, at: `${date}T00:00:${String(i).padStart(2, '0')}Z`, wants: wantsFromText(text), ...(call ? { call } : {}), ...(complainsFromText(text) ? { complains: true } : {}) };
+  return { author: `${prefix}-${name}`, name, at: `${date}T00:00:${String(i).padStart(2, '0')}Z`, wants: wantsFromText(text), ...(call ? { call } : {}), ...(complainsFromText(text) ? { complains: true } : {}), ...(giveFromText(text) ? { give: giveFromText(text) } : {}), ...(buyFromText(text) ? { buy: buyFromText(text) } : {}) };
 };
 
 /** state/blocked.json: { "names": ["SomeName"], "authors": ["UC..."] } — names never to show. */

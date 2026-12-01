@@ -2,7 +2,7 @@
 import { hash, rng } from './prng.js';
 import { cleanName, isOffensive, looksLikeCode } from './names.js';
 import { availableJobs } from './requests.js';
-import { payComment } from './coins.js';
+import { payComment, COIN_PER_VIDEO } from './coins.js';
 import { TIERS, BUILDINGS, JOBS, COMMISSIONS, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
 import { world } from './world.js';
 import { dailyEvents } from './events.js';
@@ -358,7 +358,7 @@ function assignNames(s, commenters, blocked, diff) {
     const call = c.call ? valid(c.call) : null; // "call me Violet"
     if (known.has(c.author)) {
       // owner 2026-11-25: a gold coin for each new video a villager's commenter comes back to (src/sim/coins.js)
-      if (payComment(s, c.author, c.video)) diff.coins += 1;
+      if (payComment(s, c.author, c.video)) diff.coins += COIN_PER_VIDEO;
       // someone who already has a villager asks for a (new) job or a new name
       const id = villagerOf(c.author);
       const q = id === undefined ? s.nameQueue.find((n) => n.author === c.author) : null;
