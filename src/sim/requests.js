@@ -242,10 +242,13 @@ export function wantsFromText(text) {
   return [...new Set(hits.sort((a, b) => a[0] - b[0] || a[2] - b[2]).map((h) => h[1]))];
 }
 
-/** Jobs a villager can take today: everything unlocked by the reached tiers, plus the request-only ones; never an earned one. */
-export function availableJobs(population) {
+/**
+ * Jobs a villager can take today: everything unlocked by the reached tiers and by the goals the Treasury paid for (`funded`,
+ * owner 2026-12-01), plus the request-only ones; never an earned one.
+ */
+export function availableJobs(population, funded = []) {
   const out = new Set(Object.entries(JOBS).filter(([id, j]) => j.requestOnly && id !== 'apprentice' && !MERGED[id]).map(([id]) => id));
-  for (const t of tiersReached(Math.max(1, population))) {
+  for (const t of [...tiersReached(Math.max(1, population)), ...TIERS.filter((x) => funded.includes(x.id))]) {
     t.unique.forEach((j) => out.add(mergedJob(j)));
     Object.keys(t.pool).forEach((j) => out.add(mergedJob(j)));
   }

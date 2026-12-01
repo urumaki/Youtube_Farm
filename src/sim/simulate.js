@@ -3,6 +3,7 @@ import { hash, rng } from './prng.js';
 import { cleanName, isOffensive, looksLikeCode } from './names.js';
 import { availableJobs } from './requests.js';
 import { payComment, COIN_PER_VIDEO } from './coins.js';
+import { refreshTreasury, donate, treasuryCard } from './treasury.js';
 import { TIERS, BUILDINGS, JOBS, COMMISSIONS, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
 import { world } from './world.js';
 import { dailyEvents } from './events.js';
@@ -164,6 +165,7 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   s.subscriberCount = target;
   s.peakPopulation = Math.max(s.peakPopulation, target);
   assignNames(s, commenters, blocked, diff);
+  diff.treasury = treasuryCard(s); // the day's coin card (overlay.js; owner 2026-12-01)
 
   // 3. Unlocks (tiers never re-lock; history is never deleted).
   const begin = (b, tier) => {
@@ -186,6 +188,9 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
     // also a building added to a tier the kingdom had already reached (the Counting House, owner 2026-10-23)
     for (const b of t.buildings) if (!queued(b)) s.buildQueue.push({ id: b, tier: t.id });
   }
+  // the goals the Treasury paid for before the kingdom reached them (owner 2026-12-01, treasury.js): their buildings begin
+  // like a goal's; reaching the goal later queues nothing again
+  for (const t of TIERS) if ((s.funded || []).includes(t.id)) for (const b of t.buildings) if (!queued(b)) s.buildQueue.push({ id: b, tier: 'funded' });
   // buildings the owner commissions with no goal (COMMISSIONS in tiers.js)
   for (const b of COMMISSIONS) if (!queued(b)) s.buildQueue.push({ id: b, tier: 'commission' });
   // owner 2026-11-25: a goal's buildings begin before the commissions waiting in the queue (the order kept otherwise)
@@ -310,10 +315,14 @@ function assignNames(s, commenters, blocked, diff) {
   const parties = trialData ? { accused: s.names[trialData.accused?.id]?.author, accuser: s.names[trialData.accuser?.id]?.author } : null;
   if (parties) s.trialLikes ??= { accused: null, accuser: null };
   diff.coins = 0; // owner 2026-11-25: coins paid today (src/sim/coins.js)
+  diff.gifts = 0; // owner 2026-12-01: gold given to the Treasury today ("!give N", src/sim/treasury.js)
+  diff.funded = null; // a goal the Treasury paid for today
+  refreshTreasury(s);
   diff.newCommenters = 0; // people commenting for the first time (no story on busy days, stories.js)
   // names are untrusted: cleaned to letters, digits and . _ -, never one that reads like code or an instruction
   const valid = (raw) => { const n = cleanName(raw); return n && !isOffensive(n) && !looksLikeCode(raw) && !looksLikeCode(n) && !blockedNames.has(n.toLowerCase()) ? n : null; };
-  const avail = availableJobs(s.subscriberCount);
+  // the goals the Treasury paid for give their jobs too (owner 2026-12-01)
+  const avail = availableJobs(s.subscriberCount, s.funded);
   const villagerOf = (author) => Object.keys(s.names).find((id) => s.names[id].author === author);
   // a request sets the job if the kingdom has it, otherwise the villager is an apprentice until it does;
   // only the first job named counts (owner 2026-10-23: never a later one in its place)
@@ -364,6 +373,8 @@ function assignNames(s, commenters, blocked, diff) {
       const q = id === undefined ? s.nameQueue.find((n) => n.author === c.author) : null;
       // owner 2026-11-14: the day the commenter last wrote (the trial's parties are picked among the latest, stories.js)
       if (id !== undefined) s.names[id].seenDay = s.day; else if (q) q.seenDay = s.day;
+      // owner 2026-12-01, the coin shop: "!give N" to the Treasury, only from a commenter with a villager
+      if (c.give && id !== undefined) diff.gifts += donate(s, c.author, c.give, diff);
       if (call && id !== undefined && s.names[id].name !== call) {
         diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call });
         s.names[id].name = call;
