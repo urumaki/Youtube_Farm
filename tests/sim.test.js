@@ -2183,3 +2183,33 @@ test('"!join" wins (owner 2026-11-25): in every competition one who joined wins 
     }
   }
 });
+
+test('requests: own armies burning the kingdom, fighting in the dungeon (owner 2026-12-01, comments of 11-28/30 paraphrased)', async () => {
+  const { rebelFromText, wantsFromText } = await import('../src/sim/requests.js');
+  for (const t of ['we will burn the kingdom with our little army of twelve', 'we will raze the kingdom', 'my men will sack the kingdom']) {
+    assert.ok(rebelFromText(t), t);
+    assert.deepEqual(wantsFromText(t), [], t);
+  }
+  assert.deepEqual(wantsFromText('my army of five will march on the castle'), []);
+  assert.deepEqual(wantsFromText('can I join the army?'), ['guard']);
+  assert.ok(!rebelFromText('the bakers burn the bread again'));
+  assert.deepEqual(wantsFromText('may I battle inside the dungeon, my hawk on my arm?'), ['falconer']);
+  assert.deepEqual(wantsFromText('can I be thrown in the dungeon?'), ['prisoner']);
+});
+
+test('story casts: who commented in the last days first, the ones not cast lately before them (owner 2026-12-01)', async () => {
+  const { storyFor, markCast } = await import('../src/sim/stories.js');
+  const { state: s } = run([60, 120, 200]);
+  const D = s.day;
+  s.names = {};
+  s.lastCast = {};
+  // 1-16 named long ago, commented today; 17-26 the same, but in yesterday's story; 27-46 the newest names, silent since
+  for (let id = 1; id <= 46; id++) s.names[id] = id <= 26 ? { name: `Old${id}`, day: D - 30, seenDay: D } : { name: `New${id}`, day: D - 10, seenDay: D - 10 };
+  for (let id = 17; id <= 26; id++) s.lastCast[id] = D - 1;
+  const { cast, escort } = storyFor(s, 'royal');
+  assert.equal(cast.length, 6);
+  for (const p of cast) assert.ok(p.id >= 1 && p.id <= 16, `${p.name} commented today and was not cast lately`);
+  // the day's story is remembered for the next turns
+  markCast(s, { id: 'royal', cast, escort, rebel: { id: 40, name: 'New40' }, crowd: [{ id: 41, name: 'New41' }], over: 'cabbage' });
+  for (const p of [...cast, ...escort, { id: 40 }, { id: 41 }]) assert.equal(s.lastCast[p.id], D);
+});

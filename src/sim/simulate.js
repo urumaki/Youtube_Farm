@@ -6,7 +6,7 @@ import { payComment } from './coins.js';
 import { TIERS, BUILDINGS, JOBS, COMMISSIONS, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
 import { world } from './world.js';
 import { dailyEvents } from './events.js';
-import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS } from './stories.js';
+import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } from './stories.js';
 import { pickFeatured, shownJobs, markShown, timelapseDay } from './featured.js';
 import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob } from './scenes.js';
 import { planWall2, wallBlockers, insideWall2, crossesFields } from './wall.js';
@@ -244,6 +244,7 @@ export function planDay(s, prev, diff) {
   }
   diff.story = pickStory(s, { unlocked: diff.unlocked || [], buildingShots: shownBuildings });
   s.story = diff.story;
+  markCast(s, diff.story); // the next days' casts take others first (owner 2026-12-01)
   beginWorkshop(s, diff);
   // the storm brings the rain to the whole video, Christmas Eve the snow
   const sky = { storm: 'rain', christmas: 'snow' }[diff.story?.id];

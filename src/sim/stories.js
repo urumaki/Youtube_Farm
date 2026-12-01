@@ -322,12 +322,33 @@ function built(state, id) {
   return state.buildings.some((b) => b.id === id && b.status === 'done');
 }
 
-/** Named villagers living in the kingdom today, newest first. */
+/**
+ * Named villagers living in the kingdom today, in the order the casts take them (owner 2026-12-01: the same four newest
+ * villagers were in the stories of three days running, while those who comment every day were not seen): first those who
+ * commented in the last ACTIVE_DAYS days (`names[id].seenDay`), the ones not in a story for the longest time first
+ * (`state.lastCast`, never before all), then the latest to comment; then everyone else, newest first.
+ */
+const ACTIVE_DAYS = 7;
 function namedVillagers(state) {
+  const seen = (n) => state.names[n.id]?.seenDay ?? n.day;
+  const active = (n) => seen(n) >= state.day - ACTIVE_DAYS;
+  const cast = (n) => state.lastCast?.[n.id] ?? -Infinity;
   return Object.entries(state.names || {})
     .map(([id, n]) => ({ id: Number(id), name: n.name, job: state.villagers[Number(id)]?.job ?? n.job, day: n.day ?? 0, ...(n.bow ? { bow: true } : {}) }))
     .filter((n) => n.id < state.villagers.length)
-    .sort((a, b) => b.day - a.day || a.id - b.id);
+    .sort((a, b) => active(b) - active(a) || (active(a) && (cast(a) - cast(b) || seen(b) - seen(a))) || b.day - a.day || a.id - b.id);
+}
+
+/** Remember who was in today's story (every named villager in it, its crowds and roles), for the casts of the next days. */
+export function markCast(state, story) {
+  if (!story) return;
+  state.lastCast = { ...(state.lastCast || {}) };
+  const walk = (v) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object' && Number.isInteger(v.id) && typeof v.name === 'string') state.lastCast[v.id] = state.day;
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  for (const [k, v] of Object.entries(story)) if (k !== 'id' && k !== 'step') walk(v);
 }
 
 /** A villager for the cast: a named one when possible (commenters like to see themselves). */

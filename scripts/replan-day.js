@@ -26,6 +26,7 @@ const s = migrate(raw);
 s.storyLog = { ...(prev.storyLog || {}) };
 s.storyArc = prev.storyArc ?? null;
 s.lastShown = { ...(prev.lastShown || {}) };
+s.lastCast = { ...(prev.lastCast || {}) };
 s.sceneLog = { ...(prev.sceneLog || {}) };
 if (!prev.sceneLog) {
   // saves from before the scene log: what the previous video showed (the old rule, see timeline.js)

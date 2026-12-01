@@ -29,6 +29,7 @@
     "storyArc": { "type": ["object", "null"] },
     "featured": { "type": "array" },
     "lastShown": { "type": "object" },
+    "lastCast": { "type": "object" },
     "sceneLog": { "type": "object" },
     "scenes": { "type": ["object", "null"] },
     "wall2": { "type": ["object", "null"] },

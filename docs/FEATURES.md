@@ -715,6 +715,12 @@ Add new owner decisions here.
   first. A shot can show two villagers together (`PAIRS` in `featured.js`, `visit.js`): the guest walks
   into the host's croft and gets something (a sword, a bow, a mended tool, bread...) or brings something
   (flour, wheat, fish, logs); anyone never shown may just drop by. Up to 6 named villagers per video.
+- Story casts take today's commenters, in turn (owner 2026-12-01: the stories of 11-28, 11-29 and 11-30 had the same four
+  newest villagers in their crowds, while those who comment every day said they had not seen themselves in a while):
+  `namedVillagers` in `stories.js` puts first the named villagers who commented in the last 7 days (`names[id].seenDay`), the
+  ones not in a story for the longest time first (`state.lastCast`, the day each was last in a story's cast, crowd or role,
+  written by `markCast` when the day's story is picked), then everyone else, newest first. Test: `story casts: who
+  commented` in `tests/sim.test.js`.
 - Every job gets its turn (owner 2026-11-13; the last 16 days had shown only 10 jobs at work, the same smiths,
   fletchers, farmers and bakers, because most villagers were never shown and every tie went to `INTEREST`):
   - A tie goes to the job whose scenes were seen longest ago (never first, `jobLastShown` in `scenes.js`), then to
@@ -931,6 +937,10 @@ Add new owner decisions here.
     step behind his head, arms flailing; the beekeeper turns to follow him, pointing and shaking with laughter (`cfg.swarm`,
     `once`, 3.8 s). Nobody gets stung on screen.
   - Test: `npm run render -- --real --subs 3140 --gallery "miner:adit,beekeeper:honey,beekeeper:swarm" --gallery-times 0.6,1.3,1.9,2.9,3.6`.
+- From the comments on the day 44-46 videos (owner 2026-12-01, read with yt-dlp; `requests.js`): burning, razing, sacking,
+  pillaging the kingdom makes a rebel; one's own army ("my army", "our little army") asks for no guard ("can I join the
+  army" still does); fighting in the Dungeon ("may I battle in the dungeon with my hawk") asks for no cell, so the hawk
+  makes a falconer. Test: `requests: own armies burning the kingdom` in `tests/sim.test.js`.
 - From the comments on the day 35 video (owner 2026-11-20, read with yt-dlp; `requests.js`): a rebel army of one's own ("my",
   "our") and attacking, invading or besieging the kingdom make a rebel, and a rebel army asks for no guard; hoping or praying
   for no rebellion, or forgiving a rebel, makes none; the Dungeon named as a place ("once the dungeon opens", "at the gate of
