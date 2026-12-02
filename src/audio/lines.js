@@ -277,3 +277,18 @@ export const PAYOFF = {
   pies: ['And the winner? Never eating pie again.'],
   regatta: ['And the rowers? Too tired to stand.'],
 };
+
+// Owner 2026-12-02: the Shorts stall at 1-1.5k views, viewers swipe away in the first seconds, and the narrator opened on
+// the day's news, which tells a new viewer nothing. From HOOK_LINE_FROM the first thing said is one of these: what the
+// kingdom is and what a viewer can do in it, in turn by day. Each fits the first ~2.5 s (spokenLength <= 2.6).
+export const HOOK_LINE_FROM = '2026-12-03';
+export const HOOK_LINES = [
+  'Every villager here is a real subscriber.',
+  'Subscribe, and tomorrow you live here.',
+  'One subscriber, one villager. Is one you?',
+  'Comment a job, and your villager does it.',
+  'This kingdom only grows when you subscribe.',
+  'Your name could be on one of these villagers.',
+  'Comment, and your villager earns gold.',
+  'Each of these people is a real subscriber.',
+];

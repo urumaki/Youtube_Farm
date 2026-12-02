@@ -6,7 +6,7 @@ import { RIDDLE } from '../sim/riddles.js';
 import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
 import { NARRATION_FROM, routineRoles, turn } from './rotation.js';
-import { MORE, CARAVAN_QUIET, WISH, WORK, PAYOFF } from './lines.js';
+import { MORE, CARAVAN_QUIET, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
 import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
@@ -240,6 +240,8 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
     add(line(turn(pool, diff.day, k), args), role, priority, about, null, null);
   };
 
+  // owner 2026-12-02: the first thing said tells a new viewer what the kingdom is (lines.js HOOK_LINES, in turn by day)
+  if (diff.date >= HOOK_LINE_FROM) add(turn(HOOK_LINES, diff.day), 'hook', 10);
   if (!v2) addT(L.open, [diff], 'open', 9);
   else if (say.has('open')) addR([...L.open, ...MORE.open], [diff], 'open', 9, 0);
   const d = diff.delta;
@@ -376,7 +378,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   // fit to ~60-75 words: drop the lowest-priority sentences until short enough
   // same order as the shots: caravan, new buildings, villagers at work, then the rest
   // the comment invitation comes with the named villagers (tavern), so the goal and the call to action keep the end
-  const order = ['open', 'delta', 'caravan', 'story', 'completed', 'unlocked', 'raised', 'requests', 'count', 'person', 'work', 'pair', 'ambient', 'tavern', 'church', 'comment', 'houses', 'rebuilt', 'abandoned', 'ruined', 'milestone', 'event', 'progress', 'weather', 'payoff', 'goal', 'cta'];
+  const order = ['hook', 'open', 'delta', 'caravan', 'story', 'completed', 'unlocked', 'raised', 'requests', 'count', 'person', 'work', 'pair', 'ambient', 'tavern', 'church', 'comment', 'houses', 'rebuilt', 'abandoned', 'ruined', 'milestone', 'event', 'progress', 'weather', 'payoff', 'goal', 'cta'];
   const must = v2 ? MUST_V2 : MUST;
   S.sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
   // between equals, a sentence about a shot of its own stays (it fills that shot)
@@ -684,7 +686,7 @@ const GAP = 0.28, FIRST = 0.38; // the pause between sentences and the first wor
 // never dropped for time: the opening, the story event, the goal and the call to action
 const MUST = new Set(['open', 'delta', 'caravan', 'story', 'goal', 'cta']);
 // from NARRATION_FROM the day line and the newcomers are routine lines (owner 2026-11-25); the story's payoff is kept
-const MUST_V2 = new Set(['caravan', 'story', 'goal', 'payoff', 'cta']);
+const MUST_V2 = new Set(['hook', 'caravan', 'story', 'goal', 'payoff', 'cta']);
 // the last moment the voice may end, video time (synthesize's maxDuration 28.3 s on the narration track, which starts
 // VOICE_DELAY 0.35 s into the video), and how early a line may start before its shot: 0.7 s, while the camera still flies
 // into it (the comment line of day 29 needs that much to stay; day 38 heard lines 1.3 and 1.8 s early)
@@ -770,7 +772,7 @@ const SHOT_OF = {
   houses: (c) => c.kind === 'house' && !c.raised, rebuilt: (c) => c.kind === 'house' && !c.raised, raised: (c) => c.kind === 'house' && c.raised, abandoned: (c) => c.kind === 'loss', ruined: (c) => c.kind === 'loss',
 };
 // fixed parts of the video: the wide shot with the goal (23.5 s) and the call to action (27 s)
-const FIXED_AT = { goal: 23.7, payoff: 23.7, cta: 27.1 };
+const FIXED_AT = { hook: 0, goal: 23.7, payoff: 23.7, cta: 27.1 };
 
 /**
  * Video time at which each sentence should start, so the narrator talks about what is on screen:

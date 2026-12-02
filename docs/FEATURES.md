@@ -93,6 +93,12 @@ Add new owner decisions here.
   building's label, and only a name below the counter: with none (a story shot whose names sit behind the counter) the
   question is left out. `HOOK=1` / `HOOK=0` force it on or off in a test render. The time-lapse, the thumbnail and the
   gallery never show it. Test: `HOOK=1 npm run render -- --day 2026-11-20 --stills 1,3,4.3,4.8`.
+  The spoken hook (owner 2026-12-02: the Shorts stall at 1-1.5k views, viewers swipe away early, and the narrator opened on
+  the day's news, which tells a new viewer nothing): from 2026-12-03 the first thing said, at 0 s, is one line on what the
+  kingdom is and what a viewer can do in it ("Every villager here is a real subscriber.", "Subscribe, and tomorrow you live
+  here.", "Comment a job, and your villager does it."...), in turn by day (`src/audio/lines.js` `HOOK_LINES`, role `hook`,
+  never dropped; each <= 2.6 s). Not in the stories with a script of their own (raid, joust results, takeovers). Test:
+  `tests/hookline.test.js`.
   Narration sentences follow the same order (`src/audio/narration.js`).
   Owner 2026-11-22 (the preview of day 38 heard the shepherd 1.3 s and the bishop 1.8 s before their shots): when the
   script is too long for its shots, the voice pulls lines forward so the rest fits in 30 s. `startsEarly` in `narration.js`
