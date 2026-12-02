@@ -16,7 +16,7 @@ export const MAX_HASHTAGS = 5;
 export const HASHTAGS = false;
 const DESCRIPTION_TAGS = '#subscriberkingdom #medieval #citybuilder #castle';
 // owner 2026-12-01, the coin shop: how the gold works, on every daily video
-export const COINS_LINE = '🪙 Your gold is on your name tag: +10 for each video you comment on. Comment !give 20 to build the next building sooner, !buy sign (60) for a sign with your name at your house.';
+export const COINS_LINE = '🪙 Your gold is on your name tag: +10 for each video you comment on. Comment !give to put 1 gold a day toward the next building, !buy sign (60) for a sign with your name at your house.';
 const hashtags = (text) => (HASHTAGS ? text : text.replace(/\s*#\w+/g, '').trim());
 
 export function metadata(args) {

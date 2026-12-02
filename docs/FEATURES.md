@@ -42,14 +42,16 @@ Add new owner decisions here.
   The coin shop (owner 2026-12-01; spec `docs/superpowers/specs/2026-12-01-coin-shop-design.md`): +5 gold a video from
   that day, +10 from 2026-12-02 (`COIN_PER_VIDEO`; owner: level 10 of a trade after ~1.5 years of comments; still once
   per video however many comments; past balances kept). Two commands, fixed regexes (`giveFromText`, `buyFromText` in
-  `requests.js`; only the number and the item are kept), only from a commenter with a villager, gold never below 0
+  `requests.js`; only the item is kept), only from a commenter with a villager, gold never below 0
   (`spend`):
-  - `!give N` (1-9999; more than one has gives all) to the Treasury (`src/sim/treasury.js`, `state.treasury`): it pays
+  - `!give` to the Treasury (`src/sim/treasury.js`, `state.treasury`). Owner 2026-12-02: 1 gold whatever number follows
+    ("!give 20" gives 1; everyone starts with 100 and could fund a building in a day), once a day for each commenter
+    (Claude's call); a goal the kingdom reaches first loses the gold given for it (it does not pass on). It pays
     for the next goal's building before the kingdom reaches it. First the Hall of Justice (owner's pick: asked for for
     weeks), then the lowest goal not reached or paid for with a building (the Dungeon, the Bank...). Price 1,000, +500
     for each goal paid for. Paid: the goal goes in `state.funded`, its buildings begin like a goal's (tier `funded`), its
     jobs can be asked for (`availableJobs(pop, funded)`), but the goal is not reached (no villager's job changes); the
-    gold over the price starts the next pot. The top giver is the patron (`state.patrons[building]`): once it stands, a
+    next goal starts from nothing. The top giver is the patron (`state.patrons[building]`): once it stands, a
     plaque "PATRON" and the name at its front (`buildings.js`), and the narrator says how many paid for it.
   - `!buy sign` (60 gold, once): `names[id].sign`; a plain sign on a post before the house in every video (`houses.js`
     `SIGN`), and from the next day, two a day, a short shot (`stories/sign.js`): the camera on the sign, "HOME OF" and

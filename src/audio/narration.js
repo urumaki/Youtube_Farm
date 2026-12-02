@@ -12,7 +12,7 @@ import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
-const TREASURY_LINES = [(b) => `Comment exclamation mark give and a number, and your gold builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
+const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
 
 const L = {
   open: [

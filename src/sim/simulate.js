@@ -333,7 +333,8 @@ function assignNames(s, commenters, blocked, diff) {
   const parties = trialData ? { accused: s.names[trialData.accused?.id]?.author, accuser: s.names[trialData.accuser?.id]?.author } : null;
   if (parties) s.trialLikes ??= { accused: null, accuser: null };
   diff.coins = 0; // owner 2026-11-25: coins paid today (src/sim/coins.js)
-  diff.gifts = 0; // owner 2026-12-01: gold given to the Treasury today ("!give N", src/sim/treasury.js)
+  diff.gifts = 0; // owner 2026-12-01: gold given to the Treasury today ("!give", 1 each, src/sim/treasury.js)
+  const gaveToday = new Set();
   diff.funded = null; // a goal the Treasury paid for today
   diff.signsBought = []; // villagers who bought a sign today ("!buy sign")
   refreshTreasury(s);
@@ -392,8 +393,9 @@ function assignNames(s, commenters, blocked, diff) {
       const q = id === undefined ? s.nameQueue.find((n) => n.author === c.author) : null;
       // owner 2026-11-14: the day the commenter last wrote (the trial's parties are picked among the latest, stories.js)
       if (id !== undefined) s.names[id].seenDay = s.day; else if (q) q.seenDay = s.day;
-      // owner 2026-12-01, the coin shop: "!give N" to the Treasury, only from a commenter with a villager
-      if (c.give && id !== undefined) diff.gifts += donate(s, c.author, c.give, diff);
+      // owner 2026-12-01, the coin shop: "!give" to the Treasury, only from a commenter with a villager; owner 2026-12-02:
+      // 1 gold, once a day for each commenter (Claude's call: more comments in a day do not give more)
+      if (c.give && id !== undefined && !gaveToday.has(c.author)) { gaveToday.add(c.author); diff.gifts += donate(s, c.author, diff); }
       // "!buy sign": a sign with the name at the gate, once, for SIGN_PRICE gold (never on credit)
       if (c.buy === 'sign' && id !== undefined && s.names[id].sign === undefined && goldOf(s, c.author) >= SIGN_PRICE) {
         spend(s, c.author, SIGN_PRICE);

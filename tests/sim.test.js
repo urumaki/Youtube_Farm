@@ -2231,15 +2231,15 @@ test('coins: +10 a video, spend never below 0 (owner 2026-12-01; +10 from 2026-1
   assert.equal(goldOf(s, 'nobody yet'), 70);
 });
 
-test('requests: !give and !buy sign (owner 2026-12-01)', async () => {
+test('requests: !give and !buy sign (owner 2026-12-01; owner 2026-12-02: a "!give" is 1 gold, whatever the number)', async () => {
   const { giveFromText, buyFromText } = await import('../src/sim/requests.js');
-  for (const [t, n] of [['!give 20', 20], ['! give 20 for the court', 20], ['!give20', 20], ['!GIVE 9999', 9999], ['take my gold !give 5', 5]]) assert.equal(giveFromText(t), n, t);
-  for (const t of ['give 20', '!give', '!give 0', '!give 10000', 'I give 20 thanks', '!give -5']) assert.equal(giveFromText(t), null, t);
+  for (const t of ['!give 20', '! give 20 for the court', '!give20', '!GIVE 9999', 'take my gold !give 5', '!give', '!give 10000']) assert.equal(giveFromText(t), 1, t);
+  for (const t of ['give 20', 'I give 20 thanks', '!giveaway', '!given']) assert.equal(giveFromText(t), null, t);
   for (const t of ['!buy sign', '!buy a sign', '! buy sign please', '!BUY SIGN']) assert.equal(buyFromText(t), 'sign', t);
   for (const t of ['buy sign', '!buy the mine', '!buy', '!buy signs of life']) assert.equal(buyFromText(t), null, t);
 });
 
-test('treasury: "!give" funds the Hall of Justice early, then the next goal (owner 2026-12-01)', async () => {
+test('treasury: "!give" puts 1 gold in, once a day; the Hall of Justice early, then the next goal (owner 2026-12-01, 2026-12-02)', async () => {
   const { availableJobs } = await import('../src/sim/requests.js');
   const { FIRST_PRICE, PRICE_STEP } = await import('../src/sim/treasury.js');
   assert.equal(FIRST_PRICE, 1000);
@@ -2250,34 +2250,52 @@ test('treasury: "!give" funds the Hall of Justice early, then the next goal (own
   s = advance(s, { subscribers: 40, date: '2026-01-03', commenters: [C('UCa', 'Anna', '2026-01-02T10:00:00Z'), C('UCb', 'Bruno', '2026-01-02T11:00:00Z'), C('UCq', 'Queued', '2026-01-02T12:00:00Z')] }).state;
   assert.equal(s.treasury.goal, 'court');
   assert.equal(s.treasury.price, 1000);
-  s.coins.UCa.gold = 700;
-  s.coins.UCb.gold = 700;
-  const r = advance(s, { subscribers: 40, date: '2026-01-04', commenters: [
-    C('UCa', 'Anna', '2026-01-03T10:00:00Z', { give: 600 }),
-    C('UCb', 'Bruno', '2026-01-03T11:00:00Z', { give: 600 }),
-    C('UCa', 'Anna', '2026-01-03T12:00:00Z', { give: 500 }), // only 100 left
+  // owner 2026-12-02: a "!give" costs 1 gold and puts 1 in, whatever number was written; one a day for each commenter
+  const before = s.coins.UCa.gold;
+  let r = advance(s, { subscribers: 40, date: '2026-01-04', commenters: [
+    C('UCa', 'Anna', '2026-01-03T10:00:00Z', { give: 1 }), C('UCa', 'Anna', '2026-01-03T12:00:00Z', { give: 1 }),
+    C('UCb', 'Bruno', '2026-01-03T11:00:00Z', { give: 1 }),
+  ] });
+  s = r.state;
+  assert.equal(s.coins.UCa.gold, before - 1);
+  assert.equal(s.treasury.raised, 2);
+  assert.equal(r.diff.gifts, 2);
+  // the last gold pays for the goal: Bruno gave most, he is the patron
+  s.treasury.raised = 998;
+  s.treasury.givers = { UCa: 400, UCb: 598 };
+  r = advance(s, { subscribers: 40, date: '2026-01-05', commenters: [
+    C('UCa', 'Anna', '2026-01-04T10:00:00Z', { give: 1 }), C('UCb', 'Bruno', '2026-01-04T11:00:00Z', { give: 1 }),
   ] });
   s = r.state;
   assert.deepEqual(s.funded, ['court']);
-  assert.equal(s.coins.UCa.gold, 0);
-  assert.equal(s.coins.UCb.gold, 100);
-  assert.equal(r.diff.gifts, 1300);
   assert.equal(r.diff.funded.tier, 'court');
   assert.equal(r.diff.funded.givers, 2);
-  assert.equal(s.names[r.diff.funded.patron].author, 'UCa', 'the top giver is the patron');
+  assert.equal(s.names[r.diff.funded.patron].author, 'UCb', 'the top giver is the patron');
   assert.ok(s.buildings.some((b) => b.id === 'court') || s.buildQueue.some((q) => q.id === 'court' && q.tier === 'funded'));
   assert.ok(!s.unlockedTiers.includes('court'), 'the tier itself is not reached');
   assert.ok(availableJobs(40, s.funded).has('judge'));
   assert.ok(!availableJobs(40).has('judge'));
-  // the 300 over the price start the next goal's pot, at the next price
+  // the next goal starts from nothing, at the next price
   assert.notEqual(s.treasury.goal, 'court');
-  assert.equal(s.treasury.raised, 300);
+  assert.equal(s.treasury.raised, 0);
   assert.equal(s.treasury.price, 1500);
-  assert.equal(r.diff.treasury.raised, 300);
   // the court is built once, and reaching its tier later queues nothing again
-  for (let d = 5; d < 12; d++) s = advance(s, { subscribers: 40, date: `2026-01-${String(d).padStart(2, '0')}` }).state;
+  for (let d = 6; d < 13; d++) s = advance(s, { subscribers: 40, date: `2026-01-${String(d).padStart(2, '0')}` }).state;
   assert.equal(s.buildings.filter((b) => b.id === 'court').length, 1);
   assert.equal(s.buildings.find((b) => b.id === 'court').status, 'done');
+});
+
+test('treasury: a goal the kingdom reaches first loses the gold given for it (owner 2026-12-02)', async () => {
+  const { refreshTreasury } = await import('../src/sim/treasury.js');
+  const s = { subscriberCount: 3300, funded: [], treasury: { goal: 'court', raised: 40, price: 1000, givers: { UCa: 40 } } };
+  refreshTreasury(s);
+  assert.equal(s.treasury.goal, 'court', 'the court (3,400) is not reached at 3,300');
+  assert.equal(s.treasury.raised, 40);
+  s.subscriberCount = 3400;
+  refreshTreasury(s);
+  assert.notEqual(s.treasury.goal, 'court');
+  assert.equal(s.treasury.raised, 0, 'the gold does not pass to the next goal');
+  assert.deepEqual(s.treasury.givers, {});
 });
 
 test('treasury: no villager, no goal left (owner 2026-12-01)', async () => {
@@ -2288,13 +2306,13 @@ test('treasury: no villager, no goal left (owner 2026-12-01)', async () => {
   // a commenter still waiting for a villager gives nothing
   s.nameQueue.push({ name: 'Waiting', author: 'UCw', seenDay: s.day });
   s.namedAuthors.push('UCw');
-  const r = advance(s, { subscribers: 40, date: '2026-01-03', commenters: [{ author: 'UCw', name: 'Waiting', at: '2026-01-02T10:00:00Z', wants: [], give: 50 }] });
+  const r = advance(s, { subscribers: 40, date: '2026-01-03', commenters: [{ author: 'UCw', name: 'Waiting', at: '2026-01-02T10:00:00Z', wants: [], give: 1 }] });
   assert.equal(r.diff.gifts, 0);
   // every goal funded: "!give" takes nothing
   const t = r.state;
   t.funded = TIERS.filter((x) => x.buildings.length).map((x) => x.id);
   t.treasury = { goal: null, raised: 0, price: 1000, givers: {} };
-  assert.equal(donate(t, 'UCa', 50, { gifts: 0 }), 0);
+  assert.equal(donate(t, 'UCa', { gifts: 0 }), 0);
   assert.equal(t.coins?.UCa?.gold ?? 100, 100);
 });
 
