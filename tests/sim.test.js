@@ -2109,7 +2109,7 @@ test('requests: companions, congratulations and "change to become" (owner 2026-1
   assert.deepEqual(wantsFromText('can I become a militia man?'), ['guard']);
 });
 
-test('gold coins: 100 to start, +5 for each later video a villager comments on, once per video (owner 2026-11-25)', async () => {
+test('gold coins: 100 to start, +10 for each later video a villager comments on, once per video (owner 2026-11-25)', async () => {
   const { goldOf, START_GOLD } = await import('../src/sim/coins.js');
   let s = genesis({ seed: 3, date: '2026-01-01' });
   s = advance(s, { subscribers: 40, date: '2026-01-02' }).state;
@@ -2120,12 +2120,12 @@ test('gold coins: 100 to start, +5 for each later video a villager comments on, 
     C('UCa', 'Anna', '2026-01-03T10:00:00Z', 'bbbbbbbbbbb'), C('UCa', 'Anna', '2026-01-03T10:05:00Z', 'bbbbbbbbbbb'), C('UCa', 'Anna', '2026-01-03T10:06:00Z', 'aaaaaaaaaaa'),
     C('UCb', 'Bruno', '2026-01-03T11:00:00Z', 'bbbbbbbbbbb'), C('UCc', 'Carla', '2026-01-03T12:00:00Z', 'not a video id!'),
   ] });
-  assert.equal(goldOf(r.state, 'UCa'), 105, 'five coins for the new video, none for the old one or the second comment');
-  assert.equal(r.diff.coins, 5);
+  assert.equal(goldOf(r.state, 'UCa'), 110, 'ten coins for the new video, none for the old one or the second comment (owner 2026-12-02: never +20)');
+  assert.equal(r.diff.coins, 10);
   assert.equal(goldOf(r.state, 'UCb'), 100);
   r = advance(r.state, { subscribers: 40, date: '2026-01-05', commenters: [C('UCa', 'Anna', '2026-01-04T10:00:00Z', 'ccccccccccc'), C('UCc', 'Carla', '2026-01-04T10:00:00Z', 'ccccccccccc')] });
-  assert.equal(goldOf(r.state, 'UCa'), 110);
-  assert.equal(goldOf(r.state, 'UCc'), 105, 'a villager named before the coins existed counts from their first coin');
+  assert.equal(goldOf(r.state, 'UCa'), 120);
+  assert.equal(goldOf(r.state, 'UCc'), 110, 'a villager named before the coins existed counts from their first coin');
   // an old save without coins: everyone has 100
   const old = migrate(JSON.parse(JSON.stringify({ ...r.state, coins: undefined })));
   assert.equal(goldOf(old, 'UCa'), 100);
@@ -2214,16 +2214,17 @@ test('story casts: who commented in the last days first, the ones not cast latel
   for (const p of [...cast, ...escort, { id: 40 }, { id: 41 }]) assert.equal(s.lastCast[p.id], D);
 });
 
-test('coins: +5 a video, spend never below 0 (owner 2026-12-01)', async () => {
+test('coins: +10 a video, spend never below 0 (owner 2026-12-01; +10 from 2026-12-02)', async () => {
   const { payComment, goldOf, spend, COIN_PER_VIDEO, SIGN_PRICE } = await import('../src/sim/coins.js');
-  assert.equal(COIN_PER_VIDEO, 5);
+  assert.equal(COIN_PER_VIDEO, 10);
   assert.equal(SIGN_PRICE, 60);
   const s = {};
   payComment(s, 'A', 'aaaaaaaaaaa', { first: true });
   payComment(s, 'A', 'bbbbbbbbbbb');
-  assert.equal(goldOf(s, 'A'), 105);
+  payComment(s, 'A', 'bbbbbbbbbbb');
+  assert.equal(goldOf(s, 'A'), 110, 'two comments on one video: +10, not +20');
   assert.equal(spend(s, 'A', 60), 60);
-  assert.equal(spend(s, 'A', 60), 45);
+  assert.equal(spend(s, 'A', 60), 50);
   assert.equal(goldOf(s, 'A'), 0);
   assert.equal(spend(s, 'A', 10), 0);
   assert.equal(spend(s, 'nobody yet', 30), 30, 'a wallet not met yet has the 100 to start');

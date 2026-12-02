@@ -1,11 +1,11 @@
 // Owner 2026-11-25: gold coins, so commenters come back. Every commenter with a villager starts with 100 gold; each later
-// video they comment on gives COIN_PER_VIDEO (once per video, however many comments; +1 until 2026-12-01, then +5).
+// video they comment on gives COIN_PER_VIDEO (once per video, however many comments; +1 until 2026-12-01, +5 on 2026-12-01, then +10).
 // Owner 2026-12-01: the gold is spent in the coin shop: "!give N" to the Treasury (treasury.js), "!buy sign" (simulate.js). Kept by author in `state.coins`:
 // { <author channel id>: { gold, videos: [the video ids already counted, the latest KEEP] } }. Only the author id and the
 // video id of a comment are used, never its text. Backfilled from day 1 by scripts/backfill-coins.js.
 
 export const START_GOLD = 100;
-export const COIN_PER_VIDEO = 5; // owner 2026-12-01 (was 1)
+export const COIN_PER_VIDEO = 10; // owner 2026-12-02 (was 5 from 2026-12-01, 1 before): level 10 of a trade (5,500 gold) after ~1.5 years
 export const SIGN_PRICE = 60; // a sign with the name at the gate (owner 2026-12-01)
 export const VIDEO_RE = /^[A-Za-z0-9_-]{11}$/;
 const KEEP = 40;

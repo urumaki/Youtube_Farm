@@ -40,7 +40,8 @@ Add new owner decisions here.
   a gold coin and the number (`overlay.js` `.gold`, looked up by name; a name two villagers share shows none). `diff.coins`:
   coins paid that day. Test: "gold coins" in `tests/sim.test.js`; stills `npm run render -- --real --subs N --stills 6`.
   The coin shop (owner 2026-12-01; spec `docs/superpowers/specs/2026-12-01-coin-shop-design.md`): +5 gold a video from
-  that day (`COIN_PER_VIDEO`; past balances kept). Two commands, fixed regexes (`giveFromText`, `buyFromText` in
+  that day, +10 from 2026-12-02 (`COIN_PER_VIDEO`; owner: level 10 of a trade after ~1.5 years of comments; still once
+  per video however many comments; past balances kept). Two commands, fixed regexes (`giveFromText`, `buyFromText` in
   `requests.js`; only the number and the item are kept), only from a commenter with a villager, gold never below 0
   (`spend`):
   - `!give N` (1-9999; more than one has gives all) to the Treasury (`src/sim/treasury.js`, `state.treasury`): it pays
@@ -55,7 +56,7 @@ Add new owner decisions here.
     the name, then back to the house, the villager waving, two neighbours clapping (`diff.signs`).
   Explaining it: the Treasury's decree, read once from 2026-12-01 (story `treasury`, the crier's dais, title "The Royal
   Treasury opens 🪙", the coin card's three lines one by one); every day the coin card from 21.0 to 23.4 s (`overlay.js`
-  `.coins`: +5 a video, the Treasury's pot and bar, the commands); the comment line of the narration, on its days, says
+  `.coins`: the gold a video, the Treasury's pot and bar, the commands); the comment line of the narration, on its days, says
   how to give; every description carries `COINS_LINE` (`src/publish/index.js`); the owner pins a comment with it.
   Tests: "coins: +5", "!give and !buy sign", "treasury:", "signs:", "the Treasury decree" (`tests/sim.test.js`),
   `tests/publish.test.js`, `tests/audio.test.js`. Stills: `npm run render -- --real --subs N --signs 2 --treasury 340/1000
