@@ -4,6 +4,7 @@ import { cleanName, isOffensive, looksLikeCode } from './names.js';
 import { availableJobs } from './requests.js';
 import { payComment, COIN_PER_VIDEO, SIGN_PRICE, goldOf, spend } from './coins.js';
 import { refreshTreasury, donate, treasuryCard } from './treasury.js';
+import { buyLevel, levelsToShow } from './levels.js';
 import { TIERS, BUILDINGS, JOBS, COMMISSIONS, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
 import { world } from './world.js';
 import { dailyEvents } from './events.js';
@@ -258,6 +259,7 @@ export function planDay(s, prev, diff) {
     diff.avoidJobs = [];
     diff.featured = s.featured = [];
     diff.signs = [];
+    diff.levels = [];
     const log = { ...(s.sceneLog || {}) };
     diff.scenes = s.scenes = planScenes(s, { featured: [], tavern: false, church: false, avoidJobs: [], buildingShots: 0 });
     s.sceneLog = log;
@@ -283,6 +285,8 @@ export function planDay(s, prev, diff) {
   s.featured = diff.featured;
   // owner 2026-12-01: the signs bought ("!buy sign"), shown from the day after, two a day (stories/sign.js)
   diff.signs = takeover ? [] : signsToShow(s);
+  // owner 2026-12-02: the trade levels bought, in what the signs left of the two shots a day (stories/level.js)
+  diff.levels = takeover ? [] : levelsToShow(s, SIGNS_A_DAY - diff.signs.length);
   markShown(s, diff.featured);
   diff.scenes = planScenes(s, { featured: diff.featured, tavern, church, avoidJobs: diff.avoidJobs, buildingShots: Math.min(2, shownBuildings), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });
   s.scenes = diff.scenes;
@@ -337,6 +341,7 @@ function assignNames(s, commenters, blocked, diff) {
   const gaveToday = new Set();
   diff.funded = null; // a goal the Treasury paid for today
   diff.signsBought = []; // villagers who bought a sign today ("!buy sign")
+  diff.levelsBought = []; // owner 2026-12-02: trade levels bought today ("!upgrade", src/sim/levels.js)
   refreshTreasury(s);
   diff.newCommenters = 0; // people commenting for the first time (no story on busy days, stories.js)
   // names are untrusted: cleaned to letters, digits and . _ -, never one that reads like code or an instruction
@@ -402,6 +407,8 @@ function assignNames(s, commenters, blocked, diff) {
         s.names[id].sign = s.day;
         diff.signsBought.push(Number(id));
       }
+      // owner 2026-12-02: "!upgrade", the next level of the villager's trade (one a day, the full price only)
+      if (c.upgrade && id !== undefined) { const lv = buyLevel(s, id, c.author); if (lv) diff.levelsBought.push({ id: Number(id), level: lv }); }
       if (call && id !== undefined && s.names[id].name !== call) {
         diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call });
         s.names[id].name = call;

@@ -288,9 +288,11 @@ export function giveTitle(state, id, title) {
 
 /** The line under a name tag's name: the owner's title, "Apprentice Judge · at 3,400", or the job. */
 export function tagSub(n, job = n.job) {
-  if (n.title && n.titleJob === job) return n.title;
-  if (job === 'apprentice' && n.wants) return apprenticeLabel(n.wants);
-  return JOBS[job]?.label || job || '';
+  // owner 2026-12-02, trade levels: " · LV n" after the job or title (src/sim/levels.js)
+  const lv = n.level > 0 ? ` · LV ${Math.min(10, n.level)}` : '';
+  if (n.title && n.titleJob === job) return n.title + lv;
+  if (job === 'apprentice' && n.wants) return apprenticeLabel(n.wants) + lv;
+  return (JOBS[job]?.label || job || '') + lv;
 }
 
 /**
@@ -387,6 +389,14 @@ export function voteFromText(text) {
 /** 1 when the comment gives to the Treasury ("!give", "!give 20": always 1 gold, owner 2026-12-02), else null. */
 export function giveFromText(text) {
   return GIVE_RE.test(plainText(text)) ? 1 : null;
+}
+
+// owner 2026-12-02, trade levels (src/sim/levels.js): "!upgrade" buys the next level of the villager's trade
+const UPGRADE_RE = /(?:^|\s)!\s*upgrade(?![\p{L}\p{N}_])/iu;
+
+/** True when the comment asks for the next trade level ("!upgrade"), else null. */
+export function upgradeFromText(text) {
+  return UPGRADE_RE.test(plainText(text)) ? true : null;
 }
 
 /** The item a comment buys ("!buy sign"), or null. */

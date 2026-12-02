@@ -1,0 +1,56 @@
+// Trade levels (owner 2026-12-02, docs/superpowers/specs/2026-12-02-trade-levels-design.md): "!upgrade" in a comment buys
+// the next of ten levels of the villager's trade, level n for 100 x n gold (5,500 for all ten; ~1.5 years at +10 a video).
+// One level a day, only with the full price. The level belongs to the villager (names[id].level), not to the job: after a
+// job change the new trade shows the same level. The pieces of each level are drawn by src/render/scene/levels.js; the
+// day after a purchase a short shot shows the new piece (stories/level.js), two shots a day at most with the signs.
+import { goldOf, spend } from './coins.js';
+
+export const LEVEL_MAX = 10;
+export const LEVEL_SHOT_DAYS = 7; // a purchase not shown within a week gets no shot (its piece still shows every video)
+
+/** The price of level n. */
+export const levelPrice = (n) => 100 * n;
+
+/** A villager's level, 0 to LEVEL_MAX. */
+export const levelOf = (s, id) => Math.max(0, Math.min(LEVEL_MAX, Number(s.names?.[id]?.level) || 0));
+
+/** The trade whose ladder a villager shows: their job, or for an apprentice the trade they wait for. */
+export function ladderJob(s, id) {
+  const job = s.villagers?.[id]?.job ?? s.names?.[id]?.job;
+  return job === 'apprentice' && s.names?.[id]?.wants ? s.names[id].wants : job;
+}
+
+/** The trades whose ten pieces are built (waves, owner 2026-12-02); the others get the level on the tag, no shot yet. */
+export const HAS_LADDER = new Set(['guard', 'blacksmith', 'farmer', 'baker', 'merchant', 'fisherman']);
+
+/**
+ * "!upgrade" from the commenter of villager `id` today: the next level when they have its full price and bought none
+ * today. Returns the new level, or 0.
+ */
+export function buyLevel(s, id, author) {
+  const n = s.names?.[id];
+  if (!n || n.levelDay === s.day) return 0;
+  const next = levelOf(s, id) + 1;
+  if (next > LEVEL_MAX || goldOf(s, author) < levelPrice(next)) return 0;
+  spend(s, author, levelPrice(next));
+  n.level = next;
+  n.levelDay = s.day;
+  delete n.levelShown;
+  return next;
+}
+
+/**
+ * The purchase shots for today, `room` at most (what the signs left of the two a day): bought before today, not shown
+ * yet (or shown today: a day planned again shows the same), within LEVEL_SHOT_DAYS, of a trade with its ladder; the
+ * highest level first, then the oldest purchase.
+ */
+export function levelsToShow(s, room) {
+  const out = Object.entries(s.names || {})
+    .map(([id, n]) => ({ id: Number(id), n }))
+    .filter(({ id, n }) => n.level > 0 && n.levelDay !== undefined && n.levelDay < s.day && s.day - n.levelDay <= LEVEL_SHOT_DAYS
+      && (n.levelShown === undefined || n.levelShown === s.day) && s.villagers[id] && HAS_LADDER.has(ladderJob(s, id)))
+    .sort((a, b) => b.n.level - a.n.level || a.n.levelDay - b.n.levelDay || a.id - b.id)
+    .slice(0, Math.max(0, room));
+  for (const { n } of out) n.levelShown = s.day;
+  return out.map(({ id, n }) => ({ id, name: n.name, level: n.level, job: ladderJob(s, id), house: s.villagers[id].house }));
+}
