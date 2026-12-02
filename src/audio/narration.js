@@ -8,6 +8,8 @@ import { featuredPeople, visitItem } from '../sim/featured.js';
 import { NARRATION_FROM, routineRoles, turn } from './rotation.js';
 import { MORE, CARAVAN_QUIET, WISH, WORK, PAYOFF } from './lines.js';
 import { COIN_PER_VIDEO } from '../sim/coins.js';
+import { waitingList, tierOfJob } from '../sim/requests.js';
+import { goalBuilding } from '../sim/treasury.js';
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
 const TREASURY_LINES = [(b) => `Comment exclamation mark give and a number, and your gold builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
@@ -267,7 +269,22 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   if (!v2 && granted.length) add(pick(L.granted)(granted.length, job(g0.job)), 'requests', 9, g0.job);
   if (wished) addR(WISH, [job(wished.job)], 'requests', 9, 5, wished.job);
   if (!v2 && waiting.length) add(pick(L.apprentice)(waiting.length), 'requests', 6);
-  if (v2 && waiting.length && people.some((p) => p.job === 'apprentice')) add(pick(L.apprentice)(waiting.length), 'requests', 6, 'apprentice');
+  // owner 2026-12-02, the waiting list: an apprentice on screen (asked today, or shown for a complaint) hears when the trade
+  // arrives, counted over every apprentice waiting for that goal (waitingList in requests.js)
+  const app = v2 && people.find((p) => p.job === 'apprentice' && state.names?.[p.id]?.wants);
+  const wait = app && waitingList(state).find((w) => w.tier === tierOfJob(state.names[app.id].wants)?.id);
+  if (wait) {
+    const head = `${wait.count === 1 ? 'One apprentice waits' : `${wait.count} apprentices wait`} for ${bname(goalBuilding(wait.tier))}`;
+    const at = `${wait.at.toLocaleString('en-US')} subscribers`;
+    const short = `${head}, at ${at}.`;
+    const long = wait.gold ? `${head}: ${at}, or ${wait.gold.toLocaleString('en-US')} gold in the Treasury.` : short;
+    // a short shot (2.6 s on 2026-12-01; a number costs time, spokenLength) takes the shortest: "The judge comes at 3,400!", "Judges at 3,400!"
+    const tiny = `The ${job(state.names[app.id].wants)} comes at ${wait.at.toLocaleString('en-US')}!`;
+    const plural = job(state.names[app.id].wants).replace(/y$/, 'ie') + 's';
+    const tiniest = `${cap(plural)} at ${wait.at.toLocaleString('en-US')}!`;
+    add(long, 'requests', 8, 'apprentice', null, [long, short, tiny, tiniest]);
+  }
+  else if (v2 && waiting.length && people.some((p) => p.job === 'apprentice')) add(pick(L.apprentice)(waiting.length), 'requests', 6, 'apprentice');
   if ((diff.promoted || []).length) add(pick(L.promoted)(job(diff.promoted[0].job)), 'requests', 8, diff.promoted[0].job);
   const welcomed = featured ? (diff.named || []).filter((v) => featured.some((f) => f.today && f.job === v.job)) : (diff.named || []).slice(0, 3);
   // one welcome per shot: the host named today, else the guest (two welcomes over one shot ran into the next shots)
@@ -285,6 +302,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   }
   // what each villager on screen is doing (src/audio/lines.js WORK), over their shot
   if (v2) for (const f of diff.featured || []) {
+    if (wait && f.job === 'apprentice') continue; // the waiting line is said over the apprentice (owner 2026-12-02)
     const v = diff.scenes?.variants?.[f.id];
     const pool = (v && WORK[`${f.job}:${v}`]) || WORK[f.job] || WORK[mergedJob(f.job)];
     if (pool) addR(pool, [], 'work', 6, f.id, f.job);

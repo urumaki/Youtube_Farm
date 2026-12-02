@@ -55,6 +55,8 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 - `node scripts/viewer.js` — free camera on the scene (`window.__controls`).
 - `node scripts/ennoble.js "<name>" [--day N] [--list]` — the owner makes a villager a Noble (throne room, then their manor
   with the sign "Noble" and the name); queued in `state.ennoble`, commit and push state/ after.
+- `node scripts/title.js "<name>" "<Title>"` — the owner gives a trade title ("Potato Merchant") shown on the name tag while
+  the villager keeps that job; never royal or noble. Commit and push state/ after.
 - `node scripts/replan-day.js <day> [--save]`, `node scripts/republish-day.js <day>` — plan a saved day again; upload a
   re-render (replacing a published video is the owner's call).
 - `npm run auth:youtube -- --save` — one-time OAuth refresh token (owner runs it on their PC).

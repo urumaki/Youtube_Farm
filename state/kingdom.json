@@ -23015,7 +23015,9 @@
    "job": "merchant",
    "requestDay": 47,
    "complainDay": 47,
-   "seenDay": 47
+   "seenDay": 47,
+   "title": "Potato Merchant",
+   "titleJob": "merchant"
   },
   "937": {
    "name": "Terra_4",

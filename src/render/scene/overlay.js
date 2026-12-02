@@ -2,6 +2,7 @@
 // no key text in the top 220 px, the bottom 380 px or the right 160 px of the 1080x1920 frame.
 import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
+import { tagSub } from '../../sim/requests.js';
 import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE } from '../../sim/coins.js';
 import { UPDATE_END, WIDE_END } from './timeline.js';
 
@@ -135,7 +136,8 @@ export function createOverlay(root, data) {
   const credits = $('.credits'), roll = $('.roll');
   const job = (n, id) => {
     const j = data.state.villagers?.[id]?.job ?? n.job;
-    return j === 'apprentice' && n.wants ? `Apprentice ${JOBS[n.wants]?.label || n.wants}` : JOBS[j]?.label || j || '';
+    // owner 2026-12-02: the owner's trade title, the waiting list ("Apprentice Judge · at 3,400"), or the job (requests.js tagSub)
+    return tagSub(n, j);
   };
   // owner 2026-11-25: each name tag shows the villager's gold (by name; a name two villagers share shows none)
   const goldBy = new Map(), twice = new Set();

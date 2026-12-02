@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { BUILDINGS, JOBS, tavernScene } from '../../sim/tiers.js';
 import { CASTLE } from '../../sim/world.js';
+import { tagSub } from '../../sim/requests.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
 import { NIGHT_STORIES, storyCue } from './stories/index.js';
 import { RAID_SHOTS } from './stories/raid.js';
 import { joustShots } from './stories/grandjoust.js';
@@ -165,7 +166,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const usedVariants = new Set();
   let crofts = 0;
   // the winner of the guards' tournament is the Captain of the Guard (owner 2026-10-25, state.guardCaptain)
-  const jobSub = (n) => (n.job === 'apprentice' && n.wants ? `Apprentice ${jobLabel(n.wants)}` : n.id === state.guardCaptain && n.job === 'guard' ? 'Captain of the Guard' : jobLabel(n.job));
+  const jobSub = (n) => (n.id === state.guardCaptain && n.job === 'guard' ? 'Captain of the Guard' : tagSub(n));
   for (const { f, n, g } of shots) {
     const apprentice = n.job === 'apprentice' && n.wants;
     const sceneJob = apprentice ? n.wants : n.job;

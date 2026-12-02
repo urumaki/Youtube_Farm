@@ -261,6 +261,56 @@ export function tierOfJob(job) {
   return TIERS.find((t) => [...t.unique, ...Object.keys(t.pool)].some((j) => mergedJob(j) === job)) || null;
 }
 
+// The waiting list (owner 2026-12-02, from the comments of 2026-11-28..30: those asking every day felt ignored, yet most
+// were apprentices waiting for a trade the kingdom has not reached): the name tag and the narrator say when it arrives.
+/** An apprentice's name tag: "Apprentice Judge · at 3,400" (the subscribers of the goal that brings the trade). */
+export function apprenticeLabel(wants) {
+  const t = tierOfJob(wants);
+  return `Apprentice ${JOBS[wants]?.label || wants}${t ? ` · at ${t.at.toLocaleString('en-US')}` : ''}`;
+}
+
+// A trade title the owner gives by hand (owner 2026-12-02: lorenzo4797, the merchant who asked every day for the potato
+// monopoly, is the "Potato Merchant"; scripts/title.js): names[id].title, shown while the villager keeps that job
+// (names[id].titleJob). Never from a comment, never a royal or noble title (CLAUDE.md).
+const NOT_TITLE = /\b(king|queen|prince|princess|lord|lady|duke|duchess|earl|count|countess|baron|baroness|marquis|noble|royal|emperor|empress|sir|dame|majesty|highness|knight|cavalier|captain)\b/i;
+
+/** Sets the owner's title on villager `id` for their current job; throws on a royal, noble or earned title. */
+export function giveTitle(state, id, title) {
+  const n = state.names?.[id];
+  const t = String(title || '').trim();
+  if (!n) throw new Error(`no villager #${id}`);
+  if (!/^[A-Za-z][A-Za-z' -]{1,29}$/.test(t)) throw new Error(`"${t}": letters, spaces, ' and - only, 2-30 characters`);
+  if (NOT_TITLE.test(t)) throw new Error(`"${t}": no royal, noble or earned titles (owner's rule)`);
+  n.title = t;
+  n.titleJob = n.job;
+  return t;
+}
+
+/** The line under a name tag's name: the owner's title, "Apprentice Judge · at 3,400", or the job. */
+export function tagSub(n, job = n.job) {
+  if (n.title && n.titleJob === job) return n.title;
+  if (job === 'apprentice' && n.wants) return apprenticeLabel(n.wants);
+  return JOBS[job]?.label || job || '';
+}
+
+/**
+ * The apprentices waiting, by the goal that brings their trade, nearest first: [{ tier, at, goal, count, gold? }]
+ * (gold: what the Treasury still needs when it saves for that goal).
+ */
+export function waitingList(state) {
+  const by = new Map();
+  for (const n of Object.values(state.names || {})) {
+    const t = n.job === 'apprentice' && n.wants ? tierOfJob(n.wants) : null;
+    if (!t) continue;
+    if (!by.has(t.id)) {
+      const tr = state.treasury;
+      by.set(t.id, { tier: t.id, at: t.at, goal: t.goal, count: 0, ...(tr?.goal === t.id ? { gold: Math.max(0, tr.price - tr.raised) } : {}) });
+    }
+    by.get(t.id).count += 1;
+  }
+  return [...by.values()].sort((a, b) => a.at - b.at);
+}
+
 // "I can't see myself", "my name wasn't there", "dove sono?": the commenter did not find their villager in
 // the last short. Owner (2026-10-21): they come first in the next one (src/sim/featured.js).
 // Owner (2026-10-27): so do those asking to be seen, "Day 3 of asking to be a baker", "am I a guard?", "what job do I have",

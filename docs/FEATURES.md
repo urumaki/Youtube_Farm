@@ -622,7 +622,23 @@ Add new owner decisions here.
 - Owner rules 2026-10-21: (1) a commenter who writes they could not find themselves in the last short
   ("can't see myself", "my name wasn't there", "non mi vedo"; `complainsFromText` in `requests.js`) gets
   `complainDay` and comes first in the next video (`featured.js`). Owner 2026-10-27: so does one asking to be seen, "Day 3
-  of asking to be a baker", "am I a guard?", "what job do I have", "my comments haven't been heard" (same regex). (2) Dropped 2026-10-22 (owner): there was no
+  of asking to be a baker", "am I a guard?", "what job do I have", "my comments haven't been heard" (same regex).
+  The waiting list (owner 2026-12-02, from the comments of 2026-11-28..30: those asking every day, "day 27 of asking", the
+  judge for 28 days, felt ignored, yet most were apprentices waiting for a trade not reached yet; spec
+  `docs/superpowers/specs/2026-12-02-waiting-list-design.md`): an apprentice's name tag reads "Apprentice Judge · at 3,400"
+  (`apprenticeLabel` in `requests.js`, the tier that brings the trade; `overlay.js`, `timeline.js`), and with an apprentice
+  on screen the narrator says how many wait for that goal's building and when: "2 apprentices wait for the Hall of Justice:
+  3,400 subscribers, or 1,000 gold in the Treasury." (`waitingList`; the gold only while the Treasury saves for that goal,
+  what it still needs; the shorter line without the gold when the shot is short). It counts every apprentice of that goal,
+  not only today's requests, and plays for an apprentice shown for a complaint too. No extra seconds of video (the owner
+  chose tag + voice over a card). On a short apprentice shot (2026-12-01: 2.6 s) the line takes a shorter wording, down to
+  "Judges at 3,400!", and the apprentice's routine work line ("Learning the trade") is not said. Test:
+  `node --test tests/waiting.test.js`.
+  Trade titles by the owner's hand (owner 2026-12-02: lorenzo4797, merchant, "day 27 of asking the monopoly of potatoes", is
+  the "Potato Merchant"): `node scripts/title.js "<name>" "<Title>"` (`--remove`, `--list`) sets `names[id].title` and
+  `titleJob` in kingdom.json and the latest history file; the name tag shows the title in place of the job while the villager
+  keeps that job (`tagSub` in `requests.js`, `overlay.js`, `timeline.js`). Never from a comment; never a royal, noble or earned
+  title (`giveTitle` refuses king, lord, duke, noble, sir, knight, captain...). Test: `node --test tests/titles.test.js`. (2) Dropped 2026-10-22 (owner): there was no
   story event on days with 15 or more new commenters; now a story can happen on any day. (3) No scene
   again within 3 days (`src/sim/scenes.js`, `state.sceneLog`): the simulation now picks the tavern yes/no,
   each villager's scene variant and the everyday shot, and saves them as `diff.scenes` (the renderer uses
