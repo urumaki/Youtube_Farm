@@ -107,3 +107,13 @@ test('the description tells how the gold works; the Treasury decree has its titl
   assert.ok(COINS_LINE.includes('!give 20') && COINS_LINE.includes('!buy sign') && COINS_LINE.includes('+5'));
   assert.ok(m.title.startsWith('Day 47: The Royal Treasury opens 🪙 '), m.title);
 });
+
+test('a day already uploaded is not made again (owner 2026-12-02: the late scheduled run of 2026-12-01)', async () => {
+  const { dayDone } = await import('../scripts/day-done.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'daydone-'));
+  assert.equal(dayDone('2026-12-02', dir), false); // no ledger yet
+  fs.writeFileSync(path.join(dir, 'published.json'), JSON.stringify({ '2026-12-01_en': { youtube: 'IzRt-50-pwc' }, '2026-12-02_en': { replaced: [] } }));
+  assert.equal(dayDone('2026-12-01', dir), true);
+  assert.equal(dayDone('2026-12-02', dir), false); // simulated but not uploaded: a run may try again
+  assert.equal(dayDone('2026-12-03', dir), false);
+});

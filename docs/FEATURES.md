@@ -1262,6 +1262,10 @@ Add new owner decisions here.
   `YT_PUBLISH_AT` (HH:MM UTC, repo variable, 19:00) schedules the upload for that time today. Owner 2026-12-02: an upload
   after that time (or less than 15 minutes before it) goes public at once (`publishAtFor`, `src/publish/youtube.js`), never
   the next day: the video of 2026-12-01 was uploaded at 19:42 UTC and waited until 19:00 UTC of 2026-12-02.
+  Owner 2026-12-02, one run a day: GitHub starts the 03:17 UTC run hours late, so the owner starts it by hand (Actions, Daily
+  kingdom, Run workflow). The workflow's first job (`check`, `scripts/day-done.js`) skips the day when its video is already
+  uploaded (`state/published.json`), so the late scheduled run no longer makes the day again over the published state; a day
+  simulated but not uploaded runs again. The `force` input of a run by hand makes the day again anyway (never a second upload).
 - `.github/workflows/daily.yml` runs at 03:17 UTC (GitHub often starts it hours late);
   `voice-samples.yml` renders TTS samples on demand.
 

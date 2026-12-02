@@ -8,6 +8,10 @@ on:
       subs:
         description: 'Override subscriber count (blank = fetch from YouTube)'
         required: false
+      force:
+        description: 'Make the day again even if its video is already uploaded (it is not uploaded twice)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write # commit state/ and state/history/
@@ -17,7 +21,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # owner 2026-12-02: GitHub starts the scheduled run hours late (2026-12-01: 17 h), so the owner starts it by hand; the late
+  # scheduled run then made the same day again over the published state. A day whose video is already uploaded
+  # (state/published.json) is skipped (scripts/day-done.js); a day simulated but not uploaded runs again.
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      done: ${{ steps.done.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the branch as it is now, not as it was when the run was queued
+      - id: done
+        run: node scripts/day-done.js "$(date -u +%F)" >> "$GITHUB_OUTPUT"; cat "$GITHUB_OUTPUT"
+
   daily:
+    needs: check
+    if: needs.check.outputs.done != 'true' || github.event.inputs.force == 'true'
     runs-on: ubuntu-24.04 # pinned (2026-10-27): ubuntu-latest moved to Ubuntu 26, where Playwright 1.56 cannot install its browser deps
     timeout-minutes: 340 # software rendering on a 4-core runner takes ~2-2.5 h
     env:

@@ -84,5 +84,6 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 - `src/audio/` — narration templates (names never read aloud), TTS: Chatterbox from 2026-11-26 (am_adam's timbre), Kokoro
   `am_adam` before and as fallback; procedural music, synced sfx.
 - `src/publish/` — YouTube upload; `state/published.json` prevents double uploads.
-- `.github/workflows/daily.yml` — runs at 03:17 UTC on `ubuntu-24.04` (GitHub often starts it hours late).
+- `.github/workflows/daily.yml` — runs at 03:17 UTC on `ubuntu-24.04` (GitHub often starts it hours late); skips a day
+  whose video is already uploaded (`scripts/day-done.js`, input `force` to override).
   `timelapse.yml` — the time-lapse by hand, as a test (artifact only).
