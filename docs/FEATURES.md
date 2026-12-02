@@ -1259,6 +1259,9 @@ Add new owner decisions here.
   narrator fell silent over the raised house while a sentence waited for a later villager); a sentence about
   a building waits for that building's shot. On caravan days there is no "+N villagers" sentence.
 - `src/publish/` YouTube upload (resumable, OAuth); `state/published.json` prevents double uploads.
+  `YT_PUBLISH_AT` (HH:MM UTC, repo variable, 19:00) schedules the upload for that time today. Owner 2026-12-02: an upload
+  after that time (or less than 15 minutes before it) goes public at once (`publishAtFor`, `src/publish/youtube.js`), never
+  the next day: the video of 2026-12-01 was uploaded at 19:42 UTC and waited until 19:00 UTC of 2026-12-02.
 - `.github/workflows/daily.yml` runs at 03:17 UTC (GitHub often starts it hours late);
   `voice-samples.yml` renders TTS samples on demand.
 

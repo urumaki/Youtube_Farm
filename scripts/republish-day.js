@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Upload a re-rendered day in place of the video published for it (owner's call each time):
 // node scripts/republish-day.js 2026-10-21 [output/2026-10-21_en_again.mp4] [--at HH:MM]
-// Public right away (YT_PRIVACY, default public), or scheduled for the next HH:MM UTC with --at. The old video id is kept in state/published.json under
+// Public right away (YT_PRIVACY, default public), or scheduled for today's HH:MM UTC with --at (public at once if that time is past). The old video id is kept in state/published.json under
 // `replaced`; the old video itself is not touched (the owner deletes or hides it on YouTube).
 import fs from 'node:fs';
 import path from 'node:path';

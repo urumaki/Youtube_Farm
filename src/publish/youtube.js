@@ -16,13 +16,14 @@ export async function accessToken({ clientId, clientSecret, refreshToken, fetchI
 }
 
 /**
- * Next occurrence of "HH:MM" (UTC) at least 15 minutes after `now`, as RFC 3339, or undefined.
+ * Today's "HH:MM" (UTC) as RFC 3339 when it is at least 15 minutes after `now`; otherwise undefined: the video goes
+ * public at once (owner 2026-12-02: a late upload never waits until the next day).
  */
 export function publishAtFor(hhmm, now = new Date()) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '');
   if (!m) return undefined;
   const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), +m[1], +m[2]));
-  if (t - now < 15 * 60 * 1000) t.setUTCDate(t.getUTCDate() + 1);
+  if (t - now < 15 * 60 * 1000) return undefined;
   return t.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 

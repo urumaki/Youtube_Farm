@@ -72,7 +72,11 @@ test('publish never throws when credentials are missing', async () => {
 test('scheduled publishing time', () => {
   const now = new Date('2026-10-16T06:30:00Z');
   assert.equal(publishAtFor('17:00', now), '2026-10-16T17:00:00Z');
-  assert.equal(publishAtFor('06:40', now), '2026-10-17T06:40:00Z');
+  // owner 2026-12-02: an upload that comes after the day's time (or less than 15 minutes before it) goes public at once,
+  // never the next day (the video of 2026-12-01, uploaded at 19:42, waited until 19:00 of 2026-12-02)
+  assert.equal(publishAtFor('06:40', now), undefined);
+  assert.equal(publishAtFor('19:00', new Date('2026-12-01T19:42:00Z')), undefined);
+  assert.equal(publishAtFor('19:00', new Date('2026-12-01T03:20:00Z')), '2026-12-01T19:00:00Z');
   assert.equal(publishAtFor('', now), undefined);
   const r = videoResource({ title: 'x', description: 'y', tags: [], publishAt: '2026-10-16T17:00:00Z' });
   assert.equal(r.status.privacyStatus, 'private');
