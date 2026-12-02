@@ -43,7 +43,9 @@ test('the waiting line fits a short apprentice shot (2026-12-01: 2.6 s)', async 
   const { state, diff } = JSON.parse(fs.readFileSync(new URL('../state/history/2026-12-01.json', import.meta.url)));
   const shots = [{ kind: 'event', id: 'quarrel_peace', t0: 0, t1: 4.5 }, { kind: 'caravan', id: 'caravan', t0: 4.5, t1: 9 },
     { kind: 'building', id: 'tannery', t0: 9, t1: 11.2 }, { kind: 'villager', id: 936, job: 'merchant', t0: 11.2, t1: 14.7 },
-    { kind: 'villager', id: 1181, job: 'astronomer', t0: 14.7, t1: 18.2 }, { kind: 'villager', id: 634, job: 'apprentice', t0: 18.2, t1: 20.8 },
-    { kind: 'ambient', id: 'sparring', t0: 20.8, t1: 23.5 }];
+    // an apprentice's cue carries the job they want (timeline.js sceneJob, main.js cue.job), not 'apprentice': the real
+    // render of 2026-12-01 had job 'judge' here, and the line found no shot and was dropped
+    { kind: 'villager', id: 1181, job: 'astronomer', t0: 14.7, t1: 18.2 }, { kind: 'villager', id: 634, job: 'judge', t0: 18.183, t1: 20.842 },
+    { kind: 'ambient', id: 'sparring', t0: 20.842, t1: 23.5 }];
   assert.match(buildScript(migrate(state), diff, { shots }).text, /Judges at 3,400!|The judge comes at 3,400!|apprentices wait for the Hall of Justice/);
 });

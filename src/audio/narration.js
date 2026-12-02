@@ -282,9 +282,13 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
     const tiny = `The ${job(state.names[app.id].wants)} comes at ${wait.at.toLocaleString('en-US')}!`;
     const plural = job(state.names[app.id].wants).replace(/y$/, 'ie') + 's';
     const tiniest = `${cap(plural)} at ${wait.at.toLocaleString('en-US')}!`;
-    add(long, 'requests', 8, 'apprentice', null, [long, short, tiny, tiniest]);
+    // an apprentice's shot (its cue) carries the job they want, not 'apprentice' (timeline.js sceneJob): the line waits for it
+    add(long, 'requests', 8, state.names[app.id].wants, null, [long, short, tiny, tiniest]);
   }
-  else if (v2 && waiting.length && people.some((p) => p.job === 'apprentice')) add(pick(L.apprentice)(waiting.length), 'requests', 6, 'apprentice');
+  else if (v2 && waiting.length && people.some((p) => p.job === 'apprentice')) {
+    const a = people.find((p) => p.job === 'apprentice');
+    add(pick(L.apprentice)(waiting.length), 'requests', 6, state.names?.[a.id]?.wants || 'apprentice');
+  }
   if ((diff.promoted || []).length) add(pick(L.promoted)(job(diff.promoted[0].job)), 'requests', 8, diff.promoted[0].job);
   const welcomed = featured ? (diff.named || []).filter((v) => featured.some((f) => f.today && f.job === v.job)) : (diff.named || []).slice(0, 3);
   // one welcome per shot: the host named today, else the guest (two welcomes over one shot ran into the next shots)
