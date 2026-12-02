@@ -49,8 +49,10 @@ time. The owner also asked to improve the existing work scenes while doing this.
   bring far more level-1 purchases than 2 shots a day can show. The levels queue picks the highest level first (rarer, a
   bigger piece), then the oldest purchase; a purchase not shown within 7 days leaves the queue (its piece still shows in
   every video of that villager). Cost if wrong: some early buyers never get their own shot.
-- Levels show in the work scenes and the purchase shot only, not in the story casts (joust, crusade...), which dress
-  their own people (Claude's call; a later wave may add the worn pieces there).
+- Owner 2026-12-02 (approving the design): the worn pieces (W) of a villager's level show in the stories too (joust,
+  crusade, trial, the casts of every story): a named villager in a story wears what their level gives them (helmet,
+  apron, hat, tool), as in their work scene. A story's own costume (the joust's plate, a Crusader's armour) wins over a
+  piece it would hide. Set pieces (S) stay in the work scene.
 - Jobs whose wave has not landed yet: the purchase still works (gold, tag). No shot until the job has its ladder; then the
   shot comes in the usual queue.
 
