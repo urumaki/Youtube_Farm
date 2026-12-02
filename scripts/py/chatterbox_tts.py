@@ -18,16 +18,18 @@ def say(line, s):
     return wav.squeeze(0).numpy()
 
 for i, line in enumerate(sys.stdin.read().splitlines()):
-    letters = len(re.findall(r"\w", line))
-    # a sampled voice can ramble or trail off on a short line: draw again (another seed) when it runs far past what the
-    # line should take, and keep the shortest take
+    # a digit is said as a word or two ("3,400": three thousand four hundred)
+    letters = len(re.findall(r"\w", line)) + 3 * len(re.findall(r"\d", line))
+    # a sampled voice can ramble or trail off on a short line: draw again (another seed) when it runs past what the
+    # line should take, and keep the shortest take. Good takes run 0.75-0.97 of `expect`; owner 2026-12-02: "The
+    # astronomer reads the stars." came out garbled at 1.6 times (4.1 s for 2.55), under the old limit (2.2x + 1 s)
     expect = 0.075 * letters + 0.6
     best = None
-    for k in range(3):
+    for k in range(4):
         samples = say(line, int(seed) + 7919 * i + 104729 * k)
         if best is None or len(samples) < len(best):
             best = samples
-        if len(best) / m.sr <= 2.2 * expect + 1.0:
+        if len(best) / m.sr <= 1.35 * expect + 0.3:
             break
     pcm = (np.clip(best, -1, 1) * 32767).astype("<i2")
     with wave.open(f"{out}/raw_{i}.wav", "wb") as w:

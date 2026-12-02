@@ -550,7 +550,20 @@ export function toolGeo(kind, M) {
 const emptyBottle = () => merged([cylGeo(0.06, 0.065, 0.24, 10), cylGeo(0.022, 0.05, 0.15, 8).translate(0, 0.19, 0)]).rotateZ(Math.PI / 2);
 
 /** Props around the worker, in the worker's frame (worker at origin facing +z). Returns impact point. */
-function buildProps(kind, M, add, anim = [], holder = null, { onField = false } = {}) {
+// a heap of potatoes, lumpy and a little different each (the Potato Merchant's goods, owner 2026-12-02): rows x cols at
+// the bottom, one fewer each layer up; x, y, z the bottom's centre
+function potatoHeap(add, M, x, y, z, rows = 3, cols = 4, r = 0.055) {
+  for (let l = 0; rows - l > 0 && cols - l > 0; l++) {
+    for (let i = 0; i < rows - l; i++) for (let j = 0; j < cols - l; j++) {
+      const k = (l * 7 + i * 3 + j * 5) % 4;
+      add(new THREE.SphereGeometry(r, 7, 5).scale(1.3 - 0.08 * k, 0.8 + 0.05 * k, 1).rotateY(k * 0.9)
+        .translate(x + (j - (cols - l - 1) / 2) * r * 2.3, y + r * 0.8 + l * r * 1.5, z + (i - (rows - l - 1) / 2) * r * 2.1), M.potato);
+    }
+  }
+}
+
+function buildProps(kind, M, add, anim = [], holder = null, { onField = false, goods = null } = {}) {
+  const potatoes = goods === 'potatoes';
   const brown = M.soil;
   switch (kind) {
     case 'field': {
@@ -848,14 +861,21 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false } 
         pan.add(cord, dish);
         return pan;
       });
-      const apple = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6).translate(0, -0.18, 0), M.clothRed);
+      const apple = new THREE.Mesh(potatoes ? new THREE.SphereGeometry(0.05, 7, 5).scale(1.3, 0.85, 1).translate(0, -0.19, 0) : new THREE.SphereGeometry(0.05, 8, 6).translate(0, -0.18, 0), potatoes ? M.potato : M.clothRed);
       pans[0].add(apple);
       anim.push((t, c) => {
         beam.rotation.z = 0.16 * Math.sin(c * Math.PI * 2);
         for (const p of pans) p.rotation.z = -beam.rotation.z; // the pans hang straight down
       });
-      for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(0.06, 8, 6).translate(-0.35 + (i % 3) * 0.12, 1.06 + Math.floor(i / 3) * 0.08, 0.7 + (i % 2) * 0.08), M.clothRed);
-      add(cylGeo(0.12, 0.12, 0.5, 10).rotateZ(Math.PI / 2).translate(-0.2, 1.12, 1.0), M.clothBlue);
+      if (potatoes) { // a heap of potatoes on the counter, an open sack of them on the ground and another heap beside it
+        potatoHeap(add, M, -0.3, 1.0, 0.8, 3, 4);
+        add(cylGeo(0.26, 0.3, 0.6, 10).translate(-0.75, 0.3, 1.25), M.hay);
+        potatoHeap(add, M, -0.75, 0.58, 1.25, 3, 3, 0.06);
+        potatoHeap(add, M, -0.2, 0, 1.45, 4, 5, 0.07);
+      } else {
+        for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(0.06, 8, 6).translate(-0.35 + (i % 3) * 0.12, 1.06 + Math.floor(i / 3) * 0.08, 0.7 + (i % 2) * 0.08), M.clothRed);
+        add(cylGeo(0.12, 0.12, 0.5, 10).rotateZ(Math.PI / 2).translate(-0.2, 1.12, 1.0), M.clothBlue);
+      }
       add(cylGeo(0.06, 0.08, 0.22, 8).translate(0.65, 1.11, 0.95), M.clay);
       return new THREE.Vector3(0.1, 1.1, 0.7);
     }
@@ -1265,6 +1285,7 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false } 
       for (const s of [-1, 1]) add(cylGeo(0.03, 0.03, 1.2, 6).rotateX(Math.PI / 2 - 0.25).translate(0.15 + s * 0.45, 0.45, 0.35), M.woodDark);
       for (const [x, z, m] of [[-0.25, 1.95, M.wood], [0.45, 1.2, M.woodDark], [0.05, 2.2, M.wood]]) add(boxGeo(0.45, 0.4, 0.45).translate(x, 0.86, z), m);
       add(cylGeo(0.22, 0.22, 0.5, 12).translate(0.45, 0.91, 1.95), M.wood);
+      if (potatoes) { potatoHeap(add, M, 0.15, 0.66, 1.55, 3, 4, 0.08); potatoHeap(add, M, -1.45, 0.45, 0.45, 3, 3, 0.06); } // the crates full of potatoes
       for (const [x, y, z] of [[-1.4, 0.2, -0.6], [-1.4, 0.2, -0.1], [-1.4, 0.55, -0.35], [-1.85, 0.2, -0.35]]) add(new THREE.SphereGeometry(0.26, 10, 8).scale(1, 0.8, 0.9).translate(x, y, z), M.hay);
       add(boxGeo(0.5, 0.45, 0.5).translate(-1.45, 0.22, 0.45), M.wood);
       return new THREE.Vector3(0.15, 0.95, 1.45);
@@ -1774,7 +1795,11 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false } 
       return new THREE.Vector3(0, 1.2, 0.4);
     default: { // a little stall with goods
       add(boxGeo(1.8, 0.9, 0.7).translate(0, 0.45, 1.0), M.wood);
-      for (let i = 0; i < 5; i++) add(boxGeo(0.25, 0.2, 0.25).translate(-0.7 + i * 0.35, 1.0, 1.0), [M.roofTile, M.hay, M.greens, M.clothRed, M.clay][i % 5]);
+      if (potatoes) { // the counter heaped with potatoes, a full sack at its end
+        potatoHeap(add, M, -0.2, 0.9, 1.0, 4, 9, 0.065);
+        add(cylGeo(0.2, 0.24, 0.45, 10).translate(0.7, 1.12, 1.0), M.hay);
+        potatoHeap(add, M, 0.7, 1.34, 1.0, 2, 2, 0.06);
+      } else for (let i = 0; i < 5; i++) add(boxGeo(0.25, 0.2, 0.25).translate(-0.7 + i * 0.35, 1.0, 1.0), [M.roofTile, M.hay, M.greens, M.clothRed, M.clay][i % 5]);
       for (const x of [-0.85, 0.85]) add(boxGeo(0.07, 1.9, 0.07).translate(x, 0.95, 1.3), M.woodDark);
       add(boxGeo(2.0, 0.05, 1.0).translate(0, 1.9, 1.1), M.clothRed);
       return new THREE.Vector3(0, 1.0, 1.0);
@@ -1843,7 +1868,8 @@ function arrowGroup(M) {
  * @param face    yaw the worker faces (radians, world)
  */
 // bare: no props of its own (a scene that builds the place itself, like the wheat fields in ambient.js)
-export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id, color = null, bare = false, t0 = 0, onField = false }) {
+// goods: what a titled villager sells ('potatoes': the Potato Merchant, owner 2026-12-02)
+export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id, color = null, bare = false, t0 = 0, onField = false, goods = null }) {
   const cfg = sceneOf(job, variant);
   const group = new THREE.Group();
   group.position.copy(anchor);
@@ -1855,7 +1881,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   group.add(propsG);
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; propsG.add(m); return m; };
   const anim = [];
-  const impact = buildProps(cfg.props, M, add, anim, propsG, { onField });
+  const impact = buildProps(cfg.props, M, add, anim, propsG, { onField, goods });
   propsG.visible = !bare;
   const tool = cfg.tool ? toolGeo(cfg.tool, M) : null;
   if (tool) P.r.hand.add(tool);

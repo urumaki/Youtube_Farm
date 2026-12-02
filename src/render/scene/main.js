@@ -402,6 +402,8 @@ async function setup(data) {
   };
   // the work scene in a croft: the bakehouse for bakers, the straw dummy for fighters, else work.js; people queueing in
   // front of a few (queue.js)
+  // what a titled villager sells while they keep the trade the title goes with (owner 2026-12-02: the Potato Merchant)
+  const goodsOf = (id) => { const n = state.names?.[id]; return n?.title && n.titleJob === n.job && /potato/i.test(n.title) ? 'potatoes' : null; };
   const workScene = (o) => {
     const ws = workSceneOnly(o), q = sceneOf(o.job, o.variant).queue;
     if (!q) return ws;
@@ -438,10 +440,10 @@ async function setup(data) {
     if (home !== undefined) {
       const at = anchor.clone().addScaledVector(new THREE.Vector3(ax, 0, az), home - 4.2);
       at.y = yFn(at.x, at.z);
-      return make({ job, variant, anchor: at, face: Math.atan2(ax, az) + homeTurn, M, seed: state.seed, id });
+      return make({ job, variant, anchor: at, face: Math.atan2(ax, az) + homeTurn, M, seed: state.seed, id, goods: goodsOf(id) });
     }
     // turned 1.1 rad from the camera side (a profile view of the work), or as the scene asks
-    return make({ job, variant, anchor, face: face ?? Math.atan2(ax, az) + (sceneOf(job, variant).turn ?? 1.1), M, seed: state.seed, id, t0, onField });
+    return make({ job, variant, anchor, face: face ?? Math.atan2(ax, az) + (sceneOf(job, variant).turn ?? 1.1), M, seed: state.seed, id, t0, onField, goods: goodsOf(id) });
   };
   if (plan) for (const tg of plan.targets) {
     if (tg.kind === 'villager' && tg.pov === 'stroll') {

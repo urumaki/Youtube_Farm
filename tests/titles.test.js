@@ -20,3 +20,13 @@ test('a title is never royal or noble', async () => {
   for (const bad of ['Potato King', 'Lord of Potatoes', 'Duke Spud', 'Noble Merchant', 'Prince', 'x'.repeat(31)]) assert.throws(() => giveTitle(s, 936, bad), bad);
   assert.equal(s.names[936].title, 'Potato Merchant');
 });
+
+test("the Potato Merchant's stalls and cart show potatoes, other merchants keep their goods (owner 2026-12-02)", async () => {
+  const { workScene, fakeMaterials } = await import('./helpers/scene.js');
+  const M = fakeMaterials();
+  const potatoes = (ws) => { let n = 0; ws.group.traverse((o) => { if (o.material === M.potato) n++; }); return n; };
+  for (const variant of [null, 'stall', 'cart']) {
+    assert.ok(potatoes(workScene('merchant', variant, { M, goods: 'potatoes' })) >= 10, `${variant}: a heap of potatoes`);
+    assert.equal(potatoes(workScene('merchant', variant, { M })), 0, `${variant}: no potatoes without the title`);
+  }
+});

@@ -60,6 +60,7 @@ export function makeMaterials(seed) {
     rock: std({ map: stone.map, color: '#a09a90' }),
     crag: std({ color: '#7d776d', roughness: 0.95, flatShading: true }), // rough natural rock, no cut blocks (the Mine's hill)
     dirt: std({ color: '#7a6448' }),
+    potato: std({ color: '#9a7447', roughness: 0.95, flatShading: true }), // the Potato Merchant's goods (owner 2026-12-02)
     rubble: std({ map: stoneDark.map, color: '#8a857c' }),
     people: std({ roughness: 0.8 }),
     skin: std({ color: '#e0b48f', roughness: 0.7 }),

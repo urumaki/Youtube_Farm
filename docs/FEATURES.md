@@ -638,7 +638,10 @@ Add new owner decisions here.
   the "Potato Merchant"): `node scripts/title.js "<name>" "<Title>"` (`--remove`, `--list`) sets `names[id].title` and
   `titleJob` in kingdom.json and the latest history file; the name tag shows the title in place of the job while the villager
   keeps that job (`tagSub` in `requests.js`, `overlay.js`, `timeline.js`). Never from a comment; never a royal, noble or earned
-  title (`giveTitle` refuses king, lord, duke, noble, sir, knight, captain...). Test: `node --test tests/titles.test.js`. (2) Dropped 2026-10-22 (owner): there was no
+  title (`giveTitle` refuses king, lord, duke, noble, sir, knight, captain...). Owner 2026-12-02: the Potato Merchant sells
+  potatoes: a title with "potato" fills his stall (the little stall, the market stall's counter and its scales) and his cart
+  with heaps of potatoes and a sack (`goodsOf` in `main.js`, `goods` in `buildWorkScene`, `potatoHeap` in `work.js`,
+  `M.potato`). Test: `node --test tests/titles.test.js`. (2) Dropped 2026-10-22 (owner): there was no
   story event on days with 15 or more new commenters; now a story can happen on any day. (3) No scene
   again within 3 days (`src/sim/scenes.js`, `state.sceneLog`): the simulation now picks the tavern yes/no,
   each villager's scene variant and the everyday shot, and saves them as `diff.scenes` (the renderer uses
