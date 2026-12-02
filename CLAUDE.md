@@ -67,6 +67,9 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 - Kokoro needs Python < 3.14: a Python 3.12 venv in `tools/venv`, set as `PYTHON` in `.env`. Chatterbox (the narrator
   from 2026-11-26): Python 3.11 venv in `tools/chatterbox-venv` (`npm run setup:chatterbox`).
 - Playwright needs its headless shell: `npx playwright install chromium-headless-shell`.
+- Versions (2026-12-02): Node 24 (workflows and the PC), Playwright 1.65.2, esbuild 0.28.2. three is pinned at 0.182.0:
+  from 0.183 the sun's shadows vanish and the snow turns white in the renders (shadow map and `Sky` changes). Upgrade three
+  only with a stills check against the old version (`--stills`, then compare the frames).
 
 ## How it works (map)
 - `src/pipeline.js` — the daily cycle: fetch, simulate, narration, TTS, soundtrack, frames, MP4, publish.

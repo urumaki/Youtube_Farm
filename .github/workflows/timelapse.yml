@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-24.04 # as the daily workflow
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.1.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -40,7 +40,7 @@ jobs:
           node scripts/verify-video.js output/timelapse_*.mp4 || true
 
       - name: Upload video
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: timelapse-${{ github.run_id }}
           path: output/timelapse_*.mp4

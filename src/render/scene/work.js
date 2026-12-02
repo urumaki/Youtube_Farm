@@ -1010,7 +1010,8 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       for (const y of [0.08, 0.4]) add(new THREE.TorusGeometry(0.29, 0.015, 4, 16).rotateX(Math.PI / 2).translate(0, y, 0.72), M.iron);
       add(cylGeo(0.27, 0.27, 0.02, 14).translate(0, 0.44, 0.72), honeyMat());
       add(boxGeo(0.5, 0.36, 0.5).translate(0.95, 0.18, 0.35), M.wood); // the open skep's stand and its combs
-      for (const dz of [-0.12, 0, 0.12]) add(boxGeo(0.28, 0.24, 0.035).translate(0.95, 0.5, 0.35 + dz), honeyMat());
+      // the combs he takes the one he carries from (touch: the comb in his hand may brush them, three 0.187 found 1 cm)
+      for (const dz of [-0.12, 0, 0.12]) add(boxGeo(0.28, 0.24, 0.035).translate(0.95, 0.5, 0.35 + dz), honeyMat()).userData.touch = true;
       add(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.3, 1).rotateX(1.7).translate(1.35, 0.3, 1.0), M.hay);
       const bees = [];
       for (const [x, y, z] of [[-0.75, 0.75, 1.55], [0.05, 0.75, 1.55], [0.95, 0.65, 0.35], [0, 0.6, 0.72]]) for (let k = 0; k < 4; k++) bees.push({ m: add(new THREE.SphereGeometry(0.03, 6, 4), M.iron), x, y, z, k });
