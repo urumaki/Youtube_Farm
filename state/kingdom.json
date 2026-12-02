@@ -1,9 +1,9 @@
 {
  "schemaVersion": 1,
  "seed": 3999547794,
- "day": 47,
- "date": "2026-12-01",
- "subscriberCount": 3210,
+ "day": 48,
+ "date": "2026-12-02",
+ "subscriberCount": 3220,
  "peakPopulation": 3220,
  "countSource": "public",
  "houses": [
@@ -9235,7 +9235,8 @@
    "occupants": [
     3187,
     3191,
-    3202
+    3202,
+    3211
    ],
    "fine": true
   },
@@ -9281,17 +9282,26 @@
    "builtDay": 40,
    "occupants": [
     3208,
-    3209
+    3209,
+    3210,
+    3212,
+    3213,
+    3214,
+    3215,
+    3216
    ]
   },
   {
    "id": 593,
    "plot": 200613,
    "capacity": 8,
-   "status": "abandoned",
+   "status": "occupied",
    "builtDay": 44,
-   "occupants": [],
-   "abandonedDay": 45
+   "occupants": [
+    3217,
+    3218,
+    3219
+   ]
   }
  ],
  "plots": [
@@ -16722,9 +16732,9 @@
   {
    "id": "observatory",
    "tier": "commission",
-   "status": "construction",
+   "status": "done",
    "startedDay": 45,
-   "doneDay": null,
+   "doneDay": 48,
    "daysTotal": 3
   },
   {
@@ -16757,13 +16767,7 @@
   "mine",
   "honey"
  ],
- "pendingConstruction": [
-  {
-   "building": "observatory",
-   "daysLeft": 1,
-   "daysTotal": 3
-  }
- ],
+ "pendingConstruction": [],
  "weather": "fog",
  "events": [
   {
@@ -16772,17 +16776,9 @@
    "season": "winter"
   },
   {
-   "type": "construction",
-   "building": "observatory",
-   "label": "the Observatory",
-   "progress": 0.6666666666666667
-  },
-  {
-   "type": "spotlight",
-   "villager": 1032,
-   "name": "midnightplaz11",
-   "job": "guard",
-   "activity": "spots a fox on the walls and sounds a tiny alarm"
+   "type": "trade",
+   "from": "Ashford",
+   "goods": "dyed cloth"
   }
  ],
  "names": {
@@ -16854,7 +16850,8 @@
    "author": "UCaRbc8z65mxbE_pd5dKdwXw",
    "day": 3,
    "job": "innkeeper",
-   "requestDay": 14
+   "requestDay": 14,
+   "seenDay": 48
   },
   "12": {
    "name": "Spazzcatt",
@@ -18461,9 +18458,10 @@
    "name": "Sketchfestgaming",
    "author": "UCcDK5qqvJ55OSaaDQoXIckQ",
    "day": 8,
-   "job": "potter",
-   "requestDay": 12,
-   "complainDay": 12
+   "job": "blacksmith",
+   "requestDay": 48,
+   "complainDay": 12,
+   "seenDay": 48
   },
   "257": {
    "name": "TheStabbyOne",
@@ -21696,7 +21694,8 @@
    "author": "UCe39c9ITqAOK36Lnl9gkM0g",
    "day": 13,
    "job": "guard",
-   "requestDay": 13
+   "requestDay": 13,
+   "seenDay": 48
   },
   "736": {
    "name": "Deltarune_lover_at_la…",
@@ -23658,7 +23657,7 @@
    "day": 25,
    "job": "guard",
    "requestDay": 36,
-   "seenDay": 46
+   "seenDay": 48
   },
   "1035": {
    "name": "lucianmihai7040",
@@ -23770,7 +23769,7 @@
    "day": 25,
    "job": "beekeeper",
    "requestDay": 40,
-   "seenDay": 42
+   "seenDay": 48
   },
   "1052": {
    "name": "KPP_99546",
@@ -24634,8 +24633,10 @@
   "1176": {
    "name": "AidenAngier",
    "author": "UCCEvSUa6GvyQN7rBs3TbTdA",
-   "seenDay": 44,
-   "day": 44
+   "seenDay": 48,
+   "day": 44,
+   "job": "tanner",
+   "requestDay": 48
   },
   "1177": {
    "name": "Salted_Spinach",
@@ -25861,7 +25862,7 @@
   "UCol9Z1EX28PhRwUnLAEzdag",
   "UCwlpklVmqrKu95wcg5IJvMQ"
  ],
- "commentsSeen": "2026-12-01T20:56:32Z",
+ "commentsSeen": "2026-12-02T18:19:31Z",
  "storyLog": {
   "royal": 12,
   "proclaim": 25,
@@ -25880,58 +25881,69 @@
   "wolves": 38,
   "guild": 42,
   "smugglers": 44,
-  "quarrel": 47
+  "quarrel": 47,
+  "treasury": 48
  },
  "story": {
-  "id": "quarrel",
-  "step": "peace",
+  "id": "treasury",
+  "crier": {
+   "id": 128,
+   "name": "OrlandoSobieraj",
+   "job": "crier",
+   "day": 7
+  },
   "cast": [
    {
-    "id": 1175,
-    "name": "Josiiah",
-    "job": "tailor",
-    "day": 42
+    "id": 128,
+    "name": "OrlandoSobieraj",
+    "job": "crier",
+    "day": 7
    },
    {
-    "id": 1161,
-    "name": "Grow_in_faith_with_Ga…",
-    "job": "farmer",
-    "day": 40
+    "id": 1176,
+    "name": "AidenAngier",
+    "job": "tanner",
+    "day": 44
+   },
+   {
+    "id": 1034,
+    "name": "Slade",
+    "job": "guard",
+    "day": 25
+   },
+   {
+    "id": 1051,
+    "name": "Olginalq",
+    "job": "beekeeper",
+    "day": 25
+   },
+   {
+    "id": 735,
+    "name": "RyanF",
+    "job": "guard",
+    "day": 13
+   },
+   {
+    "id": 256,
+    "name": "Sketchfestgaming",
+    "job": "blacksmith",
+    "day": 8
    }
-  ],
-  "over": "cabbage"
+  ]
  },
  "featured": [
   {
-   "id": 936,
-   "name": "lorenzo4797",
-   "job": "merchant",
+   "id": 1119,
+   "name": "major_misfire",
+   "job": "beggar",
    "today": false,
-   "with": {
-    "id": 25,
-    "name": "Violet",
-    "job": "stonemason",
-    "today": false
-   },
-   "pair": "visit"
+   "with": null,
+   "pair": null
   },
   {
-   "id": 1181,
-   "name": "JenniferSirico",
-   "job": "astronomer",
-   "today": true,
-   "with": {
-    "id": 877,
-    "name": "nertano2518",
-    "job": "baker",
-    "today": false
-   },
-   "pair": "visit"
-  },
-  {
-   "id": 634,
-   "name": "premierak56",
-   "job": "apprentice",
+   "id": 495,
+   "name": "Imperial_Republic_of_…",
+   "job": "guard",
    "today": false,
    "with": null,
    "pair": null
@@ -25984,6 +25996,7 @@
   "461": 9,
   "479": 13,
   "482": 12,
+  "495": 48,
   "499": 27,
   "502": 15,
   "509": 10,
@@ -26039,13 +26052,14 @@
   "1083": 29,
   "1085": 29,
   "1106": 33,
+  "1119": 48,
   "1126": 36,
   "1158": 39,
   "1181": 47
  },
  "storyArc": null,
  "sceneLog": {
-  "tavern": 45,
+  "tavern": 48,
   "blacksmith:bellows": 19,
   "carpenter:saw": 26,
   "brewer:tavern": 6,
@@ -26077,7 +26091,7 @@
   "stonemason:block": 25,
   "ambient:wheat": 44,
   "open:story": 47,
-  "open:building": 43,
+  "open:building": 48,
   "guard:sparring": 47,
   "open:caravan": 46,
   "physicist:ramp": 33,
@@ -26098,19 +26112,20 @@
   "scholar:desk": 41,
   "guard:dummy": 45,
   "beggar:hat": 45,
-  "astronomer": 47
+  "astronomer": 47,
+  "beggar:wall": 48,
+  "guard:wall2": 48
  },
  "scenes": {
-  "tavern": false,
+  "tavern": true,
   "church": null,
   "variants": {
-   "634": "study",
-   "936": null,
-   "1181": null
+   "495": "wall2",
+   "1119": "wall"
   },
-  "ambient": "sparring",
+  "ambient": null,
   "pov": null,
-  "opening": "story"
+  "opening": "building"
  },
  "wall2": {
   "day": 8,
@@ -26348,13 +26363,14 @@
    ]
   },
   "UCaRbc8z65mxbE_pd5dKdwXw": {
-   "gold": 104,
+   "gold": 109,
    "videos": [
     "YQjmBQNZlo4",
     "2mydn7mgvjU",
     "pE-BAt0TLR4",
     "eje0oYCi2w8",
-    "24ZYqPAe0Xs"
+    "24ZYqPAe0Xs",
+    "DDYhuhHZMFE"
    ]
   },
   "UCUdpf6-3Sa9tZKoUuJYrDuA": {
@@ -28235,13 +28251,14 @@
    ]
   },
   "UCcDK5qqvJ55OSaaDQoXIckQ": {
-   "gold": 104,
+   "gold": 109,
    "videos": [
     "9M-MCnG8hzM",
     "bb3qhk45GRw",
     "aUC-A_Qbiyg",
     "ZgXYT338-34",
-    "EV7pTtaoLTQ"
+    "EV7pTtaoLTQ",
+    "DDYhuhHZMFE"
    ]
   },
   "UCztwWiLKE-0e6IEQO-barXA": {
@@ -31921,9 +31938,10 @@
    ]
   },
   "UCe39c9ITqAOK36Lnl9gkM0g": {
-   "gold": 100,
+   "gold": 105,
    "videos": [
-    "txiwb0T5trM"
+    "txiwb0T5trM",
+    "sEI_De2qrMQ"
    ]
   },
   "UCRvlYPJYtu05Tj6OwHxKxWA": {
@@ -34183,7 +34201,7 @@
    ]
   },
   "UCryynfKquqfvDXk3z1K1BiA": {
-   "gold": 109,
+   "gold": 114,
    "videos": [
     "uyz5dLw9S1g",
     "fdgTAT0m9J8",
@@ -34194,7 +34212,8 @@
     "NZQTLeTjjQ8",
     "WbF_eqDHJAc",
     "GcqAeq5P__s",
-    "sEI_De2qrMQ"
+    "sEI_De2qrMQ",
+    "DDYhuhHZMFE"
    ]
   },
   "UCjTpxx14oqUv4q5V62yJ6Wg": {
@@ -34301,7 +34320,7 @@
    ]
   },
   "UC7HAT8nYiJ62_-P1zmdfn0g": {
-   "gold": 107,
+   "gold": 112,
    "videos": [
     "fdgTAT0m9J8",
     "_6nFFJG87z8",
@@ -34310,7 +34329,8 @@
     "XrDggcy9l3g",
     "TMV-kBRujPU",
     "NZQTLeTjjQ8",
-    "LK-yAAoi0hE"
+    "LK-yAAoi0hE",
+    "pXaQfTb-r2Y"
    ]
   },
   "UC4yu1eCd4oVNg9xZVbv7Fig": {
@@ -35170,10 +35190,11 @@
    ]
   },
   "UCCEvSUa6GvyQN7rBs3TbTdA": {
-   "gold": 101,
+   "gold": 106,
    "videos": [
     "TMV-kBRujPU",
-    "LK-yAAoi0hE"
+    "LK-yAAoi0hE",
+    "sEI_De2qrMQ"
    ]
   },
   "UCfk1ATdPjPfwFkFJOhCWJPg": {
@@ -35216,7 +35237,13 @@
   "givers": {}
  },
  "lastCast": {
+  "128": 48,
+  "256": 48,
+  "735": 48,
+  "1034": 48,
+  "1051": 48,
   "1161": 47,
-  "1175": 47
+  "1175": 47,
+  "1176": 48
  }
 }
