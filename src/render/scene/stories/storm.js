@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, stage, castTag, clamp01 } from './common.js';
+import { person, stride, stage, castTag, clamp01, castPerson } from './common.js';
 
 const FOLK = ['#5f6f7a', '#8a6d4f', '#6f7d4a', '#7a5b7d', '#9b5a3c'];
 export const FLASHES = [0.3, 0.72]; // when the lightning strikes, as a fraction of the shot
@@ -46,7 +46,7 @@ export function buildStorm({ story, M, buildings, seed }) {
   const cast = story.cast || [];
   const runners = Array.from({ length: Math.max(5, cast.length + 2) }, (_, i) => {
     const c = cast[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[0] : FOLK[i % FOLK.length]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[0] : FOLK[i % FOLK.length], c);
     group.add(P.root);
     const dir = i % 2 ? 1 : -1;
     return { P, c, dir, z: -6 + (i * 12) / Math.max(1, cast.length + 1) + rand01(seed, 'rz', i) * 1.5, x0: -14 * dir + rand01(seed, 'rx', i) * 4 * dir, speed: 4 + rand01(seed, 'rs', i) * 1.5 };

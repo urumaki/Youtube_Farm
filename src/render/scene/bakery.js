@@ -6,7 +6,8 @@
 // walks in through the side door. Everything is a pure function of t.
 import * as THREE from 'three';
 import { Builder, boxGeo, cylGeo, gableGeo } from './kit.js';
-import { buildWorkScene, toolGeo } from './work.js';
+import { buildWorkScene, toolGeo, rig } from './work.js';
+import { setPieces } from './levels.js';
 
 export const BAKEHOUSE_VARIANTS = new Set(['oven', 'knead']);
 
@@ -24,7 +25,7 @@ export const FOV = 70; // a wider lens than outside: the room is small
  * @param away    direction from the house into the croft (radians, world: cos/sin on x/z)
  * @param heightAt ground height (x, z)
  */
-export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt }) {
+export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt, level = 0 }) {
   const room = new THREE.Group();
   const yaw = Math.atan2(Math.cos(away), Math.sin(away)); // local +z along `away`
   room.rotation.y = yaw;
@@ -133,7 +134,9 @@ export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt })
   // the baker: facing the oven mouth with the peel, or facing the camera at the kneading table
   const face = variant === 'oven' ? yaw + Math.PI / 2 : yaw;
   // at the oven the baker stands a little to the side, so the peel in the right hand goes into the middle of the mouth
-  const ws = buildWorkScene({ job: 'baker', variant, anchor: toWorld(0, 0, variant === 'oven' ? -0.2 : 0), face, M, seed, id });
+  const ws = buildWorkScene({ job: 'baker', variant, anchor: toWorld(0, 0, variant === 'oven' ? -0.2 : 0), face, M, seed, id, level });
+  // trade levels (owner 2026-12-02): the bakehouse fills up, levels 3 to 10 (levels.js, the room frame)
+  const set = setPieces(room, 'baker', level, 'room', M, { rig });
 
   // camera: from the front wall, wide (fov), the baker and the oven side by side, slowly in; with a guest,
   // it turns toward the door as they come in
@@ -151,6 +154,7 @@ export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt })
     labelPos: toWorld(0, 2.45, 0),
     update(t, inside) {
       ws.update(t);
+      set.update(t);
       for (const { l, i } of lights) {
         l.visible = !!inside; // a light count change recompiles shaders once, only on the cut in and out
         l.intensity = inside ? i * (0.88 + 0.08 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 21.1)) : 0;

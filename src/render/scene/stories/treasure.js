@@ -16,7 +16,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { CASTLE } from '../../../sim/world.js';
 import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { toolGeo, particles } from '../work.js';
-import { person, stride, stage, castTag, flameMaterial, flicker, ease, clamp01, apart } from './common.js';
+import { person, stride, stage, castTag, flameMaterial, flicker, ease, clamp01, apart, castPerson } from './common.js';
 
 export const TREASURE_SHOTS = {
   breach: [['dig', 0, 5], ['hollow', 5, 10], ['fall', 10, 15], ['passage', 15, 21], ['draught', 21, 30]],
@@ -482,7 +482,7 @@ function homeShot(args) {
   const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
   const crowd = Array.from({ length: 12 }, (_, i) => {
     const c = story.crowd?.[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6], c);
     P.c = c;
     P.root.position.set(-6 + (i % 7) * 1.7 + (i >= 7 ? 0.8 : 0), 0, -0.6 - (i >= 7 ? 1.1 : 0)); // across the way from the camera
     P.root.rotation.y = 0;

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { nobles } from '../../../sim/stories.js';
 import { nobleAttire, NOBLE } from '../outfits.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const SIGN = new THREE.Vector3(2.6, 1.5, 4.65);
@@ -26,7 +26,7 @@ export function buildManor({ story, state, M, buildings }) {
   nobleAttire(N, M); // owner 2026-11-07: light blue, with a cloak
   group.add(N.root);
   const folk = [...(story.crowd || []).slice(0, 4), null, null].map((c, i) => {
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[i] : FOLK[i]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i] : FOLK[i], c);
     group.add(P.root);
     // to either side of the gate, never between the camera and the sign
     const [x, z] = [[-1.8, 6.4], [5.2, 6.6], [-3.0, 7.1], [6.1, 7.6], [-2.2, 8.1], [-4.0, 6.2]][i];

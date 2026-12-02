@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rig } from '../work.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const TABLE = new THREE.Vector3(-1.8, 0, 2.3);
 const STEP = 1.15; // seconds between villagers at the table
@@ -40,7 +40,7 @@ export function buildCensus({ story, M, buildings, yFn }) {
   // the queue along the front of the house, toward +x: the first at the table, the others behind; one by one they step up,
   // say their name and walk off toward the street
   const queue = story.cast.filter((c) => c.id !== clerkC?.id).slice(0, 5).map((c, i) => {
-    const P = person(M, JOBS[c.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'][i]);
+    const P = castPerson(M, JOBS[c.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'][i], c);
     group.add(P.root);
     labels.push({ ...castTag(c), P });
     return { P, i };

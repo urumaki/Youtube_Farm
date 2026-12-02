@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { toolGeo, particles } from '../work.js';
-import { person, stage, bonfire, torch, flicker, castTag, ease, clamp01 } from './common.js';
+import { person, stage, bonfire, torch, flicker, castTag, ease, clamp01, castPerson } from './common.js';
 
 const EXTRAS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
 const COUNT = [[0.32, '3'], [0.46, '2'], [0.6, '1']], MIDNIGHT = 0.74;
@@ -21,7 +21,7 @@ export function buildNewYear({ story, state, M, buildings, seed }) {
   const cast = [...(story.cast || [])].slice(0, 8);
   while (cast.length < 12) cast.push({ name: null, job: null });
   const ring = cast.map((c, i) => {
-    const P = person(M, c.job ? JOBS[c.job]?.color || '#7a6a55' : EXTRAS[i % EXTRAS.length]);
+    const P = castPerson(M, c.job ? JOBS[c.job]?.color || '#7a6a55' : EXTRAS[i % EXTRAS.length], c);
     // named villagers on the far half of the ring, facing the camera (which looks from -z)
     const a = Math.PI / 2 + (i % 2 ? 1 : -1) * (0.25 + Math.floor(i / 2) * 0.52) + rand01(seed, 'ny', i) * 0.1;
     const r = 3.2 + rand01(seed, 'nyr', i) * 0.4;

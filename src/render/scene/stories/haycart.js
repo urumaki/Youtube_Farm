@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { wall2Layout } from '../buildings.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'];
 const FREE = 0.6; // the share of the shot when the cart comes out of the mud
@@ -41,10 +41,10 @@ export function buildHayCart({ story, w, state, M, yFn }) {
   add(boxGeo(1.7, 1.2, 2.5), M.hay, 0, 1.35, 0);
   const top = add(boxGeo(1.6, 0.9, 2.2), M.hay, 0, 2.4, -0.05);
   const cast = story.cast;
-  const carter = person(M, JOBS[cast[0]?.job]?.color || JOBS.farmer.color);
+  const carter = castPerson(M, JOBS[cast[0]?.job]?.color || JOBS.farmer.color, cast[0]);
   group.add(carter.root);
   const pushers = [1, 2, 3, 4].map((i) => {
-    const c = cast[i] || null, P = person(M, c ? JOBS[c.job]?.color || CROWD[i - 1] : CROWD[i - 1]);
+    const c = cast[i] || null, P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i - 1] : CROWD[i - 1], c);
     group.add(P.root);
     return { P, c, s: [-0.6, 0.6, -0.25, 0.3][i - 1], back: i < 3 ? 1.75 : 2.45 };
   });

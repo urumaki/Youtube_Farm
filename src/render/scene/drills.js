@@ -8,6 +8,7 @@ import { rand01 } from '../../sim/prng.js';
 import { ROYAL } from './textures.js';
 import { cylGeo, boxGeo } from './kit.js';
 import { particles } from './work.js';
+import { wearHero } from './levels.js';
 import { person, stride, castTag, ease, clamp01 } from './stories/common.js';
 
 const lerp = THREE.MathUtils.lerp;
@@ -40,6 +41,7 @@ export function fighter(M, color, { withShield = true } = {}) {
   if (withShield) P.l.hand.add(shield(M));
   const helm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.18, 0), M.iron);
   helm.castShadow = true;
+  helm.userData.helm = true; // a level's helmet takes its place (levels.js)
   P.body.add(helm);
   return P;
 }
@@ -69,6 +71,7 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
   const A = fighter(M, hero ? JOBS[hero.job]?.color || ROYAL.blue : ROYAL.blue);
   const B = fighter(M, ROYAL.blue);
   pair.add(A.root, B.root);
+  const worn = wearHero(A, hero, M); // trade levels (owner 2026-12-02)
   const sparks = particles(28, '#ffd27a', 0.05, true);
   pair.add(sparks);
   const labels = hero && tag ? [castTag(hero, 'Training')] : [];
@@ -101,6 +104,7 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
       group.visible = t >= t0 && t <= t1;
       if (!group.visible) return;
       pair.rotation.y = spin(clamp01((t - t0) / (t1 - t0)));
+      worn?.(t);
       const c = (t - t0 + lead) / PERIOD, k = Math.floor(c), u = c - k;
       const attacker = k % 2 === 0 ? A : B;
       [A, B].forEach((P, i) => {
@@ -143,12 +147,13 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
 }
 
 /** A guard cutting at a straw dummy in their croft; straw flies and the dummy rocks at each cut. */
-export function buildDummyDrill({ job, anchor, face, M, seed, id }) {
+export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, ladder = job }) {
   const group = new THREE.Group();
   group.position.copy(anchor);
   group.rotation.y = face;
   const P = fighter(M, JOBS[job]?.color || ROYAL.blue, { withShield: false });
   group.add(P.root);
+  const worn = wearHero(P, { job, ladder, level }, M); // trade levels (owner 2026-12-02)
   const add = (parent, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   // the dummy: a post in the ground with a cross bar for arms, a stuffed sack for a body, a bucket helmet
   const DZ = 1.4, DX = 0.3;
@@ -188,6 +193,7 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id }) {
       return out;
     },
     update(t) {
+      worn?.(t);
       const { k, u } = cycle(t);
       // a diagonal cut: wind up high on the right, cut across the dummy, follow through low on the left
       let x, z;

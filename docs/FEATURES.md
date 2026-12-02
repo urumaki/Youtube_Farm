@@ -56,6 +56,29 @@ Add new owner decisions here.
   - `!buy sign` (60 gold, once): `names[id].sign`; a plain sign on a post before the house in every video (`houses.js`
     `SIGN`), and from the next day, two a day, a short shot (`stories/sign.js`): the camera on the sign, "HOME OF" and
     the name, then back to the house, the villager waving, two neighbours clapping (`diff.signs`).
+  - `!upgrade`: trade levels (owner 2026-12-02; spec `docs/superpowers/specs/2026-12-02-trade-levels-design.md`, plan
+    `docs/superpowers/plans/2026-12-02-trade-levels-wave1.md`). Ten levels for each trade, level n costs 100 x n gold
+    (5,500 for all ten: ~1.5 years of comments at +10 a video); one level a day, only with the full price, never past 10
+    (`src/sim/levels.js` `buyLevel`, regex `upgradeFromText`). The level belongs to the villager (`names[id].level`,
+    `levelDay`): a new job shows the same level with its own pieces; an apprentice wears the pieces of the trade they
+    wait for (`ladderJob`). The name tag says "· LV n" (`tagSub`; never a rank or a title). Each level adds a piece
+    (`src/render/scene/levels.js` `LADDERS`): worn ones on the villager (W: a straw hat, a helmet, a cloak, plate
+    armour at 10, a dog at heel) everywhere they are drawn, the work scene, the walls, the river, the stories (owner:
+    the pieces show in the stories too; a story's costume wins: the new Knight's armour, the Noble's attire, Halloween);
+    set ones round the work place (S: racks, a grindstone that turns, an apprentice at the bellows, hens that peck, an ox,
+    a barn, a pack donkey, a boy calling to customers, the bakehouse filling up, the fisherman's bank and boat: a rowing
+    boat at 5, a sail at 6, a fishing cog with a red sail at 10). A piece may replace an earlier one (`replaces`).
+    The work-frame pieces stand behind the worker and to the frame's free side as a croft camera sees them (`cam(d, l)`)
+    and turn with a place whose camera stands elsewhere (`toCam`, `work.js` `withLevel`); the baker's in the
+    bakehouse room, the fisherman's on the jetty behind him (the drying net, the helper) and on the bank behind him as
+    the camera sees him, his boat moored beside the jetty (`away.js`). Wave 1 (owner
+    2026-12-02): guard, blacksmith, farmer, baker, merchant, fisherman (`HAS_LADDER`); the other trades show the level on
+    the tag, their pieces come in waves 2-5. From the next day, sharing the signs' two shots a day (signs first, then the
+    highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
+    at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
+    level n: <piece>!" (never the name); that villager is not at work again that day. Tests: `tests/levels.test.js`
+    (prices, a day, credit, the tag, the shot queue, ten named pieces a trade, worn once, nothing clips at levels 1, 5,
+    6, 10). Stills: `npm run render -- --subs 118 --from 72 --gallery "fisherman@6:boat,blacksmith@10:anvil"`.
   Explaining it: the Treasury's decree, read once from 2026-12-01 (story `treasury`, the crier's dais, title "The Royal
   Treasury opens 🪙", the coin card's three lines one by one); every day the coin card from 21.0 to 23.4 s (`overlay.js`
   `.coins`: the gold a video, the Treasury's pot and bar, the commands); the comment line of the narration, on its days, says

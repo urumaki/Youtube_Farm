@@ -91,3 +91,124 @@ test('levels: the name tag says the level', async () => {
   assert.equal(tagSub({}, 'fisherman'), 'Fisherman');
   assert.equal(tagSub({ level: 2, title: 'Potato Merchant', titleJob: 'merchant' }, 'merchant'), 'Potato Merchant · LV 2');
 });
+
+// ---- the pieces (src/render/scene/levels.js) ----
+import * as THREE from 'three';
+import { LADDERS, piecesAt, pieceName, wearLevel, boatOf } from '../src/render/scene/levels.js';
+import { rig } from '../src/render/scene/work.js';
+import { clipCheck } from '../src/render/scene/clipcheck.js';
+import { checkScene, fakeMaterials } from './helpers/scene.js';
+import { VARIANTS } from '../src/sim/scenes.js';
+import { HAS_LADDER } from '../src/sim/levels.js';
+
+test('levels: every trade with a ladder has ten named pieces, each replacing only an earlier one', () => {
+  assert.deepEqual(Object.keys(LADDERS).sort(), [...HAS_LADDER].sort());
+  for (const [job, L] of Object.entries(LADDERS)) {
+    assert.equal(L.length, 10, job);
+    const names = L.map((p) => p.name);
+    assert.equal(new Set(names).size, 10, `${job}: names repeat`);
+    L.forEach((p, i) => {
+      assert.ok(['W', 'S'].includes(p.kind), `${job} ${i + 1}`);
+      assert.ok(typeof p.name === 'string' && p.name.length > 3 && !/\b(king|queen|royal|noble|lord|magic)\b/i.test(p.name), `${job} ${i + 1}: ${p.name}`);
+      if (p.replaces) assert.ok(p.replaces >= 1 && p.replaces <= i, `${job} ${i + 1} replaces ${p.replaces}`);
+    });
+  }
+  assert.equal(pieceName('fisherman', 6), 'a sail boat');
+  assert.equal(pieceName('fisherman', 11), null);
+  assert.equal(pieceName('jester', 1), null);
+});
+
+test('levels: a replaced piece leaves, the boat grows', () => {
+  assert.equal(boatOf(4), null);
+  assert.equal(boatOf(5), 'row');
+  assert.equal(boatOf(6), 'sail');
+  assert.equal(boatOf(10), 'cog');
+  assert.ok(!piecesAt('guard', 10).some((p) => p.k === 4), 'the plate armour replaces the mail');
+  assert.equal(piecesAt('guard', 3).length, 3);
+  assert.equal(piecesAt('guard', 0).length, 0);
+});
+
+test('levels: the worn pieces go on the rig, once, and only from level 1', () => {
+  const M = fakeMaterials();
+  const count = (P) => { let n = 0; P.root.traverse((o) => { if (o.isMesh) n++; }); return n; };
+  const base = count(rig(M, '#777777'));
+  const P0 = rig(M, '#777777');
+  assert.equal(wearLevel(P0, { job: 'guard', level: 0 }, M), null);
+  assert.equal(count(P0), base);
+  for (const job of Object.keys(LADDERS)) {
+    const P = rig(M, '#777777');
+    wearLevel(P, { job, level: 10 }, M);
+    const n = count(P);
+    assert.ok(n > base, `${job}: nothing worn at level 10`);
+    wearLevel(P, { job, level: 10 }, M);
+    assert.equal(count(P), n, `${job}: worn twice`);
+  }
+  // the guard's dog moves
+  const D = rig(M, '#777777');
+  const up = wearLevel(D, { job: 'guard', level: 8 }, M);
+  assert.equal(typeof up, 'function');
+  up(1.3);
+});
+
+test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips', async () => {
+  const bad = [];
+  for (const job of ['blacksmith', 'farmer', 'merchant', 'baker']) {
+    for (const variant of VARIANTS[job].filter((v) => !['fields', 'wheat'].includes(v))) {
+      let last = -1;
+      for (const level of [0, 1, 5, 6, 10]) {
+        const { ws, env } = await checkScene(job, variant, { level });
+        let n = 0;
+        for (const o of [ws.group, ...env]) o.traverse((m) => { if (m.isMesh) n++; });
+        if (n <= last) bad.push(`${job}:${variant}@${level}: no more pieces than the level before`);
+        last = n;
+        if (level === 0) continue;
+        const hits = clipCheck(ws, { env });
+        if (hits.length) bad.push(`${job}:${variant}@${level}: ${hits.map((h) => `${h.part}@${h.t} ${h.at}`).join(' ')}`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('levels: the purchase shot, after the signs, its scene, the banner, the narrator (never the name)', async () => {
+  const { makePlan } = await import('../src/render/scene/timeline.js');
+  const { buildScript } = await import('../src/audio/narration.js');
+  const { levelVariant } = await import('../src/render/scene/levels.js');
+  assert.equal(levelVariant('fisherman', 6), 'boat');
+  assert.equal(levelVariant('fisherman', 5), 'rod');
+  assert.equal(levelVariant('guard', 3, (v) => v === 'dummy'), 'dummy');
+  assert.equal(levelVariant('jester', 3), null);
+  let s = kingdom(['A', 'B']);
+  const id = Number(Object.keys(s.names)[0]);
+  s.villagers[id].job = 'blacksmith';
+  s.names[id].level = 4;
+  const d = { day: s.day, date: '2026-12-05', added: [], named: [], buildingsStarted: [], buildingsCompleted: [], housesBuilt: [], housesRebuilt: [], housesRaised: [], housesAbandoned: [], housesRuined: [], housesReoccupied: [], removed: [], delta: 0, events: [],
+    featured: [{ id }], levels: [{ id, name: s.names[id].name, level: 4, job: 'blacksmith', house: s.villagers[id].house }] };
+  const plan = makePlan({ state: { ...s, unlockedTiers: [] }, diff: d, houses: { shapes: new Map() }, animated: new Map(), buildings: { items: {} }, castle: { keep: new THREE.Vector3() } });
+  const shots = plan.targets.filter((t) => t.kind === 'villager' && t.id === id);
+  assert.equal(shots.length, 1, 'one shot: the level, not at work again');
+  assert.equal(shots[0].banner, 'Level 4: a second anvil, polished');
+  assert.equal(shots[0].variant, 'anvil');
+  assert.ok(/LV 4/.test(shots[0].label.sub));
+  assert.ok(Math.abs(shots[0].t1 - shots[0].t0 - 3.6) < 1e-6);
+  const script = buildScript(s, d, { shots: [{ kind: 'villager', id, job: 'blacksmith', level: 4, t0: shots[0].t0, t1: shots[0].t1 }] });
+  assert.ok(/level 4: a second anvil/i.test(script.text), script.text);
+  assert.ok(!script.text.includes(s.names[id].name));
+});
+
+test('levels: the cast of a story wears its pieces (no dog in a crowd); an extra wears none', async () => {
+  const { castPerson, setCastLevels } = await import('../src/render/scene/stories/common.js');
+  const M = fakeMaterials();
+  const count = (P) => { let n = 0; P.root.traverse((o) => { if (o.isMesh) n++; }); return n; };
+  setCastLevels((id) => (id === 7 ? { job: 'guard', level: 9 } : null));
+  try {
+    const plain = count(castPerson(M, '#777777', null));
+    const other = count(castPerson(M, '#777777', { id: 8, job: 'guard' }));
+    const hero = castPerson(M, '#777777', { id: 7, job: 'guard' });
+    assert.equal(other, plain);
+    assert.ok(count(hero) > plain);
+    let dog = false;
+    hero.root.traverse((o) => { if (o.userData.level === 8) dog = true; });
+    assert.equal(dog, false, 'the dog stays home in a story');
+  } finally { setCastLevels(null); }
+});

@@ -12,6 +12,7 @@ import { wallLayout } from '../../sim/wall.js';
 import { ROYAL } from './textures.js';
 import { boxGeo, cylGeo } from './kit.js';
 import { toolGeo } from './work.js';
+import { wearHero } from './levels.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 
 const lerp = THREE.MathUtils.lerp;
@@ -47,6 +48,7 @@ function guard(M, color, archer) {
   const P = person(M, color);
   const helm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.18, 0), M.iron);
   helm.castShadow = true;
+  helm.userData.helm = true; // a level's helmet takes its place (levels.js)
   P.body.add(helm);
   if (archer) { P.l.hand.add(bow(M)); P.body.add(quiver(M)); } else P.r.hand.add(toolGeo('spear', M));
   P.archer = archer;
@@ -141,6 +143,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const heroColor = hero ? JOBS[hero.job]?.color || ROYAL.blue : ROYAL.blue;
   const H = guard(M, heroColor, hero ? archer(hero.id) : rand01(seed, 'bow', state.day) < BOW_SHARE);
   group.add(H.root);
+  const worn = wearHero(H, hero, M); // trade levels (owner 2026-12-02)
   const mid = len / 2;
   // the post: where the guard stops and looks out (by the brazier at night)
   const post = mid + 0.8;
@@ -192,6 +195,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       group.visible = on;
       fire?.update(t, on);
       if (!on) return;
+      worn?.(t);
       const u = clamp01((t - t0) / (t1 - t0));
       if (mode !== 'change') {
         const s = walkS(u), moving = u < STOP;

@@ -7,6 +7,7 @@ import { RIVER_HALF_WIDTH, WATER_LEVEL, polyline } from '../../sim/world.js';
 import { JOBS } from '../../sim/tiers.js';
 import { boxGeo, cylGeo } from './kit.js';
 import { rig, toolGeo } from './work.js';
+import { wearHero, setPieces, rigBoat } from './levels.js';
 import { person, stride, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 
 /** A small rowing boat, bow at +z. */
@@ -43,9 +44,14 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
   boat.position.copy(at);
   boat.rotation.y = Math.atan2(along.x, along.z); // bow downstream, the land on one side
   group.add(boat);
-  boat.add(rowboat(M));
+  const hull = rowboat(M);
+  boat.add(hull);
+  // trade levels (owner 2026-12-02): from level 6 a sail, at 10 the fishing cog (levels.js)
+  const boatKind = hero.level && (hero.ladder ?? hero.job) === 'fisherman' ? setPieces(new THREE.Group(), 'fisherman', hero.level, 'river', M, { rig }).boat?.boat : null;
+  rigBoat(hull, boatKind, M);
   // the fisherman sits facing the land side, the rod out over the water on the other side
   const P = rig(M, JOBS[hero.job]?.color || JOBS.fisherman.color, { seated: true });
+  const worn = wearHero(P, hero, M);
   P.root.position.set(0, 0.43 - 0.47, -0.3); // hips on the thwart
   boat.add(P.root);
   // the rod: from the hands out and up over the stern side; the line hangs to a float
@@ -94,6 +100,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
       boat.position.y = at.y + 0.04 * Math.sin(t * 1.7);
       boat.rotation.z = 0.04 * Math.sin(t * 1.3);
       boat.rotation.x = 0.02 * Math.sin(t * 1.1 + 1);
+      worn?.(t);
       // waiting, a bite (the float dips), then a strike: the rod comes up and the fish flies out
       const BITE = 0.45, STRIKE = 0.6;
       const yank = ease(clamp01((u - STRIKE) / 0.08));
@@ -181,6 +188,22 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   const P = rig(M, JOBS[hero.job]?.color || JOBS.fisherman.color);
   P.root.position.set(0.15, 0, reach - 0.2);
   pier.add(P.root);
+  // trade levels (owner 2026-12-02, levels.js): what he wears, and what stands on the bank behind him; his boat moored
+  // beside the jetty
+  const worn = wearHero(P, hero, M);
+  const lv = hero.level && (hero.ladder ?? hero.job) === 'fisherman' ? hero.level : 0;
+  const set = setPieces(group, 'fisherman', lv, 'river', M, { rig }); // laid out on the bank once the camera is known
+  // and on the jetty behind him (frame 'jetty': z from where he stands)
+  const onJetty = setPieces(pier, 'fisherman', lv, 'jetty', M, { rig });
+  for (const pg of onJetty.group.children) pg.position.z += reach - 0.2;
+  if (set.boat) {
+    const moored = new THREE.Group();
+    moored.add(rowboat(M));
+    rigBoat(moored.children[0], set.boat.boat, M);
+    moored.position.set(-1.9, WATER_LEVEL - base.y, Math.max(1.6, reach - 1.6));
+    pier.add(moored);
+    set.moored = moored;
+  }
   // a villager visiting the fisherman (saved days planned before the fishing moved to the river) stands
   // on the jetty behind him, watching, and cheers at the catch
   const G = guest ? rig(M, JOBS[guest.job]?.color || '#7a6a55') : null;
@@ -319,6 +342,19 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   const side = mode === 'net' ? -1 : 1; // the float lies a little downstream, the camera is on the other side
   const camBase = stand.clone().addScaledVector(out, G ? 8 : 6.5).addScaledVector(B.along, -4.5 * side);
   camBase.y = WATER_LEVEL + 1.7;
+  // the bank pieces (levels.js, frame 'river': x across the view, z < 0 back from the water): on the bank behind him as
+  // the camera sees him, from where the line from the camera through him reaches dry ground, each facing the camera
+  {
+    const back = stand.clone().sub(camBase).setY(0).normalize(), across = new THREE.Vector3(back.z, 0, -back.x);
+    let d = 1;
+    while (d < 30 && heightAt(stand.x + back.x * d, stand.z + back.z * d) < WATER_LEVEL + 0.25) d += 0.5;
+    for (const pg of set.group.children) {
+      const x = pg.position.x, z = pg.position.z;
+      const p = stand.clone().addScaledVector(back, d + 1 - z).addScaledVector(across, x);
+      pg.position.set(p.x, Math.max(heightAt(p.x, p.z), WATER_LEVEL), p.z);
+      pg.rotation.y += Math.atan2(-back.x, -back.z);
+    }
+  }
   return {
     group,
     labelPos,
@@ -333,6 +369,10 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
       if (!group.visible) return;
       const u = clamp01((t - t0) / (t1 - t0));
       pose(t, u);
+      worn?.(t);
+      set.update(t);
+      onJetty.update(t);
+      if (set.moored) { set.moored.position.y = WATER_LEVEL - base.y + 0.04 * Math.sin(t * 1.5); set.moored.rotation.z = 0.03 * Math.sin(t * 1.2); }
       P.root.getWorldPosition(labelPos);
       labelPos.y += 1.95;
       if (G) {
@@ -420,8 +460,10 @@ export function buildNightWatch({ w, M, hero, home, heightAt }) {
   const P = person(M, JOBS[hero.job]?.color || JOBS.guard.color);
   const helm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.18, 0), M.iron);
   helm.castShadow = true;
+  helm.userData.helm = true; // a level's helmet takes its place (levels.js)
   P.body.add(helm);
   P.r.hand.add(toolGeo('spear', M));
+  const worn = wearHero(P, hero, M); // trade levels (owner 2026-12-02)
   // the lantern hangs from the raised left hand by its ring, straight down whatever the arm does: an iron frame, a candle
   // flame, warm light
   const hang = new THREE.Group();
@@ -469,6 +511,7 @@ export function buildNightWatch({ w, M, hero, home, heightAt }) {
       P.root.position.copy(v);
       P.root.rotation.y = Math.PI / 2 - ang; // walking toward larger s
       stride(P, (t - t0) * 3.6, 0.42, { arms: false });
+      worn?.(t);
       P.r.g.rotation.set(-0.35, 0, 0); // spear upright
       P.l.g.rotation.set(-1.1 + 0.05 * Math.sin(t * 3.6), 0, 0.15); // lantern held out in front
       hang.rotation.set(-P.l.g.rotation.x, 0, -P.l.g.rotation.z); // hangs straight down whatever the arm does

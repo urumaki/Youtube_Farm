@@ -24,7 +24,7 @@ export function workScene(job, variant = null, opts = {}) {
 export async function checkScene(job, variant = null, opts = {}) {
   const { buildBakehouse, BAKEHOUSE_VARIANTS } = await import('../../src/render/scene/bakery.js');
   if (job === 'baker' && BAKEHOUSE_VARIANTS.has(variant)) {
-    const bh = buildBakehouse({ variant, anchor: new THREE.Vector3(0, 0, 0), away: Math.PI / 2, M, seed: 7, id: opts.id ?? 1, heightAt: () => 0 });
+    const bh = buildBakehouse({ variant, anchor: new THREE.Vector3(0, 0, 0), away: Math.PI / 2, M, seed: 7, id: opts.id ?? 1, heightAt: () => 0, level: opts.level ?? 0 });
     return { ws: bh, env: [bh.room] };
   }
   return { ws: workScene(job, variant, opts), env: [] };

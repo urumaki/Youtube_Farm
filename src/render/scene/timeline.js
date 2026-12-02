@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { BUILDINGS, JOBS, tavernScene } from '../../sim/tiers.js';
 import { CASTLE } from '../../sim/world.js';
-import { tagSub } from '../../sim/requests.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
+import { tagSub } from '../../sim/requests.js';
+import { pieceName, levelVariant } from './levels.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
 import { NIGHT_STORIES, storyCue } from './stories/index.js';
 import { RAID_SHOTS } from './stories/raid.js';
 import { joustShots } from './stories/grandjoust.js';
@@ -158,8 +159,25 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // never yesterday's jobs again, one per job; older saves fall back to the same rule without yesterday
   // a shot can show two villagers: the guest visits the host at work (src/render/scene/visit.js)
   const featured = diff.featured || pickFeatured(state);
+  // owner 2026-12-02, trade levels: a villager bought a level yesterday (diff.levels, src/sim/levels.js): a short shot of
+  // them at work with the new piece, after the signs, the level and the piece on the banner; not at work again today
+  const levelIds = new Set();
+  for (const lv of diff.levels || []) {
+    const n = named.find((x) => x.id === lv.id), piece = pieceName(lv.job, lv.level);
+    if (!n || !piece) continue;
+    const variant = levelVariant(lv.job, lv.level, (x) => sceneReady(state, x, lv.job));
+    if (!variant) continue;
+    levelIds.add(n.id);
+    const castleShot = AWAY_VARIANTS.has(variant), indoor = indoorScene(lv.job, variant);
+    targets.splice(targets.findLastIndex((t) => t.kind === 'event' || t.kind === 'caravan') + 1, 0, {
+      kind: 'villager', id: n.id, job: n.job, sceneJob: lv.job, variant, pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
+      label: { title: n.name, sub: tagSub(n) }, work: null, weight: 1, seconds: 3.6, cut: true, cutIn: true, interior: indoor,
+      camStyle: castleShot || indoor ? null : 'orbit', banner: `Level ${lv.level}: ${piece}`, levelUp: { level: lv.level, piece },
+      labels: [], keepLabel: true, // the banner shows with `labels` (overlay.js), the big name tag with `keepLabel`
+    });
+  }
   const shots = featured.map((f) => ({ f, n: named.find((n) => n.id === f.id), g: f.with ? named.find((n) => n.id === f.with.id) : null }))
-    .filter(({ n }) => n && !keepers.includes(n) && !clergy.includes(n))
+    .filter(({ n, g }) => n && !keepers.includes(n) && !clergy.includes(n) && !levelIds.has(n.id) && !(g && levelIds.has(g.id)))
     .slice(0, tavern || church ? 2 : people ? 3 : Math.min(3, Math.max(2, maxTargets - targets.length - 2)));
   const atWork = shots.flatMap(({ n, g }) => (g ? [n, g] : [n])); // everyone on screen at work
   const camFrom = Math.floor(rand01(state.seed, 'camstyle', state.day) * CAM_STYLES.length);
@@ -316,7 +334,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const start = lead.length || targets[0]?.kind === 'caravan' ? 0 : HOOK;
   // some shots have a fixed length (owner: the caravan lasts 4-5 s at most); the rest share the remaining
   // time by weight
-  const fixedLen = (tg) => (targets.length < 2 ? null : tg.kind === 'caravan' ? CARAVAN_SECONDS : tg.kind === 'event' ? tg.seconds ?? STORY_SECONDS : null);
+  const fixedLen = (tg) => (targets.length < 2 ? null : tg.kind === 'caravan' ? CARAVAN_SECONDS : tg.kind === 'event' ? tg.seconds ?? STORY_SECONDS : tg.levelUp ? tg.seconds : null);
   const fixedTotal = targets.reduce((a, tg) => a + (fixedLen(tg) ?? 0), 0);
   const totalW = targets.reduce((a, tg) => a + (fixedLen(tg) === null ? tg.weight || 1 : 0), 0);
   let tc = start;

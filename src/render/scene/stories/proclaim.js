@@ -6,7 +6,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
-import { person, stage, castTag, ease, clamp01 } from './common.js';
+import { person, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const READ = 0.25, DONE = 0.62; // the bell until READ, the scroll read until DONE, then the cheering
@@ -26,7 +26,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
   add(boxGeo(1.75, 0.9, 0.04), M.clothBlue, C.x, 2.55, C.z + 2.12);
   // the crier on the dais, facing the square, the bell in one hand, the scroll in both after it
   const crier = story.crier;
-  const K = person(M, JOBS[crier?.job]?.color || JOBS.crier.color);
+  const K = castPerson(M, JOBS[crier?.job]?.color || JOBS.crier.color, crier);
   K.root.position.set(C.x, 0.7, C.z + 1.5);
   K.root.rotation.y = Math.PI;
   group.add(K.root);
@@ -43,7 +43,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
   const named = story.cast.filter((c) => c.id !== crier?.id);
   const crowd = Array.from({ length: Math.max(8, named.length + 3) }, (_, i) => {
     const c = named[i] || null, row = i < 5 ? 0 : 1, k = row ? i - 5 : i, n = row ? 6 : 5;
-    const P = person(M, c ? JOBS[c.job]?.color || CROWD[i % 6] : CROWD[i % 6]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i % 6] : CROWD[i % 6], c);
     // two arcs between the camera and the dais: the camera looks at the crier over their heads
     const a = Math.PI + (k - (n - 1) / 2) * 0.32;
     const r = 2.4 + row * 1.0;

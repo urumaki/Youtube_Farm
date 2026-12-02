@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './common.js';
+import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
 
 const STRIKES = [0.3, 0.55, 0.8]; // the founder's mallet on the bell ('cool')
 
@@ -41,7 +41,7 @@ export function buildBell({ story, M, buildings, yFn }) {
   const [founderC, ...helpersC] = story.cast;
   const labels = [];
   const mk = (c, i, x, z, ry) => {
-    const P = person(M, JOBS[c?.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'][i % 6]);
+    const P = castPerson(M, JOBS[c?.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'][i % 6], c);
     P.root.position.set(x, gy(x, z), z);
     P.root.rotation.y = ry;
     group.add(P.root);

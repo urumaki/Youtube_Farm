@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, torch, flicker, castTag, clamp01, ease } from './common.js';
+import { person, stride, torch, flicker, castTag, clamp01, ease, castPerson } from './common.js';
 
 const FOLK = ['#7a5b3a', '#5f6f7a', '#8a6d4f', '#6f7d4a'];
 
@@ -49,11 +49,11 @@ export function buildWolves({ story, w, M, seed, yFn }) {
     group.add(W.g);
     return W;
   });
-  const heroes = (story.cast || []).map((c) => ({ c, P: person(M, JOBS[c.job]?.color || FOLK[0]) }));
+  const heroes = (story.cast || []).map((c) => ({ c, P: castPerson(M, JOBS[c.job]?.color || FOLK[0], c) }));
   // the folk with torches: named farmers and peasants when there are some (owner 2026-10-25)
   const folk = Array.from({ length: Math.max(2, 4 - heroes.length) }, (_, i) => {
     const f = story.folk?.[i] || null;
-    return { c: null, f, P: person(M, f ? JOBS[f.job]?.color || FOLK[i % FOLK.length] : FOLK[i % FOLK.length]) };
+    return { c: null, f, P: castPerson(M, f ? JOBS[f.job]?.color || FOLK[i % FOLK.length] : FOLK[i % FOLK.length], f) };
   });
   const people = [...heroes, ...folk];
   people.forEach((d, i) => {

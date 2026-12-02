@@ -14,7 +14,7 @@ import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { legIK, nod } from '../work.js';
 import { contestBench, rosette, reach } from './masterpiece.js';
 import { king } from './royal.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf } from './common.js';
+import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
 
 export const GUILD_SHOTS = [['hall', 0, 4], ['work', 4, 9], ['judge', 9, 13.5], ['final', 13.5, 18.5], ['medal', 18.5, 23.5]];
 const HX = 9, HZ = 8, H = 7; // the hall's inner half width and depth, its height
@@ -115,7 +115,7 @@ function setUp(args) {
   group.add(K.root);
   const crowd = Array.from({ length: 12 }, (_, i) => {
     const c = story.crowd?.[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6], c);
     P.c = c;
     const s = i % 2 ? 1 : -1, k = Math.floor(i / 2);
     P.root.position.set(s * (8.1 + (k % 2) * 0.5), 0, -4.2 + k * 1.6);

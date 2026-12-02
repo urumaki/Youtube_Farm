@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { buildTavernInterior } from '../tavern.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const F = 0.3; // the tavern's floor above its lot (tavern.js)
 const FLY = 0.72; // the share of the shot spent running about, then it flies up
@@ -46,7 +46,7 @@ export function buildChicken({ story, M, buildings, seed }) {
   const path = (k) => new THREE.Vector3(-0.4 + Math.sin(k) * 2.5, F, 0.6 + Math.sin(2 * k) * 0.42);
   const heading = (k) => { const a = path(k), b = path(k + 0.02); return Math.atan2(b.x - a.x, b.z - a.z); };
   const chasers = story.cast.slice(0, 3).map((c, i) => {
-    const P = person(M, JOBS[c.job]?.color || '#7a6a55');
+    const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     room.add(P.root);
     return { P, c, lag: 0.55 + i * 0.5 };
   });

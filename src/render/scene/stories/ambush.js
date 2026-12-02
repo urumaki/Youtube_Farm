@@ -17,7 +17,7 @@ import { heightAt } from '../../../sim/world.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { BANDIT } from '../outfits.js';
 import { rig, toolGeo, nod } from '../work.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 import { horse } from './royal.js';
 import { mount, gallop } from './joust.js';
 import { bowGeo } from './raid.js';
@@ -161,7 +161,7 @@ function at(F, P, x, z, lookX, lookZ) {
 let shieldMat = null;
 /** A guard of the kingdom: the guard's outfit, a sword and a kite shield in the kingdom's blue. */
 function guard(M, c) {
-  const P = person(M, c ? JOBS[c.job]?.color || GUARD : GUARD);
+  const P = castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c);
   P.c = c;
   // owner 2026-11-15: a guard who asked to be an archer has his bow instead
   if (c?.bow) { P.l.hand.add(bowGeo(M)); return P; }

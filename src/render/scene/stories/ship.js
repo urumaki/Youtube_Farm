@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { WATER_LEVEL } from '../../../sim/world.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { Builder, boxGeo, cylGeo } from '../kit.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const BERTH = new THREE.Vector3(0, 0, 28.0); // off the end of the middle pier (its deck ends at z 25.5, 0.73 up)
 const DECK = 0.73;
@@ -71,7 +71,7 @@ export function buildShip({ story, M, buildings, seed }) {
     plank.castShadow = true;
     group.add(plank);
     story.cast.slice(0, 4).forEach((c, i) => {
-      const P = person(M, JOBS[c.job]?.color || CROWD[i]);
+      const P = castPerson(M, JOBS[c.job]?.color || CROWD[i], c);
       group.add(P.root);
       const load = new THREE.Mesh(i % 2 ? new THREE.SphereGeometry(0.32, 10, 8).scale(1.1, 0.8, 0.8) : boxGeo(0.6, 0.45, 0.5), i % 2 ? M.hay : M.wood);
       load.position.set(0, 1.62, 0.12);
@@ -89,7 +89,7 @@ export function buildShip({ story, M, buildings, seed }) {
   } else {
     // the crowd at the end of the pier, waving
     story.cast.slice(0, 6).forEach((c, i) => {
-      const P = person(M, JOBS[c.job]?.color || CROWD[i]);
+      const P = castPerson(M, JOBS[c.job]?.color || CROWD[i], c);
       P.root.position.set(-1.5 + (i % 3) * 1.5, DECK, 24.6 - Math.floor(i / 3) * 1.5);
       P.root.rotation.y = step === 'arrive' ? 0.5 : -0.4; // toward where she comes from or goes
       group.add(P.root);

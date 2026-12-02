@@ -37,6 +37,7 @@ import { heightAt, WATER_LEVEL } from '../../sim/world.js';
 import { JOBS } from '../../sim/tiers.js';
 import { pointInObb, grow } from '../../sim/geometry.js';
 import { shopsOf, shopOf, SHOP_SCENES, COUNTING_HOUSE } from '../../sim/shops.js';
+import { setCastLevels } from './stories/common.js';
 
 const FPS = 30;
 
@@ -403,6 +404,11 @@ async function setup(data) {
   // the work scene in a croft: the bakehouse for bakers, the straw dummy for fighters, else work.js; people queueing in
   // front of a few (queue.js)
   // what a titled villager sells while they keep the trade the title goes with (owner 2026-12-02: the Potato Merchant)
+  // trade levels (owner 2026-12-02, levels.js): the villager's level, and the trade whose pieces they show (an apprentice
+  // wears the pieces of the trade they wait for)
+  const levelOf = (id) => Math.max(0, Math.min(10, Number(state.names?.[id]?.level) || 0));
+  const ladderOf = (id, job) => (job === 'apprentice' && state.names?.[id]?.wants) || job;
+  setCastLevels((id, job) => { const level = levelOf(id); return level ? { job: ladderOf(id, job), level } : null; });
   const goodsOf = (id) => { const n = state.names?.[id]; return n?.title && n.titleJob === n.job && /potato/i.test(n.title) ? 'potatoes' : null; };
   const workScene = (o) => {
     const ws = workSceneOnly(o), q = sceneOf(o.job, o.variant).queue;
@@ -415,7 +421,7 @@ async function setup(data) {
     ws.update = (t, ...a) => { update(t, ...a); queue.update(t); };
     return ws;
   };
-  const workSceneOnly = ({ job, variant, anchor, ax, az, away, id, face, t0 = 0, t1 = t0 + 3, floorAt = null, onField = false }) => {
+  const workSceneOnly = ({ job, variant, anchor, ax, az, away, id, face, t0 = 0, t1 = t0 + 3, floorAt = null, onField = false, level = levelOf(id) }) => {
     // the Dungeon (owner 2026-11-04): the other named prisoners in the cells, the latest to ask first
     if (dungeonScene(variant)) {
       const cellmates = Object.entries(state.names || {}).filter(([k, n]) => n.job === 'prisoner' && Number(k) !== id)
@@ -432,7 +438,7 @@ async function setup(data) {
     // inside a building (the Bakery) the room stands on its floor
     if (indoorScene(job, variant)) {
       const build = { chimneysweep: buildSweepRoom, scholar: buildLectureRoom, librarian: buildLibraryRoom }[job] || buildBakehouse;
-      return build({ variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), rig, color: JOBS.scholar.color });
+      return build({ variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), rig, color: JOBS.scholar.color, level });
     }
     const make = variant === 'dummy' ? buildDummyDrill : buildWorkScene;
     // scenes by the house (the beggar against its back wall): `home` metres out from the wall, facing the croft
@@ -440,10 +446,10 @@ async function setup(data) {
     if (home !== undefined) {
       const at = anchor.clone().addScaledVector(new THREE.Vector3(ax, 0, az), home - 4.2);
       at.y = yFn(at.x, at.z);
-      return make({ job, variant, anchor: at, face: Math.atan2(ax, az) + homeTurn, M, seed: state.seed, id, goods: goodsOf(id) });
+      return make({ job, variant, anchor: at, face: Math.atan2(ax, az) + homeTurn, M, seed: state.seed, id, goods: goodsOf(id), level, ladder: ladderOf(id, job), toCam: new THREE.Vector3(ax, 0, az) });
     }
     // turned 1.1 rad from the camera side (a profile view of the work), or as the scene asks
-    return make({ job, variant, anchor, face: face ?? Math.atan2(ax, az) + (sceneOf(job, variant).turn ?? 1.1), M, seed: state.seed, id, t0, onField, goods: goodsOf(id) });
+    return make({ job, variant, anchor, face: face ?? Math.atan2(ax, az) + (sceneOf(job, variant).turn ?? 1.1), M, seed: state.seed, id, t0, onField, goods: goodsOf(id), level, ladder: ladderOf(id, job), toCam: new THREE.Vector3(ax, 0, az) });
   };
   if (plan) for (const tg of plan.targets) {
     if (tg.kind === 'villager' && tg.pov === 'stroll') {
@@ -467,7 +473,7 @@ async function setup(data) {
     } else if (tg.kind === 'villager' && AWAY_VARIANTS.has(tg.variant)) {
       // away from the croft, with the big name label: a guard on the castle walls, sparring in the courtyard
       // or on the night watch; a fisherman out in a boat
-      const hero = { id: tg.id, name: tg.label.title, job: tg.sceneJob };
+      const hero = { id: tg.id, name: tg.label.title, job: tg.sceneJob, level: levelOf(tg.id), ladder: ladderOf(tg.id, tg.sceneJob) };
       const st = awayScene(tg.variant, hero, houses.shapes.get(state.villagers[tg.id].house), tg.guest);
       if (!st) continue;
       // a guest the scene has no place for gets no name tag (only the river scenes take one)
@@ -607,7 +613,7 @@ async function setup(data) {
     ctx0.galleryAway = away;
     ctx0.gallery = data.gallery.map((g, i) => {
       if (AWAY_VARIANTS.has(g.variant) || g.job === 'ambient') { // scenes with their own camera, played over 3 s
-        const st = g.job === 'ambient' ? ambientScene(g.variant, { id: 9100 + i, name: 'Test', job: 'peasant' }) : awayScene(g.variant, { id: 9100 + i, name: 'Test', job: g.job }, sh, g.guest ? { job: g.guest } : null);
+        const st = g.job === 'ambient' ? ambientScene(g.variant, { id: 9100 + i, name: 'Test', job: 'peasant' }) : awayScene(g.variant, { id: 9100 + i, name: 'Test', job: g.job, level: g.level ?? 0 }, sh, g.guest ? { job: g.guest } : null);
         st.setWindow?.(0, 3);
         scene.add(st.group);
         return { ws: { group: st.group, update: (t) => st.update(t, 0, 3) }, st, focus: st.focus };
@@ -618,7 +624,7 @@ async function setup(data) {
         return { ws: { group: bar.group, room: bar.group, update: bar.update, cam: bar.cam }, focus: bar.focus };
       }
       const at = workPlace(g.job, sh, g.variant, i, true), gAway = Math.atan2(at.az, at.ax);
-      const ws = workScene({ job: g.job, variant: at.as ?? g.variant, anchor: at.anchor, ax: at.ax, az: at.az, away: gAway, id: 9100 + i, face: at.face, floorAt: at.floorAt, onField: at.onField });
+      const ws = workScene({ job: g.job, variant: at.as ?? g.variant, anchor: at.anchor, ax: at.ax, az: at.az, away: gAway, id: 9100 + i, face: at.face, floorAt: at.floorAt, onField: at.onField, level: g.level ?? 0 });
       scene.add(ws.group);
       if (ws.room) scene.add(ws.room);
       const visit = g.guest ? buildVisit({ host: ws, hostJob: g.job, guest: { job: g.guest }, pair: g.pair, away: gAway, M, yFn: ws.floorAt || at.floorAt || yFn, t0: 0, t1: 3 }) : null;
@@ -640,7 +646,7 @@ async function setup(data) {
     cues: plan?.targets.map((t, i) => ({
       kind: t.kind, id: t.id ?? null, t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
       hasChapel: state.buildings.some((b) => (b.id === 'chapel' || b.id === 'cathedral') && b.status === 'done'),
-      job: t.sceneJob ?? t.job ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
+      job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
     })) ?? [],
   };
   window.__ctx = ctx;

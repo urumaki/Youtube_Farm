@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { toolGeo } from '../work.js';
-import { person, castTag, ease, clamp01 } from './common.js';
+import { person, castTag, ease, clamp01, castPerson } from './common.js';
 
 const PL = 1.07; // the platform's top
 const BEND = 0.94; // the rebel bent forward at the hips, so the head is at the board's height
@@ -30,7 +30,7 @@ export function buildRebel({ story, M, buildings, seed }) {
   const toWorld = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(group.matrix);
 
   // the rebel: behind the board (on the steps' side), bent over, facing the square, head and hands through the holes
-  const R = person(M, JOBS[story.rebel.job]?.color || '#7a6a55');
+  const R = castPerson(M, JOBS[story.rebel.job]?.color || '#7a6a55', story.rebel);
   R.hat.visible = false;
   const head = new THREE.Vector3(-1.5, BOARD.y, BOARD.front - 0.12);
   R.root.position.set(head.x, PL, head.z + 1.04 * Math.sin(BEND));
@@ -81,7 +81,7 @@ export function buildRebel({ story, M, buildings, seed }) {
   // the crowd on the square in front, throwing tomatoes; the named throwers first
   const throwers = CROWD.map((col, i) => {
     const c = story.throwers?.[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || col : col);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || col : col, c);
     P.root.position.set(-3.0 + i * 1.05 + rand01(seed, 'tom', i) * 0.3, 0, -3.4 - (i % 2) * 0.8);
     P.root.rotation.y = Math.atan2(head.x - P.root.position.x, head.z - P.root.position.z);
     group.add(P.root);

@@ -7,7 +7,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { rig } from '../work.js';
 import { rowboat } from '../away.js';
-import { person, castTag, ease, clamp01 } from './common.js';
+import { person, castTag, ease, clamp01, castPerson } from './common.js';
 
 const FINISH = 0.8; // the share of the shot when the winner crosses the line
 const START = 42; // metres up the river
@@ -65,7 +65,7 @@ export function buildRegatta({ story, w, M, buildings, seed }) {
   });
   // the crowd at the end of the pier, facing up the river
   const crowd = (story.crowd || []).slice(0, 4).map((c, i) => {
-    const P = person(M, JOBS[c.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'][i]);
+    const P = castPerson(M, JOBS[c.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'][i], c);
     P.root.position.copy(at(-0.9 - (i % 2) * 1.1, -1.2 + Math.floor(i / 2) * 1.3));
     P.root.lookAt(at(4, 12, P.root.position.y));
     group.add(P.root);

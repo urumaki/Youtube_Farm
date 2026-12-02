@@ -17,6 +17,7 @@ import { hookOn } from './render/hook.js';
 import { renderVideo, renderStills, renderGallery, preparePage } from './render/capture.js';
 import { publish } from './publish/index.js';
 import { renderTimelapse } from './render/timelapse.js';
+import { HAS_LADDER } from './sim/levels.js';
 
 export function today() {
   return new Date().toISOString().slice(0, 10);
@@ -49,6 +50,7 @@ export function parseArgs(argv) {
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
     else if (k === '--church') a.church = true; // test renders: the church interior closes the video (not the tavern)
     else if (k === '--patron') a.patron = v(); // test renders: this building was paid for by the Treasury (owner 2026-12-01)
+    else if (k === '--level') a.level = v(); // test renders: "6" or "6:fisherman", a level bought yesterday, its shot today (owner 2026-12-02)
     else if (k === '--signs') a.signs = Number(v()); // test renders: N named villagers bought a sign, shown today (owner 2026-12-01)
     else if (k === '--treasury') a.treasury = v(); // test renders: the Treasury's pot, "raised/price" (owner 2026-12-01)
     else if (k === '--crafters') a.crafters = v().split(',').map((s) => s.trim()); // test renders: the guild contest's four trades
@@ -234,6 +236,19 @@ export async function testRender(args, log = console) {
     for (const id of ids) state.names[id].sign = state.day - 1;
     diff.signs = ids.map((id) => ({ id, name: state.names[id].name, job: state.villagers[id].job, house: state.villagers[id].house }));
   }
+  // a trade level bought yesterday (owner 2026-12-02, trade levels): the first named villager of that trade (any wave-1 trade
+  // when none is given), or the first named villager made one; a test render, never saved
+  if (args.level) {
+    const [lv, want] = String(args.level).split(':');
+    const level = Math.max(1, Math.min(10, Number(lv) || 1));
+    const ids = Object.keys(state.names || {}).map(Number).filter((id) => state.villagers[id]);
+    let id = ids.find((i) => (want ? state.villagers[i].job === want : HAS_LADDER.has(state.villagers[i].job)));
+    if (id === undefined && ids.length) { id = ids[0]; state.villagers[id].job = want || 'blacksmith'; }
+    if (id !== undefined) {
+      Object.assign(state.names[id], { level, levelDay: state.day - 1 });
+      diff.levels = [{ id, name: state.names[id].name, level, job: state.villagers[id].job, house: state.villagers[id].house }];
+    }
+  }
   if (args.pov && diff.scenes) {
     const f = (diff.featured || []).find((x) => (args.pov === 'work' ? !AWAY_VARIANTS.has(diff.scenes.variants?.[x.id]) : !x.with));
     diff.scenes = state.scenes = { ...diff.scenes, pov: f ? { id: f.id, mode: args.pov, forced: true } : null };
@@ -243,12 +258,13 @@ export async function testRender(args, log = console) {
   if (sky) diff.weather = state.weather = sky;
   log.log('[sim] ' + JSON.stringify(summarizeDiff(diff)));
   if (args.gallery) {
-    // "job:variant" or "job:variant+guestJob:pair"
+    // "job:variant" or "job:variant+guestJob:pair"; "job@6:variant" at a trade level (owner 2026-12-02, levels.js)
     const items = args.gallery.split(',').map((s) => {
       const [host, guest] = s.trim().split('+');
-      const [job, variant = null] = host.split(':');
+      const [jobLv, variant = null] = host.split(':');
+      const [job, lv] = jobLv.split('@');
       const [gjob, pair] = guest ? guest.split(':') : [];
-      return { name: s.trim().replace(/[:+]/g, '_'), job, variant, ...(guest ? { guest: gjob, pair: pair || 'visit' } : {}) };
+      return { name: s.trim().replace(/[:+@]/g, '_'), job, variant, ...(lv ? { level: Math.max(0, Math.min(10, Number(lv) || 0)) } : {}), ...(guest ? { guest: gjob, pair: pair || 'visit' } : {}) };
     });
     const times = (args.galleryTimes || '0.6,1.6,2.4').split(',').map(Number);
     const r = await renderGallery({ mode: 'video', state, diff, quality: args.quality }, items, times, path.join('output', 'gallery'));

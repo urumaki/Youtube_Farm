@@ -126,7 +126,7 @@ export function createOverlay(root, data) {
   const coinLines = [
     `<span class="gold" style="margin:0"><i></i></span> <b>+${COIN_PER_VIDEO} gold</b> a video you comment on`,
     ...(tr ? [`Treasury <b>${tr.raised.toLocaleString('en-US')} / ${tr.price.toLocaleString('en-US')}</b>: ${esc(tr.label)}<div class="bar"><i style="width:${Math.min(100, (100 * tr.raised) / tr.price).toFixed(1)}%"></i></div>`] : []),
-    `Comment <b>!give</b> (1) · <b>!buy sign</b> (${SIGN_PRICE})`,
+    `Comment <b>!give</b> (1) · <b>!buy sign</b> (${SIGN_PRICE}) · <b>!upgrade</b>`,
   ];
   coins.innerHTML = coinLines.map((l) => `<div>${l}</div>`).join('');
   const coinRows = [...coins.children];

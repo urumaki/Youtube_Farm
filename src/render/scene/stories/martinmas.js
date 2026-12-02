@@ -6,7 +6,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
-import { person, stage, castTag, ease, clamp01 } from './common.js';
+import { person, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e'];
 const FLAGS = ['#b03030', '#e0b040', '#3a6ab0', '#f0ece0'];
@@ -39,7 +39,7 @@ export function buildMartinmas({ story, M, buildings, seed }) {
   }
   // the innkeeper behind the barrel, facing the camera
   const [keeper, ...guests] = story.cast;
-  const K = person(M, JOBS[keeper?.job]?.color || JOBS.innkeeper.color);
+  const K = castPerson(M, JOBS[keeper?.job]?.color || JOBS.innkeeper.color, keeper);
   K.root.position.set(C.x + 1.05, 0, C.z + 1.75); // beside the tap end, not hidden by the barrel
   K.root.rotation.y = Math.PI;
   group.add(K.root);
@@ -47,7 +47,7 @@ export function buildMartinmas({ story, M, buildings, seed }) {
   const ring = guests.slice(0, 6).map((c, i) => {
     const side = i % 2 ? 1 : -1, k = Math.floor(i / 2);
     const a = Math.PI + side * (0.75 + 0.42 * k);
-    const P = person(M, JOBS[c.job]?.color || CROWD[i]);
+    const P = castPerson(M, JOBS[c.job]?.color || CROWD[i], c);
     P.root.position.set(C.x + Math.sin(a) * 2.0, 0, C.z + 1.0 + Math.cos(a) * 1.6);
     P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + 0.9 - P.root.position.z);
     P.r.hand.add(toolGeo('tankard', M));

@@ -6,7 +6,7 @@ import { WATER_LEVEL } from '../../../sim/world.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { rig } from '../work.js';
 import { rowboat } from '../away.js';
-import { person, torch, bonfire, flicker, castTag, ease, clamp01 } from './common.js';
+import { person, torch, bonfire, flicker, castTag, ease, clamp01, castPerson } from './common.js';
 import { pierFrame } from './regatta.js';
 
 const HOME = 0.82; // the share of the shot the boat takes to reach the pier
@@ -43,7 +43,7 @@ export function buildFogBoat({ story, w, M, buildings }) {
   if (fisher) labels.push({ ...castTag(fisher), P: R, dy: 1.7 });
   // the villagers on the pier: one rings the bell, the others hold torches up
   const crew = story.cast.filter((c) => c.id !== fisher?.id).slice(0, 4).map((c, i) => {
-    const P = person(M, JOBS[c.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'][i]);
+    const P = castPerson(M, JOBS[c.job]?.color || ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'][i], c);
     P.root.position.copy(at(-1.2 - (i % 2) * 1.2, i < 2 ? 0.75 : -0.6 + (i - 2) * 1.4));
     P.root.lookAt(at(4, 14, P.root.position.y)); // out toward the river, where the boat comes from
     P.root.rotation.x = P.root.rotation.z = 0;

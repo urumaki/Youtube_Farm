@@ -10,7 +10,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { nod } from '../work.js';
-import { person, stride, stage, castTag, torch, flicker, ease, clamp01 } from './common.js';
+import { person, stride, stage, castTag, torch, flicker, ease, clamp01, castPerson } from './common.js';
 
 export const ECLIPSE_SHOTS = [['noon', 0, 4.5], ['bite', 4.5, 9], ['panic', 9, 13.5], ['total', 13.5, 18.5], ['light', 18.5, 23.5]];
 const FOOTER = 'Subscribe to join the kingdom';
@@ -64,7 +64,7 @@ function square({ story, M, buildings, seed }, shot) {
   const named = story.watchers || [];
   const crowd = SPOTS.map(([x, z], i) => {
     const c = named[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[i % FOLK.length] : FOLK[i % FOLK.length]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % FOLK.length] : FOLK[i % FOLK.length], c);
     group.add(P.root);
     return { P, c, i, x, z, r: (k) => rand01(seed, 'eclipse', i, k) };
   });
@@ -87,7 +87,7 @@ function shotScene(args, shot) {
   const sky = (from, k) => from.clone().addScaledVector(sun, k); // a point toward the sun from `from` (frame)
   // the wise one (a named scholar, else a priest) and the crier
   const wiseC = wiseOf(story);
-  const W = person(M, JOBS[wiseC.job]?.color || JOBS.scholar.color);
+  const W = castPerson(M, JOBS[wiseC.job]?.color || JOBS.scholar.color, wiseC);
   group.add(W.root);
   const book = mesh(boxGeo(0.3, 0.05, 0.38), M.clothRed, W.l.hand, 0, -0.1, 0.12);
   book.rotation.x = Math.PI / 2;

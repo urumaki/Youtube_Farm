@@ -5,7 +5,7 @@ import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { toolGeo } from '../work.js';
-import { person, stride, torch, flicker, castTag, clamp01, ease } from './common.js';
+import { person, stride, torch, flicker, castTag, clamp01, ease, castPerson } from './common.js';
 
 const RAGS = ['#3b3026', '#2e2a2a', '#4a3b2a', '#3a3328', '#2f2b33', '#45382c', '#353029'];
 const GUARD = '#7a1f2b';
@@ -35,7 +35,7 @@ export function buildBandits({ story, w, M, seed, yFn }) {
   const dropped = toolGeo('sack', M);
   dropped.visible = false;
   group.add(dropped);
-  const heroes = (story.cast || []).map((c) => ({ c, P: person(M, JOBS[c.job]?.color || GUARD) }));
+  const heroes = (story.cast || []).map((c) => ({ c, P: castPerson(M, JOBS[c.job]?.color || GUARD, c) }));
   // the guards on the ends of the line: named guards when there are some (owner 2026-10-25), in the guards' blue
   const guards = Array.from({ length: story.guards || 2 }, (_, i) => ({ c: null, g: story.guardCast?.[i] || null, P: person(M, GUARD) }));
   const defenders = [...heroes, ...guards];

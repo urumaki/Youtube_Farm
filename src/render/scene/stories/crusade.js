@@ -14,7 +14,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo, gableGeo, unfight } from '../kit.js';
 import { BANDIT, paladinArmor } from '../outfits.js';
 import { nod } from '../work.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './common.js';
+import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
 import { heightAt } from '../../../sim/world.js';
 import { gateFrame, put, doors, obstacles } from './raid.js';
 
@@ -453,7 +453,7 @@ function returnShot(args) {
   co.K.l.hand.add(apple);
   const crowd = Array.from({ length: Math.max(12, (story.crowd || []).length + 4) }, (_, i) => {
     const c = story.crowd?.[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6], c);
     P.c = c;
     const side = i % 2 ? 1 : -1;
     P.x = side * (4.6 + (Math.floor(i / 2) % 2) * 0.9);

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { cylGeo } from '../kit.js';
-import { person, stage, castTag, bonfire, flameMaterial, flicker, clamp01 } from './common.js';
+import { person, stage, castTag, bonfire, flameMaterial, flicker, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
 
@@ -50,7 +50,7 @@ export function buildChristmas({ story, M, buildings, seed }) {
   // the priest by the tree, facing the ring
   const priest = story.priest;
   const cast = story.cast.filter((c) => c.id !== priest?.id);
-  const Pr = person(M, JOBS[priest?.job]?.color || JOBS.priest.color);
+  const Pr = castPerson(M, JOBS[priest?.job]?.color || JOBS.priest.color, priest);
   Pr.root.position.set(T.x + 1.5, 0, T.z - 0.2);
   Pr.root.rotation.y = Math.atan2(C.x - Pr.root.position.x, C.z - Pr.root.position.z);
   group.add(Pr.root);
@@ -59,7 +59,7 @@ export function buildChristmas({ story, M, buildings, seed }) {
   const ring = Array.from({ length: n }, (_, i) => {
     const c = cast[i] || null;
     const a = Math.PI * 0.5 + ((i - (cast.length - 1) / 2) / n) * Math.PI * 2;
-    const P = person(M, c ? JOBS[c.job]?.color || CROWD[i % 8] : CROWD[i % 8]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i % 8] : CROWD[i % 8], c);
     P.root.position.set(C.x + Math.cos(a) * 2.6, 0, C.z + Math.sin(a) * 2.6);
     P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z - P.root.position.z);
     group.add(P.root);

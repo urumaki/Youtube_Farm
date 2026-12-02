@@ -16,7 +16,7 @@ import { FLOOR_H } from '../houseKit.js';
 import { BANDIT } from '../outfits.js';
 import { toolGeo } from '../work.js';
 import { boxGeo, cylGeo } from '../kit.js';
-import { person, stride, torch, flicker, flameMaterial, castTag, ease, clamp01 } from './common.js';
+import { person, stride, torch, flicker, flameMaterial, castTag, ease, clamp01, castPerson } from './common.js';
 import { houseStage, buildFire, buildRebuild } from './house.js';
 import { buildProclaim } from './proclaim.js';
 
@@ -154,7 +154,7 @@ function bandit(M, i, kind = i % 3 ? 'torch' : 'club') {
 
 /** A guard of the kingdom, a spear or (k) a sword; an archer (owner 2026-11-15: c.bow) his bow. */
 function guardRig(M, c, sword = false) {
-  const P = person(M, c ? JOBS[c.job]?.color || GUARD : GUARD);
+  const P = castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c);
   if (c?.bow) { P.l.hand.add(bowGeo(M)); return P; }
   P.r.hand.add(toolGeo(sword || ['knight', 'cavalier'].includes(c?.job) ? 'sword' : 'spear', M));
   return P;
@@ -565,7 +565,7 @@ function fightShot({ story, w, state, M, seed, yFn, nature }) {
   const nTop = Math.max(4, named.length);
   const top = Array.from({ length: nTop }, (_, i) => {
     const c = named[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || GUARD : GUARD);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c);
     P.l.hand.add(bowGeo(M));
     P.c = c;
     P.x = (i - (nTop - 1) / 2) * 1.9;
@@ -902,7 +902,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
   add(cylGeo(0.7, 0.8, 0.15, 10), M.stoneDark, C.x + 2.5, C.z + 2, 0.07);
   const fire = add(new THREE.ConeGeometry(0.45, 1.0, 8).translate(0, 0.5, 0), flameMaterial('#ff8a2a'), C.x + 2.5, C.z + 2, 0.1);
   add(cylGeo(0.12, 0.14, 2.2, 6).translate(0, 1.1, 0), M.woodDark, C.x, C.z); // the post the captive is tied to
-  const captive = person(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f');
+  const captive = castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing);
   put(F, captive, C.x, C.z + 0.45, 0, 1);
   group.add(captive.root);
   const rope = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 6, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b59a62', roughness: 0.9 }));
@@ -922,7 +922,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
   const ARCHERS = new Set([3, 4]);
   const guards = Array.from({ length: 5 }, (_, i) => {
     const c = story.guards?.[i] || null;
-    const P = ARCHERS.has(i) ? person(M, c ? JOBS[c.job]?.color || GUARD : GUARD) : guardRig(M, c, i === 0);
+    const P = ARCHERS.has(i) ? castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c) : guardRig(M, c, i === 0);
     if (ARCHERS.has(i)) P.l.hand.add(bowGeo(M));
     P.c = c;
     P.x = C.x + [0.6, -2.2, 2.6, -4.4, 4.8][i];
@@ -1024,7 +1024,7 @@ function returnShot({ story, w, M, seed, yFn }) {
   const party = Array.from({ length: Math.max(5, walkers.length) + 1 }, (_, i) => {
     const freed = i === 0;
     const c = freed ? story.missing : walkers[i - 1] || null;
-    const P = freed ? person(M, c ? JOBS[c.job]?.color || '#8a6d4f' : '#8a6d4f') : guardRig(M, c);
+    const P = freed ? castPerson(M, c ? JOBS[c.job]?.color || '#8a6d4f' : '#8a6d4f', c) : guardRig(M, c);
     P.c = c; P.freed = freed;
     P.x = freed ? 0 : [-1.6, 1.6, -2.4, 2.4, 0][(i - 1) % 5];
     P.dz = freed ? 0 : [-0.8, -0.8, -2.4, -2.4, -3.4][(i - 1) % 5];
@@ -1033,7 +1033,7 @@ function returnShot({ story, w, M, seed, yFn }) {
   });
   const crowd = Array.from({ length: Math.max(12, (story.crowd || []).length + 4) }, (_, i) => {
     const c = story.crowd?.[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6], c);
     P.c = c;
     const side = i % 2 ? 1 : -1;
     P.x = side * (4.6 + (Math.floor(i / 2) % 2) * 0.9);

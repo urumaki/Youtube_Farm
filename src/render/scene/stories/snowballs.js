@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo } from '../kit.js';
-import { person, stage, castTag, clamp01 } from './common.js';
+import { person, stage, castTag, clamp01, castPerson } from './common.js';
 
 const PERIOD = 1.7, FLIGHT = 0.55; // seconds between one villager's throws, seconds in the air
 
@@ -31,7 +31,7 @@ export function buildSnowballs({ story, M, buildings, seed }) {
   const half = Math.ceil(cast.length / 2);
   const team = cast.map((c, i) => {
     const s = i < half ? -1 : 1, k = s < 0 ? i : i - half, n = s < 0 ? half : cast.length - half;
-    const P = person(M, JOBS[c.job]?.color || '#7a6a55');
+    const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     P.root.position.set(C.x + (k - (n - 1) / 2) * 1.0, 0.05, C.z + s * (2.2 + (k % 2) * 0.4));
     P.root.rotation.y = s < 0 ? 0 : Math.PI; // facing each other across the walls
     group.add(P.root);

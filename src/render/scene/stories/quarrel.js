@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stage, castTag } from './common.js';
+import { person, stage, castTag, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'];
 
@@ -41,8 +41,8 @@ export function buildQuarrel({ story, M, buildings, seed }) {
   const C = st.square ? new THREE.Vector3(4, 0, 3) : new THREE.Vector3(0, 0, 4.5);
   const at = (x, z) => new THREE.Vector3(C.x + x, 0, C.z + z);
   const [ca, cb] = story.cast;
-  const A = person(M, JOBS[ca.job]?.color || '#7a6a55');
-  const B = person(M, JOBS[cb.job]?.color || '#7a6a55');
+  const A = castPerson(M, JOBS[ca.job]?.color || '#7a6a55', ca);
+  const B = castPerson(M, JOBS[cb.job]?.color || '#7a6a55', cb);
   A.root.position.copy(at(-0.8, 0)); A.root.rotation.y = Math.PI / 2;
   B.root.position.copy(at(0.8, 0)); B.root.rotation.y = -Math.PI / 2;
   group.add(A.root, B.root);

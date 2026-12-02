@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { cylGeo, boxGeo } from '../kit.js';
-import { person, stride, stage, castTag, ease, clamp01 } from './common.js';
+import { person, stride, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const WIN = 0.66; // the share of the shot when one side gives way
@@ -26,7 +26,7 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
   group.add(rag);
   // guards on -x pulling toward -x, farmers on +x; front one 1.6 m from the middle, then 0.8 m apart
   const side = (cast, s, color) => cast.slice(0, 4).map((c, k) => {
-    const P = person(M, JOBS[c?.job]?.color || color);
+    const P = castPerson(M, JOBS[c?.job]?.color || color, c);
     group.add(P.root);
     return { P, c, s, d: 1.6 + 0.8 * k, k };
   });

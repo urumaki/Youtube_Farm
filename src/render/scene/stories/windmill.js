@@ -3,7 +3,7 @@
 // sails slow down and they sit down hard on the grass. The sails are life.js's: `extra` adds turns during the shot.
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a'];
 const TURNS = 18; // extra radians the gale gives the sails over the shot
@@ -33,7 +33,7 @@ export function buildWindmill({ story, M, buildings, nature, yFn }) {
   // the three on the rope, one behind the other between the mill and the camera, a little to the side, facing it
   const cast = story.cast.slice(0, 3);
   const team = [0, 1, 2].map((i) => {
-    const c = cast[i] || null, P = person(M, c ? JOBS[c.job]?.color || CROWD[i % 2] : CROWD[i % 2]);
+    const c = cast[i] || null, P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i % 2] : CROWD[i % 2], c);
     group.add(P.root);
     const r = 5.2 + i * 1.1;
     const side = -1.2 + i * 2.0; // staggered to the side, so their name tags do not cover each other

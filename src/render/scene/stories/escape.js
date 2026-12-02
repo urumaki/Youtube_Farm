@@ -10,7 +10,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { nod } from '../work.js';
-import { person, stride, stage, castTag, flameMaterial, flicker, ease, clamp01 } from './common.js';
+import { person, stride, stage, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
 
 export const ESCAPE_SHOTS = [['dig', 0, 4.5], ['popup', 4.5, 9], ['alarm', 9, 12.5], ['chase', 12.5, 17.5], ['caught', 17.5, 23.5]];
 const FOOTER = 'Subscribe to join the kingdom';
@@ -259,7 +259,7 @@ function alarmShot({ story, M, buildings }) {
   if (!F) return null;
   const { group } = F;
   const cast = (story.guards || []).slice(0, 3);
-  const guards = [0, 1, 2].map((i) => ({ P: person(M, cast[i] ? JOBS[cast[i].job]?.color || GUARD : GUARD), c: cast[i] || null, i }));
+  const guards = [0, 1, 2].map((i) => ({ P: castPerson(M, cast[i] ? JOBS[cast[i].job]?.color || GUARD : GUARD, cast[i]), c: cast[i] || null, i }));
   for (const x of guards) group.add(x.P.root);
   const horn = mesh(new THREE.ConeGeometry(0.07, 0.4, 10).rotateX(Math.PI).translate(0, -0.2, 0.05), M.gold || M.wood, guards[0].P.r.hand);
   horn.castShadow = false;
@@ -311,7 +311,7 @@ function chaseShot({ story, M, buildings, seed }) {
   const runners = (story.prisoners || []).slice(0, 3).map((c, i) => ({ P: person(M, PRISONER), c, i }));
   while (runners.length < 2) runners.push({ P: person(M, PRISONER), c: null, i: runners.length });
   const cg = (story.guards || []).slice(0, 3);
-  const chasers = [0, 1].map((i) => ({ P: person(M, cg[i] ? JOBS[cg[i].job]?.color || GUARD : GUARD), c: cg[i] || null, i }));
+  const chasers = [0, 1].map((i) => ({ P: castPerson(M, cg[i] ? JOBS[cg[i].job]?.color || GUARD : GUARD, cg[i]), c: cg[i] || null, i }));
   for (const x of [...runners, ...chasers]) group.add(x.P.root);
   for (const x of chasers) mesh(cylGeo(0.02, 0.02, 1.9, 5).translate(0, -0.2, 0.05), M.woodDark, x.P.r.hand);
   const BARREL = -6, CART = -1;
@@ -402,12 +402,12 @@ function caughtShot({ story, M, buildings, seed }) {
     const l = mesh(loafGeo(), bread, group, C.x - 1.0 + (k % 5) * 0.5, 0.97 + Math.floor(k / 5) * 0.12, C.z - 0.75 + (k >= 5 ? 0.25 : 0));
     l.rotation.y = rand01(seed, 'loaf', k) - 0.5;
   }
-  const B = { P: person(M, story.baker ? JOBS[story.baker.job]?.color || BAKER : BAKER), c: story.baker || null };
+  const B = { P: castPerson(M, story.baker ? JOBS[story.baker.job]?.color || BAKER : BAKER, story.baker), c: story.baker || null };
   group.add(B.P.root);
   const crew = (story.prisoners || []).slice(0, 4).map((c, i) => ({ P: person(M, PRISONER), c, i }));
   while (crew.length < 3) crew.push({ P: person(M, PRISONER), c: null, i: crew.length });
   const cg = (story.guards || []).slice(0, 3);
-  const guards = [0, 1, 2].map((i) => ({ P: person(M, cg[i] ? JOBS[cg[i].job]?.color || GUARD : GUARD), c: cg[i] || null, i }));
+  const guards = [0, 1, 2].map((i) => ({ P: castPerson(M, cg[i] ? JOBS[cg[i].job]?.color || GUARD : GUARD, cg[i]), c: cg[i] || null, i }));
   for (const x of [...crew, ...guards]) group.add(x.P.root);
   for (const x of guards) mesh(cylGeo(0.02, 0.02, 1.9, 5).translate(0, -0.2, 0.05), M.woodDark, x.P.r.hand);
   for (const x of crew) mesh(loafGeo().rotateZ(Math.PI / 2), bread, x.P.r.hand, 0, -0.08, 0.05);

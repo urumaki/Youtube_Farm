@@ -6,7 +6,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { FLOOR_H } from '../houseKit.js';
 import { toolGeo } from '../work.js';
-import { person, flameMaterial, flicker, castTag, clamp01 } from './common.js';
+import { person, flameMaterial, flicker, castTag, clamp01, castPerson } from './common.js';
 
 const NEIGHBOURS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
 
@@ -87,7 +87,7 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
   const chain = Array.from({ length: 6 }, (_, i) => {
     const c = i < cast.length ? cast[i] : null;
     const n = c || passerOf(i);
-    const P = person(M, n ? JOBS[n.job]?.color || '#7a6a55' : NEIGHBOURS[i]);
+    const P = castPerson(M, n ? JOBS[n.job]?.color || '#7a6a55' : NEIGHBOURS[i], n);
     // the heroes throw the water, at the house end of the line
     const x = c ? -W * 0.15 + i * 1.1 : x0 - (5 - i) * 1.0;
     P.root.position.set(x, 0, c ? lineZ + 0.9 : lineZ);
@@ -184,7 +184,7 @@ export function buildRebuild({ story, M, houses, seed }) {
   const spots = [[-W * 0.2, 2.65, fz + 0.4, 0], [-W / 2 - 2.5, 0, -D / 2 - 2.35, Math.PI], [W * 0.25, 2.65, fz + 0.4, 0]];
   const crew = spots.map(([x, y, z, ry], i) => {
     const c = cast[i] || null;
-    const P = person(M, c ? JOBS[c.job]?.color || '#9c6b3c' : JOBS.carpenter.color);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || '#9c6b3c' : JOBS.carpenter.color, c);
     P.root.position.set(x, y, z);
     P.root.rotation.y = ry;
     P.r.hand.add(toolGeo('hammer', M));

@@ -7,7 +7,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { rand01 } from '../../../sim/prng.js';
 import { wagon } from '../caravan.js';
 import { toolGeo } from '../work.js';
-import { person, stride, castTag, clamp01 } from './common.js';
+import { person, stride, castTag, clamp01, castPerson } from './common.js';
 
 const HELPERS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'];
 const ROWS = 3, PER_ROW = 9, BAG_W = 0.62;
@@ -72,7 +72,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
   const cast = [...(story.cast || [])].slice(0, 5);
   while (cast.length < 5) cast.push(null);
   const carriers = cast.map((c, i) => {
-    const P = person(M, c ? JOBS[c.job]?.color || '#7a6a55' : HELPERS[i % HELPERS.length]);
+    const P = castPerson(M, c ? JOBS[c.job]?.color || '#7a6a55' : HELPERS[i % HELPERS.length], c);
     const sack = toolGeo('sack', M);
     sack.position.set(-0.1, 0, -0.06); // hugged in front, the hand under it
     P.r.hand.add(sack);

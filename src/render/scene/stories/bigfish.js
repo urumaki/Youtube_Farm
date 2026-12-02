@@ -7,7 +7,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
-import { person, stride, stage, castTag, bonfire, ease, clamp01 } from './common.js';
+import { person, stride, stage, castTag, bonfire, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e'];
 const ARRIVE = 0.55; // the share of the shot the carriers walk in
@@ -32,7 +32,7 @@ export function buildBigFish({ story, M, buildings, seed }) {
   const roast = story.step === 'roast';
   const C = st.square ? new THREE.Vector3(3, 0, 2) : new THREE.Vector3(0, 0, 4.5);
   const [fisher, ...rest] = story.cast;
-  const F = person(M, JOBS[fisher?.job]?.color || JOBS.fisherman.color);
+  const F = castPerson(M, JOBS[fisher?.job]?.color || JOBS.fisherman.color, fisher);
   group.add(F.root);
   const fish = hugeFish(M, roast);
   group.add(fish);
@@ -42,7 +42,7 @@ export function buildBigFish({ story, M, buildings, seed }) {
   if (!roast) {
     // the pole on two shoulders, the fish hanging under it by two ropes
     carriers = [0, 1].map((i) => {
-      const c = rest[i] || null, P = person(M, c ? JOBS[c.job]?.color || CROWD[i] : CROWD[i]);
+      const c = rest[i] || null, P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i] : CROWD[i], c);
       group.add(P.root);
       if (c) labels.push({ ...castTag(c), P });
       return P;
@@ -62,7 +62,7 @@ export function buildBigFish({ story, M, buildings, seed }) {
     F.root.position.set(C.x + 2.0, 0, C.z + 1.15);
     F.root.rotation.y = -Math.PI / 2;
     guests = rest.slice(0, 5).map((c, i) => {
-      const a = (i - 2) * 0.5, P = person(M, JOBS[c.job]?.color || CROWD[i]); // on the far side of the fire, facing the camera
+      const a = (i - 2) * 0.5, P = castPerson(M, JOBS[c.job]?.color || CROWD[i], c); // on the far side of the fire, facing the camera
       P.root.position.set(C.x + Math.sin(a) * 2.4, 0, C.z + 1 + Math.cos(a) * 2.2);
       P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + 1 - P.root.position.z);
       P.r.hand.add(toolGeo('bowl', M));

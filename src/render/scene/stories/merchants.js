@@ -7,7 +7,7 @@ import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { wagon } from '../caravan.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, castTag } from './common.js';
+import { person, stride, castTag, castPerson } from './common.js';
 
 const SPEED = 1.5;
 const COVERS = ['#b8323a', '#2f5aa0', '#d9a41b', '#3f8a5a'];
@@ -56,7 +56,7 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
   const labels = [{ pos: new THREE.Vector3(), title, sub }];
   // leaving: named villagers on the verge wave goodbye as the wagons go by
   const wavers = (leave ? story.cast || [] : []).map((c, i) => {
-    const W = person(M, JOBS[c.job]?.color || '#7a6a55');
+    const W = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     group.add(W.root);
     const side = i % 2 ? 1 : -1;
     const ang = place(W.root, s0 + 4 + i * 2.6, side * 4.6);

@@ -13,7 +13,7 @@ import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
 import { king, bannerGuard } from './royal.js';
 import { plateArmor, nobleAttire, NOBLE } from '../outfits.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf } from './common.js';
+import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
 
 const HX = 6, HZ = 11, H = 9; // the hall's inner half width and length, its height
 const KNEEL = new THREE.Vector3(0, 0, -6.7); // where the winner kneels, facing the throne (-z)
@@ -107,7 +107,7 @@ export function buildThrone(args) {
   const shower = petals(Number(args.seed || 1) + 7);
   group.add(shower.group);
   const guards = [-1, 1].map((s) => { const g = bannerGuard(M); g.P.root.position.set(s * 2.6, 0.6, -9.1); group.add(g.P.root); return g.P; });
-  const W = person(M, title === 'noble' ? NOBLE : JOBS[winner.job]?.color || JOBS.guard.color);
+  const W = person(M, title === 'noble' ? NOBLE : JOBS[winner.job]?.color || JOBS.guard.color); // the story's costume wins (no level pieces)
   if (title === 'noble') nobleAttire(W, M); // owner 2026-11-07: light blue, with a cloak
   if (title === 'knight') plateArmor(W, M); // owner 2026-11-01: the new Knight comes to be knighted in shining armour
   group.add(W.root);
@@ -119,7 +119,7 @@ export function buildThrone(args) {
   const line = [...(story.riders || []).filter((c) => c.id !== winner.id), ...(story.crowd || [])].slice(0, 8);
   const crowd = line.map((c, i) => {
     const s = i % 2 ? 1 : -1, z = -4.4 + Math.floor(i / 2) * 2.1;
-    const P = person(M, JOBS[c.job]?.color || '#7a6a55');
+    const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     P.root.position.set(s * 2.0, 0, z);
     P.root.rotation.y = -s * Math.PI / 2 + s * 0.35; // toward the carpet and a little toward the throne
     group.add(P.root);

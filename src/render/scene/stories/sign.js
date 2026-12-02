@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { SIGN } from '../houses.js';
 import { plaqueTexture } from '../textures.js';
-import { person, castTag, ease, clamp01 } from './common.js';
+import { person, castTag, ease, clamp01, castPerson } from './common.js';
 import { houseStage } from './house.js';
 
 const FOLK = ['#8a6d4f', '#5f7a8a'];
@@ -26,7 +26,7 @@ export function buildSign({ story, M, houses }) {
   group.add(board);
   const sign = new THREE.Vector3(sx, SIGN.boardY, sz + SIGN.boardZ);
   // the villager at the door, the neighbours in the street to either side (never between the camera and the sign)
-  const V = person(M, JOBS[who.job]?.color || '#7a5b3a');
+  const V = castPerson(M, JOBS[who.job]?.color || '#7a5b3a', who);
   V.root.position.set(-0.4, 0, -D / 2 - 0.9);
   V.root.rotation.y = Math.PI;
   group.add(V.root);

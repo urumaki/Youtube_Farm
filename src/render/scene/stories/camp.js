@@ -7,7 +7,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { wagon } from '../caravan.js';
 import { cylGeo } from '../kit.js';
 import { merchant, COVERS } from './merchants.js';
-import { person, stage, bonfire, castTag, ease } from './common.js';
+import { person, stage, bonfire, castTag, ease, castPerson } from './common.js';
 
 const EXTRAS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const RING = 2.9; // the dancers' circle round the fire
@@ -34,7 +34,7 @@ export function buildCamp({ story, M, buildings, seed }) {
   let m = 0, e = 0;
   for (let i = 0; i < 12; i++) {
     const c = i % 2 === 0 ? cast[i / 2] : null;
-    const P = c ? person(M, JOBS[c.job]?.color || '#7a6a55') : i % 2 ? merchant(M, m++) : person(M, EXTRAS[e++ % EXTRAS.length]);
+    const P = c ? castPerson(M, JOBS[c.job]?.color || '#7a6a55', c) : i % 2 ? merchant(M, m++) : person(M, EXTRAS[e++ % EXTRAS.length]);
     group.add(P.root);
     ring.push({ P, c, a0: (i / 12) * Math.PI * 2 + Math.PI / 2, ph: rand01(seed, 'camp-ph', i) * 6 });
   }

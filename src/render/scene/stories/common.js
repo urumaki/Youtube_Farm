@@ -1,11 +1,28 @@
 // Shared pieces for the story event scenes: people that walk and run, stages, flames, wording.
 import * as THREE from 'three';
 import { rig } from '../work.js';
+import { wearLevel } from '../levels.js';
 import { JOBS } from '../../../sim/tiers.js';
 
 /** A person with walking legs (faces +z). */
 export function person(M, color) {
   return rig(M, color, { walk: true });
+}
+
+// trade levels (owner 2026-12-02: the pieces a villager has bought show in the stories too): who wears what today, set by
+// main.js for the render (id, job) -> { job: the ladder's trade, level } or null
+let castLevel = () => null;
+export function setCastLevels(fn) { castLevel = fn || (() => null); }
+
+/**
+ * A story's person for cast member `c` ({ id, job }, or null for an extra): person() with the worn pieces of their level.
+ * A story's own costume wins: call person() for a rig the story dresses up (the new Knight, the Noble, the prisoners).
+ */
+export function castPerson(M, color, c) {
+  const P = person(M, color);
+  const lv = c && Number.isInteger(c.id) ? castLevel(c.id, c.job) : null;
+  if (lv?.level) wearLevel(P, lv, M, { crowd: true });
+  return P;
 }
 
 /** Legs and arms swing; `ph` advances with the distance covered, `amp` 0 = standing. */

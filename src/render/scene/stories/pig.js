@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
-import { person, stride, stage, castTag, ease, clamp01 } from './common.js';
+import { person, stride, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
 const CATCH = 0.72; // the share of the shot spent chasing
@@ -45,7 +45,7 @@ export function buildPig({ story, M, buildings, seed }) {
   const pig = pigModel(M);
   group.add(pig.g);
   const chaser = story.cast[0];
-  const F = person(M, JOBS[chaser?.job]?.color || JOBS.farmer.color);
+  const F = castPerson(M, JOBS[chaser?.job]?.color || JOBS.farmer.color, chaser);
   group.add(F.root);
   // the crowd on the far side (the camera looks from -z), laughing and pointing
   const crowd = CROWD.map((c, i) => {

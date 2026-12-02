@@ -10,6 +10,7 @@ import { MORE, CARAVAN_QUIET, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } f
 import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
+import { pieceName } from '../render/scene/levels.js'; // owner 2026-12-02, trade levels
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
 const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
@@ -323,6 +324,11 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   const storyLines = diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
   if (storyLines) { const f = pick(storyLines); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
+  // owner 2026-12-02, trade levels: over the shot of a level bought with gold, the trade and the new piece (never the name)
+  for (const lv of diff.levels || []) {
+    const p = pieceName(lv.job, lv.level);
+    if (p) add(`A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null, [`Level ${lv.level}: ${p}!`]);
+  }
   // the tavern interior is shown on these days (see makePlan in src/render/scene/timeline.js)
   // shots: the renderer's shot plan, when known (an everyday shot gets a short line)
   const amb = shots.find((c) => c.kind === 'ambient');
@@ -378,7 +384,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   // fit to ~60-75 words: drop the lowest-priority sentences until short enough
   // same order as the shots: caravan, new buildings, villagers at work, then the rest
   // the comment invitation comes with the named villagers (tavern), so the goal and the call to action keep the end
-  const order = ['hook', 'open', 'delta', 'caravan', 'story', 'completed', 'unlocked', 'raised', 'requests', 'count', 'person', 'work', 'pair', 'ambient', 'tavern', 'church', 'comment', 'houses', 'rebuilt', 'abandoned', 'ruined', 'milestone', 'event', 'progress', 'weather', 'payoff', 'goal', 'cta'];
+  const order = ['hook', 'open', 'delta', 'caravan', 'story', 'level', 'completed', 'unlocked', 'raised', 'requests', 'count', 'person', 'work', 'pair', 'ambient', 'tavern', 'church', 'comment', 'houses', 'rebuilt', 'abandoned', 'ruined', 'milestone', 'event', 'progress', 'weather', 'payoff', 'goal', 'cta'];
   const must = v2 ? MUST_V2 : MUST;
   S.sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
   // between equals, a sentence about a shot of its own stays (it fills that shot)
@@ -768,7 +774,8 @@ const coldOpen = (shots) => shots[0]?.t0 === 0 && shots[0].kind !== 'caravan';
 const SHOT_OF = {
   caravan: (c) => c.kind === 'caravan' && c.t0 > 0,
   story: (c) => c.kind === 'event', completed: (c) => c.kind === 'building', unlocked: (c) => c.kind === 'building',
-  requests: (c) => c.kind === 'villager', person: (c) => c.kind === 'villager', work: (c) => c.kind === 'villager', pair: (c) => c.kind === 'villager', tavern: (c) => c.kind === 'tavern', church: (c) => c.kind === 'church', comment: (c) => c.kind === 'tavern', ambient: (c) => c.kind === 'ambient',
+  // a villager's shot, and the shot of a level bought (timeline.js, `level` on its cue) for the 'level' line only
+  requests: (c) => c.kind === 'villager' && !c.level, person: (c) => c.kind === 'villager' && !c.level, work: (c) => c.kind === 'villager' && !c.level, pair: (c) => c.kind === 'villager' && !c.level, level: (c) => c.kind === 'villager' && !!c.level, tavern: (c) => c.kind === 'tavern', church: (c) => c.kind === 'church', comment: (c) => c.kind === 'tavern', ambient: (c) => c.kind === 'ambient',
   houses: (c) => c.kind === 'house' && !c.raised, rebuilt: (c) => c.kind === 'house' && !c.raised, raised: (c) => c.kind === 'house' && c.raised, abandoned: (c) => c.kind === 'loss', ruined: (c) => c.kind === 'loss',
 };
 // fixed parts of the video: the wide shot with the goal (23.5 s) and the call to action (27 s)
