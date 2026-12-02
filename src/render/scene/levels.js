@@ -330,57 +330,63 @@ const BAKER = [
     mesh(new THREE.SphereGeometry(0.22, 12, 8).scale(1, 0.7, 1).translate(0, 1.3, 0), w, P.hat).userData.level = 2;
     tagged(mesh(boxGeo(0.4, 0.75, 0.02).rotateX(0.06).translate(0, 0.33, 0.3), w, P.body), 2);
   } },
-  { name: 'a shelf of loaves', kind: 'S', frame: 'room', at: [-2.32, 2.9, Math.PI / 2], build(M, g) {
-    // on the wall above the table by the door, on brackets
-    for (const y of [1.45, 1.9]) {
-      mesh(boxGeo(1.4, 0.05, 0.32).translate(0, y, 0), M.woodDark, g);
-      for (const x of [-0.6, 0.6]) mesh(boxGeo(0.05, 0.22, 0.05).rotateX(0.6).translate(x, y - 0.12, -0.06), M.woodDark, g);
-      for (let i = 0; i < 5; i++) mesh(new THREE.SphereGeometry(0.11, 10, 8).scale(1.5, 0.75, 1).translate(-0.55 + i * 0.27, y + 0.08, 0), mat(M, '#b8742e'), g);
-    }
+  // the bakehouse camera sees only the strip right of the baker, between the kneading table and the oven (bakery.js `cam`):
+  // every piece stands there, so each level shows in the purchase shot
+  { name: 'a shelf of loaves', kind: 'S', frame: 'room', at: [0.45, -1.2, 0], build(M, g) {
+    // a third shelf on the back wall, above the two the bakehouse has
+    mesh(boxGeo(1.9, 0.05, 0.3).translate(0, 2.05, 0), M.woodDark, g);
+    for (const x of [-0.7, 0.7]) mesh(boxGeo(0.05, 0.22, 0.05).rotateX(0.6).translate(x, 1.93, -0.06), M.woodDark, g);
+    for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.11, 10, 8).scale(1.5, 0.75, 1).translate(-0.75 + i * 0.3, 2.13, 0), mat(M, '#b8742e'), g);
   } },
-  { name: 'baskets of rolls', kind: 'S', frame: 'room', at: [1.5, 1.75, 0], build(M, g) {
-    for (const [x, z] of [[0, 0], [0.55, 0.1], [-0.5, 0.05]]) {
-      mesh(cylGeo(0.22, 0.17, 0.25, 12).translate(x, 0.125, z), M.hay, g);
+  { name: 'baskets of rolls', kind: 'S', frame: 'room', at: [1.0, 1.8, 0], build(M, g) {
+    for (const [x, z] of [[0, 0], [0.45, 0.08], [-0.45, 0.04]]) {
+      mesh(cylGeo(0.2, 0.16, 0.25, 12).translate(x, 0.125, z), M.hay, g);
       for (let i = 0; i < 4; i++) mesh(new THREE.SphereGeometry(0.07, 8, 6).translate(x - 0.08 + (i % 2) * 0.16, 0.27, z - 0.06 + Math.floor(i / 2) * 0.12), mat(M, '#c8873c'), g);
     }
   } },
-  { name: 'a second kneading trough', kind: 'S', frame: 'room', at: [-0.8, 2.4, 0], build(M, g) {
-    mesh(boxGeo(1.2, 0.3, 0.55).translate(0, 0.75, 0), M.wood, g);
-    for (const x of [-0.5, 0.5]) mesh(boxGeo(0.07, 0.6, 0.45).translate(x, 0.3, 0), M.woodDark, g);
-    mesh(new THREE.SphereGeometry(0.2, 10, 8).scale(1.5, 0.6, 1).translate(0, 0.92, 0), mat(M, '#efe2c4'), g);
+  { name: 'a second kneading trough', kind: 'S', frame: 'room', at: [1.65, -0.76, Math.PI / 2], build(M, g) {
+    // a short trough in the gap between the back table and the oven, for the helper (level 7) behind it
+    mesh(boxGeo(0.42, 0.26, 0.32).translate(0, 0.78, 0), M.wood, g);
+    for (const x of [-0.17, 0.17]) mesh(boxGeo(0.05, 0.65, 0.26).translate(x, 0.33, 0), M.woodDark, g);
+    mesh(new THREE.SphereGeometry(0.1, 10, 8).scale(1.4, 0.6, 1).translate(0.05, 0.93, 0), mat(M, '#efe2c4'), g);
   } },
-  { name: 'pies and cakes', kind: 'S', frame: 'room', at: [-0.8, -1.1, 0], build(M, g) {
-    mesh(boxGeo(0.9, 0.06, 0.45).translate(0, 0.85, 0), M.wood, g);
-    for (const x of [-0.4, 0.4]) mesh(boxGeo(0.06, 0.85, 0.4).translate(x, 0.42, 0), M.woodDark, g);
+  { name: 'pies and cakes', kind: 'S', frame: 'room', at: [0.85, -0.62, 0], build(M, g) {
+    // a low table in front of the back shelves; its right end is left free for the celebration cake (level 10)
+    mesh(boxGeo(1.2, 0.06, 0.4).translate(0, 0.85, 0), M.wood, g);
+    for (const x of [-0.55, 0.55]) mesh(boxGeo(0.06, 0.85, 0.36).translate(x, 0.42, 0), M.woodDark, g);
     for (let i = 0; i < 3; i++) {
-      mesh(cylGeo(0.13, 0.12, 0.06, 14).translate(-0.28 + i * 0.28, 0.91, 0), mat(M, i % 2 ? '#a65a28' : '#c98a42'), g);
-      if (i % 2) mesh(cylGeo(0.12, 0.12, 0.08, 14).translate(-0.28 + i * 0.28, 0.98, 0), mat(M, '#f3e9df'), g);
+      mesh(cylGeo(0.11, 0.1, 0.06, 14).translate(-0.48 + i * 0.22, 0.91, 0), mat(M, i % 2 ? '#a65a28' : '#c98a42'), g);
+      if (i % 2) mesh(cylGeo(0.1, 0.1, 0.08, 14).translate(-0.48 + i * 0.22, 0.98, 0), mat(M, '#f3e9df'), g);
     }
   } },
-  { name: 'a helper shaping loaves', kind: 'S', frame: 'room', at: [-0.8, 1.75, 0], build(M, g, ctx) {
-    // behind the second trough (level 5), facing the camera, kneading
+  { name: 'a helper shaping loaves', kind: 'S', frame: 'room', at: [1.65, -1.18, 0], build(M, g, ctx) {
+    // in the gap by the oven, behind the second trough (level 5), facing the camera, kneading
     const P = ctx.rig(M, '#e9e1d0'); g.add(P.root);
-    const dough = mesh(new THREE.SphereGeometry(0.12, 10, 8).scale(1.4, 0.6, 1).translate(0, 0, 0), mat(M, '#efe2c4'), g);
-    dough.position.set(0, 0.97, 0.62);
+    const dough = mesh(new THREE.SphereGeometry(0.1, 10, 8).scale(1.4, 0.6, 1), mat(M, '#efe2c4'), g);
+    dough.position.set(0, 0.97, 0.42);
     return (t) => { const u = Math.sin(t * 5); P.r.g.rotation.x = P.l.g.rotation.x = -0.95 + 0.15 * u; P.body.rotation.x = 0.25 + 0.05 * u; dough.scale.set(1 + 0.12 * u, 1 - 0.12 * u, 1); };
   } },
-  { name: 'a second oven', kind: 'S', frame: 'room', at: [2.5, 2.75, -Math.PI / 2], build(M, g) {
-    // a small clay oven on a stone stand, its mouth toward the room
-    mesh(boxGeo(0.9, 0.7, 0.85).translate(0, 0.35, 0), M.stone, g);
-    mesh(new THREE.SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.05, 1).translate(0, 0.7, 0), M.clay, g);
-    mesh(boxGeo(0.28, 0.2, 0.04).translate(0, 0.82, 0.41), M.ember, g);
-    mesh(cylGeo(0.06, 0.07, 0.5, 8).translate(0, 1.32, -0.1), M.clay, g);
+  { name: 'a handcart of loaves', kind: 'S', frame: 'room', at: [1.15, 1.0, Math.PI / 2], build(M, g) {
+    // 2026-12-02: a second oven had no place in sight; a low cart of loaves stands between the baker and the camera,
+    // below the oven's mouth in the frame
+    mesh(boxGeo(0.9, 0.06, 0.5).translate(0, 0.36, 0), M.wood, g);
+    for (const z of [-0.25, 0.25]) mesh(boxGeo(0.9, 0.12, 0.03).translate(0, 0.45, z), M.woodDark, g);
+    for (const z of [-0.29, 0.29]) mesh(cylGeo(0.22, 0.22, 0.04, 14).rotateX(Math.PI / 2).translate(-0.15, 0.22, z), M.woodDark, g);
+    mesh(boxGeo(0.04, 0.3, 0.04).translate(0.35, 0.18, 0), M.woodDark, g);
+    for (const z of [-0.18, 0.18]) mesh(cylGeo(0.02, 0.02, 0.5, 5).rotateZ(Math.PI / 2 - 0.3).translate(0.66, 0.45, z), M.woodDark, g);
+    for (let i = 0; i < 8; i++) mesh(new THREE.SphereGeometry(0.1, 10, 8).scale(1.4, 0.7, 1).translate(-0.3 + (i % 4) * 0.2, 0.46 + Math.floor(i / 4) * 0.06, -0.11 + Math.floor(i / 4) * 0.22), mat(M, i % 3 ? '#b8742e' : '#c8873c'), g);
   } },
-  { name: 'strings of pretzels', kind: 'S', frame: 'room', at: [0.45, -1.05, 0], build(M, g) {
-    // on a pole above the back shelves
-    mesh(cylGeo(0.02, 0.02, 1.9, 5).rotateZ(Math.PI / 2).translate(0, 2.35, 0), M.woodDark, g);
-    for (let i = 0; i < 7; i++) mesh(new THREE.TorusGeometry(0.08, 0.025, 6, 12).translate(-0.81 + i * 0.27, 2.18, 0), mat(M, '#9a5a24'), g);
+  { name: 'strings of pretzels', kind: 'S', frame: 'room', at: [0.9, 0.5, 0], build(M, g) {
+    // on a pole hung from the beams, over the second trough
+    mesh(cylGeo(0.02, 0.02, 1.3, 5).rotateZ(Math.PI / 2).translate(0, 2.4, 0), M.woodDark, g);
+    for (const x of [-0.55, 0.55]) mesh(cylGeo(0.01, 0.01, 0.5, 4).translate(x, 2.65, 0), M.iron, g);
+    for (let i = 0; i < 6; i++) mesh(new THREE.TorusGeometry(0.08, 0.025, 6, 12).translate(-0.55 + i * 0.22, 2.23, 0), mat(M, '#9a5a24'), g);
   } },
-  { name: 'a tall celebration cake', kind: 'S', frame: 'room', at: [-1.75, 1.75, 0], build(M, g) {
-    mesh(cylGeo(0.3, 0.3, 0.9, 12).translate(0, 0.45, 0), M.woodDark, g);
+  { name: 'a tall celebration cake', kind: 'S', frame: 'room', at: [1.25, -0.62, 0], build(M, g) {
+    // on the free right end of the pies table (level 6)
     const w = mat(M, '#f6efe6');
-    for (const [r, y] of [[0.32, 1.0], [0.24, 1.22], [0.16, 1.42]]) { mesh(cylGeo(r, r, 0.2, 18).translate(0, y, 0), w, g); mesh(new THREE.TorusGeometry(r, 0.02, 4, 18).rotateX(Math.PI / 2).translate(0, y - 0.09, 0), mat(M, '#d24d6a'), g); }
-    for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.035, 6, 5).translate(0.12 * Math.cos(i), 1.55, 0.12 * Math.sin(i)), mat(M, '#c0281e'), g);
+    for (const [r, y] of [[0.2, 0.98], [0.15, 1.16], [0.1, 1.32]]) { mesh(cylGeo(r, r, 0.18, 18).translate(0, y, 0), w, g); mesh(new THREE.TorusGeometry(r, 0.018, 4, 18).rotateX(Math.PI / 2).translate(0, y - 0.08, 0), mat(M, '#d24d6a'), g); }
+    for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.03, 6, 5).translate(0.07 * Math.cos(i), 1.43, 0.07 * Math.sin(i)), mat(M, '#c0281e'), g);
   } },
 ];
 

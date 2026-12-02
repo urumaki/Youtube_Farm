@@ -103,7 +103,7 @@ Wave 1 in full; the rest as the plan for later waves (the builder of each wave m
   high with a farmhand loading it (S, A).
 - **baker:** 1 a new peel (W), 2 floured apron and cap (W), 3 a shelf of loaves (S), 4 baskets of rolls (S), 5 a second
   kneading trough (S), 6 pies and cakes on the counter (S), 7 a helper shaping loaves (S, A), 8 a double oven (S, r of the
-  oven), 9 strings of pretzels hung from the beams (S), 10 a tall celebration cake on a stand (S).
+  oven; built as a handcart of loaves, 2026-12-02: no room for an oven in the bakehouse camera's view), 9 strings of pretzels hung from the beams (S), 10 a tall celebration cake on a stand (S).
 - **merchant:** 1 brass scales (S), 2 a striped awning (S), 3 more crates of goods (S), 4 bolts of cloth on a rack (S),
   5 a donkey with packs (S, A), 6 a second table (S), 7 spice jars and a tasting bowl (S), 8 a covered wagon and horse
   (S, A), 9 a helper calling to customers (S, A), 10 a hanging shop sign and banner over a stall twice as large (S).
