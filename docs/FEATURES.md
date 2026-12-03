@@ -82,8 +82,16 @@ Add new owner decisions here.
     scholar, hunter (shed antlers, hounds, a lodge front), executioner (comic: a pumpkin show), miner, cook (also at his
     shop front: the sausages hang from a pole across its top; the feast table replaces the serving table), crier,
     shepherd, engineer, beekeeper, peasant; their set pieces not in a room, down the Mine, at a market stall, on the
-    Crier's Stand, at a building site or among the Apiary's benches (`SET_SCENES3`). The other trades show the level on
-    the tag; the ladders of waves 4 and 5 are proposed in the spec, for the owner to see before they are built. From the next day, sharing the signs' two shots a day (signs first, then the
+    Crier's Stand, at a building site or among the Apiary's benches (`SET_SCENES3`). The hunter's stag (owner
+    2026-12-03, remade): a deep chest, long legs with a hock, a dark neck, a pale rump, branching antlers; it grazes muzzle in
+    the grass, throws its head up before the arrow lands and runs head high. Wave 4 (owner 2026-12-03, "continua",
+    `src/render/scene/levels4.js`): tailor, stablehand, bishop, woodcutter, librarian, fletcher, teacher, astronomer,
+    philosopher, rat catcher (comic: the rat sits unhurt in its cage), tanner, butcher, cobbler, adviser, barber (also at his
+    shop front). A piece the trade already wore is swapped (the spec's wave 4 notes: the bishop's mitre, the tailor's tape,
+    the barber's apron and chair...). The butcher (market stall) and the rat catcher (alley) show only their worn pieces and the
+    animals at heel (the rat catcher's terrier and cat, the butcher's cat) in their scenes; their yards show in the purchase
+    shot. Not in the library, on the lunge ring or at the shooting butts (`SET_SCENES4`). The other trades show the level on
+    the tag; wave 5 is proposed in the spec. From the next day, sharing the signs' two shots a day (signs first, then the
     highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
     at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
     level n: <piece>!" (never the name); that villager is not at work again that day. Tests: `tests/levels.test.js`

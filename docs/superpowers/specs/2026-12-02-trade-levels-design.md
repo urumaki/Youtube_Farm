@@ -220,6 +220,23 @@ Wave 4:
   (S), 6 a striped pole (S), 7 a customer being shaved (S, A), 8 an apprentice sweeping (S, A), 9 a towel rack (S),
   10 a sign "FINE TRIMS" (S).
 
+Wave 4 as built (owner 2026-12-03, "continua"; `src/render/scene/levels4.js`). Where the trade already wears or shows the
+proposed piece, another takes its place (builder's call):
+- tailor 1: a pair of shears at the belt (he wears a tape already).
+- bishop 2: a gold-trimmed cope (he wears a mitre already).
+- woodcutter 2: thick work gloves (he wears a wool cap already).
+- teacher 2: a satchel of slates (he wears a gown already).
+- astronomer 2: a brass spyglass at the belt (blue already). 4: a globe of the stars (his scene has an armillary sphere).
+- philosopher 2: a grey shawl (he wears a robe already).
+- rat catcher 2: a cheese on a string at the belt, the bait (he wears a hood). 5 and 8: the terrier and the cat walk at heel,
+  as the guard's dog, so they show in the alley too.
+- butcher 2: blue stripes on his white apron. 8: the cat at heel, so it shows at the market stall.
+- cobbler 1: an awl at the belt (the hammer is in his hand). 2: a pair of boots over the shoulder (he wears an apron already).
+- adviser 2: a quill behind the ear (he wears a chaperon). 4: a cabinet of scrolls (his scene has a map desk).
+- barber 2: a towel over the shoulder (he wears an apron already). 3: a waiting bench, 4: a shelf of tonics and combs, 5: a
+  kettle of hot water on a brazier (his scene has the chair, the basin and the mirror). 7: a customer dozing on the bench
+  (his scene has the customer being shaved).
+
 Wave 5 (the same pattern, shorter: the trade's tool and garment, its set, a helper or an animal, a roof, a masterpiece):
 - **toolsmith:** pliers, apron; tool racks, a grinding wheel, a box of nails, a vice; an apprentice at the bellows (A); a
   roof; a chest of fine tools on show.

@@ -735,6 +735,9 @@ const PEASANT = [
   } },
 ];
 
+/** The set-piece helpers wave 4 shares (levels4.js). */
+export { table, shelf, book, jar, sack, stripes, flag, worker };
+
 /** Wave 3's ladders (levels.js LADDERS). */
 export const WAVE3 = { scholar: SCHOLAR, hunter: HUNTER, executioner: EXECUTIONER, miner: MINER, cook: COOK, crier: CRIER,
   shepherd: SHEPHERD, engineer: ENGINEER, beekeeper: BEEKEEPER, peasant: PEASANT };
