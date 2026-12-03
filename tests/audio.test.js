@@ -68,7 +68,7 @@ test('narration waits for its shot: anchors from the shot plan, soft so everythi
   const { schedule } = await import('../src/audio/tts/index.js');
   const roles = ['open', 'caravan', 'story', 'completed', 'person', 'tavern', 'comment', 'goal', 'cta'];
   const cues = [{ kind: 'caravan', t0: 0, t1: 4.5 }, { kind: 'event', t0: 4.5, t1: 9 }, { kind: 'building', t0: 9, t1: 11.7 },
-    { kind: 'villager', t0: 11.7, t1: 14.9 }, { kind: 'tavern', t0: 18.2, t1: 23.5 }];
+    { kind: 'villager', t0: 11.7, t1: 14.9 }, { kind: 'tavern', t0: 18.2, t1: 25 }];
   const at = sentenceAnchors(roles.map((role) => ({ role })), cues);
   assert.deepEqual(at.slice(0, 6), [null, null, 4.75, 9.25, 11.95, 18.45]);
   const lengths = [1.8, 2.3, 3, 1.8, 1.6, 2, 2.2, 1.7, 2.4];
@@ -88,7 +88,7 @@ test('sentences follow the shots they talk about, so the narrator never waits ov
     { kind: 'caravan', id: 'caravan', t0: 0, t1: 4.5 }, { kind: 'building', id: 'harbor', t0: 4.5, t1: 6.9 },
     { kind: 'building', id: 'cathedral', t0: 6.9, t1: 9.4 }, { kind: 'house', raised: true, t0: 9.4, t1: 11.8 },
     { kind: 'villager', job: 'stonemason', t0: 11.8, t1: 15.7 }, { kind: 'villager', job: 'fisherman', t0: 15.7, t1: 19.6 },
-    { kind: 'villager', job: 'knight', t0: 19.6, t1: 23.5 },
+    { kind: 'villager', job: 'knight', t0: 19.6, t1: 25 },
   ];
   const s = buildScript(migrate(state), diff, { shots: cues });
   const at = sentenceAnchors(s.sentences, cues).filter((x) => x !== null);
@@ -109,7 +109,7 @@ test('each line fits its shot: short lines over the 2.3 s building shots, nothin
     { kind: 'caravan', id: 'caravan', t0: 0, t1: 4.5 }, { kind: 'building', id: 'potter_stall', t0: 4.5, t1: 6.81 },
     { kind: 'building', id: 'university', t0: 6.81, t1: 9.12 }, { kind: 'house', id: 180, raised: true, t0: 9.12, t1: 11.43 },
     { kind: 'villager', job: 'blacksmith', job2: 'baker', t0: 11.43, t1: 15.16 }, { kind: 'villager', job: 'carpenter', job2: 'farmer', t0: 15.16, t1: 18.88 },
-    { kind: 'tavern', id: 'tavern', t0: 18.88, t1: 23.5 },
+    { kind: 'tavern', id: 'tavern', t0: 18.88, t1: 25 },
   ];
   const s = buildScript(migrate(state), diff, { shots: cues });
   const len = s.sentences.map((x) => spokenLength(x.text));
@@ -134,7 +134,7 @@ test('the night raid has its own script, each line at its time, no name read alo
   for (let i = 1; i < s.sentences.length; i++) assert.ok(s.sentences[i].at > s.sentences[i - 1].at);
   assert.ok(s.sentences.at(-1).at < 28.3);
   const r = buildScript({ subscriberCount: 2400, seed: 1 }, { date: '2026-11-03', day: 19, story: { ...story, step: 'rescue', guards: [{}, {}, {}, {}, {}] }, next: { remaining: 100, goal: 'the Mine opens' } });
-  assert.ok(r.text.includes('five guards') && r.sentences.at(-1).at === 27.1);
+  assert.ok(r.text.includes('five guards') && r.sentences.at(-1).at === 27.3);
 });
 
 test('narration: a video that opens on the story says the story first, then the day (owner 2026-11-10)', async () => {
@@ -142,11 +142,11 @@ test('narration: a video that opens on the story says the story first, then the 
   const { migrate } = await import('../src/sim/state.js');
   // day 2026-11-05: a rebel in the pillory and a caravan of newcomers
   const { state, diff } = JSON.parse(fs.readFileSync(new URL('../state/history/2026-11-05.json', import.meta.url)));
-  const cold = [{ kind: 'event', id: 'rebel', t0: 0, t1: 4.5 }, { kind: 'caravan', id: 'caravan', t0: 4.5, t1: 9 }, { kind: 'villager', job: 'woodcutter', t0: 9, t1: 16 }, { kind: 'villager', job: 'farmer', t0: 16, t1: 23.5 }];
+  const cold = [{ kind: 'event', id: 'rebel', t0: 0, t1: 4.5 }, { kind: 'caravan', id: 'caravan', t0: 4.5, t1: 9 }, { kind: 'villager', job: 'woodcutter', t0: 9, t1: 16 }, { kind: 'villager', job: 'farmer', t0: 16, t1: 25 }];
   const roles = buildScript(migrate(state), diff, { shots: cold }).sentences.map((x) => x.role);
   assert.deepEqual(roles.slice(0, 3), ['story', 'open', 'caravan'], roles.join(' '));
   // the old order (the caravan opens the video): the day first
-  const old = [cold[1], cold[0], ...cold.slice(2)].map((c, i) => ({ ...c, t0: [0, 4.5, 9, 16][i], t1: [4.5, 9, 16, 23.5][i] }));
+  const old = [cold[1], cold[0], ...cold.slice(2)].map((c, i) => ({ ...c, t0: [0, 4.5, 9, 16][i], t1: [4.5, 9, 16, 25][i] }));
   const before = buildScript(migrate(state), diff, { shots: old }).sentences.map((x) => x.role);
   assert.deepEqual(before.slice(0, 3), ['open', 'caravan', 'story'], before.join(' '));
 });
@@ -171,7 +171,7 @@ test('no long silences: a line alone over its shot stays, a second line follows 
   let r = silences('2026-11-13', [
     { kind: 'event', id: 'bigfish', t0: 0, t1: 4.5 }, { kind: 'caravan', id: 'caravan', t0: 4.5, t1: 9 },
     { kind: 'villager', job: 'fletcher', job2: 'guard', t0: 9, t1: 12.63 }, { kind: 'villager', job: 'baker', job2: 'taxcollector', t0: 12.63, t1: 16.25 },
-    { kind: 'ambient', id: 'pasture', t0: 16.25, t1: 19 }, { kind: 'church', id: 'cathedral', t0: 19, t1: 23.5 },
+    { kind: 'ambient', id: 'pasture', t0: 16.25, t1: 19 }, { kind: 'church', id: 'cathedral', t0: 19, t1: 25 },
   ]);
   for (const role of ['ambient', 'pair', 'comment']) assert.ok(r.s.sentences.some((x) => x.role === role), `${role}: ${r.s.text}`);
   assert.ok(r.worst < 2.6, `${r.worst.toFixed(1)} s of silence: ${r.s.text}`);
@@ -180,7 +180,7 @@ test('no long silences: a line alone over its shot stays, a second line follows 
   r = silences('2026-11-06', [
     { kind: 'caravan', id: 'caravan', t0: 0, t1: 4.5 }, { kind: 'building', id: 'university', t0: 4.5, t1: 7.8 },
     { kind: 'villager', job: 'peasant', job2: 'merchant', t0: 7.8, t1: 13 }, { kind: 'villager', job: 'fletcher', job2: 'guard', t0: 13, t1: 18.3 },
-    { kind: 'villager', job: 'farmer', job2: 'miner', t0: 18.3, t1: 23.5 },
+    { kind: 'villager', job: 'farmer', job2: 'miner', t0: 18.3, t1: 25 },
   ]);
   assert.ok(r.worst < 2.6, `${r.worst.toFixed(1)} s of silence: ${r.s.text}`);
   // owner 2026-11-22: day 38's preview heard the shepherd 1.3 s and the bishop 1.8 s before their shots (the script too long,
@@ -191,7 +191,7 @@ test('no long silences: a line alone over its shot stays, a second line follows 
     const f = diff.featured || [];
     const cues = [{ kind: 'caravan', id: 'caravan', t0: 0, t1: 4.5 }, { kind: 'event', id: diff.story.id, t0: 4.5, t1: 9 },
       { kind: 'villager', job: f[0]?.job, job2: f[0]?.with?.job, t0: 9, t1: 12.13 }, { kind: 'villager', job: f[1]?.job, job2: f[1]?.with?.job, t0: 12.13, t1: 15.25 },
-      { kind: 'ambient', id: 'pasture', t0: 15.25, t1: 18.38 }, { kind: 'church', id: 'cathedral', t0: 18.38, t1: 23.5 }];
+      { kind: 'ambient', id: 'pasture', t0: 15.25, t1: 18.38 }, { kind: 'church', id: 'cathedral', t0: 18.38, t1: 25 }];
     const s = buildScript(migrate(state), diff, { shots: cues });
     assert.ok(!startsEarly(s.sentences, cues), `${date}: ${s.text}`);
     for (const role of ['story', 'ambient', 'goal', 'cta']) assert.ok(s.sentences.some((x) => x.role === role), `${date} ${role}: ${s.text}`);

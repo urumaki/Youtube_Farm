@@ -1469,12 +1469,12 @@ test('the Dungeon escape and the eclipse (owner 2026-11-05): the whole video, th
   assert.ok(ecl.watchers.length >= 3);
   assert.ok(STORIES.eclipse.needs(e) && !STORIES.eclipse.needs({ ...e, weather: 'cloudy' }) && !STORIES.eclipse.needs(e, { buildingShots: 1 }));
   for (const [story, shots, title] of [[{ id: 'escape', ...esc }, ['dig', 'popup', 'alarm', 'chase', 'caught'], 'escaped'], [{ id: 'eclipse', ...ecl }, ['noon', 'bite', 'panic', 'total', 'light'], 'dark']]) {
-    // the shots one after the other, the counter at the start, the usual wide shot and call to action from 23.5 s
+    // the shots one after the other, the counter at the start, the usual wide shot and call to action from 25 s (23.5 s before 2026-12-04)
     const plan = makePlan({ state: s, diff: { story, added: [] }, houses: { shapes: new Map() }, castle: { keep: new THREE.Vector3() } });
     assert.ok(plan.takeover && plan.stats);
     assert.deepEqual(plan.targets.map((t) => t.id), shots.map((x) => `${story.id}_${x}`));
     plan.targets.forEach((t, i) => assert.equal(t.t0, i ? plan.targets[i - 1].t1 : 0));
-    assert.equal(plan.end, 23.5);
+    assert.equal(plan.end, 25);
     // the narrator: one line a shot, then the goal and the call to action; never a name
     const script = buildScript(s, { day: 22, date: '2026-11-06', story, next: { remaining: 200, goal: 'the Honey House' }, added: [] });
     assert.ok(script.sentences.some((x) => /villagers until|more villagers/.test(x.text)) && /subscribe/i.test(script.sentences.at(-1).text));
@@ -1635,7 +1635,7 @@ test('the Crusade (owner 2026-11-07): guards join with "!join", the quest the ne
     assert.equal(q.joined, 2);
     assert.equal(q.knight.id, 21);
     const plan = makePlan({ state: s, diff: { story: { id: 'crusade', ...q, step: 'quest' }, added: [] }, houses: { shapes: new Map() }, castle: { keep: new THREE.Vector3() } });
-    assert.ok(plan.takeover && plan.stats && plan.end === 23.5);
+    assert.ok(plan.takeover && plan.stats && plan.end === 25);
     assert.deepEqual(plan.targets.map((t) => t.id), ['march', 'column', 'mausoleum', 'fight', 'relic', 'return'].map((x) => `crusade_${x}`));
     const text = buildScript(s, { day: s.day, story: { id: 'crusade', step: 'quest', ...q }, next: { remaining: 10, goal: 'x' }, added: [] }).text;
     assert.ok(/Two guards answered the call/.test(text) && /Golden Apple/.test(text) && !/V1\d/.test(text));

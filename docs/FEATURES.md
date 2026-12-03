@@ -90,8 +90,10 @@ Add new owner decisions here.
     (prices, a day, credit, the tag, the shot queue, ten named pieces a trade, worn once, nothing clips at levels 1, 5,
     6, 10). Stills: `npm run render -- --subs 118 --from 72 --gallery "fisherman@6:boat,blacksmith@10:anvil"`.
   Explaining it: the Treasury's decree, read once from 2026-12-01 (story `treasury`, the crier's dais, title "The Royal
-  Treasury opens 🪙", the coin card's three lines one by one); every day the coin card from 21.0 to 23.4 s (`overlay.js`
-  `.coins`: the gold a video, the Treasury's pot and bar, the commands); the comment line of the narration, on its days, says
+  Treasury opens 🪙", the coin card's three lines one by one); every day the coin card from 21.5 to 24.9 s (`overlay.js`
+  `.coins`: the gold a video, the Treasury's pot and bar, the commands; owner 2026-12-03: "!upgrade was not explained well",
+  so its own line says the price and what it does: "!upgrade (100 gold × level): your villager levels up, with new gear on
+  screen"); the comment line of the narration, on its days, says
   how to give; every description carries `COINS_LINE` (`src/publish/index.js`); the owner pins a comment with it.
   Tests: "coins: +5", "!give and !buy sign", "treasury:", "signs:", "the Treasury decree" (`tests/sim.test.js`),
   `tests/publish.test.js`, `tests/audio.test.js`. Stills: `npm run render -- --real --subs N --signs 2 --treasury 340/1000
@@ -102,8 +104,10 @@ Add new owner decisions here.
   for 2 s; owner 2026-10-23: smaller tags at three heights, and those that would overlap take turns
   through the shot, so every newcomer's name and job shows for a while, `overlay.js`; they walk three abreast, up to 60, the rest
   ride in the wagons) → up to 2 new buildings, ~2.5 s each → 3 named villagers at work (`work.js`) → wide shot with
-  credits (23.5-27 s: a still card with the 10 newest names and "and N more villagers", so it stays
-  readable as names grow) → call to action. The caravan shot lasts 4.5 s (owner: 4-5 s at most); the other shots share the
+  credits (25-27.8 s, owner 2026-12-03: the end used to start at 23.5 s and felt too long; a still card with the 10 newest names and "and N more villagers", so it stays
+  readable as names grow) → call to action (27.8-30 s; the goal and payoff lines at 24.5 s, the call to action at 27.3 s, `FIXED_AT`
+  in `narration.js`; the whole-video events that end on the usual wide shot keep their own shot tables and line times,
+  stretched by 25/23.5, `timeline.js` and `ownSentences`). The caravan shot lasts 4.5 s (owner: 4-5 s at most); the other shots share the
   rest by weight. New houses are not shown one by one on those days. Once the tavern is built,
   the "at work" part is 2 villagers in their crofts plus the tavern interior (`tavern.js`, hard cut in and
   out): named innkeepers/brewers behind the bar, other named villagers drinking at the tables with name
@@ -148,7 +152,7 @@ Add new owner decisions here.
   comes from its pool in turn by day (`turn`), never the same two days running, and has no alts. "The Lord granted N job
   requests" is gone: the request is said over the shot of a villager on screen who got their job today (`WISH`), else not at
   all. The freed words: `WORK` (`src/audio/lines.js`), what each villager on screen is doing (by job, or `job:variant`), one or
-  two lines over their shot; `PAYOFF`, how the day's story ended, over the wide shot at 23.7 s on days the goal is not said
+  two lines over their shot; `PAYOFF`, how the day's story ended, over the wide shot at 24.5 s on days the goal is not said
   (with no payoff, the goal takes the place of the second routine line). On a caravan day without the count, a line from
   `CARAVAN_QUIET`. The comment invitation has no shot of its own (`free`) and fills a silence. Days before 2026-11-26 read as
   published (`tests/fixtures/narration-before.json`). Tests: `tests/narration-rotation.test.js`.

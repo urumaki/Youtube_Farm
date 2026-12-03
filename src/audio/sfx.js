@@ -704,10 +704,11 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
   for (const cue of cues.filter((c) => c.kind === 'event' && c.hits?.length)) {
     for (const [ts, kind] of cue.hits) place(hit(kind, r), ts - 0.005 - (kind === 'axe' ? AXE_LEAD : 0), ['axe', 'ram', 'crash'].includes(kind) ? 0.95 : 0.5, cue.pan ?? 0, 0.002, 0.3);
   }
-  // wide shot: a distant bell if the kingdom has one; chains again as the bridge rises for the loop
-  if (cues.some((c) => c.hasChapel) && !own) place(sound('bell', 4.5, r, workDir), 23.9, 0.18, -0.3, 0.2, 1.2);
-  if (!own) place(sound('chime', 1.2, r, workDir), 27.1, 0.4, 0, 0.005, 0.5);
-  if (!own) place(sound('chain', 1.7, r, workDir), 28.2, 0.25, 0.3, 0.1, 0.4);
+  // wide shot (from 25 s, timeline.js UPDATE_END): a distant bell if the kingdom has one; the chime with the call to action
+  // (27.8 s); chains again as the bridge rises for the loop
+  if (cues.some((c) => c.hasChapel) && !own) place(sound('bell', 4.5, r, workDir), 25.4, 0.18, -0.3, 0.2, 1.2);
+  if (!own) place(sound('chime', 1.2, r, workDir), 27.9, 0.4, 0, 0.005, 0.5);
+  if (!own) place(sound('chain', 1.7, r, workDir), 28.3, 0.25, 0.3, 0.1, 0.4);
   // the arrow's whoosh into the roof at the start of the raid
   if (raid) place(hit('axe', r), 0.62 - AXE_LEAD, 0.7, -0.3, 0.002, 0.3);
   // gentle limiter

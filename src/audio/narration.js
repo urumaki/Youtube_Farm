@@ -429,8 +429,9 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
       S.splice(S.indexOf(victim), 1);
     }
   }
+  if (shots.length) closeGap(S, shots);
   const text = S.map((s) => s.text).join(' ');
-  return { sentences: S.map(({ text, role, job: about, building, free }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}) })), text, words: words(text) };
+  return { sentences: S.map(({ text, role, job: about, building, free, at }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
 }
 
 /**
@@ -464,7 +465,7 @@ function raidScript(state, diff, pick) {
     ['By morning, three houses were gone.', 24.4],
     [e.missing ? 'And one villager was missing. Was it you?' : 'And the bandits were gone.', 26.3], // owner 2026-11-07: "Was it you?"
   ];
-  const sentences = lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at }));
+  const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };
 }
@@ -480,7 +481,7 @@ function ambushScript(diff, pick) {
     [`Day ${diff.day}. The six guards are still standing. Barely.`, 0.4],
     [`${['No', 'One', 'Two', 'Three', 'Four', 'Five'][e.downed] || n(e.downed)} bandits lie out cold.`, 3.4],
     [`But more come out of the trees. ${n(e.ring)} of them.`, 5.0],
-    ['The ring closes in. Back to back, swords up.', 9.2],
+    ['The ring closes in. Back to back, swords up.', 9.6],
     ['Then... a horn! The cavalry of the kingdom!', 13.7],
     ['The merchants made it to town!', 16.3],
     ['The bandits drop their clubs and run!', 18.2],
@@ -501,7 +502,7 @@ function ambushScript(diff, pick) {
     ['And more are coming out of the trees...', 24.3],
     ['Will they hold? Find out tomorrow.', 27.1],
   ];
-  const sentences = lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at }));
+  const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };
 }
@@ -531,7 +532,7 @@ function grandJoustScript(diff) {
   // 12.6 s): the first rounds go by in the bracket, then the last eight ride
   if (n > 8) lines.splice(1, 4, ['After the first rounds, only eight are left. Lances down!', 3.2], ['What a blow! Out of the saddle!', 7.7],
     ['The semi-final! Only four are left.', 10.4], ['Crack! Down he goes, into the sand!', 12.7]);
-  const sentences = lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at }));
+  const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };
 }
@@ -550,7 +551,7 @@ function dayInLifeScript(diff) {
     ['Night falls. One more page by candlelight...', 21.7],
     ['...until the moon becomes the sun, and it all begins again.', 26.2],
   ];
-  const sentences = lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at }));
+  const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };
 }
@@ -645,7 +646,7 @@ function eventScript(diff, pick) {
     if (diff.next) lines.push([pick(L.goal)(n(diff.next.remaining), diff.next.goal), FIXED_AT.goal]);
     lines.push([pick(L.cta), FIXED_AT.cta]);
   }
-  const sentences = lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at }));
+  const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };
 }
@@ -681,7 +682,7 @@ function takeoverScript(diff, pick) {
   ];
   if (diff.next) lines.push([pick(L.goal)(n(diff.next.remaining), diff.next.goal), FIXED_AT.goal]);
   lines.push([pick(L.cta), FIXED_AT.cta]);
-  const sentences = lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at }));
+  const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };
 }
@@ -693,10 +694,10 @@ const GAP = 0.28, FIRST = 0.38; // the pause between sentences and the first wor
 const MUST = new Set(['open', 'delta', 'caravan', 'story', 'goal', 'cta']);
 // from NARRATION_FROM the day line and the newcomers are routine lines (owner 2026-11-25); the story's payoff is kept
 const MUST_V2 = new Set(['hook', 'caravan', 'story', 'goal', 'payoff', 'cta']);
-// the last moment the voice may end, video time (synthesize's maxDuration 28.3 s on the narration track, which starts
+// the last moment the voice may end, video time (synthesize's maxDuration 28.95 s on the narration track, which starts
 // VOICE_DELAY 0.35 s into the video), and how early a line may start before its shot: 0.7 s, while the camera still flies
 // into it (the comment line of day 29 needs that much to stay; day 38 heard lines 1.3 and 1.8 s early)
-const VOICE_END = 28.65, EARLY = 0.7;
+const VOICE_END = 29.3, EARLY = 0.7;
 
 /**
  * True when some line that waits for its shot would start more than EARLY before it: the voice's own schedule
@@ -727,6 +728,20 @@ export function startsEarly(S, shots) {
  * next sentence's shot) is dropped, unless it is a must (MUST), and so is a line about a villager or a building that got no
  * shot (another line took it). Runs before the word budget, on all the sentences.
  */
+/**
+ * Owner 2026-12-04 (the end moved to 25 s): the goal or the story's payoff, said a little before the wide shot (FIXED_AT), comes
+ * earlier when the line before it ends long before, so the voice is never silent for long there (never before 23.8 s). Run on
+ * the final lines (with the voice's estimated schedule, as startsEarly).
+ */
+function closeGap(S, shots) {
+  const at = sentenceAnchors(S, shots);
+  let t = FIRST - GAP;
+  S.forEach((s, i) => {
+    if ((s.role === 'goal' || s.role === 'payoff') && at[i] !== null && s.at === undefined && at[i] - t > 2.2) s.at = at[i] = Math.round(Math.max(t + 1.6, 23.8) * 100) / 100;
+    t = Math.max(t + GAP, at[i] ?? 0) + spokenLength(s.text);
+  });
+}
+
 function fitShots(S, shots, r, must = MUST) {
   const cues = sentenceCues(S, shots);
   const out = [], kept = []; // kept: when each kept line is said ({ s, start, end, anchored })
@@ -778,8 +793,18 @@ const SHOT_OF = {
   requests: (c) => c.kind === 'villager' && !c.level, person: (c) => c.kind === 'villager' && !c.level, work: (c) => c.kind === 'villager' && !c.level, pair: (c) => c.kind === 'villager' && !c.level, level: (c) => c.kind === 'villager' && !!c.level, tavern: (c) => c.kind === 'tavern', church: (c) => c.kind === 'church', comment: (c) => c.kind === 'tavern', ambient: (c) => c.kind === 'ambient',
   houses: (c) => c.kind === 'house' && !c.raised, rebuilt: (c) => c.kind === 'house' && !c.raised, raised: (c) => c.kind === 'house' && c.raised, abandoned: (c) => c.kind === 'loss', ruined: (c) => c.kind === 'loss',
 };
-// fixed parts of the video: the wide shot with the goal (23.5 s) and the call to action (27 s)
-const FIXED_AT = { hook: 0, goal: 23.7, payoff: 23.7, cta: 27.1 };
+// owner 2026-12-04: the end of the video moved from 23.5 s to 25 s (timeline.js UPDATE_END). The whole-video events' scripts
+// (their lines at times of their own) that end with the usual wide shot (a call to action at FIXED_AT.cta) were timed for
+// 23.5 s: their shots are stretched to 25 s (timeline.js), and so are their lines' times. A script that runs to the end stays.
+const OLD_UPDATE_END = 23.5, UPDATE_END = 25;
+function ownSentences(lines) {
+  const k = lines.some(([, at]) => at === FIXED_AT.cta) ? UPDATE_END / OLD_UPDATE_END : 1;
+  return lines.map(([text, at], i) => ({ text, role: i ? 'story' : 'open', at: at < FIXED_AT.goal ? Math.round(at * k * 100) / 100 : at }));
+}
+// fixed parts of the video: the wide shot with the goal (25 s since 2026-12-04, timeline.js UPDATE_END) and the call to action
+// (27.8 s, WIDE_END). The goal and the call to action take about 5 s to say and the sound fades out from 29.4 s (mix.js): the goal
+// line starts a little before the wide shot, as the camera leaves the last shot
+const FIXED_AT = { hook: 0, goal: 24.5, payoff: 24.5, cta: 27.3 };
 
 /**
  * Video time at which each sentence should start, so the narrator talks about what is on screen:

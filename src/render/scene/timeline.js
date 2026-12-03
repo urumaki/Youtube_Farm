@@ -27,8 +27,12 @@ import { BAKEHOUSE_VARIANTS } from './bakery.js';
 import { VARIANTS, AWAY_VARIANTS, NIGHT_VARIANTS, pickVariant, sceneReady, POV_ON, archerOf } from '../../sim/scenes.js';
 
 export const DURATION = 30;
-// the wide shot with the goal and the end credits is short (3.5 s) so the daily update keeps the time
-const HOOK = 2, UPDATE_END = 23.5, WIDE_END = 27;
+// the wide shot with the goal and the end credits is short so the daily update keeps the time; owner 2026-12-04: the end
+// (wide shot and call to action) started at 0:23 and lasted too long, it starts at 0:25 (wide 2.8 s, call to action 2.2 s)
+const HOOK = 2, UPDATE_END = 25, WIDE_END = 27.8;
+// the whole-video events' shot tables (stories/*.js) were timed for the old end at 23.5 s: one that ends there is stretched to
+// end at UPDATE_END (and its narration's own times with it, narration.js ownSentences); one that runs to the end stays
+const OLD_UPDATE_END = 23.5;
 const CARAVAN_SECONDS = 4.5, STORY_SECONDS = 4.5;
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // the scenes of each job and the ones away from the croft live in the simulation, which picks the day's
@@ -61,7 +65,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // A villager's day (owner 2026-11-01, dayinlife.js) too, but it keeps the counter and the day line at the start (`stats`)
   // and stays in daylight unless a shot says otherwise
   // The Dungeon escape and the eclipse (owner 2026-11-05, escape.js, eclipse.js) keep the counter and the day line too, and
-  // end at 23.5 s with the usual wide shot, goal and call to action (in the light of their own day: `dusk`)
+  // end at 23.5 s (UPDATE_END since 2026-12-04) with the usual wide shot, goal and call to action (in the light of their own day: `dusk`)
   // and the Crusade's quest (owner 2026-11-07, crusade.js), its second day
   // owner 2026-11-13: both days of the ambush in the forest (ambush.js); the first runs to the end (the cliffhanger)
   const OWN = diff.story?.id === 'crusade' ? (diff.story.step === 'quest' ? [CRUSADE_SHOTS, 0.3] : null)
@@ -71,11 +75,12 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const day = diff.story?.id === 'dayinlife' ? DAY_SHOTS[diff.story.job] : OWN ? OWN[0] : null;
   const ownShots = diff.story?.id === 'raid' ? RAID_SHOTS[diff.story.step] : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? joustShots(diff.story) : day;
   if (ownShots) {
-    const own = ownShots.map(([shot, t0, t1]) => ({
+    const k = ownShots.at(-1)[2] === OLD_UPDATE_END ? UPDATE_END / OLD_UPDATE_END : 1;
+    const own = ownShots.map(([shot, t0, t1]) => [shot, t0 * k, t1 * k]).map(([shot, t0, t1]) => ({
       kind: 'event', id: `${diff.story.id}_${shot}`, story: { ...diff.story, shot, ...(shot === 'crown' ? { step: 'crown' } : {}) }, pos: castle.keep.clone(), radius: 12, front: 0,
       label: null, labels: [], cut: true, t0, t1, ...(diff.story.rounds ? { bracket: bracketAt(diff.story, shot) } : {}),
     }));
-    return { targets: own, ...kingdomBox(houses), story: null, dusk: OWN ? OWN[1] : day ? 0 : 0.8, start: 0, end: ownShots.at(-1)[2], takeover: true, stats: !!day };
+    return { targets: own, ...kingdomBox(houses), story: null, dusk: OWN ? OWN[1] : day ? 0 : 0.8, start: 0, end: own.at(-1).t1, takeover: true, stats: !!day };
   }
   // Days with named villagers follow the owner's order: the caravan opens the video (no castle hook),
   // then a few seconds of new buildings, then the named villagers at work. New houses are not shown

@@ -58,9 +58,11 @@ const moved = (date, newDate, day, edit = () => {}) => {
   edit(diff);
   return { state: migrate(state), diff };
 };
+// the shot plans of these days as the planner lays them out since 2026-12-04 (timeline.js: the update ends at 25 s, not 23.5 s;
+// the shots after the fixed ones share the 1.5 s)
 const CUES21 = [{ kind: 'event', id: 'pig', t0: 0, t1: 4.5 }, { kind: 'caravan', id: 'caravan', t0: 4.5, t1: 9 },
-  { kind: 'villager', job: 'guard', t0: 9, t1: 13 }, { kind: 'villager', job: 'merchant', job2: 'stonemason', t0: 13, t1: 17 },
-  { kind: 'ambient', id: 'wheat', t0: 17, t1: 20 }, { kind: 'tavern', id: 'tavern', t0: 20, t1: 23.5 }];
+  { kind: 'villager', job: 'guard', t0: 9, t1: 13.41 }, { kind: 'villager', job: 'merchant', job2: 'stonemason', t0: 13.41, t1: 17.83 },
+  { kind: 'ambient', id: 'wheat', t0: 17.83, t1: 21.14 }, { kind: 'tavern', id: 'tavern', t0: 21.14, t1: 25 }];
 const dec = (i) => `2026-12-${String(i + 1).padStart(2, '0')}`;
 
 test('from 2026-11-26 at most 2 routine lines a day, the call to action always, no wording two days running', async () => {
@@ -87,7 +89,7 @@ test('the granted request is said over its villager, and only then', async () =>
   const i = s.sentences.findIndex((x) => x.role === 'requests');
   assert.ok(i >= 0, s.text);
   assert.equal(s.sentences[i].job, 'merchant');
-  assert.equal(sentenceAnchors(s.sentences, CUES21)[i], 13.25);
+  assert.equal(sentenceAnchors(s.sentences, CUES21)[i], 13.66);
   ({ state, diff } = moved('2026-11-21', '2026-12-03', 48, (d) => { d.requests = d.requests.filter((q) => q.id !== 936); }));
   s = buildScript(state, diff, { shots: CUES21 });
   assert.ok(!s.sentences.some((x) => x.role === 'requests'), s.text);
@@ -103,7 +105,7 @@ test('work lines over the villager shots, the story paid off at the end, the goa
   assert.ok(work.some((x) => x.job === 'guard' && [...WORK['guard:wallnight'], ...WORK.guard].includes(x.text)), s.text);
   const p = s.sentences.findIndex((x) => x.role === 'payoff');
   assert.ok(p >= 0 && PAYOFF.pig.includes(s.sentences[p].text), s.text);
-  assert.equal(sentenceAnchors(s.sentences, CUES21)[p], 23.7);
+  assert.equal(sentenceAnchors(s.sentences, CUES21)[p], 24.5);
   assert.ok(!s.sentences.some((x) => x.role === 'goal'), s.text);
   // the merchant has no variant (null): the job's own lines, never a crash
   assert.ok(work.some((x) => x.job === 'merchant' && WORK.merchant.includes(x.text)) || s.sentences.some((x) => x.job === 'merchant'), s.text);
@@ -134,11 +136,11 @@ test('no long silences after the change', async () => {
   const { schedule } = await import('../src/audio/tts/index.js');
   const plans = {
     '2026-11-13': [{ kind: 'event', id: 'bigfish', t0: 0, t1: 4.5 }, { kind: 'caravan', id: 'caravan', t0: 4.5, t1: 9 },
-      { kind: 'villager', job: 'fletcher', job2: 'guard', t0: 9, t1: 12.63 }, { kind: 'villager', job: 'baker', job2: 'taxcollector', t0: 12.63, t1: 16.25 },
-      { kind: 'ambient', id: 'pasture', t0: 16.25, t1: 19 }, { kind: 'church', id: 'cathedral', t0: 19, t1: 23.5 }],
+      { kind: 'villager', job: 'fletcher', job2: 'guard', t0: 9, t1: 13.0 }, { kind: 'villager', job: 'baker', job2: 'taxcollector', t0: 13.0, t1: 17.0 },
+      { kind: 'ambient', id: 'pasture', t0: 17.0, t1: 20.03 }, { kind: 'church', id: 'cathedral', t0: 20.03, t1: 25 }],
     '2026-11-06': [{ kind: 'caravan', id: 'caravan', t0: 0, t1: 4.5 }, { kind: 'building', id: 'university', t0: 4.5, t1: 7.8 },
-      { kind: 'villager', job: 'peasant', job2: 'merchant', t0: 7.8, t1: 13 }, { kind: 'villager', job: 'fletcher', job2: 'guard', t0: 13, t1: 18.3 },
-      { kind: 'villager', job: 'farmer', job2: 'miner', t0: 18.3, t1: 23.5 }],
+      { kind: 'villager', job: 'peasant', job2: 'merchant', t0: 7.8, t1: 13.5 }, { kind: 'villager', job: 'fletcher', job2: 'guard', t0: 13.5, t1: 19.3 },
+      { kind: 'villager', job: 'farmer', job2: 'miner', t0: 19.3, t1: 25 }],
     '2026-11-21': CUES21,
   };
   for (const [date, cues] of Object.entries(plans)) for (let day = 46; day < 50; day++) {

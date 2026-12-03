@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
 import { tagSub } from '../../sim/requests.js';
 import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE } from '../../sim/coins.js';
+import { levelPrice } from '../../sim/levels.js';
 import { UPDATE_END, WIDE_END } from './timeline.js';
 
 // the daily coin card (owner 2026-12-01: where viewers left the video, near 0:23)
-const COIN_CARD = [21.0, 23.4];
+const COIN_CARD = [21.5, 24.9]; // ends as the wide shot begins (timeline.js UPDATE_END)
 
 export const SAFE = { top: 220, bottom: 380, right: 160, left: 60 };
 const W = 1080, H = 1920;
@@ -120,13 +121,15 @@ export function createOverlay(root, data) {
     goal.innerHTML = `${s.until(diff.next.remaining.toLocaleString('en-US'), data.goalText || diff.next.goal)}<div class="bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>`;
   }
   // owner 2026-12-01, the coin shop: how gold is earned and spent, and the Treasury's pot (diff.treasury, src/sim/treasury.js).
-  // Every day a short card near 0:22 (COIN_CARD); on the day of the Treasury's decree its three lines come one by one
+  // Every day a short card near 0:23 (COIN_CARD); on the day of the Treasury's decree its three lines come one by one
   // over the crier's shot.
   const coins = $('.coins'), tr = diff.treasury;
   const coinLines = [
     `<span class="gold" style="margin:0"><i></i></span> <b>+${COIN_PER_VIDEO} gold</b> a video you comment on`,
     ...(tr ? [`Treasury <b>${tr.raised.toLocaleString('en-US')} / ${tr.price.toLocaleString('en-US')}</b>: ${esc(tr.label)}<div class="bar"><i style="width:${Math.min(100, (100 * tr.raised) / tr.price).toFixed(1)}%"></i></div>`] : []),
-    `Comment <b>!give</b> (1) · <b>!buy sign</b> (${SIGN_PRICE}) · <b>!upgrade</b>`,
+    `Comment <b>!give</b> (1) · <b>!buy sign</b> (${SIGN_PRICE})`,
+    // owner 2026-12-04: "!upgrade" alone said nothing; what it does and what it costs (src/sim/levels.js levelPrice)
+    `<b>!upgrade</b> (${levelPrice(1)} gold × level): your villager levels up, with new gear on screen`,
   ];
   coins.innerHTML = coinLines.map((l) => `<div>${l}</div>`).join('');
   const coinRows = [...coins.children];
@@ -179,7 +182,7 @@ export function createOverlay(root, data) {
       const shown = hook ? Math.round(diff.from + (pop - diff.from) * Math.min(1, t / 1.2)) : pop;
       num.textContent = shown.toLocaleString('en-US');
       delta.style.display = hook ? 'inline-block' : 'none';
-      goal.style.opacity = wide && diff.next ? Math.min(1, (t - UPDATE_END - 0.4) * 3) : 0;
+      goal.style.opacity = wide && diff.next ? Math.min(1, (t - UPDATE_END + 0.1) * 3) : 0; // the narrator says it from 24.5 s
       goal.style.top = '420px';
       credits.style.opacity = wide && people.length ? Math.min(1, (t - UPDATE_END - 0.5) * 3, (WIDE_END - 0.1 - t) * 4) : 0;
       cta.style.opacity = ctaOn ? Math.min(1, (t - WIDE_END) * 4) : 0;

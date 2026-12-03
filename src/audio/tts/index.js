@@ -211,7 +211,7 @@ export function voiceChain(provider, date) {
  * Synthesize the script. maxDuration: if the voice runs long, retry faster before giving up.
  * A sentence with `at` (seconds on the narration track) waits until then, to line up with its shot.
  */
-export async function synthesize(sentences, { outDir, provider = process.env.TTS_PROVIDER || 'kokoro', maxDuration = 28.3, log = console, date = null, seed = 1 } = {}) {
+export async function synthesize(sentences, { outDir, provider = process.env.TTS_PROVIDER || 'kokoro', maxDuration = 28.95, log = console, date = null, seed = 1 } = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   const chain = voiceChain(provider, date);
   for (const p of chain) {
