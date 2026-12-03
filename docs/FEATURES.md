@@ -72,8 +72,14 @@ Add new owner decisions here.
     and turn with a place whose camera stands elsewhere (`toCam`, `work.js` `withLevel`); the baker's in the
     bakehouse room, the fisherman's on the jetty behind him (the drying net, the helper) and on the bank behind him as
     the camera sees him, his boat moored beside the jetty (`away.js`). Wave 1 (owner
-    2026-12-02): guard, blacksmith, farmer, baker, merchant, fisherman (`HAS_LADDER`); the other trades show the level on
-    the tag, their pieces come in waves 2-5. From the next day, sharing the signs' two shots a day (signs first, then the
+    2026-12-02): guard, blacksmith, farmer, baker, merchant, fisherman (`HAS_LADDER`). Wave 2 (owner 2026-12-03,
+    `src/render/scene/levels2.js`): physician, tax collector, jester, carpenter, innkeeper, beggar (comic: his corner
+    against the wall gets cosier, up to a hut with a sign COME IN), priest, stonemason. A wave 2 trade's set pieces stand
+    only in its scenes with room for them (`SET_SCENES`: not in the square, the fields, a round of doors, a cart on the
+    move or inside the tavern; the innkeeper's in front of the tavern's door, a flowered arch over the way at 10); at a
+    shop front's counter (the carpenter, the tax collector's booth) they stand at their `shop` spots along the front and
+    the camera steps back from level 3 (`levelRadius`). The other trades show the level on the tag, their pieces come in
+    waves 3-5. From the next day, sharing the signs' two shots a day (signs first, then the
     highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
     at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
     level n: <piece>!" (never the name); that villager is not at work again that day. Tests: `tests/levels.test.js`

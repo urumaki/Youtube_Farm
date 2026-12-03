@@ -8,7 +8,7 @@ import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
 import { cylGeo, boxGeo, gableGeo, sheep } from './kit.js';
 import { dress } from './outfits.js';
-import { LADDERS, wearLevel, setPieces, CAM_DIR } from './levels.js';
+import { LADDERS, wearLevel, setPieces, setsIn, CAM_DIR } from './levels.js';
 
 const ease = (x) => x * x * (3 - 2 * x);
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); return q; };
@@ -1871,7 +1871,7 @@ function arrowGroup(M) {
  */
 // bare: no props of its own (a scene that builds the place itself, like the wheat fields in ambient.js)
 // goods: what a titled villager sells ('potatoes': the Potato Merchant, owner 2026-12-02)
-export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id, color = null, bare = false, t0 = 0, onField = false, goods = null, level = 0, ladder = job, toCam = null }) {
+export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id, color = null, bare = false, t0 = 0, onField = false, goods = null, level = 0, ladder = job, toCam = null, shop = false }) {
   const cfg = sceneOf(job, variant);
   const group = new THREE.Group();
   group.position.copy(anchor);
@@ -2487,23 +2487,28 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       life(t, a, c, cycleU);
     },
   };
-  return withLevel(ws, job, ladder, level, M, toCam);
+  return withLevel(ws, job, ladder, level, M, toCam, variant, shop);
 }
 
 /**
  * Trade levels (owner 2026-12-02, levels.js): the worn pieces on the worker, the set pieces of the work place around
  * the scene (in the scene's own frame: under the props, so clipcheck.js sees them, undoing the props' calibration shift).
  */
-function withLevel(ws, job, ladder, level, M, toCam) {
+function withLevel(ws, job, ladder, level, M, toCam, variant = null, shop = false) {
   ws.level = level | 0;
   if (!ws.level || !LADDERS[ladder]) return ws;
   const worn = wearLevel(ws.rig, { job: ladder, level }, M);
-  // the work place's pieces only in the trade's own scene (an apprentice wears the pieces, the yard stays his master's)
-  const set = setPieces(ws.props, ladder, ladder === job ? level : 0, 'work', M, { rig });
+  // the work place's pieces only in the trade's own scene (an apprentice wears the pieces, the yard stays his master's),
+  // and only in the scenes that have room for them (levels2.js SET_SCENES: not out in the square or on a round of doors)
+  const home = ladder === job && setsIn(ladder, variant);
+  const set = setPieces(ws.props, ladder, home ? level : 0, 'work', M, { rig, shop });
   set.group.position.copy(ws.props.position).negate();
+  // at a shop front the pieces stand along the front, in the worker's own frame (levels.js `shop` spots); from level 3
+  // the camera steps back to take them in
+  if (shop) { if (home && level >= 3 && set.group.children.length) ws.levelRadius = 8.6; }
   // the ladders are laid out for a camera on the scene's -x/+z side (CAM_DIR, a croft shot); a place whose camera stands
-  // elsewhere (a shop front, a field) turns the layout round the worker to keep the pieces beside and behind them
-  if (toCam) {
+  // elsewhere (a field, the tavern's door) turns the layout round the worker to keep the pieces beside and behind them
+  else if (toCam) {
     const q = ws.group.getWorldQuaternion(new THREE.Quaternion()).invert();
     const c = toCam.clone().setY(0).normalize().applyQuaternion(q);
     set.group.rotation.y = Math.atan2(c.x, c.z) - Math.atan2(CAM_DIR.x, CAM_DIR.z);

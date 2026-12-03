@@ -271,10 +271,10 @@ async function setup(data) {
     const shop = shopOf(state, id, variant, job) ?? (gallery && (!SHOP_SCENES[job] || SHOP_SCENES[job].includes(variant ?? null)) ? shopsOf(state).find((x) => x.job === job) : null);
     if (shop?.house === COUNTING_HOUSE && done('counting_house')?.counter) {
       const it = done('counting_house'), at = atLot(it, it.counter[0], it.counter[2]);
-      return { ...at, face: Math.atan2(at.ax, at.az) };
+      return { ...at, face: Math.atan2(at.ax, at.az), shop: true };
     }
     const front = shop && houses.shops.get(shop.house);
-    if (front) return { anchor: front.counter.clone(), ax: front.ax, az: front.az, floorAt: () => front.base, face: front.face };
+    if (front) return { anchor: front.counter.clone(), ax: front.ax, az: front.az, floorAt: () => front.base, face: front.face, shop: true };
     if (variant === 'counting' && buildings.items.counting_house) return atLot(buildings.items.counting_house, -2.3, 2.1);
     if (variant === 'shop' && buildings.items.apothecary_shop) return atLot(buildings.items.apothecary_shop, -1.6, 2.4);
     if (variant === 'booth' && buildings.items.physician_booth) return atLot(buildings.items.physician_booth, -1.6, 2.6);
@@ -421,7 +421,7 @@ async function setup(data) {
     ws.update = (t, ...a) => { update(t, ...a); queue.update(t); };
     return ws;
   };
-  const workSceneOnly = ({ job, variant, anchor, ax, az, away, id, face, t0 = 0, t1 = t0 + 3, floorAt = null, onField = false, level = levelOf(id) }) => {
+  const workSceneOnly = ({ job, variant, anchor, ax, az, away, id, face, t0 = 0, t1 = t0 + 3, floorAt = null, onField = false, level = levelOf(id), shop = false }) => {
     // the Dungeon (owner 2026-11-04): the other named prisoners in the cells, the latest to ask first
     if (dungeonScene(variant)) {
       const cellmates = Object.entries(state.names || {}).filter(([k, n]) => n.job === 'prisoner' && Number(k) !== id)
@@ -446,10 +446,10 @@ async function setup(data) {
     if (home !== undefined) {
       const at = anchor.clone().addScaledVector(new THREE.Vector3(ax, 0, az), home - 4.2);
       at.y = yFn(at.x, at.z);
-      return make({ job, variant, anchor: at, face: Math.atan2(ax, az) + homeTurn, M, seed: state.seed, id, goods: goodsOf(id), level, ladder: ladderOf(id, job), toCam: new THREE.Vector3(ax, 0, az) });
+      return make({ job, variant, anchor: at, face: Math.atan2(ax, az) + homeTurn, M, seed: state.seed, id, goods: goodsOf(id), level, ladder: ladderOf(id, job), toCam: new THREE.Vector3(ax, 0, az), shop });
     }
     // turned 1.1 rad from the camera side (a profile view of the work), or as the scene asks
-    return make({ job, variant, anchor, face: face ?? Math.atan2(ax, az) + (sceneOf(job, variant).turn ?? 1.1), M, seed: state.seed, id, t0, onField, goods: goodsOf(id), level, ladder: ladderOf(id, job), toCam: new THREE.Vector3(ax, 0, az) });
+    return make({ job, variant, anchor, face: face ?? Math.atan2(ax, az) + (sceneOf(job, variant).turn ?? 1.1), M, seed: state.seed, id, t0, onField, goods: goodsOf(id), level, ladder: ladderOf(id, job), toCam: new THREE.Vector3(ax, 0, az), shop });
   };
   if (plan) for (const tg of plan.targets) {
     if (tg.kind === 'villager' && tg.pov === 'stroll') {
@@ -487,9 +487,9 @@ async function setup(data) {
       stories.push({ st, tg });
     } else if (tg.kind === 'villager') {
       const v = state.villagers[tg.id];
-      const { anchor, ax, az, floorAt, face, cam, as, onField } = workPlace(tg.sceneJob || v.job, houses.shapes.get(v.house), tg.variant, tg.id);
+      const { anchor, ax, az, floorAt, face, cam, as, onField, shop } = workPlace(tg.sceneJob || v.job, houses.shapes.get(v.house), tg.variant, tg.id);
       tg.away = Math.atan2(az, ax);
-      const ws = workScene({ job: tg.sceneJob || v.job, variant: as ?? tg.variant, anchor, ax, az, away: tg.away, id: tg.id, face, t0: tg.t0, t1: tg.t1, floorAt, onField });
+      const ws = workScene({ job: tg.sceneJob || v.job, variant: as ?? tg.variant, anchor, ax, az, away: tg.away, id: tg.id, face, t0: tg.t0, t1: tg.t1, floorAt, onField, shop });
       scene.add(ws.group);
       if (ws.room) { scene.add(ws.room); interiors.push({ ws, tg }); tg.cam = (u) => ws.cam(u, !!tg.guest); } else { ws.shot = tg; ws.at = anchor.clone(); works.push(ws); }
       if (cam) tg.cam = cam; // a place with its own camera (down an alley)
@@ -501,6 +501,7 @@ async function setup(data) {
       // at work, through their eyes: between the work and the hands, so both are in the view
       if (tg.pov === 'work') povFor(tg, ws.rig, (eye, fwd, out) => ws.workPoint(out).lerp(ws.rig.r.hand.getWorldPosition(povEye).lerp(ws.rig.l.hand.getWorldPosition(povHand), 0.5), 0.5));
       if (ws.radius) tg.radius = ws.radius;
+      if (ws.levelRadius) tg.radius = Math.max(tg.radius, ws.levelRadius); // a shop front's pieces (levels.js)
       if (tg.guest) {
         // a second named villager walks in: frame them both, a little wider
         const visit = buildVisit({ host: ws, hostJob: tg.sceneJob || v.job, guest: tg.guest, pair: tg.pair, away: tg.away, M, yFn: ws.floorAt || floorAt || yFn, t0: tg.t0, t1: tg.t1 });
@@ -624,7 +625,7 @@ async function setup(data) {
         return { ws: { group: bar.group, room: bar.group, update: bar.update, cam: bar.cam }, focus: bar.focus };
       }
       const at = workPlace(g.job, sh, g.variant, i, true), gAway = Math.atan2(at.az, at.ax);
-      const ws = workScene({ job: g.job, variant: at.as ?? g.variant, anchor: at.anchor, ax: at.ax, az: at.az, away: gAway, id: 9100 + i, face: at.face, floorAt: at.floorAt, onField: at.onField, level: g.level ?? 0 });
+      const ws = workScene({ job: g.job, variant: at.as ?? g.variant, anchor: at.anchor, ax: at.ax, az: at.az, away: gAway, id: 9100 + i, face: at.face, floorAt: at.floorAt, onField: at.onField, level: g.level ?? 0, shop: at.shop });
       scene.add(ws.group);
       if (ws.room) scene.add(ws.room);
       const visit = g.guest ? buildVisit({ host: ws, hostJob: g.job, guest: { job: g.guest }, pair: g.pair, away: gAway, M, yFn: ws.floorAt || at.floorAt || yFn, t0: 0, t1: 3 }) : null;
@@ -772,7 +773,8 @@ async function galleryShot(i, t, turn = 0.25) {
     const c = g.ws.cam(Math.min(1, t / 3), !!g.visit);
     return shot(c.pos.toArray(), c.look.toArray(), 10, undefined, 1, c.fov);
   }
-  const pos = [g.focus.x + Math.cos(angle) * 7, g.focus.y + 1.2, g.focus.z + Math.sin(angle) * 7];
+  const R = g.ws.levelRadius ? 7 * g.ws.levelRadius / 6.8 : 7;
+  const pos = [g.focus.x + Math.cos(angle) * R, g.focus.y + 1.2, g.focus.z + Math.sin(angle) * R];
   return shot(pos, [g.focus.x, g.focus.y - 0.1, g.focus.z], 10);
 }
 
