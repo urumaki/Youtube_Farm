@@ -26062,7 +26062,12 @@
   "1184": 49,
   "1185": 49
  },
- "storyArc": null,
+ "storyArc": {
+  "id": "crusade",
+  "step": "announce",
+  "day": 50,
+  "owner": true
+ },
  "sceneLog": {
   "tavern": 48,
   "blacksmith:bellows": 19,
