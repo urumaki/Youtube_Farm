@@ -101,7 +101,7 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt })
 // scholar's place and is only seen during the shot (own camera from the back of the room, a hard cut in and out).
 const L = { X0: -3.6, X1: 3.6, Z0: -1.4, Z1: 6.0, CEIL: 4.0 };
 
-export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt, rig, color }) {
+export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt, rig, color, level = 0 }) {
   const { X0, X1, Z0, Z1, CEIL } = L;
   const room = new THREE.Group();
   const yaw = Math.atan2(Math.cos(away), Math.sin(away)); // local +z along `away`, toward the camera
@@ -181,7 +181,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   const hand = 1 + (id % 5); // which student asks a question
 
   // the master, standing at the front facing the class, pointing at the slate and gesturing
-  const ws = buildWorkScene({ job: 'scholar', variant, anchor: toWorld(0, 0, 0.25), face: yaw, M, seed, id });
+  const ws = buildWorkScene({ job: 'scholar', variant, anchor: toWorld(0, 0, 0.25), face: yaw, M, seed, id, level }); // the worn pieces of a level (levels3.js)
   room.attach(ws.group);
   const cam = (u) => {
     const k = ease(u);

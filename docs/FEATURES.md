@@ -78,8 +78,12 @@ Add new owner decisions here.
     only in its scenes with room for them (`SET_SCENES`: not in the square, the fields, a round of doors, a cart on the
     move or inside the tavern; the innkeeper's in front of the tavern's door, a flowered arch over the way at 10); at a
     shop front's counter (the carpenter, the tax collector's booth) they stand at their `shop` spots along the front and
-    the camera steps back from level 3 (`levelRadius`). The other trades show the level on the tag, their pieces come in
-    waves 3-5. From the next day, sharing the signs' two shots a day (signs first, then the
+    the camera steps back from level 3 (`levelRadius`). Wave 3 (owner 2026-12-03, `src/render/scene/levels3.js`):
+    scholar, hunter (shed antlers, hounds, a lodge front), executioner (comic: a pumpkin show), miner, cook (also at his
+    shop front: the sausages hang from a pole across its top; the feast table replaces the serving table), crier,
+    shepherd, engineer, beekeeper, peasant; their set pieces not in a room, down the Mine, at a market stall, on the
+    Crier's Stand, at a building site or among the Apiary's benches (`SET_SCENES3`). The other trades show the level on
+    the tag; the ladders of waves 4 and 5 are proposed in the spec, for the owner to see before they are built. From the next day, sharing the signs' two shots a day (signs first, then the
     highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
     at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
     level n: <piece>!" (never the name); that villager is not at work again that day. Tests: `tests/levels.test.js`

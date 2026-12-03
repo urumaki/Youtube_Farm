@@ -168,6 +168,88 @@ Wave 1 in full; the rest as the plan for later waves (the builder of each wave m
   they are built. The prisoner (comic, by their own request) gets cell comforts: a pillow, a rug, a plant, books, a cat,
   a lamp, an armchair, a tea set, a painting, a little chandelier of candles.
 
+### Waves 4 and 5, proposed (2026-12-03, for the owner to see before they are built)
+Same pattern. Scenes out in the town with no room for a yard (a market stall, an alley, a room, the Town Hall steps) show
+only the worn pieces, as in waves 2 and 3 (SET_SCENES); a trade with no such scene shows its set pieces in its own yard.
+
+Wave 4:
+- **tailor:** 1 a tape measure round the neck (W), 2 a pincushion on the wrist (W), 3 bolts of cloth on a rack (S), 4 a
+  dress form with a half-sewn gown (S), 5 a mirror on a stand (S), 6 a basket of buttons and ribbons (S), 7 an apprentice
+  sewing (S, A), 8 a customer trying on a cloak (S, A), 9 a striped awning (S), 10 an embroidered coat on show (S).
+- **stablehand:** 1 a curry brush (W), 2 a leather jerkin (W), 3 a hay rack (S), 4 a water trough (S), 5 saddles on a
+  rail (S), 6 a second horse (S, A), 7 a foal (S, A), 8 a stable boy with a pitchfork (S, A), 9 a stall roof with a
+  weathervane (S), 10 a white horse in a decorated harness (S).
+- **bishop:** 1 a crosier (W), 2 a mitre (W), 3 a gilded lectern (S), 4 tall candlesticks (S), 5 a banner of the
+  cathedral (S), 6 a carved prayer bench (S), 7 a choir boy singing (S, A), 8 a bell ringer (S, A), 9 a canopy on poles
+  (S), 10 a carved wooden pulpit (S).
+- **woodcutter:** 1 a double-bit axe (W), 2 a wool cap and gloves (W), 3 a stack of split logs (S), 4 a sawbuck with a
+  log (S), 5 a two-man saw on a rack (S), 6 a log cart (S), 7 a draught horse dragging a log (S, A), 8 a helper
+  splitting kindling (S, A), 9 a woodshed roof (S), 10 a carved wooden bear (S).
+- **librarian:** 1 spectacles on a chain (W), 2 a ring of keys (W), 3 a book trolley (S), 4 a ladder on wheels (S), 5 a
+  reading desk (S), 6 a chained book on a lectern (S), 7 an apprentice dusting (S, A), 8 a cat asleep on the books (S, A),
+  9 a stained-glass window on a frame (S), 10 a great illuminated book on show (S).
+- **fletcher:** 1 a feather pouch (W), 2 a leather apron (W), 3 a bundle of shafts (S), 4 a rack of finished arrows (S),
+  5 a straw target butt (S), 6 a rack of bows (S), 7 an apprentice gluing feathers (S, A), 8 geese in a pen (S, A), 9 an
+  awning (S), 10 a golden arrow on a stand, the archery prize (S).
+- **teacher:** 1 a pointer stick (W), 2 a teacher's gown (W), 3 a slate on an easel (S), 4 benches (S), 5 a counting
+  frame (S), 6 a school bell on a post (S, A), 7 pupils raising their hands (S, A), 8 the school cat (S, A), 9 a sundial
+  (S), 10 a big painted map of the kingdom (S).
+- **astronomer:** 1 a rolled star chart (W), 2 a dark blue cloak (W), 3 a brass telescope on a tripod (S), 4 an armillary
+  sphere (S), 5 a sundial (S), 6 a desk of charts (S), 7 an assistant taking notes (S, A), 8 a turning orrery (S, A), 9 a
+  little dome front (S), 10 a great telescope on a timber frame (S).
+- **philosopher:** 1 a scroll (W), 2 a long grey robe (W), 3 a stone bench (S), 4 a column (S), 5 a pile of scrolls (S),
+  6 an hourglass on a plinth (S), 7 a student arguing (S, A), 8 a tame owl on a perch (S, A), 9 a pergola with vines (S),
+  10 a marble bust (S).
+- **ratcatcher (comic):** 1 a long-handled net (W), 2 a patched cap (W), 3 a stack of wicker traps (S), 4 a cage with a
+  rat inside, unhurt (S, A), 5 a terrier (S, A), 6 a barrel of cheese (S), 7 a sign "RATS CAUGHT" (S), 8 a cat partner
+  (S, A), 9 a little handcart (S), 10 a rat weathervane on a post (S). His only scene is the alley: no room for a yard,
+  so the alley shows the worn pieces and the dog and cat at heel (as the guard's dog), the rest waits for a scene of his own.
+- **tanner:** 1 a scraper (W), 2 heavy gloves (W), 3 hides on a drying rail (S), 4 a soaking vat (S), 5 a stack of
+  finished leather (S), 6 a scraping beam (S), 7 a helper stirring the vat (S, A), 8 a donkey with sacks of bark (S, A),
+  9 a drying-shed roof (S), 10 a tooled leather saddle on show (S).
+- **butcher:** 1 a cleaver (W), 2 a striped apron (W), 3 strings of sausages (S), 4 a chopping block (S), 5 a salt
+  barrel (S), 6 a hanging scale (S), 7 a helper with a tray (S, A), 8 a cat waiting for scraps (S, A), 9 an awning (S),
+  10 a prize ham on a platter (S).
+- **cobbler:** 1 a hammer at the belt (W), 2 a leather apron (W), 3 a last with a shoe (S), 4 a rack of boots (S), 5 a
+  basket of leather scraps (S), 6 a stool and bench (S), 7 an apprentice stitching (S, A), 8 a customer trying boots
+  (S, A), 9 an awning with a boot sign (S), 10 golden riding boots on a cushion (S).
+- **adviser:** 1 a ledger of counsel (W), 2 a velvet cap (W), 3 a writing desk (S), 4 a map table (S), 5 a scribe (S, A),
+  6 a messenger waiting (S, A), 7 a banner (S), 8 a chest of documents (S), 9 a canopy (S), 10 a council table with
+  chairs (S).
+- **barber:** 1 a razor and comb (W), 2 a white apron (W), 3 a barber's chair (S), 4 a mirror (S), 5 a basin and jug
+  (S), 6 a striped pole (S), 7 a customer being shaved (S, A), 8 an apprentice sweeping (S, A), 9 a towel rack (S),
+  10 a sign "FINE TRIMS" (S).
+
+Wave 5 (the same pattern, shorter: the trade's tool and garment, its set, a helper or an animal, a roof, a masterpiece):
+- **toolsmith:** pliers, apron; tool racks, a grinding wheel, a box of nails, a vice; an apprentice at the bellows (A); a
+  roof; a chest of fine tools on show.
+- **brewer:** a mash paddle, a cap; barrels, a copper kettle, sacks of barley, a cooling trough; a helper rolling a barrel
+  (A); a hop garden; a roof with a hanging tankard sign; a great barrel with a tap.
+- **miller:** a flour-dusted cap, an apron; sacks, a sack cart, a scale, a sieve frame; a donkey with sacks (A); a hen
+  pecking spilt grain (A); a roof; a millstone on show.
+- **sailor:** a knife on a lanyard, a striped shirt; coiled ropes, a sea chest, a lantern, a capstan; a gull (A); a
+  ship's boy (A); a sail awning; a ship in a bottle on a stand.
+- **knight, warrior, cavalier:** a plume, a surcoat in the kingdom's colours; a weapon rack, a shield stand, a pell, a
+  practice target; a squire (A); a warhorse (A); a pavilion; a polished suit of tournament armour.
+- **bard:** a lute ribbon, a feathered cap; a stool, a music stand, a drum, a hat for coins; a dancing child (A); a dog
+  that howls along (A); a little stage; a harp.
+- **apothecary, potter, cooper, weaver:** the trade's tool and apron; its shelves, its stock, its bench; an apprentice
+  (A); a cat or a donkey (A); a stall roof; the trade's finest piece on show (a cabinet of jars, a great painted jar, a
+  wine tun, a tapestry).
+- **bellfounder, clockmaker, chronicler, physicist:** tool and garment; the workshop's set; an apprentice (A); a moving
+  model (A); a roof; the masterpiece (a bell on a frame, a clock with moving figures, a great chronicle on a lectern, a
+  pendulum frame).
+- **falconer, chimneysweep, spy, messenger, sweeper:** tool and garment; small set pieces where the scene has room; an
+  animal friend (a second falcon, a cat on the roof, a pigeon, a dog); a cart or shelter; a trophy (a gilded perch, a
+  brass brush, a disguise kit, a horn, a golden broom).
+- **diplomat, judge, bailiff, reeve, mayor, admiral:** tool and garment (a seal, a gavel, a staff, a ledger, a sash, a
+  spyglass); the office's set (a desk, a chest, banners); a clerk (A); a canopy; the office's masterpiece (a signed
+  treaty in a frame, a carved bench, a ship model). Never a royal or noble title.
+- **prisoner (comic, by their own request):** the cell comforts above.
+- **weirdo:** comic oddities, one a level: a hat with a candle, a teapot on a string, a straw hen on a stick, a
+  painted rock collection, a tame goose (A), a bathtub planter, a kite (A), a tiny house for snails, a scarecrow friend,
+  a "MUSEUM OF ODD THINGS" sign.
+
 ## Tests
 - Unit (`tests/levels.test.js`): `upgradeFromText`; price; one level a day; never on credit; nothing past 10; level kept
   across a job change; signs and levels share the 2-a-day queue; the tag says "LV n".

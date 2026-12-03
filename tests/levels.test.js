@@ -63,8 +63,8 @@ test('levels: the shots, from the next day, shared with the signs (2 a day), hig
   const { HAS_LADDER } = await import('../src/sim/levels.js');
   let s = kingdom(['UCa', 'UCb', 'UCc', 'UCd']);
   const ids = ['UCa', 'UCb', 'UCc', 'UCd'].map((a) => idOf(s, a));
-  ids.forEach((id, i) => { s.villagers[id].job = ['guard', 'fisherman', 'farmer', 'scholar'][i]; });
-  assert.ok(HAS_LADDER.has('guard') && HAS_LADDER.has('physician') && !HAS_LADDER.has('scholar'));
+  ids.forEach((id, i) => { s.villagers[id].job = ['guard', 'fisherman', 'farmer', 'tailor'][i]; });
+  assert.ok(HAS_LADDER.has('guard') && HAS_LADDER.has('physician') && HAS_LADDER.has('scholar') && !HAS_LADDER.has('tailor'));
   for (const a of ['UCa', 'UCb', 'UCc', 'UCd']) s.coins[a].gold = 1000;
   s.names[ids[1]].level = 2; // the fisherman buys level 3
   let r = advance(s, { subscribers: 40, date: day(4), commenters: [
@@ -115,7 +115,8 @@ test('levels: every trade with a ladder has ten named pieces, each replacing onl
   }
   assert.equal(pieceName('fisherman', 6), 'a sail boat');
   assert.equal(pieceName('fisherman', 11), null);
-  assert.equal(pieceName('scholar', 1), null);
+  assert.equal(pieceName('scholar', 1), 'spectacles');
+  assert.equal(pieceName('tailor', 1), null);
 });
 
 test('levels: a replaced piece leaves, the boat grows', () => {
@@ -150,11 +151,12 @@ test('levels: the worn pieces go on the rig, once, and only from level 1', () =>
   up(1.3);
 });
 
-test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips (waves 1 and 2)', async () => {
+test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips (waves 1, 2 and 3)', async () => {
   const bad = [];
   const { setsIn } = await import('../src/render/scene/levels.js');
-  const SHOP = new Set(['carpenter', 'taxcollector']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
-  for (const job of ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason']) {
+  const SHOP = new Set(['carpenter', 'taxcollector', 'cook']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
+  for (const job of ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason',
+    'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant']) {
     for (const variant of VARIANTS[job].filter((v) => !['fields', 'wheat'].includes(v) && setsIn(job, v))) {
       let last = -1;
       for (const level of [0, 1, 5, 6, 10]) {
@@ -179,7 +181,8 @@ test('levels: the purchase shot, after the signs, its scene, the banner, the nar
   assert.equal(levelVariant('fisherman', 6), 'boat');
   assert.equal(levelVariant('fisherman', 5), 'rod');
   assert.equal(levelVariant('guard', 3, (v) => v === 'dummy'), 'dummy');
-  assert.equal(levelVariant('scholar', 3), null);
+  assert.equal(levelVariant('tailor', 3), null);
+  assert.equal(levelVariant('hunter', 3), 'stag');
   assert.equal(levelVariant('carpenter', 3), 'bench');
   let s = kingdom(['A', 'B']);
   const id = Number(Object.keys(s.names)[0]);

@@ -22,7 +22,8 @@ export function ladderJob(s, id) {
 
 /** The trades whose ten pieces are built (waves, owner 2026-12-02); the others get the level on the tag, no shot yet. */
 export const HAS_LADDER = new Set(['guard', 'blacksmith', 'farmer', 'baker', 'merchant', 'fisherman', // wave 1
-  'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason']); // wave 2
+  'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason', // wave 2
+  'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant']); // wave 3
 
 /**
  * "!upgrade" from the commenter of villager `id` today: the next level when they have its full price and bought none
