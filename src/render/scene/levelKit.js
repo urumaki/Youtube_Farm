@@ -1,5 +1,6 @@
 // The pieces' kit (trade levels, levels.js and levels2.js): materials, the camera-frame layout, plain animals and props.
 import * as THREE from 'three';
+import { horseModel } from './horse.js';
 import { cylGeo, boxGeo } from './kit.js';
 
 /** The direction toward the camera the work-frame layouts are made for (a croft shot: turned 1.1 rad from it, main.js). */
@@ -74,7 +75,13 @@ function quadruped(M, { coat, len = 1.4, h = 1.0, w = 0.5, headLen = 0.45, horns
   mesh(boxGeo(0.05, h * 0.4, 0.05).rotateX(0.3).translate(0, h * 0.72, -len / 2 - 0.05), c, g);
   return { g, head };
 }
-const horse = (M, coat = '#6e4a2c') => quadruped(M, { coat, len: 1.6, h: 1.45, w: 0.5, headLen: 0.6 });
+/** A horse (horse.js), a little smaller than the ridden ones: { g, head }. */
+function horse(M, coat = '#6e4a2c') {
+  const g = new THREE.Group(), H = horseModel(mat(M, coat));
+  H.g.scale.setScalar(0.9);
+  g.add(H.g);
+  return { g, head: H.head };
+}
 const ox = (M) => quadruped(M, { coat: '#8a6a4a', len: 1.7, h: 1.25, w: 0.72, headLen: 0.45, horns: true, snout: '#d9b8a0' });
 const donkey = (M) => quadruped(M, { coat: '#7d7468', len: 1.15, h: 1.0, w: 0.42, headLen: 0.42 });
 const pig = (M) => quadruped(M, { coat: '#e7aaa0', len: 0.85, h: 0.55, w: 0.42, headLen: 0.22, snout: '#c77f78' });

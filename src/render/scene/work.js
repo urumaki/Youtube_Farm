@@ -3,6 +3,7 @@
 // shots of villagers named by commenters. Everything is a pure function of t, so frames are
 // deterministic; strike times are exported for the sound effects.
 import * as THREE from 'three';
+import { horseModel } from './horse.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
@@ -1388,14 +1389,9 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       horse.position.set(0.74, 0, 0.2); // clear of the brushing arm
       holder.add(horse);
       const coat = (horseCoat ??= new THREE.MeshStandardMaterial({ color: '#6b4226', roughness: 0.85 }));
-      const part = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; horse.add(o); return o; };
-      part(boxGeo(0.55, 0.62, 1.55).translate(0, 1.3, 0), coat);
-      part(boxGeo(0.3, 0.7, 0.36).rotateX(-0.55).translate(0, 1.78, 0.78), coat);
-      const head = part(boxGeo(0.24, 0.26, 0.58).rotateX(0.35).translate(0, 2.08, 1.07), coat);
-      part(boxGeo(0.06, 0.55, 0.3).rotateX(-0.55).translate(0, 1.95, 0.66), M.woodDark); // mane
-      part(boxGeo(0.1, 0.6, 0.1).rotateX(0.5).translate(0, 1.25, -0.9), M.woodDark); // tail
-      for (const [x, z] of [[-0.18, -0.58], [0.18, -0.58], [-0.18, 0.58], [0.18, 0.58]]) part(boxGeo(0.13, 1.0, 0.14).translate(x, 0.5, z), coat);
-      anim.push((t) => { head.rotation.x = 0.06 * Math.sin(t * 0.8); });
+      const H = horseModel(coat, { blaze: true }); // horse.js
+      horse.add(H.g);
+      anim.push((t) => { H.head.rotation.x = 0.06 * Math.sin(t * 0.8); H.tail.rotation.x = 0.1 * Math.sin(t * 1.3); });
       add(boxGeo(0.9, 0.45, 0.5).translate(-1.4, 0.22, 1.3), M.hay);
       add(cylGeo(0.18, 0.15, 0.3, 10).translate(1.3, 0.15, 0.3), M.wood);
       return new THREE.Vector3(0, 1.3, 0.5);
@@ -1615,23 +1611,13 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       const coat = (horseCoat ??= new THREE.MeshStandardMaterial({ color: '#6b4226', roughness: 0.85 }));
       const horse = new THREE.Group();
       holder.add(horse);
-      const part = (geo, m, parent = horse) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
-      part(boxGeo(0.55, 0.62, 1.55).translate(0, 1.3, 0), coat);
-      part(boxGeo(0.3, 0.7, 0.36).rotateX(-0.55).translate(0, 1.78, 0.78), coat);
-      part(boxGeo(0.24, 0.26, 0.58).rotateX(0.35).translate(0, 2.08, 1.07), coat);
-      part(boxGeo(0.06, 0.55, 0.3).rotateX(-0.55).translate(0, 1.95, 0.66), M.woodDark); // mane
-      part(boxGeo(0.6, 0.05, 0.6).translate(0, 1.63, 0.05), M.clothRed); // a saddle cloth
-      const tail = new THREE.Group();
-      tail.position.set(0, 1.5, -0.78);
-      horse.add(tail);
-      part(boxGeo(0.1, 0.6, 0.1).translate(0, -0.3, 0).rotateX(0.5), M.woodDark, tail);
-      const legs = [[-0.18, -0.58], [0.18, -0.58], [-0.18, 0.58], [0.18, 0.58]].map(([x, z]) => {
-        const g = new THREE.Group();
-        g.position.set(x, 1.0, z);
-        horse.add(g);
-        part(boxGeo(0.13, 1.0, 0.14).translate(0, -0.5, 0), coat, g);
-        return g;
-      });
+      const H = horseModel(coat, { blaze: true }); // horse.js
+      horse.add(H.g);
+      const cloth = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.62, 16, 1, true, Math.PI - 1.5, 3.0).rotateX(Math.PI / 2).translate(0, 1.33, 0.02),
+        M.clothRed.clone()); // a saddle cloth over the back
+      cloth.material.side = THREE.DoubleSide; cloth.castShadow = true;
+      horse.add(cloth);
+      const { tail, legs } = H;
       const R = 2.8;
       holder.userData.lunge = { horse, R };
       anim.push((t, c) => {

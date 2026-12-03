@@ -165,7 +165,7 @@ const HUNTER = [
   { name: 'a horse', kind: 'S', at: cam(4.4, -0.5, 1.3), build(M, g) {
     const h = horse(M, '#5a3a22');
     g.add(h.g);
-    mesh(boxGeo(0.55, 0.12, 0.6).translate(0, 1.15, -0.05), mat(M, '#6b4325'), g); // a saddle
+    mesh(new THREE.SphereGeometry(0.3, 12, 6, 0, Math.PI * 2, 0, 1.1).scale(0.95, 0.5, 1.15).translate(0, 1.3, -0.05), mat(M, '#6b4325'), g); // a saddle
     return (t) => { h.head.rotation.x = 0.25 + 0.2 * Math.max(0, Math.sin(t * 0.6)); };
   } },
   { name: 'a hunting lodge front with antlers', kind: 'S', at: cam(9.5, -0.8), build(M, g) {

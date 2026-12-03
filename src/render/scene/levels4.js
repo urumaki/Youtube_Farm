@@ -188,9 +188,10 @@ const STABLEHAND = [
   { name: 'a white horse in a decorated harness', kind: 'S', at: cam(-1.3, -0.9, -0.3), build(M, g) {
     const h = horse(M, '#eeeae2'); g.add(h.g);
     const red = mat(M, '#9b1f24');
-    mesh(boxGeo(0.56, 0.5, 0.7).translate(0, 1.0, 0), red, g); // the caparison
-    for (let i = 0; i < 4; i++) mesh(new THREE.SphereGeometry(0.03, 6, 5).translate(0.29, 0.85, -0.25 + i * 0.17), mat(M, KINGDOM_GOLD, { metal: 0.7, rough: 0.3 }), g);
-    mesh(new THREE.SphereGeometry(0.06, 8, 6).scale(1, 2.2, 1).translate(0, 0.35, 0.3), mat(M, KINGDOM_GOLD), h.head); // a plume
+    const drape = red.clone(); drape.side = THREE.DoubleSide;
+    mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 16, 1, true, Math.PI - 1.75, 3.5).rotateX(Math.PI / 2).translate(0, 1.2, -0.05), drape, g); // the caparison
+    for (let i = 0; i < 4; i++) mesh(new THREE.SphereGeometry(0.03, 6, 5).translate(0.3, 1.1, -0.35 + i * 0.2), mat(M, KINGDOM_GOLD, { metal: 0.7, rough: 0.3 }), g);
+    mesh(new THREE.SphereGeometry(0.06, 8, 6).scale(1, 2.2, 1).translate(0, 0.3, -0.02), mat(M, KINGDOM_GOLD), h.head); // a plume
     return (t) => { h.head.rotation.x = 0.1 * Math.sin(t * 0.7); };
   } },
 ];

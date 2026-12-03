@@ -5,6 +5,7 @@
 // (src/sim/stories.js): he rides in (this scene), holds a feast in the square (feast.js), then rides out
 // again the other way (step 'leave', this scene) while the crowd waves goodbye.
 import * as THREE from 'three';
+import { horseModel } from '../horse.js';
 import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
@@ -27,27 +28,15 @@ function mat(M, color, opts = {}) {
 /** A white horse with a blue saddle cloth and a red plume, facing +z; legs trot with `gait(ph)`. The games at the
  * Tournament Ground (stories/joust.js) give it another coat and cloth. */
 export function horse(M, { coat: coatColor = '#eeeae2', cloth = ROYAL.blue } = {}) {
-  const g = new THREE.Group();
-  const coat = mat(M, coatColor);
-  const add = (geo, m, parent = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
-  add(boxGeo(0.55, 0.62, 1.55).translate(0, 1.3, 0), coat);
-  add(boxGeo(0.3, 0.7, 0.36).rotateX(-0.55).translate(0, 1.78, 0.78), coat);
-  add(boxGeo(0.24, 0.26, 0.58).rotateX(0.35).translate(0, 2.08, 1.07), coat);
-  add(boxGeo(0.06, 0.55, 0.3).rotateX(-0.55).translate(0, 1.95, 0.66), M.gear); // mane
-  add(boxGeo(0.1, 0.6, 0.1).rotateX(0.5).translate(0, 1.25, -0.9), M.gear); // tail
-  add(boxGeo(0.6, 0.5, 0.9).translate(0, 1.42, -0.05), mat(M, cloth));
-  add(boxGeo(0.62, 0.06, 0.92).translate(0, 1.18, -0.05), M.gold);
-  add(new THREE.ConeGeometry(0.08, 0.35, 8).translate(0, 2.42, 0.95), M.clothRed); // plume
-  const legs = [];
-  for (const [x, z] of [[-0.18, -0.58], [0.18, -0.58], [-0.18, 0.58], [0.18, 0.58]]) {
-    const l = new THREE.Group();
-    l.position.set(x, 1.0, z);
-    add(boxGeo(0.13, 1.0, 0.14).translate(0, -0.5, 0), coat, l);
-    add(boxGeo(0.15, 0.1, 0.17).translate(0, -0.97, 0.01), M.gear, l);
-    g.add(l);
-    legs.push(l);
-  }
-  return { g, legs };
+  const H = horseModel(mat(M, coatColor), { mane: coatColor === '#eeeae2' ? mat(M, '#d8d2c6') : null }); // horse.js
+  const g = H.g;
+  const add = (geo, m, parent = H.body) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
+  // the saddle cloth draped over the back, edged in gold
+  const drape = mat(M, cloth); drape.side = THREE.DoubleSide;
+  add(new THREE.CylinderGeometry(0.33, 0.33, 0.95, 18, 1, true, Math.PI - 1.75, 3.5).rotateX(Math.PI / 2).translate(0, 1.33, -0.05), drape);
+  for (const s of [-1, 1]) add(boxGeo(0.03, 0.05, 0.96).translate(s * 0.33, 1.27, -0.05), M.gold);
+  add(new THREE.ConeGeometry(0.06, 0.3, 8).translate(0, 0.3, -0.02), M.clothRed, H.head); // plume
+  return { g, legs: H.legs };
 }
 
 /**

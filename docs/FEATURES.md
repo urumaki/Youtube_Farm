@@ -84,7 +84,10 @@ Add new owner decisions here.
     shepherd, engineer, beekeeper, peasant; their set pieces not in a room, down the Mine, at a market stall, on the
     Crier's Stand, at a building site or among the Apiary's benches (`SET_SCENES3`). The hunter's stag (owner
     2026-12-03, remade): a deep chest, long legs with a hock, a dark neck, a pale rump, branching antlers; it grazes muzzle in
-    the grass, throws its head up before the arrow lands and runs head high. Wave 4 (owner 2026-12-03, "continua",
+    the grass, throws its head up before the arrow lands and runs head high. Every horse (owner 2026-12-03, "the horse is
+    unwatchable, remake it like the stag"): one model, `src/render/scene/horse.js` (a barrel between a round chest and croup, an
+    arched neck with a crest mane, a long head with a muzzle, ears and a forelock, legs with a knee or a hock over hooves, a full
+    tail), for the stablehand's horse and lunge, the royal carriage, the joust, the ambush cart and the level pieces. Wave 4 (owner 2026-12-03, "continua",
     `src/render/scene/levels4.js`): tailor, stablehand, bishop, woodcutter, librarian, fletcher, teacher, astronomer,
     philosopher, rat catcher (comic: the rat sits unhurt in its cage), tanner, butcher, cobbler, adviser, barber (also at his
     shop front). A piece the trade already wore is swapped (the spec's wave 4 notes: the bishop's mitre, the tailor's tape,
