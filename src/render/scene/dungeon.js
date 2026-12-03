@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod } from './work.js';
+import { setPieces, wearLevel } from './levels.js';
 import { person, stride, flameMaterial, flicker } from './stories/common.js';
 import { JOBS } from '../../sim/tiers.js';
 import { rand01 } from '../../sim/prng.js';
@@ -26,7 +27,7 @@ const FIRST = ['bars', 'slump', 'cup'], POSES = ['wave', 'slump', 'bench', 'bars
 /** The height of the stairs' tread at z (0 on the corridor floor). */
 const stairY = (z) => (z >= STAIR.foot ? 0 : Math.min(STAIR.steps, Math.ceil((STAIR.foot - z) / STAIR.run)) * STAIR.rise);
 
-export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cellmates = [], t0 = 0, t1 = t0 + 3 }) {
+export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cellmates = [], t0 = 0, t1 = t0 + 3, level = 0 }) {
   const room = new THREE.Group();
   const yaw = Math.atan2(Math.cos(away), Math.sin(away)); // local +z along `away`, toward the camera
   room.rotation.y = yaw;
@@ -109,6 +110,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   const order = (hero ? [3, 1, 5, 0, 2, 4, 6, 7] : [1, 3, 5, 0, 2, 4, 6, 7]).map((i) => CELLS[i]);
   const empty = new Set([r('e1') < 0.5 ? 6 : 7]);
   const cast = [];
+  let wornHero = null;
   order.forEach((c, i) => {
     if (empty.has(i) && i >= cellmates.length + (hero ? 1 : 0)) return;
     const named = hero ? (i === 0 ? { name: null, hero: true } : cellmates[i - 1]) : cellmates[i];
@@ -128,10 +130,21 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       P.l.hand.add(cup);
     }
     room.add(P.root);
+    if (named?.hero && level) wornHero = wearLevel(P, { job: 'prisoner', level }, M); // his nightcap and shawl (levels6.js)
     cast.push({ P, c, pose, i, name: named?.name ?? null, hero: !!named?.hero, head: new THREE.Vector3() });
   });
   const heroCell = hero ? cast.find((p) => p.hero) : null;
   if (heroCell) stop = heroCell.c.z - 0.9;
+  // the comforts he bought with his trade levels (owner 2026-12-03, levels6.js, frame 'cell'): the cell's floor centre, +x
+  // toward the bars, the plank bed along the back wall
+  let comforts = null;
+  if (heroCell && level) {
+    const cell = new THREE.Group();
+    cell.position.set(heroCell.c.side * (CW + CELL_X) / 2, 0, heroCell.c.z);
+    cell.rotation.y = heroCell.c.side < 0 ? 0 : Math.PI;
+    room.add(cell);
+    comforts = setPieces(cell, 'prisoner', level, 'cell', M, { rig });
+  }
 
   const look = new THREE.Vector3(), headAt = new THREE.Vector3();
   // 'dungeon': a few metres ahead of the guard by the right-hand bars, going back down the corridor as he comes, looking
@@ -141,6 +154,10 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
     const k = ease(u);
     if (heroCell) {
       const c = heroCell.c;
+      // his comforts bought (levels6.js): straight in through the bars from across the corridor, the whole cell in the shot
+      if (comforts?.group.children.length) {
+        return { pos: toWorld(0.95, THREE.MathUtils.lerp(1.65, 1.55, k), c.z + THREE.MathUtils.lerp(1.1, 0.75, k)), look: toWorld(c.side * 2.6, 0.95, c.z - 0.25), fov: FOV };
+      }
       return { pos: toWorld(0.85, THREE.MathUtils.lerp(1.7, 1.6, k), c.z + THREE.MathUtils.lerp(3.2, 2.7, k)), look: toWorld(c.side * 1.9, 1.2, c.z - 0.3), fov: FOV };
     }
     const z = along(t0 + u * (t1 - t0));
@@ -160,6 +177,8 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
     G.l.g.rotation.set(-2.75, 0, -0.3); // the torch held up, a little forward and out
     G.body.rotation.y = 0.35 * Math.sin(t * 0.9 + 1); // looking into the cells left and right as he goes
     flicker(flame, t, 1);
+    comforts?.update(t);
+    wornHero?.(t);
     room.updateMatrixWorld(true);
     flame.getWorldPosition(headAt);
     torchLight.position.copy(room.worldToLocal(headAt.clone())).add(new THREE.Vector3(0, 0.25, 0));

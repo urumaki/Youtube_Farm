@@ -63,8 +63,8 @@ test('levels: the shots, from the next day, shared with the signs (2 a day), hig
   const { HAS_LADDER } = await import('../src/sim/levels.js');
   let s = kingdom(['UCa', 'UCb', 'UCc', 'UCd']);
   const ids = ['UCa', 'UCb', 'UCc', 'UCd'].map((a) => idOf(s, a));
-  ids.forEach((id, i) => { s.villagers[id].job = ['guard', 'fisherman', 'farmer', 'potter'][i]; });
-  assert.ok(HAS_LADDER.has('guard') && HAS_LADDER.has('physician') && HAS_LADDER.has('scholar') && HAS_LADDER.has('tailor') && !HAS_LADDER.has('potter'));
+  ids.forEach((id, i) => { s.villagers[id].job = ['guard', 'fisherman', 'farmer', 'weaver'][i]; });
+  assert.ok(HAS_LADDER.has('guard') && HAS_LADDER.has('physician') && HAS_LADDER.has('scholar') && HAS_LADDER.has('tailor') && HAS_LADDER.has('potter') && !HAS_LADDER.has('weaver'));
   for (const a of ['UCa', 'UCb', 'UCc', 'UCd']) s.coins[a].gold = 1000;
   s.names[ids[1]].level = 2; // the fisherman buys level 3
   let r = advance(s, { subscribers: 40, date: day(4), commenters: [
@@ -117,7 +117,8 @@ test('levels: every trade with a ladder has ten named pieces, each replacing onl
   assert.equal(pieceName('fisherman', 11), null);
   assert.equal(pieceName('scholar', 1), 'spectacles');
   assert.equal(pieceName('tailor', 1), 'a pair of shears at the belt');
-  assert.equal(pieceName('potter', 1), null);
+  assert.equal(pieceName('potter', 1), 'a cutting wire at the belt');
+  assert.equal(pieceName('weaver', 1), null); // folded into the tailor (tiers.js MERGED): never anyone's job
 });
 
 test('levels: a replaced piece leaves, the boat grows', () => {
@@ -152,30 +153,52 @@ test('levels: the worn pieces go on the rig, once, and only from level 1', () =>
   up(1.3);
 });
 
-test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips (waves 1 to 4)', async () => {
+test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips (waves 1 to 5; the prisoner has his in his cell)', async () => {
   const bad = [];
   const { setsIn } = await import('../src/render/scene/levels.js');
   const WAVE4 = ['tailor', 'stablehand', 'bishop', 'woodcutter', 'librarian', 'fletcher', 'teacher', 'astronomer', 'philosopher', 'ratcatcher',
-    'tanner', 'butcher', 'cobbler', 'adviser', 'barber'];
-  const SHOP = new Set(['carpenter', 'taxcollector', 'cook', 'barber']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
+    'tanner', 'butcher', 'cobbler', 'adviser', 'barber',
+    'brewer', 'miller', 'sailor', 'knight', 'cavalier', 'bard', 'apothecary', 'potter', 'cooper', 'bellfounder', 'clockmaker', 'physicist',
+    'falconer', 'chimneysweep', 'spy', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff'];
+  const SHOP = new Set(['carpenter', 'taxcollector', 'cook', 'barber', 'brewer']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
   for (const job of ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason',
     'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant', ...WAVE4]) {
     // wave 4 from its first scene too (most of its trades have no other)
     for (const variant of (WAVE4.includes(job) ? [null, ...(VARIANTS[job] || [])] : VARIANTS[job]).filter((v) => !['fields', 'wheat'].includes(v) && setsIn(job, v))) {
-      let last = -1;
+      let last = -1, base = new Set();
       for (const level of [0, 1, 5, 6, 10]) {
         const { ws, env } = await checkScene(job, variant, { level, shop: SHOP.has(job) && variant !== 'rounds' });
         let n = 0;
         for (const o of [ws.group, ...env]) o.traverse((m) => { if (m.isMesh) n++; });
         if (n <= last) bad.push(`${job}:${variant}@${level}: no more pieces than the level before`);
         last = n;
-        if (level === 0) continue;
-        const hits = clipCheck(ws, { env });
-        if (hits.length) bad.push(`${job}:${variant}@${level}: ${hits.map((h) => `${h.part}@${h.t} ${h.at}`).join(' ')}`);
+        // what clips at level 0 is the scene's own (the sweep's brush up the croft's chimney, made for it): only new clips count
+        const key = (h) => `${h.part}@${h.t} ${h.at}`;
+        if (level === 0) { if (job === 'chimneysweep') base = new Set(clipCheck(ws, { env }).map(key)); continue; }
+        const hits = clipCheck(ws, { env }).filter((h) => !base.has(key(h)));
+        if (hits.length) bad.push(`${job}:${variant}@${level}: ${hits.map(key).join(' ')}`);
       }
     }
   }
   assert.deepEqual(bad, []);
+});
+
+test('levels: the comforts of the prisoner stand in his cell in the Dungeon, the pieces of the knight at the dummy', async () => {
+  const THREE = await import('three');
+  const { buildDungeon } = await import('../src/render/scene/dungeon.js');
+  const { buildDummyDrill } = await import('../src/render/scene/drills.js');
+  const { levelVariant } = await import('../src/render/scene/levels.js');
+  const M = fakeMaterials();
+  const count = (o) => { let n = 0; o.traverse((m) => { if (m.isMesh) n++; }); return n; };
+  const cell = (level) => buildDungeon({ variant: 'cell', anchor: new THREE.Vector3(), away: 0, M, seed: 7, id: 1, heightAt: () => 0, level });
+  const [c0, c5, c10] = [0, 5, 10].map(cell);
+  assert.ok(count(c0.room) < count(c5.room) && count(c5.room) < count(c10.room));
+  c10.update(1.5, true); // the candles and the cat move
+  assert.equal(levelVariant('prisoner', 4), 'cell');
+  const drill = (level) => buildDummyDrill({ job: 'knight', anchor: new THREE.Vector3(), face: 0, M, seed: 7, id: 1, level, toCam: new THREE.Vector3(0, 0, 1) });
+  const [d0, d10] = [0, 10].map(drill);
+  assert.ok(count(d0.group) < count(d10.group));
+  d10.update(1.5);
 });
 
 test('levels: the purchase shot, after the signs, its scene, the banner, the narrator (never the name)', async () => {

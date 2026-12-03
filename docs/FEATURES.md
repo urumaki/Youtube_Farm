@@ -93,8 +93,14 @@ Add new owner decisions here.
     shop front). A piece the trade already wore is swapped (the spec's wave 4 notes: the bishop's mitre, the tailor's tape,
     the barber's apron and chair...). The butcher (market stall) and the rat catcher (alley) show only their worn pieces and the
     animals at heel (the rat catcher's terrier and cat, the butcher's cat) in their scenes; their yards show in the purchase
-    shot. Not in the library, on the lunge ring or at the shooting butts (`SET_SCENES4`). The other trades show the level on
-    the tag; wave 5 is proposed in the spec. From the next day, sharing the signs' two shots a day (signs first, then the
+    shot. Not in the library, on the lunge ring or at the shooting butts (`SET_SCENES4`). Wave 5 (owner 2026-12-03, "Sì, wave 5",
+    `levels5.js` and `levels6.js`): brewer (also at his shop front), miller, sailor, knight and cavalier (one ladder; their
+    pieces at the dummy, `drills.js`), bard, apothecary, potter, cooper, bellfounder, clockmaker, physicist, falconer, chimney
+    sweep, spy (comic: a hedge on legs, a crate of disguises), messenger, street sweeper, diplomat, judge, bailiff and the
+    prisoner (comic: a nightcap and a shawl, then the comforts of his cell in the Dungeon, `dungeon.js` frame 'cell': a rug, a
+    plant, a cat asleep on the bed, a lamp, an armchair, a tea set, a painting of the sea, a little chandelier; the shot then looks straight in through the bars, not along them). The spec's
+    toolsmith, warrior, weaver, chronicler, reeve, mayor, admiral and weirdo are folded into other trades (`tiers.js` MERGED):
+    nobody has those jobs, so they get no ladder. Every trade now has its ten (an apprentice wears the trade they wait for). From the next day, sharing the signs' two shots a day (signs first, then the
     highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
     at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
     level n: <piece>!" (never the name); that villager is not at work again that day. Tests: `tests/levels.test.js`

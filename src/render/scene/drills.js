@@ -7,8 +7,8 @@ import { JOBS } from '../../sim/tiers.js';
 import { rand01 } from '../../sim/prng.js';
 import { ROYAL } from './textures.js';
 import { cylGeo, boxGeo } from './kit.js';
-import { particles } from './work.js';
-import { wearHero } from './levels.js';
+import { particles, rig } from './work.js';
+import { wearHero, setPieces, setsIn, CAM_DIR } from './levels.js';
 import { person, stride, castTag, ease, clamp01 } from './stories/common.js';
 
 const lerp = THREE.MathUtils.lerp;
@@ -147,7 +147,7 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
 }
 
 /** A guard cutting at a straw dummy in their croft; straw flies and the dummy rocks at each cut. */
-export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, ladder = job }) {
+export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, ladder = job, toCam = null }) {
   const group = new THREE.Group();
   group.position.copy(anchor);
   group.rotation.y = face;
@@ -172,6 +172,13 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
   for (const x of [-1.08, -0.9, -0.72]) add(group, boxGeo(0.05, 0.8, 0.015).translate(x, 0.45, -0.56), M.wood);
   const straw = particles(30, '#d9c27a', 0.07, false);
   group.add(straw);
+  // the trade's set pieces (owner 2026-12-03, wave 5: the knight's are seen at the dummy), laid out for a croft camera
+  // (levelKit.js CAM_DIR) and turned round the knight toward this shot's camera, as withLevel (work.js) does
+  const set = setPieces(group, ladder, ladder === job && setsIn(ladder, 'dummy') ? level : 0, 'work', M, { rig });
+  if (toCam) {
+    const c = toCam.clone().setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -face);
+    set.group.rotation.y = Math.atan2(c.x, c.z) - Math.atan2(CAM_DIR.x, CAM_DIR.z);
+  }
   const period = 1.25, hit = 0.68;
   const offset = rand01(seed, 'drill', id) * period;
   const cycle = (t) => { const c = (t + offset) / period, k = Math.floor(c); return { c, k, u: c - k }; };
@@ -194,6 +201,7 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
     },
     update(t) {
       worn?.(t);
+      set.update(t);
       const { k, u } = cycle(t);
       // a diagonal cut: wind up high on the right, cut across the dummy, follow through low on the left
       let x, z;

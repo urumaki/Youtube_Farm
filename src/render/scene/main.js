@@ -426,7 +426,7 @@ async function setup(data) {
     if (dungeonScene(variant)) {
       const cellmates = Object.entries(state.names || {}).filter(([k, n]) => n.job === 'prisoner' && Number(k) !== id)
         .sort((a, b) => (b[1].requestDay ?? 0) - (a[1].requestDay ?? 0)).map(([, n]) => ({ name: n.name }));
-      return buildDungeon({ variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), cellmates, t0, t1 });
+      return buildDungeon({ variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), cellmates, t0, t1, level });
     }
     // the Mine's gallery (owner 2026-11-10): the other named miners at the cart and the walls, the latest to ask first
     if (mineScene(variant)) {

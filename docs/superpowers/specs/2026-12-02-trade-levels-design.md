@@ -263,6 +263,10 @@ Wave 5 (the same pattern, shorter: the trade's tool and garment, its set, a help
   spyglass); the office's set (a desk, a chest, banners); a clerk (A); a canopy; the office's masterpiece (a signed
   treaty in a frame, a carved bench, a ship model). Never a royal or noble title.
 - **prisoner (comic, by their own request):** the cell comforts above.
+
+Built 2026-12-03 (`levels5.js`, `levels6.js`): every wave 5 trade except the merged ones (toolsmith, warrior, weaver,
+chronicler, reeve, mayor, admiral, weirdo: `tiers.js` MERGED, never anyone's job). The knight and the cavalier share one
+ladder, seen at the dummy. The prisoner's levels 1-2 are worn (a nightcap, a shawl); the other eight stand in his cell.
 - **weirdo:** comic oddities, one a level: a hat with a candle, a teapot on a string, a straw hen on a stick, a
   painted rock collection, a tame goose (A), a bathtub planter, a kite (A), a tiny house for snails, a scarecrow friend,
   a "MUSEUM OF ODD THINGS" sign.

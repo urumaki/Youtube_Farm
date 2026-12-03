@@ -1037,6 +1037,9 @@ const BARBER = [
   } },
 ];
 
+// the shared bits, for wave 5 (levels5.js)
+export { awning, leanTo, signBoard, cat, goose, child, stool, bench, plinth, cloth, haySpot };
+
 /** Wave 4's ladders (levels.js LADDERS). */
 export const WAVE4 = { tailor: TAILOR, stablehand: STABLEHAND, bishop: BISHOP, woodcutter: WOODCUTTER, librarian: LIBRARIAN,
   fletcher: FLETCHER, teacher: TEACHER, astronomer: ASTRONOMER, philosopher: PHILOSOPHER, ratcatcher: RATCATCHER, tanner: TANNER,
