@@ -3,7 +3,7 @@
 // sails slow down and they sit down hard on the grass. The sails are life.js's: `extra` adds turns during the shot.
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
+import { person, stride, legPose, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a'];
 const TURNS = 18; // extra radians the gale gives the sails over the shot
@@ -76,7 +76,7 @@ export function buildWindmill({ story, M, buildings, nature, yFn }) {
         P.root.rotation.y = Math.atan2(hub.x - p.x, hub.z - p.z);
         P.body.rotation.x = held ? -0.5 * sit - 0.1 : -0.45 + 0.1 * Math.sin(t * 9 + i);
         if (!held) stride(P, (t - t0) * 7 + i, 0.25, { arms: false });
-        else { P.legs[0].rotation.x = P.legs[1].rotation.x = -1.4 * sit; }
+        else P.legs.forEach((l, j) => legPose(P, j, -1.4 * sit, 1.3 * sit)); // sitting, the shins hanging down
         P.r.g.rotation.set(-1.6, 0, -0.1); P.l.g.rotation.set(-1.5, 0, 0.1);
       });
       // the rope from the front one's hands up to the hub

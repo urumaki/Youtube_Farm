@@ -7,7 +7,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { visitItem } from '../../sim/featured.js';
 import { toolGeo } from './work.js';
 import { sword } from './drills.js';
-import { person, stride, ease, clamp01 } from './stories/common.js';
+import { person, stride, strideLength, ease, clamp01 } from './stories/common.js';
 
 const lerp = THREE.MathUtils.lerp;
 // the guest receives it from the host / the guest brings it and puts it down
@@ -69,7 +69,10 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
       const toHost = Math.atan2(base.x - stand.x, base.z - stand.z);
       G.root.rotation.y = lerp(heading, toHost + (toHost - heading > Math.PI ? -2 * Math.PI : toHost - heading < -Math.PI ? 2 * Math.PI : 0), clamp01((u - ARRIVE + 0.06) / 0.1));
       G.body.rotation.set(0, 0, 0);
-      stride(G, (t - t0) * 9, u < ARRIVE ? 0.5 : 0, { arms: !brought });
+      // owner 2026-12-04: the steps follow the ground covered (the feet slid while the guest sped up and slowed down), and
+      // they shorten as the guest slows to a stop instead of ending mid-stride
+      const x = clamp01(u / ARRIVE), pace = Math.min(1, 1.6 * 4 * x * (1 - x));
+      stride(G, ((walk * start.distanceTo(stand)) / strideLength(0.5)) * Math.PI * 2, u < ARRIVE ? 0.5 * pace : 0, { arms: !brought });
       if (brought) {
         // carried in front with both hands, then put down at the host's feet
         const down = clamp01((u - GIVE) / (PASS - GIVE));

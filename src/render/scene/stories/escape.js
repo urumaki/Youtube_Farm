@@ -10,7 +10,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { nod } from '../work.js';
-import { person, stride, stage, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
+import { person, stride, legPose, stage, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
 
 export const ESCAPE_SHOTS = [['dig', 0, 4.5], ['popup', 4.5, 9], ['alarm', 9, 12.5], ['chase', 12.5, 17.5], ['caught', 17.5, 23.5]];
 const FOOTER = 'Subscribe to join the kingdom';
@@ -127,7 +127,7 @@ function digShot({ story, M, buildings, seed }) {
       const crawl = span(u, 0.4, 0.66);
       if (crawl <= 0) {
         put(P, -0.5, -1.45, 0, -1, -0.28);
-        P.legs[0].rotation.x = -0.9; P.legs[1].rotation.x = -0.75;
+        legPose(P, 0, -0.9, 1.4); legPose(P, 1, -0.75, 1.5); // crouched at the hole
         P.body.rotation.x = 0.35;
         const pulling = u < 0.22;
         P.r.g.rotation.set(pulling ? -1.2 + 0.15 * Math.sin(t * 30) : -0.6, 0, -0.15);
@@ -347,7 +347,7 @@ function chaseShot({ story, M, buildings, seed }) {
         put(P, px, Z + (i % 2 ? 0.35 : -0.3), 1, 0, 0.75 * Math.sin(over * Math.PI / 2));
         stride(P, px * 2.6, over > 0 ? 0.2 : 0.8);
         P.r.g.rotation.set(over > 0 ? -2.6 : -1.3 + 0.5 * Math.sin(px * 2.6), 0, -0.3); P.l.g.rotation.set(over > 0 ? -2.6 : -1.3 - 0.5 * Math.sin(px * 2.6), 0, 0.3);
-        if (over > 0) P.legs[0].rotation.x = P.legs[1].rotation.x = -1.0;
+        if (over > 0) { legPose(P, 0, -1.1, 1.5); legPose(P, 1, -0.9, 1.6); } // the knees tucked up over the barrel
         look(P, i === runners.length - 1 ? -1.6 * clamp01(Math.sin(T * 2.2)) : 0); // the last looks back
       });
       chasers.forEach((x, i) => {
@@ -361,7 +361,7 @@ function chaseShot({ story, M, buildings, seed }) {
           if (k < 3.2) {
             px = slip + Math.min(k, 0.7) * 0.6;
             put(P, px, Z + 0.3, 1, 0, -0.45 * sit);
-            P.legs[0].rotation.x = P.legs[1].rotation.x = -1.4 * sit;
+            P.legs.forEach((l, j) => legPose(P, j, -1.4 * sit, (j ? 0.5 : 0.2) * sit, 0.3 * sit));
             P.body.rotation.x = -0.3 * sit;
             P.r.g.rotation.set(-1.8 * sit, 0, -0.6 * sit); P.l.g.rotation.set(-1.8 * sit, 0, 0.6 * sit);
           } else {

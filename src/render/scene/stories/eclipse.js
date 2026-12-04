@@ -10,7 +10,7 @@ import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { nod } from '../work.js';
-import { person, stride, stage, castTag, torch, flicker, ease, clamp01, castPerson } from './common.js';
+import { person, stride, legPose, stage, castTag, torch, flicker, ease, clamp01, castPerson } from './common.js';
 
 export const ECLIPSE_SHOTS = [['noon', 0, 4.5], ['bite', 4.5, 9], ['panic', 9, 13.5], ['total', 13.5, 18.5], ['light', 18.5, 23.5]];
 const FOOTER = 'Subscribe to join the kingdom';
@@ -172,7 +172,7 @@ function shotScene(args, shot) {
             put(P, CART.x - 0.2, CART.z, -1, 0.3, -0.3);
             P.body.position.y = 0.42;
             P.body.rotation.x = 0.7;
-            P.legs[0].rotation.x = -1.6; P.legs[1].rotation.x = -1.5;
+            legPose(P, 0, -1.6, 2.0); legPose(P, 1, -1.5, 1.9); // squatting, the knees up to the chest
             P.r.g.rotation.set(-1.4, 0, -0.4); P.l.g.rotation.set(-1.4, 0, 0.4);
             P.root.position.x += 0.02 * Math.sin(t * 40);
           } else if (i === 3) {

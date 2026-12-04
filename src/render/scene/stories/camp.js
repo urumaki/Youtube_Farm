@@ -7,7 +7,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { wagon } from '../caravan.js';
 import { cylGeo } from '../kit.js';
 import { merchant, COVERS } from './merchants.js';
-import { person, stage, bonfire, castTag, ease, castPerson } from './common.js';
+import { person, legPose, stage, bonfire, castTag, ease, castPerson } from './common.js';
 
 const EXTRAS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const RING = 2.9; // the dancers' circle round the fire
@@ -71,8 +71,9 @@ export function buildCamp({ story, M, buildings, seed }) {
         const a = a0 + turn;
         P.root.position.set(C.x + Math.cos(a) * RING, 0.08 * Math.abs(beat), C.z + Math.sin(a) * RING);
         P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z - P.root.position.z);
-        P.legs[0].rotation.x = 0.35 * beat;
-        P.legs[1].rotation.x = -0.35 * beat;
+        // the knees give as the dancer comes down (owner 2026-12-04)
+        const give = 0.15 + 0.45 * (1 - Math.abs(beat));
+        legPose(P, 0, 0.35 * beat - 0.1, give); legPose(P, 1, -0.35 * beat - 0.1, give);
         // arms out to the neighbours' hands, swung up high on the beat
         const up = 0.5 + 0.5 * Math.sin(t * 3.2 + (i % 2) * 0.4);
         P.r.g.rotation.set(-0.3 * up, 0, 1.1 + 1.2 * up);

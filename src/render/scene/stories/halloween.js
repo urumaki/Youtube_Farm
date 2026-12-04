@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stage, bonfire } from './common.js';
+import { person, legPose, stage, bonfire } from './common.js';
 
 const COSTUME = { ghost: 'Ghost', scarecrow: 'Scarecrow', pumpkin: 'Pumpkin' };
 const EXTRAS = ['ghost', 'scarecrow', 'pumpkin', 'scarecrow', 'ghost', 'pumpkin'];
@@ -85,8 +85,9 @@ export function buildHalloween({ story, M, buildings, seed }) {
         P.root.rotation.y = -a; // facing along the circle
         const hop = (t * 2.2 + i * 0.37) % 1;
         P.root.position.y = 0.22 * Math.sin(Math.PI * hop);
-        P.legs[0].rotation.x = 0.5 * Math.sin(hop * Math.PI * 2);
-        P.legs[1].rotation.x = -0.5 * Math.sin(hop * Math.PI * 2);
+        // the knees give on landing and tuck up at the top of the hop (owner 2026-12-04)
+        const air = Math.sin(Math.PI * hop), give = 0.2 + 0.5 * (1 - air) * (1 - air) + 0.3 * air;
+        legPose(P, 0, 0.5 * Math.sin(hop * Math.PI * 2) - 0.15, give); legPose(P, 1, -0.5 * Math.sin(hop * Math.PI * 2) - 0.15, give);
         P.r.g.rotation.set(-2.4 + 0.5 * Math.sin(t * 5 + i), 0, -0.3);
         P.l.g.rotation.set(-2.4 + 0.5 * Math.sin(t * 5 + i + Math.PI), 0, 0.3);
       });

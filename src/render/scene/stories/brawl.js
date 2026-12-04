@@ -13,7 +13,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo, particles } from '../work.js';
 import { buildTavernInterior } from '../tavern.js';
-import { person, stride, castTag, ease, clamp01 } from './common.js';
+import { person, stride, legPose, castTag, ease, clamp01 } from './common.js';
 
 const F = 0.3, HZ = 4.3; // the tavern's floor above its lot, the room's inner half depth (tavern.js)
 export const BRAWL_SECONDS = 11; // the shot's length (timeline.js); the times below are seconds of it
@@ -303,7 +303,7 @@ export function buildBrawl({ story, M, buildings, seed }) {
     // down hard on the floor against the table, legs out, dazed
     const k = ramp(a, SIT, SAT);
     P.root.position.set(TBL.x - 0.55, F - 0.5 * k, TBL.z + 0.05);
-    for (const l of P.legs) l.rotation.x = -1.45 * k;
+    P.legs.forEach((l, j) => legPose(P, j, -1.45 * k, (j ? 0.5 : 0.25) * k, 0.3 * k)); // the knees a little up
     P.body.rotation.x = -0.2 * k;
     P.body.rotation.z = 0.12 * Math.sin(a * 6) * k;
     P.r.g.rotation.set(0.5 * k, 0, 0.4); P.l.g.rotation.set(0.5 * k, 0, -0.4);

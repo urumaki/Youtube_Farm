@@ -9,7 +9,9 @@ import { softSprite, ROYAL } from './textures.js';
 import { cylGeo, boxGeo } from './kit.js';
 
 const WALK = 1.25; // m/s
-const STRIDE = 0.42, STEP2 = 1.3; // the walkers' leg swing (radians) and the ground two steps cover (m)
+// the walkers' leg swing (radians) and the ground two steps cover (m: work.js strideLength(STRIDE), so the feet do not slide);
+// the guards on the walls, a shorter, slower step
+const STRIDE = 0.5, STEP2 = 1.15, GSTRIDE = 0.32, GSTEP2 = 0.76;
 const SPACING = 3.2; // m between walkers in one lane loop
 const LANE = 1.5; // offset from the path centre line
 
@@ -141,15 +143,19 @@ function laneLoop(pts, lane, w, yFn) {
 }
 
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); return q; };
-/** Tunic, shoulders and sleeves: tinted per instance by the villager's job. */
-function personGeo() {
+/** Tunic, shoulders and (unless the arms swing apart: armGeo) sleeves: tinted per instance by the villager's job. */
+function personGeo({ sleeves = true } = {}) {
   const sleeve = (sx) => cylGeo(0.075, 0.095, 0.62, 8).rotateZ(sx * 0.16).translate(sx * 0.29, 1.12, 0);
   return mergeGeometries([
     cylGeo(0.19, 0.33, 0.9, 12).translate(0, 0.98, 0),                          // flared tunic
     new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.25, 0.5, 0.85).translate(0, 1.42, 0), // shoulders
-    sleeve(-1), sleeve(1),
+    ...(sleeves ? [sleeve(-1), sleeve(1)] : []),
   ].map(flat));
 }
+/** A walker's sleeve and hand, hanging from the shoulder (at the origin), turned out a little and swung by the updater. */
+const SHOULDER = [0.24, 1.42], ARM_OUT = 0.16;
+function sleeveGeo() { return cylGeo(0.075, 0.095, 0.62, 8).translate(0, -0.31, 0); }
+function handGeo() { return new THREE.SphereGeometry(0.06, 8, 6).translate(0, -0.62, 0); }
 /** A walker's thigh, from the hip (at its origin) to the knee; and the shin with the shoe, from the knee (owner 2026-12-04). */
 function thighGeo() {
   return cylGeo(0.08, 0.085, 0.31, 6).translate(0, -0.15, 0);
@@ -166,11 +172,11 @@ function gearGeo() {
     new THREE.ConeGeometry(0.2, 0.26, 12).translate(0, 1.96, 0),                  // cap crown
   ].map(flat));
 }
-function headGeo() {
+function headGeo({ hands = true } = {}) {
   return mergeGeometries([
     new THREE.SphereGeometry(0.17, 12, 10).scale(1, 1.1, 1).translate(0, 1.66, 0),
     cylGeo(0.07, 0.08, 0.12, 8).translate(0, 1.5, 0),                            // neck
-    new THREE.SphereGeometry(0.06, 8, 6).translate(-0.33, 0.8, 0), new THREE.SphereGeometry(0.06, 8, 6).translate(0.33, 0.8, 0), // hands
+    ...(hands ? [new THREE.SphereGeometry(0.06, 8, 6).translate(-0.33, 0.8, 0), new THREE.SphereGeometry(0.06, 8, 6).translate(0.33, 0.8, 0)] : []), // hands
   ].map(flat));
 }
 
@@ -207,8 +213,15 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     const n = Math.min(capacity[li], Math.round((want * l.total) / totalLen));
     for (let j = 0; j < n; j++) walkers.push({ loop: li, s0: (j * l.total) / n, villager: walkers.length });
   });
-  const bodyIm = new THREE.InstancedMesh(personGeo(), M.people, Math.max(1, walkers.length));
-  const headIm = new THREE.InstancedMesh(headGeo(), M.skin, Math.max(1, walkers.length));
+  const bodyIm = new THREE.InstancedMesh(personGeo({ sleeves: false }), M.people, Math.max(1, walkers.length));
+  const headIm = new THREE.InstancedMesh(headGeo({ hands: false }), M.skin, Math.max(1, walkers.length));
+  // owner 2026-12-04 ("now that there are more joints"): the arms swing too, each forward with the other side's leg
+  const sleeveIm = new THREE.InstancedMesh(sleeveGeo(), M.people, Math.max(1, walkers.length * 2));
+  const handIm = new THREE.InstancedMesh(handGeo(), M.skin, Math.max(1, walkers.length * 2));
+  sleeveIm.count = handIm.count = walkers.length * 2;
+  sleeveIm.castShadow = handIm.castShadow = true;
+  sleeveIm.frustumCulled = handIm.frustumCulled = false;
+  group.add(sleeveIm, handIm);
   const gearIm = new THREE.InstancedMesh(gearGeo(), M.gear, Math.max(1, walkers.length));
   // owner 2026-12-04 ("can you improve how people walk?"): the walkers slid along on still legs. Each leg now swings from
   // the hip, the knee folds as it comes through, as in stride() (stories/common.js); one instance per leg
@@ -221,13 +234,26 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   bodyIm.count = headIm.count = gearIm.count = walkers.length;
   walkers.forEach((wk, i) => {
     const v = state.villagers[wk.villager % Math.max(1, state.villagers.length)];
-    bodyIm.setColorAt(i, new THREE.Color(v ? JOBS[v.job]?.color || '#777' : '#777'));
+    const col = new THREE.Color(v ? JOBS[v.job]?.color || '#777' : '#777');
+    bodyIm.setColorAt(i, col); sleeveIm.setColorAt(i * 2, col); sleeveIm.setColorAt(i * 2 + 1, col);
   });
   bodyIm.castShadow = headIm.castShadow = gearIm.castShadow = true;
   bodyIm.frustumCulled = headIm.frustumCulled = gearIm.frustumCulled = false;
   group.add(bodyIm, headIm, gearIm);
   const P = { x: 0, y: 0, z: 0, dir: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
-  const leg = new THREE.Matrix4(), joint = new THREE.Matrix4(), rx = new THREE.Matrix4();
+  const leg = new THREE.Matrix4(), joint = new THREE.Matrix4(), rx = new THREE.Matrix4(), rz = new THREE.Matrix4();
+  /** Both legs (thigh and shin instances i*2, i*2+1) of a walker at matrix m, a stride at phase ph, amp 0 standing. */
+  const legsAt = (thighs, shins, i, m, ph, amp) => {
+    const sn = Math.sin(ph), cs = Math.cos(ph);
+    [1, -1].forEach((p, k) => {
+      const hip = amp * (p * sn - 0.18), swing = Math.max(0, -p * cs);
+      const knee = amp * (2.1 * swing * swing + 0.25 * (1 - swing));
+      leg.copy(m).multiply(joint.makeTranslation(p * 0.09, 0.6, 0)).multiply(rx.makeRotationX(hip));
+      thighs.setMatrixAt(i * 2 + k, leg);
+      leg.multiply(joint.makeTranslation(0, -0.3, 0)).multiply(rx.makeRotationX(knee));
+      shins.setMatrixAt(i * 2 + k, leg);
+    });
+  };
   updaters.push((t) => {
     walkers.forEach((wk, i) => {
       const s = wk.s0 + t * WALK;
@@ -237,17 +263,16 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
       const bob = STRIDE * 0.09 * Math.abs(cs) - STRIDE * 0.02;
       m4.compose(v3.set(P.x, P.y + bob, P.z), q.setFromEuler(e.set(0, -P.dir + Math.PI / 2, STRIDE * 0.06 * sn)), one);
       bodyIm.setMatrixAt(i, m4); headIm.setMatrixAt(i, m4); gearIm.setMatrixAt(i, m4);
-      [1, -1].forEach((p, k) => {
-        const hip = STRIDE * (p * sn - 0.18), swing = Math.max(0, -p * cs);
-        const knee = STRIDE * (2.1 * swing * swing + 0.25 * (1 - swing));
-        leg.copy(m4).multiply(joint.makeTranslation(p * 0.09, 0.6, 0)).multiply(rx.makeRotationX(hip));
-        thighIm.setMatrixAt(i * 2 + k, leg);
-        leg.multiply(joint.makeTranslation(0, -0.3, 0)).multiply(rx.makeRotationX(knee));
-        shinIm.setMatrixAt(i * 2 + k, leg);
+      legsAt(thighIm, shinIm, i, m4, ph, STRIDE);
+      [1, -1].forEach((sx, k) => { // the +x arm forward while the +x leg is back
+        leg.copy(m4).multiply(joint.makeTranslation(sx * SHOULDER[0], SHOULDER[1], 0)).multiply(rz.makeRotationZ(sx * ARM_OUT))
+          .multiply(rx.makeRotationX(-sx * STRIDE * 0.9 * sn - STRIDE * 0.12));
+        sleeveIm.setMatrixAt(i * 2 + k, leg); handIm.setMatrixAt(i * 2 + k, leg);
       });
     });
     bodyIm.instanceMatrix.needsUpdate = headIm.instanceMatrix.needsUpdate = gearIm.instanceMatrix.needsUpdate = true;
     thighIm.instanceMatrix.needsUpdate = shinIm.instanceMatrix.needsUpdate = true;
+    sleeveIm.instanceMatrix.needsUpdate = handIm.instanceMatrix.needsUpdate = true;
   });
 
   // ------------------------------------------------ guards: one per lane per wall stretch, ping-pong
@@ -265,6 +290,13 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   gBody.frustumCulled = gHead.frustumCulled = gSpear.frustumCulled = false;
   gBody.castShadow = true;
   group.add(gBody, gHead, gSpear);
+  // owner 2026-12-04: the guards had no legs and glided along the walls; now they step, and the two at the gate stand
+  const gThigh = new THREE.InstancedMesh(thighGeo(), M.gear, Math.max(1, (guards.length + 2) * 2));
+  const gShin = new THREE.InstancedMesh(shinGeo(), M.gear, Math.max(1, (guards.length + 2) * 2));
+  gThigh.count = gShin.count = gBody.count * 2;
+  gThigh.castShadow = gShin.castShadow = true;
+  gThigh.frustumCulled = gShin.frustumCulled = false;
+  group.add(gThigh, gShin);
   updaters.push((t) => {
     if (!guardCount) return;
     guards.forEach((g, i) => {
@@ -276,13 +308,16 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
       const nx = -Math.sin(Math.atan2(b[2] - a[2], b[0] - a[0])), nz = Math.cos(Math.atan2(b[2] - a[2], b[0] - a[0]));
       m4.compose(v3.set(a[0] + (b[0] - a[0]) * k + nx * g.lane, a[1], a[2] + (b[2] - a[2]) * k + nz * g.lane), q.setFromEuler(e.set(0, -dir + Math.PI / 2, 0)), one);
       gBody.setMatrixAt(i, m4); gHead.setMatrixAt(i, m4); gSpear.setMatrixAt(i, m4);
+      legsAt(gThigh, gShin, i, m4, ((t * 0.9 + g.phase) / GSTEP2) * Math.PI * 2, GSTRIDE);
     });
     // two gate guards standing beside the passage
     [-1, 1].forEach((s, k) => {
       m4.compose(v3.set(CASTLE.half + 6.2, CASTLE.ground + 0.1, s * 4.6), q.setFromEuler(e.set(0, Math.PI / 2, 0)), one);
       gBody.setMatrixAt(guards.length + k, m4); gHead.setMatrixAt(guards.length + k, m4); gSpear.setMatrixAt(guards.length + k, m4);
+      legsAt(gThigh, gShin, guards.length + k, m4, 0, 0);
     });
     gBody.instanceMatrix.needsUpdate = gHead.instanceMatrix.needsUpdate = gSpear.instanceMatrix.needsUpdate = true;
+    gThigh.instanceMatrix.needsUpdate = gShin.instanceMatrix.needsUpdate = true;
   });
 
   // ------------------------------------------------ smoke (chimneys + workshops)

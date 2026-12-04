@@ -13,7 +13,7 @@ import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
 import { king, bannerGuard } from './royal.js';
 import { plateArmor, nobleAttire, NOBLE } from '../outfits.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
+import { person, stride, legPose, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
 
 const HX = 6, HZ = 11, H = 9; // the hall's inner half width and length, its height
 const KNEEL = new THREE.Vector3(0, 0, -6.7); // where the winner kneels, facing the throne (-z)
@@ -158,7 +158,7 @@ export function buildThrone(args) {
       W.root.position.set(0, -0.45 * kneel, lerpN(-1.5, KNEEL.z, ease(walk)));
       W.root.rotation.y = Math.PI + Math.PI * ease(up); // facing the throne, then the hall
       if (walk < 1) stride(W, (t - t0) * 6, 0.45);
-      else { W.legs[0].rotation.x = -1.3 * kneel; W.legs[1].rotation.x = 0.4 * kneel; }
+      else { legPose(W, 0, -1.9 * kneel, 1.9 * kneel); legPose(W, 1, 1.05 * kneel, 0.52 * kneel); } // the front foot planted, the back knee on the floor
       W.body.rotation.x = 0.35 * kneel;
       if (u > RISE + 0.08) { W.r.g.rotation.set(-2.8 + 0.2 * Math.sin(t * 8), 0, -0.3); W.l.g.rotation.set(-2.7, 0, 0.3); } // arms up
       else { W.r.g.rotation.set(-0.1, 0, -0.05); W.l.g.rotation.set(-0.1, 0, 0.05); }
@@ -182,7 +182,7 @@ export function buildThrone(args) {
     W.root.position.set(0, -0.45 * kneel, lerpN(-1.5, z, ease(walk)));
     W.root.rotation.y = Math.PI + Math.PI * ease(up);
     if (walk < 1) stride(W, (t - t0) * 6, 0.45);
-    else { W.legs[0].rotation.x = -1.3 * kneel; W.legs[1].rotation.x = 0.4 * kneel; }
+    else { legPose(W, 0, -1.9 * kneel, 1.9 * kneel); legPose(W, 1, 1.05 * kneel, 0.52 * kneel); } // the front foot planted, the back knee on the floor
     W.body.rotation.x = 0.35 * kneel;
     W.r.g.rotation.set(-0.1, 0, -0.05); W.l.g.rotation.set(-0.1, 0, 0.05);
   }

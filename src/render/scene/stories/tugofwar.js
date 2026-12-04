@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { cylGeo, boxGeo } from '../kit.js';
-import { person, stride, stage, castTag, ease, clamp01, castPerson } from './common.js';
+import { person, stride, legPose, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const WIN = 0.66; // the share of the shot when one side gives way
@@ -69,7 +69,7 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
           // sat down in the mud, legs out, arms flung up
           P.root.position.y = -0.38;
           P.body.rotation.x = -0.35;
-          P.legs[0].rotation.x = P.legs[1].rotation.x = -1.3;
+          P.legs.forEach((l, j) => legPose(P, j, -1.3, j ? 0.6 : 0.25, 0.3)); // the knees a little up
           P.r.g.rotation.set(-2.6, 0, -0.4); P.l.g.rotation.set(-2.6, 0, 0.4);
         } else if (!losing && over > 0.5) {
           P.body.rotation.x = 0;

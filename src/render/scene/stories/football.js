@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { particles } from '../work.js';
-import { person, stride, castTag, ease, clamp01, apart } from './common.js';
+import { person, stride, legPose, castTag, ease, clamp01, apart } from './common.js';
 import { stands } from './joust.js';
 
 export const FOOTBALL_SHOTS = [['lineup', 0, 4], ['scrum', 4, 8.5], ['slide', 8.5, 12.5], ['goal', 12.5, 18], ['carry', 18, 23.5]];
@@ -393,7 +393,7 @@ function carryShot(args) {
         P.root.position.set(-9 + i * 1.5, -0.3, ZM - 3.2 + (i % 2) * 0.7);
         face(P, 0.3, 1);
         P.body.rotation.x = -0.25;
-        for (const l of P.legs) l.rotation.x = -1.4;
+        P.legs.forEach((l, j) => legPose(P, j, -1.4, j ? 0.55 : 0.2, 0.3)); // sitting on the grass, the knees a little up
         P.r.g.rotation.set(i % 3 === 0 ? -2.2 : -0.5, 0, 0);
       });
       F.cheer(t, 1);

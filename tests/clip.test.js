@@ -79,3 +79,43 @@ test('walking: the knee folds as the leg swings through, and goes straight when 
   P.root.updateMatrixWorld(true);
   assert.ok(L0.userData.knee.rotation.x > 0.8);
 });
+
+test('walking and running with the joints: arms against legs, a run with both feet up, a kneel that holds (owner 2026-12-04)', async () => {
+  const { fakeMaterials } = await import('./helpers/scene.js');
+  const { person, stride, legPose, strideLength } = await import('../src/render/scene/stories/common.js');
+  const P = person(fakeMaterials(), '#777777');
+  const W = (o) => o.getWorldPosition(new THREE.Vector3());
+  const pose = (ph, amp) => { P.root.position.y = 0; P.body.rotation.set(0, 0, 0); stride(P, ph, amp); P.root.updateMatrixWorld(true); };
+  // each arm swings forward with the other side's leg (they went with their own side's: an amble)
+  pose(Math.PI / 2, 0.5);
+  const sideOf = (o) => Math.sign(W(o).x);
+  const ahead = (a, b) => (W(a).z > W(b).z ? a : b);
+  const fwdHand = ahead(P.r.hand, P.l.hand), fwdFoot = ahead(P.legs[0].userData.foot, P.legs[1].userData.foot);
+  assert.notEqual(sideOf(fwdHand), sideOf(fwdFoot), 'the forward hand and the forward foot are on opposite sides');
+  // walking: a foot always on the ground; running: both feet up between steps, the heel kicked up behind
+  const lowest = (ph, amp) => { pose(ph, amp); return Math.min(W(P.legs[0].userData.foot).y, W(P.legs[1].userData.foot).y); };
+  for (let k = 0; k < 16; k++) assert.ok(lowest((k / 16) * Math.PI * 2, 0.45) < 0.13, 'walking, a foot down');
+  assert.ok(lowest(Math.PI / 2, 0.9) > 0.1, 'running, both feet up');
+  assert.ok(lowest(0, 0.9) < 0.07, 'running, down on the standing foot');
+  pose(Math.PI * 0.75, 0.9);
+  assert.ok(P.legs[0].userData.knee.rotation.x > 1.5, 'the heel kicked up behind');
+  assert.ok(P.body.rotation.x > 0.15, 'leaning into the run');
+  assert.ok(Math.abs(strideLength(0.42) - 0.98) < 0.01);
+  // stopping: the lean and the turn of the shoulders go once the legs are posed by hand
+  P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
+  P.root.updateMatrixWorld(true);
+  assert.ok(Math.abs(P.body.rotation.x) < 1e-9 && Math.abs(P.body.rotation.y) < 1e-9, 'the body straight again');
+  // stride() adds to the body's own pose, without piling up frame after frame
+  P.body.rotation.set(0.3, 0, 0);
+  for (let k = 0; k < 5; k++) { stride(P, 0, 0.9); P.root.updateMatrixWorld(true); }
+  assert.ok(Math.abs(P.body.rotation.x - 0.52) < 1e-6, 'the scene\'s 0.3 and the run\'s lean, once');
+  // down on one knee: the knees stay bent (legPose), and go straight when the hips are next turned by hand
+  legPose(P, 0, -1.9, 1.9); legPose(P, 1, 1.05, 0.52);
+  P.root.updateMatrixWorld(true);
+  assert.equal(P.legs[0].userData.knee.rotation.x, 1.9);
+  assert.equal(P.legs[1].userData.knee.rotation.x, 0.52);
+  P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
+  P.root.updateMatrixWorld(true);
+  assert.equal(P.legs[0].userData.knee.rotation.x, 0);
+  assert.equal(P.legs[1].userData.knee.rotation.x, 0);
+});

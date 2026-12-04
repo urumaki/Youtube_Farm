@@ -868,6 +868,17 @@ Add new owner decisions here.
     (a bowl being filled) only count against arms, body and head. `node tests/helpers/worklist.js [filter]` lists any.
   - Tests: `tests/rig.test.js` (feet planted, blows land within 0.12 m, no blow or spark in a pause, strokes vary),
     `tests/clip.test.js` (no scene clips).
+- Walking and running with the joints (owner 2026-12-04: "migliora come camminano le persone del regno"): one gait for
+  every walking rig, `stride(P, phase, amp)` in `work.js` (stories, visits, the messenger, the cart, the errands, the
+  adit's pushers, the swarm's jester). Each arm swings with the other side's leg (they went with their own side's); the
+  knee folds as the leg swings through and stays soft under the weight; from amp 0.55 up the walk blends into a run:
+  a lean forward, both feet off the ground between steps, the heel kicked up behind, the elbows bent. The lean and the
+  twist of the shoulders add to the scene's own body pose, once. The steps follow the ground covered
+  (`strideLength(amp)`), so feet do not slide; the guest of a visit shortens the steps while slowing to a stop.
+  `legPose(P, i, hip, knee)`: a leg posed by hand with its knee (kneeling before the throne, sitting on benches and
+  logs, crouching, the barrel leap); the knees go straight again when the hips are next turned without it. The town's
+  walkers (`life.js`) have sleeves and hands that swing against the legs; the walking wall guards step too.
+  Test: `node --test --test-name-pattern="walking" tests/clip.test.js`; stills `--gallery "messenger:letter,carpenter:cart,jester+baker:square"`.
 - Shops (owner 2026-11-25): the trades with no workplace of their own work at shop fronts on the street side of houses,
   several per trade, each with a number of workers that fits it (`src/sim/shops.js`, `SHOP_SIZE`): carpenter 5 (22 shops
   at 3,210 subscribers), tax collector 4 (6: the first group at the Counting House), cook 3 (3), barber 1 (2), brewer 2
