@@ -159,7 +159,7 @@ test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and not
   const WAVE4 = ['tailor', 'stablehand', 'bishop', 'woodcutter', 'librarian', 'fletcher', 'teacher', 'astronomer', 'philosopher', 'ratcatcher',
     'tanner', 'butcher', 'cobbler', 'adviser', 'barber',
     'brewer', 'miller', 'sailor', 'knight', 'cavalier', 'bard', 'apothecary', 'potter', 'cooper', 'bellfounder', 'clockmaker', 'physicist',
-    'falconer', 'chimneysweep', 'spy', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff'];
+    'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff'];
   const SHOP = new Set(['carpenter', 'taxcollector', 'cook', 'barber', 'brewer']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
   for (const job of ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason',
     'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant', ...WAVE4]) {

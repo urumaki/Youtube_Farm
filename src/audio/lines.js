@@ -198,7 +198,6 @@ export const WORK = {
   'miner:adit': ['Into the tunnel with a lamp.', 'The miner heads into the hill.'],
   librarian: ['The librarian sorts the books.', 'Shh! The library is open.'],
   prisoner: ['The prisoner waits in the cell.', 'Another quiet day in the cell.'],
-  spy: ['The spy peeks round the corner.', 'Nobody sees the spy. Almost.'],
   messenger: ['The messenger brings a letter.', 'A letter for this door!'],
   sweeper: ['The sweeper sweeps the street.', 'A clean square, at last.'],
   diplomat: ['The diplomat reads the treaty.', 'A deal with the next kingdom.'],

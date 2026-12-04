@@ -1,5 +1,5 @@
 // Trade levels, wave 5, second part (owner 2026-12-03, "Sì, wave 5"; docs/superpowers/specs/2026-12-02-trade-levels-design.md):
-// the falconer, the chimney sweep, the spy (comic), the messenger, the street sweeper, the diplomat, the judge, the bailiff
+// the falconer, the chimney sweep, the messenger, the street sweeper, the diplomat, the judge, the bailiff
 // and the prisoner (comic, by their own request: the comforts of his cell in the Dungeon, frame 'cell', dungeon.js). The
 // same kinds of piece as levels.js to levels5.js. Medieval, nothing magic, nobody hurt, no royal or noble insignia: the
 // judge's and the bailiff's pieces are a town's offices (a gavel, a ledger, a bench), never a crown's.
@@ -141,63 +141,6 @@ const CHIMNEYSWEEP = [
     mesh(cylGeo(0.03, 0.03, 1.2, 8).translate(0, 0.6, 0), brass(M), b);
     for (let i = 0; i < 12; i++) mesh(cylGeo(0.01, 0.01, 0.35, 3).rotateZ(Math.PI / 2).rotateY(i * Math.PI / 6).translate(0, 1.2, 0), brass(M), b);
     mesh(new THREE.SphereGeometry(0.06, 8, 6).translate(0, 1.2, 0), brass(M), b);
-  } },
-];
-
-// ---- the spy (comic): a high collar and a spyglass, then a very obvious hideout ----
-const SPY = [
-  { name: 'a cloak with a high collar', kind: 'W', wear(P, M) {
-    const g = onBody(P, 1, 0, 0, 0);
-    mesh(cylGeo(0.2, 0.24, 0.22, 12, 1, true).translate(0, 0.9, -0.02), side(mat(M, '#1a1a22')), g);
-  } },
-  { name: 'a spyglass', kind: 'W', wear(P, M) {
-    const g = onBody(P, 2, 0.26, 0.4, 0.12); g.rotation.z = 0.2;
-    mesh(cylGeo(0.03, 0.035, 0.28, 8), brass(M), g);
-    mesh(cylGeo(0.036, 0.036, 0.03, 8).translate(0, 0.14, 0), mat(M, '#2a2018'), g);
-  } },
-  { name: 'a barrel to hide behind', kind: 'S', at: cam(1.5, 1.1), build(M, g) {
-    barrel(M, g, 0, 0);
-    mesh(cylGeo(0.012, 0.012, 0.3, 4).translate(0.05, 0.85, 0), mat(M, '#5a4a3a'), g); // a reed to breathe through
-  } },
-  { name: 'a hedge on legs', kind: 'S', at: cam(1.1, -1.7, 0.3), build(M, g) {
-    for (const [x, y, s] of [[0, 0.6, 0.5], [-0.3, 0.45, 0.35], [0.3, 0.5, 0.38], [0.05, 0.95, 0.35]]) mesh(new THREE.SphereGeometry(s, 10, 8), mat(M, '#3d6a2e'), g).position.set(x, y, 0);
-    for (const x of [-0.12, 0.12]) mesh(boxGeo(0.08, 0.25, 0.12).translate(x, 0.12, 0.05), mat(M, '#2a2018'), g); // boots under it
-  } },
-  { name: 'a crate of disguises', kind: 'S', at: cam(2.1, 1.6, 0.5), build(M, g) {
-    crate(M, g, 0, 0, 0.6);
-    mesh(cylGeo(0.12, 0.15, 0.12, 10).translate(-0.12, 0.54, 0), mat(M, '#9b1f24'), g); // a hat
-    mesh(new THREE.SphereGeometry(0.1, 8, 6).scale(1.3, 0.5, 0.6).translate(0.15, 0.52, 0.1), mat(M, '#efe6d0'), g); // a false beard
-    mesh(boxGeo(0.3, 0.02, 0.35).rotateZ(0.4).translate(0.1, 0.55, -0.12), mat(M, '#3d7a4a'), g);
-  } },
-  { name: 'a board of notes and strings', kind: 'S', at: cam(2.5, 0.7), build(M, g) {
-    posts(M, g, [[-0.5, 0], [0.5, 0]], 1.7);
-    mesh(boxGeo(1.1, 0.8, 0.04).translate(0, 1.25, 0), M.wood, g);
-    const pins = [[-0.35, 1.45], [0.1, 1.5], [0.35, 1.1], [-0.2, 1.0], [0.05, 1.25]];
-    pins.forEach(([x, y]) => mesh(boxGeo(0.16, 0.12, 0.01).translate(x, y, 0.03), mat(M, '#efe6d0'), g));
-    for (let i = 0; i < 4; i++) { const [a, b] = [pins[i], pins[i + 1]]; const len = Math.hypot(b[0] - a[0], b[1] - a[1]); mesh(boxGeo(len, 0.008, 0.005).rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.04), mat(M, '#c0281e'), g); }
-  } },
-  { name: 'a pigeon on a post', kind: 'S', at: cam(2.9, -2.1, 0.5), build(M, g) {
-    posts(M, g, [[0, 0]], 1.2);
-    const b = bird(M, '#8a8a98', '#b8b8c8', 1.1); b.g.position.set(0, 1.22, 0); g.add(b.g);
-    return (t) => { b.head.rotation.x = 0.3 * Math.max(0, Math.sin(t * 4)); };
-  } },
-  { name: 'a cat who gives him away', kind: 'S', at: cam(1.0, 0.5, 1.0), build(M, g) {
-    const c = cat(M, '#e8e2d6'); g.add(c.g);
-    return c.update;
-  } },
-  { name: 'a shelter of sacking', kind: 'S', at: cam(4.4, 0.3), build(M, g) { leanTo(M, g, 3.0, 1.5, 2.2, mat(M, '#8a7a5a', { rough: 1 })); } },
-  { name: 'a disguise kit on a stand', kind: 'S', at: cam(3.4, 0.2), build(M, g) {
-    mesh(boxGeo(1.4, 0.06, 0.4).translate(0, 0.9, 0), M.wood, g);
-    for (const x of [-0.6, 0.6]) mesh(boxGeo(0.06, 0.9, 0.35).translate(x, 0.45, 0), M.woodDark, g);
-    // five heads on stands, each in another hat, a beard or a wig
-    [['#9b1f24', 0], ['#2d4f8e', 1], ['#d9b13b', 2], ['#3d7a4a', 0], ['#6a4a8a', 1]].forEach(([c, kind], i) => {
-      const x = -0.5 + i * 0.25;
-      mesh(cylGeo(0.02, 0.03, 0.15, 5).translate(x, 1.0, 0), M.woodDark, g);
-      mesh(new THREE.SphereGeometry(0.08, 10, 8).translate(x, 1.15, 0), mat(M, '#e0c8a8'), g);
-      if (kind === 0) mesh(cylGeo(0.07, 0.1, 0.1, 10).translate(x, 1.25, 0), mat(M, c), g);
-      if (kind === 1) mesh(new THREE.SphereGeometry(0.06, 8, 6).scale(1.2, 0.8, 0.6).translate(x, 1.1, 0.06), mat(M, c), g);
-      if (kind === 2) mesh(new THREE.SphereGeometry(0.09, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6).translate(x, 1.17, 0), mat(M, c), g);
-    });
   } },
 ];
 
@@ -539,7 +482,7 @@ const PRISONER = [
 ];
 
 /** Wave 5's ladders, second part (levels.js LADDERS). */
-export const WAVE6 = { falconer: FALCONER, chimneysweep: CHIMNEYSWEEP, spy: SPY, messenger: MESSENGER, sweeper: SWEEPER, diplomat: DIPLOMAT,
+export const WAVE6 = { falconer: FALCONER, chimneysweep: CHIMNEYSWEEP, messenger: MESSENGER, sweeper: SWEEPER, diplomat: DIPLOMAT,
   judge: JUDGE, bailiff: BAILIFF, prisoner: PRISONER };
 
 /**
@@ -547,7 +490,7 @@ export const WAVE6 = { falconer: FALCONER, chimneysweep: CHIMNEYSWEEP, spy: SPY,
  * stranger's door, in the court or on the drill ground; the prisoner's are in his cell (dungeon.js), none in a work scene.
  */
 export const SET_SCENES6 = {
-  falconer: [null, 'meadow'], chimneysweep: [null], spy: [null], messenger: [null], sweeper: [null], diplomat: [null], judge: [null, 'study'],
+  falconer: [null, 'meadow'], chimneysweep: [null], messenger: [null], sweeper: [null], diplomat: [null], judge: [null, 'study'],
   bailiff: [null], prisoner: [],
 };
 

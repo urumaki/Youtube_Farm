@@ -302,11 +302,9 @@ export const JOB_SCENES = {
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
   miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true },
-  // owner 2026-11-13, by request: the spy hides behind a stack of barrels, writes in a little book and leans out to peek; the
-  // messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
+  // owner 2026-11-13, by request: the messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
   // sweeps leaves and straw into a heap with a broom; the Diplomat signs a treaty across a table from a foreign envoy,
   // then stands and shakes his hand, the two kingdoms' banners behind them
-  spy: { period: 4.6, raise: -1.0, down: -1.0, bend: 0.25, sound: 'none', tool: null, props: 'hideout', smooth: true, peek: true, left: -1.1, turn: -0.47 },
   messenger: { period: 3.0, raise: -1.3, down: -1.3, bend: 0, sound: 'none', tool: null, props: 'letterdoor', smooth: true, errand: true },
   sweeper: { period: 1.5, hit: 0.5, raise: -0.8, down: -0.8, bend: 0.2, fx: 'dust', sound: 'none', tool: 'broom', props: 'litter', sweep: true, both: true },
   // owner 2026-11-15: the one Physicist rolls a bronze ball down a ramp past four bells (props 'ramp')
@@ -1516,16 +1514,6 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       for (const [x, z] of [[-1.42, 0.6], [-1.28, 0.75], [-1.4, 0.92], [-1.3, 0.55]]) add(new THREE.DodecahedronGeometry(0.11, 0).translate(x, 0.62, z), rock);
       return new THREE.Vector3(0, 1.0, 1.05);
     }
-    case 'hideout': { // barrels with a crate and a sack on top in front of the spy, a crate beside them: he peeks out to the +x side
-      for (const [x, z] of [[-0.3, 1.1], [0.25, 1.2]]) {
-        add(cylGeo(0.3, 0.3, 0.9, 12).translate(x, 0.45, z), M.wood);
-        for (const y of [0.15, 0.75]) add(new THREE.TorusGeometry(0.305, 0.015, 4, 16).rotateX(Math.PI / 2).translate(x, y, z), M.iron);
-      }
-      add(boxGeo(0.7, 0.5, 0.6).translate(-0.1, 1.15, 1.15), M.woodDark); // clear of the hands on the book
-      add(new THREE.SphereGeometry(0.26, 9, 7).scale(1.1, 0.75, 1).translate(-0.2, 1.55, 1.15), M.clothIvory); // a sack of flour
-      add(boxGeo(0.6, 0.6, 0.6).translate(-0.95, 0.3, 0.75), M.wood);
-      return new THREE.Vector3(0.7, 1.4, 0.8);
-    }
     case 'letterdoor': { // a house front with a door; it opens, the householder in the doorway takes the letter (cfg.errand)
       const front = new THREE.Group();
       front.position.set(0.15, 0, 1.45);
@@ -2020,11 +2008,6 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     for (const x of [-0.29, 0.29]) plan.add(new THREE.Mesh(cylGeo(0.022, 0.022, 0.4, 8).translate(x, 0, 0), M.clothIvory)); // the rolled ends
     P.body.add(plan);
   }
-  // the spy's little book in the left hand and a quill in the right (cfg.peek)
-  if (cfg.peek) {
-    P.l.hand.add(Object.assign(new THREE.Mesh(boxGeo(0.16, 0.03, 0.12).translate(0.02, -0.02, 0.1), M.woodDark), { castShadow: true }));
-    P.r.hand.add(new THREE.Mesh(boxGeo(0.01, 0.22, 0.03).rotateX(0.5).translate(0, 0.04, 0.12), M.clothIvory));
-  }
   // the messenger's letter (cfg.errand): in his left hand until the householder takes it (props 'letterdoor')
   const letterOut = cfg.errand ? toolGeo('letter', M) : null;
   if (letterOut) P.l.hand.add(letterOut);
@@ -2091,7 +2074,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   // Owner 2026-11-25: a clock with some life in it. Every stroke a little longer or shorter and a little higher or lower, and now and
   // then a pause after a stroke (a hand to the brow, a stretch of the back, a look round). Strokes, particles and sounds follow it.
   const LIVE = !cfg.once && !cfg.archer && !cfg.errand && !cfg.adit && !cfg.sleep && !cfg.carry && !cfg.dance && !cfg.juggle && !cfg.net
-    && !cfg.lute && !cfg.flute && !cfg.read && !cfg.drink && !cfg.peek && !cfg.wave && !cfg.haul && !cfg.look;
+    && !cfg.lute && !cfg.flute && !cfg.read && !cfg.drink && !cfg.wave && !cfg.haul && !cfg.look;
   const STRIKE = LIVE && !cfg.push && !cfg.smooth && !cfg.stir && !cfg.sweep;
   let cyc = null;
   if (LIVE) {
@@ -2382,17 +2365,6 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         P.r.g.rotation.set(0.32, 0, -0.08); P.l.g.rotation.set(0.32, 0, 0.08); // arms back on the shafts
         P.body.rotation.set(cfg.bend, 0, 0);
         P.root.position.y = 0.04 * Math.abs(Math.cos(d * 3.6));
-      }
-      if (cfg.peek) {
-        // hidden behind the barrels writing in the book, then leaning out to the side to look this way and that, and back
-        const u = cycleU, out = u < 0.4 ? 0 : u < 0.5 ? ease((u - 0.4) / 0.1) : u < 0.76 ? 1 : u < 0.86 ? 1 - ease((u - 0.76) / 0.1) : 0;
-        P.root.position.x = 0.4 * out;
-        P.body.rotation.set(cfg.bend + 0.1 * out, 0, -0.3 * out);
-        nod(P, 0.35 * (1 - out));
-        const look = out * 0.7 * Math.sin(Math.max(0, u - 0.5) * 22);
-        P.head.rotation.y = look; P.hat.rotation.y = look;
-        P.l.g.rotation.set(-1.1, 0, 0.35);
-        P.r.g.rotation.set(-1.0 + 0.07 * Math.sin(t * 9) * (1 - out), 0, -0.35);
       }
       if (cfg.errand) {
         // runs up to the door (the shot's first second), knocks, the door opens, the letter is handed over, a bow

@@ -148,9 +148,8 @@ const OUTFITS = {
   librarian: (O) => [HATS.pileus(O, O.brown)],
   // owner 2026-11-01: the sailor in a red knitted cap
   sailor: (O) => [HATS.knit(O, O.wool)],
-  // owner 2026-11-13: the spy in a black hood and cloak, the messenger in a feathered red beret with a leather satchel, the
+  // owner 2026-11-13: the messenger in a feathered red beret with a leather satchel, the
   // street sweeper in a grey knitted cap and a canvas apron, the diplomat in a broad navy hat, a gold chain and a long robe
-  spy: (O) => [HATS.hood(O, O.black), [], O.black],
   messenger: (O, M) => [HATS.beret(O, M.clothRed), satchel(O.leather)],
   sweeper: (O) => [HATS.knit(O, O.grey), apron(O.canvas)],
   diplomat: (O, M) => [HATS.wideFelt(O, O.navy), chain(O, M.gold), O.navy],

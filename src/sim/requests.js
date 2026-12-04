@@ -94,9 +94,8 @@ const KEYWORDS = [
   [/\bmayor|sindaco/, 'taxcollector'],
   [/executioner|headsman|\bboia\b|carnefice|giustiziere/, 'executioner'],
   [/town\s*crier|\bcrier\b|town\s*speaker|\bherald|banditore|araldo|doomsayer|announcer|annunciator|news\s*(paper|boy|seller)|giornal/, 'crier'],
-  // owner 2026-11-13: the town's messenger (before, the crier), the spy, the one Diplomat (tiers.js `only`; anyone else: no job)
+  // owner 2026-11-13: the town's messenger (before, the crier), the one Diplomat (the spy removed 2026-12-04) (tiers.js `only`; anyone else: no job)
   [/mess[ae]?n?ger|\bcourier|messaggero|\bpostman|mail\s*(man|carrier)|letter\s*(carrier|bearer)|corriere/, 'messenger'],
-  [/\bspy\b|\bspies\b|\bspying\b|\bspy'?s\b|espionage|\bspia\b|\bspie\b|informant/, 'spy'],
   [/diplomat|ambassador|\bembassy|\benvoy|emissary|ambasciat/, 'diplomat'],
   // new jobs asked for in the comments up to 2026-10-25 (owner 2026-10-25, by request only)
   [/teacher|\btutor|school\s*master|insegnant|\bmaestr[oa]\b/, 'teacher'],

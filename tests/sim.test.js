@@ -1780,15 +1780,18 @@ test('time-lapse day (owner 2026-11-11): every 30th day shows no story and nobod
   if (d.featured.length) assert.ok(shown.some((f) => named.includes(f.id) && f.today), 'a villager named on the time-lapse day is shown the day after');
 });
 
-test('the spy, the messenger, the street sweeper and the one Diplomat (owner 2026-11-13)', async () => {
+test('the messenger, the street sweeper and the one Diplomat (owner 2026-11-13); no spy (owner 2026-12-04)', async () => {
   const { wantsFromText } = await import('../src/sim/requests.js');
   const { JOBS } = await import('../src/sim/tiers.js');
   const { VARIANTS } = await import('../src/sim/scenes.js');
-  for (const [text, want] of [["My lord can I be the town's messager? Please", 'messenger'], ['can I be a courier', 'messenger'], ['I would work for thy kingdom as a spy Sire', 'spy'],
+  for (const [text, want] of [["My lord can I be the town's messager? Please", 'messenger'], ['can I be a courier', 'messenger'], 
     ['Hello, I am very skilled street sweeper', 'sweeper'], ['My liege, I am ready to sweep the streets!!!', 'sweeper'], ['can I be a chimney sweep', 'chimneysweep'],
     ['day 3 of asking to be a diplomat', 'diplomat'], ['I ask to be a powerful diplomat & ambassador', 'diplomat'], ["i wish to be a horse trainer m'lord", 'stablehand'],
     ['can i be the town crier', 'crier']]) assert.deepEqual(wantsFromText(text), [want], text);
-  for (const j of ['spy', 'messenger', 'sweeper', 'diplomat']) { assert.ok(JOBS[j].requestOnly, j); assert.ok(VARIANTS[j]?.length, j); }
+  // owner 2026-12-04: the spy is no job: the word asks for nothing
+  for (const text of ['I would work for thy kingdom as a spy Sire', 'can I be a spy', 'I want to do espionage', 'let me be an informant']) assert.deepEqual(wantsFromText(text), [], text);
+  assert.equal(JOBS.spy, undefined);
+  for (const j of ['messenger', 'sweeper', 'diplomat']) { assert.ok(JOBS[j].requestOnly, j); assert.ok(VARIANTS[j]?.length, j); }
   assert.ok(VARIANTS.stablehand.includes('lunge'));
   // only the commenter who asked for it day after day is the Diplomat: anyone else asking gets no job from it
   const only = JOBS.diplomat.only[0];
@@ -1800,7 +1803,7 @@ test('the spy, the messenger, the street sweeper and the one Diplomat (owner 202
   assert.equal(job('Envoy'), 'diplomat');
   assert.notEqual(job('Other'), 'diplomat');
   assert.equal(r.state.names[r.state.villagers.find((v) => v.name === 'Other').id].requestDay, undefined, 'no request at all');
-  assert.equal(job('Shade'), 'spy');
+  assert.notEqual(job('Shade'), 'spy');
   checkInvariants(r.state);
 });
 

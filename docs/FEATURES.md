@@ -96,7 +96,7 @@ Add new owner decisions here.
     shot. Not in the library, on the lunge ring or at the shooting butts (`SET_SCENES4`). Wave 5 (owner 2026-12-03, "Sì, wave 5",
     `levels5.js` and `levels6.js`): brewer (also at his shop front), miller, sailor, knight and cavalier (one ladder; their
     pieces at the dummy, `drills.js`), bard, apothecary, potter, cooper, bellfounder, clockmaker, physicist, falconer, chimney
-    sweep, spy (comic: a hedge on legs, a crate of disguises), messenger, street sweeper, diplomat, judge, bailiff and the
+    sweep, messenger, street sweeper, diplomat, judge, bailiff and the
     prisoner (comic: a nightcap and a shawl, then the comforts of his cell in the Dungeon, `dungeon.js` frame 'cell': a rug, a
     plant, a cat asleep on the bed, a lamp, an armchair, a tea set, a painting of the sea, a little chandelier; the shot then looks straight in through the bars, not along them). The spec's
     toolsmith, warrior, weaver, chronicler, reeve, mayor, admiral and weirdo are folded into other trades (`tiers.js` MERGED):
@@ -829,7 +829,7 @@ Add new owner decisions here.
   - A tie goes to the job whose scenes were seen longest ago (never first, `jobLastShown` in `scenes.js`), then to
     the rarer job (the one Diplomat before one of 23 physicians), then `INTEREST`, then the day's coin toss.
   - A job with a scene never shown yet scores +2 (`novelJob`), and that scene is picked first (`pickVariant`'s
-    `isNew`). When none of those new scenes has room for a visitor (the spy, the Diplomat, the lunge), the
+    `isNew`). When none of those new scenes has room for a visitor (the Diplomat, the lunge), the
     villager is shown alone.
   - The villager picked keeps their own scene: they host the visit or are shown alone, never a visitor in
     somebody else's croft (the guard visited 7 times in 16 days and was never on the walls). Nobody who asked
@@ -990,11 +990,11 @@ Add new owner decisions here.
   University (and with a visitor), writes the catalogue at a desk in the croft (`desk`). Cavan357 and ChezzKahn, who had
   asked for it, set from scholar to librarian in the state. Test: `npm run render -- --real --subs 2500 --gallery
   "librarian:library,librarian"`.
-- Spy, Messenger, Street Sweeper and the one Diplomat (owner 2026-11-13, by request only; `tiers.js`, `requests.js`,
+- Messenger, Street Sweeper and the one Diplomat (owner 2026-11-13, by request only; `tiers.js`, `requests.js`,
   `work.js`, `outfits.js`, `scenes.js`). No villager had any of them before.
-  - Spy (spy, spies, spying, espionage, informant, spia): a black hood and cloak; behind a stack of barrels with a crate and a
-    sack on top (`hideout`), he writes in a little book, then leans out to the side and looks this way and that, and back.
-    The camera is in front of the stack (`turn` -0.47), so he is hidden until he peeks (`spy: ['peek']`).
+  - No spy (owner 2026-12-04: "Toglila"). The Spy of 2026-11-13 is gone: its job, its words (spy, espionage, informant,
+    spia...: they ask for nothing now), its scene behind the barrels and its trade levels. HelloTyrfks, the one spy, is a
+    fisherman again (their job before), in `state/kingdom.json` and `state/history/2026-12-04.json`.
   - Messenger (messenger, "messager", messanger, courier, postman, mail carrier, letter carrier, messaggero, corriere; before,
     these asked for the crier): a red beret with a feather and a leather letter satchel. In the shot's first second he runs
     up to a house front with a sealed letter (`letterdoor`, cfg.errand, timed from the shot's start like the carpenter's
@@ -1016,7 +1016,7 @@ Add new owner decisions here.
     It has its own camera, far enough back for the whole ring (`lunge` in `main.js`). filter_error, who asked to be a horse
     trainer, was set to stablehand in the state.
   - With a visitor, or in a POV shot: none of `peek`, `letter`, `treaty` or `lunge` (`SOLO_VARIANTS`).
-  - Test: `npm run render -- --real --subs 3100 --gallery "spy:peek,messenger:letter,sweeper:square,sweeper:street,diplomat:treaty,stablehand:lunge" --gallery-times 0.6,1.5,2.4,3.1`.
+  - Test: `npm run render -- --real --subs 3100 --gallery "messenger:letter,sweeper:square,sweeper:street,diplomat:treaty,stablehand:lunge" --gallery-times 0.6,1.5,2.4,3.1`.
 - Archers and the one Physicist (owner 2026-11-15, from the comments: `requests.js`, `simulate.js`, `scenes.js`, `work.js`).
   - An archer is a guard who always carries a bow. Archer, bowman, crossbowman, longbowman, arciere, balestriere give the token
     'archer' (`requests.js`); `applyRequest` (`simulate.js`) makes a guard and sets `names[id].bow`; a later request for

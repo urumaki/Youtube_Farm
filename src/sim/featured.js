@@ -104,7 +104,7 @@ export function pickFeatured(state, { avoidJobs = [], slots, tavern = tavernScen
   // owner 2026-10-29: never the same scene twice in a video: one shot per job, the complaints too
   const free = (n) => !usedIds.has(n.id) && !usedJobs.has(n.job);
   const entry = (n) => ({ id: n.id, name: n.name, job: n.job, today: n.today });
-  // owner 2026-11-13: a villager whose new scenes all have no room for a visitor (the spy, the Diplomat...) is shown alone
+  // owner 2026-11-13: a villager whose new scenes all have no room for a visitor (the Diplomat...) is shown alone
   const solo = (n) => (n.today && intro(n.job)) || novel(n.scene) === 2;
   for (const n of people) {
     if (out.length >= slots) break;

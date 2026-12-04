@@ -50,10 +50,10 @@ export const VARIANTS = {
   // owner 2026-11-10: inside the Mine (mine.js), the miner at a seam of gold in a timbered gallery, the other named miners
   // around him ('gallery')
   physician: ['booth', 'herbs', 'remedies'], miner: ['face', 'windlass', 'gallery'], cook: ['stall', 'cauldron'], engineer: ['site', 'trebuchet'],
-  // owner 2026-11-13: the new jobs by request (work.js): the spy behind the barrels, the messenger at a door with a letter, the
+  // owner 2026-11-13: the new jobs by request (work.js): the messenger at a door with a letter, the
   // street sweeper in the market square (or in the croft), the Diplomat's treaty; the stablehand also lunges a horse on the
   // grass beyond the fields (asked for as a horse trainer)
-  spy: ['peek'], messenger: ['letter'], sweeper: ['square', 'street'], diplomat: ['treaty'], stablehand: ['stable', 'lunge'],
+  messenger: ['letter'], sweeper: ['square', 'street'], diplomat: ['treaty'], stablehand: ['stable', 'lunge'],
   // owner 2026-11-14: the Judge hears a case at the bench of the Hall of Justice or gives the verdict there (court.js), else
   // reads the law at a desk in the croft; the Bailiff keeps the court's door, else drills with his mace at a post
   judge: ['hearing', 'verdict', 'study'], bailiff: ['doorway', 'drill'],
@@ -100,7 +100,7 @@ export const POV_ON = false;
 const POV_AWAY = new Set(['inside', 'inn', 'house', 'lecture', 'library', 'dungeon', 'cell', 'gallery', 'hearing', 'verdict']);
 // owner 2026-11-13: the market stalls, the Physician's Booth and the Counting House have their own queue, and a visitor stood
 // behind the counter or out of the frame
-const SOLO_VARIANTS = new Set(['stall', 'booth', 'counting', 'stand', 'cart', 'inn', 'house', 'rounds', 'proclaim', 'preach', 'bless', 'lecture', 'library', 'dungeon', 'cell', 'delivery', 'windlass', 'gallery', 'adit', 'swarm', 'peek', 'letter', 'treaty', 'lunge', 'hearing', 'verdict', 'doorway']);
+const SOLO_VARIANTS = new Set(['stall', 'booth', 'counting', 'stand', 'cart', 'inn', 'house', 'rounds', 'proclaim', 'preach', 'bless', 'lecture', 'library', 'dungeon', 'cell', 'delivery', 'windlass', 'gallery', 'adit', 'swarm', 'letter', 'treaty', 'lunge', 'hearing', 'verdict', 'doorway']);
 // buildings with no shot of their own: no engineer stands in front of them
 const NO_SITE = new Set(['wall2', 'fields', 'guardposts', 'charter_stone']);
 const built = (state, id) => !!state?.buildings?.some((b) => b.id === id && b.status === 'done');
@@ -138,7 +138,7 @@ export function jobLastShown(state, job) {
 
 /**
  * Owner 2026-11-13: 0, or 1 when the job has a scene ready today that was never shown (the new jobs, the new scenes of the
- * old ones), 2 when none of those scenes has room for a visitor (the spy's barrels, the Diplomat's treaty, the lunge...).
+ * old ones), 2 when none of those scenes has room for a visitor (the Diplomat's treaty, the lunge...).
  */
 export function novelJob(state, job) {
   const log = state.sceneLog || {};

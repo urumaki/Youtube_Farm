@@ -58,7 +58,7 @@ export const TRIAL_CHARGES = {
   barber: [['cutting off half of their beard', []]], astronomer: [['waking them at midnight to look at a star', []]],
   stablehand: [['lending them the slowest horse in the stables', ['messenger', 'cavalier']]], adviser: [['advising them to plant turnips in the river', ['farmer']]],
   miner: [['digging a tunnel under their cellar', []]], librarian: [['shushing them at their own wedding', []]],
-  prisoner: [['slipping out of the dungeon to eat their dinner, then slipping back in', ['guard']]], spy: [['listening at their window all evening', []]],
+  prisoner: [['slipping out of the dungeon to eat their dinner, then slipping back in', ['guard']]],
   messenger: [['delivering their love letter to the wrong house', []]], sweeper: [['sweeping all the dust into their doorway', []]],
   diplomat: [['promising their cow to a foreign envoy', ['farmer']]],
   physicist: [['rolling a bronze ball down a ramp straight into their market stall', ['merchant', 'cook', 'butcher']]], bailiff: [['locking them out of the Hall of Justice by mistake', []]],

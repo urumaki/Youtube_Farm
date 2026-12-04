@@ -27,7 +27,7 @@ export const HAS_LADDER = new Set(['guard', 'blacksmith', 'farmer', 'baker', 'me
   'tailor', 'stablehand', 'bishop', 'woodcutter', 'librarian', 'fletcher', 'teacher', 'astronomer', 'philosopher', 'ratcatcher',
   'tanner', 'butcher', 'cobbler', 'adviser', 'barber', // wave 4
   'brewer', 'miller', 'sailor', 'knight', 'cavalier', 'bard', 'apothecary', 'potter', 'cooper', 'bellfounder', 'clockmaker', 'physicist', // wave 5
-  'falconer', 'chimneysweep', 'spy', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff', 'prisoner']); // wave 5, second part
+  'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff', 'prisoner']); // wave 5, second part
 
 /**
  * "!upgrade" from the commenter of villager `id` today: the next level when they have its full price and bought none
