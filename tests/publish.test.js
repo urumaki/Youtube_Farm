@@ -108,6 +108,13 @@ test('the description tells how the gold works; the Treasury decree has its titl
   assert.ok(m.title.startsWith('Day 47: The Royal Treasury opens 🪙 '), m.title);
 });
 
+test('the Crusade announcement says it in the title and asks the guards to join (owner 2026-12-04)', async () => {
+  const { metadata } = await import('../src/publish/index.js');
+  const m = metadata({ state: { day: 50, subscriberCount: 3230 }, diff: { delta: 0, named: Array(12).fill({}), story: { id: 'crusade', step: 'announce' } } });
+  assert.ok(m.title.startsWith('Day 50: A Crusade tomorrow! Guards: comment !join '), m.title);
+  assert.ok(m.title.length <= 100, m.title);
+});
+
 test('the descriptions have no emoji (owner 2026-12-04)', async () => {
   const { metadata } = await import('../src/publish/index.js');
   const emoji = /\p{Extended_Pictographic}/u;

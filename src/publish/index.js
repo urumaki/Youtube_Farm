@@ -50,7 +50,8 @@ function withHashtags({ state, diff }) {
     : diff.story?.id === 'brawl' ? 'A brawl broke out in the tavern 🍺 ' // owner 2026-11-17
     // owner 2026-11-13: the ambush in the forest, a cliffhanger, then the rescue
     : diff.story?.id === 'ambush' ? { ambush: 'Bandits attacked the royal cart 🗡️ ', rescue: 'The cavalry came just in time 🐎 ' }[diff.story.step] || ''
-    : diff.story?.id === 'crusade' && diff.story.step === 'quest' ? 'The Crusaders found the Golden Apple 🍎 '
+    // owner 2026-12-04: the call for Crusaders asks for "!join" in the title too
+    : diff.story?.id === 'crusade' ? { announce: 'A Crusade tomorrow! Guards: comment !join ⚔️ ', quest: 'The Crusaders found the Golden Apple 🍎 ' }[diff.story.step] || ''
     : diff.story?.id === 'treasury' ? 'The Royal Treasury opens 🪙 ' // owner 2026-12-01
     // owner 2026-11-23: the four new events
     : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join ⚽ ', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football ⚽ ` }[diff.story.step] || ''

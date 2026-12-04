@@ -372,7 +372,7 @@ Add new owner decisions here.
   Knight at their head." / "Two guards answered the call. Shields up!" / "An old mausoleum, forgotten for a hundred
   years. The door creaks open..." / "Bandits! Four of them, guarding the relic!" / "Down they go, out cold!" / "The
   Golden Apple! The lost relic is ours!" / "The whole town cheers its Crusaders home!". Title "Day N: The Crusaders found
-  the Golden Apple 🍎 ...". Test: `npm run render -- --real --subs N --story crusade:quest --stills 1.5,3.5,5.5,8.5,10.8,13,15.5,17.8,21`.
+  the Golden Apple 🍎 ..."; the call's day "Day N: A Crusade tomorrow! Guards: comment !join ⚔️ ..." (owner 2026-12-04). Test: `npm run render -- --real --subs N --story crusade:quest --stills 1.5,3.5,5.5,8.5,10.8,13,15.5,17.8,21`.
   The ambush in the forest (owner 2026-11-13; story `ambush`, `stories/ambush.js`): two days that both take the whole video
   (`takeover: true`, `AMBUSH_SHOTS`), the second the very next day (`urgent`). From 500, with four named guards, no rain or
   snow, never on a day a building must be shown, nor the day before a calendar event or a time-lapse; cooldown 30, weight 3.
