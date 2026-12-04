@@ -104,8 +104,17 @@ test('the description tells how the gold works; the Treasury decree has its titl
   const { metadata, COINS_LINE } = await import('../src/publish/index.js');
   const m = metadata({ state: { day: 47, subscriberCount: 3210 }, diff: { delta: 0, story: { id: 'treasury' } } });
   assert.ok(m.description.includes(COINS_LINE));
-  assert.ok(COINS_LINE.includes('!give') && COINS_LINE.includes('!buy sign') && COINS_LINE.includes('+10') && COINS_LINE.includes('!upgrade'));
+  assert.ok(COINS_LINE.includes('!give') && COINS_LINE.includes('!buy sign') && COINS_LINE.includes('10 gold') && COINS_LINE.includes('!upgrade'));
   assert.ok(m.title.startsWith('Day 47: The Royal Treasury opens 🪙 '), m.title);
+});
+
+test('the descriptions have no emoji (owner 2026-12-04)', async () => {
+  const { metadata } = await import('../src/publish/index.js');
+  const emoji = /\p{Extended_Pictographic}/u;
+  for (const diff of [{ delta: 3 }, { delta: 0, story: { id: 'crusade', step: 'quest' } }, { delta: 0, timelapse: true }]) {
+    const m = metadata({ state: { day: 50, subscriberCount: 3230 }, diff });
+    assert.ok(!emoji.test(m.description), m.description);
+  }
 });
 
 test('a day already uploaded is not made again (owner 2026-12-02: the late scheduled run of 2026-12-01)', async () => {

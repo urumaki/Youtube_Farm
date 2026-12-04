@@ -887,6 +887,11 @@ Add new owner decisions here.
   Owner 2026-11-16, a week's trial (the videos of 2026-11-16 to 2026-11-22): no hashtags at all, in the title or the
   description (`HASHTAGS = false` in `src/publish/index.js`; the hidden metadata tags stay). Then compare the average views and
   the share watched to the end with the week before, and set `HASHTAGS` back to true or keep it off.
+- Description (owner 2026-12-04: no emoji, written better; `metadata` in `src/publish/index.js`, tested): plain lines in three
+  blocks: what the kingdom is ("Subscriber Kingdom is a medieval town where every subscriber is one villager..."), how to
+  join (subscribe; comment and a villager takes your name; say the job you want), then the gold (`COINS_LINE`: 10 gold a
+  video commented, then one line each for !give, !buy sign and !upgrade). The time-lapse has the first two blocks and a line
+  on the thirty days. The titles keep their emoji.
 - Title (owner 2026-10-29, `metadata` in `src/publish/index.js`): the hook first for new viewers, the numbers after:
   "Your name could be in this kingdom 👑 Day 14 · +70 villagers #shorts" (before: "Day 14: +70 villagers — 2310 in the kingdom 👑").
   Tried on 2026-10-29 with the day first ("Day 14 · Your name could be in this kingdom 👑 +140 villagers #shorts"):

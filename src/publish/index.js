@@ -15,8 +15,16 @@ export const MAX_HASHTAGS = 5;
 // by its shape and length, and the metadata tags (`tags`, never shown) stay.
 export const HASHTAGS = false;
 const DESCRIPTION_TAGS = '#subscriberkingdom #medieval #citybuilder #castle';
+// owner 2026-12-04: the description has no emoji, written as plain lines: what the kingdom is, how to join, then the gold
+const INTRO = 'Subscriber Kingdom is a medieval town where every subscriber is one villager. A new day of the kingdom every day.';
+const JOIN = 'Subscribe to move in. Comment and a villager takes your name; tell us the job you want (blacksmith, guard, baker...).';
 // owner 2026-12-01, the coin shop: how the gold works, on every daily video
-export const COINS_LINE = '🪙 Your gold is on your name tag: +10 for each video you comment on. Comment !give to put 1 gold a day toward the next building, !buy sign (60) for a sign with your name at your house, !upgrade for the next level of your trade (100 x the level).';
+export const COINS_LINE = [
+  'Gold: you earn 10 gold for each video you comment on, shown on your name tag. Spend it with a comment:',
+  '!give: 1 gold a day toward the next building',
+  '!buy sign: a sign with your name on your house (60 gold)',
+  '!upgrade: the next level of your trade, with new gear on screen (100 gold x the level)',
+].join('\n');
 const hashtags = (text) => (HASHTAGS ? text : text.replace(/\s*#\w+/g, '').trim());
 
 export function metadata(args) {
@@ -29,7 +37,7 @@ function withHashtags({ state, diff }) {
   // owner 2026-11-11: every 30th day the video is the time-lapse of the last 30 days
   if (diff.timelapse) {
     return { title: `Day ${state.day}: 30 days of the kingdom in 30 seconds ⏳ ${state.subscriberCount.toLocaleString('en-US')} villagers 👑 #shorts`,
-      description: `Every subscriber is one villager of Subscriber Kingdom: the town, one day at a time. Subscribe to move in!\n${DESCRIPTION_TAGS} #timelapse`,
+      description: `${INTRO}\n\nThirty days of the town growing, in thirty seconds.\n\n${JOIN}\n${DESCRIPTION_TAGS} #timelapse`,
       tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'timelapse', 'shorts'] };
   }
   // owner 2026-10-30: back to the day's numbers (the hook-first titles of 2026-10-29 did worse)
@@ -54,7 +62,7 @@ function withHashtags({ state, diff }) {
   const n = (diff.named || []).length;
   const change = d !== 0 ? `${d > 0 ? '+' : ''}${d} villagers — ` : n ? `${n} new villager${n === 1 ? '' : 's'} — ` : '';
   const title = `Day ${state.day}: ${raid}${change}${state.subscriberCount} in the kingdom 👑 #shorts`;
-  const description = `Every subscriber is one villager of Subscriber Kingdom. Subscribe to move in!\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
+  const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
   return { title, description, tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'shorts'] };
 }
 
