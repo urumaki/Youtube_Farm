@@ -7,11 +7,13 @@ import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
 import { softSprite, ROYAL } from './textures.js';
 import { cylGeo, boxGeo } from './kit.js';
+import { laneLoop, planStops, placeAt } from './strolls.js';
+import { strideLength } from './work.js';
 
 const WALK = 1.25; // m/s
-// the walkers' leg swing (radians) and the ground two steps cover (m: work.js strideLength(STRIDE), so the feet do not slide);
-// the guards on the walls, a shorter, slower step
-const STRIDE = 0.5, STEP2 = 1.15, GSTRIDE = 0.32, GSTEP2 = 0.76;
+// the walkers' leg swing (radians; each walker a little more or less, their steps from work.js strideLength); the guards
+// on the walls, a shorter, slower step, and the ground two of theirs cover (m)
+const STRIDE = 0.5, GSTRIDE = 0.32, GSTEP2 = 0.76;
 const SPACING = 3.2; // m between walkers in one lane loop
 const LANE = 1.5; // offset from the path centre line
 
@@ -110,38 +112,6 @@ function ship(M, len, sail) {
   return { g, float: D * 0.45 };
 }
 
-/** Closed loop: up the right lane, U-turn, back down the left lane. Returns arc-length sampler. */
-function laneLoop(pts, lane, w, yFn) {
-  const L = [], R = [];
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const nx = -Math.sin(ang), nz = Math.cos(ang);
-    R.push([pts[i][0] + nx * lane, pts[i][1] + nz * lane]);
-    L.push([pts[i][0] - nx * lane, pts[i][1] - nz * lane]);
-  }
-  const loop = [...R, ...L.reverse()];
-  loop.push(loop[0]);
-  const acc = [0];
-  for (let i = 1; i < loop.length; i++) acc.push(acc[i - 1] + Math.hypot(loop[i][0] - loop[i - 1][0], loop[i][1] - loop[i - 1][1]));
-  const total = acc.at(-1);
-  const ys = loop.map(([x, z]) => yFn(x, z));
-  return {
-    total,
-    at(s, out) {
-      s = ((s % total) + total) % total;
-      let lo = 0, hi = acc.length - 1;
-      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (acc[mid] <= s) lo = mid; else hi = mid; }
-      const t = (s - acc[lo]) / (acc[hi] - acc[lo] || 1);
-      out.x = loop[lo][0] + (loop[hi][0] - loop[lo][0]) * t;
-      out.z = loop[lo][1] + (loop[hi][1] - loop[lo][1]) * t;
-      out.y = ys[lo] + (ys[hi] - ys[lo]) * t;
-      out.dir = Math.atan2(loop[hi][1] - loop[lo][1], loop[hi][0] - loop[lo][0]);
-      return out;
-    },
-  };
-}
-
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); return q; };
 /** Tunic, shoulders and (unless the arms swing apart: armGeo) sleeves: tinted per instance by the villager's job. */
 function personGeo({ sleeves = true } = {}) {
@@ -199,9 +169,13 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     const pts = [];
     for (let sv = 16; sv <= pl.total - 16; sv += 6) { const [x, z] = pl.at(sv); pts.push([x, z]); }
     if (pts.length < 3) continue;
-    loops.push(laneLoop(pts, LANE, w, yFn));
+    const lp = laneLoop(pts, LANE, yFn);
+    lp.noLook = !roadsWithHouses.has(rd.id); // no houses to look at along it
+    loops.push(lp);
   }
-  loops.push(laneLoop(castle.courtyardLoop.map(([x, , z]) => [x, z]).concat([castle.courtyardLoop[0]].map(([x, , z]) => [x, z])), 0.01, w, () => CASTLE.ground + 0.17));
+  const yard = laneLoop(castle.courtyardLoop.map(([x, , z]) => [x, z]).concat([castle.courtyardLoop[0]].map(([x, , z]) => [x, z])), 0.01, () => CASTLE.ground + 0.17);
+  yard.noStops = yard.flat = true; // one lane, on the courtyard's paving
+  loops.push(yard);
 
   // Walkers per loop proportional to its length, evenly spaced (>= SPACING) and all moving at the
   // same speed, so no two ever touch; loops never cross each other.
@@ -212,6 +186,17 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   loops.forEach((l, li) => {
     const n = Math.min(capacity[li], Math.round((want * l.total) / totalLen));
     for (let j = 0; j < n; j++) walkers.push({ loop: li, s0: (j * l.total) / n, villager: walkers.length });
+  });
+  // owner 2026-12-04 ("pensa ad altri miglioramenti"): some stop to look at the houses and shop fronts, or two to chat
+  // (strolls.js); each one their own height and gait, a few old ones stooping with shorter steps and less swing of the arms
+  planStops(loops, walkers, { seed, walk: WALK });
+  walkers.forEach((wk, i) => {
+    const old = rand01(seed, 'old', i) < 0.12;
+    wk.size = 0.93 + 0.13 * rand01(seed, 'tall', i);
+    wk.amp = STRIDE * (old ? 0.72 : 0.9 + 0.2 * rand01(seed, 'amp', i));
+    wk.step = wk.size * strideLength(wk.amp); // the ground two steps cover, so the feet do not slide
+    wk.arm = old ? 0.45 : 0.75 + 0.5 * rand01(seed, 'arm', i);
+    wk.stoop = old ? 0.22 : 0.04 * rand01(seed, 'stoop', i);
   });
   const bodyIm = new THREE.InstancedMesh(personGeo({ sleeves: false }), M.people, Math.max(1, walkers.length));
   const headIm = new THREE.InstancedMesh(headGeo({ hands: false }), M.skin, Math.max(1, walkers.length));
@@ -242,32 +227,70 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   group.add(bodyIm, headIm, gearIm);
   const P = { x: 0, y: 0, z: 0, dir: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const leg = new THREE.Matrix4(), joint = new THREE.Matrix4(), rx = new THREE.Matrix4(), rz = new THREE.Matrix4();
-  /** Both legs (thigh and shin instances i*2, i*2+1) of a walker at matrix m, a stride at phase ph, amp 0 standing. */
-  const legsAt = (thighs, shins, i, m, ph, amp) => {
+  const BEND = 0.6; // hip to ankle, m
+  const ang = [{}, {}];
+  /** The hip and knee of both legs (+x leg first) at phase ph, amp 0 standing, as in stride() (work.js). */
+  const legAngles = (ph, amp) => {
     const sn = Math.sin(ph), cs = Math.cos(ph);
     [1, -1].forEach((p, k) => {
-      const hip = amp * (p * sn - 0.18), swing = Math.max(0, -p * cs);
-      const knee = amp * (2.1 * swing * swing + 0.25 * (1 - swing));
-      leg.copy(m).multiply(joint.makeTranslation(p * 0.09, 0.6, 0)).multiply(rx.makeRotationX(hip));
+      const swing = Math.max(0, -p * cs);
+      ang[k].hip = amp * (p * sn - 0.18);
+      ang[k].knee = amp * (2.1 * swing * swing + 0.25 * (1 - swing));
+      ang[k].bend = 0; // more knee for a foot on higher ground
+    });
+    return ang;
+  };
+  /** Both legs (thigh and shin instances i*2, i*2+1) of a walker at matrix m, a stride at phase ph, amp 0 standing. */
+  const legsAt = (thighs, shins, i, m, ph, amp, a = legAngles(ph, amp)) => {
+    [1, -1].forEach((p, k) => {
+      const { hip, knee, bend } = a[k];
+      leg.copy(m).multiply(joint.makeTranslation(p * 0.09, 0.6, 0)).multiply(rx.makeRotationX(hip - bend / 2));
       thighs.setMatrixAt(i * 2 + k, leg);
-      leg.multiply(joint.makeTranslation(0, -0.3, 0)).multiply(rx.makeRotationX(knee));
+      leg.multiply(joint.makeTranslation(0, -0.3, 0)).multiply(rx.makeRotationX(knee + bend));
       shins.setMatrixAt(i * 2 + k, leg);
     });
   };
+  const size = new THREE.Vector3(), body = new THREE.Matrix4(), tm = new THREE.Matrix4();
   updaters.push((t) => {
     walkers.forEach((wk, i) => {
-      const s = wk.s0 + t * WALK;
-      loops[wk.loop].at(s, P);
-      // the step follows the ground covered: two steps every STEP2 metres, each walker a little out of step with the next
-      const ph = (s / STEP2) * Math.PI * 2 + i * 0.7, sn = Math.sin(ph), cs = Math.cos(ph);
-      const bob = STRIDE * 0.09 * Math.abs(cs) - STRIDE * 0.02;
-      m4.compose(v3.set(P.x, P.y + bob, P.z), q.setFromEuler(e.set(0, -P.dir + Math.PI / 2, STRIDE * 0.06 * sn)), one);
-      bodyIm.setMatrixAt(i, m4); headIm.setMatrixAt(i, m4); gearIm.setMatrixAt(i, m4);
-      legsAt(thighIm, shinIm, i, m4, ph, STRIDE);
-      [1, -1].forEach((sx, k) => { // the +x arm forward while the +x leg is back
-        leg.copy(m4).multiply(joint.makeTranslation(sx * SHOULDER[0], SHOULDER[1], 0)).multiply(rz.makeRotationZ(sx * ARM_OUT))
-          .multiply(rx.makeRotationX(-sx * STRIDE * 0.9 * sn - STRIDE * 0.12));
-        sleeveIm.setMatrixAt(i * 2 + k, leg); handIm.setMatrixAt(i * 2 + k, leg);
+      const lp = loops[wk.loop], st = wk.stop;
+      const { k, s } = placeAt(lp, wk, t, WALK, P); // stopped: out of the lane, turned to the houses or to a friend
+      const yaw = -P.face + Math.PI / 2;
+      // the step follows the ground covered (two steps every wk.step m), each walker a little out of step with the next;
+      // shorter while slowing to a stop, and a couple of steps for the turn (owner 2026-12-04: no turning on the spot)
+      const amp = wk.amp * Math.max(k.speed, 0.55 * Math.sin(Math.PI * k.aside));
+      const ph = (s / wk.step) * Math.PI * 2 + i * 0.7 + k.aside * Math.PI * 2, sn = Math.sin(ph), cs = Math.cos(ph);
+      const a = legAngles(ph, amp);
+      // owner 2026-12-04: on a slope the body goes down to the lower foot and the higher foot's knee bends (before, one foot
+      // hung in the air and the other sank in); the castle's courtyard is flat
+      let y = P.y;
+      if (!lp.flat) {
+        y = yFn(P.x, P.z);
+        const c = Math.cos(yaw), sy = Math.sin(yaw);
+        const h = [1, -1].map((p, n) => {
+          const fx = p * 0.09 * wk.size, fz = (-0.3 * Math.sin(a[n].hip) - 0.3 * Math.sin(a[n].hip + a[n].knee)) * wk.size;
+          return Math.max(-0.2, Math.min(0.2, yFn(P.x + fx * c + fz * sy, P.z - fx * sy + fz * c) - y));
+        });
+        const base = Math.min(h[0], h[1]);
+        y += base;
+        h.forEach((d, n) => { a[n].bend = 2 * Math.acos(Math.max(0.5, 1 - (d - base) / (BEND * wk.size))); });
+      }
+      const bob = amp * (0.09 * Math.abs(cs) - 0.02);
+      const sway = amp * 0.06 * sn + (1 - k.speed) * 0.02 * Math.sin(t * 0.6 + i); // standing, the weight from foot to foot
+      m4.compose(v3.set(P.x, y + bob, P.z), q.setFromEuler(e.set(0, yaw, sway)), size.setScalar(wk.size));
+      // the body leans forward from the hips (the old ones stoop)
+      body.copy(m4).multiply(joint.makeTranslation(0, 0.6, 0)).multiply(rx.makeRotationX(wk.stoop)).multiply(tm.makeTranslation(0, -0.6, 0));
+      bodyIm.setMatrixAt(i, body); headIm.setMatrixAt(i, body); gearIm.setMatrixAt(i, body);
+      legsAt(thighIm, shinIm, i, m4, ph, amp, a);
+      // the arms swing against the legs; chatting, the one talking moves a hand; looking, some point at a house
+      const talk = st?.chat && st.lead !== k.half ? k.stand : 0;
+      const point = st?.point && k.half ? k.stand : 0;
+      [1, -1].forEach((sx, n) => { // the +x arm forward while the +x leg is back
+        let r = (-sx * 0.9 * sn - 0.12) * amp * wk.arm;
+        if (sx === 1) r += talk * (-0.55 - 0.3 * Math.sin(t * 5 + i)) - 1.35 * point;
+        leg.copy(body).multiply(joint.makeTranslation(sx * SHOULDER[0], SHOULDER[1], 0)).multiply(rz.makeRotationZ(sx * ARM_OUT))
+          .multiply(rx.makeRotationX(r));
+        sleeveIm.setMatrixAt(i * 2 + n, leg); handIm.setMatrixAt(i * 2 + n, leg);
       });
     });
     bodyIm.instanceMatrix.needsUpdate = headIm.instanceMatrix.needsUpdate = gearIm.instanceMatrix.needsUpdate = true;
@@ -513,7 +536,7 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     /** The castle's walking guards off (a wall watch shot has its own guards up there). */
     hideGuards(off) { gBody.visible = gHead.visible = gSpear.visible = !off; },
     /** The people walking the streets off (the night of the raid has its own people only). */
-    hideWalkers(off) { bodyIm.visible = headIm.visible = gearIm.visible = !off; },
+    hideWalkers(off) { for (const m of [bodyIm, headIm, gearIm, thighIm, shinIm, sleeveIm, handIm]) m.visible = !off; },
     /** Where villager `id` walks at time t (null if they have no walker). dir is smoothed over ~12 m. */
     walkerOf(id) {
       const wk = walkers.find((x) => x.villager === id);

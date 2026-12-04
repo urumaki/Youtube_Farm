@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { rig } from '../work.js';
 import { wearLevel } from '../levels.js';
 import { JOBS } from '../../../sim/tiers.js';
+import { rand01 } from '../../../sim/prng.js';
 
 /** A person with walking legs (faces +z). */
 export function person(M, color) {
@@ -22,7 +23,20 @@ export function castPerson(M, color, c) {
   const P = person(M, color);
   const lv = c && Number.isInteger(c.id) ? castLevel(c.id, c.job) : null;
   if (lv?.level) wearLevel(P, lv, M, { crowd: true });
+  gait(P, c && Number.isInteger(c.id) ? c.id : `extra${extras++}`);
   return P;
+}
+
+/**
+ * Owner 2026-12-04 ("pensa ad altri miglioramenti"): not everyone the same height or the same walk. A villager keeps theirs
+ * (from their id): a little taller or shorter, a longer or shorter swing of the arms, a bouncier or flatter step; about one
+ * in eight walks like an old villager, stooping, with short steps. stride() (work.js) walks with it.
+ */
+let extras = 0;
+export function gait(P, key) {
+  const r = (k) => rand01('gait', key, k), old = r('old') < 0.12;
+  P.gait = { size: 0.95 + 0.1 * r('size'), step: old ? 0.75 : 0.92 + 0.16 * r('step'), arm: old ? 0.5 : 0.8 + 0.4 * r('arm'), bob: 0.8 + 0.4 * r('bob'), stoop: old ? 0.2 : 0.04 * r('stoop') };
+  P.root.scale.setScalar(P.gait.size);
 }
 
 // Legs and arms swing, the walk and the run (work.js, next to the rig whose joints they turn); legPose: a leg posed by hand

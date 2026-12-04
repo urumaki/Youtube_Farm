@@ -119,3 +119,43 @@ test('walking and running with the joints: arms against legs, a run with both fe
   assert.equal(P.legs[0].userData.knee.rotation.x, 0);
   assert.equal(P.legs[1].userData.knee.rotation.x, 0);
 });
+
+test('standing breathes and shifts its weight, turning on the spot steps, a slope bends the higher knee, each villager their own gait (owner 2026-12-04)', async () => {
+  const { fakeMaterials } = await import('./helpers/scene.js');
+  const { person, castPerson, stride } = await import('../src/render/scene/stories/common.js');
+  const { setStrideClock } = await import('../src/render/scene/work.js');
+  const M = fakeMaterials();
+  try {
+    // standing: the knees and the hips' tilt change slowly over time; walking, the clock changes nothing
+    const P = person(M, '#777777');
+    const knees = [];
+    for (let t = 0; t < 14; t += 0.5) { setStrideClock(t); P.root.position.y = 0; stride(P, 0, 0); knees.push(P.legs[0].userData.knee.rotation.x - P.legs[1].userData.knee.rotation.x); }
+    assert.ok(Math.max(...knees) > 0.1 && Math.min(...knees) < -0.1, 'the weight goes from foot to foot');
+    const walkAt = (t) => { setStrideClock(t); stride(P, 1, 0.45); return P.legs[0].userData.knee.rotation.x; };
+    assert.equal(walkAt(3), walkAt(9));
+    // turning a quarter turn in half a second: the legs step; standing still they barely move
+    const T = person(M, '#777777');
+    let most = 0;
+    for (let f = 0; f <= 30; f++) {
+      setStrideClock(20 + f / 30);
+      T.root.rotation.y = Math.min(1, f / 15) * (Math.PI / 2);
+      stride(T, 0, 0);
+      most = Math.max(most, Math.abs(T.legs[0].rotation.x - T.legs[1].rotation.x));
+    }
+    assert.ok(most > 0.2, `turning, the legs apart by ${most.toFixed(2)}`);
+    // on ground rising toward +x: down to the -x foot, the +x knee bent
+    const S = person(M, '#777777');
+    setStrideClock(0);
+    S.root.updateMatrixWorld(true);
+    S.root.position.y = 0;
+    stride(S, 0, 0, { ground: (x) => 0.4 * x });
+    assert.ok(Math.abs(S.root.position.y + 0.036) < 0.01, `root at ${S.root.position.y}`);
+    assert.ok(S.legs[1].userData.knee.rotation.x > S.legs[0].userData.knee.rotation.x + 0.5, 'the uphill knee bends');
+    // each named villager their own size and walk, the same every day
+    const a = castPerson(M, '#777777', { id: 12, job: 'baker' }), b = castPerson(M, '#777777', { id: 12, job: 'baker' });
+    assert.deepEqual(a.gait, b.gait);
+    const sizes = Array.from({ length: 40 }, (_, id) => castPerson(M, '#777777', { id, job: 'baker' }).gait.size);
+    assert.ok(Math.min(...sizes) >= 0.95 && Math.max(...sizes) <= 1.05 && Math.max(...sizes) - Math.min(...sizes) > 0.05);
+    assert.ok(Array.from({ length: 80 }, (_, id) => castPerson(M, '#777777', { id, job: 'baker' }).gait.stoop).some((s) => s > 0.15), 'some old villagers stoop');
+  } finally { setStrideClock(0); }
+});

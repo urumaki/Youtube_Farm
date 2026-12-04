@@ -19,6 +19,7 @@ const merged = (parts) => mergeGeometries(parts.map(flat));
  * A person with arms on shoulder pivots so they can swing tools. Faces +z.
  * seated: hips at seat height (0.47), thighs forward and shins down to the floor (for benches).
  */
+let rigCount = 0;
 export function rig(M, color, { seated = false, walk = false, ground = false } = {}) {
   const root = new THREE.Group();
   const body = new THREE.Group(); // bends at the hips
@@ -111,7 +112,8 @@ export function rig(M, color, { seated = false, walk = false, ground = false } =
     }
   };
   const P = { root, body, r: arm(1), l: arm(-1), legs: walkLegs, tunic, hat, head, legs2 };
-  if (walkLegs) settleAfterStride(P);
+  if (walkLegs) { settleAfterStride(P); P.seed = (rigCount++ * 2.39996) % (Math.PI * 2); } // stride()'s idle, out of step
+  P.gait = null; // stride(): a person's own size and gait (stories/common.js castPerson)
   dress(P, color, M, { seated, ground });
   return P;
 }
@@ -162,20 +164,33 @@ function settleAfterStride(P) {
  * knee driven up in front, the heel kicked up behind, both feet off the ground between steps, the elbows bent and pumping,
  * the body leaning forward.
  */
-export function stride(P, ph, amp, { arms = true } = {}) {
+export function stride(P, ph, amp, { arms = true, ground = null } = {}) {
+  const G = P.gait || NO_GAIT;
+  // turning on the spot: a few short steps (owner 2026-12-04: they turned round on still feet)
+  const turn = turnSteps(P);
+  ph += turn.ph;
+  amp = Math.max(amp, turn.amp);
+  // a person's own gait: an old villager's shorter step, a taller one's longer; the phase still follows the ground covered
+  const a = amp * G.step;
+  if (amp > 1e-3) ph *= strideLength(amp) / (G.size * strideLength(a));
+  amp = a;
   const s = Math.sin(ph), c = Math.cos(ph);
   const run = THREE.MathUtils.clamp((amp - 0.55) / 0.3, 0, 1);
+  // standing (owner 2026-12-04): breathing, and the weight going slowly from foot to foot, the other knee easing
+  const still = 1 - THREE.MathUtils.clamp(amp / 0.15, 0, 1), T = strideClock + (P.seed || 0) * 3;
+  const shift = still * Math.sin(T * 0.5), breath = still * Math.sin(T * 1.8);
   // (each value is remembered: a scene that poses the joint by hand afterwards gets it straight again, settleAfterStride)
   const set = (o, v) => { o.rotation.x = v; o.userData.strideAt = o.rotation.x; o.userData.poseAt = undefined; };
   P.legs.forEach((leg, i) => {
     const p = i ? -1 : 1; // leg 0 goes back while sin(ph) > 0, leg 1 forward
+    const ease = 0.16 * Math.max(0, (i ? 1 : -1) * shift); // the leg off the weight (the hips tip up on its side)
     // +x: the leg back; a longer reach forward (running, a shorter one: the thigh drives up with the knee bent instead)
-    const hip = amp * p * s * (1 - 0.28 * run) - amp * 0.18 * (1 - run) - 0.1 * run;
+    const hip = amp * p * s * (1 - 0.28 * run) - amp * 0.18 * (1 - run) - 0.1 * run - ease / 2;
     const swing = Math.max(0, -p * c); // the leg coming forward, off the ground
     const behind = Math.max(0, p * s), front = Math.max(0, -p * s);
     set(leg, hip);
     const knee = leg.userData.knee, foot = leg.userData.foot;
-    const k = amp * (2.1 * swing * swing + (0.25 + 0.2 * run) * (1 - swing) + run * (2.2 * behind + 1.1 * front) * swing);
+    const k = amp * (2.1 * swing * swing + (0.25 + 0.2 * run) * (1 - swing) + run * (2.2 * behind + 1.1 * front) * swing) + ease;
     if (knee) set(knee, k);
     // the foot stays near flat on the ground: it follows neither the thigh nor the shin (heel strike in front, toe-off
     // behind); running, it hangs from the shin while the leg swings through
@@ -183,26 +198,78 @@ export function stride(P, ph, amp, { arms = true } = {}) {
   });
   if (arms) {
     for (const [arm, p] of [[P.r, 1], [P.l, -1]]) {
-      const fwd = amp * 0.9 * p * s; // P.r (+x) forward with leg 0 (-x)
-      arm.g.rotation.x = fwd - amp * 0.12 - 0.15 * run;
+      const fwd = amp * 0.9 * p * s * G.arm; // P.r (+x) forward with leg 0 (-x)
+      arm.g.rotation.x = fwd - amp * 0.12 - 0.15 * run + 0.03 * breath * p;
       arm.g.userData.strideAt = arm.g.rotation.x;
       if (arm.elbow) {
-        const reach = Math.max(0, -fwd / Math.max(amp, 1e-6)); // 0 back .. 0.9 forward
-        arm.elbow.rotation.x = THREE.MathUtils.lerp(-amp * (0.35 + 0.55 * reach), -1.3 - 0.3 * reach, run);
+        const reach = Math.max(0, -fwd / Math.max(amp * G.arm, 1e-6)); // 0 back .. 0.9 forward
+        arm.elbow.rotation.x = THREE.MathUtils.lerp(-amp * (0.35 + 0.55 * reach), -1.3 - 0.3 * reach, run) - 0.12 * still;
         arm.elbow.userData.strideAt = arm.elbow.rotation.x;
       }
     }
   }
   // walking, up over the standing leg; running, up in the air between steps, down on the standing leg
-  P.root.position.y += (1 - run) * amp * (0.09 * Math.abs(c) - 0.02) + run * amp * (0.05 * Math.abs(s) - 0.015);
-  P.root.rotation.z = amp * 0.06 * s * (1 - 0.6 * run); // the hips sway over the standing foot
+  P.root.position.y += G.bob * ((1 - run) * amp * (0.09 * Math.abs(c) - 0.02) + run * amp * (0.05 * Math.abs(s) - 0.015));
+  P.root.rotation.z = amp * 0.06 * s * (1 - 0.6 * run) + 0.03 * shift; // the hips sway over the standing foot
   P.root.userData.strideAt = P.root.rotation.z;
+  if (ground) plantFeet(P, ground, set);
   // the lean and the shoulders' turn, added to the body's own pose (and the last frame's taken off, if the scene left it)
   const b = P.body, prev = b.userData.strideAdd;
   if (prev) { if (b.rotation.x === prev.atX) b.rotation.x -= prev.x; if (b.rotation.y === prev.atY) b.rotation.y -= prev.y; }
-  const lx = 0.05 * amp * (1 - run) + 0.22 * run, ly = 0.12 * amp * s * (1 - 0.5 * run);
+  const lx = 0.05 * amp * (1 - run) + 0.22 * run + G.stoop + 0.012 * breath, ly = 0.12 * amp * s * (1 - 0.5 * run);
   b.rotation.x += lx; b.rotation.y += ly;
   b.userData.strideAdd = { x: lx, y: ly, atX: b.rotation.x, atY: b.rotation.y };
+}
+
+const NO_GAIT = { size: 1, step: 1, arm: 1, bob: 1, stoop: 0 };
+let strideClock = 0;
+/** The render's time (main.js, each frame): stride() breathes and turns with it. */
+export function setStrideClock(t) { strideClock = t; }
+
+/**
+ * The steps of a person turning on the spot, from how far root.rotation.y turned since the last frame: about two steps
+ * for a quarter turn. Only between frames of one render (the clock moving on by less than 0.2 s); a jump (a cut, a still)
+ * resets it.
+ */
+function turnSteps(P) {
+  const st = (P.turn ||= { yaw: undefined, t: undefined, amp: 0, ph: 0 });
+  const y = P.root.rotation.y, dt = strideClock - (st.t ?? -1);
+  if (dt === 0) return st; // a second call in the same frame
+  if (st.yaw !== undefined && dt > 0 && dt < 0.2) {
+    let dy = Math.atan2(Math.sin(y - st.yaw), Math.cos(y - st.yaw));
+    if (Math.abs(dy) / dt > 9) dy = 0; // a cut, not a turn
+    st.ph += Math.abs(dy) * 4;
+    st.amp += (THREE.MathUtils.clamp(Math.abs(dy) / dt / 2.5, 0, 1) * 0.28 - st.amp) * Math.min(1, dt * 8);
+  } else st.amp = 0;
+  st.yaw = y; st.t = strideClock;
+  return st;
+}
+
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+/**
+ * On sloping ground (`ground(x, z)`: the height there, world): the person down to the lower foot, the higher foot's knee
+ * bent (owner 2026-12-04: one foot hung in the air, the other sank in). Only for someone standing on that ground.
+ */
+function plantFeet(P, ground, set) {
+  _m.compose(P.root.position, _q.setFromEuler(P.root.rotation), P.root.scale);
+  if (P.root.parent) _m.premultiply(P.root.parent.matrixWorld);
+  _v.setFromMatrixPosition(_m);
+  const h0 = ground(_v.x, _v.z);
+  if (Math.abs(_v.y - h0) > 0.3) return;
+  const h = P.legs.map((leg) => {
+    const k = leg.userData.knee?.rotation.x || 0;
+    _v.set(leg.position.x, 0, -0.3 * Math.sin(leg.rotation.x) - 0.3 * Math.sin(leg.rotation.x + k)).applyMatrix4(_m);
+    return THREE.MathUtils.clamp(ground(_v.x, _v.z) - h0, -0.2, 0.2);
+  });
+  const base = Math.min(...h), sy = new THREE.Vector3().setFromMatrixScale(_m).y || 1;
+  P.root.position.y += base / sy;
+  P.legs.forEach((leg, i) => {
+    const bend = 2 * Math.acos(Math.max(0.5, 1 - (h[i] - base) / (0.6 * sy)));
+    if (!bend) return;
+    set(leg, leg.rotation.x - bend / 2);
+    if (leg.userData.knee) set(leg.userData.knee, leg.userData.knee.rotation.x + bend);
+    if (leg.userData.foot) set(leg.userData.foot, leg.userData.foot.rotation.x - bend / 2);
+  });
 }
 
 /** Ground covered by one stride() cycle (two steps) at `amp`, in metres: ph = distance / strideLength(amp) * 2 pi. */

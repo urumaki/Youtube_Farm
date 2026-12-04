@@ -7,7 +7,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { visitItem } from '../../sim/featured.js';
 import { toolGeo } from './work.js';
 import { sword } from './drills.js';
-import { person, stride, strideLength, ease, clamp01 } from './stories/common.js';
+import { person, gait, stride, strideLength, ease, clamp01 } from './stories/common.js';
 
 const lerp = THREE.MathUtils.lerp;
 // the guest receives it from the host / the guest brings it and puts it down
@@ -39,6 +39,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   const start = stand.clone().addScaledVector(perp, 3.2).addScaledVector(dir, 0.5);
   start.y = yFn(start.x, start.z);
   const G = person(M, JOBS[guest.job]?.color || '#7a6a55');
+  gait(G, Number.isInteger(guest.id) ? guest.id : `guest-${guest.job}`); // their own height and walk (stories/common.js)
   group.add(G.root);
   const givenKind = GIVEN[pair] || (pair === 'tools' ? TOOL_FOR[guest.job] || 'hammer' : pair === 'visit' ? visitItem(hostJob) : null);
   const broughtKind = BROUGHT[pair] || null;
@@ -72,7 +73,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
       // owner 2026-12-04: the steps follow the ground covered (the feet slid while the guest sped up and slowed down), and
       // they shorten as the guest slows to a stop instead of ending mid-stride
       const x = clamp01(u / ARRIVE), pace = Math.min(1, 1.6 * 4 * x * (1 - x));
-      stride(G, ((walk * start.distanceTo(stand)) / strideLength(0.5)) * Math.PI * 2, u < ARRIVE ? 0.5 * pace : 0, { arms: !brought });
+      stride(G, ((walk * start.distanceTo(stand)) / strideLength(0.5)) * Math.PI * 2, u < ARRIVE ? 0.5 * pace : 0, { arms: !brought, ground: yFn });
       if (brought) {
         // carried in front with both hands, then put down at the host's feet
         const down = clamp01((u - GIVE) / (PASS - GIVE));

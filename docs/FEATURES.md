@@ -879,6 +879,22 @@ Add new owner decisions here.
   logs, crouching, the barrel leap); the knees go straight again when the hips are next turned without it. The town's
   walkers (`life.js`) have sleeves and hands that swing against the legs; the walking wall guards step too.
   Test: `node --test --test-name-pattern="walking" tests/clip.test.js`; stills `--gallery "messenger:letter,carpenter:cart,jester+baker:square"`.
+- More life in the walk (owner 2026-12-04, "continua con i 5 miglioramenti"):
+  - Standing still (`stride(P, ph, 0)`): breathing, and the weight going slowly from foot to foot with the other knee easing
+    (the render's clock: `setStrideClock(t)`, set by `main.js` each frame).
+  - Turning on the spot: a couple of short steps for a quarter turn, from how far the person turned since the last frame
+    (`turnSteps`); a cut or a single still resets it.
+  - Each villager their own height (0.95-1.05) and walk (arm swing, bounce), from their id (`gait()` in
+    `stories/common.js`, used by `castPerson` and the visiting guest); about one in eight walks like an old villager,
+    stooping, with short steps. The steps still follow the ground covered.
+  - On a slope (`stride(..., { ground })`, the visiting guest): the body goes down to the lower foot and the higher foot's
+    knee bends. The town's walkers do the same on the streets (not in the flat castle courtyard).
+  - The town's walkers (`life.js`, `strolls.js`): each their own height and gait, a few old ones stooping; some stop to look
+    at the houses and shop fronts on their side (stepping out of the lane, turning to them, some pointing), and two meeting
+    from the two lanes of a street stop face to face and chat, one moving a hand, then the other. The stopper steps 0.85 m
+    out of the lane while the ones behind pass, and walks on half a gap behind its old place, so no two walkers ever come
+    closer than 0.8 m. On a road without houses (`noLook`) they only stop to chat. `hideWalkers` now hides their legs, arms and hands too (they were left showing, alone).
+  - Tests: `node --test tests/strolls.test.js`, `node --test --test-name-pattern="standing breathes" tests/clip.test.js`.
 - Shops (owner 2026-11-25): the trades with no workplace of their own work at shop fronts on the street side of houses,
   several per trade, each with a number of workers that fits it (`src/sim/shops.js`, `SHOP_SIZE`): carpenter 5 (22 shops
   at 3,210 subscribers), tax collector 4 (6: the first group at the Counting House), cook 3 (3), barber 1 (2), brewer 2

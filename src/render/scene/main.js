@@ -13,7 +13,7 @@ import { buildLife } from './life.js';
 import { buildEnvironment } from './env.js';
 import { makePlan, evaluate, indoorScene, barScene, dungeonScene, mineScene, courtScene, AWAY_VARIANTS } from './timeline.js';
 import { createOverlay } from './overlay.js';
-import { buildWorkScene, sceneOf, rig } from './work.js';
+import { buildWorkScene, sceneOf, rig, setStrideClock } from './work.js';
 import { buildCaravan } from './caravan.js';
 import { buildTavernInterior } from './tavern.js';
 import { buildChurchInterior } from './church.js';
@@ -665,6 +665,7 @@ function setFov(camera, fov) {
 const povEye = new THREE.Vector3(), povHand = new THREE.Vector3();
 
 function applyFrame(ctx, t) {
+  setStrideClock(t); // the walkers' breathing and turning (work.js stride)
   const { plan, camera, env, castle, animated, buildings, life, water, M, houses, nature, overlay, renderer } = ctx;
   for (const ws of ctx.works || []) {
     // exactly its own shot: no margin, or the two overlap at the cut from one to the other
