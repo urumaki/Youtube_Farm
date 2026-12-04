@@ -31,13 +31,13 @@ test('at most 5 hashtags per video, none repeated', () => {
 const sample = () => ({ state: { day: 3, date: '2026-10-16', subscriberCount: 87 }, diff: { delta: 11 } });
 
 test('the title: the day, the new villagers, the kingdom (owner 2026-10-30)', () => {
-  assert.equal(metadata(sample()).title, 'Day 3: +11 villagers — 87 in the kingdom 👑' + SH);
-  assert.equal(metadata({ ...sample(), diff: { delta: -4 } }).title, 'Day 3: -4 villagers — 87 in the kingdom 👑' + SH);
+  assert.equal(metadata(sample()).title, 'Day 3: +11 villagers — 87 in the kingdom' + SH);
+  assert.equal(metadata({ ...sample(), diff: { delta: -4 } }).title, 'Day 3: -4 villagers — 87 in the kingdom' + SH);
   assert.ok(metadata(sample()).title.length <= 100, 'YouTube cuts titles at 100 characters');
   // owner 2026-11-17: the count reads the same (rounded to tens): the villagers named today, never +0
-  assert.equal(metadata({ ...sample(), diff: { delta: 0, named: [{}, {}, {}] } }).title, 'Day 3: 3 new villagers — 87 in the kingdom 👑' + SH);
-  assert.equal(metadata({ ...sample(), diff: { delta: 0, named: [{}] } }).title, 'Day 3: 1 new villager — 87 in the kingdom 👑' + SH);
-  assert.equal(metadata({ ...sample(), diff: { delta: 0 } }).title, 'Day 3: 87 in the kingdom 👑' + SH);
+  assert.equal(metadata({ ...sample(), diff: { delta: 0, named: [{}, {}, {}] } }).title, 'Day 3: 3 new villagers — 87 in the kingdom' + SH);
+  assert.equal(metadata({ ...sample(), diff: { delta: 0, named: [{}] } }).title, 'Day 3: 1 new villager — 87 in the kingdom' + SH);
+  assert.equal(metadata({ ...sample(), diff: { delta: 0 } }).title, 'Day 3: 87 in the kingdom' + SH);
 });
 
 test('publish uploads to YouTube once per day', async () => {
@@ -85,8 +85,8 @@ test('scheduled publishing time', () => {
 
 test('the two days of the night raid say what happened in the title (owner 2026-10-30)', () => {
   const day = (step) => metadata({ ...sample(), diff: { ...sample().diff, story: { id: 'raid', step } } }).title;
-  assert.equal(day('attack'), 'Day 3: The kingdom was attacked tonight 🔥 +11 villagers — 87 in the kingdom 👑' + SH);
-  assert.equal(day('rescue'), 'Day 3: The guards brought them home 🛡️ +11 villagers — 87 in the kingdom 👑' + SH);
+  assert.equal(day('attack'), 'Day 3: The kingdom was attacked tonight — +11 villagers — 87 in the kingdom' + SH);
+  assert.equal(day('rescue'), 'Day 3: The guards brought them home — +11 villagers — 87 in the kingdom' + SH);
   assert.ok(day('attack').length <= 100 && day('rescue').length <= 100);
 });
 
@@ -105,7 +105,7 @@ test('the description tells how the gold works; the Treasury decree has its titl
   const m = metadata({ state: { day: 47, subscriberCount: 3210 }, diff: { delta: 0, story: { id: 'treasury' } } });
   assert.ok(m.description.includes(COINS_LINE));
   assert.ok(COINS_LINE.includes('!give') && COINS_LINE.includes('!buy sign') && COINS_LINE.includes('10 gold') && COINS_LINE.includes('!upgrade'));
-  assert.ok(m.title.startsWith('Day 47: The Royal Treasury opens 🪙 '), m.title);
+  assert.ok(m.title.startsWith('Day 47: The Royal Treasury opens '), m.title);
 });
 
 test('the Crusade announcement says it in the title and asks the guards to join (owner 2026-12-04)', async () => {
@@ -115,11 +115,18 @@ test('the Crusade announcement says it in the title and asks the guards to join 
   assert.ok(m.title.length <= 100, m.title);
 });
 
-test('the descriptions have no emoji (owner 2026-12-04)', async () => {
+test('the titles and descriptions have no emoji (owner 2026-12-04)', async () => {
   const { metadata } = await import('../src/publish/index.js');
   const emoji = /\p{Extended_Pictographic}/u;
-  for (const diff of [{ delta: 3 }, { delta: 0, story: { id: 'crusade', step: 'quest' } }, { delta: 0, timelapse: true }]) {
+  const stories = [['raid', 'attack'], ['raid', 'rescue'], ['joust', 'results'], ['dayinlife'], ['escape'], ['eclipse'], ['brawl'],
+    ['ambush', 'ambush'], ['ambush', 'rescue'], ['crusade', 'announce'], ['crusade', 'quest'], ['treasury'], ['football', 'announce'],
+    ['football', 'match'], ['guild', 'announce'], ['guild', 'contest'], ['treasure', 'breach'], ['treasure', 'tunnel'], ['treasure', 'gold'],
+    ['smugglers', 'watch'], ['smugglers', 'chase']];
+  const diffs = [{ delta: 3 }, { delta: 0, timelapse: true }, ...stories.map(([id, step]) => ({ delta: 0, story: { id, step, rounds: [1], winner: 'blue' } }))];
+  for (const diff of diffs) {
     const m = metadata({ state: { day: 50, subscriberCount: 3230 }, diff });
+    assert.ok(!emoji.test(m.title), m.title);
+    assert.ok(!/\s{2}|\s$/.test(m.title), JSON.stringify(m.title));
     assert.ok(!emoji.test(m.description), m.description);
   }
 });

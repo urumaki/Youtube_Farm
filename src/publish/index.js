@@ -36,33 +36,34 @@ function withHashtags({ state, diff }) {
   const d = diff.delta;
   // owner 2026-11-11: every 30th day the video is the time-lapse of the last 30 days
   if (diff.timelapse) {
-    return { title: `Day ${state.day}: 30 days of the kingdom in 30 seconds ⏳ ${state.subscriberCount.toLocaleString('en-US')} villagers 👑 #shorts`,
+    return { title: `Day ${state.day}: 30 days of the kingdom in 30 seconds — ${state.subscriberCount.toLocaleString('en-US')} villagers #shorts`,
       description: `${INTRO}\n\nThirty days of the town growing, in thirty seconds.\n\n${JOIN}\n${DESCRIPTION_TAGS} #timelapse`,
       tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'timelapse', 'shorts'] };
   }
   // owner 2026-10-30: back to the day's numbers (the hook-first titles of 2026-10-29 did worse)
   // owner 2026-10-30: the two days of the night raid say what happened first
-  const raid = diff.story?.id === 'raid' ? { attack: 'The kingdom was attacked tonight 🔥 ', rescue: 'The guards brought them home 🛡️ ' }[diff.story.step] || ''
-    : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? 'The Grand Joust ⚔️ ' // owner 2026-11-01
-    : diff.story?.id === 'dayinlife' ? 'A day as a Scholar 📜 '
-    : diff.story?.id === 'escape' ? 'The prisoners escaped! ⛓️ ' // owner 2026-11-05
-    : diff.story?.id === 'eclipse' ? 'The sun went dark at noon 🌑 '
-    : diff.story?.id === 'brawl' ? 'A brawl broke out in the tavern 🍺 ' // owner 2026-11-17
+  const raid = diff.story?.id === 'raid' ? { attack: 'The kingdom was attacked tonight', rescue: 'The guards brought them home' }[diff.story.step] || ''
+    : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? 'The Grand Joust' // owner 2026-11-01
+    : diff.story?.id === 'dayinlife' ? 'A day as a Scholar'
+    : diff.story?.id === 'escape' ? 'The prisoners escaped!' // owner 2026-11-05
+    : diff.story?.id === 'eclipse' ? 'The sun went dark at noon'
+    : diff.story?.id === 'brawl' ? 'A brawl broke out in the tavern' // owner 2026-11-17
     // owner 2026-11-13: the ambush in the forest, a cliffhanger, then the rescue
-    : diff.story?.id === 'ambush' ? { ambush: 'Bandits attacked the royal cart 🗡️ ', rescue: 'The cavalry came just in time 🐎 ' }[diff.story.step] || ''
-    // owner 2026-12-04: the call for Crusaders asks for "!join" in the title too
-    : diff.story?.id === 'crusade' ? { announce: 'A Crusade tomorrow! Guards: comment !join ⚔️ ', quest: 'The Crusaders found the Golden Apple 🍎 ' }[diff.story.step] || ''
-    : diff.story?.id === 'treasury' ? 'The Royal Treasury opens 🪙 ' // owner 2026-12-01
+    : diff.story?.id === 'ambush' ? { ambush: 'Bandits attacked the royal cart', rescue: 'The cavalry came just in time' }[diff.story.step] || ''
+    // owner 2026-12-04: the call for Crusaders asks for "!join" in the title too; no emoji in any title
+    : diff.story?.id === 'crusade' ? { announce: 'A Crusade tomorrow! Guards: comment !join', quest: 'The Crusaders found the Golden Apple' }[diff.story.step] || ''
+    : diff.story?.id === 'treasury' ? 'The Royal Treasury opens' // owner 2026-12-01
     // owner 2026-11-23: the four new events
-    : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join ⚽ ', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football ⚽ ` }[diff.story.step] || ''
-    : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen 🔨 ', contest: 'A new Master of the Guild 🏅 ' }[diff.story.step] || ''
-    : diff.story?.id === 'treasure' ? { breach: 'The miners found a secret tunnel ⛏️ ', tunnel: 'Trapped under the kingdom ⛏️ ', gold: 'Treasure in the Mine! 💰 ' }[diff.story.step] || ''
-    : diff.story?.id === 'smugglers' ? { watch: 'Smugglers in the harbour at midnight 🌙 ', chase: 'The smugglers ended up in the sea 🌊 ' }[diff.story.step] || '' : '';
+    : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football` }[diff.story.step] || ''
+    : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen', contest: 'A new Master of the Guild' }[diff.story.step] || ''
+    : diff.story?.id === 'treasure' ? { breach: 'The miners found a secret tunnel', tunnel: 'Trapped under the kingdom', gold: 'Treasure in the Mine!' }[diff.story.step] || ''
+    : diff.story?.id === 'smugglers' ? { watch: 'Smugglers in the harbour at midnight', chase: 'The smugglers ended up in the sea' }[diff.story.step] || '' : '';
   // owner 2026-11-17: YouTube shows the count rounded to tens above 1,000, so a day can read +0 while people came: then the
   // title counts the villagers named today ("3 new villagers"), or leaves the change out when nobody was
   const n = (diff.named || []).length;
-  const change = d !== 0 ? `${d > 0 ? '+' : ''}${d} villagers — ` : n ? `${n} new villager${n === 1 ? '' : 's'} — ` : '';
-  const title = `Day ${state.day}: ${raid}${change}${state.subscriberCount} in the kingdom 👑 #shorts`;
+  const change = d !== 0 ? `${d > 0 ? '+' : ''}${d} villagers` : n ? `${n} new villager${n === 1 ? '' : 's'}` : '';
+  // owner 2026-12-04: no emoji; the day's event, the change and the count apart, with a dash between
+  const title = `Day ${state.day}: ${[raid, change, `${state.subscriberCount} in the kingdom`].filter(Boolean).join(' — ')} #shorts`;
   const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
   return { title, description, tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'shorts'] };
 }

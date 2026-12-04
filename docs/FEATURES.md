@@ -372,7 +372,7 @@ Add new owner decisions here.
   Knight at their head." / "Two guards answered the call. Shields up!" / "An old mausoleum, forgotten for a hundred
   years. The door creaks open..." / "Bandits! Four of them, guarding the relic!" / "Down they go, out cold!" / "The
   Golden Apple! The lost relic is ours!" / "The whole town cheers its Crusaders home!". Title "Day N: The Crusaders found
-  the Golden Apple 🍎 ..."; the call's day "Day N: A Crusade tomorrow! Guards: comment !join ⚔️ ..." (owner 2026-12-04). Test: `npm run render -- --real --subs N --story crusade:quest --stills 1.5,3.5,5.5,8.5,10.8,13,15.5,17.8,21`.
+  the Golden Apple 🍎 ..."; the call's day "Day N: A Crusade tomorrow! Guards: comment !join — ..." (owner 2026-12-04). Test: `npm run render -- --real --subs N --story crusade:quest --stills 1.5,3.5,5.5,8.5,10.8,13,15.5,17.8,21`.
   The ambush in the forest (owner 2026-11-13; story `ambush`, `stories/ambush.js`): two days that both take the whole video
   (`takeover: true`, `AMBUSH_SHOTS`), the second the very next day (`urgent`). From 500, with four named guards, no rain or
   snow, never on a day a building must be shown, nor the day before a calendar event or a time-lapse; cooldown 30, weight 3.
@@ -891,7 +891,10 @@ Add new owner decisions here.
   blocks: what the kingdom is ("Subscriber Kingdom is a medieval town where every subscriber is one villager..."), how to
   join (subscribe; comment and a villager takes your name; say the job you want), then the gold (`COINS_LINE`: 10 gold a
   video commented, then one line each for !give, !buy sign and !upgrade). The time-lapse has the first two blocks and a line
-  on the thirty days. The titles keep their emoji.
+  on the thirty days.
+- Titles without emoji (owner 2026-12-04, tested): the day's event, the change and the count apart, a dash between them:
+  "Day 50: The Crusaders found the Golden Apple — +10 villagers — 3230 in the kingdom"; a day with no event "Day 50: 1 new
+  villager — 3230 in the kingdom". The titles quoted elsewhere in this file show the emoji they had before.
 - Title (owner 2026-10-29, `metadata` in `src/publish/index.js`): the hook first for new viewers, the numbers after:
   "Your name could be in this kingdom 👑 Day 14 · +70 villagers #shorts" (before: "Day 14: +70 villagers — 2310 in the kingdom 👑").
   Tried on 2026-10-29 with the day first ("Day 14 · Your name could be in this kingdom 👑 +140 villagers #shorts"):
