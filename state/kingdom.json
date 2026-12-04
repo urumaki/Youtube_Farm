@@ -22983,7 +22983,7 @@
    "name": "DiesAlotol",
    "author": "UCVPx1LGlXgFO-61as1pXljQ",
    "day": 19,
-   "job": "farmer",
+   "job": "hunter",
    "requestDay": 50,
    "seenDay": 50
   },
@@ -24382,9 +24382,10 @@
    "author": "UCFIl2IGDFyeGqvKORLFFL8g",
    "seenDay": 50,
    "day": 37,
-   "job": "carpenter",
+   "job": "guard",
    "requestDay": 50,
-   "brawlDay": 42
+   "brawlDay": 42,
+   "bow": true
   },
   "1136": {
    "name": "ajscroggins137",

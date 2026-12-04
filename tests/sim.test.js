@@ -2197,6 +2197,15 @@ test('requests: own armies burning the kingdom, fighting in the dungeon (owner 2
   assert.deepEqual(wantsFromText('can I be thrown in the dungeon?'), ['prisoner']);
 });
 
+test('requests: a sharpshooter, asking someone else, what others do (owner 2026-12-04, comments of 12-03 paraphrased)', async () => {
+  const { wantsFromText } = await import('../src/sim/requests.js');
+  assert.deepEqual(wantsFromText('I would like to be a sharpshooter and ask the carpenter to build me a catapult'), ['archer']);
+  assert.deepEqual(wantsFromText('can I be a marksman?'), ['archer']);
+  assert.deepEqual(wantsFromText('could I raise geese? it adds to what the farmers grow. I am a hunter and can mind the animals'), ['hunter']);
+  assert.deepEqual(wantsFromText('can you tell the baker to bake more bread'), []);
+  assert.deepEqual(wantsFromText('can I be a farmer like the other farmers'), ['farmer']);
+});
+
 test('story casts: who commented in the last days first, the ones not cast lately before them (owner 2026-12-01)', async () => {
   const { storyFor, markCast } = await import('../src/sim/stories.js');
   const { state: s } = run([60, 120, 200]);

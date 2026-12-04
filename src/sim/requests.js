@@ -18,7 +18,8 @@ const KEYWORDS = [
   [/jester|\bclown|juggl|giullare|buffone/, 'jester'],
   // owner 2026-11-15: an archer (bowman, crossbowman, arciere) is a guard who always carries a bow (the token 'archer':
   // simulate.js makes a guard and sets names[id].bow); the fletcher makes bows and arrows
-  [/\barcher|\b(cross|long)?\s*bow\s*m[ae]n\b|arcier[ei]|balestrier/, 'archer'],
+  // (owner 2026-12-04: "a sharpshooter", a marksman)
+  [/\barcher|\b(cross|long)?\s*bow\s*m[ae]n\b|arcier[ei]|balestrier|sharp\s*-?\s*shooter|marksm[ae]n/, 'archer'],
   [/fletcher|\barrow|\bbowyer|\bbow\b(?!\s+(to|before|down|my|our|your|m[ae]n)\b)|crossbow(?!\s*m[ae]n)|long\s*bow(?!\s*m[ae]n)|frecce/, 'fletcher'],
   // owner 2026-10-28: a Knight, a Cavalier and the Captain of the Guard are only won at the tournaments, so asking makes a guard
   // (2026-10-29: "teutonic Kinght", "kight", "the king's night", paladin, "chief of war", men-at-arms, a defender of the city;
@@ -159,6 +160,11 @@ const NOT_ASKED = new RegExp([
   // (only a group: "with my sword" still asks for a guard, "problems with rats" for a rat catcher)
   /\bwith\s+(some|a\s+few|several|other|the\s+other|my\s+fellow|our\s+fellow|two|three|four|five|\d+)\s+(\w+\s+)?$/.source,
   /\b(on|for)\s+(being|becoming)\s+(made\s+)?(a\s+|an\s+|the\s+)?(new\s+)?$/.source,
+  // owner 2026-12-04, from the comments of 12-03 (paraphrased): asking someone else for something ("ask the carpenter to make
+  // a ballista" made a guard who asked to be a sharpshooter a carpenter), the rest of that sentence included, and what others
+  // do ("along with what the farmers do... I am a hunter" made a guard a farmer)
+  /\b(ask|asks|asked|asking|tell|tells|told|order|orders|beg|begs)\s+(the|a|an|our|my|your|some)\s+((\w+\s+)?$|\w+\s+to\b[^.!?]*$)/.source,
+  /\bwhat\s+(the|our|other|those|these|all\s+the)\s+(\w+\s+)?$/.source,
 ].join('|'));
 // owner 2026-11-17: nor are the people one leads ("I will lead the peasants' militia" made a merchant a peasant: the militia is
 // the request); leading guards still asks for a guard
