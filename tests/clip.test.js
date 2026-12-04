@@ -40,3 +40,42 @@ test('no work scene clips', async () => {
   }
   assert.deepEqual(bad, []);
 });
+
+test('a juggler who stops to greet a guest holds the torches (owner 2026-12-04: they went on turning in the air)', async () => {
+  const { workScene, fakeMaterials } = await import('./helpers/scene.js');
+  const { buildVisit } = await import('../src/render/scene/visit.js');
+  for (const variant of ['square', null]) {
+    const ws = workScene('jester', variant);
+    assert.equal(ws.juggled.length, 3);
+    const visit = buildVisit({ host: ws, hostJob: 'jester', guest: { job: 'baker' }, pair: 'visit', away: 0, M: fakeMaterials(), yFn: () => 0, t0: 0, t1: 6 });
+    const at = (t) => { ws.update(t); visit.update(t); };
+    at(0.5); // juggling: every ball or torch in the air, in the scene
+    assert.ok(ws.juggled.every((b) => b.parent === ws.group));
+    at(6 * 0.55); // greeting the guest
+    assert.ok(ws.juggled.every((b) => b.parent === ws.rig.l.hand), variant);
+    at(5.9); // juggling again
+    assert.ok(ws.juggled.every((b) => b.parent === ws.group));
+  }
+});
+
+test('walking: the knee folds as the leg swings through, and goes straight when the leg is posed by hand (owner 2026-12-04)', async () => {
+  const { fakeMaterials } = await import('./helpers/scene.js');
+  const { person, stride } = await import('../src/render/scene/stories/common.js');
+  const P = person(fakeMaterials(), '#777777');
+  const [L0, L1] = P.legs;
+  stride(P, Math.PI, 0.45); // leg 0 swinging forward (cos < 0), leg 1 bearing the weight
+  assert.ok(L0.userData.knee.rotation.x > 0.8, 'swinging knee folds');
+  assert.ok(L1.userData.knee.rotation.x > 0 && L1.userData.knee.rotation.x < 0.2, 'standing knee soft');
+  assert.ok(P.r.elbow.rotation.x < 0 || P.l.elbow.rotation.x < 0, 'an elbow bends');
+  // a scene sits the person down by turning the hips only: the knees come straight, the sway goes
+  L0.rotation.x = -1.5; L1.rotation.x = -1.5; P.r.g.rotation.x = -0.4;
+  P.root.updateMatrixWorld(true);
+  assert.equal(L0.userData.knee.rotation.x, 0);
+  assert.equal(L1.userData.knee.rotation.x, 0);
+  assert.equal(P.r.elbow.rotation.x, 0);
+  assert.equal(P.root.rotation.z, 0);
+  // walking on: stride() again bends them
+  stride(P, Math.PI, 0.45);
+  P.root.updateMatrixWorld(true);
+  assert.ok(L0.userData.knee.rotation.x > 0.8);
+});

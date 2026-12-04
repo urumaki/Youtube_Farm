@@ -9,6 +9,7 @@ import { softSprite, ROYAL } from './textures.js';
 import { cylGeo, boxGeo } from './kit.js';
 
 const WALK = 1.25; // m/s
+const STRIDE = 0.42, STEP2 = 1.3; // the walkers' leg swing (radians) and the ground two steps cover (m)
 const SPACING = 3.2; // m between walkers in one lane loop
 const LANE = 1.5; // offset from the path centre line
 
@@ -149,11 +150,16 @@ function personGeo() {
     sleeve(-1), sleeve(1),
   ].map(flat));
 }
-/** Legs, shoes, belt, hands and a hood/cap in dark cloth and leather. */
+/** A walker's thigh, from the hip (at its origin) to the knee; and the shin with the shoe, from the knee (owner 2026-12-04). */
+function thighGeo() {
+  return cylGeo(0.08, 0.085, 0.31, 6).translate(0, -0.15, 0);
+}
+function shinGeo() {
+  return mergeGeometries([cylGeo(0.075, 0.08, 0.28, 6).translate(0, -0.13, 0), boxGeo(0.13, 0.08, 0.24).translate(0, -0.26, 0.04)].map(flat));
+}
+/** Belt, hands and a hood/cap in dark cloth and leather (the legs are apart: thighGeo, shinGeo). */
 function gearGeo() {
   return mergeGeometries([
-    cylGeo(0.075, 0.085, 0.58, 6).translate(-0.09, 0.29, 0), cylGeo(0.075, 0.085, 0.58, 6).translate(0.09, 0.29, 0),
-    boxGeo(0.13, 0.08, 0.24).translate(-0.09, 0.04, 0.04), boxGeo(0.13, 0.08, 0.24).translate(0.09, 0.04, 0.04),
     cylGeo(0.235, 0.24, 0.07, 12).translate(0, 1.08, 0),                         // belt
     boxGeo(0.07, 0.05, 0.03).translate(0, 1.08, 0.24),                           // buckle
     cylGeo(0.215, 0.2, 0.09, 12).translate(0, 1.79, 0),                          // cap band
@@ -204,6 +210,14 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   const bodyIm = new THREE.InstancedMesh(personGeo(), M.people, Math.max(1, walkers.length));
   const headIm = new THREE.InstancedMesh(headGeo(), M.skin, Math.max(1, walkers.length));
   const gearIm = new THREE.InstancedMesh(gearGeo(), M.gear, Math.max(1, walkers.length));
+  // owner 2026-12-04 ("can you improve how people walk?"): the walkers slid along on still legs. Each leg now swings from
+  // the hip, the knee folds as it comes through, as in stride() (stories/common.js); one instance per leg
+  const thighIm = new THREE.InstancedMesh(thighGeo(), M.gear, Math.max(1, walkers.length * 2));
+  const shinIm = new THREE.InstancedMesh(shinGeo(), M.gear, Math.max(1, walkers.length * 2));
+  thighIm.count = shinIm.count = walkers.length * 2;
+  thighIm.castShadow = shinIm.castShadow = true;
+  thighIm.frustumCulled = shinIm.frustumCulled = false;
+  group.add(thighIm, shinIm);
   bodyIm.count = headIm.count = gearIm.count = walkers.length;
   walkers.forEach((wk, i) => {
     const v = state.villagers[wk.villager % Math.max(1, state.villagers.length)];
@@ -213,14 +227,27 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   bodyIm.frustumCulled = headIm.frustumCulled = gearIm.frustumCulled = false;
   group.add(bodyIm, headIm, gearIm);
   const P = { x: 0, y: 0, z: 0, dir: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const leg = new THREE.Matrix4(), joint = new THREE.Matrix4(), rx = new THREE.Matrix4();
   updaters.push((t) => {
     walkers.forEach((wk, i) => {
-      loops[wk.loop].at(wk.s0 + t * WALK, P);
-      const bob = Math.abs(Math.sin(t * 7 + i)) * 0.06;
-      m4.compose(v3.set(P.x, P.y + bob, P.z), q.setFromEuler(e.set(0, -P.dir + Math.PI / 2, Math.sin(t * 7 + i) * 0.04)), one);
+      const s = wk.s0 + t * WALK;
+      loops[wk.loop].at(s, P);
+      // the step follows the ground covered: two steps every STEP2 metres, each walker a little out of step with the next
+      const ph = (s / STEP2) * Math.PI * 2 + i * 0.7, sn = Math.sin(ph), cs = Math.cos(ph);
+      const bob = STRIDE * 0.09 * Math.abs(cs) - STRIDE * 0.02;
+      m4.compose(v3.set(P.x, P.y + bob, P.z), q.setFromEuler(e.set(0, -P.dir + Math.PI / 2, STRIDE * 0.06 * sn)), one);
       bodyIm.setMatrixAt(i, m4); headIm.setMatrixAt(i, m4); gearIm.setMatrixAt(i, m4);
+      [1, -1].forEach((p, k) => {
+        const hip = STRIDE * (p * sn - 0.18), swing = Math.max(0, -p * cs);
+        const knee = STRIDE * (2.1 * swing * swing + 0.25 * (1 - swing));
+        leg.copy(m4).multiply(joint.makeTranslation(p * 0.09, 0.6, 0)).multiply(rx.makeRotationX(hip));
+        thighIm.setMatrixAt(i * 2 + k, leg);
+        leg.multiply(joint.makeTranslation(0, -0.3, 0)).multiply(rx.makeRotationX(knee));
+        shinIm.setMatrixAt(i * 2 + k, leg);
+      });
     });
     bodyIm.instanceMatrix.needsUpdate = headIm.instanceMatrix.needsUpdate = gearIm.instanceMatrix.needsUpdate = true;
+    thighIm.instanceMatrix.needsUpdate = shinIm.instanceMatrix.needsUpdate = true;
   });
 
   // ------------------------------------------------ guards: one per lane per wall stretch, ping-pong

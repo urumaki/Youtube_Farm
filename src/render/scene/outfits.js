@@ -231,12 +231,16 @@ export function plateArmor(P, M, { seated = false, helmet = true } = {}) {
     [cylGeo(0.088, 0.098, 0.26, 10).translate(0, -0.46, 0), O.steel], // the vambrace
     [new THREE.SphereGeometry(0.075, 8, 6).scale(1, 1.2, 1).translate(0, -0.66, 0), O.steel], // the gauntlet
   ]) mesh(part, arm.g);
-  for (const leg of P.legs || []) for (const part of [
-    [cylGeo(0.095, 0.1, 0.22, 10).translate(0, -0.12, 0), O.steel], // the cuisse
-    [new THREE.SphereGeometry(0.1, 10, 8).translate(0, -0.26, 0), O.steel], // the knee
-    [cylGeo(0.095, 0.1, 0.26, 10).translate(0, -0.42, 0), O.steel], // the greave
-    [boxGeo(0.15, 0.09, 0.27).translate(0, -0.56, 0.04), O.steel], // the sabaton
-  ]) mesh(part, leg);
+  // the walking legs bend at the knee (work.js, leg.userData.knee, 0.3 below the hip): the greave and the sabaton go with the shin
+  for (const leg of P.legs || []) {
+    const knee = leg.userData.knee || leg, dy = leg.userData.knee ? 0.3 : 0;
+    for (const [part, at] of [
+      [[cylGeo(0.095, 0.1, 0.22, 10).translate(0, -0.12, 0), O.steel], leg], // the cuisse
+      [[new THREE.SphereGeometry(0.1, 10, 8).translate(0, -0.26 + dy, 0), O.steel], knee], // the knee
+      [[cylGeo(0.095, 0.1, 0.26, 10).translate(0, -0.42 + dy, 0), O.steel], knee], // the greave
+      [[boxGeo(0.15, 0.09, 0.27).translate(0, -0.56 + dy, 0.04), O.steel], knee], // the sabaton
+    ]) mesh(part, at);
+  }
   if (helmet) {
     for (const c of [...P.hat.children]) c.visible = false;
     for (const part of [

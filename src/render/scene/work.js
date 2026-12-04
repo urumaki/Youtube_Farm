@@ -46,11 +46,23 @@ export function rig(M, color, { seated = false, walk = false, ground = false } =
     add(root, merged(legs), M.gear);
   } else if (walk) {
     // legs on hip pivots, for walking and running (story events)
+    // (owner 2026-12-04: the walk looked stiff, each leg one straight stick): a knee halfway down (leg.userData.knee) and
+    // an ankle (leg.userData.foot), bent by stride(); turning the leg group about x at the hip works as before
     walkLegs = [-0.09, 0.09].map((x) => {
       const g = new THREE.Group();
       g.position.set(x, 0.6, 0);
       root.add(g);
-      add(g, merged([cylGeo(0.075, 0.085, 0.6, 6).translate(0, -0.3, 0), boxGeo(0.13, 0.08, 0.24).translate(0, -0.56, 0.04)]), M.gear);
+      add(g, cylGeo(0.08, 0.085, 0.31, 6).translate(0, -0.15, 0), M.gear);
+      const knee = new THREE.Group();
+      knee.position.y = -0.3;
+      g.add(knee);
+      add(knee, merged([new THREE.SphereGeometry(0.079, 8, 6), cylGeo(0.075, 0.08, 0.27, 6).translate(0, -0.13, 0)]), M.gear);
+      const foot = new THREE.Group();
+      foot.position.y = -0.26;
+      knee.add(foot);
+      add(foot, boxGeo(0.13, 0.08, 0.24).translate(0, 0, 0.04), M.gear);
+      g.userData.knee = knee;
+      g.userData.foot = foot;
       return g;
     });
   } else {
@@ -99,8 +111,34 @@ export function rig(M, color, { seated = false, walk = false, ground = false } =
     }
   };
   const P = { root, body, r: arm(1), l: arm(-1), legs: walkLegs, tunic, hat, head, legs2 };
+  if (walkLegs) settleAfterStride(P);
   dress(P, color, M, { seated, ground });
   return P;
+}
+
+/**
+ * The knee, ankle, elbow and hip sway that stride() (stories/common.js) adds, taken back when a scene poses the leg, the arm
+ * or the person by hand afterwards (sitting, kneeling, raising an arm, standing still): many scenes set only the hip or the
+ * shoulder, and a knee left folded from the last step would look broken. Checked when the matrices are made, each frame:
+ * a joint still holding stride()'s value, under a hip or shoulder that no longer holds stride()'s, goes straight.
+ */
+function settleAfterStride(P) {
+  const hook = (obj, fix) => {
+    obj.updateMatrix = function () { fix(); THREE.Object3D.prototype.updateMatrix.call(this); };
+  };
+  const posed = (g) => g.rotation.x !== g.userData.strideAt; // moved since stride() set it
+  for (const leg of P.legs) {
+    const { knee, foot } = leg.userData;
+    hook(knee, () => {
+      if (!posed(leg)) return;
+      if (knee.rotation.x === knee.userData.strideAt) knee.rotation.x = 0;
+      if (foot.rotation.x === foot.userData.strideAt) foot.rotation.x = 0;
+    });
+  }
+  for (const arm of [P.r, P.l]) {
+    hook(arm.elbow, () => { if (posed(arm.g) && arm.elbow.rotation.x === arm.elbow.userData.strideAt) arm.elbow.rotation.x = 0; });
+  }
+  hook(P.root, () => { if (posed(P.legs[0]) && P.root.rotation.z === P.root.userData.strideAt) P.root.rotation.z = 0; });
 }
 
 /** Bends a rig's head (and what is on it) forward by `a` about the neck: its geometry sits 1.04 m up the body's origin. */
@@ -2197,6 +2235,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     strikeTimes,
     rig: P,
     tool,
+    juggled: balls, // the juggler's balls or torches (visit.js: caught and held while the juggler greets a guest)
     props: propsG, // the scene's props (clipcheck.js)
     impact, // where the tool strikes, scene frame
     cfg,

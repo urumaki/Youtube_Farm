@@ -26,12 +26,35 @@ export function castPerson(M, color, c) {
 }
 
 /** Legs and arms swing; `ph` advances with the distance covered, `amp` 0 = standing. */
+// owner 2026-12-04 ("can you improve how people walk?"): the legs were two stiff sticks swinging like a pendulum. Now each
+// leg reaches further forward than back, the knee folds as the leg swings through and stays a little soft while it bears
+// the weight, the foot rolls (heel down in front, toes off behind), the hips bob twice a step and sway over the standing
+// foot, and the arms swing from the shoulder with the elbow bending as they come forward.
 export function stride(P, ph, amp, { arms = true } = {}) {
-  const s = Math.sin(ph);
-  P.legs[0].rotation.x = amp * s;
-  P.legs[1].rotation.x = -amp * s;
-  if (arms) { P.r.g.rotation.x = -amp * 0.9 * s; P.l.g.rotation.x = amp * 0.9 * s; }
-  P.root.position.y += amp * 0.09 * Math.abs(Math.cos(ph)); // call after placing the person
+  const s = Math.sin(ph), c = Math.cos(ph);
+  P.legs.forEach((leg, i) => {
+    const p = i ? -1 : 1; // leg 0 goes back while sin(ph) > 0, leg 1 forward
+    const hip = amp * (p * s - 0.18); // +x: the leg back; a longer reach forward
+    const swing = Math.max(0, -p * c); // the leg coming forward, off the ground
+    // (each value is remembered: a scene that poses the joint by hand afterwards gets it straight again, work.js settleAfterStride)
+    const set = (o, v) => { o.rotation.x = v; o.userData.strideAt = o.rotation.x; };
+    set(leg, hip);
+    const knee = leg.userData.knee, foot = leg.userData.foot;
+    if (knee) set(knee, amp * (2.1 * swing * swing + 0.25 * (1 - swing)));
+    // the foot stays near flat on the ground: it follows neither the thigh nor the shin (heel strike in front, toe-off behind)
+    if (foot) set(foot, -(hip + (knee ? knee.rotation.x : 0)) + amp * 0.35 * p * s * (1 - swing));
+  });
+  if (arms) {
+    for (const [arm, p] of [[P.r, 1], [P.l, -1]]) {
+      const fwd = -amp * 0.9 * p * s; // the right arm forward with the left leg
+      arm.g.rotation.x = fwd - amp * 0.12;
+      arm.g.userData.strideAt = arm.g.rotation.x;
+      if (arm.elbow) { arm.elbow.rotation.x = -amp * (0.35 + 0.55 * Math.max(0, -fwd / Math.max(amp, 1e-6))); arm.elbow.userData.strideAt = arm.elbow.rotation.x; }
+    }
+  }
+  P.root.position.y += amp * 0.09 * Math.abs(c) - amp * 0.02; // call after placing the person: up over the standing leg
+  P.root.rotation.z = amp * 0.06 * s; // the hips sway over the standing foot
+  P.root.userData.strideAt = P.root.rotation.z;
 }
 
 /** A flickering torch flame on a stick, held in a hand group. Returns the flame for update(). */

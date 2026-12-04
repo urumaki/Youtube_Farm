@@ -107,6 +107,16 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         P.l.g.rotation.set(lerp(P.l.g.rotation.x, -0.15, h), 0, lerp(P.l.g.rotation.z, 0.1, h));
       }
       if (host.tool) host.tool.visible = h < 0.5;
+      // owner 2026-12-04: a juggler who stops to greet catches what was in the air (the torches went on turning over in the
+      // empty air): held together in the left hand, upright in front of the forearm, until the juggling starts again
+      if (host.juggled?.length) {
+        const held = h > 0.2;
+        host.juggled.forEach((b, i) => {
+          const to = held ? P.l.hand : host.group;
+          if (b.parent !== to) { b.removeFromParent(); to.add(b); }
+          if (held) { b.position.set(0.05 * (i - 1), b.userData.flame ? 0.12 : -0.08, b.userData.flame ? 0.12 : 0.06 + 0.04 * (i % 2)); b.rotation.set(0, 0, 0.12 * (i - 1)); }
+        });
+      }
       if (given) {
         // in the host's hand from the turn to the pass, then in the guest's hand
         const holder = u < PASS ? (h > 0.5 ? P.r.hand : null) : G.r.hand;
