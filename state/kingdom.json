@@ -26329,7 +26329,218 @@
   "1185": 49,
   "1187": 50
  },
- "storyArc": null,
+ "storyArc": {
+  "id": "crusade",
+  "step": "home",
+  "day": 52,
+  "data": {
+   "gate": {
+    "x": 481.2481609959907,
+    "z": 3.903504562144011,
+    "rot": 1.5759085066325043,
+    "in": [
+     -0.999987,
+     -0.005112
+    ],
+    "side": "east"
+   },
+   "knight": {
+    "id": 763,
+    "name": "FrankieFerreira",
+    "job": "knight",
+    "day": 14
+   },
+   "crusaders": [
+    {
+     "id": 1075,
+     "name": "Evil_LeonardoDaVinciO…",
+     "job": "guard",
+     "day": 28,
+     "joined": true
+    },
+    {
+     "id": 438,
+     "name": "YourAverageBaggueteGuy",
+     "job": "guard",
+     "day": 9,
+     "joined": true
+    },
+    {
+     "id": 750,
+     "name": "Furina-Nunsa8849",
+     "job": "guard",
+     "day": 14,
+     "joined": true
+    },
+    {
+     "id": 654,
+     "name": "Chimuel0",
+     "job": "guard",
+     "day": 12,
+     "joined": true
+    },
+    {
+     "id": 925,
+     "name": "Clunkiesttunic0",
+     "job": "guard",
+     "day": 19,
+     "joined": true
+    },
+    {
+     "id": 213,
+     "name": "LuciusVon",
+     "job": "guard",
+     "day": 8,
+     "joined": true
+    }
+   ],
+   "joined": 6,
+   "crowd": [
+    {
+     "id": 1189,
+     "name": "wind23563",
+     "job": "apprentice",
+     "day": 51
+    },
+    {
+     "id": 1190,
+     "name": "Noice_bloxd",
+     "job": "peasant",
+     "day": 51
+    },
+    {
+     "id": 1191,
+     "name": "PLIPPYTHECLOWN",
+     "job": "merchant",
+     "day": 51
+    },
+    {
+     "id": 1171,
+     "name": "BunklyS",
+     "job": "guard",
+     "day": 41
+    },
+    {
+     "id": 1145,
+     "name": "Nexailus",
+     "job": "fisherman",
+     "day": 38
+    },
+    {
+     "id": 1135,
+     "name": "AbdelmoughitAkli",
+     "job": "guard",
+     "day": 37,
+     "bow": true
+    },
+    {
+     "id": 1069,
+     "name": "mrbirofan",
+     "job": "guard",
+     "day": 28
+    },
+    {
+     "id": 968,
+     "name": "SaidMedina",
+     "job": "engineer",
+     "day": 22
+    }
+   ],
+   "cast": [
+    {
+     "id": 763,
+     "name": "FrankieFerreira",
+     "job": "knight",
+     "day": 14
+    },
+    {
+     "id": 1075,
+     "name": "Evil_LeonardoDaVinciO…",
+     "job": "guard",
+     "day": 28
+    },
+    {
+     "id": 438,
+     "name": "YourAverageBaggueteGuy",
+     "job": "guard",
+     "day": 9
+    },
+    {
+     "id": 750,
+     "name": "Furina-Nunsa8849",
+     "job": "guard",
+     "day": 14
+    },
+    {
+     "id": 654,
+     "name": "Chimuel0",
+     "job": "guard",
+     "day": 12
+    },
+    {
+     "id": 925,
+     "name": "Clunkiesttunic0",
+     "job": "guard",
+     "day": 19
+    },
+    {
+     "id": 213,
+     "name": "LuciusVon",
+     "job": "guard",
+     "day": 8
+    },
+    {
+     "id": 1189,
+     "name": "wind23563",
+     "job": "apprentice",
+     "day": 51
+    },
+    {
+     "id": 1190,
+     "name": "Noice_bloxd",
+     "job": "peasant",
+     "day": 51
+    },
+    {
+     "id": 1191,
+     "name": "PLIPPYTHECLOWN",
+     "job": "merchant",
+     "day": 51
+    },
+    {
+     "id": 1171,
+     "name": "BunklyS",
+     "job": "guard",
+     "day": 41
+    },
+    {
+     "id": 1145,
+     "name": "Nexailus",
+     "job": "fisherman",
+     "day": 38
+    },
+    {
+     "id": 1135,
+     "name": "AbdelmoughitAkli",
+     "job": "guard",
+     "day": 37,
+     "bow": true
+    },
+    {
+     "id": 1069,
+     "name": "mrbirofan",
+     "job": "guard",
+     "day": 28
+    },
+    {
+     "id": 968,
+     "name": "SaidMedina",
+     "job": "engineer",
+     "day": 22
+    }
+   ]
+  }
+ },
  "sceneLog": {
   "tavern": 48,
   "blacksmith:bellows": 19,
