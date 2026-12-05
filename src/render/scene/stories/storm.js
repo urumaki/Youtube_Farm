@@ -9,7 +9,7 @@ const FOLK = ['#5f6f7a', '#8a6d4f', '#6f7d4a', '#7a5b7d', '#9b5a3c'];
 export const FLASHES = [0.3, 0.72]; // when the lightning strikes, as a fraction of the shot
 const RAIN = 1800;
 
-function bolt(seed, k) {
+export function bolt(seed, k) {
   // a jagged line of thin boxes from the clouds down to the horizon
   const g = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', fog: false });

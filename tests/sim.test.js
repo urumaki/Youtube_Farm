@@ -1635,10 +1635,44 @@ test('the Crusade (owner 2026-11-07): guards join with "!join", the quest the ne
     assert.equal(q.joined, 2);
     assert.equal(q.knight.id, 21);
     const plan = makePlan({ state: s, diff: { story: { id: 'crusade', ...q, step: 'quest' }, added: [] }, houses: { shapes: new Map() }, castle: { keep: new THREE.Vector3() } });
-    assert.ok(plan.takeover && plan.stats && plan.end === 25);
-    assert.deepEqual(plan.targets.map((t) => t.id), ['march', 'column', 'mausoleum', 'fight', 'relic', 'return'].map((x) => `crusade_${x}`));
+    // owner 2026-12-05: the quest ends on a twist, to the end of the video (no goal, no call to action)
+    assert.ok(plan.takeover && plan.stats && plan.end === 30);
+    assert.deepEqual(plan.targets.map((t) => t.id), ['march', 'bridge', 'mausoleum', 'trap', 'fight', 'relic', 'trapped'].map((x) => `crusade_${x}`));
     const text = buildScript(s, { day: s.day, story: { id: 'crusade', step: 'quest', ...q }, next: { remaining: 10, goal: 'x' }, added: [] }).text;
-    assert.ok(/Two guards answered the call/.test(text) && /Golden Apple/.test(text) && !/V1\d/.test(text));
+    assert.ok(/Two guards answered the call/.test(text) && /Golden Apple/.test(text) && /tomorrow/.test(text) && !/V1\d/.test(text));
+    assert.ok(!/x.*to go|subscribe/i.test(text), text);
+  }
+  // day 3 ('home', the very next day): the same Knight and Crusaders; a Crusader no longer a guard leaves an empty place
+  assert.deepEqual(STORIES.crusade.steps, ['announce', 'quest', 'home']);
+  assert.ok(STORIES.crusade.urgent && takesOver({ id: 'crusade', step: 'home' }));
+  {
+    const h = storyFor(structuredClone(s), 'crusade:home');
+    assert.deepEqual(h.crusaders.map((c) => c?.id), q.crusaders.map((c) => c.id));
+    assert.equal(h.knight.id, 21);
+    const plan = makePlan({ state: s, diff: { story: { id: 'crusade', ...h, step: 'home' }, added: [] }, houses: { shapes: new Map() }, castle: { keep: new THREE.Vector3() } });
+    assert.ok(plan.takeover && plan.end === 25);
+    assert.deepEqual(plan.targets.map((t) => t.id), ['shaking', 'draught', 'wake', 'collapse', 'bandits', 'return'].map((x) => `crusade_${x}`));
+    const text = buildScript(s, { day: s.day, story: { id: 'crusade', step: 'home', ...h }, next: { remaining: 10, goal: 'x' }, added: [] }).text;
+    assert.ok(/Golden Apple/.test(text) && !/V1\d/.test(text));
+  }
+  // the quest, picked on its day, hands its own cast on to 'home' the next day
+  {
+    const s3 = structuredClone(s);
+    s3.storyArc = { id: 'crusade', step: 'quest', day: s3.day, data: { day: s3.day - 1 } };
+    const { pickStory: pick } = await import('../src/sim/stories.js');
+    const got = pick(s3);
+    assert.equal(got.step, 'quest');
+    assert.equal(s3.storyArc.step, 'home');
+    assert.equal(s3.storyArc.day, s3.day + 1);
+    assert.deepEqual(s3.storyArc.data.crusaders.map((c) => c.id), got.crusaders.map((c) => c.id));
+    // the next day: the same Crusaders, one who is a farmer now leaves an empty place (a nameless Crusader)
+    s3.day += 1;
+    s3.villagers[got.crusaders[0].id].job = 'farmer';
+    const home = pick(s3);
+    assert.equal(home.step, 'home');
+    assert.equal(home.crusaders[0], null);
+    assert.deepEqual(home.crusaders.slice(1).map((c) => c.id), got.crusaders.slice(1).map((c) => c.id));
+    assert.equal(s3.storyArc, null);
   }
   assert.ok(STORIES.crusade.needs({ ...s, weather: 'clear', buildings: [...s.buildings, { id: 'wall2', status: 'done' }] }) || true);
 });

@@ -66,9 +66,10 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // and stays in daylight unless a shot says otherwise
   // The Dungeon escape and the eclipse (owner 2026-11-05, escape.js, eclipse.js) keep the counter and the day line too, and
   // end at 23.5 s (UPDATE_END since 2026-12-04) with the usual wide shot, goal and call to action (in the light of their own day: `dusk`)
-  // and the Crusade's quest (owner 2026-11-07, crusade.js), its second day
+  // and the Crusade's quest (owner 2026-11-07, crusade.js), its second day; owner 2026-12-05: and its third ('home'), the
+  // quest running to the end (a cliffhanger)
   // owner 2026-11-13: both days of the ambush in the forest (ambush.js); the first runs to the end (the cliffhanger)
-  const OWN = diff.story?.id === 'crusade' ? (diff.story.step === 'quest' ? [CRUSADE_SHOTS, 0.3] : null)
+  const OWN = diff.story?.id === 'crusade' ? (CRUSADE_SHOTS[diff.story.step] ? [CRUSADE_SHOTS[diff.story.step], 0.3] : null)
     : diff.story?.id === 'ambush' ? (AMBUSH_SHOTS[diff.story.step] ? [AMBUSH_SHOTS[diff.story.step], 0.25] : null)
     : EVENT_SHOTS[diff.story?.id] ? (EVENT_SHOTS[diff.story.id][0][diff.story.step] ? [EVENT_SHOTS[diff.story.id][0][diff.story.step], EVENT_SHOTS[diff.story.id][1]] : null)
     : { escape: [ESCAPE_SHOTS, 0.45], eclipse: [ECLIPSE_SHOTS, 0.3] }[diff.story?.id];

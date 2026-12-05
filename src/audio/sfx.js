@@ -497,11 +497,19 @@ const SCENES = {
   // the Crusade (owner 2026-11-07): the call, the march, the creaking door, the fight, the relic, the cheers
   ev_crusade: [['bell', 0.4], ['cheer', 0.4]],
   ev_crusade_march: [['hooves', 0.25], ['breeze', 0.35]],
-  ev_crusade_column: [['hooves', 0.25], ['breeze', 0.35]],
-  ev_crusade_mausoleum: [['creak', 0.65], ['breeze', 0.5]],
+  ev_crusade_mausoleum: [['thunder', 0.85], ['creak', 0.55], ['breeze', 0.55]],
   ev_crusade_fight: [['chatter', 0.55], ['fire', 0.2]],
-  ev_crusade_relic: [['fanfare', 0.45], ['fire', 0.15]],
+  ev_crusade_relic: [['fanfare', 0.4], ['stone', 0.35], ['fire', 0.15]],
   ev_crusade_return: [['cheer', 0.7], ['chatter', 0.3]],
+  // owner 2026-12-05: the Crusade over three days (the plank snapping, the door, the slab and the collapse are synced hits)
+  ev_crusade_bridge: [['breeze', 0.6], ['creak', 0.55], ['water', 0.2]],
+  ev_crusade_trap: [['breeze', 0.3], ['fire', 0.3], ['chatter', 0.2]],
+  ev_crusade_trapped: [['stone', 0.7], ['thud', 0.4], ['breeze', 0.25]],
+  ev_crusade_shaking: [['stone', 0.6], ['breeze', 0.25]],
+  ev_crusade_draught: [['breeze', 0.6], ['stone', 0.4], ['fire', 0.2]],
+  ev_crusade_wake: [['chatter', 0.35], ['stone', 0.25]],
+  ev_crusade_collapse: [['stone', 0.8], ['chatter', 0.3], ['breeze', 0.3]],
+  ev_crusade_bandits: [['chatter', 0.5], ['birds', 0.3], ['cheer', 0.3]],
   // the King's riddle (owner 2026-11-07): the crier's bell and a murmur; the answer, the cheers
   ev_riddle: [['bell', 0.4], ['chatter', 0.35]],
   ev_vote: [['bell', 0.4], ['chatter', 0.35]],
@@ -679,7 +687,7 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
   // the night of the raid has no birds, no drawbridge and no chime: its own shots fill the whole video (the Grand Joust
   // has its own opening and end too: no drawbridge or chime)
   const raid = cues.some((c) => c.id === 'raid_arrow');
-  const own = raid || cues.some((c) => c.id === 'joust_intro' || String(c.id).startsWith('ambush_'));
+  const own = raid || cues.some((c) => c.id === 'joust_intro' || String(c.id).startsWith('ambush_') || String(c.id).startsWith('crusade_'));
   // quiet beds for the whole video
   place(sound('breeze', duration, r, workDir), 0, raid ? 0.15 : 0.05, 0, 1, 1);
   if (!raid) place(sound('birds', duration, r, workDir), 0, 0.22, 0.2, 1, 1);

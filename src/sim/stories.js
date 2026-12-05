@@ -209,9 +209,15 @@ export const STORIES = {
   // their plate, a named Knight at their head, to an abandoned mausoleum; four bandits inside are knocked out cold and the
   // Golden Apple is brought home. Crusader is for that day only (`crusaderDay`): their job stays. Needs the Second Wall's
   // gate (the raid's), a named Knight and four named guards; never on a day the video must show a building
-  crusade: { minPop: 1000, cooldown: 21, weight: 3, steps: ['announce', 'quest'], takeover: ['quest'],
+  // Owner 2026-12-05: three days. The quest ('quest') ends on a twist, a cliffhanger: as the Knight lifts the apple the
+  // crypt shakes and a slab seals the way out. Day 3 ('home', the very next day: `urgent`) the same Crusaders find a tunnel,
+  // carry the bandits out with them, the mausoleum falls behind them and the town cheers them home. `carry`: each step
+  // hands its own story on to the next (the quest's cast to 'home'). Not begun when a calendar event or the time-lapse
+  // falls on one of the next two days (the urgent steps would take their place)
+  crusade: { minPop: 1000, cooldown: 21, weight: 3, steps: ['announce', 'quest', 'home'], takeover: ['quest', 'home'], urgent: true, carry: true,
     needs: (s, o = {}) => built(s, 'wall2') && namedVillagers(s).some((n) => n.job === 'knight') && jousters(s).length >= 4
-      && !['rain', 'snow'].includes(s.weather) && !o.buildingShots },
+      && !['rain', 'snow'].includes(s.weather) && !o.buildingShots
+      && !Object.values(STORIES).some((x) => x.date === tomorrow(s) || x.date === tomorrow(s, 2)) && !timelapseDay(s.day + 1) && !timelapseDay(s.day + 2) },
   // owner 2026-11-07: the King's riddle, over two days. Day 1 ('announce'): the town crier reads a riddle (riddles.js) from
   // the dais in the market square: the King has a doubt, and whoever solves it is rewarded; scholars only, by commenting
   // "!answer" and the answer. Day 2 ('answer'): the first two named scholars who answered right on that video
@@ -309,7 +315,7 @@ function drawEntrants(state, r, n, ok, exclude = []) {
 // the votes whose two events the kingdom can hold (their buildings, their people; the weather is the day's own)
 const holds = (s, id) => s.subscriberCount >= (STORIES[id].minPop ?? 1) && (!STORIES[id].needs || STORIES[id].needs({ ...s, weather: 'clear' }));
 const openVotes = (s) => VOTES.filter((v) => holds(s, v.a.story) && holds(s, v.b.story));
-const tomorrow = (s) => new Date(Date.parse(s.date) + 86400000).toISOString().slice(5, 10);
+const tomorrow = (s, n = 1) => new Date(Date.parse(s.date) + n * 86400000).toISOString().slice(5, 10);
 
 /** True when the story ({ id, step }) takes the whole video (the raid; the Grand Joust's results day). */
 export function takesOver(story) {
@@ -651,6 +657,18 @@ const BUILD = {
     return { job: 'scholar', hero, cast: [hero], others: roleCast(state, r, ['scholar'], 8, [hero]) };
   },
   crusade(state, r, arc) {
+    if (arc?.step === 'home') {
+      // owner 2026-12-05: the same Knight and Crusaders as the quest (while still in the kingdom and still guards or
+      // knights: a place left empty is a nameless Crusader), a new crowd at the gate
+      const { id: _id, step: _step, ...d } = arc.data || {};
+      if (!d.gate) return null;
+      const still = (c) => (c && state.names[c.id] && ['guard', 'knight'].includes(state.villagers[c.id]?.job) ? c : null);
+      const crusaders = (d.crusaders || []).map(still);
+      const knight = still(d.knight);
+      const taken = [...crusaders, knight].filter(Boolean);
+      const crowd = namedVillagers(state).filter((n) => !taken.some((x) => x.id === n.id)).slice(0, 8).map(strip);
+      return { ...d, knight, crusaders, crowd, cast: [...taken, ...crowd].map(strip) };
+    }
     if (arc?.step !== 'quest') {
       // the crier calls for Crusaders, named guards in front of the dais
       const crier = roleCast(state, r, ['crier'], 1)[0] || null;
@@ -1180,7 +1198,7 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
       const steps = STORIES[arc.id].steps, k = steps.indexOf(arc.step);
       // a story the owner starts at its first step (owner 2026-11-07: the raid) hands today's story on to the next step, as
       // one begun by chance does
-      if (k + 1 < steps.length) state.storyArc = { id: arc.id, step: steps[k + 1], day: state.day + 1, data: arc.data ?? (k === 0 ? story : undefined) };
+      if (k + 1 < steps.length) state.storyArc = { id: arc.id, step: steps[k + 1], day: state.day + 1, data: STORIES[arc.id].carry ? story : arc.data ?? (k === 0 ? story : undefined) };
       return { id: arc.id, step: arc.step, ...story };
     }
   }
@@ -1248,7 +1266,10 @@ export function storyFor(state, id) {
     const [a, b] = (process.env.TRIAL_LIKES || '7,12').split(',').map((x) => (x === '-' ? null : Number(x)));
     state.trialLikes = { accused: a, accuser: b };
   }
-  if (story && step && step !== steps[0]) story = BUILD[name](state, r, { id: name, step, data: story });
+  // (a story that hands each step's story on to the next, `carry`, is built step by step: the Crusade's 'home' the quest's)
+  if (story && step && step !== steps[0] && STORIES[name].carry) {
+    for (const k of steps.slice(1, steps.indexOf(step) + 1)) if (story) story = BUILD[name](state, r, { id: name, step: k, data: story });
+  } else if (story && step && step !== steps[0]) story = BUILD[name](state, r, { id: name, step, data: story });
   if (story && name === 'quarrel' && step === 'peace' && built(state, 'court') && !story.court) {
     const judge = roleCast(state, r, ['judge'], 1, story.cast)[0] || null;
     story = { ...story, court: true, judge: judge && strip(judge) };

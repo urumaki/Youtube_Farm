@@ -216,7 +216,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   if (['football', 'guild', 'treasure', 'smugglers'].includes(diff.story?.id) && EVENT_LINES[diff.story.id]?.[diff.story.step]) return eventScript(diff, pick);
   if (diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds) return grandJoustScript(diff);
   if (diff.story?.id === 'dayinlife') return dayInLifeScript(diff);
-  if (diff.story?.id === 'escape' || diff.story?.id === 'eclipse' || (diff.story?.id === 'crusade' && diff.story.step === 'quest')) return takeoverScript(diff, pick);
+  if (diff.story?.id === 'escape' || diff.story?.id === 'eclipse' || (diff.story?.id === 'crusade' && ['quest', 'home'].includes(diff.story.step))) return takeoverScript(diff, pick);
   // never the same line twice in one video (two buildings begun the same day)
   const said = new Set();
   const fresh = (a) => { const free = a.filter((f) => !said.has(f)), x = r.pick(free.length ? free : a); said.add(x); return x; };
@@ -659,14 +659,34 @@ function eventScript(diff, pick) {
 function takeoverScript(diff, pick) {
   const n = (x) => Number(x || 0).toLocaleString('en-US');
   const word = (k) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][k] || String(k);
-  const lines = diff.story.id === 'crusade' ? [
-    [`Day ${diff.day}. The Crusaders ride out, a Knight at their head.`, 0.4],
-    [diff.story.joined ? `${word(diff.story.joined)} ${diff.story.joined === 1 ? 'guard' : 'guards'} answered the call. Shields up!` : 'Shields up, eyes forward!', 4.5],
-    ['An old mausoleum, forgotten for a hundred years. The door creaks open...', 7.9],
-    ['Bandits! Four of them, guarding the relic!', 11.9],
-    ['Down they go, out cold!', 14.2],
-    ['The Golden Apple! The lost relic is ours!', 16.5],
-    ['The whole town cheers its Crusaders home!', 19.5],
+  // owner 2026-12-05: the Crusade over three days. The quest (CRUSADE_SHOTS.quest in src/render/scene/stories/crusade.js)
+  // ends on a twist and runs to the end of the video, no goal and no call to action: come back tomorrow; the way home ends
+  // as usual
+  const quest = diff.story.id === 'crusade' && diff.story.step === 'quest';
+  const lines = quest ? [
+    [diff.story.joined ? `Day ${diff.day}. ${word(diff.story.joined)} ${diff.story.joined === 1 ? 'guard' : 'guards'} answered the call. Crusaders, ride!` : `Day ${diff.day}. The Crusaders ride out, a Knight at their head.`, 0.4],
+    ['The old rope bridge creaks...', 3.7],
+    ['Crack! A plank gives way!', 5.2],
+    ['The Knight catches him!', 6.7],
+    ['A storm over the old mausoleum. The door creaks open...', 8.7],
+    ['The door slams shut behind them!', 12.2],
+    ["It's a trap!", 13.8],
+    ['Bandits everywhere! Swords out!', 15.7],
+    ['The Knight loses his sword!', 17.6],
+    ['A shield, just in time!', 19.2],
+    ['The Golden Apple! The relic is theirs!', 21.2],
+    ['Wait... the ground is shaking!', 23.4],
+    ['The way out is sealed!', 25.3],
+    ['Will they get out? Find out tomorrow.', 27.0],
+  ] : diff.story.id === 'crusade' ? [
+    [`Day ${diff.day}. Still trapped under the mausoleum.`, 0.4],
+    ['Then... the torch flame bends. A draught!', 3.7],
+    ['Under the tomb, a tunnel!', 5.8],
+    ['Nobody stays behind. Not even the bandits.', 7.7],
+    ['Run! The mausoleum is coming down!', 11.1],
+    ['Out, just in time!', 13.6],
+    ['The bandits say thank you... and run for it!', 15.7],
+    ['The Golden Apple comes home! The whole town cheers!', 19.2],
   ] : diff.story.id === 'escape' ? [
     [`Day ${diff.day}. Midnight, in the Dungeon. A loose stone...`, 0.4],
     ['Morning in the market. Something is coming up through the floor!', 4.8],
@@ -680,8 +700,10 @@ function takeoverScript(diff, pick) {
     ['A total eclipse. Only the moon, hiding the sun for a moment.', 13.9],
     ['And there it is! The sun is back!', 18.8],
   ];
-  if (diff.next) lines.push([pick(L.goal)(n(diff.next.remaining), diff.next.goal), FIXED_AT.goal]);
-  lines.push([pick(L.cta), FIXED_AT.cta]);
+  if (!quest) {
+    if (diff.next) lines.push([pick(L.goal)(n(diff.next.remaining), diff.next.goal), FIXED_AT.goal]);
+    lines.push([pick(L.cta), FIXED_AT.cta]);
+  }
   const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
   return { sentences, text, words: words(text) };

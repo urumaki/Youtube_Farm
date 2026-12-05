@@ -279,7 +279,7 @@ Add new owner decisions here.
   `timeline.js` `EVENT_SHOTS`, own narration `eventScript` in `narration.js`, sounds `ev_<story>_<shot>` in `sfx.js`, titles
   in `publish/index.js`). None of them is stopped by the weather (the guild and the Mine are indoors, the harbour is a night
   in the mist, football is played in the mud). Weather that stops the other events: rain and snow stop the fire, archery,
-  the tourney, the tug of war, the race, the joust, the ship, the raid, the Crusade and the ambush; the royal visit also the
+  the tourney, the tug of war, the race, the joust, the ship, the raid, the Crusade (all three days) and the ambush; the royal visit also the
   storm; the regatta and a day in the life also fog; the hay cart only snow; the eclipse wants a clear day, the storm rain
   or clouds, the flood rain, the snowballs snow, the boat in the fog fog.
   - Mob football (`football`, needs the Tournament Ground and 12 named): the crier announces it ('football:announce', the
@@ -346,33 +346,59 @@ Add new owner decisions here.
   (`story.others`, nearest first), his own page in the lecture and by the candle. Every student in the lecture now has an
   ink bottle beside the book and a quill (`quill` in room.js), bends over the desk and writes. Local renders need the
   Kokoro Python: a worktree without `.env` falls back to no voice, so pass `PYTHON=tools/venv/Scripts/python.exe`.
-  The Crusade (owner 2026-11-07; story `crusade`, `stories/crusade.js`): over two days, guards only, like the games.
-  From 1,000, once the Second Wall stands, with a named Knight and four named guards, no rain or snow, never on a day a
-  building must be shown, cooldown 21, weight 3. Day 1 (`announce`): the town crier on the dais (`games.js`): "A
-  Crusade! Guards: comment !join", "Ride as a Crusader to win back the lost relic" at the bottom; the narrator: "Hear ye!
-  A Crusade to win back the lost Golden Apple! Guards: comment exclamation mark join to ride as Crusaders!". A "!join"
-  in the comments on that video enters a guard from before that day (`state.gamesEntrants`, as for the games). Day 2
-  (`quest`) takes the whole video (`takeover: ['quest']`, `CRUSADE_SHOTS`), keeps the counter at the start and ends with
-  the usual wide shot, goal and call to action. Up to six Crusaders: those who joined first, the places left drawn among
-  the other named guards (`drawGuards`, the longest named first); Crusader is for that day only (`names[id].crusaderDay`,
-  their job stays guard). They wear the Knight's plate with a white surcoat and cape, a white tabard with a red cross, a
-  red and white plume, a long sword and a white kite shield with the red cross (`paladinArmor` in `outfits.js`); one
-  carries the white standard with the red cross. A named Knight leads them (`story.knight`). Every one wears their name
-  tag ("Knight", "Crusader"). Shots: the march from below the waist, in front of the Knight (0-4.2 s); beside the column
-  as it passes, from below (to 7.6 s); the abandoned mausoleum (cracked and mossy walls, a corner of the roof fallen in,
-  rubble, a broken column and one lying in the grass, a dead tree, toppled gravestones, a rusted fence, crows on the
-  roof, an old door hanging off a hinge), the Knight pushes the doors open (to 11.6 s); the crypt, four bandits round the
-  relic on a tomb, the fight, the bandits knocked down one by one and lying out cold (to 16.2 s); the Knight lifts the
-  Golden Apple (gold, glowing) in his right hand, the Crusaders raise their swords (to 19.2 s); home through the
-  Second Wall's gate, the Knight holding the apple high, the town cheering (as after the raid; the camera takes the first
-  place with no tree or house between it and the gate) (to 23.5 s). The march and the mausoleum are in a country of
-  their own east of the map (x 7000, where the land is flat and the town's ground ends behind the fog: grass on the
-  land's heights, a dirt road, copses, low hills), so nothing of the town gets in the way; the crypt under it.
-  "Subscribe to join the kingdom" at the bottom of the last shot only. Narration (`takeoverScript`): "The Crusaders ride out, a
-  Knight at their head." / "Two guards answered the call. Shields up!" / "An old mausoleum, forgotten for a hundred
-  years. The door creaks open..." / "Bandits! Four of them, guarding the relic!" / "Down they go, out cold!" / "The
-  Golden Apple! The lost relic is ours!" / "The whole town cheers its Crusaders home!". Title "Day N: The Crusaders found
-  the Golden Apple 🍎 ..."; the call's day "Day N: A Crusade tomorrow! Guards: comment !join — ..." (owner 2026-12-04). Test: `npm run render -- --real --subs N --story crusade:quest --stills 1.5,3.5,5.5,8.5,10.8,13,15.5,17.8,21`.
+  The Crusade (owner 2026-11-07; story `crusade`, `stories/crusade.js`): guards only, like the games. Owner 2026-12-05
+  ("deve essere più elaborata e ci devono essere momenti drammatici", "lungo anche 3 shorts"): three days, the call, the
+  quest ending on a twist, the way home. From 1,000, once the Second Wall stands, with a named Knight and four named guards,
+  no rain or snow, never on a day a building must be shown, nor when a calendar event or the time-lapse falls on one of the
+  next two days (`urgent`: each step comes the very next day, before the calendar); cooldown 21, weight 3. Day 1
+  (`announce`): the town crier on the dais (`games.js`): "A Crusade! Guards: comment !join", "Ride as a Crusader to win
+  back the lost relic" at the bottom; the narrator: "Hear ye! A Crusade to win back the lost Golden Apple! Guards: comment
+  exclamation mark join to ride as Crusaders!". A "!join" in the comments on that video enters a guard from before that day
+  (`state.gamesEntrants`, as for the games). Days 2 and 3 take the whole video (`takeover: ['quest', 'home']`,
+  `CRUSADE_SHOTS`) and keep the counter at the start. Up to six Crusaders: those who joined first, the places left drawn
+  among the other named guards (`drawGuards`, the longest named first); Crusader is for that day only
+  (`names[id].crusaderDay`, their job stays guard). Day 3 keeps the quest's Knight and Crusaders (`carry`: each step hands
+  its own story on to the next) while they are still guards or knights; a place left empty is a nameless Crusader. They
+  wear the Knight's plate with a white surcoat and cape, a white tabard with a red cross, a red and white plume, a long
+  sword and a white kite shield with the red cross (`paladinArmor` in `outfits.js`); one carries the white standard with
+  the red cross. A named Knight leads them (`story.knight`). Every one wears their name tag ("Knight", "Crusader").
+  Day 2 (`quest`, a cliffhanger to 30 s, no goal and no call to action): the march from below the waist, in front of the
+  Knight (0-3.5 s); an old rope bridge over a gorge (two cliffs 12 m over a river, planks on a sagging curve, hand ropes),
+  single file, a plank snaps under the Crusader behind the Knight, he drops and hangs from the planks, the Knight turns,
+  kneels, catches his wrist and pulls him up ("Hold on!", to 8.5); a storm over the abandoned mausoleum (cracked and mossy
+  walls, a corner of the roof fallen in, a broken column, a dead tree, toppled gravestones, a rusted fence, an old door
+  hanging off a hinge), dark clouds, two strokes of lightning with thunder (storm.js `bolt`, `FLASHES`), the crows fly
+  off, the Knight pushes the doors open (to 12); the crypt: the door slams behind them, the daylight goes, the torches
+  flare one by one and eight bandits rise from their crouch all round ("It's a trap!", to 15.5); the fight: the bandits
+  go down one by one, the chief (bigger, a bigger club) knocks the Knight's sword spinning away, the Knight falls back on
+  a knee, the club goes up slowly over him, a Crusader throws his shield over the Knight, the Knight shoves the chief down
+  (to 21); the Knight lifts the Golden Apple (gold, glowing) from the tomb, then the floor shakes and dust falls (to 25);
+  a great slab crashes down over the way out, a cloud of dust, the pillars crack, the Crusaders back to back, the camera
+  rising: "To be continued...", "Subscribe to see what happens tomorrow" (to 30). Day 3 (`home`, ends at 25 s with the
+  usual wide shot, goal and call to action): they heave at the slab, it does not move ("Trapped under the mausoleum", to
+  3.5); the Knight's torch flame leans toward the tomb, a draught; they push the tomb aside: steps down under it ("A way
+  out!", to 7.5); they shake the bandits awake and take them along, down the steps ("Nobody stays behind", to 11); out of
+  a hillock beside the mausoleum they run and dive into the grass, the dazed bandits after them, the Knight last with the
+  apple as the mausoleum falls in on itself in a cloud of dust (to 15.5); the dusty bandits bow twice and run off into the
+  trees both ways, the Crusaders laugh and raise their swords (to 19); home through the Second Wall's gate, the Knight
+  holding the apple high, the town cheering (as after the raid; the camera takes the first place with no tree or house
+  between it and the gate) (to 23.5, 25 s since 2026-12-04). Nobody gets hurt: the Crusader on the bridge is caught, the
+  bandits are knocked out cold and carried out of the crypt. The country (x 7000, east of the map, where the land is flat
+  and the town's ground ends behind the fog: grass, a dirt road, copses, low hills; the gorge at z 88), the crypt under
+  it. Sounds: the raid's drums both days (`mix.js`), no drawbridge and no chime (`sfx.js` `own`), thunder, the plank's
+  crack (`lance`), the door and the slab (`ram`, `crash`), sword clangs (synced hits from the shots' `work`). Narration
+  (`takeoverScript`, lines at fixed times): day 2 "Day N. Two guards answered the call. Crusaders, ride!" / "The old rope
+  bridge creaks..." / "Crack! A plank gives way!" / "The Knight catches him!" / "A storm over the old mausoleum. The door
+  creaks open..." / "The door slams shut behind them!" / "It's a trap!" / "Bandits everywhere! Swords out!" / "The Knight
+  loses his sword!" / "A shield, just in time!" / "The Golden Apple! The relic is theirs!" / "Wait... the ground is
+  shaking!" / "The way out is sealed!" / "Will they get out? Find out tomorrow."; day 3 "Day N. Still trapped under the
+  mausoleum." / "Then... the torch flame bends. A draught!" / "Under the tomb, a tunnel!" / "Nobody stays behind. Not even
+  the bandits." / "Run! The mausoleum is coming down!" / "Out, just in time!" / "The bandits say thank you... and run for
+  it!" / "The Golden Apple comes home! The whole town cheers!", goal and call to action. Titles: the call "Day N: A Crusade
+  tomorrow! Guards: comment !join — ..." (owner 2026-12-04), day 2 "Day N: Trapped under the mausoleum — ...", day 3 "Day
+  N: The Crusaders brought the Golden Apple home — ...". Tests: `tests/sim.test.js` (the Crusade). Test renders: `npm run
+  render -- --real --subs N --story crusade:quest --stills 1.5,4.8,5.9,7.3,9.3,11.1,12.6,14.6,16.4,18.2,18.9,20.6,22.8,24.6,26,29`
+  and `--story crusade:home --stills 1.5,4.5,6.8,8.5,10.5,12.5,14.5,16.5,18.5,22`.
   The ambush in the forest (owner 2026-11-13; story `ambush`, `stories/ambush.js`): two days that both take the whole video
   (`takeover: true`, `AMBUSH_SHOTS`), the second the very next day (`urgent`). From 500, with four named guards, no rain or
   snow, never on a day a building must be shown, nor the day before a calendar event or a time-lapse; cooldown 30, weight 3.
@@ -920,7 +946,7 @@ Add new owner decisions here.
   video commented, then one line each for !give, !buy sign and !upgrade). The time-lapse has the first two blocks and a line
   on the thirty days.
 - Titles without emoji (owner 2026-12-04, tested): the day's event, the change and the count apart, a dash between them:
-  "Day 50: The Crusaders found the Golden Apple — +10 villagers — 3230 in the kingdom"; a day with no event "Day 50: 1 new
+  "Day 50: Trapped under the mausoleum — +10 villagers — 3230 in the kingdom"; a day with no event "Day 50: 1 new
   villager — 3230 in the kingdom". The titles quoted elsewhere in this file show the emoji they had before.
 - Title (owner 2026-10-29, `metadata` in `src/publish/index.js`): the hook first for new viewers, the numbers after:
   "Your name could be in this kingdom 👑 Day 14 · +70 villagers #shorts" (before: "Day 14: +70 villagers — 2310 in the kingdom 👑").
