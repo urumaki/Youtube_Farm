@@ -35707,5 +35707,10 @@
  "votesAsked": [
   "feast"
  ],
- "voteTally": null
+ "voteTally": null,
+ "news": [
+  {
+   "day": 56
+  }
+ ]
 }

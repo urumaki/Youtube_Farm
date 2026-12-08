@@ -5,7 +5,7 @@ import { availableJobs } from './requests.js';
 import { payComment, COIN_PER_VIDEO, SIGN_PRICE, goldOf, spend } from './coins.js';
 import { refreshTreasury, donate, treasuryCard } from './treasury.js';
 import { buyLevel, levelsToShow } from './levels.js';
-import { TIERS, BUILDINGS, JOBS, COMMISSIONS, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
+import { TIERS, BUILDINGS, JOBS, COMMISSIONS, COMMISSION_FROM, jobFor, houseCapacity, tiersReached, mergedJob } from './tiers.js';
 import { world } from './world.js';
 import { dailyEvents } from './events.js';
 import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } from './stories.js';
@@ -193,7 +193,8 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   // like a goal's; reaching the goal later queues nothing again
   for (const t of TIERS) if ((s.funded || []).includes(t.id)) for (const b of t.buildings) if (!queued(b)) s.buildQueue.push({ id: b, tier: 'funded' });
   // buildings the owner commissions with no goal (COMMISSIONS in tiers.js)
-  for (const b of COMMISSIONS) if (!queued(b)) s.buildQueue.push({ id: b, tier: 'commission' });
+  // (owner 2026-12-08: some only from the date the owner set, COMMISSION_FROM)
+  for (const b of COMMISSIONS) if (!queued(b) && !(COMMISSION_FROM[b] && s.date < COMMISSION_FROM[b])) s.buildQueue.push({ id: b, tier: 'commission' });
   // owner 2026-11-25: a goal's buildings begin before the commissions waiting in the queue (the order kept otherwise)
   s.buildQueue = [...s.buildQueue.filter((q) => q.tier !== 'commission'), ...s.buildQueue.filter((q) => q.tier === 'commission')];
   let room = Object.keys(s.names || {}).length > 0 ? SHOWN_STARTS : SHOWN_STARTS + 1;

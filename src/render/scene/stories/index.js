@@ -33,6 +33,7 @@ import { buildShip } from './ship.js';
 import { buildBell } from './bell.js';
 import { buildFogBoat } from './fogboat.js';
 import { buildCensus } from './census.js';
+import { buildNews } from './news.js';
 import { buildPies } from './pies.js';
 import { buildRegatta } from './regatta.js';
 import { buildRaid } from './raid.js';
@@ -72,6 +73,7 @@ const BUILDERS = {
   football: buildFootball, guild: buildGuild, treasure: buildTreasure, smugglers: buildSmugglers,
   crusade: buildCrusade, // the Crusade's quest: one scene per shot (crusade.js); its call is 'crusade:announce' // the King's riddle: read out, then answered (riddle.js)
   sign: buildSign, // a sign bought with gold (owner 2026-12-01, the coin shop): one shot each (sign.js)
+  news: buildNews, // news from the kingdom (owner 2026-12-08): one cut for each place (news.js)
   noble: buildThrone, // a villager the owner makes a Noble: the throne room, then the manor (step 'manor', manor.js) // the Dungeon escape and the eclipse: one scene per shot (escape.js, eclipse.js)
 };
 

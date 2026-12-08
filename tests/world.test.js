@@ -115,3 +115,18 @@ test('the tannery is by the river', () => {
   }
   assert.ok(d >= RIVER_HALF_WIDTH + 4 && d <= RIVER_HALF_WIDTH + 14, `${d.toFixed(1)} m from the river`);
 });
+
+test('the New Docks (owner 2026-12-08) stand east of the Harbor on free ground, piers out over the river', async () => {
+  const { DEFAULT_SEED } = await import('../src/sim/simulate.js');
+  const { segmentObb } = await import('../src/sim/geometry.js');
+  for (const seed of [JSON.parse(fs.readFileSync('tests/fixtures/world-lots-before.json', 'utf8')).seed, DEFAULT_SEED]) {
+    const w = world(seed);
+    const lot = w.lots.new_docks, hb = w.lots.harbor;
+    assert.ok(lot && lot.virtual && lot.onWater, `no lot for seed ${seed}`);
+    assert.ok(lot.x - lot.hw > hb.x + hb.hw, 'east of the Harbor');
+    for (const p of [...w.plots, ...w.finePlots, ...w.densePlots, ...w.fields]) assert.equal(obbOverlap(lot, p), false, `on ${p.id ?? 'a field'}`);
+    for (const l of Object.values(w.lots)) if (l !== lot && (!l.virtual || l.hw > 0)) assert.equal(obbOverlap(lot, l), false, `on ${l.id}`);
+    for (const s of w.pathIndex.segs) assert.equal(obbOverlap(lot, segmentObb(s.ax, s.az, s.bx, s.bz, s.hw)), false, 'on a street');
+    assert.ok(heightAt(w, lot.x, lot.z + lot.hd + 6) < WATER_LEVEL, 'the river in front');
+  }
+});

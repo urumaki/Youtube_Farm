@@ -794,6 +794,38 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     ctx.boats.push({ x: -12, z: 21, r: 0.05, len: 16, sail: true }, { x: 12, z: 24, r: -0.08, len: 13, sail: true }, { x: 36, z: 18, r: 0.2, len: 6, sail: false });
     out.focusH = 8;
   },
+  new_docks(b, lot, out, ctx) {
+    // owner 2026-12-08: the New Docks east of the Harbor, in timber: a quay along the bank on piles, three piers out over the
+    // river (+z), a treadwheel crane lifting a crate off a boat, a shed for the gear, crates and barrels waiting
+    b.add('wood', boxGeo(40, 0.4, 10, 3), 0, 0.3, 3); // the quay deck, z -2..8
+    b.add('woodDark', boxGeo(40, 4.6, 0.4), 0, -2.0, 8); // its timber front down into the water
+    for (let x = -19; x <= 19; x += 4.75) for (const z of [-1.5, 3, 7.6]) b.add('woodDark', cylGeo(0.2, 0.22, 5, 6), x, -2.3, z);
+    for (const x of [-13, 0, 13]) {
+      b.add('wood', boxGeo(4, 0.35, 14, 2), x, 0.45, 15); // z 8..22
+      for (let z = 10; z <= 21.5; z += 2.9) for (const s of [-1, 1]) b.add('woodDark', cylGeo(0.18, 0.2, 5.2, 6), x + s * 1.7, -2.2, z);
+      for (const s of [-1, 1]) b.add('woodDark', cylGeo(0.14, 0.16, 0.7, 6), x + s * 1.75, 0.95, 21.6); // bollards at the end
+    }
+    // the treadwheel crane on the middle pier's root: a mast, a jib out over the water, the rope and a crate in the air
+    b.add('woodDark', boxGeo(0.5, 7.4, 0.5), 6, 4.2, 7);
+    b.add('woodDark', boxGeo(0.35, 0.35, 7.5), 6, 7.6, 10.2, 0, -0.12);
+    b.add('woodDark', boxGeo(0.25, 4.0, 0.25), 6, 5.6, 9.2, 0, 0.75); // the brace under the jib
+    b.add('iron', cylGeo(0.03, 0.03, 4.4, 4), 6, 6.0, 13.6);
+    b.add('wood', boxGeo(1.3, 1.0, 1.3), 6, 3.4, 13.6);
+    b.add('woodDark', new THREE.TorusGeometry(1.8, 0.13, 6, 18).rotateY(Math.PI / 2), 3.6, 2.4, 6.2);
+    for (let i = 0; i < 4; i++) b.add('wood', boxGeo(0.12, 3.5, 0.12), 3.6, 2.4, 6.2, 0, (i * Math.PI) / 4);
+    b.add('woodDark', boxGeo(2.6, 0.25, 0.25), 4.8, 2.4, 6.2); // the axle into the mast
+    for (const z of [4.6, 7.8]) b.add('woodDark', boxGeo(0.3, 2.2, 0.3), 3.6, 1.6, z); // the wheel's stands
+    out.flags.push([6, 8.4, 7, 1.0, 1.6]);
+    // the gear shed at the back, on a stone footing, its door to the quay
+    b.add('stone', boxGeo(10, 3, 6), -12, -1.45, -5.5);
+    house(b, -12, -5.5, 9, 5, 3.6, { roof: 'roofRed', wall: 'timber' });
+    door(b, -12, -2.98, 1.6, 2.4, 0, { frame: 'woodDark' });
+    // crates and barrels waiting on the quay
+    for (const [x, z, h] of [[-4, 4, 1], [-2.6, 4.3, 1], [-3.3, 4.1, 2], [10, 3, 1], [11.3, 3.2, 1]]) b.add('wood', boxGeo(1.2, 1, 1.2), x, 0.5 + h - 0.5, z);
+    for (const [x, z] of [[16, 1], [16.9, 1.6], [16.2, 2.3], [-7, 0.5]]) b.add('woodDark', cylGeo(0.42, 0.42, 1.0, 10), x, 1.0, z);
+    ctx.boats.push({ x: -6.5, z: 17, r: 0.04, len: 8, sail: false }, { x: 6.5, z: 16, r: -0.03, len: 9, sail: false }, { x: 19.5, z: 18, r: -0.06, len: 12, sail: true });
+    out.focusH = 4;
+  },
   cathedral(b, lot, out) {
     // owner 2026-10-27: the west front with its two towers, the three portals and the rose faces +z, the side the building
     // shots look from (before, the plain east end did, with no door or window); the apse with its tall windows at -z.

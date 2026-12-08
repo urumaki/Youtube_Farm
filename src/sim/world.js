@@ -163,6 +163,19 @@ function buildWorld(seed) {
   }
   placeRiverLot(w, 'tannery', 5, 4, all);
   if (w.lots.tannery) Object.assign(w.lots.tannery, { virtual: true, clearTrees: true });
+  // owner 2026-12-08: the New Docks on the bank east of the Harbor, on the first free ground there (no plot, street, field or
+  // lot), the piers out over the river at +z as the Harbor's; virtual, after everything else, so nothing moves
+  const hb = w.lots.harbor;
+  if (hb) {
+    const taken = (lot) => [...all, ...w.fields].some((p) => obbOverlap(lot, grow(p, 1)))
+      || w.pathIndex.segs.some((s) => obbOverlap(lot, segmentObb(s.ax, s.az, s.bx, s.bz, s.hw + 1)))
+      || Object.values(w.lots).some((l) => (!l.virtual || l.hw > 0) && obbOverlap(lot, grow(l, 2)));
+    for (let dx = hb.hw + 24; dx <= hb.hw + 320; dx += 4) {
+      const rp = w.riverPts.reduce((b, p) => (Math.abs(p[0] - (hb.x + dx)) < Math.abs(b[0] - (hb.x + dx)) ? p : b));
+      const lot = { id: 'new_docks', x: rp[0], z: rp[1] - RIVER_HALF_WIDTH - 8, hw: 20, hd: 8, rot: 0, onWater: true, virtual: true, clearTrees: true };
+      if (!taken(lot)) { w.lots.new_docks = lot; break; }
+    }
+  }
   return w;
 }
 

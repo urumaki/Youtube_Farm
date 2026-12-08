@@ -88,6 +88,8 @@ const L = {
     guild: ['Hear ye! A contest of the guilds tomorrow, before the King! Craftsmen: comment join, with an exclamation mark in front!', 'The King calls the craftsmen to a contest! Comment exclamation mark join to win his medal!'],
     // owner 2026-11-07: a villager the owner makes a Noble, then their manor (a second line over its shot); names never read
     noble: ['By order of the King, one of our villagers kneels... and rises a Noble!', 'A great honour today: the King makes one of our villagers a Noble!'],
+    // owner 2026-12-08: news from the kingdom, a cut for each place (the commenters asked for news of them)
+    news: ['News from the kingdom! The astronomers map the stars, the miners dig for gold, and the harbor keeps growing!', 'Here is the news! Stars at the Observatory, gold in the Mine, and busy days at the harbor!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
     riddle: [(s) => `Hear ye! The King has a riddle, and a reward for whoever solves it. ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`],

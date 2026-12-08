@@ -124,7 +124,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       // a hard cut in and out ("meanwhile..."): no high flight over the town, and dusk scenes change the light
       // the King's riddle is read out in full (owner 2026-11-07): a longer shot (`seconds`); the brawl in the tavern too (11 s,
       // owner 2026-11-17: its slow motion and its cuts, brawl.js)
-      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : undefined, cut: true, phase: night ? 1 : undefined,
+      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'news' ? 2.6 * Math.max(1, diff.story.places?.length || 1) : undefined, cut: true, phase: night ? 1 : undefined,
     });
     // the results of a game at the Tournament Ground: right after it, the King gives the winner their title in the throne
     // room (owner 2026-10-28, stories/throne.js)

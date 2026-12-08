@@ -202,6 +202,10 @@ export const STORIES = {
   // nor from a comment: the King gives the title in the throne room, then the Noble's new manor with its sign "Noble" and
   // the name under it (stories/manor.js). An honour, not a job: the villager keeps their job
   noble: { manual: true, minPop: 1 },
+  // owner 2026-12-08 (the commenters asked for news of the Observatory, the new docks and the Mine): news from the kingdom,
+  // only by hand (`state.news`: [{ day, places? }]), never by chance: one shot of each place with a named villager who works
+  // there (stories/news.js); the same day the New Docks begin (COMMISSION_FROM in tiers.js)
+  news: { manual: true, minPop: 1 },
   // owner 2026-11-07: the Crusade, over two days, guards only. Day 1 ('announce'): the town crier calls for Crusaders to
   // win back the lost relic; guards enter by commenting "!join" (as for the games: `state.gamesEntrants`, simulate.js).
   // Day 2 ('quest') takes the whole video (stories/crusade.js): the guards who joined (up to six; the places left drawn
@@ -380,6 +384,8 @@ function roleCast(state, r, jobs, n, exclude = []) {
   while (out.length < n && pool.length) out.push(pool.splice(r.int(0, pool.length - 1), 1)[0]);
   return out;
 }
+
+export const NEWS_PLACES = ['observatory', 'mine', 'harbor'];
 
 const BUILD = {
   halloween(state, r) {
@@ -845,6 +851,20 @@ const BUILD = {
     const crowd = named.filter((n) => n.id !== hero.id).slice(0, 6);
     return { hero: strip(hero), crowd: crowd.map(strip), cast: [hero, ...crowd].map(strip) };
   },
+  news(state, r, entry) {
+    // the places the owner named (default: the Observatory, the Mine, the Harbor), those standing; a named villager who works
+    // at each (none: the place alone)
+    const WORKS = { observatory: ['astronomer'], mine: ['miner'], harbor: ['sailor', 'fisherman'], dock: ['fisherman'] };
+    const ids = (entry?.places || NEWS_PLACES).filter((p) => WORKS[p] && built(state, p));
+    if (!ids.length) return null;
+    const taken = [];
+    const places = ids.map((p) => {
+      const worker = WORKS[p].map((j) => roleCast(state, r, [j], 1, taken)[0]).find(Boolean) || null;
+      if (worker) taken.push(worker);
+      return { id: p, worker: worker && strip(worker) };
+    });
+    return { places, cast: taken.map(strip) };
+  },
   escape(state, r) {
     // up to four named prisoners (the newest first), three named guards, the named baker at the cart when there is one, and
     // the newest named villagers watching from the stalls
@@ -1185,6 +1205,13 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
     state.ennoble = state.ennoble.filter((e) => e !== due);
     const story = BUILD.noble(state, r, due);
     if (story) { state.storyLog.noble = state.day; return { id: 'noble', ...story }; }
+  }
+  // news from the kingdom the owner set (owner 2026-12-08, `state.news`): on its day, or the first day after it, as the Noble
+  const news = !id && !ownerDay && !unlocked.length && (state.news || []).find((e) => e.day <= state.day);
+  if (news) {
+    state.news = state.news.filter((e) => e !== news);
+    const story = BUILD.news(state, r, news);
+    if (story) { state.storyLog.news = state.day; return { id: 'news', ...story }; }
   }
   // then a story that continues from an earlier day (the next step, or the house rebuilt after a fire)
   const arc = state.storyArc;

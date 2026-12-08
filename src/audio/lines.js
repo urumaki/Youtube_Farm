@@ -272,6 +272,7 @@ export const PAYOFF = {
   bell_raise: ['Listen: the new bell rings out!'],
   fogboat: ['And the fisherman? Home and dry.'],
   census: ['And the clerk? Still counting.'],
+  news: ['More news soon, from every corner of the kingdom.', 'And the news? Spreading round the tavern already.'],
   brawl: ['And the innkeeper? Still furious.'],
   pies: ['And the winner? Never eating pie again.'],
   regatta: ['And the rowers? Too tired to stand.'],

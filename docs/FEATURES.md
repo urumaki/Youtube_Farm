@@ -492,6 +492,14 @@ Add new owner decisions here.
   scholars read by my light."). Italian answers count too (giullare, fiume, buco, chiave, campana, candela). Test:
   `npm run render -- --real --subs N --story riddle` and `--story riddle:answer` (with no answers yet, the first two
   named scholars solved it, for the render only).
+  News from the kingdom, by the owner's hand only (owner 2026-12-08, after the commenters of days 52-53 asked for news of
+  the Observatory, the new docks and the Mine; story `news`, `manual: true`): `state.news` holds `[{ day, places? }]`
+  (kingdom.json and the latest history file); on that day, or the first day after it that no owner story, urgent step,
+  calendar event or new goal takes (`pickStory`, after the Noble), one story shot of ~2.6 s for each place standing
+  (default `NEWS_PLACES`: the Observatory, the Mine, the Harbor), the camera easing in, a named villager who works there
+  (astronomer, miner, sailor or else fisherman; none: the place alone) waving in front with their name tag, the title
+  "News from the Observatory" (`stories/news.js`). The first: day 56, 2026-12-10, the day the New Docks begin. Test:
+  `npm run render -- --real --subs N --story news --show new_docks`; "news from the kingdom" (`tests/sim.test.js`).
   A Noble, by the owner's hand only (owner 2026-11-07; story `noble`, `manual: true`: never drawn by chance, never from a
   comment). `node scripts/ennoble.js "<name>" [--day N]` (exact name, any case; `--list` shows the Nobles and the queue)
   queues the villager in `state.ennoble` (kingdom.json and the latest history file). On that day (default: the next run),
@@ -1371,7 +1379,10 @@ Add new owner decisions here.
   river bed (the lot itself does not move: plots and roads depend on it); the fisherman stands at its end (`pier` on the
   item, `dockPier` in `main.js`). The harbor's quay is one stone block from under the warehouses down into the water.
 - Commissions (owner 2026-10-23): buildings with no goal, begun on the next day the kingdom runs, whatever its
-  size (`COMMISSIONS` in `tiers.js`, saved with tier `commission`). Owner 2026-11-25: the Stables (stablehands brushing a horse in front;
+  size (`COMMISSIONS` in `tiers.js`, saved with tier `commission`). Owner 2026-12-08: a commission may wait for a date (`COMMISSION_FROM`): the New Docks
+  from 2026-12-10, timber quays on piles along the bank on the first free ground east of the Harbor, three piers, a treadwheel
+  crane lifting a crate off a boat, a gear shed, crates and barrels (`new_docks` in `buildings.js`, 3 days; test "the New
+  Docks..." in `tests/world.test.js`). Owner 2026-11-25: the Stables (stablehands brushing a horse in front;
   the lunge stays on the far grass), the Schoolhouse (teachers), the Observatory (astronomers) and the Tannery on the river bank
   (tanners), on lots laid out after everything else (`placeStreetLot`, `placeRiverLot` in `world.js`); a goal's buildings
   begin before the commissions waiting in the queue. Tests: "the new lots of 2026-11-25 move nothing", "the tannery is by the

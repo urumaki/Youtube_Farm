@@ -462,6 +462,7 @@ const SCENES = {
   ev_bell_raise: [['creak', 0.5], ['chatter', 0.4], ['cheer', 0.3]],
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
+  ev_news: [['fanfare', 0.35], ['chatter', 0.35], ['water', 0.25]], // owner 2026-12-08: news from the kingdom
   ev_pies: [['chatter', 0.55], ['cheer', 0.4]],
   // owner 2026-11-17: the brawl in the tavern, the crowd egging them on (the shove, the tankard, the stool, the table, the door
   // and the hammer are synced hits, brawl.js)

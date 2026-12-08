@@ -53,6 +53,7 @@ function withHashtags({ state, diff }) {
     // owner 2026-12-04: the call for Crusaders asks for "!join" in the title too; no emoji in any title
     : diff.story?.id === 'crusade' ? { announce: 'A Crusade tomorrow! Guards: comment !join', quest: 'Trapped under the mausoleum', home: 'The Crusaders brought the Golden Apple home' }[diff.story.step] || ''
     : diff.story?.id === 'treasury' ? 'The Royal Treasury opens' // owner 2026-12-01
+    : diff.story?.id === 'news' ? (diff.buildingsStarted?.includes('new_docks') ? 'News from the kingdom: the New Docks begin' : 'News from the kingdom') // owner 2026-12-08
     // owner 2026-11-23: the four new events
     : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football` }[diff.story.step] || ''
     : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen', contest: 'A new Master of the Guild' }[diff.story.step] || ''

@@ -2418,3 +2418,35 @@ test('the Treasury decree: read once, from the launch day (owner 2026-12-01)', a
   const after = days('2026-12-01');
   assert.equal(after.filter((id) => id === 'treasury').length, 1, `read once: ${after}`);
 });
+
+test('news from the kingdom (owner 2026-12-08): on the day the owner set, a cut for each place with a named worker; the New Docks from 2026-12-10', async () => {
+  const { pickStory, storyFor } = await import('../src/sim/stories.js');
+  const { COMMISSION_FROM } = await import('../src/sim/tiers.js');
+  const jobs = ['astronomer', 'miner', 'sailor', 'fisherman', 'guard'];
+  const s = {
+    seed: SEED, date: dateOf(30), day: 30, subscriberCount: 3000, weather: 'clear', storyLog: {}, storyArc: null, houses: [], unlockedTiers: [],
+    buildings: ['observatory', 'mine', 'harbor'].map((id) => ({ id, status: 'done' })),
+    villagers: jobs.map((job, id) => ({ id, job })),
+    names: Object.fromEntries(jobs.map((job, id) => [id, { name: `V${id}`, day: 1, job }])),
+    news: [{ day: 31 }],
+  };
+  assert.notEqual(pickStory(structuredClone(s))?.id, 'news'); // not before its day
+  const day = { ...structuredClone(s), day: 31, date: dateOf(31) };
+  const st = pickStory(day);
+  assert.equal(st.id, 'news');
+  assert.deepEqual(st.places.map((p) => [p.id, p.worker?.job]), [['observatory', 'astronomer'], ['mine', 'miner'], ['harbor', 'sailor']]);
+  assert.deepEqual(day.news, []);
+  // a place not standing is left out; a place with no named worker is shown alone
+  const less = structuredClone(s);
+  less.buildings = less.buildings.filter((b) => b.id !== 'mine');
+  delete less.names[2];
+  assert.deepEqual(storyFor(less, 'news').places.map((p) => [p.id, p.worker?.job ?? null]), [['observatory', 'astronomer'], ['harbor', 'fisherman']]);
+  // the New Docks wait for their date
+  assert.equal(COMMISSION_FROM.new_docks, '2026-12-10');
+  let k = genesis({ seed: SEED, date: '2026-12-07' });
+  const r1 = advance(k, { subscribers: 40, date: '2026-12-08' }), r2 = advance(r1.state, { subscribers: 40, date: '2026-12-09' });
+  const r3 = advance(r2.state, { subscribers: 40, date: '2026-12-10' });
+  const has = (r) => r.state.buildings.some((x) => x.id === 'new_docks') || r.state.buildQueue.some((q) => q.id === 'new_docks');
+  assert.ok(!has(r1) && !has(r2));
+  assert.ok(has(r3));
+});
