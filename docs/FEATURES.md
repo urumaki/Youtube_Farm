@@ -712,6 +712,8 @@ Add new owner decisions here.
   ("can't see myself", "my name wasn't there", "non mi vedo"; `complainsFromText` in `requests.js`) gets
   `complainDay` and comes first in the next video (`featured.js`). Owner 2026-10-27: so does one asking to be seen, "Day 3
   of asking to be a baker", "am I a guard?", "what job do I have", "my comments haven't been heard" (same regex).
+  Owner 2026-12-08: "I wasn't there" is a complaint only alone or followed by "in the video"; "I wasn't there for the
+  battle" speaks of the story's event.
   The waiting list (owner 2026-12-02, from the comments of 2026-11-28..30: those asking every day, "day 27 of asking", the
   judge for 28 days, felt ignored, yet most were apprentices waiting for a trade not reached yet; spec
   `docs/superpowers/specs/2026-12-02-waiting-list-design.md`): an apprentice's name tag reads "Apprentice Judge · at 3,400"
@@ -1071,7 +1073,8 @@ Add new owner decisions here.
   - With a visitor, or in a POV shot: none of `peek`, `letter`, `treaty` or `lunge` (`SOLO_VARIANTS`).
   - Test: `npm run render -- --real --subs 3100 --gallery "messenger:letter,sweeper:square,sweeper:street,diplomat:treaty,stablehand:lunge" --gallery-times 0.6,1.5,2.4,3.1`.
 - Archers and the one Physicist (owner 2026-11-15, from the comments: `requests.js`, `simulate.js`, `scenes.js`, `work.js`).
-  - An archer is a guard who always carries a bow. Archer, bowman, crossbowman, longbowman, arciere, balestriere give the token
+  - An archer is a guard who always carries a bow. Archer, bowman, crossbowman, longbowman, arciere, balestriere (owner 2026-12-08: and "a guard / warrior / soldier
+    with a bow") give the token
     'archer' (`requests.js`); `applyRequest` (`simulate.js`) makes a guard and sets `names[id].bow`; a later request for
     another job removes it. Fletcher, bow, arrow, bowyer, crossbow, longbow still ask for the fletcher (who makes them).
   - The archer's own shots are only `BOW_VARIANTS` (`scenes.js`, `pickVariant`'s `bow`): on the walls with a bow
@@ -1430,7 +1433,9 @@ Add new owner decisions here.
   people to choose between two events; the title says "You decide! Comment !vote A or !vote B", the two choices are at the
   bottom of the frame. Every commenter, with a villager or not, votes once: `!vote A`, `!vote B`, `!vote 1`, `!vote 2`
   (`voteFromText` in `requests.js`, a fixed regex, only the letter is kept; the exclamation mark is needed, as for
-  `!join`; blocked authors never count). Day 2 (`result`): the crier reads the count (`state.voteTally`, `diff.votes`);
+  `!join`; blocked authors never count). Owner 2026-12-08 (from the comments of days 52-53, many votes were lost): also
+  `!A` anywhere, `A!` at the start, and the letter alone as the whole comment ("B ,"); "Great! A boat race" is no vote, nor
+  is a choice said in words. Day 2 (`result`): the crier reads the count (`state.voteTally`, `diff.votes`);
   the most votes win, A when level or when nobody voted ("the King decides"). What won is the next day's story
   (`state.storyArc`, whatever its cooldown). Votes so far, asked in order (`state.votesAsked`): a pie eating contest or a
   boat race, a tug of war or a pie eating contest, a boat race or a tug of war; only the votes whose two events the

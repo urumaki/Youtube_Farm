@@ -19,7 +19,8 @@ const KEYWORDS = [
   // owner 2026-11-15: an archer (bowman, crossbowman, arciere) is a guard who always carries a bow (the token 'archer':
   // simulate.js makes a guard and sets names[id].bow); the fletcher makes bows and arrows
   // (owner 2026-12-04: "a sharpshooter", a marksman)
-  [/\barcher|\b(cross|long)?\s*bow\s*m[ae]n\b|arcier[ei]|balestrier|sharp\s*-?\s*shooter|marksm[ae]n/, 'archer'],
+  // (owner 2026-12-08: "a guard with a bow", a warrior or a soldier who carries one)
+  [/\barcher|\b(cross|long)?\s*bow\s*m[ae]n\b|arcier[ei]|balestrier|sharp\s*-?\s*shooter|marksm[ae]n|\b(guard|warrior|soldier|fighter)s?\s+(with|who\s+(has|have|carries|carry|uses|use))\s+(a\s+|an\s+|the\s+|my\s+|his\s+|her\s+)?((cross|long)\s*)?bows?\b/, 'archer'],
   [/fletcher|\barrow|\bbowyer|\bbow\b(?!\s+(to|before|down|my|our|your|m[ae]n)\b)|crossbow(?!\s*m[ae]n)|long\s*bow(?!\s*m[ae]n)|frecce/, 'fletcher'],
   // owner 2026-10-28: a Knight, a Cavalier and the Captain of the Guard are only won at the tournaments, so asking makes a guard
   // (2026-10-29: "teutonic Kinght", "kight", "the king's night", paladin, "chief of war", men-at-arms, a defender of the city;
@@ -244,7 +245,8 @@ export function wantsFromText(text) {
       break;
     }
   }
-  return [...new Set(hits.sort((a, b) => a[0] - b[0] || a[2] - b[2]).map((h) => h[1]))];
+  // (at the same place the archer comes first: "a warrior with a bow" asks for the archer, owner 2026-12-08)
+  return [...new Set(hits.sort((a, b) => a[0] - b[0] || a[2] - b[2] || (b[1] === 'archer') - (a[1] === 'archer')).map((h) => h[1]))];
 }
 
 /**
@@ -341,7 +343,10 @@ const COMPLAINT_RE = new RegExp([
   /\bw[ha]{1,3}t\s+ab[ou]{1,2}t\s+me+\b/, /\bnever (got|had|received) (my|a) (job|villager|name|role)\b/, /\bstill wait(ing)? for (an? |my )?(employment|job|work|position|role|villager)\b/,
   /\bhave i (become|been made|been given|got|gotten)\b/, /\b(unsure|not sure|wondering)\s+(if|whether)\s+i\s+(have|am|got|was|'?m)\b/,
   /\bwhere\s+(am i|is my|'?s my|are my)\b/, /\bwhere'?s my\b/, /\bwhere('?s| is| was) (me|i)\b/,
-  /\bi'?m not (in|there|on)\b/, /\bi (wasn'?t|was not|am not) (in|there|shown|on)\b/, /\bnot (in )?(the|this) (video|short)\b/,
+  /\bi'?m not (in|there|on)\b/, /\bi (wasn'?t|was not|am not) (in|shown|on)\b/, /\bnot (in )?(the|this) (video|short)\b/,
+  // (owner 2026-12-08, from the comments of day 52: "I wasn't there" said of the story's event is no complaint; alone, or "in
+  // the video", it is)
+  /\bi (wasn'?t|was not|am not) there\b(?=\W*((in|on) (the|this|that|your|ur|today'?s) (video|short|episode)\b|$))/,
   /\b(no|not|without|missing)\s+my\s+(name|villager)\b/, /\bmy (name|villager)\s+(isn'?t|wasn'?t|is not|was not|never|didn'?t|did not)\b/,
   /\bforgot (about )?me\b/, /\bstill not (in|on|part of) (the|this|your|ur) (village|kingdom|town|video)\b/, /\bstill (looking|searching) for (myself|me|my villager)\b/, /\bwhere did my\b/,
   /\bnon mi (vedo|trovo|avete|hai|si vede)\b/, /\bnon (c'?è|c'?era|vedo|trovo|si vede) (il )?mio\b/, /\bdove sono( io)?\b/, /\bio non (ci )?sono\b/, /\bmi (avete|hai) dimenticat/,
@@ -384,11 +389,17 @@ const GIVE_RE = /!\s*give(?![\p{L}])/iu, BUY_RE = /!\s*buy\s+(?:a\s+)?sign\b/i;
 // owner 2026-11-10: "!vote A" or "!vote B" ("!vote 1", "!vote 2") is a vote in the kingdom's vote (stories.js `vote`), one for
 // each commenter; only the letter is kept
 const VOTE_RE = /!\s*vote\b[:\s-]*(?:for\s+)?(?:option\s+)?([ab12])\b/i;
+// owner 2026-12-08, from the comments of days 52-53: many wrote "!A", "A!", "B !" or the letter alone ("B ,"); those are votes
+// too. "!A" anywhere (no space: "Great! A boat race" is no vote), "A!" only at the start, the letter alone only as the whole
+// comment
+const VOTE_MARK_RE = /(?<![\p{L}\p{N}])!([ab12])(?![\p{L}\p{N}'])|^[^\p{L}\p{N}]*([ab12])\s?!(?![\p{L}\p{N}])|^[^\p{L}\p{N}]*([ab12])[^\p{L}\p{N}]*$/iu;
 
 /** 'a' or 'b' when the comment votes, else null. */
 export function voteFromText(text) {
-  const m = VOTE_RE.exec(plainText(text));
-  return m ? { a: 'a', 1: 'a', b: 'b', 2: 'b' }[m[1].toLowerCase()] : null;
+  const t = plainText(text).trim();
+  const m = VOTE_RE.exec(t) || VOTE_MARK_RE.exec(t);
+  const k = m && (m[1] || m[2] || m[3]);
+  return k ? { a: 'a', 1: 'a', b: 'b', 2: 'b' }[k.toLowerCase()] : null;
 }
 
 /** 1 when the comment gives to the Treasury ("!give", "!give 20": always 1 gold, owner 2026-12-02), else null. */

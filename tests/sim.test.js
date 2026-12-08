@@ -527,6 +527,9 @@ test('comments saying they cannot find themselves are spotted, and that villager
     'giorno 4 che chiedo di essere fornaio', 'I never got picked']) assert.ok(complainsFromText(t), t);
   for (const t of ['I love this kingdom', 'can I be a baker?', 'I see my house!', 'call me Violet', 'Another glorious day in the kingdom', 'Day 11 was great',
     'day 1 of the kingdom was cool', 'I have not seen a better channel', 'I am a hunter.', 'sono un grande fan']) assert.ok(!complainsFromText(t), t);
+  // owner 2026-12-08, from the comments of day 52 (paraphrased): missing the story's event is no complaint; missing from the video is
+  for (const t of ['oh no I wasn’t there for the battle', 'I was not there when it happened']) assert.ok(!complainsFromText(t), t);
+  for (const t of ['I wasn’t there in the video', 'I was not in the short', "I'm not there"]) assert.ok(complainsFromText(t), t);
   let s = genesis({ seed: SEED, date: '2026-09-30' });
   const names = ['Ada', 'Bo', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jo'];
   s = advance(s, { subscribers: 40, date: '2026-10-01', commenters: names.map((n, k) => ({ author: 'a' + k, name: n, at: `2026-10-01T0${k}:00:00Z` })) }).state;
@@ -1744,6 +1747,12 @@ test("the kingdom's vote: one vote for each commenter, the count read the next d
   assert.equal(voteFromText('!vote 2'), 'b');
   assert.equal(voteFromText('vote a'), null); // the exclamation mark, as for !join
   assert.equal(voteFromText('!vote apples'), null);
+  // owner 2026-12-08, from the comments of days 52-53 (paraphrased): "!A", "A!", "B !", a letter alone are votes too; a letter
+  // inside a sentence is not
+  for (const [text, want] of [['!A', 'a'], ['!b pies for everyone', 'b'], ['A!', 'a'], ['B ! the boats', 'b'], ['A', 'a'], ['b ,', 'b'], ['2', 'b'],
+    ['A.', 'a'], ['Great! A boat race please', null], ['A boat race', null], ['plan b', null], ['what a!', null], ['!about', null], ['I give an A', null]]) {
+    assert.equal(voteFromText(text), want, text);
+  }
   assert.deepEqual(wantsFromText('!vote b'), []);
   assert.equal(voteWinner({ a: 3, b: 3 }), 'a');
   assert.equal(voteWinner({ a: 1, b: 2 }), 'b');
@@ -2238,6 +2247,9 @@ test('requests: a sharpshooter, asking someone else, what others do (owner 2026-
   const { wantsFromText } = await import('../src/sim/requests.js');
   assert.deepEqual(wantsFromText('I would like to be a sharpshooter and ask the carpenter to build me a catapult'), ['archer']);
   assert.deepEqual(wantsFromText('can I be a marksman?'), ['archer']);
+  // owner 2026-12-08, from the comments of day 53 (paraphrased): a guard or a warrior with a bow is an archer
+  for (const s of ['can I be a guard with a bow skill', 'I want to be a warrior with a longbow', 'make me a soldier who carries a crossbow']) assert.equal(wantsFromText(s)[0], 'archer', s);
+  assert.deepEqual(wantsFromText('can I be a fletcher and make a bow'), ['fletcher']);
   assert.deepEqual(wantsFromText('could I raise geese? it adds to what the farmers grow. I am a hunter and can mind the animals'), ['hunter']);
   assert.deepEqual(wantsFromText('can you tell the baker to bake more bread'), []);
   assert.deepEqual(wantsFromText('can I be a farmer like the other farmers'), ['farmer']);
