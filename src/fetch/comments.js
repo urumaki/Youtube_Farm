@@ -2,7 +2,7 @@
 // commentThreads.list with the same API key as the subscriber count). Never throws.
 import { DEFAULT_HANDLE } from './youtube.js';
 import { VIDEO_RE } from '../sim/coins.js';
-import { asksFromText, voteFromText, wantsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, answerFromText, plainText } from '../sim/requests.js';
+import { asksFromText, voteFromText, wantsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, pieFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, answerFromText, plainText } from '../sim/requests.js';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 // Everything in a comment is untrusted: the author id and time are checked for their shape, the display name
@@ -18,7 +18,7 @@ async function getJson(url, fetchImpl) {
 
 /**
  * Commenters since `since` (ISO time), oldest first: [{ author, name, at, wants, call?, complains? }] (wants:
- * requested jobs, call: the name they asked for, complains: they could not find themselves in the video, brawl: they ask for a fight in the tavern, rebel: they talk of
+ * requested jobs, call: the name they asked for, complains: they could not find themselves in the video, brawl: they ask for a fight in the tavern, pie: they ask to be in the pie eating contest, rebel: they talk of
  * overthrowing the king, join: they enter the games at the Tournament Ground).
  * Only top-level comments count; the channel's own comments are skipped. At most `pages` x 100 threads.
  */
@@ -50,14 +50,14 @@ export async function fetchCommenters({ apiKey, handle = DEFAULT_HANDLE, channel
         // an answer to the King's riddle ("!answer the jester", owner 2026-11-07) is read apart and taken out of the text first
         const { rest: text, answers } = answerFromText(plainText(c.textOriginal ?? c.textDisplay));
         const call = nameFromText(text);
-        const complains = complainsFromText(text), rebel = rebelFromText(text), brawl = brawlFromText(text), join = joinFromText(text), vote = voteFromText(text);
+        const complains = complainsFromText(text), rebel = rebelFromText(text), brawl = brawlFromText(text), pie = pieFromText(text), join = joinFromText(text), vote = voteFromText(text);
         // owner 2026-12-01, the coin shop: only the number given and the item bought are kept
         const give = giveFromText(text), buy = buyFromText(text), upgrade = upgradeFromText(text); // owner 2026-12-02: trade levels
         // owner 2026-11-14: the comment's likes (a number YouTube gives with it), for the trial's verdict (stories.js `trial`)
         const likes = Number.isSafeInteger(c.likeCount) && c.likeCount >= 0 ? c.likeCount : 0;
         // owner 2026-11-25: the video the comment is on (its id only), for the gold coins (src/sim/coins.js)
         const video = typeof th.snippet?.videoId === 'string' && VIDEO_RE.test(th.snippet.videoId) ? th.snippet.videoId : null;
-        out.push({ author, name: String(c.authorDisplayName ?? '').slice(0, 100), at, likes, ...(video ? { video } : {}), wants: wantsFromText(text), asks: asksFromText(text), ...(call ? { call } : {}), ...(complains ? { complains } : {}), ...(rebel ? { rebel } : {}), ...(brawl ? { brawl } : {}), ...(join ? { join } : {}), ...(vote ? { vote } : {}), ...(give ? { give } : {}), ...(buy ? { buy } : {}), ...(upgrade ? { upgrade } : {}), ...(answers.length ? { answers } : {}) });
+        out.push({ author, name: String(c.authorDisplayName ?? '').slice(0, 100), at, likes, ...(video ? { video } : {}), wants: wantsFromText(text), asks: asksFromText(text), ...(call ? { call } : {}), ...(complains ? { complains } : {}), ...(rebel ? { rebel } : {}), ...(brawl ? { brawl } : {}), ...(pie ? { pie } : {}), ...(join ? { join } : {}), ...(vote ? { vote } : {}), ...(give ? { give } : {}), ...(buy ? { buy } : {}), ...(upgrade ? { upgrade } : {}), ...(answers.length ? { answers } : {}) });
       }
       pageToken = body.nextPageToken;
       if (older || !pageToken) break;

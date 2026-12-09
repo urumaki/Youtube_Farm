@@ -452,6 +452,19 @@ export function brawlFromText(text) {
   return BRAWL_RE.test(plainText(text));
 }
 
+// owner 2026-12-09, from the comments of day 54 (the day before the pie eating contest, many asked to be in it: "I want to
+// join the pie eating contest", "can I participate in the contest", "can I be put in the pie eating contest?", or just "Pie"):
+// the commenter is one of the three at the table (stories.js `pies`, `names[id].pieDay`). A contest named without the pies
+// counts too (the vote's contest is the one they mean); the words are no job request
+const PIE_ENTER = String.raw`(join|joining|enter|entering|participate|participating|compete|competing|sign\s+(me\s+)?up|put\s+(me\s+)?in|be\s+in|take\s+part|partecipare|partecipo|entrare)`;
+const PIE_CONTEST = String.raw`(pies?[\s-]*(eating\s+)?(contest|competition|challenge)|eating\s+(contest|competition|challenge)|contest|competition|gara(\s+delle\s+torte)?)`;
+const PIE_RE = new RegExp(String.raw`\b${PIE_ENTER}\b[^.!?\n]{0,30}\b${PIE_CONTEST}\b|^[^\p{L}\p{N}]*(pies?|torta|torte)[^\p{L}\p{N}]*$`, 'iu');
+
+/** True when the comment asks to be in the pie eating contest. */
+export function pieFromText(text) {
+  return PIE_RE.test(plainText(text).replace(/[’‘]/g, "'"));
+}
+
 /** True when the comment talks of overthrowing the king (a rebel for the pillory). */
 export function rebelFromText(text) {
   return REBEL_RE.test(plainText(text).replace(/[’‘]/g, "'"));

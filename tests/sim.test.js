@@ -2118,6 +2118,42 @@ test('the brawl in the tavern (owner 2026-11-17): asked for in the comments, the
   assert.ok(act(5.4) - act(2.4) < 1 && act(11) - act(10) === 1);
 });
 
+test('the pie eating contest (owner 2026-12-09): who asks to be in it sits at the table', async () => {
+  const { storyFor } = await import('../src/sim/stories.js');
+  const { pieFromText, wantsFromText } = await import('../src/sim/requests.js');
+  // the requests (paraphrased from the comments of day 54), and what is none
+  for (const t of ['I wanna join the pie eating contest', 'can I take part in the contest?', 'I would love to compete in the contest',
+    'may I join at the pie-eating contest?', 'Can I be put in the pie eating contest? practicing!', 'Pies!', 'pie', 'voglio partecipare alla gara delle torte']) assert.ok(pieFromText(t), t);
+  for (const t of ['I love pie', 'someone will choke on a pie', 'the contest was great', '!join', 'can I be a baker and make pies', 'join the guard']) assert.ok(!pieFromText(t), t);
+  assert.deepEqual(wantsFromText('I wanna join the pie eating contest'), []);
+  // the ones who asked sit at the table (three drawn among them when more asked), not asked for again; the others stay
+  const jobs = ['innkeeper', 'guard', 'guard', 'farmer', 'baker', 'merchant', 'fisherman', 'miller', 'guard', 'farmer'];
+  const kingdom = () => ({
+    seed: SEED, date: '2026-12-09', day: 55, subscriberCount: 3230, weather: 'clear', storyLog: {},
+    buildings: [{ id: 'tavern', status: 'done' }], houses: [],
+    villagers: jobs.map((job, id) => ({ id, job })),
+    names: Object.fromEntries(jobs.map((_, id) => [id, { name: `V${id}`, day: 1 + id }])),
+  });
+  let k = kingdom();
+  k.names[2].pieDay = 55;
+  let p = storyFor(k, 'pies');
+  assert.equal(p.cast.length, 3);
+  assert.ok(p.cast.some((c) => c.id === 2));
+  assert.equal(k.names[2].pieDay, undefined);
+  k = kingdom();
+  for (const id of [1, 3, 5, 7, 9]) k.names[id].pieDay = 54;
+  k.names[4].pieDay = 30; // asked too long ago
+  p = storyFor(k, 'pies');
+  assert.equal(p.cast.length, 3);
+  assert.ok(p.cast.every((c) => [1, 3, 5, 7, 9].includes(c.id)), 'only those who asked');
+  assert.equal([1, 3, 5, 7, 9].filter((id) => k.names[id].pieDay === 54).length, 2, 'the two left out still wait');
+  // a commenter who asks gets the flag (a new one from the day they get their villager)
+  const s = genesis({ seed: SEED, date: '2026-09-30' });
+  const r = advance(s, { subscribers: 30, date: '2026-10-01', commenters: [{ author: 'UCpie000000000000000000', name: 'PieEater', at: '2026-10-01T01:00:00Z', pie: true }] });
+  const id = Object.keys(r.state.names).find((i) => r.state.names[i].name === 'PieEater');
+  assert.equal(r.state.names[id].pieDay, r.state.day);
+});
+
 test('rain at least 50% rarer, and a rainy day has a story 35% more often (owner 2026-11-19)', async () => {
   const { weatherFor } = await import('../src/sim/events.js');
   const { storyChance } = await import('../src/sim/stories.js');

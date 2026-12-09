@@ -624,7 +624,10 @@ Add new owner decisions here.
   - The pie eating contest (`pies`, `stories/pies.js`, from 50 subscribers once the tavern stands, cooldown 12): three
     named villagers at the far table of the tavern (`freeTable` in `tavern.js`), a stack of six pies each; the winner
     (`story.winner`) clears the stack and throws up their arms, the other two slump over their last pie. Test with
-    `--story pies`.
+    `--story pies`. Owner 2026-12-09 (from the comments of day 54, the day before the contest, six asked to be in it): a
+    comment asking to join, enter, take part in or be put in the (pie eating) contest, or just "Pie", puts the commenter at
+    the table (`pieFromText` in `requests.js`, `names[id].pieDay`, the last 14 days; more than three asked, three drawn
+    among them; cleared once they have eaten, the others wait for the next contest). The places left are drawn as before.
   - The regatta (`regatta`, `stories/regatta.js`, from 30 subscribers once the dock stands, no rain, snow or fog, cooldown
     14): three rowing boats in red, blue and gold race down the river to the end of the pier, a named rower in each
     (fishermen and sailors first), four named villagers cheering by the finish pennant; the winner crosses first and raises

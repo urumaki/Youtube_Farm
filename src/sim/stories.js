@@ -639,10 +639,14 @@ const BUILD = {
     return { fighters, keeper, guards, throwers, cast: [...fighters, ...(keeper ? [keeper] : []), ...guards, ...throwers] };
   },
   pies(state, r) {
-    // three named villagers at the table; the winner drawn now
-    const pool = namedVillagers(state).slice(0, 14), cast = [];
+    // three named villagers at the table: first those who asked to be in it (owner 2026-12-09, `pieDay`, the last 14 days;
+    // more than three, three drawn among them), then drawn among the newest; the winner drawn now
+    const asked = pieEatersWaiting(state), cast = [];
+    while (cast.length < 3 && asked.length) cast.push(asked.splice(r.int(0, asked.length - 1), 1)[0]);
+    const pool = namedVillagers(state).filter((n) => !cast.some((c) => c.id === n.id)).slice(0, 14);
     while (cast.length < 3 && pool.length) cast.push(pool.splice(r.int(0, pool.length - 1), 1)[0]);
     if (cast.length < 2) return null;
+    for (const c of cast) delete state.names[c.id]?.pieDay; // asked and answered
     return { cast, winner: r.pick(cast).id };
   },
   regatta(state, r) {
@@ -1165,6 +1169,11 @@ function promote(state, id, job) {
 function brawlersWaiting(state) {
   return namedVillagers(state).filter((n) => state.names[n.id].brawlDay >= state.day - 14)
     .sort((a, b) => state.names[b.id].brawlDay - state.names[a.id].brawlDay || b.day - a.day);
+}
+
+/** The named villagers who asked to be in the pie eating contest in the last 14 days. */
+function pieEatersWaiting(state) {
+  return namedVillagers(state).filter((n) => state.names[n.id].pieDay >= state.day - 14);
 }
 
 function rebelsWaiting(state) {
