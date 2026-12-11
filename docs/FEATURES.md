@@ -103,7 +103,9 @@ Add new owner decisions here.
     nobody has those jobs, so they get no ladder. Every trade now has its ten (an apprentice wears the trade they wait for). From the next day, sharing the signs' two shots a day (signs first, then the
     highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
     at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
-    level n: <piece>!" (never the name); that villager is not at work again that day. Tests: `tests/levels.test.js`
+    level n: <piece>!" (never the name); that villager is not at work again that day. Owner 2026-12-11 (days 56-57: two
+    levels the same day, the narrator spoke of the peel over the guard's spear): the shots go in the order of `diff.levels`,
+    the narrator's (`timeline.js`), and each line waits for its own trade's shot (`levelJob`, `narration.js`). Tests: `tests/levels.test.js`
     (prices, a day, credit, the tag, the shot queue, ten named pieces a trade, worn once, nothing clips at levels 1, 5,
     6, 10). Stills: `npm run render -- --subs 118 --from 72 --gallery "fisherman@6:boat,blacksmith@10:anvil"`.
   Explaining it: the Treasury's decree, read once from 2026-12-01 (story `treasury`, the crier's dais, title "The Royal
@@ -1115,6 +1117,12 @@ Add new owner decisions here.
     step behind his head, arms flailing; the beekeeper turns to follow him, pointing and shaking with laughter (`cfg.swarm`,
     `once`, 3.8 s). Nobody gets stung on screen.
   - Test: `npm run render -- --real --subs 3140 --gallery "miner:adit,beekeeper:honey,beekeeper:swarm" --gallery-times 0.6,1.3,1.9,2.9,3.6`.
+- From the comments on the day 55-57 videos (owner 2026-12-11, read in the browser; `requests.js`): someone else's treason
+  ("I'm curious as to what the traitor did", of the video's rebel: it had put a loyal baker, DiesAlotol, in the pillory on
+  day 57) makes no rebel: the word after "the", "that", "this"; the rebel army calling for followers ("... WHO WILL JOIN
+  ME") and "rise up and rebel" make one; waiting for the Dungeon ("I'm waiting for the dungeon") asks for no cell; "am I
+  the tax collector that appeared the most" is no complaint ("am I a/the ... that/who"). Test: `parser (owner 2026-12-11`
+  in `tests/sim.test.js`.
 - From the comments on the day 44-46 videos (owner 2026-12-01, read with yt-dlp; `requests.js`): burning, razing, sacking,
   pillaging the kingdom makes a rebel; one's own army ("my army", "our little army") asks for no guard ("can I join the
   army" still does); fighting in the Dungeon ("may I battle in the dungeon with my hawk") asks for no cell, so the hawk

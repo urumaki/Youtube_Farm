@@ -230,6 +230,29 @@ test('levels: the purchase shot, after the signs, its scene, the banner, the nar
   assert.ok(!script.text.includes(s.names[id].name));
 });
 
+test('levels: two bought the same day, the shots in the narrator\'s order, each line over its own shot (owner 2026-12-11)', async () => {
+  const { makePlan } = await import('../src/render/scene/timeline.js');
+  const { buildScript, sentenceAnchors } = await import('../src/audio/narration.js');
+  const s = kingdom(['A', 'B']);
+  const [a, b] = Object.keys(s.names).map(Number);
+  s.villagers[a].job = 'baker'; s.names[a].level = 1;
+  s.villagers[b].job = 'guard'; s.names[b].level = 1;
+  const d = { day: s.day, date: '2026-12-11', added: [], named: [], buildingsStarted: [], buildingsCompleted: [], housesBuilt: [], housesRebuilt: [], housesRaised: [], housesAbandoned: [], housesRuined: [], housesReoccupied: [], removed: [], delta: 0, events: [],
+    featured: [], levels: [{ id: a, level: 1, job: 'baker' }, { id: b, level: 1, job: 'guard' }] };
+  const plan = makePlan({ state: { ...s, unlockedTiers: [] }, diff: d, houses: { shapes: new Map() }, animated: new Map(), buildings: { items: {} }, castle: { keep: new THREE.Vector3() } });
+  const lv = plan.targets.filter((t) => t.levelUp);
+  assert.deepEqual(lv.map((t) => t.id), [a, b], 'the baker first, as in diff.levels');
+  assert.ok(lv[0].t0 < lv[1].t0);
+  // the guard's shot first (an older plan): each line still waits for its own trade's shot
+  const cues = [{ kind: 'villager', id: b, job: 'guard', level: 1, t0: 9, t1: 12.6 }, { kind: 'villager', id: a, job: 'baker', level: 1, t0: 12.6, t1: 16.2 }];
+  const script = buildScript(s, d, { shots: cues });
+  const at = sentenceAnchors(script.sentences, cues);
+  const iBaker = script.sentences.findIndex((x) => x.role === 'level' && /peel/i.test(x.text));
+  const iGuard = script.sentences.findIndex((x) => x.role === 'level' && /spear/i.test(x.text));
+  assert.ok(iBaker >= 0 && iGuard >= 0, script.text);
+  assert.ok(at[iGuard] >= 9 && at[iGuard] < 12.6 && at[iBaker] >= 12.6, JSON.stringify(at));
+});
+
 test('levels: the cast of a story wears its pieces (no dog in a crowd); an extra wears none', async () => {
   const { castPerson, setCastLevels } = await import('../src/render/scene/stories/common.js');
   const M = fakeMaterials();

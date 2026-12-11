@@ -329,7 +329,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   // owner 2026-12-02, trade levels: over the shot of a level bought with gold, the trade and the new piece (never the name)
   for (const lv of diff.levels || []) {
     const p = pieceName(lv.job, lv.level);
-    if (p) add(`A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null, [`Level ${lv.level}: ${p}!`]);
+    if (p && add(`A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null, [`Level ${lv.level}: ${p}!`])) S[S.length - 1].levelJob = lv.job;
   }
   // the tavern interior is shown on these days (see makePlan in src/render/scene/timeline.js)
   // shots: the renderer's shot plan, when known (an everyday shot gets a short line)
@@ -857,7 +857,9 @@ function sentenceCues(sentences, cues = []) {
     // the host's shot); otherwise the next shot of its kind
     // a sentence naming a building waits for that building's shot, or for none
     const aboutJob = s.job && (s.role === 'person' || s.role === 'requests' || s.role === 'pair' || s.role === 'work');
+    // (a level's line waits for the shot of that trade's level, owner 2026-12-11: days 56-57 heard them swapped)
     const cue = match && (s.building ? cues.find((c) => match(c) && c.id === s.building && !used.has(c))
+      : s.levelJob ? cues.find((c) => match(c) && c.job === s.levelJob && !used.has(c)) || cues.find((c) => match(c) && !used.has(c))
       : aboutJob ? cues.find((c) => match(c) && (c.job === s.job || c.job2 === s.job) && !used.has(c))
         : cues.find((c) => match(c) && !used.has(c)));
     // owner 2026-11-13: a second line about the same villager follows the first over that shot when there is time left in

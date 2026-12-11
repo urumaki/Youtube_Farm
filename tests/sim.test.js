@@ -2118,6 +2118,19 @@ test('the brawl in the tavern (owner 2026-11-17): asked for in the comments, the
   assert.ok(act(5.4) - act(2.4) < 1 && act(11) - act(10) === 1);
 });
 
+test('parser (owner 2026-12-11, the comments of days 55-57, paraphrased): the video\'s traitor, the rebel army, the Dungeon awaited, "am I the ... that"', async () => {
+  const { rebelFromText, complainsFromText, wantsFromText } = await import('../src/sim/requests.js');
+  // someone else's treason is no rebel; the rebel army calling for followers is
+  for (const t of ['I wonder what the traitor did', 'I am curious about that rebel', 'I forgive the rebel']) assert.ok(!rebelFromText(t), t);
+  for (const t of ['The rebel army marches on the town next week. WHO WILL JOIN ME!!!', 'All citizens rise up and rebel!', 'our rebel band rides tonight', 'we start a revolution']) assert.ok(rebelFromText(t), t);
+  // waiting for the Dungeon asks for no cell
+  assert.deepEqual(wantsFromText("I'm waiting for the dungeon"), []);
+  assert.deepEqual(wantsFromText('put me in the dungeon'), ['prisoner']);
+  // "am I the ... that ..." is no complaint; "am I the baker?" still is
+  assert.ok(!complainsFromText('Am I the baker who was shown the most, I wonder'));
+  assert.ok(complainsFromText('am I the baker?') && complainsFromText('am i a guard?'));
+});
+
 test('the pie eating contest (owner 2026-12-09): who asks to be in it sits at the table', async () => {
   const { storyFor } = await import('../src/sim/stories.js');
   const { pieFromText, wantsFromText } = await import('../src/sim/requests.js');

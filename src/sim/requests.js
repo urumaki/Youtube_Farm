@@ -200,8 +200,9 @@ const INTENT = new RegExp([
 const CELL = /^(jail|gaol|dungeon)$/;
 // owner 2026-11-20, from the comments on the day 35 video: the Dungeon named as a place ("guards at the gate of the
 // dungeon", "once the dungeon opens") asks for no prisoner; nor does fighting there (owner 2026-12-01, the comments of
-// 11-29, paraphrased: "may I battle in the dungeon with my hawk" asks for the falconer)
-const CELL_PLACE_BEFORE = /\b(when|once|until|after|before|of|at|guard|guards|guarding|open|opens|build|builds)\s+(the\s+)?$|\b(fight|fights|fighting|battle|duel|dueling|duelling|spar|sparring)\s+(in|at|inside)\s+(the\s+)?$/;
+// 11-29, paraphrased: "may I battle in the dungeon with my hawk" asks for the falconer); nor does waiting for it (owner
+// 2026-12-11, day 56: "I'm waiting for the dungeon")
+const CELL_PLACE_BEFORE = /\b(when|once|until|after|before|of|at|for|guard|guards|guarding|open|opens|build|builds)\s+(the\s+)?$|\b(fight|fights|fighting|battle|duel|dueling|duelling|spar|sparring)\s+(in|at|inside)\s+(the\s+)?$/;
 const CELL_PLACE_AFTER = /^\w+\s+(opens?|is\s+(built|open|ready|done)|will\s+(open|be))\b/;
 /** True when the comment asks for something (a word of asking), or is too short to be about anything else. */
 export function asksFromText(text) {
@@ -325,11 +326,12 @@ export function waitingList(state) {
 // Owner (2026-10-27): so do those asking to be seen, "Day 3 of asking to be a baker", "am I a guard?", "what job do I have",
 // "my comments haven't been heard".
 const NUM = String.raw`(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)`;
+// (owner 2026-12-11, day 55: "am I the tax collector that appeared the most, I wonder" is no complaint: "am I the ... that/who")
 // (2026-11-04: "Day 5 Ov asking", "part nine of asking", "still haven't seen my guard self", "I havent seen my name", "Can I be
 // in the next one", "have i become a butcher yet", "unsure if I have found employment at the mines")
 const COMPLAINT_RE = new RegExp([
   String.raw`\b(day|part)\W{0,3}${NUM}(\s+or\s+${NUM})?\W{0,3}((of|for|ov|off)\s+)?(asking|begging|requesting|waiting|trying|wanting|commenting)\b`, String.raw`\bday\W{0,3}${NUM}\W{0,3}for\b[^.!?]*\?`, String.raw`\b(giorno|day)\s*${NUM}\s+(che|di|in cui)\s+(chiedo|aspetto)\b`,
-  /\bam i (a|an|the|still a|still an|in|on|here|there|real|alive|named|shown|even)\b/.source, /\bdo i (exist|have a (job|house|name|villager))\b/.source,
+  /\bam i (a|an|the|still a|still an)\b(?![^.!?]{0,30}\b(that|who|which)\b)|\bam i (in|on|here|there|real|alive|named|shown|even)\b/.source, /\bdo i (exist|have a (job|house|name|villager))\b/.source,
   /\b(what|which)('?s| is| was)? my (job|villager|house|name|role)\b/.source, /\b(what|which) (job|role|work) (do|did|have|am) i\b/.source,
   /\b(no idea|don'?t know|do not know|not sure) (what|which) (job|role|villager)\b/.source,
   /\b(haven'?t|have not|hasn'?t|has not|wasn'?t|was not|weren'?t|were not|not) been (heard|seen|noticed|read|answered|picked|chosen|granted)\b/.source, /\bnever (got |been )?(picked|chosen|granted|answered|noticed)\b/.source, /\bnotice me\b/.source,
@@ -369,8 +371,14 @@ const REBEL_RE = new RegExp([
   String.raw`^\W*(\w+\W+){0,1}${UPRISING}\W*(\w+\W*)?$`,
   // (owner 2026-11-20, the day 35 video: "our rebel band" is one; "we pray there is no rebellion" and "I forgive the rebel"
   // are not)
-  String.raw`\b(i|we|let'?s|me|my|our)\b(?:(?!\b(?:dont|don'?t|do not|not|never|no|won'?t|wont|hope|pray|forgive|forgiven|against|stop|fight|fighting)\b)[^.!?]){0,40}\b${UPRISING}`,
+  // (owner 2026-12-11: "I'm curious as to what the traitor did", of the video's rebel, put a loyal baker in the pillory: a
+  // word with "the", "that", "this" before it is someone else's)
+  String.raw`\b(i|we|let'?s|me|my|our)\b(?:(?!\b(?:dont|don'?t|do not|not|never|no|won'?t|wont|hope|pray|forgive|forgiven|against|stop|fight|fighting)\b)[^.!?]){0,40}(?<!\b(the|that|this|those|these)\s)\b${UPRISING}`,
   String.raw`\b(start|starting|join|joining|begin|lead|leading|plan|planning|plot|plotting|time for|viva la|long live the|call for|need|want)\s+(a |an |the )?${UPRISING}`,
+  // (owner 2026-12-11, the comments of days 55-56: "the rebel army marches on the kingdom... WHO WILL JOIN ME", "all citizens
+  // rise up and rebel!")
+  String.raw`\b(rise|rising)\s+up\s+(and\s+)?(rebel|revolt|against)\b`,
+  String.raw`\b(rebel|rebels|rebellion|revolution|revolt|uprising)\b[^\n]{0,200}\bwho\s+(will|shall|wants\s+to|is\s+going\s+to)\s+join\s+(me|us)\b`,
   /\b(uccidere|uccido|ammazzare|ammazzo|rovesciare|rovescio|detronizzare|spodestare|tradire)\s+(il |del )?re\b/.source,
   /\babbasso (il )?re\b/.source, /\b(rivoluzione|ribellione|rivolta|ribelle|ribelli|colpo di stato|tradimento|traditore)\b/.source,
 ].join('|'), 'i');

@@ -168,6 +168,9 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // owner 2026-12-02, trade levels: a villager bought a level yesterday (diff.levels, src/sim/levels.js): a short shot of
   // them at work with the new piece, after the signs, the level and the piece on the banner; not at work again today
   const levelIds = new Set();
+  // in the order of diff.levels, the narrator's order (owner 2026-12-11: days 56-57 inserted each one before the last, and the
+  // narrator spoke of the peel over the guard's spear)
+  let levelAt = targets.findLastIndex((t) => t.kind === 'event' || t.kind === 'caravan') + 1;
   for (const lv of diff.levels || []) {
     const n = named.find((x) => x.id === lv.id), piece = pieceName(lv.job, lv.level);
     if (!n || !piece) continue;
@@ -175,7 +178,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     if (!variant) continue;
     levelIds.add(n.id);
     const castleShot = AWAY_VARIANTS.has(variant), indoor = indoorScene(lv.job, variant);
-    targets.splice(targets.findLastIndex((t) => t.kind === 'event' || t.kind === 'caravan') + 1, 0, {
+    targets.splice(levelAt++, 0, {
       kind: 'villager', id: n.id, job: n.job, sceneJob: lv.job, variant, pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
       label: { title: n.name, sub: tagSub(n) }, work: null, weight: 1, seconds: 3.6, cut: true, cutIn: true, interior: indoor,
       camStyle: castleShot || indoor ? null : 'orbit', banner: `Level ${lv.level}: ${piece}`, levelUp: { level: lv.level, piece },
