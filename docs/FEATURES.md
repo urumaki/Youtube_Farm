@@ -1617,3 +1617,33 @@ Add new owner decisions here.
       - a thought bubble shows a little model: the meadow and the Founder's flag, the first hut, the houses, the castle;
       - a sleeper gets the ruler on the desk, a doodler gets it on the knuckles.
     - Both use the event shots in timeline.js (`EVENT_SHOTS`; step 'day' for stories without steps) and the narration's `EVENT_LINES`.
+  - Owner 2026-12-14 also asked for Claude's own ideas ("fai anche quelle che hai suggerito tu"). That gave 18 more one-shot stories,
+    about 9 s each.
+    - They are all `draft` until the owner approves the test renders ("creami i render quando sono pronte tutte le storie e dopo le
+      approverò").
+    - Test any of them with `npm run render -- --real --subs 3250 --story <id> --stills 3.5,6.5,9.5`.
+    - The stories, by place:
+      - Throne room (stories/hall.js `hallStage`, stories/hallstories.js):
+        - `pigtrial`: the pig on trial for eating the baker's pies.
+        - `challenge`: a rival kingdom's letter of challenge; the King accepts.
+        - `banquet`: the roast boar is carried in, and the King's dogs get the feast.
+        - `dream`: the King dreams in a thought bubble, then wakes up.
+        - `deserter`: a deserter, nobody's villager, is cast out.
+        - `oath`: the newest named guards swear their oath at night.
+      - Forest clearing (stories/forest.js):
+        - `duel`: a duel at dawn, one knight wounded on the arm.
+        - `armsschool`: the school of arms; a named sergeant drills four recruits, then orders push-ups.
+        - `bridge`: a knight errant on a plank bridge tips named guards into the stream.
+      - Tavern (stories/barber.js):
+        - `barber`: the barber-surgeon pulls a named villager's tooth.
+      - Market square (stories/square.js):
+        - `plague`: the plague doctor tends a sick villager.
+        - `famine`: in a hungry winter (December to February), the King opens the royal stores.
+        - `granaryfire`: a bucket chain fights a granary fire, and a named villager carries a child out of the smoke.
+        - `funeral`: the old knight's funeral, nobody's villager, carried by four named guards.
+      - Second Wall gate (stories/gate.js, the raid's `gateFrame`):
+        - `sleepyguard`: a guard asleep on watch gets the sergeant's bucket of water.
+        - `siege`: a volley of arrows, shields up, one guard hit.
+      - Dock (stories/sea.js, the regatta's `pierFrame`):
+        - `seastorm`: a fisherman out in a storm is guided home by lanterns and the bell.
+        - `lastvoyage`: the oldest named fisherman's last trip; his oars go to the newest.

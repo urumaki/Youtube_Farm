@@ -235,6 +235,38 @@ export const STORIES = {
   // houses, the castle); one pupil falls asleep and gets the ruler, another doodles and gets it on the knuckles. Any weather
   lesson: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
     needs: (s, o = {}) => namedVillagers(s).length >= 7 && !o.buildingShots },
+  // owner 2026-12-14, six more one-shot stories in the throne room (stories/hallstories.js), all `draft` until approved:
+  // the baker's pig on trial; a rival kingdom's challenge; the banquet's boar taken by the dogs; the King's nightmare; a
+  // deserter (nobody's villager) exiled; the newest named guards' night vigil and oath
+  pigtrial: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 5 },
+  challenge: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 4 },
+  banquet: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 6 },
+  dream: { minPop: 300, cooldown: 30, weight: 2, draft: true },
+  deserter: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 2 },
+  oath: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 2 },
+  // owner 2026-12-14, three in the forest's clearing (stories/forest.js), `draft`: a duel at dawn between two named knights
+  // (one wounded on the arm); the school of arms (a named sergeant, four named recruits, push-ups); a knight errant on a
+  // plank bridge tipping named guards into the stream
+  duel: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['knight', 'guard', 'cavalier']).length >= 2 && !['rain', 'snow'].includes(s.weather) },
+  armsschool: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 1 && namedVillagers(s).length >= 5 && !['rain', 'snow'].includes(s.weather) },
+  bridge: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 3 && !['rain', 'snow'].includes(s.weather) },
+  // owner 2026-12-14: the barber-surgeon pulls a named villager's tooth in the tavern (stories/barber.js), `draft`
+  barber: { minPop: 200, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 3 },
+  // owner 2026-12-14, four serious ones in the market square (stories/square.js), `draft`: the sickness and the plague
+  // doctor; a hungry winter and the King's stores (December to February); the granary fire and a named villager who carries a
+  // child out of the smoke (his sleeve burnt); the old knight's funeral (nobody's villager), borne by four named guards
+  plague: { minPop: 500, cooldown: 45, weight: 1, draft: true, needs: (s) => built(s, 'market') && namedVillagers(s).length >= 5 },
+  famine: { minPop: 500, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'market') && [12, 1, 2].includes(Number(s.date.slice(5, 7))) && namedVillagers(s).length >= 6 },
+  granaryfire: { minPop: 300, cooldown: 45, weight: 2, draft: true, needs: (s) => built(s, 'market') && namedVillagers(s).length >= 6 && s.weather !== 'rain' },
+  funeral: { minPop: 500, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'market') && teamOf(s, ['guard']).length >= 4 },
+  // owner 2026-12-14, two at the Second Wall's gate (stories/gate.js), `draft`: a named guard asleep on watch and the named
+  // sergeant's bucket of water; the siege (an army camped before the gate, a volley, a named guard hit in the shoulder)
+  sleepyguard: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'wall2') && teamOf(s, ['guard']).length >= 2 },
+  siege: { minPop: 1000, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'wall2') && teamOf(s, ['guard']).length >= 4 && !['rain', 'snow'].includes(s.weather) },
+  // owner 2026-12-14, two serious ones at the dock (stories/sea.js), `draft`: a named fisherman caught out in a storm, guided
+  // home by lanterns and the bell; the oldest named fisherman's last voyage, his oars passed to the newest one
+  seastorm: { minPop: 300, cooldown: 45, weight: 1, draft: true, needs: (s) => built(s, 'dock') && teamOf(s, ['fisherman']).length >= 1 && namedVillagers(s).length >= 3 },
+  lastvoyage: { minPop: 300, cooldown: 90, weight: 1, draft: true, needs: (s) => built(s, 'dock') && teamOf(s, ['fisherman']).length >= 2 && !['rain', 'snow'].includes(s.weather) },
   appletheft: { minPop: 1000, cooldown: 30, weight: 3, draft: true,
     needs: (s) => appleHome(s) && s.day - (s.storyLog?.crusade ?? -99) >= 14 && namedVillagers(s).some((n) => n.job === 'guard') },
   // owner 2026-11-07: the Crusade, over two days, guards only. Day 1 ('announce'): the town crier calls for Crusaders to
@@ -718,6 +750,107 @@ const BUILD = {
     const hero = r.pick(scholars);
     // the other named scholars talking in the corridor wear their names (owner 2026-11-01)
     return { job: 'scholar', hero, cast: [hero], others: roleCast(state, r, ['scholar'], 8, [hero]) };
+  },
+  seastorm(state, r) {
+    const fisher = roleCast(state, r, ['fisherman'], 1)[0];
+    if (!fisher) return null;
+    const crowd = namedVillagers(state).filter((n) => n.id !== fisher.id).slice(0, 4);
+    return { fisher: strip(fisher), crowd: crowd.map(strip), cast: [fisher, ...crowd].map(strip) };
+  },
+  lastvoyage(state) {
+    const fishers = namedVillagers(state).filter((n) => n.job === 'fisherman').sort((a, b) => a.day - b.day || a.id - b.id);
+    if (fishers.length < 2) return null;
+    const old = fishers[0], young = fishers[fishers.length - 1];
+    const crowd = namedVillagers(state).filter((n) => n.id !== old.id && n.id !== young.id).slice(0, 3);
+    return { old: strip(old), young: strip(young), crowd: crowd.map(strip), cast: [old, young, ...crowd].map(strip) };
+  },
+  sleepyguard(state, r) {
+    const gate = raidGate(world(state.seed), state);
+    const [guard, sergeant] = roleCast(state, r, ['guard'], 2);
+    if (!gate || !guard) return null;
+    return { gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, guard: strip(guard), sergeant: sergeant && strip(sergeant), cast: [guard, sergeant].filter(Boolean).map(strip) };
+  },
+  siege(state, r) {
+    const gate = raidGate(world(state.seed), state);
+    const guards = roleCast(state, r, ['guard'], 4);
+    if (!gate || guards.length < 2) return null;
+    return { gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, guards: guards.map(strip), cast: guards.map(strip) };
+  },
+  plague(state, r) {
+    const named = namedVillagers(state).slice(0, 14);
+    const sick = named.length ? named.splice(r.int(0, named.length - 1), 1)[0] : null;
+    if (!sick) return null;
+    const crowd = named.slice(0, 4);
+    return { sick: strip(sick), crowd: crowd.map(strip), cast: [sick, ...crowd].map(strip) };
+  },
+  famine(state) {
+    const crowd = namedVillagers(state).slice(0, 6);
+    return { crowd: crowd.map(strip), cast: crowd.map(strip) };
+  },
+  granaryfire(state, r) {
+    const named = namedVillagers(state).slice(0, 14);
+    const hero = named.splice(r.int(0, named.length - 1), 1)[0];
+    if (!hero) return null;
+    const crowd = named.slice(0, 5);
+    return { hero: strip(hero), crowd: crowd.map(strip), cast: [hero, ...crowd].map(strip) };
+  },
+  funeral(state, r) {
+    const bearers = roleCast(state, r, ['guard'], 4);
+    if (bearers.length < 4) return null;
+    const crowd = namedVillagers(state).filter((n) => !bearers.some((b) => b.id === n.id)).slice(0, 6);
+    return { bearers: bearers.map(strip), crowd: crowd.map(strip), cast: [...bearers, ...crowd].map(strip) };
+  },
+  barber(state, r) {
+    const barber = roleCast(state, r, ['physician', 'apothecary'], 1)[0] || null;
+    const rest = namedVillagers(state).filter((n) => n.id !== barber?.id).slice(0, 14);
+    const pick = () => (rest.length ? rest.splice(r.int(0, rest.length - 1), 1)[0] : null);
+    const patient = pick(), helper = pick();
+    if (!patient) return null;
+    const cast = [barber, patient, helper].filter(Boolean);
+    return { barber: barber && strip(barber), patient: strip(patient), helper: helper && strip(helper), cast: cast.map(strip) };
+  },
+  duel(state, r) {
+    const duelists = roleCast(state, r, ['knight', 'cavalier', 'guard'], 2);
+    if (duelists.length < 2) return null;
+    const seconds = roleCast(state, r, ['guard'], 2, duelists);
+    return { duelists: duelists.map(strip), seconds: seconds.map(strip), loser: r.int(0, 1), cast: [...duelists, ...seconds].map(strip) };
+  },
+  armsschool(state, r) {
+    const sergeant = roleCast(state, r, ['guard'], 1)[0];
+    if (!sergeant) return null;
+    const recruits = namedVillagers(state).filter((n) => n.id !== sergeant.id).sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
+    return { sergeant: strip(sergeant), recruits: recruits.map(strip), cast: [sergeant, ...recruits].map(strip) };
+  },
+  bridge(state, r) {
+    const guards = roleCast(state, r, ['guard'], 3);
+    return guards.length ? { guards: guards.map(strip), cast: guards.map(strip) } : null;
+  },
+  pigtrial(state, r) {
+    const baker = roleCast(state, r, ['baker'], 1)[0] || null;
+    const crowd = namedVillagers(state).filter((n) => n.id !== baker?.id).slice(0, 8);
+    return { baker: baker && strip(baker), crowd: crowd.map(strip), cast: [...(baker ? [baker] : []), ...crowd].map(strip) };
+  },
+  challenge(state) {
+    const crowd = namedVillagers(state).slice(0, 8);
+    return { crowd: crowd.map(strip), cast: crowd.map(strip) };
+  },
+  banquet(state, r) {
+    const cook = roleCast(state, r, ['cook', 'baker', 'innkeeper'], 1)[0] || null;
+    const crowd = namedVillagers(state).filter((n) => n.id !== cook?.id).slice(0, 6);
+    return { cook: cook && strip(cook), crowd: crowd.map(strip), cast: [...(cook ? [cook] : []), ...crowd].map(strip) };
+  },
+  dream() {
+    return { cast: [] };
+  },
+  deserter(state, r) {
+    const guards = roleCast(state, r, ['guard'], 2);
+    const crowd = namedVillagers(state).filter((n) => !guards.some((g) => g.id === n.id)).slice(0, 6);
+    return { guards: guards.map(strip), crowd: crowd.map(strip), cast: [...guards, ...crowd].map(strip) };
+  },
+  oath(state) {
+    // the newest named guards
+    const recruits = namedVillagers(state).filter((n) => n.job === 'guard').sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
+    return recruits.length ? { recruits: recruits.map(strip), cast: recruits.map(strip) } : null;
   },
   lesson(state, r) {
     const teacher = roleCast(state, r, ['scholar'], 1)[0] || null;

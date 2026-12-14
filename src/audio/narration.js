@@ -105,6 +105,25 @@ const L = {
     // owner 2026-12-14: the King's pardon (the parser fixed: the informant's lies), then the gold
     pardon: ['Scandal at the castle! The King\'s informant lied about some of our villagers... and now the truth is out!',
       'The King\'s informant told tales! He swore some villagers had changed their trade... and none of it was true!'],
+    // owner 2026-12-14: six stories in the throne room
+    seastorm: ['A storm on the water, and one boat is still out there! Lanterns on the pier, ring the bell... row, row!', 'Thunder and waves. A fisherman fights his way home, and the whole pier lights the way.'],
+    lastvoyage: ["Fifty years on the water. Today the old fisherman rows out one last time... and then the oars pass on.", "One last net, one last sunset. The old fisherman hands his oars to the youngest."],
+    sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him.'],
+    siege: ['An army at the gates! Tents, banners, archers... and here comes the first volley. Shields up! Hold the gate!', 'The kingdom is under siege! Arrows rain on the gate, and the guards hold the line.'],
+    plague: ['A sickness has come to the kingdom. Through the fog walks the plague doctor... and he will not give up on anyone.', 'Bells and fog. The plague doctor kneels by the sick, day and night.'],
+    famine: ['A hard winter. The stalls are empty and the bowls too... until the King opens the royal stores.', 'Hunger in the kingdom. The King comes down to the square with bread for everyone.'],
+    granaryfire: ['Fire! The granary is burning! A chain of buckets... and one villager runs straight into the smoke.', 'The granary is ablaze, and there is a child inside! One villager does not think twice.'],
+    funeral: ['Today the kingdom says farewell to the old knight. Forty years at the gate. The whole town bows its head.', 'A quiet day. The old knight makes his last journey across the square.'],
+    barber: ['The barber-surgeon is in the tavern, and someone has a toothache. Hold him still... pull!', 'Toothache? The barber-surgeon has just the thing: a pair of tongs.'],
+    duel: ['A duel at dawn, in the fog. Two knights, one question of honour... and only one stays on his feet.', 'Swords at dawn! Steel rings in the forest, and honour is settled.'],
+    armsschool: ['The school of arms! Wooden swords, new recruits... and a lot of bruises.', "Swing, block, ouch! The sergeant is not impressed. Twenty push-ups!"],
+    bridge: ['A knight errant holds the bridge, and nobody gets across. One by one, into the stream!', 'Who will cross the bridge? Not these guards. Splash, splash, splash!'],
+    pigtrial: ["Order in the court! The baker's pig stole a loaf, and today it stands before the King.", 'A pig on trial for stealing bread! The King weighs the evidence... and the pig eats it.'],
+    challenge: ['A messenger from a rival kingdom, with a sealed letter. The King reads it... and draws his sword!', 'A challenge from across the border! The King gives his answer with his sword.'],
+    banquet: ['A royal banquet! Here comes the roast boar... look out!', 'The feast of the year, a whole roast boar... and two very happy dogs.'],
+    dream: ['The King sleeps, and in his dream the castle crumbles... until he wakes with a start!', 'A nightmare in the royal bed: the towers are falling! Only a dream.'],
+    deserter: ['A guard ran from his post. Today he stands before the King... and is sent into exile.', 'He left his post in the night. The King points to the door: exile.'],
+    oath: ['Night in the throne room. The new guards keep their vigil... and at dawn they swear to defend the kingdom.', 'Candles, swords and a vow: the new guards swear their oath to the kingdom.'],
     lesson: ['School day: the story of the Founder!', 'A history lesson: how the kingdom began!'], // (its own script: EVENT_LINES)
     falconer: ['A day with the falconer, and a flight over the kingdom!', 'The falcon takes to the sky over the kingdom!'], // (its own script: EVENT_LINES)
     // owner 2026-12-14: the honey hunt in the forest
