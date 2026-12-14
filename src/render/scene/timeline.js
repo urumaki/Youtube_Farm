@@ -5,6 +5,7 @@ import { BUILDINGS, JOBS, tavernScene } from '../../sim/tiers.js';
 import { CASTLE } from '../../sim/world.js';
 import { tagSub } from '../../sim/requests.js';
 import { pieceName, levelVariant } from './levels.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
+import { rankOf } from '../../sim/levels.js'; // owner 2026-12-14: a guard's rank
 import { NIGHT_STORIES, storyCue } from './stories/index.js';
 import { RAID_SHOTS } from './stories/raid.js';
 import { joustShots } from './stories/grandjoust.js';
@@ -188,7 +189,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     targets.splice(levelAt++, 0, {
       kind: 'villager', id: n.id, job: n.job, sceneJob: lv.job, variant, pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
       label: { title: n.name, sub: tagSub(n) }, work: null, weight: 1, seconds: 3.6, cut: true, cutIn: true, interior: indoor,
-      camStyle: castleShot || indoor ? null : 'orbit', banner: `Level ${lv.level}: ${piece}`, levelUp: { level: lv.level, piece },
+      camStyle: castleShot || indoor ? null : 'orbit', banner: `Level ${lv.level}${rankOf(lv.job, lv.level) ? ` · ${rankOf(lv.job, lv.level)}` : ''}: ${piece}`, levelUp: { level: lv.level, piece },
       labels: [], keepLabel: true, // the banner shows with `labels` (overlay.js), the big name tag with `keepLabel`
     });
   }

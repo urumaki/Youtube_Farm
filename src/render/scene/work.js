@@ -543,6 +543,11 @@ JOB_SCENES['miner:face'] = JOB_SCENES.miner;
 // his mace in his palm ('doorway')
 JOB_SCENES['judge:hearing'] = { period: 2.6, hit: 0.5, raise: -1.5, down: -0.95, bend: 0.12, sound: 'none', tool: 'seal', props: 'none' };
 JOB_SCENES['judge:verdict'] = { period: 4.4, raise: -2.75, down: -0.45, bend: -0.05, sound: 'none', tool: null, props: 'none', smooth: true };
+// owner 2026-12-14, the mercenary (by request): on watch by a merchant's loaded cart, hand on the sword, looking down the road
+// ('escort', and his everyday scene); his sword on the grindstone ('grind'); the straw dummy is the guards' (drills.js)
+JOB_SCENES.mercenary = { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'sword', props: 'goodscart', left: -0.6, look: true };
+JOB_SCENES['mercenary:escort'] = JOB_SCENES.mercenary;
+JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'sword', hood: false, wrist: 2.6 }; // the blade laid forward on the stone's top
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
 JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 10 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)

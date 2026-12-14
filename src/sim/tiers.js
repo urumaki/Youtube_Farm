@@ -94,6 +94,9 @@ export const JOBS = {
   // 2026-11-13, removed by the owner 2026-12-04: no villager is a spy and the word asks for nothing)
   messenger: { label: 'Messenger', color: '#2f7a6b', requestOnly: true },
   sweeper: { label: 'Street Sweeper', color: '#8b8a6e', requestOnly: true },
+  // owner 2026-12-14, by request (a sellsword, asked for in the comments): a sword for hire who guards the merchants' carts on the
+  // road, sharpens his blade and drills at the straw dummy; nobody gets hurt
+  mercenary: { label: 'Mercenary', color: '#5c4a3a', requestOnly: true },
   // owner 2026-11-13: the kingdom's one Diplomat, only the commenter who asked for it day after day (`only`: their channel ids)
   diplomat: { label: 'Diplomat', color: '#1f5a5a', requestOnly: true, only: ['UC4EhWDIDSVx1mVTSKQk03gw'] },
   // owner 2026-11-15: the kingdom's one Physicist, only the commenter who asked for it day after day (before, a scholar)

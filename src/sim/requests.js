@@ -3,6 +3,7 @@
 // yet makes the villager an apprentice, promoted when the tier is reached.
 import { TIERS, JOBS, MERGED, tiersReached, mergedJob } from './tiers.js';
 import { RIDDLES } from './riddles.js';
+import { rankOf } from './levels.js';
 
 // [regex, job] — matched anywhere in the comment (English and Italian); order of appearance in the
 // comment decides preference, so "commander, or else a fletcher" tries the commander first
@@ -12,6 +13,8 @@ const KEYWORDS = [
   [/black\s*smith|\bsmith\b|\bforge\b|\banvil|fabbro|weapon\s*(smith|maker)|armou?r(er|smith)|armaiol|(metal|gold|silver|steel|copper|lock)\s*smith|\bsmithy|\bsmithing/, 'blacksmith'],
   [/\bbrew|\bmead\b|\bale\b|(?<!free\s)\bbeer|\bbirr|idromele|winery|wine\s*maker|vintner|moonshine/, 'brewer'],
   [/tavern|\binn\b|innkeeper|bar\s*keep|bartender|taverna|\boste\b|\bpub\b/, 'innkeeper'],
+  // owner 2026-12-14: the mercenary is a job of its own (before, a guard): a sellsword, a sword for hire, a soldier of fortune
+  [/mercenar|\bsell\s*-?\s*swords?\b|\bswords?\s*(for|to)\s*hire|\bhired?\s*(sword|blade)s?\b|soldiers?\s*of\s*fortune|\bventurier|\bcondottier|\blandsknecht/, 'mercenary'],
   [/warrior|\bfighter|\bsword|\bwarlord|guerrier|combattent|spadaccin/, 'guard'],
   [/\bbeggar|\bbegger|\bdrunk|\bdrink|sit all day|mendicant|ubriac|homeless|senza\s*tetto|vagabond|\btramp\b|\bhobo/, 'beggar'],
   [/weirdo|\bweird\b|\bfool\b|\bdumb\s+(person|guy|man|one|villager)\b|crazy(?!\s+(begg|drunk|hobo|tramp))|lunatic|\bscemo|\bmatto|\bidiot|nitwit/, 'jester'],
@@ -31,7 +34,7 @@ const KEYWORDS = [
   // (2026-11-04: the jailer keeps the Dungeon, he is a guard)
   // (2026-11-07: "I wish to fight, instead of begging for booze")
   [/\b(want|wish|like|ready|here|eager)\s+to\s+fight\b(?!\s+(the|a|an|that|this|him|her|them|with|against|some|every|his|my|your)\b)/, 'guard'],
-  [/\bguard|towns?guard|\bjail[eo]r|\bgaoler|turnkey|dungeon\s*(keeper|master|guard)|carcerier|secondin|\b(flag|standard|banner)\s*bearer|watchman|soldier|\bsol+[ie]+d[ie]*e?r|soilder|\bsolder\b|guardia|soldato|\bg+a+u+r+d|\bgard\b|\bgarde\b|\bgurds?\b|mercenar|\bscout|police|polizi|sergea?nt|sarg[ea]nt|militi?a\b|\bsentry|sentinel/, 'guard'],
+  [/\bguard|towns?guard|\bjail[eo]r|\bgaoler|turnkey|dungeon\s*(keeper|master|guard)|carcerier|secondin|\b(flag|standard|banner)\s*bearer|watchman|soldier|\bsol+[ie]+d[ie]*e?r|soilder|\bsolder\b|guardia|soldato|\bg+a+u+r+d|\bgard\b|\bgarde\b|\bgurds?\b|\bscout|police|polizi|sergea?nt|sarg[ea]nt|militi?a\b|\bsentry|sentinel/, 'guard'],
   // (owner 2026-11-17, from the comments of 2026-11-15/16: "garde", "gurd", "milita" are guards too)
   // owner 2026-11-04: a church named as a place ("nailing a paper on the church doors") asks for nothing
   [/(?<!\b(on|at|to|into|near|outside|inside|of|for)\s+(the\s+|a\s+|our\s+|my\s+|your\s+)?)(chapel|church|cathedral|cappella|chiesa)/, 'stonemason'],
@@ -301,13 +304,14 @@ export function giveTitle(state, id, title) {
   return t;
 }
 
-/** The line under a name tag's name: the owner's title, "Apprentice Judge · at 3,400", or the job. */
+/** The line under a name tag's name: the owner's title, "Apprentice Judge · at 3,400", a guard's rank, or the job. */
 export function tagSub(n, job = n.job) {
   // owner 2026-12-02, trade levels: " · LV n" after the job or title (src/sim/levels.js)
   const lv = n.level > 0 ? ` · LV ${Math.min(10, n.level)}` : '';
   if (n.title && n.titleJob === job) return n.title + lv;
   if (job === 'apprentice' && n.wants) return apprenticeLabel(n.wants) + lv;
-  return (JOBS[job]?.label || job || '') + lv;
+  // owner 2026-12-14: a guard's rank by level, "Sergeant · LV 7", a Knight at 10 (levels.js GUARD_RANKS)
+  return (rankOf(job, n.level) || JOBS[job]?.label || job || '') + lv;
 }
 
 /**

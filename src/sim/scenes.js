@@ -54,6 +54,8 @@ export const VARIANTS = {
   // street sweeper in the market square (or in the croft), the Diplomat's treaty; the stablehand also lunges a horse on the
   // grass beyond the fields (asked for as a horse trainer)
   messenger: ['letter'], sweeper: ['square', 'street'], diplomat: ['treaty'], stablehand: ['stable', 'lunge'],
+  // owner 2026-12-14: the mercenary on watch by a merchant's cart, at the grindstone, at the straw dummy (work.js, drills.js)
+  mercenary: ['escort', 'grind', 'dummy'],
   // owner 2026-11-14: the Judge hears a case at the bench of the Hall of Justice or gives the verdict there (court.js), else
   // reads the law at a desk in the croft; the Bailiff keeps the court's door, else drills with his mace at a post
   // owner 2026-12-14 (a critic's look at the last 10 videos: premierak56, the apprentice judge, had the same desk in 4 of

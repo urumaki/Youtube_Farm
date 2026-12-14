@@ -835,7 +835,7 @@ test('jobs folded on 2026-10-23: mayor and reeve collect taxes, weaver, chronicl
 test('comment words of 2026-10-22: typos and synonyms reach the jobs, the new jobs are asked for, a name is not a job', async () => {
   const { wantsFromText } = await import('../src/sim/requests.js');
   const cases = {
-    'i wanna be a gaurd': 'guard', 'THANK YOU FIR ADDINF ME AS A GAAurd': 'guard', 'I subscribed can i be a mercenary': 'guard',
+    'i wanna be a gaurd': 'guard', 'THANK YOU FIR ADDINF ME AS A GAAurd': 'guard', 'I subscribed can i be a mercenary': 'mercenary',
     'May i be the Bishop of this great kingdom': 'bishop', 'Can I be a weaponsmith?': 'blacksmith', 'Can I own my own pub': 'innkeeper',
     'yo can i work on the harbour': 'fisherman', 'i want to be the herbalist': 'apothecary', 'I subbed can I be a messenger?': 'messenger',
     'May I be town idiot': 'jester', 'Can I be a military officer': 'guard', 'May I Be A Architect': 'stonemason', 'Subbed Can I be a politician': 'taxcollector',
@@ -1825,6 +1825,17 @@ test('time-lapse day (owner 2026-11-11): every 30th day shows no story and nobod
   assert.ok(!d.timelapse);
   const shown = d.featured.flatMap((f) => (f.with ? [f, f.with] : [f]));
   if (d.featured.length) assert.ok(shown.some((f) => named.includes(f.id) && f.today), 'a villager named on the time-lapse day is shown the day after');
+});
+
+test('the mercenary, by request (owner 2026-12-14): a sellsword, a sword for hire; a sword alone still asks for a guard', async () => {
+  const { wantsFromText } = await import('../src/sim/requests.js');
+  const { JOBS } = await import('../src/sim/tiers.js');
+  const { VARIANTS } = await import('../src/sim/scenes.js');
+  for (const text of ['can I be a mercenary', 'I want to be a sellsword', 'make me a sell-sword my liege', 'I am a sword for hire',
+    'a soldier of fortune at your service', 'posso essere un mercenario?', 'can I be a hired blade']) assert.equal(wantsFromText(text)[0], 'mercenary', text);
+  for (const text of ['I want to be a swordsman', 'can I be a guard']) assert.equal(wantsFromText(text)[0], 'guard', text);
+  assert.ok(JOBS.mercenary.requestOnly);
+  assert.deepEqual(VARIANTS.mercenary, ['escort', 'grind', 'dummy']);
 });
 
 test('the messenger, the street sweeper and the one Diplomat (owner 2026-11-13); no spy (owner 2026-12-04)', async () => {

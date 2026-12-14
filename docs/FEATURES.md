@@ -61,7 +61,14 @@ Add new owner decisions here.
     (5,500 for all ten: ~1.5 years of comments at +10 a video); one level a day, only with the full price, never past 10
     (`src/sim/levels.js` `buyLevel`, regex `upgradeFromText`). The level belongs to the villager (`names[id].level`,
     `levelDay`): a new job shows the same level with its own pieces; an apprentice wears the pieces of the trade they
-    wait for (`ladderJob`). The name tag says "· LV n" (`tagSub`; never a rank or a title). Each level adds a piece
+    wait for (`ladderJob`). The name tag says "· LV n" (`tagSub`; no title).
+    A guard rises in rank (owner 2026-12-14, "fai in modo che salgano di rango con upgrade... livello 10 è knight"): the
+    rank stands in place of "Guard" on the name tag, "Sergeant · LV 7" (`src/sim/levels.js` `GUARD_RANKS`, `rankOf`):
+    1 Spearman, 2 Shieldbearer, 3 Sentry, 4 Man-at-Arms, 5 Corporal, 6 Swordsman, 7 Sergeant, 8 Lieutenant, 9 Champion,
+    10 Knight. Only the name changes: still a guard (the same scenes, pieces, stories; the tournaments' Knights and the
+    Captain of the Guard as before, and the Captain's tag still wins). The level's shot: the banner "Level 7 · Sergeant: a
+    red plume", the voice "A guard is now a Sergeant: a red plume!". An owner's title still comes first. Test: "a guard rises
+    in rank" (`tests/titles.test.js`); stills `npm run render -- --real --subs N --level 7:guard --stills 3.2`. Each level adds a piece
     (`src/render/scene/levels.js` `LADDERS`): worn ones on the villager (W: a straw hat, a helmet, a cloak, plate
     armour at 10, a dog at heel) everywhere they are drawn, the work scene, the walls, the river, the stories (owner:
     the pieces show in the stories too; a story's costume wins: the new Knight's armour, the Noble's attire, Halloween);
@@ -1073,6 +1080,19 @@ Add new owner decisions here.
   University (and with a visitor), writes the catalogue at a desk in the croft (`desk`). Cavan357 and ChezzKahn, who had
   asked for it, set from scholar to librarian in the state. Test: `npm run render -- --real --subs 2500 --gallery
   "librarian:library,librarian"`.
+- Mercenary (owner 2026-12-14, "Crea il mestiere del mercenario", from the ideas in the comments: by request only;
+  `tiers.js`, `requests.js`, `work.js`, `outfits.js`, `scenes.js`, `lines.js`, `events.js`, `stories.js`). Mercenary,
+  mercenario, sellsword (sell-sword), "sword for hire", "hired sword/blade", "soldier of fortune", condottiero, landsknecht;
+  before, "mercenary" asked for a guard, and a sword alone ("swordsman") still does. A sword for hire who keeps the merchants'
+  goods safe; nobody gets hurt. A dark hood over a mail collar, a purse for his pay, a dark leather brown (#5c4a3a).
+  - `escort` (and his everyday scene): on watch by a merchant's loaded cart (`goodscart`), sword in hand, looking down the
+    road like the guard at his post.
+  - `grind`: his sword on the grindstone, sparks (the executioner's `grind` with the sword).
+  - `dummy`: the guards' straw dummy in the castle's training yard (`drills.js`).
+  - No trade levels yet (the level shows on his tag, as for the trades before the waves); the first-day line "guards a
+    merchant's cart all the way to market for one silver coin"; a quarrel: "charging them a silver coin to walk them home".
+  - Test: "the mercenary, by request" (`tests/sim.test.js`); stills `npm run render -- --real --subs N --gallery
+    "mercenary:escort,mercenary:grind,mercenary:dummy"`.
 - Messenger, Street Sweeper and the one Diplomat (owner 2026-11-13, by request only; `tiers.js`, `requests.js`,
   `work.js`, `outfits.js`, `scenes.js`). No villager had any of them before.
   - No spy (owner 2026-12-04: "Toglila"). The Spy of 2026-11-13 is gone: its job, its words (spy, espionage, informant,

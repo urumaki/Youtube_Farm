@@ -8,6 +8,13 @@ import { goldOf, spend } from './coins.js';
 export const LEVEL_MAX = 10;
 export const LEVEL_SHOT_DAYS = 7; // a purchase not shown within a week gets no shot (its piece still shows every video)
 
+// Owner 2026-12-14: a guard rises in rank with each level bought; the rank stands in place of "Guard" on the name tag (still a
+// guard: the same scenes, the same pieces). Level 10 is a Knight. No royal or noble rank; the Captain of the Guard is still
+// the tournament's (timeline.js).
+export const GUARD_RANKS = [null, 'Spearman', 'Shieldbearer', 'Sentry', 'Man-at-Arms', 'Corporal', 'Swordsman', 'Sergeant', 'Lieutenant', 'Champion', 'Knight'];
+/** A guard's rank at a level (null for any other job or level 0). */
+export const rankOf = (job, level) => (job === 'guard' && level > 0 ? GUARD_RANKS[Math.min(LEVEL_MAX, level)] : null);
+
 /** The price of level n. */
 export const levelPrice = (n) => 100 * n;
 

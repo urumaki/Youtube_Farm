@@ -11,6 +11,7 @@ import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
 import { pieceName } from '../render/scene/levels.js'; // owner 2026-12-02, trade levels
+import { rankOf } from '../sim/levels.js';
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
 const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
@@ -345,7 +346,10 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   // owner 2026-12-02, trade levels: over the shot of a level bought with gold, the trade and the new piece (never the name)
   for (const lv of diff.levels || []) {
     const p = pieceName(lv.job, lv.level);
-    if (p && add(`A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null, [`Level ${lv.level}: ${p}!`])) S[S.length - 1].levelJob = lv.job;
+    // (owner 2026-12-14: a guard's new rank, "A guard is now a Sergeant: a red plume!")
+    const rank = rankOf(lv.job, lv.level);
+    if (p && add(rank ? `A guard is now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}: ${p}!` : `A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null,
+      [rank ? `${rank}: ${p}!` : `Level ${lv.level}: ${p}!`])) S[S.length - 1].levelJob = lv.job;
   }
   // the tavern interior is shown on these days (see makePlan in src/render/scene/timeline.js)
   // shots: the renderer's shot plan, when known (an everyday shot gets a short line)

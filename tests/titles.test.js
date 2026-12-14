@@ -30,3 +30,17 @@ test("the Potato Merchant's stalls and cart show potatoes, other merchants keep 
     assert.equal(potatoes(workScene('merchant', variant, { M })), 0, `${variant}: no potatoes without the title`);
   }
 });
+
+test('a guard rises in rank with each level, a Knight at 10 (owner 2026-12-14)', async () => {
+  const { tagSub } = await import('../src/sim/requests.js');
+  const { GUARD_RANKS, rankOf } = await import('../src/sim/levels.js');
+  assert.equal(GUARD_RANKS.length, 11);
+  assert.equal(tagSub({ job: 'guard' }), 'Guard');
+  assert.equal(tagSub({ job: 'guard', level: 1 }), 'Spearman · LV 1');
+  assert.equal(tagSub({ job: 'guard', level: 7 }), 'Sergeant · LV 7');
+  assert.equal(tagSub({ job: 'guard', level: 10 }), 'Knight · LV 10');
+  assert.equal(tagSub({ job: 'farmer', level: 3 }), 'Farmer · LV 3'); // only the guards
+  assert.equal(tagSub({ job: 'guard', level: 4, title: 'Gate Keeper', titleJob: 'guard' }), 'Gate Keeper · LV 4'); // the owner's title first
+  assert.equal(rankOf('knight', 5), null);
+  for (const r of GUARD_RANKS.slice(1, 10)) assert.ok(!/king|queen|prince|lord|duke|noble|royal|captain/i.test(r), r);
+});
