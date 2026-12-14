@@ -20,8 +20,8 @@ test('the waiting list: apprentices counted by the goal that brings their trade,
 
 test("an apprentice's name tag says at how many subscribers the trade arrives", async () => {
   const { apprenticeLabel } = await import('../src/sim/requests.js');
-  assert.equal(apprenticeLabel('judge'), 'Apprentice Judge · at 3,400');
-  assert.equal(apprenticeLabel('prisoner'), 'Apprentice Prisoner · at 3,250');
+  assert.equal(apprenticeLabel('judge'), 'Apprentice Judge · at 3,400 subs');
+  assert.equal(apprenticeLabel('prisoner'), 'Apprentice Prisoner · at 3,250 subs');
   assert.equal(apprenticeLabel('nosuchjob'), 'Apprentice nosuchjob');
 });
 

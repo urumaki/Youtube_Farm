@@ -523,6 +523,8 @@ Object.assign(JOB_SCENES, {
   'innkeeper:delivery': { period: 2.4, hit: 0.5, raise: -1.45, down: -0.7, bend: 0.4, fx: null, sound: 'none', tool: 'keg', props: 'kegcart', smooth: true, both: true, carry: true },
   'miner:windlass': { period: 1.6, raise: -1.3, down: -1.3, bend: 0.1, sound: 'none', tool: null, props: 'windlass', stir: true, both: true },
   'librarian:library': { period: 3.0, raise: -2.7, down: -1.35, bend: -0.06, sound: 'none', tool: 'book', props: 'none', smooth: true, left: -0.55 },
+  // owner 2026-12-14: the judge takes a book of laws down from the library's shelf (room.js)
+  'judge:library': { period: 3.0, raise: -2.7, down: -1.35, bend: -0.06, sound: 'none', tool: 'book', props: 'none', smooth: true, left: -0.55 },
   priest: { period: 3.0, raise: -2.4, down: -0.5, bend: 0.05, sound: 'none', tool: null, props: 'shrine', smooth: true, left: -1.0 },
   'priest:bless': { period: 2.2, raise: -2.3, down: -0.9, bend: 0, fx: 'splash', sound: 'none', tool: null, props: 'none', smooth: true, left: -1.0, turn: 0.4 },
   'priest:preach': { period: 2.8, raise: -2.6, down: -0.8, bend: -0.05, sound: 'none', tool: null, props: 'crowd', smooth: true, left: -1.0, turn: 0.45, radius: 6.8 },

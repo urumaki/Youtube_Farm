@@ -12,7 +12,9 @@ import { castTag, ease, clamp01 } from './common.js';
 const F = 0.3; // the tavern's floor above its lot (tavern.js)
 const T = 2; // the contest table (TABLES[2]), its far bench facing the door corner
 const PIES = 6;
-const DONE = 0.82; // when the winner's last pie is gone
+// when the winner's last pie is gone (owner 2026-12-14, a critic's look at the last 10 videos: the contest of 12-09 lasted
+// about 4 s and the winner was never seen named: a longer shot, the win earlier in it, and the banner names the winner)
+const DONE = 0.7;
 
 export function buildPies({ story, M, buildings, seed }) {
   const item = buildings.items.tavern;
@@ -49,14 +51,16 @@ export function buildPies({ story, M, buildings, seed }) {
     const rate = win ? PIES / DONE : (PIES - 1 - (rand01(seed, 'pies', i) < 0.5 ? 1 : 0)) / DONE;
     return { P, stack, bite, tag, win, rate, ph: rand01(seed, 'pies-ph', i) * 3, sub: tag.sub };
   });
+  const champ = story.cast.find((c) => c.id === story.winner);
   let T0 = 0, T1 = 1;
   const tmp = new THREE.Vector3();
   const from = new THREE.Vector3(tx + 0.3, 2.2, tz - 3.3), to = new THREE.Vector3(tx + 0.1, 2.0, tz - 2.6);
-  return {
+  const self = {
     group,
     labels,
     interior: true,
     banner: 'Pie eating contest!',
+    liveBanner: true, // main.js: the shot's banner follows this one
     focus: toWorld(new THREE.Vector3(tx, 1.1, tz + 0.5)),
     setWindow(t0, t1) { T0 = t0; T1 = t1; },
     cam(u) {
@@ -67,6 +71,7 @@ export function buildPies({ story, M, buildings, seed }) {
       tav.update(t, on);
       if (!on) return;
       const u = clamp01((t - t0) / (t1 - t0)), over = u >= DONE;
+      self.banner = over && champ?.name ? `${champ.name} wins!` : 'Pie eating contest!';
       for (const e of eaters) {
         const eaten = Math.min(PIES, Math.floor(e.rate * Math.min(u, DONE)));
         e.stack.forEach((p, k) => { p.visible = k < PIES - eaten; });
@@ -95,4 +100,5 @@ export function buildPies({ story, M, buildings, seed }) {
       labels.forEach((l, i) => l.pos.copy(toWorld(tmp.copy(l.P.root.position).setY(F + 1.85 + (i % 2) * 0.4)))); // staggered: three names side by side
     },
   };
+  return self;
 }

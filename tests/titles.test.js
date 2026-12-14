@@ -8,7 +8,7 @@ test("an owner's trade title shows on the tag while the villager keeps that job"
   const n = { name: 'lorenzo4797', job: 'merchant', title: 'Potato Merchant', titleJob: 'merchant' };
   assert.equal(tagSub(n, 'merchant'), 'Potato Merchant');
   assert.equal(tagSub(n, 'baker'), 'Baker', 'another job: the title is gone');
-  assert.equal(tagSub({ job: 'apprentice', wants: 'judge' }, 'apprentice'), 'Apprentice Judge · at 3,400');
+  assert.equal(tagSub({ job: 'apprentice', wants: 'judge' }, 'apprentice'), 'Apprentice Judge · at 3,400 subs');
   assert.equal(tagSub({ job: 'guard' }, 'guard'), 'Guard');
 });
 

@@ -56,7 +56,9 @@ export const VARIANTS = {
   messenger: ['letter'], sweeper: ['square', 'street'], diplomat: ['treaty'], stablehand: ['stable', 'lunge'],
   // owner 2026-11-14: the Judge hears a case at the bench of the Hall of Justice or gives the verdict there (court.js), else
   // reads the law at a desk in the croft; the Bailiff keeps the court's door, else drills with his mace at a post
-  judge: ['hearing', 'verdict', 'study'], bailiff: ['doorway', 'drill'],
+  // owner 2026-12-14 (a critic's look at the last 10 videos: premierak56, the apprentice judge, had the same desk in 4 of
+  // them): before the Hall of Justice stands, the judge also reads the law in the University's library (room.js)
+  judge: ['hearing', 'verdict', 'study', 'library'], bailiff: ['doorway', 'drill'],
   // owner 2026-11-15: the one Physicist rolls a bronze ball down a long ramp past a row of bells (work.js 'ramp')
   physicist: ['ramp'],
   // owner 2026-11-17: the beekeeper smokes the skeps (the old scene), cuts a comb into the honey tub, or a jester after the honey
@@ -92,7 +94,7 @@ const NEEDS = { wall2: 'wall2', wall2night: 'wall2', wall2change: 'wall2', stall
 const UNTIL = { tavern: 'tavern', barrel: 'tavern', stir: 'tavern', remedies: 'physician_booth' };
 // the same for one job only (owner 2026-10-25): knights train in the lists of the Tournament Ground once it stands, no
 // longer on the castle walls
-const JOB_UNTIL = { knight: { walls: 'tournament' }, warrior: { walls: 'tournament' }, cavalier: { walls: 'tournament' } };
+const JOB_UNTIL = { knight: { walls: 'tournament' }, warrior: { walls: 'tournament' }, cavalier: { walls: 'tournament' }, judge: { library: 'court' } };
 // scenes with no room for a visitor (on a platform, on the move, inside a house): a host with a guest stays in the croft
 // scenes in a place with its own camera (the tavern's bar, the bakehouse): a villager seen through their eyes walks instead
 // owner 2026-10-29: the shots through a villager's eyes are off for now (two bodies showed one inside the other); saves that

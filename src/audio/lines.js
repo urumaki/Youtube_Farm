@@ -206,6 +206,7 @@ export const WORK = {
   'judge:hearing': ['The judge hears the case.', 'Silence in the court!'],
   'judge:verdict': ['The judge brings down the seal.', 'The verdict is in.'],
   'judge:study': ['The judge studies old laws.', 'Big books of law.'],
+  'judge:library': ['The judge looks up the law in the library.', 'A book of laws from the top shelf.'],
   bailiff: ['The bailiff keeps order.', 'Mace in hand, eyes open.'],
   'bailiff:doorway': ['The bailiff guards the court door.', 'Nobody passes the bailiff.'],
   'bailiff:drill': ['The bailiff drills with the mace.', 'Practice for court day.'],

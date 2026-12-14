@@ -41,7 +41,7 @@ export { VARIANTS, AWAY_VARIANTS, pickVariant };
 // scenes inside a building (the baker's bakehouse, bakery.js; the chimney sweep's room, room.js): own camera, a hard cut
 // in and out
 export const indoorScene = (job, variant) => (job === 'baker' && BAKEHOUSE_VARIANTS.has(variant)) || (job === 'chimneysweep' && variant === 'house') ||
-  (job === 'scholar' && variant === 'lecture') || (job === 'librarian' && variant === 'library') || dungeonScene(variant) || mineScene(variant) || courtScene(job, variant);
+  (job === 'scholar' && variant === 'lecture') || ((job === 'librarian' || job === 'judge') && variant === 'library') || dungeonScene(variant) || mineScene(variant) || courtScene(job, variant);
 // the courtroom of the Hall of Justice (owner 2026-11-14, court.js): the Judge at the bench
 export const courtScene = (job, variant) => job === 'judge' && (variant === 'hearing' || variant === 'verdict');
 // the Dungeon under the castle (owner 2026-11-04, dungeon.js): a guard with a torch past the cells, or a prisoner in his cell
@@ -124,7 +124,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       // a hard cut in and out ("meanwhile..."): no high flight over the town, and dusk scenes change the light
       // the King's riddle is read out in full (owner 2026-11-07): a longer shot (`seconds`); the brawl in the tavern too (11 s,
       // owner 2026-11-17: its slow motion and its cuts, brawl.js)
-      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'pardon' ? 6 : diff.story.id === 'news' ? ((diff.story.places?.length || 1) === 1 ? 6 : 2.6 * diff.story.places.length) : undefined, cut: true, phase: night ? 1 : undefined,
+      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'pardon' ? 6 : diff.story.id === 'pies' ? 7 : diff.story.id === 'news' ? ((diff.story.places?.length || 1) === 1 ? 6 : 2.6 * diff.story.places.length) : undefined, cut: true, phase: night ? 1 : undefined,
     });
     // the results of a game at the Tournament Ground: right after it, the King gives the winner their title in the throne
     // room (owner 2026-10-28, stories/throne.js)
@@ -428,6 +428,25 @@ function pickSpread(n, k) {
 const HOOK_FROM = { pos: new THREE.Vector3(150, 44, 64), look: new THREE.Vector3(CASTLE.half, CASTLE.ground + 10, 0) };
 const HOOK_TO = { pos: new THREE.Vector3(72, 17, -13), look: new THREE.Vector3(CASTLE.half + 4, CASTLE.ground + 9, 0) };
 
+// owner 2026-12-14, a critic's look at the last 10 videos: the camera looks at the scene's middle, not at the villager. On
+// 12-12 the hunter stood at the edge of the frame (the middle is between him and the boar) and the camera came within a
+// metre of the farmer's coat. The villager (tg.actor, where they stand, main.js) stays near the middle of the frame and at
+// least ACTOR_NEAR metres from the camera.
+const ACTOR_NEAR = 3.0, ACTOR_ANGLE = 0.1;
+const _toA = new THREE.Vector3(), _toL = new THREE.Vector3();
+export function keepActor(tg, pose) {
+  const A = tg.actor;
+  if (!A) return pose;
+  const dx = pose.pos.x - A.x, dz = pose.pos.z - A.z, d = Math.hypot(dx, dz);
+  if (d < ACTOR_NEAR) {
+    const k = d > 1e-3 ? ACTOR_NEAR / d : 0;
+    pose.pos.set(A.x + (k ? dx * k : ACTOR_NEAR), pose.pos.y, A.z + (k ? dz * k : 0));
+  }
+  const head = new THREE.Vector3(A.x, A.y + 1.1, A.z);
+  const ang = _toA.subVectors(head, pose.pos).normalize().angleTo(_toL.subVectors(pose.look, pose.pos).normalize());
+  if (ang > ACTOR_ANGLE) pose.look = pose.look.clone().lerp(head, 1 - ACTOR_ANGLE / ang);
+  return pose;
+}
 function orbitPose(tg, u) {
   if (tg.cam) return tg.cam(u); // scenes with their own camera (tavern interior, story events)
   if (tg.kind === 'caravan' && tg.track) {
@@ -449,10 +468,10 @@ function orbitPose(tg, u) {
     else if (tg.camStyle === 'reveal') { a = tg.away - 0.55 + 0.85 * e; r = 2.7 + (R - 2.7) * e; h = 0.75 + 1.0 * e; lookY = -0.4 + 0.3 * e; } // close on the hands, pulling back to show the scene
     else if (tg.camStyle === 'low') { a = tg.away + 0.75 - 1.5 * u; r = R * 0.8; h = 0.1; lookY = 0.35; } // low angle, tracking past
     else { a = tg.away + 0.45 - 0.9 * u; r = R; h = 1.7; lookY = -0.1; }
-    return {
+    return keepActor(tg, {
       pos: new THREE.Vector3(tg.pos.x + Math.cos(a) * r, tg.pos.y + h, tg.pos.z + Math.sin(a) * r),
       look: tg.pos.clone().add(new THREE.Vector3(0, lookY, 0)),
-    };
+    });
   }
   if (tg.raised) {
     // a raised house stands in a terraced row (owner 2026-10-23: the neighbours filled the frame): high over the street,

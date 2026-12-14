@@ -139,7 +139,7 @@ function company(M, story, { banner = true } = {}) {
   const men = crew.map((c, i) => {
     const P = person(M, JOBS.guard.color);
     const a = paladinArmor(P, M, { shield: !(banner && i === 0) });
-    P.c = c; P.sub = 'Crusader'; P.sword = a.sword; P.rank = RANKS[i];
+    P.c = c; P.sub = 'Crusader'; P.sword = a.sword; P.shield = a.shield; P.rank = RANKS[i];
     if (banner && i === 0) {
       // the standard: a white banner with the red cross on a pole, in place of the sword
       a.sword.visible = false;
@@ -163,6 +163,18 @@ function company(M, story, { banner = true } = {}) {
 const tagsOf = (all) => all.filter((P) => P.c?.name || P.sub === 'Knight').map((P) => ({ P, ...castTag(P.c, P.sub) }));
 function placeTags(labels, group, tmp = new THREE.Vector3()) {
   for (const l of labels) { l.pos.copy(tmp.copy(l.P.root.position).setY(l.P.root.position.y + 2.45)).applyMatrix4(group.matrix); l.hidden = !l.P.root.visible; }
+}
+// owner 2026-12-14 (a critic's look at the last 10 videos: on 12-06 the standard's banner dragged on the cobbles): the pole
+// followed the arm, forward and down; it stands upright every frame, whatever the arm does, the banner across the body
+const qHand = new THREE.Quaternion(), qRoot = new THREE.Quaternion();
+function holdStandard(co) {
+  for (const P of co.men) {
+    if (!P.standard) continue;
+    P.root.updateWorldMatrix(true, true);
+    P.r.hand.getWorldQuaternion(qHand);
+    P.root.getWorldQuaternion(qRoot);
+    P.standard.quaternion.copy(qHand.invert().multiply(qRoot));
+  }
 }
 /** March: legs swinging, the sword at the shoulder (or the standard held up), the shield arm across. */
 function marching(P, ph, amp = 0.5) {
@@ -211,6 +223,7 @@ function marchShot(args) {
         put(F, P, dx, h + dz, 0, -1);
         marching(P, (h + dz) * 3.2 + (i % 2) * Math.PI, 0.5);
       });
+      holdStandard(co);
       placeTags(labels, group);
     },
   };
@@ -332,7 +345,9 @@ function bridgeShot(args) {
       file.forEach((P, i) => {
         stand(P);
         let z = z0 + i * D;
-        if (P === faller && u >= UB) z = u < PULL[1] ? zb - 0.1 : z0 + D - 0.5;
+        // (owner 2026-12-14, a critic's look at the last 10 videos: pulled up 0.25 m from the Knight, the two were one inside
+        // the other; the Knight steps back as he pulls, the Crusader follows him onto the planks, 0.6 m behind)
+        if (P === faller && u >= UB) z = u < PULL[1] ? zb - 0.1 : u < GO ? lerp(zb - 0.35, z0 + D - 1.0, ease(span(u, PULL[1], GO))) : z0 + D - 1.0;
         const walking = u < UB || u >= GO;
         at(P, 0, G.deckY(z), z, Math.PI);
         if (walking) marching(P, z * 3.4 + (i % 2) * Math.PI, 0.45);
@@ -351,7 +366,8 @@ function bridgeShot(args) {
         const turn = ease(span(u, UB + 0.01, UB + 0.07));
         const back = ease(span(u, UB + 0.03, 0.42));
         const down = ease(span(u, 0.38, GRAB)) * (1 - ease(span(u, PULL[0] + 0.05, PULL[1])));
-        const z = lerp(zb - D, zb - 0.75, back);
+        const retreat = 0.45 * ease(span(u, PULL[0] + 0.05, PULL[1])) + 0.4 * ease(span(u, PULL[1], GO));
+        const z = lerp(zb - D, zb - 0.75, back) - retreat;
         at(K, 0, G.deckY(z) + kneel(K, down), z, Math.PI * (1 - turn));
         K.body.rotation.x = 0.55 * down;
         nod(K, 0.5 * down);
@@ -374,6 +390,7 @@ function bridgeShot(args) {
         legPose(P, 0, 0.5 * kick, 0.6 + 0.3 * kick);
         legPose(P, 1, -0.5 * kick, 0.6 - 0.3 * kick);
       }
+      holdStandard(co);
       placeTags(labels, group);
     },
   };
@@ -553,6 +570,7 @@ function mausoleumShot(args) {
         K.r.g.rotation.set(-1.5, 0, -0.1); K.l.g.rotation.set(-1.5, 0, 0.1);
         K.body.rotation.x = 0.2 * span(u, 0.55, 0.7);
       }
+      holdStandard(co);
       placeTags(labels, group);
     },
   };
@@ -771,7 +789,7 @@ function fightShot(args) {
   const spot = (i, d = 1.15) => { const [x, z] = BAND[i]; const h = facing(x, z, MID[0], MID[1]); return [x + Math.sin(h) * d, z + Math.cos(h) * d]; };
   return {
     group: X.F.group, labels: X.labels, interior: true, phase: 0.6, footer: FOOTER, low: true,
-    banner: null, bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < HIT ? 'Bandits!' : u < BLOCK ? 'The Knight is disarmed!' : u < 0.9 ? 'Shields up!' : 'Out cold!'; },
+    banner: null, bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < HIT ? 'Bandits!' : u < BLOCK ? 'The Knight is disarmed!' : u < 0.9 ? 'Shields up!' : 'The bandits give up!'; },
     focus: cr.at(0, 1.2, -1),
     work: hitsAt([...clangs(0.06, 0.28, 0.07), [HIT, 'clang'], [BLOCK, 'clang'], [BLOCK + 0.004, 'ram'], ...clangs(0.66, 0.9, 0.08), [SHOVE + 0.07, 'lance']]),
     cam(u) {
@@ -860,7 +878,8 @@ function fightShot(args) {
           blocker.root.position.set(bx, 0, bz);
           blocker.root.rotation.y = h;
           blocker.l.g.rotation.set(lerp(-1.2, -2.7, step), 0, lerp(0.35, -0.2, step) - 0.08 * pulse(u, BLOCK + 0.01, 0.015));
-          blocker.r.g.rotation.set(-0.8, 0, -0.2);
+          // the sword hand out to the side (owner 2026-12-14: held down, the blade went through his own tabard)
+          blocker.r.g.rotation.set(-1.45, 0, -0.55);
           blocker.body.rotation.x = -0.1 * pulse(u, BLOCK + 0.01, 0.02);
           if (u > 0.92) blocker.r.g.rotation.set(-2.6, 0, -0.2);
         }
@@ -989,7 +1008,7 @@ function shakingShot(args) {
       // all together against the slab: leaning in, arms out, heaving in time; it does not move
       co.all.forEach((P, i) => {
         stand(P);
-        const x = (i - (co.all.length - 1) / 2) * 0.42, z = 4.75 - Math.abs(x) * 0.15 - (i % 2) * 0.35;
+        const x = (i - (co.all.length - 1) / 2) * 0.5, z = 4.75 - Math.abs(x) * 0.15 - (i % 2) * 0.35;
         const heave = 0.5 + 0.5 * Math.sin(t * 5.5);
         P.root.position.set(x, 0, z - 0.08 * heave);
         P.root.rotation.y = 0;
@@ -997,6 +1016,7 @@ function shakingShot(args) {
         legPose(P, 0, -0.5, 0.4); legPose(P, 1, 0.45, 0.2); // braced
         P.r.g.rotation.set(-1.55, 0, -0.15); P.l.g.rotation.set(-1.55, 0, 0.15);
         P.sword.visible = false;
+        if (P.shield) P.shield.visible = false; // (owner 2026-12-14: the shields on their arms went through the next man's)
         if (i === 0) X.held(0.15);
       });
       X.tags();
@@ -1066,7 +1086,9 @@ function draughtShot(args) {
         stand(P);
         P.sword.visible = false;
         const row = j % 3, deep = Math.floor(j / 3);
-        const tx = 1.55 + deep * 0.5 - 2.0 * push, tz = -3.9 - row * 0.4;
+        // (owner 2026-12-14: the six were packed into one another; a little more room, the shields put away)
+        const tx = 1.55 + deep * 0.65 - 2.0 * push, tz = -3.85 - row * 0.55;
+        if (P.shield) P.shield.visible = false;
         const go = ease(span(u, 0.2, PUSH[0]));
         P.root.position.set(lerp(0.4 + (j % 2) * 0.8, tx, go), 0, lerp(-0.6 + j * 0.4, tz, go));
         P.root.rotation.y = go < 1 ? facing(P.root.position.x, P.root.position.z, tx, tz) : -Math.PI / 2;
@@ -1192,15 +1214,25 @@ function outsideCast(args) {
     },
   };
 }
-/** Run from the tunnel's mouth to (x, z), then dive forward flat in the grass (k 0..1 along the run, dive 0..1). */
+/**
+ * Run from the tunnel's mouth to (x, z), then duck down on a knee, the arms over the helmet (k 0..1 along the run, dive 0..1).
+ * (Owner 2026-12-14, a critic's look at the last 10 videos: the dive flat in the grass looked like Crusaders lying hurt.)
+ */
 function runOut(F, P, from, x, z, k, dive, ph) {
   const px = lerp(from[0], x, k), pz = lerp(from[1], z, k);
   stand(P);
   const h = Math.atan2(x - from[0], z - from[1]);
-  P.root.position.set(px, F.ground(px, pz) + 0.15 * dive, pz);
-  P.root.rotation.set(1.35 * ease(dive), h, 0, 'YXZ');
-  if (dive <= 0) stride(P, ph, k > 0 && k < 1 ? 0.75 : 0, { arms: true });
-  else { P.r.g.rotation.set(-2.6 * dive, 0, -0.3); P.l.g.rotation.set(-2.6 * dive, 0, 0.3); legPose(P, 0, 0.2, 0.3); legPose(P, 1, 0.1, 0.5); }
+  P.root.rotation.set(0, h, 0, 'YXZ');
+  if (dive <= 0) {
+    P.root.position.set(px, F.ground(px, pz), pz);
+    stride(P, ph, k > 0 && k < 1 ? 0.75 : 0, { arms: true });
+  } else {
+    const d = ease(dive);
+    P.root.position.set(px, F.ground(px, pz) + kneel(P, d), pz);
+    P.body.rotation.x = 0.35 * d;
+    P.r.g.rotation.set(-2.75 * d, 0, -0.55 * d); P.l.g.rotation.set(-2.75 * d, 0, 0.55 * d);
+    nod(P, 0.4 * d);
+  }
 }
 function collapseShot(args) {
   const X = outsideCast(args);
@@ -1359,6 +1391,7 @@ function returnShot(args) {
         P.l.g.rotation.set(-1.3, 0, 0.35 + 0.25 * c);
         if (Math.sin(t * 1.7 + P.ph) > 0.8) P.r.g.rotation.set(-2.9, 0, 0);
       });
+      holdStandard(co);
       placeTags(labels, group);
     },
   };

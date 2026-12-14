@@ -204,6 +204,12 @@ export function createOverlay(root, data) {
       const site = tg?.kind === 'building';
       // (the Dungeon's shot, owner 2026-11-04: the villager's big label and the other prisoners' tags)
       const bigLabels = tg && (!tg.labels || site || tg.keepLabel) ? [[tg, tg.label, tg.labelPos, u0], [tg.label2, tg.label2, tg.labelPos2, Math.max(u0, 0.22)]].filter((l) => l[1]) : [];
+      // owner 2026-12-14, from a critic's look at the last 10 videos: no name over the counter in the opening (the top 430 px
+      // of the safe area) nor over the banner ("Level 1: ..." was covered by the villager's name tag): the highest a label's
+      // top edge may go; never over the day and the weather either ("Day 58 · Clear skies" under a tag, 12-12)
+      const bannerOn = !!(tg?.labels && tg.banner && !hook);
+      banner.textContent = bannerOn ? tg.banner : '';
+      const floor = Math.max(day.offsetTop + day.offsetHeight + 10, hook ? 430 : 0, bannerOn ? banner.offsetTop + banner.offsetHeight + 12 : 0);
       let first = null;
       for (const [key, label, pos, from] of bigLabels) {
         if (!(ev.activeU > from && ev.activeU < 0.97)) continue;
@@ -228,7 +234,7 @@ export function createOverlay(root, data) {
         const wEl = el.offsetWidth, hEl = el.offsetHeight;
         const sw = W - SAFE.left - SAFE.right, sh = H - SAFE.top - SAFE.bottom;
         const cx = Math.min(sw - wEl / 2, Math.max(wEl / 2, x));
-        let cy = Math.min(sh - 260, Math.max(hEl + 10, y - 30));
+        let cy = Math.min(sh - 260, Math.max(hEl + floor, y - 30));
         // the two labels never cover each other: the second one moves below the first
         if (first && Math.abs(first.x - cx) < (first.w + wEl) / 2 && Math.abs(first.y - cy) < hEl + 6) cy = first.y + hEl + 8;
         first ??= { x: cx, y: cy, w: wEl, h: hEl };
@@ -259,7 +265,6 @@ export function createOverlay(root, data) {
       // the builders' tags wait for the flight into the shot to end
       const tagFrom = site ? 0.3 : 0.08;
       if (tg && tg.labels && ev.activeU > tagFrom && ev.activeU < 0.97) {
-        banner.textContent = tg.banner || '';
         // when the caravan opens the video, the banner waits for the counter to leave the top of the frame
         banner.style.opacity = hook ? 0 : Math.max(0, Math.min(1, (ev.activeU - 0.08) * 6, (t - 2.2) * 6, (0.97 - ev.activeU) * 12));
         const sw = W - SAFE.left - SAFE.right, sh = H - SAFE.top - SAFE.bottom;
@@ -285,6 +290,7 @@ export function createOverlay(root, data) {
           el.style.display = 'block';
           const wEl = el.offsetWidth, hEl = el.offsetHeight;
           const cx = Math.min(sw - wEl / 2, Math.max(wEl / 2, it.x));
+          if (it.y - hEl < floor) { el.style.display = 'none'; return; }
           if (placed.some((p) => Math.abs(p.x - cx) < (p.w + wEl) / 2 - 6 && Math.abs(p.y - it.y) < hEl - 4)) { el.style.display = 'none'; return; }
           if (first && Math.abs(first.x - cx) < (first.w + wEl) / 2 && it.y > first.y - first.h - 4 && it.y - hEl < first.y + 4) { el.style.display = 'none'; return; }
           placed.push({ x: cx, y: it.y, w: wEl });

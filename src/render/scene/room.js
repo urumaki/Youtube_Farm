@@ -239,7 +239,7 @@ const LIB = { X0: -3.4, X1: 3.4, Z0: -1.4, Z1: 5.6, CEIL: 4.4 };
 const SHELF = { depth: 0.42, levels: [0.12, 0.62, 1.12, 1.62, 2.12, 2.62, 3.12], top: 3.6 };
 const SPINES = ['#7a2a22', '#2f4a3a', '#2c3b5e', '#6b4a2a', '#8a6a2a', '#4a2f45', '#3b3328'];
 
-export function buildLibraryRoom({ variant, anchor, away, M, seed, id, heightAt, rig, color }) {
+export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, seed, id, heightAt, rig, color }) {
   const { X0, X1, Z0, Z1, CEIL } = LIB;
   const room = new THREE.Group();
   const yaw = Math.atan2(Math.cos(away), Math.sin(away)); // local +z along `away`, toward the camera
@@ -335,7 +335,8 @@ export function buildLibraryRoom({ variant, anchor, away, M, seed, id, heightAt,
 
   // the librarian at the back shelves, half turned to the camera, reaching up to the gap with the book
   const LZ = Z0 + SHELF.depth + 0.55, GX = X0 + 0.1 + GAP.u;
-  const ws = buildWorkScene({ job: 'librarian', variant, anchor: toWorld(GX, 0, LZ), face: yaw + Math.PI + 0.55, M, seed, id });
+  // (owner 2026-12-14: or the judge, reading the law there before the Hall of Justice stands)
+  const ws = buildWorkScene({ job, variant, anchor: toWorld(GX, 0, LZ), face: yaw + Math.PI + 0.55, M, seed, id });
   room.attach(ws.group);
   const look = toWorld(GX, 1.75, LZ);
   const cam = (u) => {

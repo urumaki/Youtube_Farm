@@ -328,6 +328,8 @@ async function setup(data) {
       const it = done('mine'), o = it.toWorld([0, 0, 0]), ez = it.toWorld([0, 0, 1]).sub(o), cam = it.toWorld([0.75, 0, 0.66]).sub(o);
       return { ...atLot(it, 0, 2.0), ax: cam.x, az: cam.z, face: Math.atan2(ez.x, ez.z) };
     }
+    // owner 2026-12-14: the judge reads the law in the University's library, where the librarian's own room stands
+    if (variant === 'library' && done('university')) return { ...atLot(done('university'), ...PLACES.librarian.slice(1)), face: undefined };
     if (variant === 'trebuchet' && done('engineer_workshop')) return { ...atLot(done('engineer_workshop'), 0.4, 5.6), face: undefined };
     const place = PLACES[job] && (!PLACES[job][3]?.only || PLACES[job][3].only.includes(variant ?? null)) && done(PLACES[job][0]);
     if (place) return { ...atLot(place, ...PLACES[job].slice(1)), face: undefined };
@@ -437,8 +439,8 @@ async function setup(data) {
     if (courtScene(job, variant)) return buildCourtJob({ variant, M, seed: state.seed, id });
     // inside a building (the Bakery) the room stands on its floor
     if (indoorScene(job, variant)) {
-      const build = { chimneysweep: buildSweepRoom, scholar: buildLectureRoom, librarian: buildLibraryRoom }[job] || buildBakehouse;
-      return build({ variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), rig, color: JOBS.scholar.color, level });
+      const build = { chimneysweep: buildSweepRoom, scholar: buildLectureRoom, librarian: buildLibraryRoom, judge: buildLibraryRoom }[job] || buildBakehouse;
+      return build({ job, variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), rig, color: JOBS.scholar.color, level });
     }
     const make = variant === 'dummy' ? buildDummyDrill : buildWorkScene;
     // scenes by the house (the beggar against its back wall): `home` metres out from the wall, facing the croft
@@ -495,6 +497,8 @@ async function setup(data) {
       if (cam) tg.cam = cam; // a place with its own camera (down an alley)
       tg.work = ws;
       tg.pos.copy(ws.focus);
+      // where the villager stands (timeline.js keepActor: in the frame, never in the camera's face)
+      if (ws.rig?.root && !ws.room) { ws.rig.root.updateWorldMatrix(true, false); tg.actor = ws.rig.root.getWorldPosition(new THREE.Vector3()); }
       tg.labelPos.copy(ws.labelPos);
       if (ws.liveLabel) tg.labelPos = ws.labelPos; // the Dungeon's guard walks: his label goes with him
       if (ws.labels?.length) { tg.labels = ws.labels; tg.keepLabel = true; } // the named prisoners in the other cells
@@ -538,6 +542,8 @@ async function setup(data) {
       tg.labels = st.labels;
       tg.cam = st.cam;
       tg.banner = st.banner;
+      // a banner that changes in the shot (the pie contest's winner, owner 2026-12-14)
+      if (st.liveBanner) Object.defineProperty(tg, 'banner', { get: () => st.banner, configurable: true });
       if (st.phase !== undefined) tg.phase = st.phase;
       if (st.interior) tg.interior = true; // inside a building (the hen in the tavern): its own lamps, no ground clamp
       if (st.fog) tg.fog = st.fog; // a thicker fog for this shot

@@ -249,3 +249,17 @@ test('a building the Treasury paid for opens with its givers counted (owner 2026
   assert.ok(opening, 'the Hall of Justice opens');
   assert.match(buildScript(opening.state, opening.diff).text, /The Hall of Justice opens! Paid for by 2 villagers\./);
 });
+
+test('a voice late on its shots speeds up (owner 2026-12-14: the voice ran 1-3 s behind the shots)', async () => {
+  const { schedule, lateness, fasterTempo, LATE } = await import('../src/audio/tts/index.js');
+  // the second line waits for its shot at 3 s, but the first one ran to 4.5 s
+  const at = [null, 3, null, 10];
+  const starts = schedule([4.3, 2, 2, 2], at, 29);
+  assert.ok(Math.abs(lateness(starts, at) - (starts[1] - 3)) < 1e-9 && lateness(starts, at) > LATE);
+  const late = { speech: 11, late: lateness(starts, at) };
+  const t = fasterTempo(late, 1.085, 28.95);
+  assert.ok(t > 1.085 && t <= 1.3, 'faster, never past x1.3');
+  assert.equal(fasterTempo({ speech: 11, late: 0.2 }, 1.085, 28.95), null, 'on time and short enough: the same tempo');
+  assert.equal(fasterTempo(late, 1.3, 28.95), null, 'already at the fastest');
+  assert.ok(fasterTempo({ speech: 30, late: 0 }, 1.085, 28.95) > 1.085, 'too long: faster, as before');
+});

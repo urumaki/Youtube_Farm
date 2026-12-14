@@ -277,10 +277,11 @@ export function tierOfJob(job) {
 
 // The waiting list (owner 2026-12-02, from the comments of 2026-11-28..30: those asking every day felt ignored, yet most
 // were apprentices waiting for a trade the kingdom has not reached): the name tag and the narrator say when it arrives.
-/** An apprentice's name tag: "Apprentice Judge · at 3,400" (the subscribers of the goal that brings the trade). */
+/** An apprentice's name tag: "Apprentice Judge · at 3,400 subs" (the subscribers of the goal that brings the trade; "subs" from
+ * owner 2026-12-14: a commenter asked what "at 3,400" meant). */
 export function apprenticeLabel(wants) {
   const t = tierOfJob(wants);
-  return `Apprentice ${JOBS[wants]?.label || wants}${t ? ` · at ${t.at.toLocaleString('en-US')}` : ''}`;
+  return `Apprentice ${JOBS[wants]?.label || wants}${t ? ` · at ${t.at.toLocaleString('en-US')} subs` : ''}`;
 }
 
 // A trade title the owner gives by hand (owner 2026-12-02: lorenzo4797, the merchant who asked every day for the potato

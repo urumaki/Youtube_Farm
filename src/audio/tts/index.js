@@ -119,6 +119,22 @@ export function schedule(lengths, anchors = [], limit = Infinity) {
   return starts;
 }
 
+/**
+ * How late the voice is (seconds): the most a sentence that waits for its shot starts after it (owner 2026-12-14, a critic's
+ * look at the last 10 videos: the voice ran 1-3 s behind the shots on 12-04, 12-07, 12-10, 12-11, when the real voice took
+ * longer than the estimated lengths and every line after it slid).
+ */
+export function lateness(starts, anchors = []) {
+  return starts.reduce((m, t, i) => (anchors[i] === null || anchors[i] === undefined ? m : Math.max(m, t - anchors[i])), 0);
+}
+// a line that starts more than this after its shot makes the voice a little faster (at most x1.3, as for a script too long)
+export const LATE = 0.6;
+/** The next tempo when the voice runs long or late, or null when it does not. */
+export function fasterTempo(out, tempo, maxDuration, max = 1.3) {
+  const k = Math.max(out.speech > maxDuration ? (out.speech / maxDuration) * 1.03 : 1, out.late > LATE ? 1 + (out.late - LATE / 2) / out.speech : 1);
+  return k > 1 && tempo < max ? Math.min(max, tempo * k) : null;
+}
+
 /** Trim each sentence to its audible span, place it at its scheduled start, time the words. */
 function assemble(sentences, parts, outDir, provider, limit) {
   const rate = parts[0].rate;
@@ -138,7 +154,7 @@ function assemble(sentences, parts, outDir, provider, limit) {
   const file = path.join(outDir, 'narration.wav');
   writeWav(file, [all], rate);
   // speech: the length without the waits for the shots (what a faster voice can shorten)
-  return { file, duration: all.length / rate, speech: lengths.reduce((a, b) => a + b + GAP, 0), words, provider };
+  return { file, duration: all.length / rate, speech: lengths.reduce((a, b) => a + b + GAP, 0), late: lateness(starts, sentences.map((s) => s.at)), words, provider };
 }
 
 function piper(sentences, { outDir, lengthScale = 1, limit }) {
@@ -222,18 +238,19 @@ export async function synthesize(sentences, { outDir, provider = process.env.TTS
         chatterboxRaw(sentences, { outDir, seed });
         let tempo = chatterboxConfig().tempo;
         let out = chatterboxAt(sentences, { outDir, tempo, limit });
-        // too long for the video: faster, like Kokoro (at most x1.3, where atempo still sounds natural)
-        for (let k = 0; k < 2 && out.speech > maxDuration; k++) {
-          tempo = Math.min(1.3, tempo * (out.speech / maxDuration) * 1.03);
+        // too long for the video, or late on its shots: faster, like Kokoro (at most x1.3, where atempo still sounds natural)
+        for (let k = 0, next; k < 3 && (next = fasterTempo(out, tempo, maxDuration)); k++) {
+          tempo = next;
           out = chatterboxAt(sentences, { outDir, tempo, limit });
         }
+        if (out.late > LATE) log.log?.(`[tts] the voice is still ${out.late.toFixed(1)} s late on a shot (tempo x${tempo.toFixed(3)})`);
         return out;
       }
       if (p === 'kokoro') {
         let speed = kokoroConfig().speed;
         let out = kokoro(sentences, { outDir, speed, limit });
-        for (let k = 0; k < 2 && out.speech > maxDuration; k++) {
-          speed = Math.min(1.35, speed * (out.speech / maxDuration) * 1.06);
+        for (let k = 0, next; k < 3 && (next = fasterTempo(out, speed, maxDuration, 1.35)); k++) {
+          speed = next;
           out = kokoro(sentences, { outDir, speed, limit });
         }
         return out;

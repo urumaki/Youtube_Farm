@@ -1141,7 +1141,33 @@ Add new owner decisions here.
   wheat field, held in front by the band, and a bulky gift (sheaf, sack, cabbage) is held out in front, not over the head
   (`visit.js`: the sheaf went through the guest's head). Tests: "villagers introduced today" (`tests/sim.test.js`), "the
   worn pieces go on the rig" (`tests/levels.test.js`); `npm run render -- --real --subs N --gallery
-  "farmer+tailor:hoe,guard@1:walls"` and `--stills 23`.
+  "farmer:hoe+tailor:visit,miller+farmer:grain,guard@1:walls" --gallery-times 1.5,2.1,2.6` and `--stills 23`.
+- The rest of the critic's list (owner 2026-12-14, "continua poi correggendo gli errori restanti"):
+  - Name tags never cover the counter in the opening (the top 430 px of the safe area) nor the banner ("Level 1: ..." was
+    under the villager's tag), nor the day and the weather: `overlay.js` `floor`, the highest a tag's top edge may go; a big label moves down to it, a
+    small tag under it is hidden.
+  - "Apprentice Judge · at 3,400 subs" (a commenter asked what "at 3,400" meant; `requests.js` `apprenticeLabel`).
+  - The judge (premierak56, the apprentice judge who asks every day, had the same desk in 4 of the 10 videos) also reads the
+    law in the University's library, the librarian's room (`scenes.js` `judge: [..., 'library']`, only until the Hall of
+    Justice stands: `JOB_UNTIL`; `room.js` `buildLibraryRoom({ job })`, `work.js` `judge:library`, `main.js` at the
+    librarian's place).
+  - The voice behind the shots (1-3 s on 12-04, 12-07, 12-10, 12-11: the real voice took longer than the estimate and every
+    line after it slid): `tts/index.js` `lateness` (the most a line that waits for its shot starts after it) and
+    `fasterTempo`: more than `LATE` (0.6 s) late, the voice is made a little faster, at most x1.3 (Chatterbox's atempo; x1.35
+    Kokoro), as for a script too long. Test: "a voice late on its shots speeds up" (`tests/audio.test.js`).
+  - The camera on a villager at work (`timeline.js` `keepActor`): it looked at the scene's middle, so the hunter stood at
+    the edge of the frame (the middle is between him and the boar) and a 'reveal' started inside the farmer's coat (12-12).
+    The villager (`tg.actor`, `main.js`) stays within 0.1 rad of the middle of the frame and at least 3 m away.
+  - The pie contest (12-09: about 4 s, the winner never named): 7 s, the winner clears the stack at 70% of the shot and the
+    banner says "<name> wins!" (`pies.js` `liveBanner`, `main.js` reads the story's banner every frame).
+  - The Crusade (`stories/crusade.js`): the standard stands upright whatever the arm does (`holdStandard`; it pointed down
+    the arm and the banner dragged on the cobbles of the gate on 12-06); on the rope bridge the Knight steps back as he pulls
+    the Crusader up and they end 0.6 m apart (they were one inside the other); the shields are put away to push the slab and
+    the tomb, a little more room between them (the shields went through the next man); the blocker's sword out to the side
+    (the blade went through his own tabard); out of the tunnel they duck on a knee, arms over the helmet, no longer flat on
+    the grass (it looked like Crusaders lying hurt); "The bandits give up!" for "Out cold!".
+  - Checks: `--stills` of the saved days (`--day 2026-12-12 --stills 9.5,19`), `--real --level 1:guard --stills 3.2`,
+    `--gallery "judge:library"`, `--story crusade:quest --stills 6.5,7.5,19`, `--story crusade:home --stills 1.5,6.5,13.5,23.5`.
 - From the comments of 12-09..12-13 (owner 2026-12-14, the last five videos in the browser and the runs' comments with the API key,
   `requests.js`): tales of others ("I remember tales of the bakers sweets" had made the hunter DiesAlotol a baker) and
   people one remembers are no request; "why am I a would be traitor?? I've been loyal" is no rebel (a question "am I", the
