@@ -263,3 +263,18 @@ test('a voice late on its shots speeds up (owner 2026-12-14: the voice ran 1-3 s
   assert.equal(fasterTempo(late, 1.3, 28.95), null, 'already at the fastest');
   assert.ok(fasterTempo({ speech: 30, late: 0 }, 1.085, 28.95) > 1.085, 'too long: faster, as before');
 });
+
+test('every story event bed uses sounds that exist (the honey hunt once asked for a missing "buzz")', async () => {
+  const { makeSfxTrack } = await import('../src/audio/sfx.js');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const src = fs.readFileSync(new URL('../src/audio/sfx.js', import.meta.url), 'utf8');
+  const ids = [...src.matchAll(/^\s*ev_(\w+):/gm)].map((m) => m[1]);
+  assert.ok(ids.includes('honeyhunt'));
+  const f = path.join(os.tmpdir(), `sfx-ev-${process.pid}.wav`);
+  for (let i = 0; i < ids.length; i += 12) {
+    const cues = ids.slice(i, i + 12).map((id, k) => ({ kind: 'event', id, t0: k * 2, t1: k * 2 + 2 }));
+    assert.doesNotThrow(() => makeSfxTrack(f, { cues, seed: 3, date: '2026-01-01', weather: 'clear', duration: 26 }), ids.slice(i, i + 12).join(','));
+  }
+});

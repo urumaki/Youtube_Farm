@@ -277,6 +277,23 @@ const GEN = {
     }
     return o;
   },
+  buzz(sec, r) { // a swarm of bees for the honey hunt (stories/bees.js): a few buzzing wings drifting in pitch and loudness
+    const o = buf(sec);
+    const lp = new Biquad('lp', 1400, 0.7);
+    const bees = Array.from({ length: 6 }, () => ({ f: r.float(190, 270), w: r.float(0.4, 1.3), p: r.float(0, TAU), ph: 0 }));
+    for (let i = 0; i < o.length; i++) {
+      const t = i / RATE;
+      let s = 0;
+      for (const b of bees) {
+        b.ph += (TAU * b.f * (1 + 0.04 * Math.sin(t * b.w * 3 + b.p))) / RATE;
+        const saw = ((b.ph / TAU) % 1) * 2 - 1;
+        s += saw * (0.55 + 0.45 * Math.sin(t * b.w + b.p));
+      }
+      const env = Math.min(1, t / 0.5) * Math.min(1, (sec - t) / 0.5);
+      o[i] += lp.run(s / bees.length) * env * 0.3;
+    }
+    return o;
+  },
   howl(sec, r) { // one wolf howl in the middle of the wolves scene (stories/wolves.js), the pack answering softly
     const o = buf(sec);
     const voices = [[0.2 + 0.43 * (sec - 0.4), 1, 1], [0.2 + 0.52 * (sec - 0.4), 0.35, 1.12]];
