@@ -289,7 +289,7 @@ export const PAYOFF = {
   sleepyguard: ['He will not sleep tonight.'], siege: ['The gate still stands.'], // owner 2026-12-14
   plague: ['Hope walks in a beaked mask.'], famine: ['Nobody goes hungry tonight.'], granaryfire: ['A hero, with one sleeve.'], funeral: ['Rest well, old friend.'], // owner 2026-12-14
   barber: ['Next patient? Anyone?'], duel: ['Honour, at a price.'], armsschool: ['Tomorrow, more push-ups.'], bridge: ['The stream is full of guards.'], // owner 2026-12-14
-  pigtrial: ['Justice is served. So is the pig.'], challenge: ['War, or a joust? We will see.'], banquet: ['The dogs ate like kings.'], // owner 2026-12-14
+  challenge: ['Tomorrow, the champions.'], challenge_champions: ['The challenge is won!'], banquet: ['The dogs ate like kings.'], // owner 2026-12-14
   dream: ['Back to sleep, Your Majesty.'], deserter: ['Never leave your post.'], oath: ['New guards on the walls tonight.'], // owner 2026-12-14 // owner 2026-12-14 // owner 2026-12-14 // owner 2026-12-14
   pies: ['Tomorrow: three seats, a mountain of pies.'], // the call (owner 2026-12-14)
   pies_contest: ['And the winner? Never eating pie again.'],

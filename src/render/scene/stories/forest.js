@@ -13,6 +13,7 @@ import { toolGeo, particles } from '../work.js';
 import { stride, legPose, castTag, ease, clamp01, castPerson, person } from './common.js';
 import { plateArmor } from '../outfits.js';
 import { frame, CLEARING } from './ambush.js';
+import { king } from './royal.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -28,33 +29,39 @@ function setUp(args) {
 const kneel = (P, k) => { legPose(P, 0, -1.9 * k, 1.9 * k); legPose(P, 1, 1.05 * k, 0.52 * k); };
 
 // ------------------------------------------------------------------ the duel at dawn
-export function buildDuel(args) {
+// (`o`: the champions' duel uses it too, buildChampions below)
+export function buildDuel(args, o = {}) {
   const { story, M } = args;
   const { F, X, Z, place, follow } = setUp(args);
-  const fighters = (story.duelists || []).slice(0, 2);
+  const fighters = (o.fighters || story.duelists || []).slice(0, 2);
   while (fighters.length < 2) fighters.push({ name: null, job: 'knight' });
   const D = fighters.map((c) => {
-    const P = castPerson(M, JOBS[c.job]?.color || JOBS.guard.color, c);
-    plateArmor(P, M, { helmet: false });
+    const P = castPerson(M, c.color || JOBS[c.job]?.color || JOBS.guard.color, c);
+    plateArmor(P, M, { helmet: !!c.helmet });
+    if (c.cape) P.body.traverse((m) => { if (m.material === M.clothBlue) m.material = c.cape; });
     const s = toolGeo('sword', M); P.r.hand.add(s);
     F.group.add(P.root);
-    return { P, c, tag: { ...castTag(c), P } };
+    return { P, c, tag: { ...castTag(c), ...(c.title ? { title: c.title } : {}), P } };
   });
-  const seconds = (story.seconds || []).slice(0, 2).map((c) => { const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c); F.group.add(P.root); return { P, tag: { ...castTag(c, 'Second'), P } }; });
+  const seconds = (o.seconds || story.seconds || []).slice(0, 2).map((c) => { const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c); F.group.add(P.root); return { P, tag: { ...castTag(c, 'secondSub' in o ? o.secondSub : 'Second'), P } }; });
   const labels = [];
   const CLOSE = 0.35, CLASH = [0.38, 0.6], STRIKE = 0.62, HAND = 0.78;
-  const loser = story.loser ?? 1;
+  const loser = o.loser ?? story.loser ?? 1;
+  const [b0, b1] = o.banners || ['A duel at dawn', 'Honour is satisfied'];
+  const [wounded, victor, before] = o.subs || ['Wounded', 'The victor', 'Duelist'];
+  const extra = o.add?.(F, place) || null;
   return {
-    group: F.group, labels, banner: null, phase: 0.04, fog: 0.03,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < STRIKE ? 'A duel at dawn' : 'Honour is satisfied'),
+    group: F.group, labels, banner: null, phase: o.phase ?? 0.04, fog: o.fog ?? 0.03,
+    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < STRIKE ? b0 : b1),
     focus: F.W(X, 1.4, Z),
-    cam: (u) => ({ pos: F.W(X + 7.5 - 2.0 * ease(u), 1.7, Z + 4.5 - 1.5 * u), look: F.W(X, 1.3, Z), fov: 50 }),
+    cam: o.cam ? (u) => o.cam(u, F) : (u) => ({ pos: F.W(X + 7.5 - 2.0 * ease(u), 1.7, Z + 4.5 - 1.5 * u), look: F.W(X, 1.3, Z), fov: 50 }),
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);
       if (!on) return;
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
+      extra?.update(t, u, STRIKE, labels);
       const close = ease(span(u, 0.08, CLOSE));
       D.forEach(({ P }, i) => {
         const s = i ? 1 : -1;
@@ -74,11 +81,54 @@ export function buildDuel(args) {
         if (i !== loser && u > HAND) P.l.g.rotation.set(-1.3, 0, 0.1);
       });
       seconds.forEach(({ P }, i) => { const s = i ? 1 : -1; place(P, X + 1.6, Z + s * 3.4, s > 0 ? Math.PI : 0); P.r.g.rotation.set(-0.2, 0, 0); });
-      for (const d of D) d.tag.sub = u > STRIKE ? (D.indexOf(d) === loser ? 'Wounded' : 'The victor') : d.c.name ? 'Duelist' : '';
+      for (const d of D) d.tag.sub = u > STRIKE ? (D.indexOf(d) === loser ? wounded : victor) : d.c.name ? before : d.c.sub ?? '';
       labels.push(...D.map((d) => d.tag), ...seconds.map((s) => s.tag));
       follow(labels);
     },
   };
+}
+
+// ------------------------------------------------------------------ the champions (the challenge's second day)
+// Owner 2026-12-14: the rival kingdom's challenge (the throne room's letter, hallstories.js) is settled the next day in
+// the clearing: the kingdom's champion (a named knight or guard) against the rival's champion in black plate with a green
+// cape and a closed helm (nobody's villager), before the King and the two banners; our champion wins, the rival yields.
+export function buildChampions(args) {
+  const { story, M } = args;
+  const green = new THREE.MeshStandardMaterial({ color: '#24402a', roughness: 0.85 });
+  const ours = story.champion || { name: null, job: 'knight' };
+  const rival = { name: null, job: 'knight', title: 'The Rival Champion', sub: 'from across the border', helmet: true, cape: green };
+  return buildDuel(args, {
+    fighters: [ours, rival], loser: 1, seconds: story.crowd || [], secondSub: null, phase: 0.3, fog: 0.004,
+    banners: ['The challenge: champion against champion', 'The kingdom wins the challenge!'],
+    subs: ['Yields!', 'Champion of the kingdom', 'Our champion'],
+    cam: (u, F) => ({ pos: F.W(CLEARING.x + 7.8 - 1.8 * ease(u), 2.0, CLEARING.z + 3.2 - 1.0 * u), look: F.W(CLEARING.x + 0.4, 1.3, CLEARING.z), fov: 52 }),
+    add(F, place) {
+      const X = CLEARING.x, Z = CLEARING.z;
+      // the two banners on poles at either end, ours blue and gold, theirs green and black
+      for (const [s, c1, c2] of [[-1, '#1f2a52', '#d4a52a'], [1, '#24402a', '#16181a']]) {
+        const pole = new THREE.Mesh(cylGeo(0.05, 0.05, 3.4, 6).translate(0, 1.7, 0), M.woodDark);
+        place({ root: pole }, X - 1.6, Z + s * 3.0);
+        const cloth = new THREE.Mesh(boxGeo(0.9, 1.2, 0.02).translate(0.48, 2.7, 0), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.8 }));
+        const band = new THREE.Mesh(boxGeo(0.9, 0.18, 0.025).translate(0.48, 2.7, 0), new THREE.MeshStandardMaterial({ color: c2, roughness: 0.8 }));
+        pole.add(cloth, band);
+        F.group.add(pole);
+      }
+      // the King, standing behind the line, watching; arms up at the end
+      const K = king(M, { seated: false });
+      F.group.add(K.root);
+      const kTag = { pos: V(0, 0, 0), title: 'The King', sub: '', P: K };
+      return {
+        update(t, u, STRIKE, labels) {
+          place(K, X - 2.6, Z - 0.6, Math.PI / 2);
+          stride(K, 0, 0);
+          const won = u > STRIKE;
+          K.r.g.rotation.set(won ? -2.8 + 0.15 * Math.sin(t * 8) : -0.3, 0, won ? -0.3 : 0);
+          K.l.g.rotation.set(won ? -2.8 + 0.15 * Math.cos(t * 8) : -0.3, 0, won ? 0.3 : 0);
+          labels.push(kTag);
+        },
+      };
+    },
+  });
 }
 
 // ------------------------------------------------------------------ the school of arms

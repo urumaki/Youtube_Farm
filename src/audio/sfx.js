@@ -467,7 +467,7 @@ const SCENES = {
   ev_sleepyguard: [['fire', 0.25], ['water', 0.5]], ev_siege: [['hooves', 0.3], ['thud', 0.6], ['chatter', 0.4]], // owner 2026-12-14
   ev_plague: [['bell', 0.4], ['breeze', 0.4]], ev_famine: [['breeze', 0.5], ['chatter', 0.2]], ev_granaryfire: [['fire', 0.8], ['chatter', 0.5]], ev_funeral: [['bell', 0.5], ['breeze', 0.3]], // owner 2026-12-14
   ev_barber: [['chatter', 0.5], ['cheer', 0.3]], ev_duel: [['breeze', 0.4], ['anvil', 0.25]], ev_armsschool: [['thud', 0.5], ['chatter', 0.3]], ev_bridge: [['water', 0.5], ['cheer', 0.3]], // owner 2026-12-14
-  ev_pigtrial: [['oink', 0.6], ['chatter', 0.4]], ev_challenge: [['creak', 0.4], ['cheer', 0.4]], ev_banquet: [['chatter', 0.5], ['thud', 0.4]], // owner 2026-12-14
+  ev_challenge_champions: [['anvil', 0.4], ['cheer', 0.5]], ev_challenge: [['creak', 0.4], ['cheer', 0.4]], ev_banquet: [['chatter', 0.5], ['thud', 0.4]], // owner 2026-12-14
   ev_dream: [['breeze', 0.3], ['stone', 0.4]], ev_deserter: [['chatter', 0.3], ['creak', 0.4]], ev_oath: [['fire', 0.25], ['chime', 0.3]],
   ev_lesson: [['chatter', 0.25]], // owner 2026-12-14: the Founder's lesson
   ev_lesson_ruler: [['thud', 0.7], ['chatter', 0.3]],

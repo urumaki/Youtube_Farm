@@ -1624,8 +1624,9 @@ Add new owner decisions here.
     - Test any of them with `npm run render -- --real --subs 3250 --story <id> --stills 3.5,6.5,9.5`.
     - The stories, by place:
       - Throne room (stories/hall.js `hallStage`, stories/hallstories.js):
-        - `pigtrial`: the pig on trial for eating the baker's pies.
-        - `challenge`: a rival kingdom's letter of challenge; the King accepts.
+        - `challenge`: two days. Day 1 (`challenge:letter`): a rival kingdom's letter; the King accepts. Day 2 (`challenge:champions`,
+          stories/forest.js `buildChampions`): our named champion beats the rival's champion in the clearing, before the King. Owner
+          2026-12-14: the letter alone made no sense without the challenge the next day. The pig's trial was dropped the same day.
         - `banquet`: the roast boar is carried in, and the King's dogs get the feast.
         - `dream`: the King dreams in a thought bubble, then wakes up.
         - `deserter`: a deserter, nobody's villager, is cast out.
@@ -1647,3 +1648,14 @@ Add new owner decisions here.
       - Dock (stories/sea.js, the regatta's `pierFrame`):
         - `seastorm`: a fisherman out in a storm is guided home by lanterns and the bell.
         - `lastvoyage`: the oldest named fisherman's last trip; his oars go to the newest.
+  - Owner 2026-12-14, after the first approval renders:
+    - The falconer's day is approved: no longer `draft`.
+    - The pig's trial is removed.
+    - The challenge now has the champions' duel the next day (see above).
+    - The apple theft changes:
+      - At night the hall is dark; only a black glove takes the apple and its glow goes out, so the thief is never seen.
+      - Then four guards search the hall: a lantern under the throne, a spear at the banners, under the carpet, in a chest.
+      - Nothing is found; the King hangs his head (11 s).
+    - The lesson's slate drops the master's astronomy diagram. Now it is the story in chalk: the Founder with his flag, the
+      first hut, the castle (room.js with `master: false`).
+    - The pie contest's `!join` sign-up is approved.

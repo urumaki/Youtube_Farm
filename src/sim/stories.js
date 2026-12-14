@@ -228,18 +228,19 @@ export const STORIES = {
   // owner 2026-12-14: a falconer's day takes the whole video (stories/falconer.js): the hood off in the hunters' clearing, the
   // falcon climbing out over the trees, through its eyes over the roofs and round the castle, behind it high over the
   // kingdom, the stoop on the lure, back on the glove. Clear skies only; never on a day the video must show a building
-  falconer: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
+  falconer: { minPop: 500, cooldown: 30, weight: 3, takeover: true, // (approved by the owner 2026-12-14)
     needs: (s, o = {}) => namedVillagers(s).some((n) => n.job === 'falconer') && s.weather === 'clear' && !o.buildingShots },
   // owner 2026-12-14: the Founder's lesson takes the whole video (stories/lesson.js): a named scholar teaches six named
   // villagers how the kingdom began, the story in a thought bubble (the meadow and the Founder's flag, the first hut, the
   // houses, the castle); one pupil falls asleep and gets the ruler, another doodles and gets it on the knuckles. Any weather
   lesson: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
     needs: (s, o = {}) => namedVillagers(s).length >= 7 && !o.buildingShots },
-  // owner 2026-12-14, six more one-shot stories in the throne room (stories/hallstories.js), all `draft` until approved:
-  // the baker's pig on trial; a rival kingdom's challenge; the banquet's boar taken by the dogs; the King's nightmare; a
-  // deserter (nobody's villager) exiled; the newest named guards' night vigil and oath
-  pigtrial: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 5 },
-  challenge: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 4 },
+  // owner 2026-12-14, more stories in the throne room (stories/hallstories.js), all `draft` until approved: a rival kingdom's
+  // challenge; the banquet's boar taken by the dogs; the King's nightmare; a deserter (nobody's villager) exiled; the newest
+  // named guards' night vigil and oath. (The pig's trial was dropped by the owner the same day.)
+  // The challenge has two days (owner 2026-12-14: "non ha senso se poi non si vede la challenge il giorno dopo"): the
+  // letter in the throne room, then the champions' duel in the clearing (stories/forest.js buildChampions), won by ours.
+  challenge: { minPop: 300, cooldown: 30, weight: 2, draft: true, steps: ['letter', 'champions'], needs: (s) => namedVillagers(s).length >= 4 && teamOf(s, ['knight', 'guard', 'cavalier']).length >= 1 && !['rain', 'snow'].includes(s.weather) },
   banquet: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 6 },
   dream: { minPop: 300, cooldown: 30, weight: 2, draft: true },
   deserter: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 2 },
@@ -825,12 +826,14 @@ const BUILD = {
     const guards = roleCast(state, r, ['guard'], 3);
     return guards.length ? { guards: guards.map(strip), cast: guards.map(strip) } : null;
   },
-  pigtrial(state, r) {
-    const baker = roleCast(state, r, ['baker'], 1)[0] || null;
-    const crowd = namedVillagers(state).filter((n) => n.id !== baker?.id).slice(0, 8);
-    return { baker: baker && strip(baker), crowd: crowd.map(strip), cast: [...(baker ? [baker] : []), ...crowd].map(strip) };
-  },
-  challenge(state) {
+  challenge(state, r, arc) {
+    if (arc?.step === 'champions') {
+      // the kingdom's champion: a named knight if there is one, else a cavalier, else a guard
+      const champion = roleCast(state, r, ['knight'], 1)[0] || roleCast(state, r, ['cavalier'], 1)[0] || roleCast(state, r, ['guard'], 1)[0];
+      if (!champion) return null;
+      const crowd = namedVillagers(state).filter((n) => n.id !== champion.id).slice(0, 2);
+      return { champion: strip(champion), crowd: crowd.map(strip), cast: [champion, ...crowd].map(strip) };
+    }
     const crowd = namedVillagers(state).slice(0, 8);
     return { crowd: crowd.map(strip), cast: crowd.map(strip) };
   },

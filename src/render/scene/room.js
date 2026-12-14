@@ -133,11 +133,34 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   b.add('clothIvory', boxGeo(0.5, 0.03, 0.38).rotateX(0.35), -1.0, 1.29, -0.15);
   b.add('woodDark', boxGeo(3.4, 1.6, 0.08), 0, 2.15, Z0 + 0.04);
   b.add('stoneDark', boxGeo(3.2, 1.4, 0.04), 0, 2.15, Z0 + 0.09);
-  b.add('chalk', new THREE.TorusGeometry(0.42, 0.012, 4, 32), -0.8, 2.2, Z0 + 0.12);
-  b.add('chalk', new THREE.TorusGeometry(0.2, 0.012, 4, 24), -0.8, 2.2, Z0 + 0.12);
-  b.add('chalk', boxGeo(0.95, 0.02, 0.01).rotateZ(0.5), -0.8, 2.2, Z0 + 0.12);
-  for (let i = 0; i < 4; i++) b.add('chalk', boxGeo(0.9 - i * 0.12, 0.02, 0.01), 0.75, 2.55 - i * 0.22, Z0 + 0.12);
-  b.add('chalk', boxGeo(0.02, 0.6, 0.01), 0.35, 1.95, Z0 + 0.12);
+  if (master) {
+    b.add('chalk', new THREE.TorusGeometry(0.42, 0.012, 4, 32), -0.8, 2.2, Z0 + 0.12);
+    b.add('chalk', new THREE.TorusGeometry(0.2, 0.012, 4, 24), -0.8, 2.2, Z0 + 0.12);
+    b.add('chalk', boxGeo(0.95, 0.02, 0.01).rotateZ(0.5), -0.8, 2.2, Z0 + 0.12);
+    for (let i = 0; i < 4; i++) b.add('chalk', boxGeo(0.9 - i * 0.12, 0.02, 0.01), 0.75, 2.55 - i * 0.22, Z0 + 0.12);
+    b.add('chalk', boxGeo(0.02, 0.6, 0.01), 0.35, 1.95, Z0 + 0.12);
+  } else {
+    // (owner 2026-12-14) the Founder's lesson: the story in chalk, left to right: the Founder with his flag, an arrow, the
+    // first hut, an arrow, the castle (stories/lesson.js)
+    const line = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1; b.add('chalk', boxGeo(Math.hypot(dx, dy) + 0.02, 0.022, 0.01).rotateZ(Math.atan2(dy, dx)), (x1 + x2) / 2, (y1 + y2) / 2, Z0 + 0.12); };
+    const poly = (pts) => pts.slice(1).forEach((q, i) => line(...pts[i], ...q));
+    // the Founder: a stick man, the flag in his hand
+    b.add('chalk', new THREE.TorusGeometry(0.07, 0.011, 4, 20), -1.25, 2.42, Z0 + 0.12);
+    line(-1.25, 2.35, -1.25, 2.05); line(-1.25, 2.05, -1.35, 1.8); line(-1.25, 2.05, -1.15, 1.8); line(-1.25, 2.25, -1.38, 2.12); line(-1.25, 2.25, -1.1, 2.3);
+    line(-1.1, 1.85, -1.1, 2.7); poly([[-1.1, 2.7], [-0.88, 2.6], [-1.1, 2.5]]);
+    // an arrow
+    line(-0.85, 2.15, -0.6, 2.15); line(-0.6, 2.15, -0.67, 2.21); line(-0.6, 2.15, -0.67, 2.09);
+    // the first hut: walls, a door, the roof
+    poly([[-0.5, 1.85], [-0.5, 2.15], [-0.1, 2.15], [-0.1, 1.85], [-0.5, 1.85]]); poly([[-0.55, 2.13], [-0.3, 2.38], [-0.05, 2.13]]);
+    poly([[-0.35, 1.85], [-0.35, 2.0], [-0.25, 2.0], [-0.25, 1.85]]);
+    // an arrow
+    line(0.02, 2.15, 0.27, 2.15); line(0.27, 2.15, 0.2, 2.21); line(0.27, 2.15, 0.2, 2.09);
+    // the castle: two towers and the wall between with its battlements and gate, a flag on top
+    poly([[0.4, 1.8], [0.4, 2.45], [0.6, 2.45], [0.6, 1.8]]); poly([[1.2, 1.8], [1.2, 2.45], [1.4, 2.45], [1.4, 1.8]]);
+    poly([[0.6, 2.2], [0.65, 2.2], [0.65, 2.27], [0.73, 2.27], [0.73, 2.2], [0.82, 2.2], [0.82, 2.27], [0.9, 2.27], [0.9, 2.2], [0.98, 2.2], [0.98, 2.27], [1.06, 2.27], [1.06, 2.2], [1.2, 2.2]]);
+    line(0.4, 1.8, 1.4, 1.8); poly([[0.8, 1.8], [0.8, 1.98], [0.9, 2.05], [1.0, 1.98], [1.0, 1.8]]);
+    line(0.5, 2.45, 0.5, 2.7); poly([[0.5, 2.7], [0.66, 2.63], [0.5, 2.56]]);
+  }
   // two rows of benches with a writing board in front, books open on them
   const rows = [2.3, 3.9], seats = [-1.7, 0, 1.7];
   for (const z of rows) {

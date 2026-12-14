@@ -1,8 +1,7 @@
-// Six one-shot stories in the throne room (owner 2026-12-14, the owner's pick of Claude's ideas; src/sim/stories.js, all
+// One-shot stories in the throne room (owner 2026-12-14, the owner's pick of Claude's ideas; src/sim/stories.js, all
 // `draft` until the owner approves them). Each on the hall of hall.js, about 9 s:
-//  - pigtrial: the baker's pig on trial for stealing a loaf; the baker points, the pig squeals, the King: guilty! The hall
-//    laughs as the guards lead it away.
-//  - challenge: a messenger in a rival kingdom's green and black kneels with a sealed letter; the King reads it, throws it
+//  - challenge (its first day; the second, the champions, is forest.js buildChampions): a messenger in a rival kingdom's
+//    green and black kneels with a sealed letter; the King reads it, throws it
 //    down, draws his sword and raises it: the challenge is accepted, the hall cheers.
 //  - banquet: a long table, a roast boar carried in on a platter; the cook slips, the boar slides off the end of the table
 //    and two dogs run off with it out of the door; the King's head in his hands.
@@ -16,7 +15,6 @@ import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
 import { person, stride, legPose, castTag, ease, clamp01, castPerson } from './common.js';
 import { hallStage, KING_AT } from './hall.js';
-import { pigModel } from './pig.js';
 import { bubble } from './lesson.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -44,53 +42,6 @@ function dog(M, color) {
     const m = new THREE.Mesh(boxGeo(0.06, 0.3, 0.06).translate(0, -0.15, 0), mat); l.add(m); g.add(l); return l;
   });
   return { g, legs };
-}
-
-// ------------------------------------------------------------------ the pig on trial
-export function buildPigTrial(args) {
-  const { story, M } = args;
-  const S = hallStage(args, { crowd: story.crowd || [] });
-  const pig = pigModel(M);
-  pig.g.rotation.y = Math.PI; // to the throne
-  S.group.add(pig.g);
-  const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8).scale(1.6, 0.8, 1), new THREE.MeshStandardMaterial({ color: '#c58a44', roughness: 0.85 }));
-  pig.g.add(loaf);
-  loaf.position.set(0, 0.44, 0.78);
-  const bakerC = story.baker || { name: null, job: 'baker' };
-  const B = castPerson(M, JOBS.baker?.color || '#d9c7a0', bakerC);
-  B.root.position.set(1.2, 0, -5.8);
-  B.root.rotation.y = -Math.PI * 0.75;
-  S.group.add(B.root);
-  const bTag = { ...castTag(bakerC, 'The accuser'), P: B };
-  const pTag = { pos: V(0, 0, 0), title: 'The Pig', sub: 'The accused', P: { root: pig.g }, h: 1.2 };
-  const labels = [];
-  const VERDICT = 0.55, AWAY = 0.72;
-  return {
-    group: S.group, labels, interior: true, banner: null,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < VERDICT ? 'The pig on trial' : 'Guilty! No slops for a week'),
-    focus: S.toWorld(V(0, 1.2, -6.5)),
-    cam: (u) => sideCam(S, u),
-    update(t, t0, t1) {
-      if (!S.on(t, t0, t1)) return;
-      const u = clamp01((t - t0) / (t1 - t0));
-      labels.length = 0;
-      // the pig: on the carpet chewing, a squeal at the verdict, then trotting off between two guards to the door
-      const away = span(u, AWAY, 1);
-      pig.g.position.set(0.15 * Math.sin(u * 30) * (u > VERDICT && u < AWAY ? 1 : 0), 0, -6.2 + (DOOR_Z + 6.2) * ease(away));
-      pig.g.rotation.y = away > 0 ? 0 : Math.PI;
-      pig.legs.forEach((l, i) => { l.rotation.x = away > 0 ? 0.6 * Math.sin(t * 16 + i * Math.PI / 2) : 0; });
-      loaf.visible = u < VERDICT; // gulped down at the verdict
-      // the baker points at it, the King reads the verdict and points to the door
-      B.r.g.rotation.set(u < VERDICT ? -1.5 : -2.6 + 0.3 * Math.sin(t * 8), 0, 0); // pointing, then fists up: justice!
-      S.K.r.g.rotation.set(u > VERDICT ? -1.6 : -0.9 + 0.2 * Math.sin(t * 3), 0, 0.1);
-      S.K.l.g.rotation.set(-0.3, 0, 0.15);
-      S.crowdDo(t, u > VERDICT ? 'laugh' : 'point');
-      S.guards.forEach((G, i) => { if (u > AWAY) G.root.position.set((i ? 1 : -1) * 0.8, 0, pig.g.position.z - 0.4); });
-      labels.push(S.kTag, bTag, pTag, ...S.people.slice(0, 4).map((p) => p.tag));
-      pTag.sub = u > VERDICT ? 'Guilty!' : 'The accused';
-      S.follow(labels);
-    },
-  };
 }
 
 // ------------------------------------------------------------------ the letter of challenge
