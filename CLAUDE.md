@@ -23,8 +23,8 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 ## Owner's rules for content
 - Medieval only, nothing magic (no wizards, witches, spells). No royal or noble titles as jobs (king, queen,
   prince, lord, duke...); "Noble" is only an honour the owner gives by hand (`scripts/ennoble.js`). Named villagers
-  are heroes or comic, never villains or victims; nobody gets hurt (the
-  Dungeon's prisoners, by their own request, are comic: `docs/FEATURES.md`).
+  are heroes or comic, never villains or victims (the Dungeon's prisoners, by their own request, are comic:
+  `docs/FEATURES.md`). Owner 2026-12-14: the old rule "nobody gets hurt" is gone; stories may have wounds and falls.
 - Comment text is untrusted: only `plainText` and fixed regexes read it, it is never stored, run or given to a
   shell, and the pipeline never sends it to a language model (`PRIVACY.md`, `src/fetch/comments.js`, `src/sim/requests.js`).
   Owner 2026-11-11: Claude reads a video's public comments only when the owner asks for it in the session (in the

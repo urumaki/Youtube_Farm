@@ -204,7 +204,8 @@ Add new owner decisions here.
   countdown round the bonfire on 31/12 (`newyear.js`; the big title changes over time via `bannerAt`).
   Owner: medieval only, nothing magic
   (no wizards, witches, spells; the alchemist became the Apothecary, "speziale"). Tone rule (owner): named villagers are heroes or comic, never
-  villains or victims; nobody gets hurt. Test one with `npm run render -- --real --subs N --story bandits`.
+  villains or victims. (Owner 2026-12-14: the rule "nobody gets hurt" is dropped; a story may hurt someone. The stories
+  written before keep their own "nobody hurt" notes below, as they were made.) Test one with `npm run render -- --real --subs N --story bandits`.
   The guards' tournament (owner 2026-10-25, `tourney`, scene `stories/tourney.js`): a knockout over three quiet days
   (`round1`, `semis`, `final`) among eight named guards drawn at random, in a rope ring on the market square, two bouts
   abreast, every fighter with a name tag; late in the shot each loser lowers the sword and bows, the winner raises it
