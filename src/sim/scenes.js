@@ -79,8 +79,9 @@ export const AWAY_VARIANTS = new Set(['walls', 'sparring', 'boat', 'rod', 'net',
 // introduced today is shown in one of them when the job has one (a new guard comes on duty at the changing of the guard,
 // a new farmer works in the wheat with the others...), so the presentations change from day to day
 export const INTRO = { guard: ['wall2change', 'change'], knight: ['sparring'], farmer: ['wheat', 'fields'], peasant: ['laundry'], shepherd: ['pasture'] };
-// out on the land: not in winter (as the everyday shots)
-const SUMMER = new Set(['fields', 'wheat', 'pasture']);
+// out on the land: not in winter (as the everyday shots); nor sowing and reaping in the croft (owner 2026-12-14, the critic
+// of the last 10 videos: "harvest time, the scythe cuts the wheat" in December, seed sown on the snow)
+const SUMMER = new Set(['fields', 'wheat', 'pasture', 'sow', 'scythe']);
 // scenes at dusk (the light changes for the shot)
 export const NIGHT_VARIANTS = new Set(['night', 'wallnight', 'wall2night']);
 // scenes that need a building finished

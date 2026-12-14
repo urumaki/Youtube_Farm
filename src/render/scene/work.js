@@ -630,6 +630,7 @@ export function toolGeo(kind, M) {
   } else if (kind === 'rod') {
     add(cylGeo(0.012, 0.025, 2.6, 6).translate(0, -1.2, 0), wood);
   } else if (kind === 'spear') {
+    g.userData.spear = true; // (a guard's level 1, the pennant, goes on this spear: levels.js)
     add(cylGeo(0.025, 0.025, 2.3, 6).translate(0, 0.5, 0.05), wood);
     add(new THREE.ConeGeometry(0.05, 0.25, 6).translate(0, 1.75, 0.05), iron);
   } else if (kind === 'sword') {
@@ -689,7 +690,11 @@ export function toolGeo(kind, M) {
   } else if (kind === 'cabbage') {
     add(new THREE.SphereGeometry(0.15, 10, 8).translate(0, -0.12, 0.12), M.greens);
   } else if (kind === 'sheaf') {
-    add(cylGeo(0.12, 0.16, 0.8, 8).rotateX(0.5).translate(0, 0.05, 0.25), M.hay);
+    // owner 2026-12-14 (the critic: it looked like a log): straw bound at the waist, the ears flaring at the top, held by the
+    // band in front of the body
+    const sheaf = new THREE.LatheGeometry([[0.001, 0], [0.11, 0], [0.1, 0.25], [0.085, 0.45], [0.11, 0.6], [0.18, 0.82], [0.13, 0.95], [0.001, 0.99]].map(([r, y]) => new THREE.Vector2(r, y)), 9);
+    add(sheaf.scale(0.7, 0.7, 0.7).translate(0, -0.31, 0).rotateX(0.25).translate(0, 0.02, 0.24), M.hay);
+    add(new THREE.TorusGeometry(0.065, 0.015, 4, 10).rotateX(Math.PI / 2).rotateX(0.25).translate(0, 0.02, 0.24), M.woodDark);
   } else if (kind === 'logs') {
     for (let i = 0; i < 3; i++) add(cylGeo(0.1, 0.1, 0.9, 8).rotateZ(Math.PI / 2).translate(-0.28, 0.05 + (i === 2 ? 0.17 : 0), 0.15 + (i % 2) * 0.17 - (i === 2 ? 0.08 : 0)), M.wood);
   } else if (kind === 'basket') {

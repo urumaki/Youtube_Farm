@@ -26,6 +26,14 @@ export const setsIn = (job, variant) => !SET_SCENES[job] || SET_SCENES[job].incl
 
 const GUARD = [
   { name: 'a spear with a pennant', kind: 'W', wear(P, M) {
+    // owner 2026-12-14 (the critic of the last 10 videos: two spears crossed in an X on the walls): a guard who already holds a
+    // spear gets the pennant on it, no second one on the back
+    const held = [P.r?.hand, P.l?.hand].flatMap((h) => h?.children || []).find((c) => c.userData?.spear);
+    if (held) {
+      const p = tagged(group(held), 1);
+      mesh(boxGeo(0.01, 0.16, 0.3).translate(0, 1.5, -0.1), mat(M, '#b8262b'), p);
+      return;
+    }
     const g = tagged(group(P.body), 1); g.position.set(0.12, 0.5, -0.27); g.rotation.set(0.15, 0, -0.45);
     mesh(cylGeo(0.018, 0.022, 2.0, 6).translate(0, 0.6, 0), M.woodDark, g);
     mesh(new THREE.ConeGeometry(0.04, 0.2, 6).translate(0, 1.7, 0), steel(M), g);

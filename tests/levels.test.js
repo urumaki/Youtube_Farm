@@ -95,7 +95,7 @@ test('levels: the name tag says the level', async () => {
 // ---- the pieces (src/render/scene/levels.js) ----
 import * as THREE from 'three';
 import { LADDERS, piecesAt, pieceName, wearLevel, boatOf } from '../src/render/scene/levels.js';
-import { rig } from '../src/render/scene/work.js';
+import { rig, toolGeo } from '../src/render/scene/work.js';
 import { clipCheck } from '../src/render/scene/clipcheck.js';
 import { checkScene, fakeMaterials } from './helpers/scene.js';
 import { VARIANTS } from '../src/sim/scenes.js';
@@ -146,6 +146,15 @@ test('levels: the worn pieces go on the rig, once, and only from level 1', () =>
     wearLevel(P, { job, level: 10 }, M);
     assert.equal(count(P), n, `${job}: worn twice`);
   }
+  // a guard holding a spear gets the pennant on it, no second spear on the back (owner 2026-12-14: two spears in an X)
+  const spears = (P) => { let n = 0; P.root.traverse((o) => { if (o.isMesh && o.geometry?.parameters?.height >= 2) n++; }); return n; };
+  const S = rig(M, '#777777');
+  S.r.hand.add(toolGeo('spear', M));
+  wearLevel(S, { job: 'guard', level: 1 }, M);
+  assert.equal(spears(S), 1);
+  const B = rig(M, '#777777');
+  wearLevel(B, { job: 'guard', level: 1 }, M);
+  assert.equal(spears(B), 1); // without one in hand, the spear on the back
   // the guard's dog moves
   const D = rig(M, '#777777');
   const up = wearLevel(D, { job: 'guard', level: 8 }, M);

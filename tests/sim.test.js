@@ -652,6 +652,10 @@ test('villagers introduced today are shown alone in an everyday scene of their j
   assert.equal(plan(kingdom('2026-10-23', ['shepherd', 'peasant'])).scenes.variants[1], 'laundry');
   // winter: no work on the land, so the farmer may visit or be visited again
   assert.equal(introVariant(kingdom('2026-01-10', ['farmer']), 'farmer'), null);
+  // ...nor sowing or reaping in the croft (owner 2026-12-14: "harvest time" in December, seed sown on the snow)
+  const { sceneReady } = await import('../src/sim/scenes.js');
+  for (const v of ['sow', 'scythe']) assert.ok(!sceneReady({ date: '2026-12-14' }, v) && sceneReady({ date: '2026-06-14' }, v), v);
+  assert.ok(sceneReady({ date: '2026-12-14' }, 'hoe'));
   // shown in the last days: not again
   const seen = kingdom('2026-10-23', ['guard']);
   seen.sceneLog = { 'guard:change': 8 };

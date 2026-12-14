@@ -41,7 +41,7 @@ const CSS = `
 #ov .pin{position:absolute;width:4px;background:#e3b23c;transform:translateX(-50%)}
 #ov .goal{position:absolute;left:20px;right:20px;top:330px;text-align:center;font-weight:800;font-size:48px;line-height:1.2;text-shadow:0 3px 14px rgba(0,0,0,.9)}
 #ov .goal b{color:#e3b23c}
-#ov .coins{position:absolute;left:50px;right:50px;top:980px;padding:22px 26px;border-radius:28px;background:rgba(28,18,8,.86);border:3px solid rgba(255,214,94,.55);text-align:center;font-weight:800;font-size:40px;line-height:1.25;text-shadow:0 3px 10px rgba(0,0,0,.9);opacity:0}
+#ov .coins{position:absolute;left:30px;right:30px;bottom:270px;padding:20px 24px;border-radius:28px;background:rgba(28,18,8,.86);border:3px solid rgba(255,214,94,.55);text-align:center;font-weight:800;font-size:36px;line-height:1.25;text-shadow:0 3px 10px rgba(0,0,0,.9);opacity:0}
 #ov .coins>div{margin:8px 0}
 #ov .coins b{color:#ffe08a}
 #ov .coins .bar{height:16px;margin:12px 40px 4px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#ov .coins .bar i{display:block;height:100%;background:linear-gradient(90deg,#d79a16,#ffe08a)}

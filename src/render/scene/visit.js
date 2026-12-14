@@ -14,6 +14,7 @@ const lerp = THREE.MathUtils.lerp;
 const GIVEN = { sword: 'sword', arrows: 'bow' };
 const BROUGHT = { flour: 'sack', grain: 'sheaf', fish: 'basket', logs: 'logs' };
 const DROP_Y = { sack: 0.36, sheaf: 0.12, basket: 0.17, logs: 0.06 }; // lifts that put each one on the ground
+const BULKY = new Set(['sheaf', 'sack', 'cabbage']);
 const TOOL_FOR = { farmer: 'hoe', peasant: 'spade', woodcutter: 'axe', stonemason: 'mallet', carpenter: 'hammer', fisherman: 'rod' };
 
 function item(kind, M) {
@@ -94,7 +95,9 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         const reach = clamp01((u - GIVE) / 0.06) * (1 - clamp01((u - PASS - 0.04) / 0.06));
         G.r.g.rotation.set(lerp(0, -1.25, reach), 0, 0);
         G.l.g.rotation.set(0, 0, 0);
-        if (u > PASS + 0.08) G.r.g.rotation.set(given ? -2.5 : -2.7 + 0.35 * Math.sin(t * 8), 0, given ? 0 : 0.3);
+        // (a bulky gift, the sheaf or a sack, is held out in front, not over the head: the sheaf went through it, owner
+        // 2026-12-14)
+        if (u > PASS + 0.08) G.r.g.rotation.set(given ? (BULKY.has(givenKind) ? -1.3 : -2.5) : -2.7 + 0.35 * Math.sin(t * 8), 0, given ? 0 : 0.3);
       } else { G.r.g.rotation.set(0, 0, 0); G.l.g.rotation.set(0, 0, 0); }
       // the host stops work, turns to the guest and hands it over
       const P = host.rig;

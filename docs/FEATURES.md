@@ -1132,6 +1132,16 @@ Add new owner decisions here.
     step behind his head, arms flailing; the beekeeper turns to follow him, pointing and shaking with laughter (`cfg.swarm`,
     `once`, 3.8 s). Nobody gets stung on screen.
   - Test: `npm run render -- --real --subs 3140 --gallery "miner:adit,beekeeper:honey,beekeeper:swarm" --gallery-times 0.6,1.3,1.9,2.9,3.6`.
+- From a critic's look at the last 10 videos (owner 2026-12-14, "Sì, correggi"): the coin card (`overlay.js` `.coins`) is
+  anchored 270 px over the bottom of the safe area (it was at top 980 and, with its lines wrapped, lay under the captions at
+  0:22-0:25 every day; a little smaller too); a guard who holds a spear (on the walls, the night watch, a tax counter) gets
+  level 1's pennant on that spear, not a second spear on the back (two crossed in an X; `levels.js`, `toolGeo` tags the
+  spear); no sowing or reaping in the croft in winter (`SUMMER` in `scenes.js` has `sow` and `scythe`: "harvest time" was
+  said in December, seed sown on the snow); the sheaf (`toolGeo`) is straw bound at the waist with the ears flaring, as in the
+  wheat field, held in front by the band, and a bulky gift (sheaf, sack, cabbage) is held out in front, not over the head
+  (`visit.js`: the sheaf went through the guest's head). Tests: "villagers introduced today" (`tests/sim.test.js`), "the
+  worn pieces go on the rig" (`tests/levels.test.js`); `npm run render -- --real --subs N --gallery
+  "farmer+tailor:hoe,guard@1:walls"` and `--stills 23`.
 - From the comments of 12-09..12-13 (owner 2026-12-14, the last five videos in the browser and the runs' comments with the API key,
   `requests.js`): tales of others ("I remember tales of the bakers sweets" had made the hunter DiesAlotol a baker) and
   people one remembers are no request; "why am I a would be traitor?? I've been loyal" is no rebel (a question "am I", the
