@@ -68,10 +68,10 @@ export function buildPlague(args) {
   const labels = [];
   const ARRIVE = 0.4, KNEEL = 0.45, RISE = 0.78;
   return {
-    group: S.group, labels, banner: null, phase: 0.55, fog: 0.04,
+    group: S.group, labels, banner: null, phase: 0.55, fog: 0.012,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < RISE ? 'The sickness comes to town' : 'The doctor will not give up'),
     focus: S.toWorld(C.x + 0.6, 1.0, C.z),
-    cam: (u) => ({ pos: S.toWorld(C.x + 5.5 - 1.2 * u, 2.1, C.z + 4.8 - 1.0 * u), look: S.toWorld(C.x + 0.6, 0.8, C.z - 0.3), fov: 52 }),
+    cam: (u) => ({ pos: S.toWorld(C.x + 4.2 - 0.8 * u, 2.1, C.z + 4.2 - 0.8 * u), look: S.toWorld(C.x, 0.8, C.z + 0.6), fov: 56 }),
     update(t, t0, t1) {
       if (!S.on(t, t0, t1)) return;
       const u = clamp01((t - t0) / (t1 - t0));
@@ -94,7 +94,7 @@ export function buildPlague(args) {
       stride(P, 0, 0);
       P.r.g.rotation.set(-0.2, 0, -0.1); P.l.g.rotation.set(u > RISE ? -1.2 : -0.2, 0, 0.1);
       // the watchers keep their distance by the cart
-      watchers.forEach(({ P: W }, i) => { W.root.position.set(C.x - 2.4 + i * 0.7, 0, C.z + 3.6 + (i % 2) * 0.4); W.root.rotation.y = Math.PI * 0.85; W.r.g.rotation.set(-1.4, 0, -0.3); });
+      watchers.forEach(({ P: W }, i) => { W.root.position.set(C.x - 2.6 + i * 0.8, 0, C.z + 1.6 + (i % 2) * 0.5); W.root.rotation.y = Math.PI * 0.75; W.r.g.rotation.set(-1.4, 0, -0.3); });
       sick.tag.sub = u > RISE ? 'On the mend' : 'Sick';
       labels.push(dTag, sick.tag, ...watchers.map((w) => w.tag));
       S.follow(labels);
@@ -253,7 +253,8 @@ export function buildFuneral(args) {
   return {
     group: S.group, labels, banner: 'Farewell to the old knight', phase: 0.5, fog: 0.012,
     focus: S.toWorld(C.x, 1.2, C.z),
-    cam: (u) => ({ pos: S.toWorld(C.x + 4.8, 1.9, C.z + 3.8), look: S.toWorld(C.x - 0.5 + 2.0 * u, 1.0, C.z - 0.5), fov: 55 }),
+    // well out to the side: the procession crosses the frame, the far row of mourners behind it
+    cam: (u) => ({ pos: S.toWorld(C.x + 8.5, 2.6, C.z + 1.0), look: S.toWorld(C.x - 0.5, 1.0, C.z - 3 + 5 * u), fov: 52 }),
     update(t, t0, t1) {
       if (!S.on(t, t0, t1)) return;
       const u = clamp01((t - t0) / (t1 - t0));

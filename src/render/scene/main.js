@@ -83,7 +83,8 @@ async function setup(data) {
   // and the three houses that burn in the night raid (they turn black at the end, stories/raid.js)
   const burning = diff.story?.id === 'raid' && diff.story.step === 'attack' ? diff.story.houses.filter((id) => !diff.housesBuilt.includes(id) && !raisedToday.includes(id)) : [];
   // (owner 2026-11-07) the night of the raid: no houses outside the wall in front of the gate (stories/raid.js outsideGate)
-  const away = new Set(!viewer && diff.story?.id === 'raid' && diff.story.step === 'attack' ? outsideGate(state, w, diff.story) : []);
+  // (owner 2026-12-14) and the day of the siege (stories/gate.js): the army camps there
+  const away = new Set(!viewer && ((diff.story?.id === 'raid' && diff.story.step === 'attack') || diff.story?.id === 'siege') ? outsideGate(state, w, diff.story) : []);
   const todays = viewer ? [] : [...diff.housesBuilt, ...diff.housesRebuilt].slice(0, 60).concat(raisedToday, burning).filter((id) => !away.has(id));
   const animatedIds = new Set([...todays, ...away]);
   const houses = buildHouses(state, w, M, { animatedIds });

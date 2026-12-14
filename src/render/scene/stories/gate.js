@@ -49,7 +49,7 @@ export function buildSleepyGuard(args) {
     group: F.group, labels, banner: null, phase: 1,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < POUR ? 'Asleep on watch...' : 'Double watch for a week!'),
     focus: W(2.6, 1.0, 1.6),
-    cam: (u) => ({ pos: W(6.8 - 0.8 * u, 1.8, 6.0 - 1.0 * u), look: W(2.5, 0.8, 1.4), fov: 52 }),
+    cam: (u) => ({ pos: W(5.6 - 0.4 * u, 1.9, 5.2 - 0.6 * u), look: W(2.7, 0.8, 1.8), fov: 50 }),
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { light.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0));
@@ -99,7 +99,7 @@ export function buildSiege(args) {
   const army = [];
   for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) {
     const P = person(M, r === 0 ? '#16181a' : '#24402a');
-    const x = -8 + k * 2.2 + (r % 2) * 1.1, z = -18 - r * 2.2;
+    const x = -8 + k * 2.2 + (r % 2) * 1.1, z = -11 - r * 1.8;
     at(P, x, z, 0);
     if (r === 0) { const b = toolGeo('bow', M); P.l.hand.add(b); }
     else { const s = toolGeo('spear', M); P.r.hand.add(s); }
@@ -126,7 +126,8 @@ export function buildSiege(args) {
     group: F.group, labels, banner: null, phase: 0.8,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < VOLLEY[0] ? 'An army at the gates' : 'Hold the gate!'),
     focus: W(0, 1.5, -10),
-    cam: (u) => ({ pos: W(2.2 - 0.6 * u, 2.2, 4.6 - 0.8 * u), look: W(-0.5, 1.6 - 0.4 * span(u, HIT, 1), -14 + 10 * span(u, HIT, 1)), fov: 58 }),
+    // from the field beside the army, high, over the archers' heads to the gate and the guards' raised shields
+    cam: (u) => ({ pos: W(6.5 - 1.0 * u, 6.5 - 0.8 * u, -17 + 3 * ease(u)), look: W(-1, 1.0, -3 + 1.5 * u), fov: 48 }),
     update(t, t0, t1) {
       if (!on(t, t0, t1)) return;
       const u = clamp01((t - t0) / (t1 - t0));
@@ -141,9 +142,9 @@ export function buildSiege(args) {
         const f = span(u, VOLLEY[0] + (i % 6) * 0.01, VOLLEY[1] - (i % 4) * 0.01);
         a.visible = f > 0 && f < 1;
         if (!a.visible) return;
-        const z = -18 + (z1 + 18) * f, x = x0 + (x1 - x0) * f, y = 2 + 12 * Math.sin(f * Math.PI) - 1.2 * f;
+        const z = -11 + (z1 + 11) * f, x = x0 + (x1 - x0) * f, y = 2 + 7 * Math.sin(f * Math.PI) - 1.2 * f;
         a.position.set(x, F.ground(x, z) + y, z);
-        const dz = (z1 + 18), dy = 12 * Math.PI * Math.cos(f * Math.PI);
+        const dz = (z1 + 11), dy = 7 * Math.PI * Math.cos(f * Math.PI);
         a.rotation.set(-Math.atan2(dy, dz), 0, 0);
       });
       // the guards: shields up over their heads at the volley, arrows stuck in them; one hit and pulled back

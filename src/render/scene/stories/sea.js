@@ -71,7 +71,8 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
     group, labels, banner: null, phase: 1, fog: 0.02,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < HOME ? 'A storm on the water!' : 'Home safe!'),
     focus: at(6, 8, WATER_LEVEL + 0.8),
-    cam: (u) => ({ pos: at(-2.2, -7 + 2 * u, deckY + 2.6), look: at(5 - 3 * ease(u), 14 - 13 * ease(u), WATER_LEVEL + 0.8), fov: 55 }),
+    // low over the water beside the pier, the crowd at the side of the frame, the boat coming at us
+    cam: (u) => ({ pos: at(4.0 - 0.5 * u, -9 + 1.0 * u, WATER_LEVEL + 2.4), look: at(2.5 - 2.5 * ease(u), 6 - 6 * ease(u), WATER_LEVEL + 0.9), fov: 52 }),
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) { boatLight.intensity = 0; pierLight.intensity = 0; return; }
@@ -80,9 +81,9 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       // the boat: far out, pitching and rolling, slowly fought in to the pier's end
       const k = ease(span(u, 0.05, HOME));
       const heave = 0.35 * Math.sin(t * 2.3) * (1 - 0.7 * k);
-      const p = at(5.5 - 4.5 * k + 0.8 * Math.sin(t * 0.9) * (1 - k), 16 - 15 * k, WATER_LEVEL + heave);
+      const p = at(4 - 3 * k + 0.8 * Math.sin(t * 0.9) * (1 - k), 10 - 9 * k, WATER_LEVEL + heave);
       B.boat.position.copy(p);
-      const q = at(5.5 - 4.5 * k, 16 - 15 * k - 1, WATER_LEVEL);
+      const q = at(4 - 3 * k, 10 - 9 * k - 1, WATER_LEVEL);
       B.boat.rotation.set(0.25 * Math.sin(t * 2.3 + 1) * (1 - 0.7 * k), Math.atan2(q.x - p.x, q.z - p.z), 0.35 * Math.sin(t * 1.7) * (1 - 0.7 * k));
       const r = Math.sin(t * 5);
       B.R.r.g.rotation.set(-1.2 + 0.6 * r, 0, -0.3); B.R.l.g.rotation.set(u > LOST ? -1.4 + 0.6 * r : -1.2 + 0.6 * r, 0, 0.3);
@@ -146,7 +147,7 @@ export function buildLastVoyage({ story, w, M, buildings }) {
     group, labels, banner: null, phase: 0.42,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < BACK ? "The old fisherman's last voyage" : 'The oars pass on'),
     focus: at(3, 5, WATER_LEVEL + 0.8),
-    cam: (u) => ({ pos: at(-2.5 + 0.8 * u, -6 + 2 * u, deckY + 2.0), look: at(3.5 - 2.5 * span(u, BACK - 0.1, 1), 9 - 8 * span(u, BACK - 0.1, 1), WATER_LEVEL + 0.8), fov: 52 }),
+    cam: (u) => ({ pos: at(3.8 - 0.5 * u, -8.5 + 1.0 * u, WATER_LEVEL + 2.2), look: at(2.5 - 2.6 * span(u, BACK - 0.15, 1), 5 - 5 * span(u, BACK - 0.15, 1), WATER_LEVEL + 1.0), fov: 52 }),
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;
@@ -154,7 +155,7 @@ export function buildLastVoyage({ story, w, M, buildings }) {
       labels.length = 0;
       // the boat rows out from the pier, stops, the net is cast, rows back
       const go = ease(span(u, 0, OUT)), back = ease(span(u, CAST[1], BACK));
-      const s = 1 + 8 * go - 8 * back, x = 1.2 + 2.5 * go - 2.5 * back;
+      const s = 1 + 6 * go - 6 * back, x = 1.2 + 2.0 * go - 2.0 * back;
       const p = at(x, s, WATER_LEVEL + 0.03 * Math.sin(t * 2));
       B.boat.position.copy(p);
       B.boat.rotation.set(0, Math.atan2(...(() => { const q = at(x, s + (u < CAST[1] ? 1 : -1), WATER_LEVEL); return [q.x - p.x, q.z - p.z]; })()), 0.03 * Math.sin(t * 2.5));

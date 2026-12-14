@@ -102,7 +102,7 @@ export function buildArmsSchool(args) {
     group: F.group, labels, banner: null, phase: 0.2,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < ROAR ? 'The school of arms' : 'Twenty push-ups!'),
     focus: F.W(X, 1.2, Z),
-    cam: (u) => ({ pos: F.W(X + 6.5 - 1.0 * u, 2.4, Z + 3.0), look: F.W(X, 0.9, Z - 0.3), fov: 54 }),
+    cam: (u) => ({ pos: F.W(X + 7.5 - 1.0 * u, 2.6, Z + 1.0), look: F.W(X + 0.5, 0.8, Z), fov: 54 }),
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);
