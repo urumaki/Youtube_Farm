@@ -105,6 +105,8 @@ const L = {
     // owner 2026-12-14: the King's pardon (the parser fixed: the informant's lies), then the gold
     pardon: ['Scandal at the castle! The King\'s informant lied about some of our villagers... and now the truth is out!',
       'The King\'s informant told tales! He swore some villagers had changed their trade... and none of it was true!'],
+    lesson: ['School day: the story of the Founder!', 'A history lesson: how the kingdom began!'], // (its own script: EVENT_LINES)
+    falconer: ['A day with the falconer, and a flight over the kingdom!', 'The falcon takes to the sky over the kingdom!'], // (its own script: EVENT_LINES)
     // owner 2026-12-14: the honey hunt in the forest
     honeyhunt: ['A honey hunt in the forest! A wild hive in an old oak... a little smoke, a ladder, and... the bees are not happy!',
       'Wild honey in the old oak! One brave villager climbs up for it. The bees have other ideas.'],
@@ -239,7 +241,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   const pick = (a) => r.pick(a);
   if (diff.story?.id === 'raid') return raidScript(state, diff, pick);
   if (diff.story?.id === 'ambush') return ambushScript(diff, pick);
-  if (['football', 'guild', 'treasure', 'smugglers'].includes(diff.story?.id) && EVENT_LINES[diff.story.id]?.[diff.story.step]) return eventScript(diff, pick);
+  if (['football', 'guild', 'treasure', 'smugglers', 'falconer', 'lesson'].includes(diff.story?.id) && EVENT_LINES[diff.story.id]?.[diff.story.step ?? 'day']) return eventScript(diff, pick);
   if (diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds) return grandJoustScript(diff);
   if (diff.story?.id === 'dayinlife') return dayInLifeScript(diff);
   if (diff.story?.id === 'escape' || diff.story?.id === 'eclipse' || (diff.story?.id === 'crusade' && ['quest', 'home'].includes(diff.story.step))) return takeoverScript(diff, pick);
@@ -594,6 +596,28 @@ function dayInLifeScript(diff) {
  */
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const EVENT_LINES = {
+  // owner 2026-12-14: the Founder's lesson (LESSON_SHOTS in src/render/scene/stories/lesson.js)
+  lesson: {
+    day: (e, d) => [
+      [`Day ${d}. School day! Today's lesson: how our kingdom began.`, 0.4],
+      ['Once, there was nothing here but grass. Then the Founder came, and planted a flag.', 4.4],
+      ['The Founder built the first hut by hand. Then the first villagers came...', 8.9],
+      ['Hey! No sleeping in class!', 12.5],
+      ['One subscriber, one villager. And the castle rose. Stop doodling!', 15.9],
+      ['And that is how our kingdom began. Write it down!', 19.9],
+    ],
+  },
+  // owner 2026-12-14: a falconer's day (FALCONER_SHOTS in src/render/scene/stories/falconer.js)
+  falconer: {
+    day: (e, d) => [
+      [`Day ${d}. A day with the falconer. First, the hood comes off...`, 0.4],
+      ['...and she is away, up over the trees.', 4.7],
+      ['Now see the kingdom through her eyes. Every roof, every road, the castle!', 8.2],
+      ['From up here, the whole kingdom fits under one wing.', 13.2],
+      ['A whistle, the lure, and down she comes like a stone!', 17.2],
+      ['Back on the glove. Good bird.', 20.7],
+    ],
+  },
   football: {
     match: (e, d) => [
       [`Day ${d}. Mob football! Reds against Blues, ten a side.`, 0.4],
@@ -669,7 +693,7 @@ const EVENT_LINES = {
 };
 function eventScript(diff, pick) {
   const e = diff.story, n = (x) => Number(x || 0).toLocaleString('en-US');
-  const lines = EVENT_LINES[e.id][e.step](e, diff.day);
+  const lines = EVENT_LINES[e.id][e.step ?? 'day'](e, diff.day);
   // a cliffhanger day runs to the end; the others end with the goal and the call to action
   const cliff = (e.id === 'treasure' && e.step !== 'gold') || (e.id === 'smugglers' && e.step === 'watch');
   if (!cliff) {

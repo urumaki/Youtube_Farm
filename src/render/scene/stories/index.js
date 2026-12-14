@@ -40,6 +40,8 @@ import { buildRaid } from './raid.js';
 import { buildDayInLife } from './dayinlife.js';
 import { buildTheft } from './theft.js';
 import { buildHoneyHunt } from './bees.js';
+import { buildFalconer } from './falconer.js';
+import { buildLesson } from './lesson.js';
 import { buildEscape } from './escape.js';
 import { buildEclipse } from './eclipse.js';
 import { buildManor } from './manor.js';
@@ -77,6 +79,8 @@ const BUILDERS = {
   crusade: buildCrusade, // the Crusade's quest: one scene per shot (crusade.js); its call is 'crusade:announce' // the King's riddle: read out, then answered (riddle.js)
   sign: buildSign, // a sign bought with gold (owner 2026-12-01, the coin shop): one shot each (sign.js)
   news: buildNews, // news from the kingdom (owner 2026-12-08): one cut for each place (news.js)
+  lesson: buildLesson, // the Founder's lesson (owner 2026-12-14): one scene per shot (lesson.js)
+  falconer: buildFalconer, // a falconer's day (owner 2026-12-14): one scene per shot (falconer.js)
   honeyhunt: buildHoneyHunt, // the honey hunt in the forest (owner 2026-12-14, bees.js)
   appletheft: buildTheft, // the Golden Apple stolen in the night (owner 2026-12-14, theft.js)
   pardon: buildPardon, // the King's pardon (owner 2026-12-14): the informant found out, then the gold (step 'gold', pardon.js)

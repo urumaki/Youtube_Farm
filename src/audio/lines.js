@@ -282,7 +282,9 @@ export const PAYOFF = {
   news: ['More news soon, from every corner of the kingdom.', 'And the news? Spreading round the tavern already.'],
   brawl: ['And the innkeeper? Still furious.'],
   appletheft: ['Who took it? Nobody knows.'],
-  honeyhunt: ['Sweet honey. Swollen face.'], // owner 2026-12-14 // owner 2026-12-14
+  honeyhunt: ['Sweet honey. Swollen face.'],
+  falconer: ['Tomorrow, she flies again.'],
+  lesson: ['Class dismissed!'], // owner 2026-12-14 // owner 2026-12-14 // owner 2026-12-14 // owner 2026-12-14
   pies: ['Tomorrow: three seats, a mountain of pies.'], // the call (owner 2026-12-14)
   pies_contest: ['And the winner? Never eating pie again.'],
   regatta: ['And the rowers? Too tired to stand.'],

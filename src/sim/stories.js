@@ -225,6 +225,16 @@ export const STORIES = {
   // weather but rain and snow. `draft` until the owner approves it
   honeyhunt: { minPop: 200, cooldown: 21, weight: 3, draft: true,
     needs: (s) => built(s, 'apiary') && namedVillagers(s).length >= 3 && !['rain', 'snow'].includes(s.weather) },
+  // owner 2026-12-14: a falconer's day takes the whole video (stories/falconer.js): the hood off in the hunters' clearing, the
+  // falcon climbing out over the trees, through its eyes over the roofs and round the castle, behind it high over the
+  // kingdom, the stoop on the lure, back on the glove. Clear skies only; never on a day the video must show a building
+  falconer: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
+    needs: (s, o = {}) => namedVillagers(s).some((n) => n.job === 'falconer') && s.weather === 'clear' && !o.buildingShots },
+  // owner 2026-12-14: the Founder's lesson takes the whole video (stories/lesson.js): a named scholar teaches six named
+  // villagers how the kingdom began, the story in a thought bubble (the meadow and the Founder's flag, the first hut, the
+  // houses, the castle); one pupil falls asleep and gets the ruler, another doodles and gets it on the knuckles. Any weather
+  lesson: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
+    needs: (s, o = {}) => namedVillagers(s).length >= 7 && !o.buildingShots },
   appletheft: { minPop: 1000, cooldown: 30, weight: 3, draft: true,
     needs: (s) => appleHome(s) && s.day - (s.storyLog?.crusade ?? -99) >= 14 && namedVillagers(s).some((n) => n.job === 'guard') },
   // owner 2026-11-07: the Crusade, over two days, guards only. Day 1 ('announce'): the town crier calls for Crusaders to
@@ -708,6 +718,18 @@ const BUILD = {
     const hero = r.pick(scholars);
     // the other named scholars talking in the corridor wear their names (owner 2026-11-01)
     return { job: 'scholar', hero, cast: [hero], others: roleCast(state, r, ['scholar'], 8, [hero]) };
+  },
+  lesson(state, r) {
+    const teacher = roleCast(state, r, ['scholar'], 1)[0] || null;
+    const pool = namedVillagers(state).filter((n) => n.id !== teacher?.id).slice(0, 20);
+    const pupils = [];
+    while (pupils.length < 6 && pool.length) pupils.push(pool.splice(r.int(0, pool.length - 1), 1)[0]);
+    if (pupils.length < 3) return null;
+    return { teacher: teacher && strip(teacher), pupils: pupils.map(strip), cast: [...(teacher ? [teacher] : []), ...pupils].map(strip) };
+  },
+  falconer(state, r) {
+    const hero = roleCast(state, r, ['falconer'], 1)[0];
+    return hero ? { hero: strip(hero), cast: [strip(hero)] } : null;
   },
   honeyhunt(state, r) {
     const keeper = roleCast(state, r, ['beekeeper'], 1)[0] || null;

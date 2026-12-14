@@ -86,7 +86,7 @@ export function buildTheft(args) {
       }
       // morning: in front of the empty pedestal, slowly closing in
       const m = ease((u - NIGHT) / (1 - NIGHT));
-      return { pos: toWorld(new THREE.Vector3(0.6 - 0.3 * m, 2.6 - 0.3 * m, -2.4 - 1.4 * m)), look: toWorld(new THREE.Vector3(rest.x * 0.6, 1.4, rest.z)), fov: 60 };
+      return { pos: toWorld(new THREE.Vector3(1.7 - 0.5 * m, 2.9 - 0.3 * m, -0.4 - 1.6 * m)), look: toWorld(new THREE.Vector3(rest.x + 0.6, 1.3, rest.z + 1.2)), fov: 62 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -147,8 +147,8 @@ export function buildTheft(args) {
       T.root.visible = false;
       relic.visible = false; // never found
       K.root.visible = true;
-      K.root.position.set(rest.x + 0.9, 0.3, rest.z + 0.7);
-      K.root.rotation.y = -0.9;
+      K.root.position.set(rest.x + 0.7, 0.6, rest.z - 0.9); // behind the empty cushion, facing the hall
+      K.root.rotation.y = -0.2;
       const fume = Math.sin(t * 9);
       K.r.g.rotation.set(-2.4 + 0.4 * fume, 0, -0.3); K.l.g.rotation.set(-2.4 - 0.4 * fume, 0, 0.3); // fists up: where is it?!
       K.body.rotation.x = -0.1;
@@ -161,10 +161,10 @@ export function buildTheft(args) {
       for (const g of guards) {
         g.P.root.visible = true;
         if (g.i === 0) {
-          g.P.root.position.set(-3.2 + 0.3 * Math.sin(m * 6), 0, -5.2);
+          g.P.root.position.set(-3.1 + 0.3 * Math.sin(m * 6), 0, -4.6);
           g.P.root.rotation.y = -Math.PI / 2 + Math.sin(t * 2.5) * 0.8;
         } else {
-          g.P.root.position.set(0.8, 0, -4.3);
+          g.P.root.position.set(-0.6, 0, -4.9);
           g.P.root.rotation.y = Math.PI * 0.9;
           g.P.body.rotation.x = shrug ? 0 : 0.8; // bent over the carpet
         }

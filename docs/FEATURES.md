@@ -1603,3 +1603,17 @@ Add new owner decisions here.
   - The honey hunt in the forest (`honeyhunt`, stories/bees.js): smoke, a ladder, the comb, the bees, a fall.
   - `appletheft` and `honeyhunt` are marked `draft`: the daily run never picks them by chance until the owner approves the renders.
   - Test with `npm run render -- --real --subs 3250 --story appletheft|honeyhunt|pies:announce --stills ...`.
+  - Two more stories take the whole video, both `draft` until the owner approves them:
+    - A falconer's day (`falconer`, stories/falconer.js, FALCONER_SHOTS):
+      - the hood comes off in the hunters' clearing;
+      - from behind the falcon as it climbs;
+      - "Through the falcon's eyes", over the roofs and round the castle;
+      - from behind again, high over the kingdom;
+      - the stoop on the lure;
+      - back on the glove.
+      - Clear skies only.
+    - The Founder's lesson (`lesson`, stories/lesson.js, LESSON_SHOTS):
+      - a named scholar teaches six named villagers in the lecture room (room.js with `master: false`);
+      - a thought bubble shows a little model: the meadow and the Founder's flag, the first hut, the houses, the castle;
+      - a sleeper gets the ruler on the desk, a doodler gets it on the knuckles.
+    - Both use the event shots in timeline.js (`EVENT_SHOTS`; step 'day' for stories without steps) and the narration's `EVENT_LINES`.

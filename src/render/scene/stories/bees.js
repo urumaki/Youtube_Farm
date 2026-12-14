@@ -75,7 +75,7 @@ export function buildHoneyHunt(args) {
   const tmp = new THREE.Vector3(), head = new THREE.Vector3();
   // the stands: on the path into the clearing, then round the ladder's foot
   const start = (k) => new THREE.Vector3(OX - 3 - k * 1.2, 0, OZ + 11 + k * 1.4);
-  const STAND = [new THREE.Vector3(OX - 2.4, 0, OZ + 1.3), new THREE.Vector3(OX - 2.35, 0, OZ - 0.05), new THREE.Vector3(OX - 4.4, 0, OZ - 1.8)];
+  const STAND = [new THREE.Vector3(OX - 2.2, 0, OZ + 2.1), new THREE.Vector3(OX - 2.35, 0, OZ - 0.05), new THREE.Vector3(OX - 5.2, 0, OZ - 1.2)];
   const FLOOR = new THREE.Vector3(OX - 3.7, 0, OZ + 0.1); // where the climber lands
 
   return {
@@ -84,7 +84,7 @@ export function buildHoneyHunt(args) {
     focus: F.W(OX - 1.5, 2, OZ),
     cam(u) {
       const k = ease(u);
-      return { pos: F.W(OX - 8.5 + 1.2 * k, 2.4 + 0.6 * k, OZ + 6.2 - 1.4 * k), look: F.W(OX - 1.8, 1.9 + 0.4 * Math.sin(k * 2), OZ), fov: 56 };
+      return { pos: F.W(OX - 11.5 + 1.0 * k, 3.4, OZ + 8.5 - 1.0 * k), look: F.W(OX - 2.8, 1.7, OZ - 0.2), fov: 52 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

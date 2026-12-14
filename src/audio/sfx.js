@@ -463,6 +463,12 @@ const SCENES = {
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
   ev_news: [['fanfare', 0.35], ['chatter', 0.35], ['water', 0.25]], // owner 2026-12-08: news from the kingdom
+  ev_lesson: [['chatter', 0.25]], // owner 2026-12-14: the Founder's lesson
+  ev_lesson_ruler: [['thud', 0.7], ['chatter', 0.3]],
+  ev_lesson_castle: [['chatter', 0.25], ['thud', 0.4]],
+  ev_falconer: [['breeze', 0.55], ['birds', 0.35]], // owner 2026-12-14: a falconer's day
+  ev_falconer_glove: [['birds', 0.5], ['breeze', 0.2]],
+  ev_falconer_stoop: [['breeze', 0.7], ['chime', 0.2]],
   ev_honeyhunt: [['birds', 0.5], ['buzz', 0.5], ['cheer', 0.2]], // owner 2026-12-14
   ev_appletheft: [['creak', 0.5], ['chatter', 0.35]], // owner 2026-12-14
   ev_pies: [['bell', 0.4], ['cheer', 0.4]], // the call (owner 2026-12-14)
