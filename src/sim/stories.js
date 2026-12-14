@@ -13,6 +13,9 @@ import { wallLayout, insideWall2 } from './wall.js';
 import { RIDDLES, RIDDLE } from './riddles.js';
 import { VOTES, VOTE, voteWinner } from './votes.js';
 import { timelapseDay } from './featured.js';
+import { grant } from './coins.js';
+
+export const PARDON_GOLD = 100; // owner 2026-12-14
 
 export const PLACES = ['Ashford', 'the Northern Marches', 'Kingsbridge', 'the Salt Coast', 'Ravenscar', 'the Amber Vale', 'Dunmoor', 'the Eastern Isles'];
 export const GOODS = ['spices', 'wool', 'salt', 'silk', 'amber', 'wine', 'iron tools', 'honey', 'dyed cloth'];
@@ -206,6 +209,10 @@ export const STORIES = {
   // only by hand (`state.news`: [{ day, places? }]), never by chance: one shot of each place with a named villager who works
   // there (stories/news.js); the same day the New Docks begin (COMMISSION_FROM in tiers.js)
   news: { manual: true, minPop: 1 },
+  // owner 2026-12-14: each time the parser is fixed for jobs it changed wrongly, the story of it: an informant had lied to the
+  // King about those villagers; found out, he runs off, and the King pardons them and gives each PARDON_GOLD gold (only by
+  // hand, `state.pardon`: [{ day, ids }], scripts/pardon.js; stories/pardon.js: the throne room, then step 'gold')
+  pardon: { manual: true, minPop: 1 },
   // owner 2026-11-07: the Crusade, over two days, guards only. Day 1 ('announce'): the town crier calls for Crusaders to
   // win back the lost relic; guards enter by commenting "!join" (as for the games: `state.gamesEntrants`, simulate.js).
   // Day 2 ('quest') takes the whole video (stories/crusade.js): the guards who joined (up to six; the places left drawn
@@ -869,6 +876,16 @@ const BUILD = {
     });
     return { places, cast: taken.map(strip) };
   },
+  pardon(state, r, entry) {
+    // the villagers the owner named (`entry.ids`), those still named; a test render with none queued takes the newest three
+    const named = namedVillagers(state);
+    const heroes = entry ? entry.ids.map((id) => named.find((n) => n.id === id)).filter(Boolean) : named.slice(0, 3);
+    if (!heroes.length) return null;
+    // the gold, once, to the commenter of each (state.coins, by channel id)
+    if (entry) for (const h of heroes) if (state.names[h.id]?.author) grant(state, state.names[h.id].author, PARDON_GOLD);
+    const crowd = named.filter((n) => !heroes.some((h) => h.id === n.id)).slice(0, 6);
+    return { heroes: heroes.map(strip), crowd: crowd.map(strip), gold: PARDON_GOLD, cast: [...heroes, ...crowd].map(strip) };
+  },
   escape(state, r) {
     // up to four named prisoners (the newest first), three named guards, the named baker at the cart when there is one, and
     // the newest named villagers watching from the stalls
@@ -1221,6 +1238,13 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
     state.news = state.news.filter((e) => e !== news);
     const story = BUILD.news(state, r, news);
     if (story) { state.storyLog.news = state.day; return { id: 'news', ...story }; }
+  }
+  // the King's pardon the owner set (owner 2026-12-14, `state.pardon`): on its day, or the first day after it, as the news
+  const pardon = !id && !ownerDay && !unlocked.length && (state.pardon || []).find((e) => e.day <= state.day);
+  if (pardon) {
+    state.pardon = state.pardon.filter((e) => e !== pardon);
+    const story = BUILD.pardon(state, r, pardon);
+    if (story) { state.storyLog.pardon = state.day; return { id: 'pardon', ...story }; }
   }
   // then a story that continues from an earlier day (the next step, or the house rebuilt after a fire)
   const arc = state.storyArc;

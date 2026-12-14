@@ -2118,6 +2118,40 @@ test('the brawl in the tavern (owner 2026-11-17): asked for in the comments, the
   assert.ok(act(5.4) - act(2.4) < 1 && act(11) - act(10) === 1);
 });
 
+test("the King's pardon (owner 2026-12-14): by hand only, the informant, then 100 gold each", async () => {
+  const { pickStory, STORIES } = await import('../src/sim/stories.js');
+  const { makePlan } = await import('../src/render/scene/timeline.js');
+  const { buildScript } = await import('../src/audio/narration.js');
+  const { metadata } = await import('../src/publish/index.js');
+  const THREE = await import('three');
+  const jobs = ['guard', 'farmer', 'baker', 'hunter'];
+  const kingdom = (extra = {}) => ({
+    seed: SEED, date: '2026-12-16', day: 62, subscriberCount: 3300, weather: 'clear', storyLog: {}, buildings: [], houses: [],
+    villagers: jobs.map((job, id) => ({ id, job })), names: Object.fromEntries(jobs.map((_, id) => [id, { name: `V${id}`, author: `a${id}`, day: 1 + id }])),
+    coins: { a3: { gold: 250, videos: [] } }, pardon: [{ day: 62, ids: [3, 1] }], ...extra,
+  });
+  assert.ok(STORIES.pardon.manual);
+  for (let d = 0; d < 40; d++) assert.notEqual(pickStory(kingdom({ pardon: [], day: 63 + d }))?.id, 'pardon');
+  const s = kingdom();
+  const st = pickStory(s);
+  assert.equal(st.id, 'pardon');
+  assert.deepEqual(st.heroes.map((h) => h.id), [3, 1]);
+  assert.equal(s.coins.a3.gold, 350); // 100 gold each, once
+  assert.equal(s.coins.a1.gold, 200); // (one the coins had not met: the start's 100, and 100)
+  assert.equal(s.coins.a0, undefined);
+  assert.deepEqual(s.pardon, []);
+  assert.equal(s.villagers[3].job, 'hunter');
+  // the throne room with the informant, then the gold; the narrator never reads a name
+  const d = { day: 62, date: '2026-12-16', story: st, added: [], named: [], buildingsStarted: [], buildingsCompleted: [], housesBuilt: [], housesRebuilt: [], housesRaised: [], housesAbandoned: [], housesRuined: [], housesReoccupied: [], removed: [], delta: 0, events: [] };
+  const plan = makePlan({ state: { ...s, unlockedTiers: [] }, diff: d, houses: { shapes: new Map() }, animated: new Map(),
+    buildings: { items: {} }, castle: { keep: new THREE.Vector3() } });
+  const ids = plan.targets.map((t) => t.id);
+  assert.equal(ids[ids.indexOf('pardon') + 1], 'pardon_gold');
+  const script = buildScript(s, d);
+  assert.ok(/informant/.test(script.text) && /hundred gold/.test(script.text) && !/V[0-3]/.test(script.text), script.text);
+  assert.match(metadata({ state: s, diff: d }).title, /The informant lied to the King/);
+});
+
 test('news of the Mine alone (owner 2026-12-11): its own line and title', async () => {
   const { buildScript } = await import('../src/audio/narration.js');
   const { metadata } = await import('../src/publish/index.js');

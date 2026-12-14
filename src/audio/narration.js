@@ -101,6 +101,10 @@ const L = {
     // (owner 2026-12-11: news of one place alone, the Mine on 2026-12-12: its own line, NEWS_SOLO)
     news: [(s) => newsSolo(s, 0) || 'News from the kingdom! The astronomers map the stars, the miners dig for gold, and the harbor keeps growing!',
       (s) => newsSolo(s, 1) || 'Here is the news! Stars at the Observatory, gold in the Mine, and busy days at the harbor!'],
+    // owner 2026-12-14: the King's pardon (the parser fixed: the informant's lies), then the gold
+    pardon: ['Scandal at the castle! The King\'s informant lied about some of our villagers... and now the truth is out!',
+      'The King\'s informant told tales! He swore some villagers had changed their trade... and none of it was true!'],
+    pardon_gold: ['So the King pardons them all, and gives each of them one hundred gold!', 'Forgiven by the King, and one hundred gold each to make up for it!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
     riddle: [(s) => `Hear ye! The King has a riddle, and a reward for whoever solves it. ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`],
@@ -337,6 +341,7 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   const storyLines = diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
   if (storyLines) { const f = pick(storyLines); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
+  if (diff.story?.id === 'pardon') add(pick(L.story.pardon_gold), 'story', 9); // over the gold's shot
   // owner 2026-12-02, trade levels: over the shot of a level bought with gold, the trade and the new piece (never the name)
   for (const lv of diff.levels || []) {
     const p = pieceName(lv.job, lv.level);

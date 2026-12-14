@@ -257,6 +257,8 @@ export const PAYOFF = {
   guild: ['Tomorrow, the King picks a master.'],
   noble: ['A Noble, and a manor to match!'],
   noble_manor: ['Bow when you pass the manor.'],
+  pardon: ['And the informant? Still running.'],
+  pardon_gold: ['Spend it well, and trust no informant!'],
   riddle: ['Scholars, the King is waiting.'],
   riddle_answer: ['The King will have another riddle soon.'],
   vote: ['Vote now. Tomorrow, we count!'],

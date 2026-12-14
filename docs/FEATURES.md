@@ -504,6 +504,19 @@ Add new owner decisions here.
   2026-12-11: one place alone (`places: ['mine']`) gets a 6 s shot, its own line (`NEWS_SOLO` in
   `narration.js`: "News from the Mine! Deep under the hill...") and the title "News from the Mine". Test:
   `npm run render -- --real --subs N --story news --show new_docks`; "news from the kingdom" (`tests/sim.test.js`).
+  The King's pardon, by the owner's hand only (owner 2026-12-14: "each time we fix the parser for wrong jobs", an informant
+  had lied to the King about those villagers; then the King pardons them and gives each 100 gold; story `pardon`, `manual:
+  true`). `node scripts/pardon.js "<name>" ["<name>" ...] [--day N]` (`--list` shows the queue) queues
+  `{ day, ids }` in `state.pardon` (kingdom.json and the latest history file); on that day, or the first free one after it
+  (`pickStory`, after the news), two shots in the throne room (`stories/pardon.js`, the hall from `throneHall` in
+  throne.js): (1) the informant (no name, nobody's villager: a drab cloak and a deep hood) kneels, the King reads his
+  scroll, shakes his head, tears it in two and points to the door, the informant scurries off down the carpet and out
+  (comic, nobody hurt) while the hall gasps and points; the pardoned stand at the front of the carpet with their tags;
+  (2) `pardon_gold`: they stand in a row before the dais, the King comes down and puts a purse from the open chest in each
+  hand, they turn to the hall and hold it up under a shower of coins, the tag "Pardoned! +100 gold". The gold (`PARDON_GOLD`,
+  stories.js) goes to each one's commenter that day (`grant` in coins.js, `state.coins`). Title "The informant lied to the
+  King". The first: DiesAlotol (made a baker, then a would-be traitor, by the parser; fixed 2026-12-11 and 12-14). Test:
+  `npm run render -- --real --subs N --story pardon` and `--story pardon:gold`; "the King's pardon" (`tests/sim.test.js`).
   A Noble, by the owner's hand only (owner 2026-11-07; story `noble`, `manual: true`: never drawn by chance, never from a
   comment). `node scripts/ennoble.js "<name>" [--day N]` (exact name, any case; `--list` shows the Nobles and the queue)
   queues the villager in `state.ennoble` (kingdom.json and the latest history file). On that day (default: the next run),

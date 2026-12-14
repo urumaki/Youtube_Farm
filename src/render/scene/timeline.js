@@ -124,7 +124,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       // a hard cut in and out ("meanwhile..."): no high flight over the town, and dusk scenes change the light
       // the King's riddle is read out in full (owner 2026-11-07): a longer shot (`seconds`); the brawl in the tavern too (11 s,
       // owner 2026-11-17: its slow motion and its cuts, brawl.js)
-      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'news' ? ((diff.story.places?.length || 1) === 1 ? 6 : 2.6 * diff.story.places.length) : undefined, cut: true, phase: night ? 1 : undefined,
+      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'pardon' ? 6 : diff.story.id === 'news' ? ((diff.story.places?.length || 1) === 1 ? 6 : 2.6 * diff.story.places.length) : undefined, cut: true, phase: night ? 1 : undefined,
     });
     // the results of a game at the Tournament Ground: right after it, the King gives the winner their title in the throne
     // room (owner 2026-10-28, stories/throne.js)
@@ -133,6 +133,13 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       targets.splice(today.length ? 2 : 1, 0, {
         kind: 'event', id: 'noble_manor', story: { ...diff.story, step: 'manor' }, pos: castle.keep.clone(),
         radius: 12, front: 0, label: null, labels: [], weight: 1.8, cut: true,
+      });
+    }
+    // the King's pardon (owner 2026-12-14): right after the informant runs off, the gold for the pardoned (stories/pardon.js)
+    if (diff.story.id === 'pardon') {
+      targets.splice(today.length ? 2 : 1, 0, {
+        kind: 'event', id: 'pardon_gold', story: { ...diff.story, step: 'gold' }, pos: castle.keep.clone(),
+        radius: 12, front: 0, label: null, labels: [], weight: 1.8, cut: true, seconds: 5,
       });
     }
     if (diff.story.step === 'results' && ['race', 'joust'].includes(diff.story.id)) {

@@ -28,6 +28,14 @@ export function payComment(s, author, video, { first = false } = {}) {
   return true;
 }
 
+/** Gives `n` gold to `author` (owner 2026-12-14: the King's pardon, 100 gold each). */
+export function grant(s, author, n) {
+  s.coins ??= {};
+  const w = (s.coins[author] ??= { gold: START_GOLD, videos: [] });
+  w.gold += Math.max(0, Math.floor(n) || 0);
+  return w.gold;
+}
+
 /** Takes up to `n` gold from `author` (all they have when they have less); returns the gold taken. Never below 0. */
 export function spend(s, author, n) {
   s.coins ??= {};

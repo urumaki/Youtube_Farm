@@ -518,6 +518,9 @@ const SCENES = {
   ev_riddle_answer: [['bell', 0.35], ['cheer', 0.5]],
   // a new Noble (owner 2026-11-07): the fanfare in the throne room, the cheers at the manor's gate
   ev_noble: [['fanfare', 0.5], ['cheer', 0.45]],
+  // the King's pardon (owner 2026-12-14): the murmur at the informant's lies, then the fanfare and the cheers for the gold
+  ev_pardon: [['chatter', 0.5], ['thud', 0.25]],
+  ev_pardon_gold: [['fanfare', 0.45], ['cheer', 0.55]],
   ev_noble_manor: [['cheer', 0.5], ['birds', 0.4]],
   // the trial at the Hall of Justice (owner 2026-11-14): the murmur of the public, the cheers or the gasp at the verdict
   ev_trial: [['chatter', 0.45]],
