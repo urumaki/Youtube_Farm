@@ -281,7 +281,10 @@ export const PAYOFF = {
   census: ['And the clerk? Still counting.'],
   news: ['More news soon, from every corner of the kingdom.', 'And the news? Spreading round the tavern already.'],
   brawl: ['And the innkeeper? Still furious.'],
-  pies: ['And the winner? Never eating pie again.'],
+  appletheft: ['Who took it? Nobody knows.'],
+  honeyhunt: ['Sweet honey. Swollen face.'], // owner 2026-12-14 // owner 2026-12-14
+  pies: ['Tomorrow: three seats, a mountain of pies.'], // the call (owner 2026-12-14)
+  pies_contest: ['And the winner? Never eating pie again.'],
   regatta: ['And the rowers? Too tired to stand.'],
 };
 

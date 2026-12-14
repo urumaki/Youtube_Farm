@@ -38,6 +38,8 @@ import { buildPies } from './pies.js';
 import { buildRegatta } from './regatta.js';
 import { buildRaid } from './raid.js';
 import { buildDayInLife } from './dayinlife.js';
+import { buildTheft } from './theft.js';
+import { buildHoneyHunt } from './bees.js';
 import { buildEscape } from './escape.js';
 import { buildEclipse } from './eclipse.js';
 import { buildManor } from './manor.js';
@@ -75,6 +77,8 @@ const BUILDERS = {
   crusade: buildCrusade, // the Crusade's quest: one scene per shot (crusade.js); its call is 'crusade:announce' // the King's riddle: read out, then answered (riddle.js)
   sign: buildSign, // a sign bought with gold (owner 2026-12-01, the coin shop): one shot each (sign.js)
   news: buildNews, // news from the kingdom (owner 2026-12-08): one cut for each place (news.js)
+  honeyhunt: buildHoneyHunt, // the honey hunt in the forest (owner 2026-12-14, bees.js)
+  appletheft: buildTheft, // the Golden Apple stolen in the night (owner 2026-12-14, theft.js)
   pardon: buildPardon, // the King's pardon (owner 2026-12-14): the informant found out, then the gold (step 'gold', pardon.js)
   noble: buildThrone, // a villager the owner makes a Noble: the throne room, then the manor (step 'manor', manor.js) // the Dungeon escape and the eclipse: one scene per shot (escape.js, eclipse.js)
 };
@@ -86,6 +90,7 @@ const BUILDERS = {
 const STEP_BUILDERS = {
   'merchants:camp': buildCamp, 'royal:feast': buildFeast,
   'race:announce': buildGamesAnnounce, 'joust:announce': buildGamesAnnounce, 'race:crown': buildThrone, 'joust:crown': buildThrone, 'noble:manor': buildManor, 'pardon:gold': buildPardon, 'crusade:announce': buildGamesAnnounce, 'football:announce': buildGamesAnnounce, 'guild:announce': buildGamesAnnounce,
+  'pies:announce': buildGamesAnnounce, // owner 2026-12-14: the crier calls for pie eaters ("!join"), the contest the next day
 };
 
 export function buildStory(args) {

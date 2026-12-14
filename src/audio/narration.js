@@ -105,6 +105,12 @@ const L = {
     // owner 2026-12-14: the King's pardon (the parser fixed: the informant's lies), then the gold
     pardon: ['Scandal at the castle! The King\'s informant lied about some of our villagers... and now the truth is out!',
       'The King\'s informant told tales! He swore some villagers had changed their trade... and none of it was true!'],
+    // owner 2026-12-14: the honey hunt in the forest
+    honeyhunt: ['A honey hunt in the forest! A wild hive in an old oak... a little smoke, a ladder, and... the bees are not happy!',
+      'Wild honey in the old oak! One brave villager climbs up for it. The bees have other ideas.'],
+    // owner 2026-12-14: the Golden Apple stolen, never found
+    appletheft: ['In the dead of night, a thief crept into the throne room... and the Golden Apple is gone! The guards search everywhere. Nothing.',
+      'Someone stole the Golden Apple right from under the King\'s nose! The guards turn the castle upside down, and find nothing.'],
     pardon_gold: ['So the King pardons them all, and gives each of them one hundred gold!', 'Forgiven by the King, and one hundred gold each to make up for it!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
@@ -136,7 +142,9 @@ const L = {
     // owner 2026-11-17: the brawl in the tavern (11 s shot)
     brawl: ['A brawl in the tavern! Fists swing, tankards fly, a stool smashes... until the guards burst in. Now they fix it all, and the innkeeper is furious!',
       'Chaos in the tavern! Swings, misses, flying tankards... then the guards walk in. Time to mend the table, while the innkeeper fumes!'],
-    pies: ['A pie eating contest in the tavern! Who can finish the stack first?', 'Three hungry villagers, a mountain of pies, and only one winner!'],
+    // owner 2026-12-14: the call for eaters ("!join"), then the contest
+    pies: ['Hear ye! A pie eating contest in the tavern tomorrow! Want a seat at the table? Comment join, with an exclamation mark in front!', 'Pies, pies, pies! Tomorrow three villagers eat for glory. Comment exclamation mark join to take a seat!'],
+    pies_contest: ['A pie eating contest in the tavern! Who can finish the stack first?', 'Three hungry villagers, a mountain of pies, and only one winner!'],
     regatta: ['The regatta! Three boats race down the river to the pier.', 'Row, row, row! A boat race on the river!'],
   },
   // everyday shots (src/render/scene/ambient.js)

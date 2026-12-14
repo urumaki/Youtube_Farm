@@ -13,7 +13,8 @@ import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
 import { king, bannerGuard } from './royal.js';
 import { plateArmor, nobleAttire, NOBLE } from '../outfits.js';
-import { person, stride, legPose, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
+import { person, stride, legPose, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson, goldenApple } from './common.js';
+import { appleHome } from '../../../sim/stories.js';
 
 const HX = 6, HZ = 11, H = 9; // the hall's inner half width and length, its height
 const KNEEL = new THREE.Vector3(0, 0, -6.7); // where the winner kneels, facing the throne (-z)
@@ -23,7 +24,7 @@ const WALK = 0.3, DOWN = 0.38, TAPS = [0.46, 0.58, 0.7], RISE = 0.8; // the shar
 // Owner 2026-11-07: the same ceremony makes a villager a Noble (story 'noble', by the owner's hand only): the hero walks up
 // the carpet past the newest named villagers and the King gives the title.
 export function buildThrone(args) {
-  const { story, M } = args;
+  const { story, M, state } = args;
   const winner = story.id === 'noble' ? story.hero : (story.riders || []).find((c) => c.id === story.winner);
   if (!winner) return null;
   const title = story.id === 'noble' ? 'noble' : story.id === 'race' ? 'cavalier' : 'knight';
@@ -31,7 +32,7 @@ export function buildThrone(args) {
   group.position.set(0, CASTLE.ground - 60, 0); // under the castle
   group.visible = false;
   const toWorld = (v) => v.clone().add(group.position);
-  const { flames, lights, fill } = throneHall(M, group);
+  const { flames, lights, fill } = throneHall(M, group, { apple: appleHome(state) });
   // ------------------------------------------------------------------ the people
   const K = king(M, { seated: false });
   K.root.position.copy(KING);
@@ -195,7 +196,11 @@ export function buildThrone(args) {
 }
 
 /** The throne room's hall, its torches and lights (off: update() turns them on while the camera is in), into `group`. */
-export function throneHall(M, group) {
+/**
+ * The hall itself. Owner 2026-12-14: once the Crusaders have brought the Golden Apple home (stories.js `appleHome`), it rests on
+ * a stone pedestal at the left of the dais, on a red cushion (`apple`); `relic` is the apple (its place: the hall's frame).
+ */
+export function throneHall(M, group, { apple = false } = {}) {
   const b = new Builder();
   const daylight = new THREE.MeshBasicMaterial({ color: '#dfe6ee' });
   b.add('stoneDark', boxGeo(2 * HX, 0.3, 2 * HZ), 0, -0.15, 0);
@@ -249,7 +254,26 @@ export function throneHall(M, group) {
   fill.position.set(0, 5.5, -6.5);
   group.add(fill);
   lights.push(fill);
-  return { flames, lights, fill };
+  let relic = null;
+  if (apple) {
+    const ped = new THREE.Group();
+    ped.position.set(-2.3, 0.3, -7.6); // on the dais's lower step, clear of the guard and of the carpet
+    const pa = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; ped.add(m); return m; };
+    pa(boxGeo(0.62, 0.14, 0.62), M.stoneDark, 0.07);
+    pa(cylGeo(0.2, 0.24, 0.92, 12), M.stone, 0.6);
+    pa(boxGeo(0.56, 0.1, 0.56), M.stoneDark, 1.11);
+    pa(boxGeo(0.4, 0.08, 0.4), M.clothRed, 1.2);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) pa(new THREE.SphereGeometry(0.035, 6, 4), M.gold, 1.22).position.set(s * 0.19, 1.22, t * 0.19); // tassels
+    group.add(ped);
+    relic = goldenApple(M);
+    relic.position.set(-2.3, 0.3 + 1.36, -7.6);
+    group.add(relic);
+    const glow = new THREE.PointLight('#ffc860', 0, 4, 1.6);
+    glow.position.set(-2.3, 2.1, -7.3);
+    group.add(glow);
+    lights.push(glow);
+  }
+  return { flames, lights, fill, daylight, relic };
 }
 
 const lerpN = THREE.MathUtils.lerp;

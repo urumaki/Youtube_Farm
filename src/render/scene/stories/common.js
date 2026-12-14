@@ -1,6 +1,7 @@
 // Shared pieces for the story event scenes: people that walk and run, stages, flames, wording.
 import * as THREE from 'three';
 import { rig } from '../work.js';
+import { cylGeo } from '../kit.js';
 import { wearLevel } from '../levels.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { rand01 } from '../../../sim/prng.js';
@@ -184,4 +185,16 @@ export function awardOf(args, n = 3) {
   if (a !== undefined && a !== null) return ((Number(a) % n) + n) % n;
   const d = Number(args.state?.day || 0), s = Number(args.seed || 0);
   return Math.abs(d + (s % n)) % n;
+}
+
+let appleMat = null;
+/** The Golden Apple (the Crusade's relic, crusade.js; on show in the throne room, throne.js): gold, a little glow, a stem and a leaf. */
+export function goldenApple(M) {
+  appleMat ??= new THREE.MeshStandardMaterial({ color: '#ffcf40', metalness: 0.85, roughness: 0.25, emissive: '#8a5a00', emissiveIntensity: 0.7 });
+  const g = new THREE.Group();
+  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); return m; };
+  add(new THREE.SphereGeometry(0.12, 16, 12).scale(1, 0.92, 1), appleMat);
+  add(cylGeo(0.012, 0.012, 0.07, 5).translate(0, 0.13, 0), M.woodDark);
+  add(new THREE.SphereGeometry(0.04, 6, 4).scale(1.6, 0.3, 0.8).translate(0.05, 0.15, 0), M.greens);
+  return g;
 }

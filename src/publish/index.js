@@ -58,6 +58,9 @@ function withHashtags({ state, diff }) {
       : diff.story.places?.length === 1 ? `News from the ${({ mine: 'Mine', observatory: 'Observatory', harbor: 'Harbor', dock: 'Dock' })[diff.story.places[0].id] || 'kingdom'}` : 'News from the kingdom') // owner 2026-12-08; one place alone 2026-12-11
     // owner 2026-11-23: the four new events
     : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football` }[diff.story.step] || ''
+    : diff.story?.id === 'honeyhunt' ? 'A honey hunt in the forest' // owner 2026-12-14
+    : diff.story?.id === 'appletheft' ? 'The Golden Apple was stolen!' // owner 2026-12-14
+    : diff.story?.id === 'pies' && diff.story.step === 'announce' ? 'Pie eating contest tomorrow! Comment !join' // owner 2026-12-14
     : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen', contest: 'A new Master of the Guild' }[diff.story.step] || ''
     : diff.story?.id === 'treasure' ? { breach: 'The miners found a secret tunnel', tunnel: 'Trapped under the kingdom', gold: 'Treasure in the Mine!' }[diff.story.step] || ''
     : diff.story?.id === 'smugglers' ? { watch: 'Smugglers in the harbour at midnight', chase: 'The smugglers ended up in the sea' }[diff.story.step] || '' : '';

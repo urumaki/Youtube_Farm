@@ -463,7 +463,10 @@ const SCENES = {
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
   ev_news: [['fanfare', 0.35], ['chatter', 0.35], ['water', 0.25]], // owner 2026-12-08: news from the kingdom
-  ev_pies: [['chatter', 0.55], ['cheer', 0.4]],
+  ev_honeyhunt: [['birds', 0.5], ['buzz', 0.5], ['cheer', 0.2]], // owner 2026-12-14
+  ev_appletheft: [['creak', 0.5], ['chatter', 0.35]], // owner 2026-12-14
+  ev_pies: [['bell', 0.4], ['cheer', 0.4]], // the call (owner 2026-12-14)
+  ev_pies_contest: [['chatter', 0.55], ['cheer', 0.4]],
   // owner 2026-11-17: the brawl in the tavern, the crowd egging them on (the shove, the tankard, the stool, the table, the door
   // and the hammer are synced hits, brawl.js)
   ev_brawl: [['chatter', 0.6], ['cheer', 0.35]],

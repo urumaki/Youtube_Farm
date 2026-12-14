@@ -162,8 +162,10 @@ export const STORIES = {
   // drinkers throw a tankard and a stool; the guards burst in, everyone freezes, and the two mend the broken table and sweep
   // up while the innkeeper fumes. Comic: every swing misses, nobody gets hurt. Much likelier while someone has asked
   brawl: { minPop: 50, cooldown: 12, weight: (s) => (brawlersWaiting(s).length ? 8 : 2), needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 2 },
-  // a pie eating contest in the tavern: three named villagers, stacks of pies, one winner
-  pies: { minPop: 50, cooldown: 12, weight: 2, needs: (s) => built(s, 'tavern') },
+  // a pie eating contest in the tavern: three named villagers, stacks of pies, one winner. Owner 2026-12-14: two days, as
+  // mob football: the crier calls for eaters ('announce', anyone named enters with "!join", `state.eventEntrants`), then
+  // the contest ('contest'); a contest the kingdom voted for goes straight to its contest day (still open to "!join")
+  pies: { minPop: 50, cooldown: 12, weight: 2, steps: ['announce', 'contest'], needs: (s) => built(s, 'tavern') },
   // a rowing race on the river past the dock, three boats with named rowers, the crowd on the pier
   regatta: { minPop: 30, cooldown: 14, weight: 2, needs: (s) => built(s, 'dock') && !['rain', 'snow', 'fog'].includes(s.weather) },
   // owner 2026-10-28: the crier proclaims once that guards become Knights and Cavaliers only by winning at the Tournament
@@ -214,6 +216,17 @@ export const STORIES = {
   // King about those villagers; found out, he runs off, and the King pardons them and gives each PARDON_GOLD gold (only by
   // hand, `state.pardon`: [{ day, ids }], scripts/pardon.js; stories/pardon.js: the throne room, then step 'gold')
   pardon: { manual: true, minPop: 1 },
+  // owner 2026-12-14: the Golden Apple stolen (stories/theft.js): at night a hooded thief lifts it off its pedestal in the
+  // throne room and runs; in the morning the King storms, the named guards search and find nothing. Never found: the
+  // Crusade can ride out to win it back (`crusade` needs it gone). At least 14 days after it came home.
+  // `draft`: written, not yet approved by the owner: never picked by chance (test renders only: --story appletheft)
+  // owner 2026-12-14 (a commenter's idea): the honey hunt in the forest (stories/bees.js): the named beekeeper and two named
+  // villagers find a wild hive in an old oak; smoke, the ladder, the comb, the bees, a fall and a swollen face. One day, any
+  // weather but rain and snow. `draft` until the owner approves it
+  honeyhunt: { minPop: 200, cooldown: 21, weight: 3, draft: true,
+    needs: (s) => built(s, 'apiary') && namedVillagers(s).length >= 3 && !['rain', 'snow'].includes(s.weather) },
+  appletheft: { minPop: 1000, cooldown: 30, weight: 3, draft: true,
+    needs: (s) => appleHome(s) && s.day - (s.storyLog?.crusade ?? -99) >= 14 && namedVillagers(s).some((n) => n.job === 'guard') },
   // owner 2026-11-07: the Crusade, over two days, guards only. Day 1 ('announce'): the town crier calls for Crusaders to
   // win back the lost relic; guards enter by commenting "!join" (as for the games: `state.gamesEntrants`, simulate.js).
   // Day 2 ('quest') takes the whole video (stories/crusade.js): the guards who joined (up to six; the places left drawn
@@ -226,8 +239,10 @@ export const STORIES = {
   // carry the bandits out with them, the mausoleum falls behind them and the town cheers them home. `carry`: each step
   // hands its own story on to the next (the quest's cast to 'home'). Not begun when a calendar event or the time-lapse
   // falls on one of the next two days (the urgent steps would take their place)
+  // Owner 2026-12-14: once home, the Golden Apple stays on show in the throne room (`appleHome`), and the Crusade rides out
+  // again only after a thief has taken it (`appletheft`)
   crusade: { minPop: 1000, cooldown: 21, weight: 3, steps: ['announce', 'quest', 'home'], takeover: ['quest', 'home'], urgent: true, carry: true,
-    needs: (s, o = {}) => built(s, 'wall2') && namedVillagers(s).some((n) => n.job === 'knight') && jousters(s).length >= 4
+    needs: (s, o = {}) => !appleHome(s) && built(s, 'wall2') && namedVillagers(s).some((n) => n.job === 'knight') && jousters(s).length >= 4
       && !['rain', 'snow'].includes(s.weather) && !o.buildingShots
       && !Object.values(STORIES).some((x) => x.date === tomorrow(s) || x.date === tomorrow(s, 2)) && !timelapseDay(s.day + 1) && !timelapseDay(s.day + 2) },
   // owner 2026-11-07: the King's riddle, over two days. Day 1 ('announce'): the town crier reads a riddle (riddles.js) from
@@ -291,16 +306,16 @@ const crafters = (s) => namedVillagers(s).filter((n) => CRAFTS.includes(n.job));
 export const TREASURY_LAUNCH = '2026-12-01'; // the Treasury's decree, read once from this day (owner 2026-12-01)
 export const FOOTBALL_SIDE = 10; // players a side (owner 2026-11-23)
 export const GUILD_SIZE = 4; // craftsmen in the contest
-/** Who may enter the open event by "!join" (simulate.js): football anyone named, the guild contest a craftsman. */
+/** Who may enter the open event by "!join" (simulate.js): football and the pies anyone named, the guild contest a craftsman. */
 export function canEnter(eventId, job) {
-  return eventId === 'football' || (eventId === 'guild' && CRAFTS.includes(job));
+  return eventId === 'football' || eventId === 'pies' || (eventId === 'guild' && CRAFTS.includes(job));
 }
 /** The event taking "!join" today: the step after its announcement is next (or an announcement the owner set). */
 export function openEvent(state) {
   const a = state.storyArc;
   if (!a) return null;
-  if ((a.id === 'football' && a.step === 'match') || (a.id === 'guild' && a.step === 'contest')) return a.id;
-  if ((a.id === 'football' || a.id === 'guild') && a.step === 'announce' && a.owner) return a.id;
+  if ((a.id === 'football' && a.step === 'match') || ((a.id === 'guild' || a.id === 'pies') && a.step === 'contest')) return a.id;
+  if ((a.id === 'football' || a.id === 'guild' || a.id === 'pies') && a.step === 'announce' && a.owner) return a.id;
   return null;
 }
 /**
@@ -351,6 +366,16 @@ function built(state, id) {
  * (`state.lastCast`, never before all), then the latest to comment; then everyone else, newest first.
  */
 const ACTIVE_DAYS = 7;
+/**
+ * The Golden Apple is in the throne room (owner 2026-12-14): brought home by the Crusade ('home' sets `state.goldenApple`), until
+ * a thief takes it (`appletheft`). A kingdom saved before the flag: home once a Crusade was told and is not still running.
+ */
+export function appleHome(state) {
+  if (!state) return false;
+  if (state.goldenApple !== undefined) return state.goldenApple === 'home';
+  return state.storyLog?.crusade !== undefined && state.storyArc?.id !== 'crusade';
+}
+
 function namedVillagers(state) {
   const seen = (n) => state.names[n.id]?.seenDay ?? n.day;
   const active = (n) => seen(n) >= state.day - ACTIVE_DAYS;
@@ -646,16 +671,26 @@ const BUILD = {
     const throwers = roleCast(state, r, Object.keys(JOB_COUNT(state)).filter((j) => !GUARDS.includes(j)), 2, [...fighters, ...guards, ...(keeper ? [keeper] : [])]);
     return { fighters, keeper, guards, throwers, cast: [...fighters, ...(keeper ? [keeper] : []), ...guards, ...throwers] };
   },
-  pies(state, r) {
-    // three named villagers at the table: first those who asked to be in it (owner 2026-12-09, `pieDay`, the last 14 days;
-    // more than three, three drawn among them), then drawn among the newest; the winner drawn now
-    const asked = pieEatersWaiting(state), cast = [];
-    while (cast.length < 3 && asked.length) cast.push(asked.splice(r.int(0, asked.length - 1), 1)[0]);
+  pies(state, r, arc) {
+    if (arc?.step !== 'contest') {
+      // owner 2026-12-14: the crier calls for eaters in the square, "!join" to sit at the table tomorrow
+      const crier = roleCast(state, r, ['crier'], 1)[0] || null;
+      const folk = namedVillagers(state).filter((n) => n.id !== crier?.id).slice(0, 5);
+      return { game: 'pies', day: state.day, crier: crier && strip(crier), cast: [...(crier ? [crier] : []), ...folk].map(strip) };
+    }
+    // three named villagers at the table: first those who commented "!join" (owner 2026-12-14, `state.eventEntrants`), then
+    // those who asked in words (owner 2026-12-09, `pieDay`, the last 14 days), each pool drawn when more than three, then
+    // drawn among the newest; the winner drawn now
+    const entered = new Set(state.eventEntrants || []);
+    const pools = [namedVillagers(state).filter((n) => entered.has(n.id)), pieEatersWaiting(state).filter((n) => !entered.has(n.id))];
+    const cast = [];
+    for (const pool of pools) while (cast.length < 3 && pool.length) cast.push(pool.splice(r.int(0, pool.length - 1), 1)[0]);
     const pool = namedVillagers(state).filter((n) => !cast.some((c) => c.id === n.id)).slice(0, 14);
     while (cast.length < 3 && pool.length) cast.push(pool.splice(r.int(0, pool.length - 1), 1)[0]);
     if (cast.length < 2) return null;
     for (const c of cast) delete state.names[c.id]?.pieDay; // asked and answered
-    return { cast, winner: r.pick(cast).id };
+    state.eventEntrants = []; // the contest is eaten: the next event takes new entries
+    return { cast: cast.map((c) => ({ ...c, joined: entered.has(c.id) })), winner: r.pick(cast).id, joined: cast.filter((c) => entered.has(c.id)).length };
   },
   regatta(state, r) {
     // three boats, a named rower in each (fishermen and sailors first), four named villagers cheering on the pier
@@ -674,8 +709,25 @@ const BUILD = {
     // the other named scholars talking in the corridor wear their names (owner 2026-11-01)
     return { job: 'scholar', hero, cast: [hero], others: roleCast(state, r, ['scholar'], 8, [hero]) };
   },
+  honeyhunt(state, r) {
+    const keeper = roleCast(state, r, ['beekeeper'], 1)[0] || null;
+    const rest = namedVillagers(state).filter((n) => n.id !== keeper?.id).slice(0, 14);
+    const pick = () => (rest.length ? rest.splice(r.int(0, rest.length - 1), 1)[0] : null);
+    const climber = pick(), laugher = pick();
+    if (!climber) return null;
+    const cast = [keeper, climber, laugher].filter(Boolean);
+    return { keeper: keeper && strip(keeper), climber: strip(climber), laugher: laugher && strip(laugher), cast: cast.map(strip) };
+  },
+  appletheft(state, r) {
+    const guards = roleCast(state, r, ['guard'], 2);
+    if (!guards.length) return null;
+    const crowd = namedVillagers(state).filter((n) => !guards.some((g) => g.id === n.id)).slice(0, 6);
+    state.goldenApple = 'stolen'; // owner 2026-12-14: never found
+    return { guards: guards.map(strip), crowd: crowd.map(strip), cast: [...guards, ...crowd].map(strip) };
+  },
   crusade(state, r, arc) {
     if (arc?.step === 'home') {
+      state.goldenApple = 'home'; // owner 2026-12-14: on show in the throne room from now on
       // owner 2026-12-05: the same Knight and Crusaders as the quest (while still in the kingdom and still guards or
       // knights: a place left empty is a nameless Crusader), a new crowd at the gate
       const { id: _id, step: _step, ...d } = arc.data || {};
@@ -850,7 +902,9 @@ const BUILD = {
     const tally = { a: state.voteTally?.a ?? 0, b: state.voteTally?.b ?? 0 }, winner = voteWinner(tally);
     state.voteTally = null;
     // what won is tomorrow's story (pickStory hands an arc on only to a next step, so it is set here)
-    state.storyArc = { id: q[winner].story, day: state.day + 1, voted: q.id };
+    // (owner 2026-12-14: a story with its own call, the pies, goes straight to the day after the call: the vote was the call)
+    const won = q[winner].story, after = STORIES[won]?.steps?.[0] === 'announce' ? STORIES[won].steps[1] : undefined;
+    state.storyArc = { id: won, ...(after ? { step: after } : {}), day: state.day + 1, voted: q.id };
     return { vote: q.id, tally, winner, crier: crier && strip(crier), cast };
   },
   noble(state, r, entry) {
@@ -1294,7 +1348,7 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
     // owner 2026-11-21: while a story the owner set for a later day waits (state.storyArc), no story of several days begins,
     // or it would take the owner's place
     const waiting = !!state.storyArc;
-    const options = Object.entries(STORIES).filter(([k, s]) => !s.date && !s.arc && !s.onUnlock && !s.onComment && !s.once && !s.manual && possible(k, s)
+    const options = Object.entries(STORIES).filter(([k, s]) => !s.date && !s.arc && !s.onUnlock && !s.onComment && !s.once && !s.manual && !s.draft && possible(k, s)
       && !(waiting && (s.steps || s.next))
       && (state.storyLog[k] === undefined || state.day - state.storyLog[k] >= s.cooldown));
     if (!options.length) return null;

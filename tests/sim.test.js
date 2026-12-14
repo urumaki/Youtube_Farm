@@ -1160,7 +1160,7 @@ test('stories of 2026-10-27: the ship, the new bell, the fog, the census, the pi
   assert.equal(census.clerk.job, 'reeve');
   for (let d = 1; d <= 20; d++) {
     const s = { ...kingdom(), date: `2026-12-${String(d).padStart(2, '0')}` };
-    const pies = storyFor(s, 'pies'), regatta = storyFor(s, 'regatta');
+    const pies = storyFor(s, 'pies:contest'), regatta = storyFor(s, 'regatta');
     assert.equal(pies.cast.length, 3);
     assert.ok(pies.cast.some((c) => c.id === pies.winner));
     assert.equal(regatta.rowers.length, 3);
@@ -1168,7 +1168,7 @@ test('stories of 2026-10-27: the ship, the new bell, the fog, the census, the pi
     assert.ok(regatta.crowd.every((c) => !regatta.rowers.some((x) => x.id === c.id)), 'the crowd is not in the boats');
   }
   // every one of them is narrated
-  for (const [id, weather] of [['ship', 'clear'], ['ship:unload', 'clear'], ['ship:leave', 'clear'], ['bell', 'clear'], ['bell:cool', 'clear'], ['bell:raise', 'clear'], ['fogboat', 'fog'], ['census', 'clear'], ['pies', 'clear'], ['regatta', 'clear']]) {
+  for (const [id, weather] of [['ship', 'clear'], ['ship:unload', 'clear'], ['ship:leave', 'clear'], ['bell', 'clear'], ['bell:cool', 'clear'], ['bell:raise', 'clear'], ['fogboat', 'fog'], ['census', 'clear'], ['pies', 'clear'], ['pies:contest', 'clear'], ['regatta', 'clear']]) {
     const s = kingdom(weather);
     const story = storyFor(s, id);
     {
@@ -1760,7 +1760,7 @@ test("the kingdom's vote: one vote for each commenter, the count read the next d
   assert.deepEqual(wantsFromText('!vote b'), []);
   assert.equal(voteWinner({ a: 3, b: 3 }), 'a');
   assert.equal(voteWinner({ a: 1, b: 2 }), 'b');
-  for (const v of Object.values(VOTE)) for (const side of [v.a, v.b]) assert.ok(STORIES[side.story] && !STORIES[side.story].steps, side.story);
+  for (const v of Object.values(VOTE)) for (const side of [v.a, v.b]) assert.ok(STORIES[side.story] && (!STORIES[side.story].steps || STORIES[side.story].steps[0] === 'announce'), side.story); // the pies: straight to the contest
   // a kingdom with a market, a tavern and a dock, and named villagers
   let s = genesis({ seed: SEED, date: '2026-09-30' });
   const names = (date, k) => [0, 1, 2, 3].map((i) => ({ author: `v${k}-${i}`, name: `V${k}x${i}`, at: `${date}T0${i}:00:00Z` }));
@@ -2209,7 +2209,7 @@ test('parser (owner 2026-12-14, the comments of 12-09..12-13, paraphrased): tale
 });
 
 test('the pie eating contest (owner 2026-12-09): who asks to be in it sits at the table', async () => {
-  const { storyFor } = await import('../src/sim/stories.js');
+  const { storyFor, canEnter, openEvent } = await import('../src/sim/stories.js');
   const { pieFromText, wantsFromText } = await import('../src/sim/requests.js');
   // the requests (paraphrased from the comments of day 54), and what is none
   for (const t of ['I wanna join the pie eating contest', 'can I take part in the contest?', 'I would love to compete in the contest',
@@ -2226,17 +2226,29 @@ test('the pie eating contest (owner 2026-12-09): who asks to be in it sits at th
   });
   let k = kingdom();
   k.names[2].pieDay = 55;
-  let p = storyFor(k, 'pies');
+  let p = storyFor(k, 'pies:contest');
   assert.equal(p.cast.length, 3);
   assert.ok(p.cast.some((c) => c.id === 2));
   assert.equal(k.names[2].pieDay, undefined);
   k = kingdom();
   for (const id of [1, 3, 5, 7, 9]) k.names[id].pieDay = 54;
   k.names[4].pieDay = 30; // asked too long ago
-  p = storyFor(k, 'pies');
+  p = storyFor(k, 'pies:contest');
   assert.equal(p.cast.length, 3);
   assert.ok(p.cast.every((c) => [1, 3, 5, 7, 9].includes(c.id)), 'only those who asked');
   assert.equal([1, 3, 5, 7, 9].filter((id) => k.names[id].pieDay === 54).length, 2, 'the two left out still wait');
+  // owner 2026-12-14: the crier's call first ("!join"), then the contest; those who joined sit before those who asked
+  k = kingdom();
+  const call = storyFor(k, 'pies');
+  assert.equal(call.step, 'announce');
+  k.names[1].pieDay = 55;
+  k.eventEntrants = [6, 8];
+  p = storyFor(k, 'pies:contest');
+  assert.deepEqual(p.cast.map((c) => c.id).sort(), [1, 6, 8]);
+  assert.equal(p.joined, 2);
+  assert.deepEqual(k.eventEntrants, [], 'the next event takes new entries');
+  assert.ok(canEnter('pies', 'guard') && canEnter('pies', 'farmer'));
+  assert.equal(openEvent({ storyArc: { id: 'pies', step: 'contest' } }), 'pies');
   // a commenter who asks gets the flag (a new one from the day they get their villager)
   const s = genesis({ seed: SEED, date: '2026-09-30' });
   const r = advance(s, { subscribers: 30, date: '2026-10-01', commenters: [{ author: 'UCpie000000000000000000', name: 'PieEater', at: '2026-10-01T01:00:00Z', pie: true }] });

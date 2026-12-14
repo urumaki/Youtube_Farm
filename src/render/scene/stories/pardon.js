@@ -12,6 +12,7 @@ import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
 import { king, bannerGuard } from './royal.js';
 import { throneHall } from './throne.js';
+import { appleHome } from '../../../sim/stories.js';
 import { person, stride, legPose, castTag, ease, clamp01, flicker, castPerson } from './common.js';
 import { rand01 } from '../../../sim/prng.js';
 
@@ -28,7 +29,7 @@ export function buildPardon(args) {
   group.position.set(0, CASTLE.ground - 60, 0); // under the castle, as the throne room
   group.visible = false;
   const toWorld = (v) => v.clone().add(group.position);
-  const { flames, lights, fill } = throneHall(M, group);
+  const { flames, lights, fill } = throneHall(M, group, { apple: appleHome(args.state) });
   const K = king(M, { seated: false });
   K.root.position.copy(KING);
   group.add(K.root);

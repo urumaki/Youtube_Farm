@@ -23,7 +23,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo, gableGeo, unfight } from '../kit.js';
 import { BANDIT, paladinArmor } from '../outfits.js';
 import { nod, legPose } from '../work.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
+import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, castPerson, goldenApple } from './common.js';
 import { heightAt } from '../../../sim/world.js';
 import { gateFrame, put, doors, obstacles } from './raid.js';
 import { bolt, FLASHES } from './storm.js';
@@ -116,17 +116,6 @@ function country(w, M, seed) {
   return { group, ground, toWorld };
 }
 
-let appleMat = null;
-/** The Golden Apple: gold, a little glow, a stem and a leaf. */
-function goldenApple(M) {
-  appleMat ??= new THREE.MeshStandardMaterial({ color: '#ffcf40', metalness: 0.85, roughness: 0.25, emissive: '#8a5a00', emissiveIntensity: 0.7 });
-  const g = new THREE.Group();
-  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); return m; };
-  add(new THREE.SphereGeometry(0.12, 16, 12).scale(1, 0.92, 1), appleMat);
-  add(cylGeo(0.012, 0.012, 0.07, 5).translate(0, 0.13, 0), M.woodDark);
-  add(new THREE.SphereGeometry(0.04, 6, 4).scale(1.6, 0.3, 0.8).translate(0.05, 0.15, 0), M.greens);
-  return g;
-}
 
 /** The cast: the Knight first, then the Crusaders (named), each a rig in plate with the white and red. */
 function company(M, story, { banner = true } = {}) {

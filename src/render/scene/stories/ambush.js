@@ -130,8 +130,9 @@ function forest(w, M, seed) {
   return FOREST;
 }
 
-/** A shot's frame: a group at the set's place that takes the forest while the shot is on screen. */
-function frame(args) {
+/** A shot's frame: a group at the set's place that takes the forest while the shot is on screen (also the honey hunt's, bees.js). */
+export const CLEARING = { x: CX, z: ZF, r: CLEAR };
+export function frame(args) {
   const { w, M, seed } = args;
   const fo = forest(w, M, seed);
   const group = new THREE.Group();

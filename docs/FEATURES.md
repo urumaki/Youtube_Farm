@@ -1595,3 +1595,11 @@ Add new owner decisions here.
 - Clean-up of 2026-10-25: the old Blender pipeline and Python uploaders (`legacy/`) are gone (in git history), unused exports
   removed, `state/kingdom.json` no longer stores the villagers (derived again on load, like the history snapshots),
   `.gitattributes` keeps text files LF.
+
+- Owner 2026-12-14, four changes:
+  - The pie eating contest has two days, like mob football. Day 1 (`pies:announce`): the crier asks for eaters, who comment "!join". Day 2 (`pies:contest`): those who joined sit at the table first, then those who asked in words (`pieDay`). A contest won in a vote goes straight to its contest day.
+  - The Golden Apple sits on a pedestal in the throne room once the Crusade brings it home (`appleHome`, `state.goldenApple`; throne.js `throneHall`).
+  - The Crusade only runs again after a theft (`appletheft`, stories/theft.js): at night a thief steals the apple, and in the morning the guards find nothing.
+  - The honey hunt in the forest (`honeyhunt`, stories/bees.js): smoke, a ladder, the comb, the bees, a fall.
+  - `appletheft` and `honeyhunt` are marked `draft`: the daily run never picks them by chance until the owner approves the renders.
+  - Test with `npm run render -- --real --subs 3250 --story appletheft|honeyhunt|pies:announce --stills ...`.
