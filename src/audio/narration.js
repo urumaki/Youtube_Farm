@@ -15,6 +15,15 @@ import { pieceName } from '../render/scene/levels.js'; // owner 2026-12-02, trad
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
 const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
 
+// owner 2026-12-11: the news of one place alone (a longer shot, timeline.js), two wordings each
+const NEWS_SOLO = {
+  mine: ['News from the Mine! Deep under the hill, the miners dig for gold, and the carts roll out full of ore!',
+    'Down in the Mine, picks ring on the rock, and the miners bring the ore up into the light!'],
+  observatory: ['News from the Observatory! The astronomers map the stars, night after night!', 'Up in the Observatory, the astronomers count the stars and chart the sky!'],
+  harbor: ['News from the Harbor! Ships come and go, and the quays are busier than ever!', 'Down at the Harbor, sailors load the ships, and the gulls cry over the quay!'],
+};
+const newsSolo = (s, k) => (s.places?.length === 1 ? NEWS_SOLO[s.places[0].id]?.[k] : null);
+
 const L = {
   open: [
     (d) => `Day ${d.day} in Subscriber Kingdom.`,
@@ -89,7 +98,9 @@ const L = {
     // owner 2026-11-07: a villager the owner makes a Noble, then their manor (a second line over its shot); names never read
     noble: ['By order of the King, one of our villagers kneels... and rises a Noble!', 'A great honour today: the King makes one of our villagers a Noble!'],
     // owner 2026-12-08: news from the kingdom, a cut for each place (the commenters asked for news of them)
-    news: ['News from the kingdom! The astronomers map the stars, the miners dig for gold, and the harbor keeps growing!', 'Here is the news! Stars at the Observatory, gold in the Mine, and busy days at the harbor!'],
+    // (owner 2026-12-11: news of one place alone, the Mine on 2026-12-12: its own line, NEWS_SOLO)
+    news: [(s) => newsSolo(s, 0) || 'News from the kingdom! The astronomers map the stars, the miners dig for gold, and the harbor keeps growing!',
+      (s) => newsSolo(s, 1) || 'Here is the news! Stars at the Observatory, gold in the Mine, and busy days at the harbor!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
     riddle: [(s) => `Hear ye! The King has a riddle, and a reward for whoever solves it. ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`],

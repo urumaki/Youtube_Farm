@@ -500,7 +500,9 @@ Add new owner decisions here.
   calendar event or new goal takes (`pickStory`, after the Noble), one story shot of ~2.6 s for each place standing
   (default `NEWS_PLACES`: the Observatory, the Mine, the Harbor), the camera easing in, a named villager who works there
   (astronomer, miner, sailor or else fisherman; none: the place alone) waving in front with their name tag, the title
-  "News from the Observatory" (`stories/news.js`). The first: day 56, 2026-12-10, the day the New Docks begin. Test:
+  "News from the Observatory" (`stories/news.js`). The first: day 56, 2026-12-10, the day the New Docks begin. Owner
+  2026-12-11: one place alone (`places: ['mine']`) gets a 6 s shot, its own line (`NEWS_SOLO` in
+  `narration.js`: "News from the Mine! Deep under the hill...") and the title "News from the Mine". Test:
   `npm run render -- --real --subs N --story news --show new_docks`; "news from the kingdom" (`tests/sim.test.js`).
   A Noble, by the owner's hand only (owner 2026-11-07; story `noble`, `manual: true`: never drawn by chance, never from a
   comment). `node scripts/ennoble.js "<name>" [--day N]` (exact name, any case; `--list` shows the Nobles and the queue)
@@ -1117,6 +1119,12 @@ Add new owner decisions here.
     step behind his head, arms flailing; the beekeeper turns to follow him, pointing and shaking with laughter (`cfg.swarm`,
     `once`, 3.8 s). Nobody gets stung on screen.
   - Test: `npm run render -- --real --subs 3140 --gallery "miner:adit,beekeeper:honey,beekeeper:swarm" --gallery-times 0.6,1.3,1.9,2.9,3.6`.
+- From the comments of 12-09..12-13 (owner 2026-12-14, the last five videos in the browser and the runs' comments with the API key,
+  `requests.js`): tales of others ("I remember tales of the bakers sweets" had made the hunter DiesAlotol a baker) and
+  people one remembers are no request; "why am I a would be traitor?? I've been loyal" is no rebel (a question "am I", the
+  video's "would-be" label; DiesAlotol's rebelDay of day 58 taken out of the state, both files); the rebel army's "WHO WILL
+  JOIN ME" counts however long the comment, and laying siege to the kingdom makes a rebel; one's own bow ("upgrade my armor
+  and bow") asks for no fletcher; "i can be" asks. Test: `parser (owner 2026-12-14` in `tests/sim.test.js`.
 - From the comments on the day 55-57 videos (owner 2026-12-11, read in the browser; `requests.js`): someone else's treason
   ("I'm curious as to what the traitor did", of the video's rebel: it had put a loyal baker, DiesAlotol, in the pillory on
   day 57) makes no rebel: the word after "the", "that", "this"; the rebel army calling for followers ("... WHO WILL JOIN

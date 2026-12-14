@@ -2118,6 +2118,18 @@ test('the brawl in the tavern (owner 2026-11-17): asked for in the comments, the
   assert.ok(act(5.4) - act(2.4) < 1 && act(11) - act(10) === 1);
 });
 
+test('news of the Mine alone (owner 2026-12-11): its own line and title', async () => {
+  const { buildScript } = await import('../src/audio/narration.js');
+  const { metadata } = await import('../src/publish/index.js');
+  const story = { id: 'news', places: [{ id: 'mine', worker: { id: 3, name: 'M', job: 'miner' } }], cast: [] };
+  const s = { seed: SEED, date: '2026-12-12', day: 58, subscriberCount: 3240, names: {}, villagers: [], houses: [], buildings: [] };
+  const diff = { day: 58, date: '2026-12-12', from: 3240, to: 3240, delta: 0, added: [], removed: [], housesBuilt: [], housesRebuilt: [], housesReoccupied: [], housesAbandoned: [], housesRuined: [], unlocked: [], buildingsStarted: [], buildingsCompleted: [], events: [], weather: 'clear', story, next: null };
+  const line = buildScript(s, diff).sentences.find((l) => l.role === 'story').text;
+  assert.ok(/Mine/.test(line) && !/Observatory|harbor/i.test(line), line);
+  const title = metadata({ state: s, diff }).title;
+  assert.ok(/News from the Mine/.test(title), title);
+});
+
 test('parser (owner 2026-12-11, the comments of days 55-57, paraphrased): the video\'s traitor, the rebel army, the Dungeon awaited, "am I the ... that"', async () => {
   const { rebelFromText, complainsFromText, wantsFromText } = await import('../src/sim/requests.js');
   // someone else's treason is no rebel; the rebel army calling for followers is
@@ -2129,6 +2141,22 @@ test('parser (owner 2026-12-11, the comments of days 55-57, paraphrased): the vi
   // "am I the ... that ..." is no complaint; "am I the baker?" still is
   assert.ok(!complainsFromText('Am I the baker who was shown the most, I wonder'));
   assert.ok(complainsFromText('am I the baker?') && complainsFromText('am i a guard?'));
+});
+
+test('parser (owner 2026-12-14, the comments of 12-09..12-13, paraphrased): tales of others, "why am I a would-be traitor", one\'s own bow, "i can be"', async () => {
+  const { rebelFromText, wantsFromText, asksFromText } = await import('../src/sim/requests.js');
+  // tales of others are no request
+  assert.deepEqual(wantsFromText("I recall stories of the bakers pies, so sweet. I'm happy I listened"), []);
+  assert.deepEqual(wantsFromText('I want to be a baker'), ['baker']);
+  // denying the video's label is no rebel; the rebel army's call, however long, and laying siege to the kingdom are
+  assert.ok(!rebelFromText("why am I a would be traitor?? I've always been loyal"));
+  assert.ok(rebelFromText('I am a traitor to the crown') && rebelFromText('we start a revolution'));
+  assert.ok(rebelFromText(`The rebel army will close the rivers to all trade. ${'We have new weapons and many men. '.repeat(6)}WHO WILL JOIN ME!!!`));
+  assert.ok(rebelFromText('we have laid siege to the kingdom'));
+  // one's own bow asks for no fletcher; "i can be" asks
+  assert.deepEqual(wantsFromText('enough gold to upgrade my armor and bow, and maybe i can be chief of bowmen'), ['archer']);
+  assert.ok(asksFromText('maybe i can be chief of bowmen'));
+  assert.deepEqual(wantsFromText('I want to be a fletcher and make a bow'), ['fletcher']);
 });
 
 test('the pie eating contest (owner 2026-12-09): who asks to be in it sits at the table', async () => {
@@ -2229,6 +2257,10 @@ test('gold coins: 100 to start, +10 for each later video a villager comments on,
 test("commissions wait behind a goal's buildings (owner 2026-11-25: the Dungeon before the new workshops)", async () => {
   const { migrate } = await import('../src/sim/state.js');
   const s = migrate(JSON.parse(fs.readFileSync('state/kingdom.json', 'utf8')));
+  // the kingdom before the Dungeon's goal (the real state reached it on 2026-12-13)
+  s.subscriberCount = Math.min(s.subscriberCount, 3240);
+  s.unlockedTiers = s.unlockedTiers.filter((t) => t !== 'dungeon');
+  s.buildings = s.buildings.filter((b) => b.id !== 'dungeon');
   s.buildQueue = ['stables', 'schoolhouse', 'observatory', 'tannery'].map((id) => ({ id, tier: 'commission' }));
   const { state, diff } = advance(s, { subscribers: 3250, date: '2026-11-26' });
   const shot = diff.buildingsStarted.filter((b) => b !== 'fields' && b !== 'guardposts' && b !== 'charter_stone' && b !== 'wall2');

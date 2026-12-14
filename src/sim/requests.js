@@ -21,7 +21,8 @@ const KEYWORDS = [
   // (owner 2026-12-04: "a sharpshooter", a marksman)
   // (owner 2026-12-08: "a guard with a bow", a warrior or a soldier who carries one)
   [/\barcher|\b(cross|long)?\s*bow\s*m[ae]n\b|arcier[ei]|balestrier|sharp\s*-?\s*shooter|marksm[ae]n|\b(guard|warrior|soldier|fighter)s?\s+(with|who\s+(has|have|carries|carry|uses|use))\s+(a\s+|an\s+|the\s+|my\s+|his\s+|her\s+)?((cross|long)\s*)?bows?\b/, 'archer'],
-  [/fletcher|\barrow|\bbowyer|\bbow\b(?!\s+(to|before|down|my|our|your|m[ae]n)\b)|crossbow(?!\s*m[ae]n)|long\s*bow(?!\s*m[ae]n)|frecce/, 'fletcher'],
+  // (owner 2026-12-14: one's own bow is no request, "upgrade my armor and bow" asked for the fletcher)
+  [/fletcher|\barrow|\bbowyer|(?<!\b(my|his|her|our|their|your)\s+(\w+\s+(and|&)\s+)?)\bbow\b(?!\s+(to|before|down|my|our|your|m[ae]n)\b)|crossbow(?!\s*m[ae]n)|long\s*bow(?!\s*m[ae]n)|frecce/, 'fletcher'],
   // owner 2026-10-28: a Knight, a Cavalier and the Captain of the Guard are only won at the tournaments, so asking makes a guard
   // (2026-10-29: "teutonic Kinght", "kight", "the king's night", paladin, "chief of war", men-at-arms, a defender of the city;
   // "sir" alone is how people speak to the king, "an army engineer" asks for the engineer; owner 2026-12-01: one's own army,
@@ -165,6 +166,10 @@ const NOT_ASKED = new RegExp([
   // do ("along with what the farmers do... I am a hunter" made a guard a farmer)
   /\b(ask|asks|asked|asking|tell|tells|told|order|orders|beg|begs)\s+(the|a|an|our|my|your|some)\s+((\w+\s+)?$|\w+\s+to\b[^.!?]*$)/.source,
   /\bwhat\s+(the|our|other|those|these|all\s+the)\s+(\w+\s+)?$/.source,
+  // owner 2026-12-14, from the comments of 12-09..12-13: tales of others and people one remembers ("I remember tales of the
+  // bakers sweets... I'm glad I listened" made a hunter a baker)
+  /\b(tales?|stories|story|rumou?rs?|songs?|legends?|memories)\s+(of|about)\s+(the\s+|a\s+|an\s+|our\s+)?(\w+\s+)?$/.source,
+  /\b(remember|remembered|recall|miss|missed)\s+(the|a|an|our|that|those)\s+(\w+\s+)?$/.source,
 ].join('|'));
 // owner 2026-11-17: nor are the people one leads ("I will lead the peasants' militia" made a merchant a peasant: the militia is
 // the request); leading guards still asks for a guard
@@ -192,6 +197,7 @@ const INTENT = new RegExp([
   /\b(make|made|let|turn|put|throw|lock|send|sign|hire|give|grant|assign|promote|appoint|call|name|count|permit|allow)\s+(me|my)\b/.source,
   /\bi\s*('d|'ll|'m|\s+am|\s+will|\s+would|\s+shall|\s+wanna|\s+want|\s+wish|\s+choose|\s+pick|\s+request|\s+ask|\s+hope|\s+need|\s+take|\s+claim|\s+apply|\s+volunteer|\s+become|\s+be|\s+gotta|\s+must|\s+should)\b/.source,
   /\b(im|id|ill)\s+(a|an|the|be|like|love|now|gonna|going)\b/.source,
+  /\bi\s+can\s+(be|become)\b/.source, // (owner 2026-12-14: "by any chance i can be chief of bowman")
   /\b(wanna|want(ing|ed)?\s+to|wish(ing|ed)?\s+to|like\s+to|love\s+to|going\s+to|gonna)\s+(be|become|work|join|change|switch|try)\b/.source,
   /(?<!\b(good|nice|great|amazing|awesome|fine|cool|best)\s)\bjob\b|\b(role|position|profession|occupation|career|apprentice\w*|employment|hired?|request(ing)?|ask(ing|ed)?)\b|\bto\s+(be|become)\s+(a|an|the)\b/.source,
   /\b(pls+|plz+|please|pleas)\b|\b(change|switch|swap|instead|from now on|rather be|me as)\b/.source,
@@ -373,12 +379,17 @@ const REBEL_RE = new RegExp([
   // are not)
   // (owner 2026-12-11: "I'm curious as to what the traitor did", of the video's rebel, put a loyal baker in the pillory: a
   // word with "the", "that", "this" before it is someone else's)
-  String.raw`\b(i|we|let'?s|me|my|our)\b(?:(?!\b(?:dont|don'?t|do not|not|never|no|won'?t|wont|hope|pray|forgive|forgiven|against|stop|fight|fighting)\b)[^.!?]){0,40}(?<!\b(the|that|this|those|these)\s)\b${UPRISING}`,
+  // (owner 2026-12-14: "why am I a would be traitor?? I've been loyal" put the same baker back on the list: a question "am I",
+  // and the video's "would-be" label, are no rebel)
+  String.raw`(?<!\b(am|why|are|was)\s)\b(i|we|let'?s|me|my|our)\b(?:(?!\b(?:dont|don'?t|do not|not|never|no|won'?t|wont|hope|pray|forgive|forgiven|against|stop|fight|fighting|would\s*-?\s*be|wannabe)\b)[^.!?]){0,40}(?<!\b(the|that|this|those|these)\s)\b${UPRISING}`,
   String.raw`\b(start|starting|join|joining|begin|lead|leading|plan|planning|plot|plotting|time for|viva la|long live the|call for|need|want)\s+(a |an |the )?${UPRISING}`,
   // (owner 2026-12-11, the comments of days 55-56: "the rebel army marches on the kingdom... WHO WILL JOIN ME", "all citizens
   // rise up and rebel!")
   String.raw`\b(rise|rising)\s+up\s+(and\s+)?(rebel|revolt|against)\b`,
-  String.raw`\b(rebel|rebels|rebellion|revolution|revolt|uprising)\b[^\n]{0,200}\bwho\s+(will|shall|wants\s+to|is\s+going\s+to)\s+join\s+(me|us)\b`,
+  // (owner 2026-12-14: anywhere in the comment, "the rebel army will take the rivers... we have laid siege to the kingdom...
+  // WHO WILL JOIN ME" was 300 characters long)
+  String.raw`\b(rebel|rebels|rebellion|revolution|revolt|uprising)\b[\s\S]{0,1000}\bwho\s+(will|shall|wants\s+to|is\s+going\s+to)\s+join\s+(me|us)\b`,
+  String.raw`\b(lay|lays|laid|lain|laying|put|set)\s+siege\s+(to|on)\s+${KING}\b`,
   /\b(uccidere|uccido|ammazzare|ammazzo|rovesciare|rovescio|detronizzare|spodestare|tradire)\s+(il |del )?re\b/.source,
   /\babbasso (il )?re\b/.source, /\b(rivoluzione|ribellione|rivolta|ribelle|ribelli|colpo di stato|tradimento|traditore)\b/.source,
 ].join('|'), 'i');
