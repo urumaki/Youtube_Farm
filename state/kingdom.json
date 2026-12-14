@@ -36169,5 +36169,12 @@
   "feast"
  ],
  "voteTally": null,
- "news": []
+ "news": [
+  {
+   "day": 60,
+   "places": [
+    "mine"
+   ]
+  }
+ ]
 }
