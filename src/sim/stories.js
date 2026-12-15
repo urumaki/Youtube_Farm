@@ -252,13 +252,8 @@ export const STORIES = {
   armsschool: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 5 && !['rain', 'snow'].includes(s.weather) },
   // owner 2026-12-14: the barber-surgeon pulls a named villager's tooth in the tavern (stories/barber.js), `draft`
   barber: { minPop: 200, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 3 },
-  // owner 2026-12-14, serious ones in the market square (stories/square.js), `draft`: a hungry winter and the King's stores
-  // (December to February); the granary fire and a named villager who carries a child out of the smoke (his sleeve burnt);
-  // the old knight's funeral (nobody's villager), borne by four named guards. (The plague doctor was dropped by the owner
-  // 2026-12-15.)
-  famine: { minPop: 500, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'market') && [12, 1, 2].includes(Number(s.date.slice(5, 7))) && namedVillagers(s).length >= 6 },
-  granaryfire: { minPop: 300, cooldown: 45, weight: 2, draft: true, needs: (s) => built(s, 'market') && namedVillagers(s).length >= 6 && s.weather !== 'rain' },
-  funeral: { minPop: 500, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'market') && teamOf(s, ['guard']).length >= 4 },
+  // (The serious ones in the market square, the plague doctor, the hungry winter, the granary fire and the old knight's
+  // funeral, were all dropped by the owner 2026-12-15.)
   // owner 2026-12-14, two at the Second Wall's gate (stories/gate.js), `draft`: a named guard asleep on watch and the named
   // sergeant's bucket of water; the siege (an army camped before the gate, a volley, a named guard hit in the shoulder)
   sleepyguard: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'wall2') && teamOf(s, ['guard']).length >= 2 },
@@ -775,23 +770,6 @@ const BUILD = {
     const guards = roleCast(state, r, ['guard'], 4);
     if (!gate || guards.length < 2) return null;
     return { gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, guards: guards.map(strip), cast: guards.map(strip) };
-  },
-  famine(state) {
-    const crowd = namedVillagers(state).slice(0, 6);
-    return { crowd: crowd.map(strip), cast: crowd.map(strip) };
-  },
-  granaryfire(state, r) {
-    const named = namedVillagers(state).slice(0, 14);
-    const hero = named.splice(r.int(0, named.length - 1), 1)[0];
-    if (!hero) return null;
-    const crowd = named.slice(0, 5);
-    return { hero: strip(hero), crowd: crowd.map(strip), cast: [hero, ...crowd].map(strip) };
-  },
-  funeral(state, r) {
-    const bearers = roleCast(state, r, ['guard'], 4);
-    if (bearers.length < 4) return null;
-    const crowd = namedVillagers(state).filter((n) => !bearers.some((b) => b.id === n.id)).slice(0, 6);
-    return { bearers: bearers.map(strip), crowd: crowd.map(strip), cast: [...bearers, ...crowd].map(strip) };
   },
   barber(state, r) {
     const barber = roleCast(state, r, ['physician', 'apothecary'], 1)[0] || null;

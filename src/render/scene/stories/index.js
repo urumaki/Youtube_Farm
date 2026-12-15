@@ -45,7 +45,6 @@ import { buildLesson } from './lesson.js';
 import { buildBarber } from './barber.js';
 import { buildSeaStorm, buildLastVoyage } from './sea.js';
 import { buildSleepyGuard, buildSiege } from './gate.js';
-import { buildFamine, buildFire as buildGranaryFire, buildFuneral } from './square.js';
 import { buildDuel, buildArmsSchool, buildChampions } from './forest.js';
 import { buildChallenge, buildDream, buildOath } from './hallstories.js';
 import { buildEscape } from './escape.js';
@@ -86,7 +85,6 @@ const BUILDERS = {
   sign: buildSign, // a sign bought with gold (owner 2026-12-01, the coin shop): one shot each (sign.js)
   news: buildNews, // news from the kingdom (owner 2026-12-08): one cut for each place (news.js)
   // owner 2026-12-14: six one-shot stories in the throne room (hallstories.js)
-  famine: buildFamine, granaryfire: buildGranaryFire, funeral: buildFuneral, // owner 2026-12-14 (square.js)
   sleepyguard: buildSleepyGuard, siege: buildSiege, // owner 2026-12-14: at the Second Wall's gate (gate.js)
   seastorm: buildSeaStorm, lastvoyage: buildLastVoyage, // owner 2026-12-14: at the dock (sea.js)
   barber: buildBarber, // owner 2026-12-14: the tooth in the tavern (barber.js)

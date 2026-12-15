@@ -1634,10 +1634,6 @@ Add new owner decisions here.
         - `armsschool`: the school of arms; a knight drills four recruits, sends them apart, then orders push-ups.
       - Tavern (stories/barber.js):
         - `barber`: the barber-surgeon pulls a named villager's tooth.
-      - Market square (stories/square.js):
-        - `famine`: in a hungry winter (December to February), the King opens the royal stores.
-        - `granaryfire`: a bucket chain fights a granary fire, and a named villager carries a child out of the smoke.
-        - `funeral`: the old knight's funeral, nobody's villager, carried by four named guards.
       - Second Wall gate (stories/gate.js, the raid's `gateFrame`):
         - `sleepyguard`: a guard asleep on watch gets the sergeant's bucket of water.
         - `siege`: a volley of arrows, shields up, one guard hit.
@@ -1665,3 +1661,5 @@ Add new owner decisions here.
     - `armsschool`: always a knight giving the orders, a named knight if there is one, else nobody's knight in plate as
       master-at-arms. Before the push-ups he points the recruits apart ("Spread out!"): two rows of two, each lying along
       the row, so nobody lies inside his neighbour.
+    - Later the same day: `granaryfire`, `famine` and `funeral` are removed too (stories/square.js is gone). On the funeral: "il corpo
+      non deve mai avere il nome di un subscriber": no scene may show a dead body with a subscriber's name on it or over it.
