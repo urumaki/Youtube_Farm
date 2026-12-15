@@ -250,8 +250,7 @@ export const STORIES = {
   // owner 2026-12-15: the school of arms always has a knight giving the orders (a named knight, else nobody's knight), and he
   // sends the recruits apart before the push-ups
   armsschool: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 5 && !['rain', 'snow'].includes(s.weather) },
-  // owner 2026-12-14: the barber-surgeon pulls a named villager's tooth in the tavern (stories/barber.js), `draft`
-  barber: { minPop: 200, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 3 },
+  // (The barber-surgeon's tooth in the tavern was dropped by the owner 2026-12-15.)
   // (The serious ones in the market square, the plague doctor, the hungry winter, the granary fire and the old knight's
   // funeral, were all dropped by the owner 2026-12-15.)
   // owner 2026-12-14, two at the Second Wall's gate (stories/gate.js), `draft`: a named guard asleep on watch and the named
@@ -770,15 +769,6 @@ const BUILD = {
     const guards = roleCast(state, r, ['guard'], 4);
     if (!gate || guards.length < 2) return null;
     return { gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, guards: guards.map(strip), cast: guards.map(strip) };
-  },
-  barber(state, r) {
-    const barber = roleCast(state, r, ['physician', 'apothecary'], 1)[0] || null;
-    const rest = namedVillagers(state).filter((n) => n.id !== barber?.id).slice(0, 14);
-    const pick = () => (rest.length ? rest.splice(r.int(0, rest.length - 1), 1)[0] : null);
-    const patient = pick(), helper = pick();
-    if (!patient) return null;
-    const cast = [barber, patient, helper].filter(Boolean);
-    return { barber: barber && strip(barber), patient: strip(patient), helper: helper && strip(helper), cast: cast.map(strip) };
   },
   duel(state, r) {
     const duelists = roleCast(state, r, ['knight', 'cavalier', 'guard'], 2);

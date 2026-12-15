@@ -1632,8 +1632,6 @@ Add new owner decisions here.
       - Forest clearing (stories/forest.js):
         - `duel`: a duel at dawn, one knight wounded on the arm; the winner helps him to his feet.
         - `armsschool`: the school of arms; a knight drills four recruits, sends them apart, then orders push-ups.
-      - Tavern (stories/barber.js):
-        - `barber`: the barber-surgeon pulls a named villager's tooth.
       - Second Wall gate (stories/gate.js, the raid's `gateFrame`):
         - `sleepyguard`: a guard asleep on watch gets the sergeant's bucket of water.
         - `siege`: a volley of arrows, shields up, one guard hit.
@@ -1661,5 +1659,6 @@ Add new owner decisions here.
     - `armsschool`: always a knight giving the orders, a named knight if there is one, else nobody's knight in plate as
       master-at-arms. Before the push-ups he points the recruits apart ("Spread out!"): two rows of two, each lying along
       the row, so nobody lies inside his neighbour.
-    - Later the same day: `granaryfire`, `famine` and `funeral` are removed too (stories/square.js is gone). On the funeral: "il corpo
+    - Later the same day: `granaryfire`, `famine`, `funeral` and the `barber` story are removed too (stories/square.js and
+      stories/barber.js are gone; the Barber trade stays). On the funeral: "il corpo
       non deve mai avere il nome di un subscriber": no scene may show a dead body with a subscriber's name on it or over it.

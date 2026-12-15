@@ -42,7 +42,6 @@ import { buildTheft } from './theft.js';
 import { buildHoneyHunt } from './bees.js';
 import { buildFalconer } from './falconer.js';
 import { buildLesson } from './lesson.js';
-import { buildBarber } from './barber.js';
 import { buildSeaStorm, buildLastVoyage } from './sea.js';
 import { buildSleepyGuard, buildSiege } from './gate.js';
 import { buildDuel, buildArmsSchool, buildChampions } from './forest.js';
@@ -87,7 +86,6 @@ const BUILDERS = {
   // owner 2026-12-14: six one-shot stories in the throne room (hallstories.js)
   sleepyguard: buildSleepyGuard, siege: buildSiege, // owner 2026-12-14: at the Second Wall's gate (gate.js)
   seastorm: buildSeaStorm, lastvoyage: buildLastVoyage, // owner 2026-12-14: at the dock (sea.js)
-  barber: buildBarber, // owner 2026-12-14: the tooth in the tavern (barber.js)
   duel: buildDuel, armsschool: buildArmsSchool, // owner 2026-12-14: in the forest's clearing (forest.js)
   challenge: buildChallenge, dream: buildDream, oath: buildOath,
   lesson: buildLesson, // the Founder's lesson (owner 2026-12-14): one scene per shot (lesson.js)

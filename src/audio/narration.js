@@ -110,7 +110,6 @@ const L = {
     lastvoyage: ["Fifty years on the water. Today the old fisherman rows out one last time... and then the oars pass on.", "One last net, one last sunset. The old fisherman hands his oars to the youngest."],
     sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him.'],
     siege: ['An army at the gates! Tents, banners, archers... and here comes the first volley. Shields up! Hold the gate!', 'The kingdom is under siege! Arrows rain on the gate, and the guards hold the line.'],
-    barber: ['The barber-surgeon is in the tavern, and someone has a toothache. Hold him still... pull!', 'Toothache? The barber-surgeon has just the thing: a pair of tongs.'],
     duel: ['A duel at dawn, in the fog. Two knights, one question of honour... and only one stays on his feet.', 'Swords at dawn! Steel rings in the forest, and honour is settled.'],
     armsschool: ['The school of arms! Wooden swords, new recruits... and a lot of bruises.', "Swing, block, ouch! The knight is not impressed. Twenty push-ups!"],
     challenge: ['A messenger from a rival kingdom, with a sealed letter. The King reads it... and draws his sword! Tomorrow, champion against champion.', 'A challenge from across the border! The King gives his answer with his sword: tomorrow, the champions fight.'],
