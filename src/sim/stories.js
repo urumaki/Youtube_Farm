@@ -236,27 +236,26 @@ export const STORIES = {
   lesson: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
     needs: (s, o = {}) => namedVillagers(s).length >= 7 && !o.buildingShots },
   // owner 2026-12-14, more stories in the throne room (stories/hallstories.js), all `draft` until approved: a rival kingdom's
-  // challenge; the banquet's boar taken by the dogs; the King's nightmare; a deserter (nobody's villager) exiled; the newest
-  // named guards' night vigil and oath. (The pig's trial was dropped by the owner the same day.)
+  // challenge; the King's nightmare; the newest named guards' night vigil and oath. (The pig's trial was dropped by the owner
+  // the same day; the banquet and the deserter on 2026-12-15: "un subscriber non può mai essere un cattivo nel regno".)
   // The challenge has two days (owner 2026-12-14: "non ha senso se poi non si vede la challenge il giorno dopo"): the
   // letter in the throne room, then the champions' duel in the clearing (stories/forest.js buildChampions), won by ours.
   challenge: { minPop: 300, cooldown: 30, weight: 2, draft: true, steps: ['letter', 'champions'], needs: (s) => namedVillagers(s).length >= 4 && teamOf(s, ['knight', 'guard', 'cavalier']).length >= 1 && !['rain', 'snow'].includes(s.weather) },
-  banquet: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 6 },
-  dream: { minPop: 300, cooldown: 30, weight: 2, draft: true },
-  deserter: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 2 },
-  oath: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 2 },
+  dream: { minPop: 300, cooldown: 30, weight: 2 }, // approved by the owner 2026-12-15
+  oath: { minPop: 300, cooldown: 30, weight: 2, needs: (s) => teamOf(s, ['guard']).length >= 2 }, // approved by the owner 2026-12-15
   // owner 2026-12-14, three in the forest's clearing (stories/forest.js), `draft`: a duel at dawn between two named knights
-  // (one wounded on the arm); the school of arms (a named sergeant, four named recruits, push-ups); a knight errant on a
-  // plank bridge tipping named guards into the stream
+  // (one wounded on the arm); the school of arms (a named sergeant, four named recruits, push-ups). (The knight errant's
+  // bridge was dropped by the owner 2026-12-15.)
   duel: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['knight', 'guard', 'cavalier']).length >= 2 && !['rain', 'snow'].includes(s.weather) },
-  armsschool: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 1 && namedVillagers(s).length >= 5 && !['rain', 'snow'].includes(s.weather) },
-  bridge: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['guard']).length >= 3 && !['rain', 'snow'].includes(s.weather) },
+  // owner 2026-12-15: the school of arms always has a knight giving the orders (a named knight, else nobody's knight), and he
+  // sends the recruits apart before the push-ups
+  armsschool: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 5 && !['rain', 'snow'].includes(s.weather) },
   // owner 2026-12-14: the barber-surgeon pulls a named villager's tooth in the tavern (stories/barber.js), `draft`
   barber: { minPop: 200, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 3 },
-  // owner 2026-12-14, four serious ones in the market square (stories/square.js), `draft`: the sickness and the plague
-  // doctor; a hungry winter and the King's stores (December to February); the granary fire and a named villager who carries a
-  // child out of the smoke (his sleeve burnt); the old knight's funeral (nobody's villager), borne by four named guards
-  plague: { minPop: 500, cooldown: 45, weight: 1, draft: true, needs: (s) => built(s, 'market') && namedVillagers(s).length >= 5 },
+  // owner 2026-12-14, serious ones in the market square (stories/square.js), `draft`: a hungry winter and the King's stores
+  // (December to February); the granary fire and a named villager who carries a child out of the smoke (his sleeve burnt);
+  // the old knight's funeral (nobody's villager), borne by four named guards. (The plague doctor was dropped by the owner
+  // 2026-12-15.)
   famine: { minPop: 500, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'market') && [12, 1, 2].includes(Number(s.date.slice(5, 7))) && namedVillagers(s).length >= 6 },
   granaryfire: { minPop: 300, cooldown: 45, weight: 2, draft: true, needs: (s) => built(s, 'market') && namedVillagers(s).length >= 6 && s.weather !== 'rain' },
   funeral: { minPop: 500, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'market') && teamOf(s, ['guard']).length >= 4 },
@@ -777,13 +776,6 @@ const BUILD = {
     if (!gate || guards.length < 2) return null;
     return { gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, guards: guards.map(strip), cast: guards.map(strip) };
   },
-  plague(state, r) {
-    const named = namedVillagers(state).slice(0, 14);
-    const sick = named.length ? named.splice(r.int(0, named.length - 1), 1)[0] : null;
-    if (!sick) return null;
-    const crowd = named.slice(0, 4);
-    return { sick: strip(sick), crowd: crowd.map(strip), cast: [sick, ...crowd].map(strip) };
-  },
   famine(state) {
     const crowd = namedVillagers(state).slice(0, 6);
     return { crowd: crowd.map(strip), cast: crowd.map(strip) };
@@ -817,14 +809,11 @@ const BUILD = {
     return { duelists: duelists.map(strip), seconds: seconds.map(strip), loser: r.int(0, 1), cast: [...duelists, ...seconds].map(strip) };
   },
   armsschool(state, r) {
-    const sergeant = roleCast(state, r, ['guard'], 1)[0];
-    if (!sergeant) return null;
-    const recruits = namedVillagers(state).filter((n) => n.id !== sergeant.id).sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
-    return { sergeant: strip(sergeant), recruits: recruits.map(strip), cast: [sergeant, ...recruits].map(strip) };
-  },
-  bridge(state, r) {
-    const guards = roleCast(state, r, ['guard'], 3);
-    return guards.length ? { guards: guards.map(strip), cast: guards.map(strip) } : null;
+    const knight = roleCast(state, r, ['knight'], 1)[0] || null; // owner 2026-12-15: always a knight
+    const recruits = namedVillagers(state).filter((n) => n.id !== knight?.id).sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
+    if (recruits.length < 4) return null;
+    const cast = [...(knight ? [knight] : []), ...recruits];
+    return { knight: knight && strip(knight), recruits: recruits.map(strip), cast: cast.map(strip) };
   },
   challenge(state, r, arc) {
     if (arc?.step === 'champions') {
@@ -837,18 +826,8 @@ const BUILD = {
     const crowd = namedVillagers(state).slice(0, 8);
     return { crowd: crowd.map(strip), cast: crowd.map(strip) };
   },
-  banquet(state, r) {
-    const cook = roleCast(state, r, ['cook', 'baker', 'innkeeper'], 1)[0] || null;
-    const crowd = namedVillagers(state).filter((n) => n.id !== cook?.id).slice(0, 6);
-    return { cook: cook && strip(cook), crowd: crowd.map(strip), cast: [...(cook ? [cook] : []), ...crowd].map(strip) };
-  },
   dream() {
     return { cast: [] };
-  },
-  deserter(state, r) {
-    const guards = roleCast(state, r, ['guard'], 2);
-    const crowd = namedVillagers(state).filter((n) => !guards.some((g) => g.id === n.id)).slice(0, 6);
-    return { guards: guards.map(strip), crowd: crowd.map(strip), cast: [...guards, ...crowd].map(strip) };
   },
   oath(state) {
     // the newest named guards

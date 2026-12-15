@@ -1,14 +1,12 @@
-// Four serious one-shot stories in the market square (owner 2026-12-14, the owner's pick of Claude's ideas: "not comic";
+// Serious one-shot stories in the market square (owner 2026-12-14, the owner's pick of Claude's ideas: "not comic";
 // src/sim/stories.js, all `draft` until approved), about 9-10 s each, in the square's lot frame (common.js `stage`):
-//  - plague: grey fog; the plague doctor in his beaked mask and long black coat crosses the square with his cane, a bell
-//    tolls from a cart of sacks; a named villager lies sick on a pallet, the doctor kneels over him, and at last helps him
-//    sit up: the doctor will not give up.
 //  - famine: winter, empty stalls, named villagers in a line with empty bowls; the King comes with his guards and a cart of
 //    sacks from the royal stores and puts a loaf in each one's hands.
 //  - fire: night; the granary on the square burns, named villagers pass buckets in a chain; one runs into the smoke and
 //    comes out carrying a child, his sleeve burnt, and falls to his knees coughing while the others cheer.
 //  - funeral: four named guards carry the old knight's bier across the square under his banner, his shield on top; the
 //    villagers bow their heads as it passes. The old knight is nobody's villager.
+// (The plague doctor was dropped by the owner 2026-12-15.)
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
@@ -35,72 +33,6 @@ const walk = (P, a, b, f, t, speed = 6, len = 0.45) => {
   stride(P, f > 0 && f < 1 ? t * speed : 0, f > 0 && f < 1 ? len : 0);
 };
 const people = (M, group, list) => list.map((c) => { const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c); group.add(P.root); return { P, c, tag: { ...castTag(c), P } }; });
-
-// ------------------------------------------------------------------ the sickness
-export function buildPlague(args) {
-  const { story, M } = args;
-  const S = setUp(args);
-  if (!S) return null;
-  const D = person(M, '#121214');
-  const black = new THREE.MeshStandardMaterial({ color: '#111113', roughness: 0.7 });
-  const coat = new THREE.Mesh(cylGeo(0.26, 0.46, 1.05, 14, 1, true).translate(0, 0.4, 0), black); D.body.add(coat);
-  const brim = new THREE.Mesh(cylGeo(0.32, 0.32, 0.03, 16).translate(0, 1.36, 0), black); D.body.add(brim);
-  const crown = new THREE.Mesh(cylGeo(0.17, 0.19, 0.22, 14).translate(0, 1.48, 0), black); D.body.add(crown);
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.42, 8).rotateX(Math.PI / 2).translate(0, 1.1, 0.36), new THREE.MeshStandardMaterial({ color: '#d9cfb8', roughness: 0.8 })); D.body.add(beak);
-  for (const x of [-0.07, 0.07]) { const g = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6).translate(x, 1.18, 0.17), new THREE.MeshStandardMaterial({ color: '#2a3a40', metalness: 0.6, roughness: 0.2 })); D.body.add(g); }
-  if (D.hat) D.hat.visible = false;
-  const cane = new THREE.Mesh(cylGeo(0.015, 0.015, 1.3, 5).translate(0, -0.55, 0), M.woodDark); D.r.hand.add(cane);
-  S.group.add(D.root);
-  const dTag = { pos: V(0, 0, 0), title: 'The Plague Doctor', sub: '', P: D, h: 2.5 };
-  const sickC = story.sick || { name: null, job: 'farmer' };
-  const [sick] = people(M, S.group, [sickC]);
-  const pallet = new THREE.Mesh(boxGeo(0.8, 0.12, 2.0).translate(0, 0.06, 0), M.hay); pallet.position.set(C.x + 1.0, 0, C.z - 0.5); S.group.add(pallet);
-  const watchers = people(M, S.group, (story.crowd || []).slice(0, 4));
-  const mask = new THREE.MeshStandardMaterial({ color: '#e8e2d2', roughness: 0.9 });
-  for (const w of watchers) w.P.body.add(new THREE.Mesh(boxGeo(0.2, 0.12, 0.05).translate(0, 1.04, 0.19), mask)); // cloths over their mouths
-  // the cart of sacks with its bell
-  const cart = new THREE.Group();
-  cart.add(new THREE.Mesh(boxGeo(1.2, 0.4, 2.0).translate(0, 0.6, 0), M.woodDark));
-  for (const s of [-1, 1]) cart.add(new THREE.Mesh(cylGeo(0.4, 0.4, 0.08, 12).rotateZ(Math.PI / 2).translate(s * 0.65, 0.4, 0), M.woodDark));
-  for (let i = 0; i < 4; i++) cart.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6).scale(1, 0.6, 1.4).translate(-0.25 + (i % 2) * 0.5, 0.95, -0.5 + Math.floor(i / 2) * 0.9), M.hay));
-  cart.position.set(C.x - 3.2, 0, C.z + 2.4); cart.rotation.y = 0.4;
-  S.group.add(cart);
-  const labels = [];
-  const ARRIVE = 0.4, KNEEL = 0.45, RISE = 0.78;
-  return {
-    group: S.group, labels, banner: null, phase: 0.55, fog: 0.012,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < RISE ? 'The sickness comes to town' : 'The doctor will not give up'),
-    focus: S.toWorld(C.x + 0.6, 1.0, C.z),
-    cam: (u) => ({ pos: S.toWorld(C.x + 4.2 - 0.8 * u, 2.1, C.z + 4.2 - 0.8 * u), look: S.toWorld(C.x, 0.8, C.z + 0.6), fov: 56 }),
-    update(t, t0, t1) {
-      if (!S.on(t, t0, t1)) return;
-      const u = clamp01((t - t0) / (t1 - t0));
-      labels.length = 0;
-      // the doctor: slow steps across the square to the pallet, kneels, works; then helps the sick man sit up
-      walk(D, V(C.x - 4, 0, C.z + 3.5), V(C.x + 0.3, 0, C.z - 0.2), ease(span(u, 0, ARRIVE)), t, 4, 0.35);
-      if (u > ARRIVE) D.root.rotation.y = Math.PI / 2;
-      const k = span(u, ARRIVE, KNEEL);
-      legPose(D, 0, -1.9 * k, 1.9 * k); legPose(D, 1, 1.05 * k, 0.52 * k);
-      D.root.position.y = -0.45 * k;
-      D.body.rotation.x = 0.4 * k;
-      D.r.g.rotation.set(u > KNEEL ? -1.1 + 0.15 * Math.sin(t * 3) : -0.4, 0, 0);
-      D.l.g.rotation.set(u > RISE ? -1.5 : -0.3, 0, 0.2);
-      // the sick man: lying, then helped up to sitting
-      const sit = ease(span(u, RISE, RISE + 0.12));
-      const P = sick.P;
-      P.root.position.set(C.x + 1.0, 0.12, C.z - 1.2);
-      P.root.rotation.order = 'YXZ';
-      P.root.rotation.set(-Math.PI / 2 * (1 - 0.75 * sit), 0, 0);
-      stride(P, 0, 0);
-      P.r.g.rotation.set(-0.2, 0, -0.1); P.l.g.rotation.set(u > RISE ? -1.2 : -0.2, 0, 0.1);
-      // the watchers keep their distance by the cart
-      watchers.forEach(({ P: W }, i) => { W.root.position.set(C.x - 2.6 + i * 0.8, 0, C.z + 1.6 + (i % 2) * 0.5); W.root.rotation.y = Math.PI * 0.75; W.r.g.rotation.set(-1.4, 0, -0.3); });
-      sick.tag.sub = u > RISE ? 'On the mend' : 'Sick';
-      labels.push(dTag, sick.tag, ...watchers.map((w) => w.tag));
-      S.follow(labels);
-    },
-  };
-}
 
 // ------------------------------------------------------------------ the hungry winter
 export function buildFamine(args) {

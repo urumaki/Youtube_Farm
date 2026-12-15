@@ -1627,18 +1627,14 @@ Add new owner decisions here.
         - `challenge`: two days. Day 1 (`challenge:letter`): a rival kingdom's letter; the King accepts. Day 2 (`challenge:champions`,
           stories/forest.js `buildChampions`): our named champion beats the rival's champion in the clearing, before the King. Owner
           2026-12-14: the letter alone made no sense without the challenge the next day. The pig's trial was dropped the same day.
-        - `banquet`: the roast boar is carried in, and the King's dogs get the feast.
-        - `dream`: the King dreams in a thought bubble, then wakes up.
-        - `deserter`: a deserter, nobody's villager, is cast out.
-        - `oath`: the newest named guards swear their oath at night.
+        - `dream`: the King dreams in a thought bubble, then wakes up. Approved by the owner 2026-12-15.
+        - `oath`: the newest named guards swear their oath at night. Approved by the owner 2026-12-15.
       - Forest clearing (stories/forest.js):
-        - `duel`: a duel at dawn, one knight wounded on the arm.
-        - `armsschool`: the school of arms; a named sergeant drills four recruits, then orders push-ups.
-        - `bridge`: a knight errant on a plank bridge tips named guards into the stream.
+        - `duel`: a duel at dawn, one knight wounded on the arm; the winner helps him to his feet.
+        - `armsschool`: the school of arms; a knight drills four recruits, sends them apart, then orders push-ups.
       - Tavern (stories/barber.js):
         - `barber`: the barber-surgeon pulls a named villager's tooth.
       - Market square (stories/square.js):
-        - `plague`: the plague doctor tends a sick villager.
         - `famine`: in a hungry winter (December to February), the King opens the royal stores.
         - `granaryfire`: a bucket chain fights a granary fire, and a named villager carries a child out of the smoke.
         - `funeral`: the old knight's funeral, nobody's villager, carried by four named guards.
@@ -1659,3 +1655,13 @@ Add new owner decisions here.
     - The lesson's slate drops the master's astronomy diagram. Now it is the story in chalk: the Founder with his flag, the
       first hut, the castle (room.js with `master: false`).
     - The pie contest's `!join` sign-up is approved.
+  - Owner 2026-12-15, after the second batch of approval renders:
+    - `dream` and `oath` are approved: no longer `draft`.
+    - Removed: `banquet` (not liked), `deserter` ("un subscriber non può mai essere un cattivo nel regno": no story makes a
+      villager of the kingdom a villain, named or not), the knight errant's `bridge`, the plague doctor (`plague`).
+    - `duel` (and the champions' duel, which shares it): the swords were held badly, the blade along the forearm. Now the
+      blade comes out of the fist (forward and up on guard). After the strike the winner steps in, reaches out his hand, and
+      pulls the loser to his feet.
+    - `armsschool`: always a knight giving the orders, a named knight if there is one, else nobody's knight in plate as
+      master-at-arms. Before the push-ups he points the recruits apart ("Spread out!"): two rows of two, each lying along
+      the row, so nobody lies inside his neighbour.

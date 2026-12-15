@@ -2322,6 +2322,7 @@ test("commissions wait behind a goal's buildings (owner 2026-11-25: the Dungeon 
   s.subscriberCount = Math.min(s.subscriberCount, 3240);
   s.unlockedTiers = s.unlockedTiers.filter((t) => t !== 'dungeon');
   s.buildings = s.buildings.filter((b) => b.id !== 'dungeon');
+  s.pendingConstruction = s.pendingConstruction.filter((p) => p.building !== 'dungeon'); // (begun on 2026-12-14)
   s.buildQueue = ['stables', 'schoolhouse', 'observatory', 'tannery'].map((id) => ({ id, tier: 'commission' }));
   const { state, diff } = advance(s, { subscribers: 3250, date: '2026-11-26' });
   const shot = diff.buildingsStarted.filter((b) => b !== 'fields' && b !== 'guardposts' && b !== 'charter_stone' && b !== 'wall2');

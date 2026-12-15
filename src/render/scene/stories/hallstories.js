@@ -3,12 +3,9 @@
 //  - challenge (its first day; the second, the champions, is forest.js buildChampions): a messenger in a rival kingdom's
 //    green and black kneels with a sealed letter; the King reads it, throws it
 //    down, draws his sword and raises it: the challenge is accepted, the hall cheers.
-//  - banquet: a long table, a roast boar carried in on a platter; the cook slips, the boar slides off the end of the table
-//    and two dogs run off with it out of the door; the King's head in his hands.
 //  - dream: night, the King asleep on the dais; in a thought bubble the castle's towers topple; he sits up with a start.
-//  - deserter: a guard who ran from his post (nobody's villager) brought in between two guards; the King points to the
-//    door: exile. He walks out alone down the carpet, his helmet left on the floor.
 //  - oath: night, candles; the newest named guards kneel in a row with their swords before them, then rise, swords up.
+// (The banquet and the deserter were dropped by the owner 2026-12-15: "un subscriber non può mai essere un cattivo nel regno".)
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
@@ -19,7 +16,6 @@ import { bubble } from './lesson.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const span = (u, a, b) => clamp01((u - a) / (b - a));
-const DOOR_Z = 10.6;
 const sideCam = (S, k = 0) => ({ pos: S.toWorld(V(1.7 - 0.4 * k, 3.1, -1.2 - 1.2 * k)), look: S.toWorld(V(0, 1.2, -7.0)), fov: 58 });
 
 /** A person walking from a to b over the share f (turned along the way), legs going while it moves. */
@@ -27,21 +23,6 @@ function walkTo(P, a, b, f, t, speed = 7) {
   P.root.position.copy(a).lerp(b, ease(f));
   P.root.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
   stride(P, f > 0 && f < 1 ? t * speed : 0, f > 0 && f < 1 ? 0.5 : 0);
-}
-
-function dog(M, color) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-  const add = (geo) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); return m; };
-  add(boxGeo(0.24, 0.24, 0.6).translate(0, 0.42, 0));
-  add(boxGeo(0.2, 0.2, 0.26).translate(0, 0.6, 0.38));
-  add(boxGeo(0.1, 0.08, 0.14).translate(0, 0.56, 0.56));
-  add(cylGeo(0.025, 0.02, 0.3, 5).rotateX(-0.8).translate(0, 0.56, -0.38));
-  const legs = [[-0.08, -0.22], [0.08, -0.22], [-0.08, 0.22], [0.08, 0.22]].map(([x, z]) => {
-    const l = new THREE.Group(); l.position.set(x, 0.3, z);
-    const m = new THREE.Mesh(boxGeo(0.06, 0.3, 0.06).translate(0, -0.15, 0), mat); l.add(m); g.add(l); return l;
-  });
-  return { g, legs };
 }
 
 // ------------------------------------------------------------------ the letter of challenge
@@ -94,79 +75,6 @@ export function buildChallenge(args) {
   };
 }
 
-// ------------------------------------------------------------------ the royal banquet
-export function buildBanquet(args) {
-  const { story, M } = args;
-  const S = hallStage(args, { crowd: [] });
-  // the long table down the carpet, the King at its head (seated on a bench end), the named guests either side
-  const T = new THREE.Group();
-  const tb = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; T.add(m); return m; };
-  tb(boxGeo(1.4, 0.08, 7.0), M.wood, 0, 0.82, -2.0);
-  for (const z of [-5.2, -2.0, 1.2]) for (const x of [-0.6, 0.6]) tb(boxGeo(0.1, 0.8, 0.1), M.woodDark, x, 0.4, z);
-  for (let i = 0; i < 10; i++) tb(cylGeo(0.12, 0.1, 0.03, 10), M.iron, (i % 2 ? 0.45 : -0.45), 0.88, -4.6 + Math.floor(i / 2) * 1.3); // plates
-  S.group.add(T);
-  S.K.root.position.set(0, 0, -6.0); S.K.root.rotation.y = 0; // at the head of the table, facing down it
-  const guests = (story.crowd || []).slice(0, 6).map((c, i) => {
-    const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
-    const s = i % 2 ? 1 : -1;
-    P.root.position.set(s * 1.05, 0, -4.6 + Math.floor(i / 2) * 1.3);
-    P.root.rotation.y = -s * Math.PI / 2;
-    S.group.add(P.root);
-    return { P, tag: { ...castTag(c), P } };
-  });
-  const cookC = story.cook || { name: null, job: 'cook' };
-  const C = castPerson(M, JOBS[cookC.job]?.color || '#e8e0cc', cookC);
-  S.group.add(C.root);
-  const cTag = { ...castTag(cookC, 'The cook'), P: C };
-  const boar = new THREE.Group();
-  const roast = new THREE.MeshStandardMaterial({ color: '#7a3e1c', roughness: 0.6 });
-  const plat = new THREE.Mesh(cylGeo(0.42, 0.38, 0.04, 16), M.iron); boar.add(plat);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 8).scale(0.9, 0.75, 1.5).translate(0, 0.2, 0), roast); boar.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8).translate(0, 0.24, 0.38), roast); boar.add(head);
-  const apple = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6).translate(0, 0.22, 0.54), M.clothRed); boar.add(apple);
-  S.group.add(boar);
-  const dogs = [dog(M, '#8a6a4a'), dog(M, '#3a3330')];
-  for (const d of dogs) S.group.add(d.g);
-  const labels = [];
-  const CARRY = 0.3, SLIP = 0.38, SLIDE = 0.55, GRAB = 0.62;
-  return {
-    group: S.group, labels, interior: true, banner: null,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < SLIP ? 'The royal banquet' : 'The dogs got the feast!'),
-    focus: S.toWorld(V(0, 1.0, -2.0)),
-    cam: (u) => ({ pos: S.toWorld(V(3.2, 3.4, 3.2 - 0.6 * u)), look: S.toWorld(V(0.2, 0.9, -2.4 + 2.5 * span(u, GRAB, 1))), fov: 60 }),
-    update(t, t0, t1) {
-      if (!S.on(t, t0, t1)) return;
-      const u = clamp01((t - t0) / (t1 - t0));
-      labels.length = 0;
-      // the cook carries the boar in from the door along the table's side, slips and goes down
-      const slip = span(u, SLIP, SLIP + 0.05);
-      walkTo(C, V(3.6, 0, 1.4), V(0.95, 0, 1.2), clamp01(u / CARRY), t); // in from the side of the hall
-      if (u > SLIP) { C.root.rotation.order = 'YXZ'; C.root.rotation.x = -Math.PI / 2 * slip; C.root.position.y = 0.1 * slip; }
-      C.r.g.rotation.set(u < SLIP ? -1.5 : -2.8, 0, -0.3); C.l.g.rotation.set(u < SLIP ? -1.5 : -2.8, 0, 0.3);
-      // the boar: on the platter in his hands, onto the table, sliding down it and off the end, then dragged out by the dogs
-      if (u < SLIP) { C.r.hand.getWorldPosition(boar.position); S.group.worldToLocal(boar.position); boar.position.x -= 0.25; boar.rotation.set(0, 0, 0); }
-      else if (u < SLIDE) { const f = span(u, SLIP, SLIDE); boar.position.set(0.1, 0.88, 1.2 - 5.8 * f); boar.rotation.y = f * 3; }
-      else { const g = span(u, SLIDE, GRAB); boar.position.set(0.1 + 0.4 * g, 0.88 - 0.85 * g, -4.6 - 0.8 * g); }
-      if (u > GRAB) { const f = span(u, GRAB, 1); boar.position.set(0.5 + 1.6 * f, 0.1, -5.4 + 16 * ease(f)); boar.rotation.y = Math.PI; }
-      plat.visible = u < SLIDE;
-      // the dogs: under the table, they jump up at it and run off down the hall with it
-      dogs.forEach((d, i) => {
-        const f = span(u, GRAB, 1);
-        if (u < GRAB) { d.g.position.set(1.4 + i * 0.5, 0, -5.0 + 0.3 * i); d.g.rotation.y = -Math.PI / 2; }
-        else { d.g.position.set(0.9 + 1.6 * f + i * 0.4, 0, -5.2 + 16 * ease(f) - i * 0.5); d.g.rotation.y = 0; }
-        d.legs.forEach((l, k) => { l.rotation.x = u > GRAB ? 0.7 * Math.sin(t * 18 + k * Math.PI / 2) : 0; });
-      });
-      // the King: a knife and spoon up, waiting; then his head in his hands
-      if (u > SLIDE) { S.K.r.g.rotation.set(-2.4, 0, 0.6); S.K.l.g.rotation.set(-2.4, 0, -0.6); S.K.body.rotation.x = 0.3; }
-      else { S.K.r.g.rotation.set(-1.0, 0, 0); S.K.l.g.rotation.set(-1.0, 0, 0); S.K.body.rotation.x = 0; }
-      for (const g of guests) { g.P.r.g.rotation.set(u > SLIDE ? -0.8 : -1.0, 0, -0.4); g.P.l.g.rotation.set(u > SLIDE ? -0.8 : -0.3, 0, 0.4); }
-      S.crowdDo(t, null);
-      labels.push(S.kTag, cTag, ...guests.slice(0, 4).map((g) => g.tag));
-      S.follow(labels);
-    },
-  };
-}
-
 // ------------------------------------------------------------------ the King's dream
 export function buildDream(args) {
   const { M } = args;
@@ -213,59 +121,6 @@ export function buildDream(args) {
       S.crowdDo(t, null);
       S.kTag.sub = u > WAKE ? 'Phew!' : 'Zzz...';
       labels.push(S.kTag);
-      S.follow(labels);
-    },
-  };
-}
-
-// ------------------------------------------------------------------ the deserter
-export function buildDeserter(args) {
-  const { story, M } = args;
-  const S = hallStage(args, { crowd: story.crowd || [] });
-  const Dz = person(M, JOBS.guard.color);
-  S.group.add(Dz.root);
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.18, 0), M.iron);
-  Dz.body.add(helm);
-  const dropped = helm.clone();
-  dropped.geometry = helm.geometry.clone().translate(0, -1.18, 0);
-  S.group.add(dropped);
-  const escort = (story.guards || []).slice(0, 2).map((c, i) => {
-    const P = castPerson(M, JOBS.guard.color, c);
-    S.group.add(P.root);
-    return { P, tag: { ...castTag(c), P }, s: i ? 1 : -1 };
-  });
-  const dTag = { pos: V(0, 0, 0), title: 'A Deserter', sub: 'He left his post', P: Dz };
-  const labels = [];
-  const IN = 0.3, VERDICT = 0.5, OFF = 0.58, OUT = 0.66;
-  return {
-    group: S.group, labels, interior: true, banner: null,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < VERDICT ? 'He ran from his post' : 'Exiled from the kingdom'),
-    focus: S.toWorld(V(0, 1.4, -6.0)),
-    cam: (u) => { const k = span(u, OUT, 1); return { pos: S.toWorld(V(1.5, 2.6 + 0.6 * k, -2.4 + 4.5 * k)), look: S.toWorld(V(0, 1.3, -6.6 + 13 * ease(k))), fov: 58 }; },
-    update(t, t0, t1) {
-      if (!S.on(t, t0, t1)) return;
-      const u = clamp01((t - t0) / (t1 - t0));
-      labels.length = 0;
-      // marched up the carpet between the guards, kneels, the helmet taken off; then out alone, head down
-      const at = V(0, 0, -6.4);
-      if (u < IN) walkTo(Dz, V(0, 0, 3), at, u / IN, t, 5);
-      else if (u < OUT) { Dz.root.position.copy(at); Dz.root.rotation.y = Math.PI; stride(Dz, 0, 0); legPose(Dz, 0, -1.9 * (u < VERDICT ? 1 : 0), 1.9 * (u < VERDICT ? 1 : 0)); }
-      else walkTo(Dz, at, V(0, 0, DOOR_Z + 0.5), span(u, OUT, 1), t, 4);
-      Dz.body.rotation.x = u > IN && u < OUT ? 0.35 : u > OUT ? 0.25 : 0;
-      Dz.root.position.y = u > IN && u < VERDICT ? -0.45 : 0;
-      helm.visible = u < OFF; dropped.visible = u >= OFF;
-      dropped.position.set(0.35, 0.2, -6.2);
-      Dz.root.visible = span(u, OUT, 1) < 0.97;
-      for (const e of escort) {
-        if (u < IN) walkTo(e.P, V(e.s * 0.8, 0, 3.4), V(e.s * 0.8, 0, -6.0), u / IN, t, 5);
-        else { e.P.root.position.set(e.s * 0.8, 0, -6.0); e.P.root.rotation.y = Math.PI; stride(e.P, 0, 0); }
-        e.P.r.g.rotation.set(-0.35, 0, 0);
-      }
-      S.K.r.g.rotation.set(u > VERDICT ? -1.55 : -0.3, 0, 0); // the arm out to the door
-      S.K.l.g.rotation.set(-0.3, 0, 0.15);
-      S.crowdDo(t, u > VERDICT ? 'gasp' : null);
-      dTag.sub = u > VERDICT ? 'Exiled' : 'He left his post';
-      labels.push(S.kTag, dTag, ...escort.map((e) => e.tag));
       S.follow(labels);
     },
   };
