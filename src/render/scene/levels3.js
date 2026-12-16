@@ -114,8 +114,12 @@ const SCHOLAR = [
 // ---- the hunter: longbow, cap, horn and quiver, then the hounds and the lodge ----
 const HUNTER = [
   { name: 'a yew longbow on the back', kind: 'W', wear(P, M) {
-    const g = tagged(group(P.body), 1); g.position.set(0, 0.3, -0.24); g.rotation.z = 0.55;
-    mesh(new THREE.TorusGeometry(0.85, 0.022, 5, 18, 1.4).rotateZ(Math.PI / 2 - 0.7), mat(M, '#8a5a2a'), g);
+    const g = tagged(group(P.body), 1); g.position.set(0, 0.5, -0.37); g.rotation.z = 0.5;
+    // a stave as long as he is tall across the back, its string taut (owner 2026-12-16: it lay flat behind the neck, hardly seen)
+    const R = 1.1, A = 0.75, X = R * Math.cos(A);
+    mesh(new THREE.TorusGeometry(R, 0.03, 6, 24, 2 * A).rotateZ(-A).translate(-X, 0, 0), mat(M, '#c98f4a'), g);
+    mesh(cylGeo(0.008, 0.008, 2 * R * Math.sin(A), 4), mat(M, '#f1e9d6'), g);
+    mesh(cylGeo(0.042, 0.042, 0.2, 8).translate(R - X, 0, 0), mat(M, '#5a2f1c'), g); // the leather grip
   } },
   { name: 'a fur cap', kind: 'W', wear(P, M) {
     onHat(P);

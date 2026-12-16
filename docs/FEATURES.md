@@ -1174,7 +1174,11 @@ Add new owner decisions here.
   - When the shots that share the time would get under 1.9 s each, the everyday scene (`ambient`) is dropped (`MIN_SHARED`).
   - Requests (`requests.js`): cleric is the priest, arsonist the prisoner; bringing or sharing bread asks for no baker; a trade
     called out to somebody ("your services") is no request.
-  - Test: `npm run render -- --day 2026-12-15 --stills 10.7,11.6,12.1,12.8,14,18.2,19,23.2`.
+  - The rest of that look (owner 2026-12-16, "Sì, correggili"): the Mine's adit is dark up to the lintel and its torch hangs on
+    the right post (`buildings.js` `mine`); from high up (wide shot, end card, flights) every house is drawn in full detail
+    (`main.js`, `updateLod`; about 1 s more a frame); no sheet between the camera and the face of the one hanging the washing
+    (`everyday.js`); the hunter's level 1 longbow is a whole stave with its string across the back (`levels3.js`).
+  - Test: `npm run render -- --day 2026-12-15 --stills 1.5,10.7,11.6,12.1,12.8,14,18.2,19,23.2,25.5,29`.
 - The rest of the critic's list (owner 2026-12-14, "continua poi correggendo gli errori restanti"):
   - Name tags never cover the counter in the opening (the top 430 px of the safe area) nor the banner ("Level 1: ..." was
     under the villager's tag), nor the day and the weather: `overlay.js` `floor`, the highest a tag's top edge may go; a big label moves down to it, a

@@ -732,7 +732,9 @@ function applyFrame(ctx, t) {
   life.update(t, { night, camera, wind: [1, 0.35], viewportH: renderer.domElement.height });
   life.hideGuards(quiet || empty || !!ctx.galleryQuiet);
   life.hideWalkers(empty);
-  houses.updateLod(camera);
+  // from high up every house in full detail (owner 2026-12-16: in the wide shot whole blocks turned from plain boxes to
+  // houses as the camera moved; about 1 s more a frame)
+  houses.updateLod(camera, ev.flying || ev.section === 'wide' || ev.section === 'cta' ? Infinity : undefined);
   nature.updateLod(camera);
   env.composer.render();
   overlay?.update(t, ev, camera);

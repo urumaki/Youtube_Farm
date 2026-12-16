@@ -105,7 +105,8 @@ export function buildLaundry({ w, M, hero }) {
   group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: '#d8cfb8' })));
   const sheets = ['#f1ece0', '#b5476b', '#e9e3d2', '#3f6b8a', '#e3b23c'].map((c, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.75).translate(0, -0.37, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.9 }));
-    m.position.copy(a).lerp(b, 0.12 + i * 0.19);
+    // (a gap in the line between the camera and the one hanging it: owner 2026-12-16, a sheet hung over her face)
+    m.position.copy(a).lerp(b, [0.1, 0.25, 0.4, 0.55, 0.91][i]);
     m.rotation.y = frame.rotation.y;
     m.castShadow = true;
     group.add(m);

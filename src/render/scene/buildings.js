@@ -338,7 +338,7 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     const rock = (r, x, y, z, sx = 1, sy = 1, sz = 1) => b.add('crag', new THREE.DodecahedronGeometry(r, 0).scale(sx, sy, sz), x, y, z);
     rock(7, 0, 1.5, -5.5, 1.5, 0.9, 0.8); rock(5, -7.5, 0.5, -4.5, 1.1, 0.9, 1); rock(5, 7.5, 0.8, -5, 1.1, 1, 1);
     rock(4, -3, 5.8, -7); rock(4, 4, 5.2, -7.5);
-    b.add('window', boxGeo(2.4, 2.8, 0.3), 0, 1.4, 0.15); // the dark of the adit
+    b.add('window', boxGeo(2.6, 3.2, 0.3), 0, 1.6, 0.15); // the dark of the adit, up behind the lintel and the posts (owner 2026-12-16: a pale strip of rock showed under the lintel)
     for (const x of [-1.4, 1.4]) b.add('woodDark', boxGeo(0.35, 3.2, 0.35), x, 1.6, 0.4);
     b.add('woodDark', boxGeo(3.6, 0.45, 0.5), 0, 3.3, 0.4);
     for (const x of [-0.5, 0.5]) b.add('wood', boxGeo(0.25, 0.08, 8), x, 0.06, 4.4);
@@ -353,7 +353,9 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     b.add('woodDark', boxGeo(0.1, 0.6, 0.1), -5.6, 1.35, 3.25);
     b.add('iron', cylGeo(0.03, 0.03, 1.2, 4), -7, 1.0, 3.25);
     b.add('wood', cylGeo(0.3, 0.25, 0.5, 10), -7, 0.65, 3.25);
-    out.lights.push([0, 3.0, 0.8]);
+    // a torch in an iron bracket on the right post (owner 2026-12-16: the flame hung under the lintel on nothing)
+    for (const y of [1.95, 2.3]) b.add('iron', boxGeo(0.2, 0.06, 0.2), 1.4, y, 0.65);
+    out.lights.push([1.4, 2.5, 0.74]); // (the torch itself: life.js)
     out.focusH = 3;
   },
   market(b, lot, out, ctx) {
