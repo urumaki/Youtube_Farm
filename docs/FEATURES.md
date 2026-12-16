@@ -1164,6 +1164,17 @@ Add new owner decisions here.
   (`visit.js`: the sheaf went through the guest's head). Tests: "villagers introduced today" (`tests/sim.test.js`), "the
   worn pieces go on the rig" (`tests/levels.test.js`); `npm run render -- --real --subs N --gallery
   "farmer:hoe+tailor:visit,miller+farmer:grain,guard@1:walls" --gallery-times 1.5,2.1,2.6` and `--stills 23`.
+- From a look at day 61's video and its comments (owner 2026-12-16):
+  - The hunt: two viewers asked how the hunter could miss from there. The arrow hits and stays in the animal, which goes down
+    (`work.js`, `case 'stag'`); the cycle no longer starts again inside the shot; the camera stands over the hunter's shoulder
+    with the animal in the frame from the start (`timeline.js` `orbitPose`).
+  - Hoods are open over the face (`outfits.js` `HATS.hood`); the arrowheads sit in the quiver; the caravan's walkers move
+    their legs; no name tag over the coin card; a finished building is whole by mid-shot and its tag says "Final touches"
+    until the bar is full, then "Completed!"; the credits say "and N more named villagers".
+  - When the shots that share the time would get under 1.9 s each, the everyday scene (`ambient`) is dropped (`MIN_SHARED`).
+  - Requests (`requests.js`): cleric is the priest, arsonist the prisoner; bringing or sharing bread asks for no baker; a trade
+    called out to somebody ("your services") is no request.
+  - Test: `npm run render -- --day 2026-12-15 --stills 10.7,11.6,12.1,12.8,14,18.2,19,23.2`.
 - The rest of the critic's list (owner 2026-12-14, "continua poi correggendo gli errori restanti"):
   - Name tags never cover the counter in the opening (the top 430 px of the safe area) nor the banner ("Level 1: ..." was
     under the villager's tag), nor the day and the weather: `overlay.js` `floor`, the highest a tag's top edge may go; a big label moves down to it, a
@@ -1359,8 +1370,8 @@ Add new owner decisions here.
   cook ladles stew and holds out a bowl at a market stall (`cook:stall`), the butcher chops under hanging hams at one
   (`butcher:stall`; two stall scenes in one video never share a stall, `stallOf`); the hunter shoots at a boar or a stag in a
   clearing outside the Second Wall (`hunter:boar`/`stag`, `huntSpot` in `wall.js`: out from the wall's northernmost corner past
-  every plot, lot, field and road; no trees there, `nature.js`); the arrow lands short and the animal bolts (`once`: one
-  shot per scene, from the shot's start); the falconer in the same clearing, his falcon flying a low loop in front of him and back to the glove, always in the
+  every plot, lot, field and road; no trees there, `nature.js`); the arrow hits and the animal goes down (owner 2026-12-16; `once`: one
+  shot per scene, from the shot's start, the end pose held); the falconer in the same clearing, his falcon flying a low loop in front of him and back to the glove, always in the
   picture (`falconer:meadow`, own side camera, one flight from the shot's start); the shepherd at the gate of a sheep pen on the grass beyond the fields
   (`shepherd:pen`); the tanner with a long rack of hides drying behind him; the engineer checks a plan on a parchment in front
   of a building going up (`engineer:site`, only while something other than the wall is under construction). Every jester

@@ -394,7 +394,7 @@ export const JOB_SCENES = {
   // there (`torches`); the rat catcher chases rats in an alley between two houses; the chimney sweep sweeps a flue from a
   // fireplace inside a house (room.js); the cook ladles stew and holds out a bowl at a market stall, the butcher chops at
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
-  // lands short and the animal runs off (nobody gets hurt, `once`: one shot per scene); the shepherd leans on the gate of
+  // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
   'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, turn: Math.PI / 2, radius: 7.4 },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6 },
@@ -1886,11 +1886,12 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       return new THREE.Vector3(0, 1.17, 0.75);
     }
     case 'boar':
-    case 'stag': { // an animal at the edge of the trees: it grazes, the arrow lands short, it bolts (nobody gets hurt)
+    case 'stag': { // an animal at the edge of the trees: it grazes, looks up, the arrow hits it behind the shoulder, it goes down
       const d = new THREE.Vector3(-Math.cos(1.3), 0, Math.sin(1.3));
       const c = new THREE.Vector3(-0.26, 0, 0.92).addScaledVector(d, 5.4);
       const beast = new THREE.Group();
       beast.position.copy(c);
+      beast.rotation.order = 'YXZ';
       beast.rotation.y = Math.atan2(d.x, d.z);
       holder.add(beast);
       const hide = new THREE.MeshStandardMaterial({ color: kind === 'boar' ? '#3b2c22' : '#8a5a34', roughness: 0.9 });
@@ -1971,22 +1972,30 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
           return leg;
         });
       }
-      // the arrow lands in the grass a little short of the animal; then it turns and bolts toward the trees
-      const hit = 0.62;
+      // Owner 2026-12-16 (it used to land short and the animal bolted: two viewers asked how he could miss from there): the
+      // arrow hits it behind the shoulder and stays there; its legs give way and it rolls on its side, away from the hunter
+      const hit = 0.62, SX = boar ? -0.22 : -0.28, SY = boar ? 0.6 : 1.04, SIDE = boar ? 0.34 : 0.2;
+      const stuck = arrowGroup(M);
+      stuck.rotation.y = Math.PI / 2; // along the shot (+z, away from the hunter)
+      stuck.position.set(SX, SY, -SIDE - 0.62);
+      beast.add(stuck);
       anim.push((t, cyc) => {
-        const u = cyc - Math.floor(cyc), run = u > hit + 0.03 ? (u - hit - 0.03) / (1 - hit) : 0;
-        beast.position.copy(c).addScaledVector(d, run * run * 9 + run * 2);
-        beast.rotation.y = Math.atan2(d.x, d.z) + Math.min(1, run * 5) * (Math.PI / 2); // head away from the hunter
-        beast.position.y = run > 0 ? 0.12 * Math.abs(Math.sin(t * 14)) : 0;
-        if (boar) head.rotation.z = run > 0 ? -0.2 : 0.45 + 0.2 * Math.sin(t * 1.6); // grazing, head down
-        else { // the stag grazes muzzle in the grass, throws its head up just before the arrow lands, then runs head high
-          const graze = run > 0 ? 0 : Math.min(1, Math.max(0, (hit - 0.04 - u) / 0.1));
-          neck.rotation.z = graze * (2.15 + 0.06 * Math.sin(t * 5)) + (run > 0 ? 0.35 : 0);
-          poll.rotation.z = -graze * 1.05 - (run > 0 ? 0.3 : 0);
+        const u = cyc - Math.floor(cyc);
+        const buckle = ease(THREE.MathUtils.clamp((u - hit) / 0.09, 0, 1)), roll = ease(THREE.MathUtils.clamp((u - hit - 0.06) / 0.14, 0, 1));
+        stuck.visible = u >= hit;
+        beast.position.copy(c).addScaledVector(d, 0.12 * buckle);
+        beast.rotation.x = 1.45 * roll;
+        beast.position.y = -0.3 * SY * buckle * (1 - roll) + (boar ? 0.3 : 0.2) * roll;
+        if (boar) head.rotation.z = u >= hit ? 0.3 * roll : 0.45 + 0.2 * Math.sin(t * 1.6); // grazing, head down
+        else { // the stag grazes muzzle in the grass and throws its head up just before the arrow hits
+          const graze = u >= hit ? 0 : Math.min(1, Math.max(0, (hit - 0.04 - u) / 0.1));
+          neck.rotation.z = graze * (2.15 + 0.06 * Math.sin(t * 5)) + 0.5 * roll;
+          poll.rotation.z = -graze * 1.05;
         }
-        legs.forEach((leg, i) => { leg.rotation.z = run > 0 ? 0.7 * Math.sin(t * 16 + (i % 2) * Math.PI + (i > 1 ? 1 : 0)) : 0; });
+        legs.forEach((leg, i) => { leg.rotation.z = (i > 1 ? -0.5 : 0.6) * buckle * (1 - 0.6 * roll); });
       });
-      return c.clone().addScaledVector(d, -0.75).setY(0.05);
+      // (the shot's line, from the hunter to the spot behind the shoulder: the animal's own x axis is across it)
+      return c.clone().addScaledVector(new THREE.Vector3(d.z, 0, -d.x), SX).addScaledVector(d, -SIDE).setY(SY);
     }
     case 'pen': { // a pen of split rails with sheep in it, the shepherd at the gate
       const P0 = [-2.3, 0.6], P1 = [2.3, 4.6];
@@ -2231,8 +2240,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     net.position.copy(impact);
     group.add(net);
   }
-  // a scene that happens once (the hunter's one shot) starts its cycle as the shot starts
-  const offset = cfg.once ? cfg.period * 0.05 - t0 : rand01(seed, 'work', id) * cfg.period;
+  // a scene that happens once (the hunter's one shot) starts its cycle as the shot starts, the bow about to be drawn
+  const offset = cfg.once ? cfg.period * 0.16 - t0 : rand01(seed, 'work', id) * cfg.period;
   // Owner 2026-11-25: a clock with some life in it. Every stroke a little longer or shorter and a little higher or lower, and now and
   // then a pause after a stroke (a hand to the brow, a stretch of the back, a look round). Strokes, particles and sounds follow it.
   const LIVE = !cfg.once && !cfg.archer && !cfg.errand && !cfg.adit && !cfg.sleep && !cfg.carry && !cfg.dance && !cfg.juggle && !cfg.net
@@ -2262,6 +2271,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       : lerp(-0.5, -0.1, ease((u - cfg.hit - 0.05) / (0.95 - cfg.hit))));
   const pose = (t) => {
     let c = (t + offset) / cfg.period, amp = 1;
+    if (cfg.once) c = Math.min(0.999, Math.max(0, c)); // (owner 2026-12-16: the stag came back and grazed again at the end of the shot)
     if (cyc) { const ck = clock(t); c = ck.q.k + ck.u; amp = ck.q.amp; }
     const k = Math.floor(c), u = c - k;
     const cfgRaise = cfg.raise, R = down + (cfgRaise - down) * amp;
@@ -2391,7 +2401,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     update(t) {
       P.l.g.rotation.set(0, 0, 0); P.body.rotation.set(0, 0, 0); if (P.legs2) P.body.position.set(0, 0.62, 0); // life() adds to a fresh pose
       const { a, k: cycleK, u: cycleU } = pose(t);
-      const c = cyc ? cycleK + cycleU : (t + offset) / cfg.period;
+      const c = cyc || cfg.once ? cycleK + cycleU : (t + offset) / cfg.period;
       // facing the work again (a visitor turns the worker round, visit.js)
       P.root.rotation.y = 0;
       P.r.g.position.x = 0.3;
@@ -2427,9 +2437,9 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         archer.nocked.position.set(nock.x, nock.y, 0);
         // in flight from the loose to the hit, then stuck in the target until the next one is drawn
         const q = THREE.MathUtils.clamp((u - 0.55) / (cfg.hit - 0.55), 0, 1);
-        archer.flying.visible = u >= 0.55;
+        archer.flying.visible = u >= 0.55 && !(cfg.once && u >= cfg.hit); // (in the animal from then on)
         const from = group.worldToLocal(P.body.localToWorld(w.set(-0.25, 0.85, 0))).clone();
-        const jitter = (rand01(seed, 'arrow', id, cycleK) - 0.5) * 0.3;
+        const jitter = cfg.once ? 0 : (rand01(seed, 'arrow', id, cycleK) - 0.5) * 0.3;
         // the nock stops short of the target so that only the head is in the straw
         const end = v.set(-Math.cos(1.3), 0, Math.sin(1.3)).multiplyScalar(-0.62).add(impact).add(w.set(jitter, jitter * 0.7, 0));
         archer.flying.position.copy(from).lerp(end, q);

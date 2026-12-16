@@ -50,8 +50,9 @@ const HATS = {
   coif: (O, mat = O.linen) => [[new THREE.SphereGeometry(0.188, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1, 1.05, 1.05).translate(0, 1.05, -0.01), mat]],
   knit: (O, mat) => [[new THREE.SphereGeometry(0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.25, 1).translate(0, 1.12, 0), mat],
     [cylGeo(0.195, 0.195, 0.06, 14).translate(0, 1.13, 0), mat]],
-  // a hood, its point falling back, and the short cape on the shoulders
-  hood: (O, mat) => [[new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.62).scale(1.02, 1.12, 1.08).translate(0, 1.05, -0.02), mat],
+  // a hood, its point falling back, and the short cape on the shoulders (tipped back, open over the face: owner 2026-12-16,
+  // the miner under "IS THIS YOU?" was a grey ball)
+  hood: (O, mat) => [[new THREE.SphereGeometry(0.2, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62).rotateX(-0.8).scale(1.02, 1.12, 1.08).translate(0, 1.05, -0.02), mat],
     [new THREE.ConeGeometry(0.07, 0.34, 8).rotateX(-1.9).translate(0, 1.18, -0.3), mat], [cylGeo(0.2, 0.33, 0.24, 14).translate(0, 0.8, 0), mat]],
   // the executioner's hood, down over the face
   executioner: (O) => [[new THREE.ConeGeometry(0.31, 0.74, 12).translate(0, 1.16, 0), O.black]],
@@ -84,7 +85,7 @@ const mailCollar = (O) => [[cylGeo(0.2, 0.27, 0.16, 14).translate(0, 0.86, 0), O
 // a letter satchel at the left hip, its strap across the chest from the right shoulder
 const satchel = (mat) => [[boxGeo(0.24, 0.2, 0.09).translate(-0.27, 0.3, 0.06), mat], [boxGeo(0.06, 0.7, 0.025).rotateZ(-0.66).rotateX(-0.16).translate(0, 0.5, 0.25), mat]];
 const purse = (mat) => [[new THREE.SphereGeometry(0.07, 8, 6).scale(1, 1.2, 0.7).translate(0.2, 0.38, 0.18), mat]];
-const quiver = (O) => [[cylGeo(0.07, 0.06, 0.55, 8).rotateZ(0.35).translate(0.08, 0.7, -0.27), O.leather],
+const quiver = (O) => [[cylGeo(0.07, 0.06, 0.55, 8).rotateZ(-0.35).translate(0.08, 0.7, -0.27), O.leather],
   ...[-0.03, 0.02, 0.07].map((x) => [new THREE.ConeGeometry(0.03, 0.09, 4).translate(x + 0.2, 1.02, -0.27), O.feather])];
 const chain = (O, gold) => [[new THREE.TorusGeometry(0.2, 0.025, 6, 20).rotateX(Math.PI / 2 - 0.35).translate(0, 0.76, 0.06), gold],
   [new THREE.SphereGeometry(0.05, 8, 6).translate(0, 0.58, 0.26), gold]];

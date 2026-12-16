@@ -16,7 +16,8 @@ function personParts() {
   const sleeve = (sx) => cylGeo(0.075, 0.095, 0.62, 8).rotateZ(sx * 0.16).translate(sx * 0.29, 1.12, 0);
   return {
     tunic: merged([cylGeo(0.19, 0.33, 0.9, 12).translate(0, 0.98, 0), new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.25, 0.5, 0.85).translate(0, 1.42, 0), sleeve(-1), sleeve(1)]),
-    gear: merged([cylGeo(0.075, 0.085, 0.58, 6).translate(-0.09, 0.29, 0), cylGeo(0.075, 0.085, 0.58, 6).translate(0.09, 0.29, 0), cylGeo(0.235, 0.24, 0.07, 12).translate(0, 1.08, 0),
+    leg: merged([cylGeo(0.075, 0.085, 0.58, 6).translate(0, -0.29, 0)]), // from the hip (owner 2026-12-16: the newcomers glided)
+    gear: merged([cylGeo(0.235, 0.24, 0.07, 12).translate(0, 1.08, 0),
       cylGeo(0.215, 0.2, 0.09, 12).translate(0, 1.79, 0), new THREE.ConeGeometry(0.2, 0.26, 12).translate(0, 1.96, 0),
       new THREE.SphereGeometry(0.22, 10, 8).scale(1, 1.2, 0.7).translate(0, 1.25, -0.28)]), // bundle on the back
     skin: merged([new THREE.SphereGeometry(0.17, 12, 10).scale(1, 1.1, 1).translate(0, 1.66, 0), cylGeo(0.07, 0.08, 0.12, 8).translate(0, 1.5, 0),
@@ -94,6 +95,7 @@ export function buildCaravan({ w, named, M, seed, yFn }) {
   const figures = people.map((p, i) => {
     const f = new THREE.Group();
     for (const [geo, mat] of [[parts.tunic, tunics[i]], [parts.gear, M.gear], [parts.skin, M.skin]]) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; f.add(m); }
+    f.userData.legs = [-0.09, 0.09].map((x) => { const l = new THREE.Mesh(parts.leg, M.gear); l.position.set(x, 0.58, 0); l.castShadow = true; f.add(l); return l; });
     group.add(f);
     return f;
   });
@@ -137,6 +139,7 @@ export function buildCaravan({ w, named, M, seed, yFn }) {
         const s = sHead + row * ROW + rand01(seed, 'car', i) * 0.4;
         place(figures[i], s, file * 1.05);
         figures[i].position.y += Math.abs(Math.sin(t * 7 + i)) * 0.05;
+        figures[i].userData.legs.forEach((l, j) => { l.rotation.x = (j ? -1 : 1) * 0.5 * Math.cos(t * 7 + i); });
         labels[i].pos.copy(figures[i].position).add(new THREE.Vector3(0, 2.25 + (i % 3) * 0.45, 0)); // three heights, so more tags fit
       });
       wagons.forEach((wg, k) => {

@@ -356,6 +356,10 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // time by weight
   const fixedLen = (tg) => (targets.length < 2 ? null : tg.kind === 'caravan' ? CARAVAN_SECONDS : tg.kind === 'event' ? tg.seconds ?? STORY_SECONDS : tg.levelUp ? tg.seconds : null);
   const fixedTotal = targets.reduce((a, tg) => a + (fixedLen(tg) ?? 0), 0);
+  // owner 2026-12-16 (day 61: five shots in 7 s, the narrator a shot behind): when the shots that share the time would get
+  // less than MIN_SHARED each, the scene of everyday life (no line of its own) gives its time to the others
+  const MIN_SHARED = 1.9, shared = targets.filter((tg) => fixedLen(tg) === null), idle = targets.findIndex((tg, i) => i > 0 && tg.kind === 'ambient');
+  if (idle > 0 && shared.length > 1 && (UPDATE_END - start - fixedTotal) / shared.length < MIN_SHARED) targets.splice(idle, 1);
   const totalW = targets.reduce((a, tg) => a + (fixedLen(tg) === null ? tg.weight || 1 : 0), 0);
   let tc = start;
   for (const tg of targets) {
@@ -468,7 +472,9 @@ function orbitPose(tg, u) {
     // at work in the croft: the camera stands on the open side, the house behind as a backdrop
     const R = tg.radius, e = ease(u);
     let a, r, h, lookY;
-    if (tg.camStyle === 'push') { a = tg.away + 0.3 - 0.4 * u; r = R * (1.4 - 0.65 * e); h = 3.4 - 2.1 * e; lookY = -0.35 + 0.25 * e; } // from wide and high, a dolly in to a close shot
+    // over the hunter's shoulder, the animal beside him in the frame from the start (owner 2026-12-16: it came in late)
+    if (tg.variant === 'stag' || tg.variant === 'boar') { a = tg.away - 0.38 - 0.14 * u; r = R; h = 1.7; lookY = -0.1; }
+    else if (tg.camStyle === 'push') { a = tg.away + 0.3 - 0.4 * u; r = R * (1.4 - 0.65 * e); h = 3.4 - 2.1 * e; lookY = -0.35 + 0.25 * e; } // from wide and high, a dolly in to a close shot
     else if (tg.camStyle === 'reveal') { a = tg.away - 0.55 + 0.85 * e; r = 2.7 + (R - 2.7) * e; h = 0.75 + 1.0 * e; lookY = -0.4 + 0.3 * e; } // close on the hands, pulling back to show the scene
     else if (tg.camStyle === 'low') { a = tg.away + 0.75 - 1.5 * u; r = R * 0.8; h = 0.1; lookY = 0.35; } // low angle, tracking past
     else { a = tg.away + 0.45 - 0.9 * u; r = R; h = 1.7; lookY = -0.1; }
@@ -558,7 +564,7 @@ export function evaluate(plan, t) {
       const p = t < tg.t0 ? 0 : t > tg.t1 ? 1 : ease(Math.min(1, (t - tg.t0) / ((tg.t1 - tg.t0) * 0.82)));
       out.progress.set('h' + tg.id, p);
     } else if (tg.kind === 'building') {
-      out.progress.set('b' + tg.id, t < tg.t0 ? 0 : ease(Math.min(1, (t - tg.t0) / ((tg.t1 - tg.t0) * 0.8))));
+      out.progress.set('b' + tg.id, t < tg.t0 ? 0 : ease(Math.min(1, (t - tg.t0) / ((tg.t1 - tg.t0) * (tg.completed ? 0.5 : 0.8))))); // (finished by mid-shot, then seen whole)
     }
   }
   out.camera = pose;

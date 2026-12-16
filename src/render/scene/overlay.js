@@ -78,7 +78,7 @@ const CSS = `
 #ov .tag.me,#ov .label.me{border-color:#ffd35a;box-shadow:0 0 0 4px #c4302b,0 0 30px 8px rgba(255,211,90,.85)}
 `;
 
-const STR = { villagers: 'VILLAGERS', villager: 'VILLAGER', day: 'Day', more: (n) => `+${n} more homes`, until: (n, g) => `<b>${n}</b> more villager${n === 1 ? '' : 's'} until <b>${g}</b>`, cta1: 'Subscribe to', cta2: 'become a villager', btn: 'SUBSCRIBE', cmt: 'Comment to name a villager', credits: 'The villagers', others: (n) => `and ${n} more villager${n === 1 ? '' : 's'}`, realm: 'SUBSCRIBER KINGDOM', weather: { clear: 'Clear skies', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow' }, none: 'No change today' };
+const STR = { villagers: 'VILLAGERS', villager: 'VILLAGER', day: 'Day', more: (n) => `+${n} more homes`, until: (n, g) => `<b>${n}</b> more villager${n === 1 ? '' : 's'} until <b>${g}</b>`, cta1: 'Subscribe to', cta2: 'become a villager', btn: 'SUBSCRIBE', cmt: 'Comment to name a villager', credits: 'The villagers', others: (n) => `and ${n} more named villager${n === 1 ? '' : 's'}`, realm: 'SUBSCRIBER KINGDOM', weather: { clear: 'Clear skies', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow' }, none: 'No change today' };
 
 export function createOverlay(root, data) {
   const s = STR;
@@ -230,6 +230,7 @@ export function createOverlay(root, data) {
           const p = el.span.from + (el.span.to - el.span.from) * (ev.progress.get('b' + tg.id) ?? 1);
           el.querySelector('.prog i').style.width = `${(p * 100).toFixed(1)}%`;
           el.querySelector('.prog b').textContent = `${Math.round(p * 100)}%`;
+          if (tg.completed) el.querySelector('.s').textContent = p > 0.995 ? label.sub : 'Final touches'; // (owner 2026-12-16: "Completed!" over a bar at 60%)
         }
         const wEl = el.offsetWidth, hEl = el.offsetHeight;
         const sw = W - SAFE.left - SAFE.right, sh = H - SAFE.top - SAFE.bottom;
@@ -291,6 +292,8 @@ export function createOverlay(root, data) {
           const wEl = el.offsetWidth, hEl = el.offsetHeight;
           const cx = Math.min(sw - wEl / 2, Math.max(wEl / 2, it.x));
           if (it.y - hEl < floor) { el.style.display = 'none'; return; }
+          // no name over the coin card (owner 2026-12-16: the cathedral's tags hid it)
+          if (coins.style.opacity > 0 && it.y > coins.offsetTop - 8 && it.y - hEl < coins.offsetTop + coins.offsetHeight && Math.abs(cx - coins.offsetLeft - coins.offsetWidth / 2) < (coins.offsetWidth + wEl) / 2) { el.style.display = 'none'; return; }
           if (placed.some((p) => Math.abs(p.x - cx) < (p.w + wEl) / 2 - 6 && Math.abs(p.y - it.y) < hEl - 4)) { el.style.display = 'none'; return; }
           if (first && Math.abs(first.x - cx) < (first.w + wEl) / 2 && it.y > first.y - first.h - 4 && it.y - hEl < first.y + 4) { el.style.display = 'none'; return; }
           placed.push({ x: cx, y: it.y, w: wEl });
