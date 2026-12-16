@@ -286,7 +286,7 @@ export function planDay(s, prev, diff) {
   s.featured = diff.featured;
   // owner 2026-12-01: the signs bought ("!buy sign"), shown from the day after, two a day (stories/sign.js)
   diff.signs = takeover ? [] : signsToShow(s);
-  // owner 2026-12-02: the trade levels bought, in what the signs left of the two shots a day (stories/level.js)
+  // owner 2026-12-02: the trade levels bought, one a day, in what the signs left of the two shots a day (stories/level.js)
   diff.levels = takeover ? [] : levelsToShow(s, SIGNS_A_DAY - diff.signs.length);
   markShown(s, diff.featured);
   diff.scenes = planScenes(s, { featured: diff.featured, tavern, church, avoidJobs: diff.avoidJobs, buildingShots: Math.min(2, shownBuildings), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });

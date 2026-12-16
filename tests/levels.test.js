@@ -59,7 +59,7 @@ test('levels: the level stays with the villager; an apprentice shows the trade t
   assert.equal(levelOf(s, 99), 0);
 });
 
-test('levels: the shots, from the next day, shared with the signs (2 a day), highest level first, a week at most', async () => {
+test('levels: the shots, from the next day, one a day (owner 2026-12-16), highest level first, two weeks at most', async () => {
   const { HAS_LADDER } = await import('../src/sim/levels.js');
   let s = kingdom(['UCa', 'UCb', 'UCc', 'UCd']);
   const ids = ['UCa', 'UCb', 'UCc', 'UCd'].map((a) => idOf(s, a));
@@ -76,12 +76,15 @@ test('levels: the shots, from the next day, shared with the signs (2 a day), hig
   assert.equal(r.diff.signs.length, 1);
   assert.deepEqual(r.diff.levels.map((x) => [x.id, x.level, x.job]), [[ids[1], 3, 'fisherman']]);
   r = advance(r.state, { subscribers: 40, date: day(6) });
-  assert.deepEqual(r.diff.levels.map((x) => x.id), [ids[0], ids[2]].slice(0, 2), 'then the level 1s, oldest first');
-  assert.ok(!r.diff.levels.some((x) => x.id === ids[3]), 'no ladder yet: no shot');
-  // a purchase not shown within 7 days leaves the queue
+  assert.deepEqual(r.diff.levels.map((x) => x.id), [ids[0]], 'then the level 1s, one a day, oldest first');
+  r = advance(r.state, { subscribers: 40, date: day(7) });
+  assert.deepEqual(r.diff.levels.map((x) => x.id), [ids[2]], 'the other the day after');
+  r = advance(r.state, { subscribers: 40, date: day(8) });
+  assert.deepEqual(r.diff.levels, [], 'no ladder yet: no shot');
+  // a purchase not shown within two weeks leaves the queue
   s = r.state;
-  s.names[ids[0]].level = 5; s.names[ids[0]].levelDay = s.day - 8; delete s.names[ids[0]].levelShown;
-  r = advance(s, { subscribers: 40, date: day(7) });
+  s.names[ids[0]].level = 5; s.names[ids[0]].levelDay = s.day - 14; delete s.names[ids[0]].levelShown;
+  r = advance(s, { subscribers: 40, date: day(9) });
   assert.ok(!r.diff.levels.some((x) => x.id === ids[0]));
 });
 

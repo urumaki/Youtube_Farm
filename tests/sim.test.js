@@ -2593,3 +2593,14 @@ test('news from the kingdom (owner 2026-12-08): on the day the owner set, a cut 
   assert.ok(!has(r1) && !has(r2));
   assert.ok(has(r3));
 });
+
+test('requests: bread for others, a trade called out to, a cleric, an arsonist (owner 2026-12-16, comments of day 61 paraphrased)', async () => {
+  const { wantsFromText } = await import('../src/sim/requests.js');
+  assert.deepEqual(wantsFromText("I'd like to bring the workers some fresh bread, they must be hungry"), wantsFromText('they must be hungry'), 'bringing bread is no baker');
+  assert.deepEqual(wantsFromText('I would like to bake bread'), ['baker']);
+  assert.deepEqual(wantsFromText('Mercenary! I lead the rebels and we need your services against the king'), []);
+  assert.deepEqual(wantsFromText('Mercenary! please'), ['mercenary']);
+  assert.deepEqual(wantsFromText('mercenary, at your service'), ['mercenary']);
+  assert.deepEqual(wantsFromText('I want to be a cleric or maybe an outlaw'), ['priest', 'prisoner']);
+  assert.deepEqual(wantsFromText('may I be an arsonist'), ['prisoner']);
+});

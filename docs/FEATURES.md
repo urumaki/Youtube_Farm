@@ -108,7 +108,8 @@ Add new owner decisions here.
     plant, a cat asleep on the bed, a lamp, an armchair, a tea set, a painting of the sea, a little chandelier; the shot then looks straight in through the bars, not along them). The spec's
     toolsmith, warrior, weaver, chronicler, reeve, mayor, admiral and weirdo are folded into other trades (`tiers.js` MERGED):
     nobody has those jobs, so they get no ladder. Every trade now has its ten (an apprentice wears the trade they wait for). From the next day, sharing the signs' two shots a day (signs first, then the
-    highest level, then the oldest purchase, within 7 days: `levelsToShow`, `diff.levels`), a 3.6 s shot of the villager
+    highest level, then the oldest purchase, within 14 days: `levelsToShow`, `diff.levels`; owner 2026-12-16, two hunters
+    levelled up back to back on day 61: one upgrade a video at most, `LEVELS_A_DAY`, the others wait), a 3.6 s shot of the villager
     at work where the piece shows best (`levelVariant`), the banner "Level n: <piece>", the narrator "A <trade> reaches
     level n: <piece>!" (never the name); that villager is not at work again that day. Owner 2026-12-11 (days 56-57: two
     levels the same day, the narrator spoke of the peel over the guard's spear): the shots go in the order of `diff.levels`,

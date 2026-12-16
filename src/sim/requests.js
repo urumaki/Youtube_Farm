@@ -44,7 +44,7 @@ const KEYWORDS = [
   [/craftsman|craftsmen|craftm[ae]n|artisan|artigian/, 'craftsman'],
   [/carpenter|\bbuilder|falegname|carpentiere|wood\s*worker|\bcarvers?\b|shipwright|ship\s*builder|furniture\s*maker|\bjoiner|cabinet\s*maker/, 'carpenter'],
   [/\b(arch)?bishop|vescovo/, 'bishop'],
-  [/\bpriest|\bpreist|\bmonk|\bfriar|monaster|monastic|\bdeacon|\bnun\b|religious figure|prete|frate|monaco/, 'priest'],
+  [/\bpriest|\bpreist|\bclerics?\b|\bclergy|\bmonk|\bfriar|monaster|monastic|\bdeacon|\bnun\b|religious figure|prete|frate|monaco/, 'priest'],
   [/\bbaker|\bbakler|\bbread|\bbake|fornaio|\bpane\b/, 'baker'],
   [/\bmill(er)?\b|mugnaio|mulino/, 'miller'],
   [/fisher|\bfish|pescator|\bpesca|harbou?r|\bdocks?\b|\bporto\b/, 'fisherman'],
@@ -113,7 +113,7 @@ const KEYWORDS = [
   // owner 2026-10-29, from "a minor in the cave" and "I be mining" ("mine" alone is the word for mine, not a request;
   // 2026-11-04: "the mine worker", "a mine builder")
   // owner 2026-11-04: a thief, a bandit, a usurper... asks for a cell in the Dungeon (from 3250; before, an apprentice)
-  [/\bthie(f|ves)|\brobbers?\b|\brob\b|\bbandits?\b|brigand|criminal|\boutlaws?\b|\bcrooks?\b|pickpocket|burglar|smuggler|highwayman|\bpoacher|usurper|traitor|dissident|assassin|\bsteal(ing)?\b|\bprisoner|\bconvict\b|\bjail\b|\bgaol\b|\bdungeon\b|\bladr[oi]\b|brigant|\bbandit[oi]\b|criminal[ei]|fuorilegge|usurpator|traditor|prigionier|galeott|carcerat/, 'prisoner'],
+  [/\bthie(f|ves)|\brobbers?\b|\brob\b|\bbandits?\b|brigand|criminal|\boutlaws?\b|\bcrooks?\b|pickpocket|burglar|smuggler|highwayman|\bpoacher|usurper|traitor|dissident|assassin|\bsteal(ing)?\b|\barson(ist)?\b|\bprisoner|\bconvict\b|\bjail\b|\bgaol\b|\bdungeon\b|\bladr[oi]\b|brigant|\bbandit[oi]\b|criminal[ei]|fuorilegge|usurpator|traditor|prigionier|galeott|carcerat/, 'prisoner'],
   [/\bminers?\b|\bmining\b|\bmine\s*(worker|builder|digger|hand|labou?rer|man|men|owner)s?\b|\bowner of the mines?\b|\bminor in the (cave|mine)|\b(work|working|job|employment)\s+(in|at|down)\s+(the\s+|a\s+|your\s+)?mines?\b|\bquarry\s*man|\bpick\s*axe|minatore|miniera|cavatore/, 'miner'],
 ];
 
@@ -173,10 +173,16 @@ const NOT_ASKED = new RegExp([
   // bakers sweets... I'm glad I listened" made a hunter a baker)
   /\b(tales?|stories|story|rumou?rs?|songs?|legends?|memories)\s+(of|about)\s+(the\s+|a\s+|an\s+|our\s+)?(\w+\s+)?$/.source,
   /\b(remember|remembered|recall|miss|missed)\s+(the|a|an|our|that|those)\s+(\w+\s+)?$/.source,
+  // owner 2026-12-16, from the comments on day 61 (paraphrased): food brought to others ("I'd like to take the miners some fresh
+  // loaves and bring them bread" made a farmer a baker)
+  /\b(bring|brings|bringing|brought|deliver|delivering|share|sharing|eat|eating)\s+((the\s+|our\s+|your\s+|my\s+)?\w+\s+(?=some|more|fresh|warm|hot))?((them|some|the|a|an|my|our|more|fresh|warm|hot|good)\s+){0,3}$/.source,
 ].join('|'));
 // owner 2026-11-17: nor are the people one leads ("I will lead the peasants' militia" made a merchant a peasant: the militia is
 // the request); leading guards still asks for a guard
 const LED = /\b(lead|leading|command|commanding|rally|rallying|gather)\s+(the\s+|my\s+|our\s+|your\s+|all\s+the\s+)?$/;
+// owner 2026-12-16, day 61 (paraphrased): a job called out to someone whose services one wants ("Mercenary! The rebels need your
+// services" made a prisoner a mercenary)
+const CALLED = /^[\w-]*\s*[!,.:]/, YOUR_SERVICES = /(?<!\bat\s)\byour\s+(services?|help|aid|sword|blade)\b/;
 // a job named as someone else's ("I'll be the executioner's friend"), or as taken ("blacksmith was taken so I want priest"), is
 // no request for it (owner 2026-11-07)
 const NOT_MINE = /^[\w-]*('s|s')\s/, TAKEN = /^[\w-]*\s+(was|is|were|are)\s+(already\s+)?(taken|full|gone)\b/;
@@ -249,6 +255,7 @@ export function wantsFromText(text) {
       if (WISH.test(t.slice(Math.max(0, m.index - 60), m.index)) || ARRIVES.test(t.slice(m.index))) continue;
       if (NOW_BEFORE.test(t.slice(Math.max(0, m.index - 20), m.index)) && NOW_AFTER.test(t.slice(m.index))) continue;
       if (NOT_ASKED.test(t.slice(Math.max(0, m.index - 50), m.index)) && !JOB_AFTER.test(t.slice(m.index))) continue;
+      if (YOUR_SERVICES.test(t) && CALLED.test(t.slice(m.index)) && /(^|[.!?]\s*)((hey|hello|oh|dear|you|the|my)\s+)*$/.test(t.slice(0, m.index))) continue;
       if (job !== 'guard' && LED.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
       if (NOT_MINE.test(t.slice(m.index + m[0].length)) || TAKEN.test(t.slice(m.index + m[0].length)) || (job === 'prisoner' && OTHERS.test(t.slice(m.index)) && !ONE_OF.test(t.slice(Math.max(0, m.index - 30), m.index)))) continue;
       hits.push([JOB_OF.test(t.slice(Math.max(0, m.index - 25), m.index)) ? -1 : m.index, job, m.index]);

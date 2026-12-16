@@ -2,11 +2,13 @@
 // the next of ten levels of the villager's trade, level n for 100 x n gold (5,500 for all ten; ~1.5 years at +10 a video).
 // One level a day, only with the full price. The level belongs to the villager (names[id].level), not to the job: after a
 // job change the new trade shows the same level. The pieces of each level are drawn by src/render/scene/levels.js; the
-// day after a purchase a short shot shows the new piece (stories/level.js), two shots a day at most with the signs.
+// day after a purchase a short shot shows the new piece (stories/level.js), one a day at most (owner 2026-12-16: two
+// hunters levelled up one after the other), and two with the signs.
 import { goldOf, spend } from './coins.js';
 
 export const LEVEL_MAX = 10;
-export const LEVEL_SHOT_DAYS = 7; // a purchase not shown within a week gets no shot (its piece still shows every video)
+export const LEVELS_A_DAY = 1; // owner 2026-12-16: "metti massimo 1 upgrade a short"; the others wait for the next days
+export const LEVEL_SHOT_DAYS = 14; // (a week until 2026-12-16, at two a day) a purchase not shown by then gets no shot (its piece still shows every video)
 
 // Owner 2026-12-14: a guard rises in rank with each level bought; the rank stands in place of "Guard" on the name tag (still a
 // guard: the same scenes, the same pieces). Level 10 is a Knight. No royal or noble rank; the Captain of the Guard is still
@@ -53,7 +55,7 @@ export function buyLevel(s, id, author) {
 }
 
 /**
- * The purchase shots for today, `room` at most (what the signs left of the two a day): bought before today, not shown
+ * The purchase shot for today (LEVELS_A_DAY, and `room` at most: what the signs left of the two a day): bought before today, not shown
  * yet (or shown today: a day planned again shows the same), within LEVEL_SHOT_DAYS, of a trade with its ladder; the
  * highest level first, then the oldest purchase.
  */
@@ -63,7 +65,7 @@ export function levelsToShow(s, room) {
     .filter(({ id, n }) => n.level > 0 && n.levelDay !== undefined && n.levelDay < s.day && s.day - n.levelDay <= LEVEL_SHOT_DAYS
       && (n.levelShown === undefined || n.levelShown === s.day) && s.villagers[id] && HAS_LADDER.has(ladderJob(s, id)))
     .sort((a, b) => b.n.level - a.n.level || a.n.levelDay - b.n.levelDay || a.id - b.id)
-    .slice(0, Math.max(0, room));
+    .slice(0, Math.max(0, Math.min(LEVELS_A_DAY, room)));
   for (const { n } of out) n.levelShown = s.day;
   return out.map(({ id, n }) => ({ id, name: n.name, level: n.level, job: ladderJob(s, id), house: s.villagers[id].house }));
 }
