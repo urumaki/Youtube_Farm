@@ -1,8 +1,8 @@
 {
  "schemaVersion": 1,
  "seed": 3999547794,
- "day": 62,
- "date": "2026-12-16",
+ "day": 63,
+ "date": "2026-12-17",
  "subscriberCount": 3260,
  "peakPopulation": 3260,
  "countSource": "public",
@@ -16917,7 +16917,11 @@
    "season": "winter"
   },
   {
-   "type": "fieldwork"
+   "type": "spotlight",
+   "villager": 230,
+   "name": "adrianlevitchi",
+   "job": "stonemason",
+   "activity": "carves a new step for the gate"
   }
  ],
  "names": {
@@ -17007,7 +17011,7 @@
    "requestDay": 60,
    "complainDay": 22,
    "joinDay": 13,
-   "seenDay": 62
+   "seenDay": 63
   },
   "14": {
    "name": "MeepDoesVR",
@@ -17468,8 +17472,8 @@
    "author": "UCg6B1vTHDPanmz-EvB07eKw",
    "day": 7,
    "job": "prisoner",
-   "requestDay": 62,
-   "seenDay": 62
+   "requestDay": 63,
+   "seenDay": 63
   },
   "88": {
    "name": "ZackOOria",
@@ -18305,7 +18309,7 @@
    "day": 8,
    "job": "guard",
    "requestDay": 51,
-   "seenDay": 62,
+   "seenDay": 63,
    "crusaderDay": 51
   },
   "214": {
@@ -18444,7 +18448,7 @@
    "day": 8,
    "job": "guard",
    "requestDay": 37,
-   "seenDay": 62,
+   "seenDay": 63,
    "level": 1,
    "levelDay": 56,
    "levelShown": 57
@@ -18913,9 +18917,9 @@
    "author": "UCVsjhdwrD2RVr37baTQFdkQ",
    "day": 8,
    "job": "sailor",
-   "requestDay": 52,
+   "requestDay": 63,
    "complainDay": 27,
-   "seenDay": 62
+   "seenDay": 63
   },
   "301": {
    "name": "RoyalHyrulean",
@@ -19519,7 +19523,7 @@
    "name": "Kyorinrina",
    "author": "UCQlBGwCjTAV6kPiq1pjSf_Q",
    "day": 9,
-   "seenDay": 40
+   "seenDay": 63
   },
   "391": {
    "name": "InsideMinecraftOffici…",
@@ -20230,9 +20234,11 @@
    "job": "guard",
    "requestDay": 44,
    "complainDay": 19,
-   "seenDay": 61,
+   "seenDay": 63,
    "rebelDay": 45,
-   "pilloryDay": 45
+   "pilloryDay": 45,
+   "level": 1,
+   "levelDay": 63
   },
   "496": {
    "name": "EpikzGamerzPlayz-offi…",
@@ -20822,10 +20828,10 @@
    "name": "benblox29",
    "author": "UCiDrO0KzeC9aPOWaAN5tLFQ",
    "day": 11,
-   "job": "fisherman",
-   "requestDay": 25,
+   "job": "barber",
+   "requestDay": 63,
    "complainDay": 20,
-   "seenDay": 59
+   "seenDay": 63
   },
   "585": {
    "name": "Louies_antiques",
@@ -22195,7 +22201,7 @@
    "job": "taxcollector",
    "requestDay": 60,
    "complainDay": 56,
-   "seenDay": 62,
+   "seenDay": 63,
    "pieDay": 55
   },
   "785": {
@@ -22787,7 +22793,7 @@
    "day": 17,
    "job": "hunter",
    "requestDay": 34,
-   "seenDay": 59,
+   "seenDay": 63,
    "level": 1,
    "levelDay": 59,
    "levelShown": 61
@@ -23101,7 +23107,7 @@
    "day": 19,
    "job": "guard",
    "requestDay": 41,
-   "seenDay": 62,
+   "seenDay": 63,
    "crusaderDay": 51,
    "level": 1,
    "levelDay": 55,
@@ -23118,7 +23124,7 @@
    "day": 19,
    "job": "hunter",
    "requestDay": 58,
-   "seenDay": 62,
+   "seenDay": 63,
    "level": 2,
    "levelDay": 59,
    "pilloryDay": 57,
@@ -23188,7 +23194,7 @@
    "job": "guard",
    "requestDay": 55,
    "complainDay": 47,
-   "seenDay": 62,
+   "seenDay": 63,
    "title": "Potato Merchant",
    "titleJob": "merchant",
    "level": 1,
@@ -23945,7 +23951,7 @@
    "day": 25,
    "job": "beekeeper",
    "requestDay": 40,
-   "seenDay": 60
+   "seenDay": 63
   },
   "1052": {
    "name": "KPP_99546",
@@ -24235,10 +24241,10 @@
   "1095": {
    "name": "Trieuphu201",
    "author": "UC5rStMfTTVYXNDnORM9Ukaw",
-   "seenDay": 62,
+   "seenDay": 63,
    "day": 31,
    "job": "prisoner",
-   "requestDay": 57
+   "requestDay": 63
   },
   "1096": {
    "name": "peinacalvas",
@@ -24524,7 +24530,7 @@
   "1135": {
    "name": "AbdelmoughitAkli",
    "author": "UCFIl2IGDFyeGqvKORLFFL8g",
-   "seenDay": 54,
+   "seenDay": 63,
    "day": 37,
    "job": "guard",
    "requestDay": 50,
@@ -24612,7 +24618,7 @@
   "1148": {
    "name": "Knowledgeable-fatcat",
    "author": "UCCk63smHSrAJvMYlmgQdY6g",
-   "seenDay": 54,
+   "seenDay": 63,
    "day": 38,
    "job": "falconer",
    "requestDay": 54
@@ -24959,7 +24965,7 @@
   "1196": {
    "name": "bruhmoment8624",
    "author": "UCaKIgwjtSuDRiSd_ZUt0fHA",
-   "seenDay": 61,
+   "seenDay": 63,
    "day": 55
   },
   "1197": {
@@ -25011,13 +25017,13 @@
   "1204": {
    "name": "Glen",
    "author": "UCnQALU5Kjq0GiSTrXzvmWsw",
-   "seenDay": 59,
+   "seenDay": 63,
    "day": 59
   },
   "1205": {
    "name": "EricTastad",
    "author": "UCE0Mn3wyAKTilX_t1f6MJpw",
-   "seenDay": 62,
+   "seenDay": 63,
    "day": 59,
    "job": "priest",
    "requestDay": 62
@@ -25025,10 +25031,10 @@
   "1206": {
    "name": "12etsgfs",
    "author": "UC6AkQPKdmK8g05ss9BDmBeQ",
-   "seenDay": 61,
+   "seenDay": 63,
    "day": 60,
    "job": "mercenary",
-   "requestDay": 60
+   "requestDay": 63
   },
   "1207": {
    "name": "JammelGAJDGDB",
@@ -25039,7 +25045,7 @@
   "1208": {
    "name": "flowerlymusic",
    "author": "UCvzy1kVp97RJhn4lFEOQovA",
-   "seenDay": 62,
+   "seenDay": 63,
    "day": 62
   },
   "1209": {
@@ -26264,7 +26270,7 @@
   "UCvzy1kVp97RJhn4lFEOQovA",
   "UC6f6QObjns7QveS5DCVHyyA"
  ],
- "commentsSeen": "2026-12-16T14:09:11Z",
+ "commentsSeen": "2026-12-17T08:49:21Z",
  "storyLog": {
   "royal": 12,
   "proclaim": 59,
@@ -26289,116 +26295,63 @@
   "vote": 54,
   "pies": 55,
   "news": 61,
-  "ship": 58,
+  "ship": 63,
   "pardon": 62
  },
  "story": {
-  "id": "pardon",
-  "heroes": [
-   {
-    "id": 927,
-    "name": "DiesAlotol",
-    "job": "hunter",
-    "day": 19
-   }
-  ],
-  "crowd": [
-   {
-    "id": 1208,
-    "name": "flowerlymusic",
-    "job": "peasant",
-    "day": 62
-   },
-   {
-    "id": 1209,
-    "name": "SkekMakTV",
-    "job": "prisoner",
-    "day": 62
-   },
-   {
-    "id": 1201,
-    "name": "Marcus",
-    "job": "guard",
-    "day": 57
-   },
-   {
-    "id": 1104,
-    "name": "cyber4996",
-    "job": "baker",
-    "day": 32
-   },
-   {
-    "id": 823,
-    "name": "guyfromAntarctica",
-    "job": "bishop",
-    "day": 15
-   },
-   {
-    "id": 784,
-    "name": "God_of_greed_666",
-    "job": "taxcollector",
-    "day": 14
-   }
-  ],
-  "gold": 100,
+  "id": "ship",
+  "step": "unload",
+  "from": "the Salt Coast",
+  "goods": "spices",
+  "name": "the Sea Swallow",
   "cast": [
    {
-    "id": 927,
-    "name": "DiesAlotol",
-    "job": "hunter",
-    "day": 19
+    "id": 1193,
+    "name": "doggieclub8",
+    "job": "farmer",
+    "day": 54
    },
    {
-    "id": 1208,
-    "name": "flowerlymusic",
+    "id": 1176,
+    "name": "AidenAngier",
+    "job": "sailor",
+    "day": 44
+   },
+   {
+    "id": 245,
+    "name": "Tabs_oregine",
+    "job": "farmer",
+    "day": 8
+   },
+   {
+    "id": 1196,
+    "name": "bruhmoment8624",
     "job": "peasant",
-    "day": 62
-   },
-   {
-    "id": 1209,
-    "name": "SkekMakTV",
-    "job": "prisoner",
-    "day": 62
-   },
-   {
-    "id": 1201,
-    "name": "Marcus",
-    "job": "guard",
-    "day": 57
-   },
-   {
-    "id": 1104,
-    "name": "cyber4996",
-    "job": "baker",
-    "day": 32
-   },
-   {
-    "id": 823,
-    "name": "guyfromAntarctica",
-    "job": "bishop",
-    "day": 15
-   },
-   {
-    "id": 784,
-    "name": "God_of_greed_666",
-    "job": "taxcollector",
-    "day": 14
+    "day": 55
    }
   ]
  },
  "featured": [
   {
-   "id": 667,
-   "name": "RestlessBogatyr",
-   "job": "miner",
+   "id": 1176,
+   "name": "AidenAngier",
+   "job": "sailor",
    "today": false,
    "with": null,
    "pair": null
   },
   {
-   "id": 1075,
-   "name": "Evil_LeonardoDaVinciO…",
-   "job": "guard",
+   "id": 1209,
+   "name": "SkekMakTV",
+   "job": "prisoner",
+   "today": false,
+   "with": null,
+   "pair": null
+  },
+  {
+   "id": 113,
+   "name": "Gwain",
+   "job": "mercenary",
    "today": false,
    "with": null,
    "pair": null
@@ -26422,6 +26375,7 @@
   "88": 15,
   "96": 7,
   "97": 7,
+  "113": 63,
   "122": 12,
   "131": 7,
   "136": 55,
@@ -26524,6 +26478,7 @@
   "1126": 36,
   "1158": 39,
   "1164": 58,
+  "1176": 63,
   "1177": 55,
   "1181": 47,
   "1182": 49,
@@ -26537,12 +26492,13 @@
   "1200": 57,
   "1201": 57,
   "1205": 59,
-  "1206": 61
+  "1206": 61,
+  "1209": 63
  },
  "storyArc": {
   "id": "ship",
-  "step": "unload",
-  "day": 59,
+  "step": "leave",
+  "day": 64,
   "data": {
    "from": "the Salt Coast",
    "goods": "spices",
@@ -26619,7 +26575,7 @@
   "farmer:hoe": 22,
   "stonemason:block": 25,
   "ambient:wheat": 44,
-  "open:story": 61,
+  "open:story": 63,
   "open:building": 56,
   "guard:sparring": 47,
   "open:caravan": 62,
@@ -26655,18 +26611,22 @@
   "hunter:boar": 58,
   "guard:dungeon": 61,
   "mercenary:escort": 61,
-  "miner:adit": 62
+  "miner:adit": 62,
+  "sailor:haul": 63,
+  "prisoner:cell": 63,
+  "mercenary:grind": 63
  },
  "scenes": {
-  "tavern": true,
+  "tavern": false,
   "church": null,
   "variants": {
-   "667": "adit",
-   "1075": "night"
+   "113": "grind",
+   "1176": "haul",
+   "1209": "cell"
   },
   "ambient": null,
   "pov": null,
-  "opening": "caravan"
+  "opening": "story"
  },
  "wall2": {
   "day": 8,
@@ -26926,9 +26886,8 @@
    ]
   },
   "UCRn79g9kHNpn1avTlvMH2vA": {
-   "gold": 296,
+   "gold": 306,
    "videos": [
-    "mIhumnsE0r4",
     "LnoMyF-qwM4",
     "u1jnfQMFNnw",
     "agVCfc6Aou8",
@@ -26967,7 +26926,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCuiY1WK3FRyH4hYZjGLXPWw": {
@@ -27498,7 +27458,7 @@
    ]
   },
   "UCg6B1vTHDPanmz-EvB07eKw": {
-   "gold": 234,
+   "gold": 244,
    "videos": [
     "pE-BAt0TLR4",
     "EV7pTtaoLTQ",
@@ -27527,7 +27487,8 @@
     "bV8D5K4PklA",
     "HxWTVTXV-eU",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCWzepCEgrZsyp5pwuJBdj9Q": {
@@ -28474,9 +28435,8 @@
    ]
   },
   "UColA4TmDCm9N0HFy3vjmyTQ": {
-   "gold": 278,
+   "gold": 288,
    "videos": [
-    "FTeW0KmsV1c",
     "tFB9-gbOLu8",
     "3oGS4YzZijE",
     "mIhumnsE0r4",
@@ -28515,7 +28475,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCg3D1xGOcC-lRKGhi1dOzig": {
@@ -28668,7 +28629,7 @@
    ]
   },
   "UCAMmSVAJ_fyvkTyJIr02u8g": {
-   "gold": 125,
+   "gold": 135,
    "videos": [
     "9M-MCnG8hzM",
     "bb3qhk45GRw",
@@ -28696,7 +28657,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCdVfXk_rxx2plFTh0UDX-Pg": {
@@ -29218,7 +29180,7 @@
    ]
   },
   "UCVsjhdwrD2RVr37baTQFdkQ": {
-   "gold": 212,
+   "gold": 222,
    "videos": [
     "9M-MCnG8hzM",
     "bb3qhk45GRw",
@@ -29242,7 +29204,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCgbIT6tvAIdG38Lfx68BurA": {
@@ -29921,7 +29884,7 @@
    ]
   },
   "UCQlBGwCjTAV6kPiq1pjSf_Q": {
-   "gold": 111,
+   "gold": 121,
    "videos": [
     "bb3qhk45GRw",
     "EV7pTtaoLTQ",
@@ -29934,7 +29897,8 @@
     "sHV1mIDYhYc",
     "3hPANVqP0ug",
     "XrDggcy9l3g",
-    "TMV-kBRujPU"
+    "TMV-kBRujPU",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCuO1w6KvVK-8JwyaiTmPUzw": {
@@ -30744,7 +30708,7 @@
    ]
   },
   "UCrcmLt4WXQAxTxuIoHFgfGg": {
-   "gold": 200,
+   "gold": 110,
    "videos": [
     "bb3qhk45GRw",
     "ZgXYT338-34",
@@ -30765,7 +30729,8 @@
     "DIjA8dChJYg",
     "zL1WNvzSfwc",
     "bV8D5K4PklA",
-    "1LELQQQQEO4"
+    "1LELQQQQEO4",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCk6kATXNsJLX8lZq8ITD6Hg": {
@@ -31457,7 +31422,7 @@
    ]
   },
   "UCiDrO0KzeC9aPOWaAN5tLFQ": {
-   "gold": 148,
+   "gold": 158,
    "videos": [
     "ZgXYT338-34",
     "EV7pTtaoLTQ",
@@ -31471,7 +31436,8 @@
     "YUkFqQITc04",
     "-94O1pAFQpU",
     "hpsErPwX4z8",
-    "HxWTVTXV-eU"
+    "HxWTVTXV-eU",
+    "CMXK9Si1Tg4"
    ]
   },
   "UC9Li-nYAoon0cl9XRFWrM4g": {
@@ -33044,9 +33010,8 @@
    ]
   },
   "UCyEc_kheCCJWHSSmZpnh6vg": {
-   "gold": 270,
+   "gold": 280,
    "videos": [
-    "cbjoXa7aO4I",
     "e2wY-vyiprw",
     "FTeW0KmsV1c",
     "tFB9-gbOLu8",
@@ -33085,7 +33050,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCYI6JZ7q0h2kqnuMNe1EbMg": {
@@ -33732,7 +33698,7 @@
    ]
   },
   "UCKyh7wACyRIOT9jAJZbteeQ": {
-   "gold": 46,
+   "gold": 56,
    "videos": [
     "e2wY-vyiprw",
     "FTeW0KmsV1c",
@@ -33753,7 +33719,8 @@
     "WbF_eqDHJAc",
     "pXaQfTb-r2Y",
     "tqR-Oj62qb0",
-    "HxWTVTXV-eU"
+    "HxWTVTXV-eU",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCi8E8Fn-KCmrJaHpO3i-M1g": {
@@ -34140,7 +34107,7 @@
    ]
   },
   "UCdIjCZofFEIg20sL_VwbNag": {
-   "gold": 103,
+   "gold": 113,
    "videos": [
     "3oGS4YzZijE",
     "LXLkzmIMCuQ",
@@ -34155,7 +34122,8 @@
     "Gr6bTrgXCU8",
     "HxWTVTXV-eU",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UC4wrc7pm3YOIuviFDVsUKWw": {
@@ -34165,7 +34133,7 @@
    ]
   },
   "UCVPx1LGlXgFO-61as1pXljQ": {
-   "gold": 158,
+   "gold": 168,
    "videos": [
     "3oGS4YzZijE",
     "mIhumnsE0r4",
@@ -34205,7 +34173,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCaJt_M5UzYM-5dxHdE0uSEQ": {
@@ -34272,9 +34241,8 @@
    ]
   },
   "UCliB9PmTC2i35qCYiVlRz3Q": {
-   "gold": 173,
+   "gold": 183,
    "videos": [
-    "agVCfc6Aou8",
     "uyz5dLw9S1g",
     "fdgTAT0m9J8",
     "_6nFFJG87z8",
@@ -34313,7 +34281,8 @@
     "HxWTVTXV-eU",
     "Gr6bTrgXCU8",
     "1LELQQQQEO4",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCxaWAaVHp0zfphDEcJagAkw": {
@@ -35131,7 +35100,7 @@
    ]
   },
   "UC7HAT8nYiJ62_-P1zmdfn0g": {
-   "gold": 162,
+   "gold": 172,
    "videos": [
     "fdgTAT0m9J8",
     "_6nFFJG87z8",
@@ -35146,7 +35115,8 @@
     "DIjA8dChJYg",
     "tqR-Oj62qb0",
     "bV8D5K4PklA",
-    "Gr6bTrgXCU8"
+    "Gr6bTrgXCU8",
+    "CMXK9Si1Tg4"
    ]
   },
   "UC4yu1eCd4oVNg9xZVbv7Fig": {
@@ -35482,7 +35452,7 @@
    ]
   },
   "UC5rStMfTTVYXNDnORM9Ukaw": {
-   "gold": 150,
+   "gold": 160,
    "videos": [
     "sHV1mIDYhYc",
     "uMmxxQGW5mg",
@@ -35494,7 +35464,8 @@
     "o2VGCym-eao",
     "hpsErPwX4z8",
     "tqR-Oj62qb0",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCdAHsxKGXm7u3JLLT6kr4-A": {
@@ -35755,7 +35726,7 @@
    ]
   },
   "UCFIl2IGDFyeGqvKORLFFL8g": {
-   "gold": 150,
+   "gold": 160,
    "videos": [
     "aRTlvNsAvxE",
     "IIILdr8bp_Q",
@@ -35767,7 +35738,8 @@
     "X-i9EdCMaT0",
     "YUkFqQITc04",
     "-94O1pAFQpU",
-    "hpsErPwX4z8"
+    "hpsErPwX4z8",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCpx7VnMGTaFytGJKEaLsrTA": {
@@ -35852,12 +35824,13 @@
    ]
   },
   "UCCk63smHSrAJvMYlmgQdY6g": {
-   "gold": 121,
+   "gold": 131,
    "videos": [
     "9pCiWhSU8IY",
     "sEI_De2qrMQ",
     "o2VGCym-eao",
-    "hpsErPwX4z8"
+    "hpsErPwX4z8",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCxd03O8gJkv6yPISWIJrbPQ": {
@@ -36171,10 +36144,11 @@
    ]
   },
   "UCaKIgwjtSuDRiSd_ZUt0fHA": {
-   "gold": 110,
+   "gold": 120,
    "videos": [
     "DIjA8dChJYg",
-    "Gr6bTrgXCU8"
+    "Gr6bTrgXCU8",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCsbz9v0_KmVZXS8sILXbgjg": {
@@ -36222,22 +36196,27 @@
    ]
   },
   "UCnQALU5Kjq0GiSTrXzvmWsw": {
-   "gold": 100,
+   "gold": 110,
    "videos": [
-    "tqR-Oj62qb0"
+    "tqR-Oj62qb0",
+    "CMXK9Si1Tg4"
    ]
   },
   "UCE0Mn3wyAKTilX_t1f6MJpw": {
-   "gold": 110,
+   "gold": 120,
    "videos": [
     "HxWTVTXV-eU",
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UC6AkQPKdmK8g05ss9BDmBeQ": {
-   "gold": 100,
+   "gold": 130,
    "videos": [
-    "Gr6bTrgXCU8"
+    "Gr6bTrgXCU8",
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4",
+    "2NNBfYW8mbY"
    ]
   },
   "UCHeoK7_qck4GAZSNXYO2row": {
@@ -36247,9 +36226,10 @@
    ]
   },
   "UCvzy1kVp97RJhn4lFEOQovA": {
-   "gold": 100,
+   "gold": 110,
    "videos": [
-    "G_-YEhBPf2g"
+    "G_-YEhBPf2g",
+    "CMXK9Si1Tg4"
    ]
   },
   "UC6f6QObjns7QveS5DCVHyyA": {
@@ -36281,7 +36261,7 @@
   "213": 52,
   "219": 59,
   "232": 57,
-  "245": 59,
+  "245": 63,
   "256": 48,
   "271": 57,
   "273": 56,
@@ -36331,7 +36311,7 @@
   "1161": 47,
   "1171": 51,
   "1175": 47,
-  "1176": 48,
+  "1176": 63,
   "1177": 52,
   "1181": 56,
   "1187": 57,
@@ -36339,8 +36319,9 @@
   "1190": 51,
   "1191": 51,
   "1192": 52,
-  "1193": 54,
+  "1193": 63,
   "1194": 54,
+  "1196": 63,
   "1200": 58,
   "1201": 62,
   "1202": 59,
