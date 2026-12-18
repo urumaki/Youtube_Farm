@@ -118,7 +118,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   room.updateMatrixWorld(true);
   const toWorld = (x, y, z) => room.localToWorld(new THREE.Vector3(x, y, z));
 
-  const mats = { ...M, daylight: new THREE.MeshBasicMaterial({ color: '#dfe8ef' }), chalk: new THREE.MeshBasicMaterial({ color: '#e9e6dc' }) };
+  const mats = { ...M, daylight: new THREE.MeshBasicMaterial({ color: '#dfe8ef' }), chalk: new THREE.MeshBasicMaterial({ color: '#e9e6dc' }), board: new THREE.MeshStandardMaterial({ color: '#2b2f31', roughness: 0.95 }) };
   const b = new Builder();
   const W = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
   b.add('woodDark', boxGeo(W, 0.06, D, 2), cx, -0.03, cz);
@@ -131,14 +131,18 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   b.add('woodDark', boxGeo(0.55, 1.05, 0.45), -1.0, 0.7, -0.15);
   b.add('woodDark', boxGeo(0.7, 0.05, 0.55).rotateX(0.35), -1.0, 1.25, -0.15);
   b.add('clothIvory', boxGeo(0.5, 0.03, 0.38).rotateX(0.35), -1.0, 1.29, -0.15);
+  // (owner 2026-12-19: each part's true size: grown by kit.js `unfight`, the slate swallowed the chalk and the lines were planks)
+  b.exact = true;
   b.add('woodDark', boxGeo(3.4, 1.6, 0.08), 0, 2.15, Z0 + 0.04);
-  b.add('stoneDark', boxGeo(3.2, 1.4, 0.04), 0, 2.15, Z0 + 0.09);
+  b.add('board', boxGeo(3.2, 1.4, 0.04), 0, 2.15, Z0 + 0.09);
+  if (!master) b.exact = false;
   if (master) {
     b.add('chalk', new THREE.TorusGeometry(0.42, 0.012, 4, 32), -0.8, 2.2, Z0 + 0.12);
     b.add('chalk', new THREE.TorusGeometry(0.2, 0.012, 4, 24), -0.8, 2.2, Z0 + 0.12);
     b.add('chalk', boxGeo(0.95, 0.02, 0.01).rotateZ(0.5), -0.8, 2.2, Z0 + 0.12);
     for (let i = 0; i < 4; i++) b.add('chalk', boxGeo(0.9 - i * 0.12, 0.02, 0.01), 0.75, 2.55 - i * 0.22, Z0 + 0.12);
     b.add('chalk', boxGeo(0.02, 0.6, 0.01), 0.35, 1.95, Z0 + 0.12);
+    b.exact = false;
   } else {
     // (owner 2026-12-14) the Founder's lesson: the story in chalk, left to right: the Founder with his flag, an arrow, the
     // first hut, an arrow, the castle (stories/lesson.js)
@@ -167,7 +171,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
     b.add('wood', boxGeo(5.6, 0.07, 0.4), 0, 0.45, z + 0.1);
     for (const x of [-2.6, 0, 2.6]) b.add('woodDark', boxGeo(0.08, 0.45, 0.35), x, 0.22, z + 0.1);
     b.add('wood', boxGeo(5.6, 0.05, 0.5).rotateX(0.18), 0, 0.78, z - 0.55);
-    for (const x of [-2.6, 0, 2.6]) b.add('woodDark', boxGeo(0.08, 0.76, 0.4), x, 0.38, z - 0.55);
+    for (const x of [-2.6, 0, 2.6]) b.add('woodDark', boxGeo(0.08, 0.64, 0.4), x, 0.32, z - 0.55); // (its top under the sloping board's low edge)
     for (const x of seats) {
       b.add('clothIvory', boxGeo(0.42, 0.03, 0.3).rotateX(0.18), x, 0.82, z - 0.55);
       b.add('iron', cylGeo(0.035, 0.042, 0.07, 8), x + 0.5, 0.86, z - 0.62); // the ink bottle at the writing hand (owner 2026-11-01)

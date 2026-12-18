@@ -59,6 +59,7 @@ async function setup(data) {
   renderer.setPixelRatio(viewer ? Math.min(2, window.devicePixelRatio) : 1);
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
+  renderer.localClippingEnabled = true; // only for materials with planes of their own (the University's passage, stories/dayinlife.js)
   renderer.shadowMap.type = viewer ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -706,6 +707,7 @@ function applyFrame(ctx, t) {
   if (!inside && ev.camera.pos.y < ground) ev.camera.pos.y = ground;
   setFov(camera, ev.camera.fov);
   camera.position.copy(ev.camera.pos);
+  if (ev.camera.up) camera.up.copy(ev.camera.up); else camera.up.set(0, 1, 0); // a shot that looks straight down turns its own way
   camera.lookAt(ev.camera.look);
   // through a villager's eyes the camera is a few centimetres from the hands and the tool: a near plane to match, and the
   // head it sits in taken away (pov.js)

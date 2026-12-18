@@ -118,7 +118,9 @@ export function unfight(g, k) {
 }
 
 export class Builder {
-  constructor() { this.parts = new Map(); this.count = 0; }
+  // `exact` true: the parts added keep their size (thin bars, chalk lines, a painted sheet: grown, they turn into beams or sink
+  // behind the part they lie on). The caller keeps their faces apart.
+  constructor() { this.parts = new Map(); this.count = 0; this.exact = false; }
   add(key, geo, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) {
     const m = new THREE.Matrix4().compose(
       new THREE.Vector3(x, y, z),
@@ -131,7 +133,8 @@ export class Builder {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     g.applyMatrix4(matrix);
-    unfight(g, this.count++);
+    const k = this.count++;
+    if (!this.exact) unfight(g, k);
     for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
     if (!this.parts.has(key)) this.parts.set(key, []);
     this.parts.get(key).push(g);

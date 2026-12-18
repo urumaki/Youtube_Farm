@@ -32,6 +32,21 @@ function plazaFrame(w, parent, lot) {
   return { base: f.base + 0.05, lo: f.base, m };
 }
 
+/**
+ * The University's steps (owner 2026-12-19: the lane ran into the side of its paving, over a metre high): from the lane up to
+ * the gatehouse's doors. GATE_STEPS is read by stories/dayinlife.js too, for who walks up them (lot frame).
+ */
+export const GATE_STEPS = { n: 6, rise: 0.162, tread: 0.42, hz: 3.1, top: 0.05 };
+function gateSteps(lot, M) {
+  const { n, rise, tread, hz, top } = GATE_STEPS, b = new Builder(), x0 = lot.hw + 0.5;
+  for (let i = 1; i <= n; i++) {
+    const y = top - i * rise;
+    b.add('stone', boxGeo(tread * i + 0.3, 0.5, 2 * hz, 2), x0 + (tread * i - 0.3) / 2, y - 0.25, 0);
+  }
+  for (const s of [-1, 1]) b.add('stoneDark', boxGeo(tread * n + 0.35, 1.5, 0.4, 2), x0 + (tread * n) / 2, top - 0.72 + 0.12, s * (hz + 0.2)); // the side walls
+  return b.build(M);
+}
+
 // ------------------------------------------------------------------ small helpers
 function house(b, x, z, w, d, h, { roof = 'roofRed', wall = 'timber', ry = 0, roofH = d * 0.6 } = {}) {
   b.add(wall, boxGeo(w, h, d, 4), x, h / 2, z, ry);
@@ -959,6 +974,10 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     // the gatehouse on the lane: an arch with its doors, turrets on the corners, a flag
     b.add('stone', boxGeo(9, 15, 12), 25, 7.5, 0);
     b.add('woodDark', boxGeo(0.3, 6, 4.2), 29.6, 3, 0);
+    for (const sz of [-1, 1]) { // the two leaves' iron bands and rings (as the doors that open in stories/dayinlife.js)
+      for (const y of [0.9, 2.9, 4.9]) b.add('iron', boxGeo(0.1, 0.1, 1.86), 29.78, y, sz * 1.04);
+      b.add('iron', new THREE.TorusGeometry(0.11, 0.02, 6, 16).rotateY(Math.PI / 2), 29.86, 2.6, sz * 0.25);
+    }
     b.add('stoneDark', boxGeo(0.6, 1, 5.6), 29.7, 6.4, 0);
     windowsRow(b, -2.5, 2.5, 10.5, 29.6, 2, 'window', Math.PI / 2, [1.1, 2.2]);
     for (const sz of [-1, 1]) tower(b, 29, sz * 6.2, 1.7, 18, 5);
@@ -1190,6 +1209,7 @@ export function buildBuildings(w, state, M, { season, progressOverride = {} } = 
     for (const { obj, at } of out.extras) { obj.position.set(...at); body.add(obj); } // whole objects (the tax booth and its guards)
     root.add(body);
     if (!lot.onWater && !parent && bd.id !== 'quarry') root.add(foundation); // squares too: stalls and crosses need a level floor
+    if (bd.id === 'university') root.add(gateSteps(lot, M));
     // construction site extras, standing on the ground (or the river bed) below the lot level
     const drop = lot.onWater ? 4 : frame.base - frame.lo + 0.3;
     const site = new Builder();

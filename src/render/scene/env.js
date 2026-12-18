@@ -100,6 +100,19 @@ export function buildEnvironment(renderer, scene, camera, { viewer = false, weat
   composer.setPixelRatio(1);
   composer.setSize(width, height);
   composer.addPass(new RenderPass(scene, camera));
+  // (owner 2026-12-19: a black rectangle over a quarter of one frame) one pixel that is not a number, which a light can leave on
+  // an edge, is spread by the bloom into a black block: such a pixel is taken out first
+  composer.addPass(new ShaderPass({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+      bool bad(vec4 c){ return any(isnan(c)) || any(isinf(c)); }
+      void main(){
+        vec4 c = texture2D(tDiffuse, vUv);
+        if (bad(c)) { c = texture2D(tDiffuse, vUv + vec2(3.0 / ${width.toFixed(1)}, 0.0)); if (bad(c)) c = vec4(0.0, 0.0, 0.0, 1.0); }
+        gl_FragColor = c;
+      }`,
+  }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), 0.32, 0.45, 0.88);
   composer.addPass(bloom);
   const grade = new ShaderPass({

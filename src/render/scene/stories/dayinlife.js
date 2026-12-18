@@ -15,6 +15,7 @@ import { person, stride, flameMaterial, flicker, ease, clamp01 } from './common.
 import { Builder, boxGeo, cylGeo, archGeo, lancetGeo } from '../kit.js';
 import { buildLectureRoom, quill } from '../room.js';
 import { povCamera } from '../pov.js';
+import { GATE_STEPS } from '../buildings.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { rand01 } from '../../../sim/prng.js';
 
@@ -86,7 +87,7 @@ function candle(group, M, p, power = 7) {
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 8).translate(0, 0.035, 0), flameMaterial('#ffc768'));
   flame.position.copy(p).add(V(0, 0.18, 0));
   const light = new THREE.PointLight('#ffb35c', power, 7, 1.6);
-  light.position.copy(p).add(V(0, 0.32, 0));
+  light.position.copy(p).add(V(0, 0.5, 0)); // clear of the page's corner, which it burned white
   group.add(holder, wax, flame, light);
   return (t) => { flicker(flame, t, 1); light.intensity = power * (1 + 0.1 * Math.sin(t * 13) + 0.06 * Math.sin(t * 31)); };
 }
@@ -133,35 +134,7 @@ function nightSky(group, c) {
   };
 }
 
-let moonTex = null, glowTex = null, passTex = null;
-/** A vaulted passage seen head on: dark walls closing in, a bright arch at the end with the lawn in the sun. */
-function passageTexture() {
-  if (passTex || typeof document === 'undefined') return passTex;
-  const cv = document.createElement('canvas');
-  cv.width = 768; cv.height = 1068;
-  const g = cv.getContext('2d');
-  g.scale(3, 3); // drawn at 256 x 356, sharp up close
-  g.fillStyle = '#100b07';
-  g.fillRect(0, 0, 256, 356);
-  // the walls and the vault, lighter toward the end
-  for (let i = 0; i < 9; i++) {
-    const k = i / 9, w = 256 * (1 - k * 0.75), h = 356 * (1 - k * 0.72), x = (256 - w) / 2, y = 356 - h - k * 30;
-    g.fillStyle = `rgb(${18 + 60 * k * k},${13 + 45 * k * k},${9 + 30 * k * k})`;
-    g.beginPath(); g.moveTo(x, 356); g.lineTo(x, y + w / 2); g.arc(128, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, 356); g.fill();
-  }
-  // the opening at the end: sky, lawn, the light on the floor
-  g.fillStyle = '#e9e2c8';
-  g.beginPath(); g.moveTo(104, 300); g.lineTo(104, 228); g.arc(128, 228, 24, Math.PI, 0); g.lineTo(152, 300); g.fill();
-  g.fillStyle = '#6f8f4a';
-  g.fillRect(104, 280, 48, 20);
-  const gr = g.createLinearGradient(0, 300, 0, 356);
-  gr.addColorStop(0, 'rgba(233,220,180,0.55)'); gr.addColorStop(1, 'rgba(233,220,180,0)');
-  g.fillStyle = gr;
-  g.beginPath(); g.moveTo(104, 300); g.lineTo(152, 300); g.lineTo(200, 356); g.lineTo(56, 356); g.fill();
-  passTex = new THREE.CanvasTexture(cv);
-  passTex.colorSpace = THREE.SRGBColorSpace;
-  return passTex;
-}
+let moonTex = null, glowTex = null;
 function moonTexture() {
   if (moonTex || typeof document === 'undefined') return moonTex;
   const cv = document.createElement('canvas');
@@ -198,7 +171,11 @@ const FOV = 70;
 const BOB = (t) => 0.03 * Math.abs(Math.cos(t * 5.2)); // the eyes rise and fall a little with the stride
 
 /** The scholar's eyes on a rig (pov.js): eye(out) and hide(on). */
-const eyesOf = (P) => povCamera(P, () => {});
+function eyesOf(P) {
+  // his own hands: seen down the arm from his eyes the wide sleeves hid them (owner 2026-12-19), so they reach a little further
+  for (const a of [P.r, P.l]) for (const m of a.elbow.children) if (m.isMesh && m.material === P.head.material) { m.scale.setScalar(1.4); m.position.y = 0.09; }
+  return povCamera(P, () => {});
+}
 
 /** Along the lane (dive and walk, one path in video seconds): the hero's place, the eyes, the way he faces. */
 function lane(F) {
@@ -241,6 +218,11 @@ function dive(args, F) {
   const A = F.start.clone().sub(L.eye(TILT, 0)); // from his eyes to the first camera place
   const B = L.fwd.clone().multiplyScalar(-1.5).addScaledVector(up, 1.3); // behind and over his head
   const labelPos = new THREE.Vector3();
+  // the sun stands behind him: between looking at it and looking his way the camera turns half round, looking down (owner
+  // 2026-12-19: the picture turned upside down in one frame there). `turn` is the top of the frame, while it looks down
+  const sunward = V(SUN.x, 0, SUN.z).normalize();
+  const half = Math.atan2(sunward.z * L.fwd.x - sunward.x * L.fwd.z, sunward.dot(L.fwd)); // from the sun's side to his way, about the vertical
+  const turn = (s) => sunward.clone().applyAxisAngle(up, half * THREE.MathUtils.smootherstep(s, 0.9, 2.5));
   // the drop: a curve from the first place through the point behind his head into his eyes, slow at both ends
   const drop = (s) => {
     const k0 = clamp01((s - TILT) / (T - TILT)), k = k0 * k0 * k0 * (k0 * (k0 * 6 - 15) + 10);
@@ -259,7 +241,7 @@ function dive(args, F) {
       if (s < TILT) {
         const dir = SUN.clone().lerp(DOWN, ease(s / TILT)).normalize();
         labelPos.copy(eye).addScaledVector(up, 0.8);
-        return { pos: F.start.clone(), look: F.start.clone().addScaledVector(dir, 30) };
+        return { pos: F.start.clone(), look: F.start.clone().addScaledVector(dir, 30), up: s > 0.9 ? turn(s) : undefined };
       }
       const { k, off } = drop(s);
       const bob = L.eye(s).sub(eye).multiplyScalar(k * k);
@@ -270,7 +252,7 @@ function dive(args, F) {
       // the name over his head, then ahead in the view as the camera goes in
       const near = clamp01((2.5 - d) / 2);
       labelPos.copy(eye).addScaledVector(up, 0.8).lerp(pos.clone().addScaledVector(L.gaze(0.6), 3).addScaledVector(up, 0.9), near);
-      return { pos, look, fov: lerp(52, FOV, THREE.MathUtils.smoothstep(k, 0.7, 1)), near: d < 4 ? 0.05 : undefined };
+      return { pos, look, up: s < 2.5 ? turn(s) : undefined, fov: lerp(52, FOV, THREE.MathUtils.smoothstep(k, 0.7, 1)), near: d < 4 ? 0.05 : undefined };
     },
     update(t, t0, t1) {
       group.visible = within(t, t0, t1);
@@ -307,7 +289,34 @@ function walk(args, F) {
   };
 }
 
-/** Up to the gatehouse: its great doors swing open before him and he walks into the dark of the passage. */
+// the way cut through the gatehouse (lot frame): from its face to the courtyard, as wide and as tall as its doors
+const CUT = { X0: 17.2, X1: 29.72, HW: 2.06, TOP: 5.85 };
+
+/**
+ * Cuts that way through the University's own meshes while a shot shows it: they wear copies of their materials that leave
+ * out what lies inside it. Returns cut(on).
+ */
+function passageCut(item, group) {
+  // a part of the building goes when it is on the inner side of every plane
+  const planes = [[-1, 0, 0, CUT.X0], [0, 1, 0, -CUT.TOP], [0, -1, 0, 0.06], [0, 0, 1, -CUT.HW], [0, 0, -1, -CUT.HW]]
+    .map(([x, y, z, c]) => new THREE.Plane(V(x, y, z), c).applyMatrix4(group.matrix));
+  const meshes = [], copies = new Map();
+  item.group.traverse((m) => {
+    if (!m.isMesh || Array.isArray(m.material)) return;
+    if (!copies.has(m.material)) {
+      const c = m.material.clone();
+      c.onBeforeCompile = m.material.onBeforeCompile;
+      c.customProgramCacheKey = m.material.customProgramCacheKey;
+      c.clippingPlanes = planes;
+      c.clipIntersection = true;
+      copies.set(m.material, c);
+    }
+    meshes.push({ m, whole: m.material, open: copies.get(m.material) });
+  });
+  return (on) => { for (const { m, whole, open } of meshes) m.material = on ? open : whole; };
+}
+
+/** Up to the gatehouse: its great doors swing open before him and he walks in, the courtyard at the passage's end. */
 function gate(args, F) {
   const { M } = args;
   const { group, toWorld, ground } = F;
@@ -315,11 +324,29 @@ function gate(args, F) {
   group.add(P.root);
   P.r.hand.add(toolGeo('book', M));
   const eyes = eyesOf(P);
+  // the passage behind the doors (owner 2026-12-19: the gatehouse's own closed door showed behind the open ones): the shot
+  // cuts a way through the gatehouse, its closed door with it, and lines it with a vaulted passage out to the courtyard
+  const cut = passageCut(args.buildings.items.university, group);
   const b = new Builder();
-  // the passage behind the doors (painted over the gatehouse's own door): dark vaulted walls, the cloister's light at the end
-  const mats = { ...M, dark: new THREE.MeshBasicMaterial({ map: passageTexture() }) };
-  b.add('dark', new THREE.PlaneGeometry(4.2, 5.85).rotateY(Math.PI / 2), 29.77, 2.92, 0);
-  group.add(b.build(mats, { castShadow: false }));
+  const PX = (CUT.X0 + CUT.X1) / 2, PL = CUT.X1 - CUT.X0, SPRINGS = 3.7;
+  b.add('cobble', boxGeo(PL, 0.1, 2 * CUT.HW + 0.2), PX, 0.1, 0);
+  for (const sd of [-1, 1]) {
+    b.add('stone', boxGeo(PL, CUT.TOP, 0.3), PX, CUT.TOP / 2, sd * (CUT.HW + 0.1));
+    for (let px = CUT.X0 + 1; px < CUT.X1; px += 3.4) b.add('stoneDark', boxGeo(0.5, SPRINGS, 0.3), px, SPRINGS / 2, sd * (CUT.HW - 0.12)); // pilasters
+  }
+  b.add('stone', archGeo(2 * CUT.HW, CUT.TOP + 0.1 - SPRINGS, PL), PX, SPRINGS, 0); // the vault
+  for (let px = CUT.X0 + 1; px < CUT.X1; px += 3.4) b.add('stoneDark', archGeo(2 * CUT.HW - 0.3, CUT.TOP + 0.05 - SPRINGS, 0.45), px, SPRINGS, 0); // its ribs
+  group.add(b.build(M, { castShadow: false }));
+  const torches = [26.1, 20].map((px) => {
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 8), flameMaterial('#ffb14a'));
+    flame.position.set(px, 2.75, 1.72);
+    const stick = new THREE.Mesh(cylGeo(0.035, 0.025, 0.5, 6), M.woodDark);
+    stick.position.set(px, 2.4, 1.74);
+    const light = new THREE.PointLight('#ffb35c', 14, 11, 1.5);
+    light.position.set(px, 2.9, 1.2);
+    group.add(flame, stick, light);
+    return { flame, light };
+  });
   const leaves = [1, -1].map((side) => {
     const hinge = new THREE.Group();
     hinge.position.set(29.84, 0, side * 2.1);
@@ -334,9 +361,11 @@ function gate(args, F) {
   // up the lane to the doors, a pause while they swing open, then in
   const T = 4.2;
   // up the lane, a pause while the doors swing open, then on into the doorway
-  const x = (s) => (s < 1.2 ? 37 - 2 * s : s < 1.8 ? 34.6 : 34.6 - 1.375 * (s - 1.8));
+  const x = (s) => (s < 1.2 ? 38 - 2 * s : s < 1.8 ? 35.6 : 35.6 - 1.6 * (s - 1.8));
   const going = (s) => (s < 1.2 ? 1 : s < 1.8 ? 0 : 1);
-  const floor = (px, z) => Math.max(ground(px, z), px < 34 ? 0.12 : -Infinity); // the lot's paving in front of the doors
+  // up the steps from the lane to the paving (owner 2026-12-19: the camera jumped up a metre there), one even climb
+  const EDGE = 32.5, FOOT = EDGE + GATE_STEPS.tread * GATE_STEPS.n + 0.2;
+  const floor = (px, z) => lerp(GATE_STEPS.top, Math.max(ground(px, z), GATE_STEPS.top - 2), THREE.MathUtils.smoothstep(px, EDGE - 0.3, FOOT));
   return {
     group,
     low: true,
@@ -349,7 +378,9 @@ function gate(args, F) {
     },
     update(t, t0, t1) {
       group.visible = within(t, t0, t1);
+      cut(group.visible);
       if (!group.visible) return;
+      torches.forEach(({ flame }, i) => flicker(flame, t + i, 1));
       const s = t - t0, px = x(s);
       const open = ease(clamp01((s - 0.2) / 1.5)) * 1.45;
       for (const { hinge, side } of leaves) hinge.rotation.y = side * -open;
@@ -369,7 +400,7 @@ function corridor(args, F) {
   const set = new THREE.Group();
   set.position.copy(O);
   group.add(set);
-  const L = 26, HW = 1.9, H = 4.7;
+  const L = 26, HW = 2.3, H = 4.7;
   const mats = { ...M, daylight: new THREE.MeshBasicMaterial({ color: '#e4edf4' }) };
   const b = new Builder();
   b.add('stoneDark', boxGeo(L, 0.1, 2 * HW, 2), L / 2, -0.05, 0);
@@ -377,14 +408,14 @@ function corridor(args, F) {
   for (const x of [-0.15, L + 0.15]) b.add('stone', boxGeo(0.3, H, 2 * HW + 0.6), x, H / 2, 0);
   b.add('plaster', boxGeo(L, 0.2, 2 * HW + 0.6), L / 2, H + 0.1, 0);
   for (let x = 1.5; x < L; x += 3) {
-    b.add('stone', archGeo(2 * HW, 2.1, 0.35), x, 2.6, 0); // the rib of the vault, springing from pilasters
-    for (const z of [-HW + 0.15, HW - 0.15]) b.add('stone', boxGeo(0.4, 2.6, 0.3), x, 1.3, z);
+    b.add('stone', archGeo(2 * HW - 0.6, 2.1, 0.35), x, 2.6, 0); // the rib of the vault, springing from the pilasters' inner faces
+    for (const z of [-HW + 0.15, HW - 0.15]) b.add('stone', boxGeo(0.4, H, 0.3), x, H / 2, z);
   }
   for (let x = 3; x < L; x += 3) {
     b.add('daylight', lancetGeo(0.9, 2.3, 0.04), x, 1.35, -HW + 0.01); // tall pointed windows down one side
     if ((x / 3) % 2) b.add('woodDark', boxGeo(1.1, 2.2, 0.08), x, 1.1, HW - 0.03); // doors down the other
-    else b.add('woodDark', boxGeo(1.6, 0.45, 0.4), x, 0.22, HW - 0.25); // a bench
   }
+  b.add('woodDark', boxGeo(1.6, 0.45, 0.4), 5.4, 0.22, HW - 0.25); // a bench, clear of the groups
   b.add('daylight', lancetGeo(1.6, 3.2, 0.04), 0.01, 0.9, 0, Math.PI / 2); // the window at the far end, ahead of him
   set.add(b.build(mats));
   const lamps = [];
@@ -407,8 +438,8 @@ function corridor(args, F) {
     for (let i = 0; i < n; i++) {
       const P = rig(M, COLOR);
       const a = (i / n) * Math.PI * 2 + g;
-      const cz = side * 1.2;
-      P.root.position.set(x + Math.cos(a) * 0.5, 0, cz + Math.sin(a) * 0.3);
+      const cz = side * 1.36;
+      P.root.position.set(x + Math.cos(a) * 0.62, 0, cz + Math.sin(a) * 0.44); // clear of one another (their robes are 0.66 m wide)
       P.root.rotation.y = Math.atan2(x - P.root.position.x, cz - P.root.position.z);
       if (rand01(seed, 'talkb', g, i) < 0.4) P.l.hand.add(toolGeo('book', M));
       set.add(P.root);
@@ -506,8 +537,10 @@ function candleRoom(group, M, seed) {
   b.add('woodDark', boxGeo(0.75, 0.06, 1.8), 28.62, top - 0.03, 0);
   for (const [x, z] of [[28.3, -0.85], [28.3, 0.85], [28.95, -0.85], [28.95, 0.85]]) b.add('woodDark', boxGeo(0.06, 0.75, 0.06), x, FLOOR + 0.375, z);
   b.add('woodDark', cylGeo(0.2, 0.22, 0.45, 10), 27.8, FLOOR + 0.225, 0.15);
-  b.add('clothIvory', boxGeo(0.3, 0.02, 0.42).rotateZ(0.12), 28.45, top + 0.02, 0.15);
-  b.add('clothRed', boxGeo(0.31, 0.012, 0.43).rotateZ(0.12), 28.45, top + 0.005, 0.15);
+  b.exact = true; // thin sheets: grown, the cover stood out round the page
+  b.add('page', boxGeo(0.3, 0.02, 0.42).rotateZ(0.12), 28.45, top + 0.068, 0.15);
+  b.add('clothRed', boxGeo(0.31, 0.012, 0.43).rotateZ(0.12), 28.45, top + 0.052, 0.15);
+  b.exact = false;
   for (let i = 0; i < 4; i++) b.add(['clothRed', 'clothBlue', 'woodDark', 'clothIvory'][i], boxGeo(0.26 - i * 0.02, 0.07, 0.34), 28.75, top + 0.035 + i * 0.07, -0.66, 0.2 * i);
   b.add('iron', cylGeo(0.035, 0.042, 0.07, 8), 28.7, top + 0.035, 0.58); // the ink bottle at his right hand
   // a shelf of books on the side wall, a chest at the back
@@ -520,19 +553,30 @@ function candleRoom(group, M, seed) {
   }
   b.add('woodDark', boxGeo(0.6, 0.5, 1.1), X0 + 0.35, FLOOR + 0.25, 0.8);
   b.add('iron', boxGeo(0.62, 0.05, 1.12), X0 + 0.35, FLOOR + 0.42, 0.8);
-  group.add(b.build(M));
+  group.add(b.build({ ...M, page: new THREE.MeshStandardMaterial({ color: '#bfb292', roughness: 1 }) })); // (a darker page: the corner by the candle burned white)
   // the closed window: an arched frame, leaded panes of pale glass, a mullion and a transom
   const win = new THREE.Group();
   const shape = new THREE.Shape();
   shape.moveTo(-HW, 0); shape.lineTo(HW, 0); shape.lineTo(HW, SPRING - SILL); shape.absarc(0, SPRING - SILL, HW, 0, Math.PI, false); shape.lineTo(-HW, 0);
-  const glass = new THREE.Mesh(new THREE.ShapeGeometry(shape, 16).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a8bed6', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, roughness: 0.1 }));
+  const glass = new THREE.Mesh(new THREE.ShapeGeometry(shape, 16).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a8bed6', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, roughness: 1 }));
   glass.position.set(X1 + 0.12, SILL, 0);
   win.add(glass);
-  const wb = new Builder(), gx = X1 + 0.1;
-  for (const z of [-0.33, 0, 0.33]) wb.add(z ? 'iron' : 'woodDark', boxGeo(z ? 0.012 : 0.06, SPRING - SILL, z ? 0.012 : 0.06), gx, (SILL + SPRING) / 2, z);
-  for (let y = SILL + 0.45; y < SPRING; y += 0.45) wb.add(Math.abs(y - (SILL + 1.35)) < 0.01 ? 'woodDark' : 'iron', boxGeo(0.012, Math.abs(y - (SILL + 1.35)) < 0.01 ? 0.06 : 0.012, 2 * HW), gx, y, 0);
+  // (owner 2026-12-19: the bars were beams that ended in the air under the arch: their true size, up to the arch, in a round frame)
+  const wb = new Builder(), gx = X1 + 0.1, rise = SPRING - SILL;
+  wb.exact = true;
+  const half = (d) => Math.sqrt(Math.max(0, HW * HW - d * d)); // the round arch, d metres from its middle
+  for (const z of [-0.33, 0, 0.33]) {
+    const h = rise + half(z);
+    wb.add(z ? 'iron' : 'woodDark', boxGeo(z ? 0.016 : 0.05, h, z ? 0.016 : 0.05), gx, SILL + h / 2, z);
+  }
+  // the wooden crossbar where the arch begins, above the moon
+  for (const y of [...[1, 2, 3, 4].map((k) => SILL + 0.42 * k), SPRING, SPRING + 0.34]) {
+    const wood = y === SPRING;
+    wb.add(wood ? 'woodDark' : 'iron', boxGeo(wood ? 0.046 : 0.013, wood ? 0.05 : 0.016, 2 * (y > SPRING ? half(y - SPRING) : HW)), gx, y, 0);
+  }
   wb.add('woodDark', boxGeo(0.08, 0.08, 2 * HW + 0.1), gx, SILL + 0.04, 0);
-  for (const s of [-1, 1]) wb.add('woodDark', boxGeo(0.08, SPRING - SILL, 0.07), gx, (SILL + SPRING) / 2, s * HW);
+  for (const s of [-1, 1]) wb.add('woodDark', boxGeo(0.084, rise, 0.08), gx, SILL + rise / 2, s * HW);
+  wb.add('woodDark', new THREE.TorusGeometry(HW, 0.042, 8, 32, Math.PI).rotateY(Math.PI / 2), gx, SPRING, 0);
   win.add(wb.build(M, { castShadow: false }));
   group.add(win);
   // moonlight through the glass
@@ -543,11 +587,12 @@ function candleRoom(group, M, seed) {
   const P = rig(M, COLOR, { seated: true });
   P.root.position.set(27.85, FLOOR, 0.15);
   P.root.rotation.y = Math.PI / 2;
-  P.l.hand.add(quill(M)); // the rig's `l` arm is the right hand
+  // the rig's `l` arm is the right hand; the feather unlit: a hand's breadth from the candle it burned white, like a blade of light
+  P.l.hand.add(quill({ ...M, clothIvory: new THREE.MeshBasicMaterial({ color: '#b89468' }) }));
   group.add(P.root);
-  const flame = candle(group, M, V(28.8, top, -0.35), 3);
+  const flame = candle(group, M, V(28.84, top, -0.4), 2.7);
   return {
-    win,
+    win, glass,
     eyes: eyesOf(P),
     page: V(28.68, top + 0.02, 0.15).applyMatrix4(group.matrix), // past the hand, so the quill and the page are in view
     /** writing 1: the quill moving along the line; 0: the hand at rest on the page. */
@@ -621,6 +666,7 @@ function loopShot(args, F) {
       const s = t - t0;
       room.update(t, 0);
       room.eyes.hide(camAt(s).distanceTo(room.eyes.eye(eye)) < 0.45);
+      room.glass.material.opacity = 0.22 * (1 - THREE.MathUtils.smoothstep(s, 0.5, 1.35)); // the glass's tint goes before the window does
       room.win.visible = outAt(s) < -0.05; // the glass and its bars, until the camera reaches them
       night(clamp01(SKY.night(s)), clamp01(SKY.sun(s)));
     },

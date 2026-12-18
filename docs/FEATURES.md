@@ -370,6 +370,16 @@ Add new owner decisions here.
   (`story.others`, nearest first), his own page in the lecture and by the candle. Every student in the lecture now has an
   ink bottle beside the book and a quill (`quill` in room.js), bends over the desk and writes. Local renders need the
   Kokoro Python: a worktree without `.env` falls back to no voice, so pass `PYTHON=tools/venv/Scripts/python.exe`.
+  Owner 2026-12-19 (the short of that day: "quando si aprono le porte ci sono ancora le porte chiuse", "le sbarre della
+  finestra che si chiudono male", then every other error of the kind): most came from `unfight` (kit.js, 2026-11-07), which
+  grows each part by up to 4.3 cm a side: `Builder.exact = true` keeps the size of thin parts (window bars, chalk, a page).
+  The doors now open on a real vaulted passage with torches, the courtyard at its end: the shot cuts a way through the
+  gatehouse, its closed door with it (`passageCut`, clipping planes on copies of its materials). The window has a round
+  frame and thin bars up to the arch. The University has steps from the lane to its doors (`gateSteps`, `GATE_STEPS`), in
+  every video. The camera turns half round while it looks down at the start (it flipped in one frame; a shot may give
+  `camera.up`). The corridor is wider, its scholars clear of one another. One pixel that is not a number no longer turns a
+  quarter of a frame black (env.js, before the bloom, every video). Captions: the outline under the letters, not over them.
+  Test: `tests/dayinlife.test.js`, `npm run render -- --real --subs 3260 --story dayinlife --stills 1,2,9.3,11,13.6,18.3,22.5,25.8`.
   The Crusade (owner 2026-11-07; story `crusade`, `stories/crusade.js`): guards only, like the games. Owner 2026-12-05
   ("deve essere più elaborata e ci devono essere momenti drammatici", "lungo anche 3 shorts"): three days, the call, the
   quest ending on a twist, the way home. From 1,000, once the Second Wall stands, with a named Knight and four named guards,
