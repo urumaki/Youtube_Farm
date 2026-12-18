@@ -11,6 +11,7 @@ import { dailyEvents } from './events.js';
 import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } from './stories.js';
 import { pickFeatured, shownJobs, markShown, timelapseDay } from './featured.js';
 import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob } from './scenes.js';
+import { exploreOn, withExplore, countMiles, exploreCard } from './explore.js';
 import { setProblem } from './problem.js';
 import { planWall2, wallBlockers, insideWall2, crossesFields } from './wall.js';
 import { obbOverlap, obbAabb, SpatialHash } from './geometry.js';
@@ -61,6 +62,7 @@ export function withNameFields(s) {
   s.namedAuthors ??= [];
   if (!('commentsSeen' in s)) s.commentsSeen = null;
   s.coins ??= {};
+  withExplore(s); // owner 2026-12-19: the Explorers' miles
   for (const n of [...Object.values(s.names), ...s.nameQueue]) n.name = cleanName(n.name) || n.name; // re-clean old saves
   if (Array.isArray(s.villagers)) for (const v of s.villagers) if (v && s.names[v.id]) v.name = s.names[v.id].name;
   return s;
@@ -166,8 +168,11 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   }
   s.subscriberCount = target;
   s.peakPopulation = Math.max(s.peakPopulation, target);
-  assignNames(s, commenters, blocked, diff);
+  const walkers = []; // owner 2026-12-19: who commented today, for the Explorers' miles (src/sim/explore.js)
+  assignNames(s, commenters, blocked, diff, walkers);
   diff.treasury = treasuryCard(s); // the day's coin card (overlay.js; owner 2026-12-01)
+  diff.explore = null;
+  if (exploreOn(date)) { countMiles(s, walkers); diff.explore = exploreCard(s); }
 
   // 3. Unlocks (tiers never re-lock; history is never deleted).
   const begin = (b, tier) => {
@@ -314,7 +319,7 @@ export function beginWorkshop(s, diff) {
  * joins the queue; queued names go to the unnamed villagers with the lowest ids.
  * commenters: [{ author, name, at, wants?, asks?, vote?, call?, complains?, rebel?, brawl?, pie?, join? }] (call: a name asked for in the comment); blocked: { authors?: [], names?: [] }.
  */
-function assignNames(s, commenters, blocked, diff) {
+function assignNames(s, commenters, blocked, diff, walkers = []) {
   const blockedAuthors = new Set(blocked.authors || []);
   const blockedNames = new Set((blocked.names || []).map((n) => String(n).toLowerCase().replace(/^@/, '')));
   const known = new Set(s.namedAuthors);
@@ -382,6 +387,7 @@ function assignNames(s, commenters, blocked, diff) {
   for (const c of [...commenters].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
     if (c.at && (!s.commentsSeen || c.at > s.commentsSeen)) s.commentsSeen = c.at;
     if (!c.author || blockedAuthors.has(c.author)) continue;
+    { const v = villagerOf(c.author); walkers.push({ author: c.author, explorer: v !== undefined && jobBefore[v] === 'explorer', heading: c.heading }); }
     if (voting && (c.vote === 'a' || c.vote === 'b') && !voted.has(c.author)) { voted.add(c.author); diff.votes[c.vote] += 1; s.voteTally[c.vote] += 1; }
     if (parties) {
       const likes = Number.isSafeInteger(c.likes) && c.likes >= 0 ? c.likes : 0;

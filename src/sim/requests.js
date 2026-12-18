@@ -450,6 +450,16 @@ export function upgradeFromText(text) {
   return UPGRADE_RE.test(plainText(text)) ? true : null;
 }
 
+// owner 2026-12-19, the Explorers (src/sim/explore.js): "!north", "!east", "!south", "!west" is a vote for where they walk next;
+// only with the mark and the whole word ("north", "Let's go north!" and "!northern" are none), the last one counts
+const HEADING_RE = /!\s*(north|east|south|west)(?![\p{L}\p{N}])/giu;
+
+/** 'north', 'east', 'south' or 'west' when the comment asks for a direction, else null. */
+export function headingFromText(text) {
+  const all = [...plainText(text).matchAll(HEADING_RE)];
+  return all.length ? all[all.length - 1][1].toLowerCase() : null;
+}
+
 /** The item a comment buys ("!buy sign"), or null. */
 export function buyFromText(text) {
   return BUY_RE.test(plainText(text)) ? 'sign' : null;

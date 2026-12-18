@@ -133,6 +133,8 @@ export function createOverlay(root, data) {
   const coinLines = [
     `<span class="gold" style="margin:0"><i></i></span> <b>+${COIN_PER_VIDEO} gold</b> a video you comment on`,
     ...(tr ? [`Treasury <b>${tr.raised.toLocaleString('en-US')} / ${tr.price.toLocaleString('en-US')}</b>: ${esc(tr.label)}<div class="bar"><i style="width:${Math.min(100, (100 * tr.raised) / tr.price).toFixed(1)}%"></i></div>`] : []),
+    // owner 2026-12-19: the Explorers' miles (src/sim/explore.js), only once the map exists (diff.explore)
+    ...(diff.explore ? [`Explorers: <b>${diff.explore.miles}/${diff.explore.price} miles</b> · 1 per comment`] : []),
     `Comment <b>!give</b> (1) · <b>!buy sign</b> (${SIGN_PRICE})`,
     // owner 2026-12-04: "!upgrade" alone said nothing; what it does and what it costs (src/sim/levels.js levelPrice)
     `<b>!upgrade</b> (${levelPrice(1)} gold × level): your villager levels up, with new gear on screen`,
