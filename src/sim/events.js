@@ -29,7 +29,6 @@ const ACTIVITIES = {
   judge: 'hears a case about a goat and a missing cabbage', bailiff: 'keeps order at the door of the Hall of Justice',
   messenger: 'runs a sealed letter across town without dropping it once',
   mercenary: 'guards a merchant\'s cart all the way to market for one silver coin',
-  rebel: 'calls the whole town to arms, and only the hens come',
   sweeper: 'sweeps the square clean just before the market opens', diplomat: 'signs a treaty of friendship with a distant kingdom',
   physicist: 'rolls a ball down a long ramp and listens to the bells ring', apprentice: 'sweeps the workshop and dreams of the future',
 };

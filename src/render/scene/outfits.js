@@ -154,8 +154,6 @@ const OUTFITS = {
   messenger: (O, M) => [HATS.beret(O, M.clothRed), satchel(O.leather)],
   // owner 2026-12-14: the mercenary in a dark hood over a mail collar, a purse for his pay
   mercenary: (O, M) => [HATS.hood(O, O.black), [...mailCollar(O), ...purse(M.gold)]],
-  // owner 2026-12-18: the Rebel in a red hood, a satchel full of proclamations
-  rebel: (O, M) => [HATS.hood(O, M.clothRed), satchel(O.leather)],
   sweeper: (O) => [HATS.knit(O, O.grey), apron(O.canvas)],
   diplomat: (O, M) => [HATS.wideFelt(O, O.navy), chain(O, M.gold), O.navy],
   // owner 2026-11-15: the Physicist in a dark teal cap and robe

@@ -97,9 +97,6 @@ export const JOBS = {
   // owner 2026-12-14, by request (a sellsword, asked for in the comments): a sword for hire who guards the merchants' carts on the
   // road, sharpens his blade and drills at the straw dummy; nobody gets hurt
   mercenary: { label: 'Mercenary', color: '#5c4a3a', requestOnly: true },
-  // owner 2026-12-18: the kingdom's one Rebel, Gwain, who calls the town to arms under every video; given by hand, no word in a
-  // comment asks for it. Comic: only the hens listen
-  rebel: { label: 'Rebel', color: '#7a2320', requestOnly: true, only: ['UCzY-N6EGhuXG_Qt0gS3HZeg'] },
   // owner 2026-11-13: the kingdom's one Diplomat, only the commenter who asked for it day after day (`only`: their channel ids)
   diplomat: { label: 'Diplomat', color: '#1f5a5a', requestOnly: true, only: ['UC4EhWDIDSVx1mVTSKQk03gw'] },
   // owner 2026-11-15: the kingdom's one Physicist, only the commenter who asked for it day after day (before, a scholar)

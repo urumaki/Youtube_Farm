@@ -56,8 +56,6 @@ export const VARIANTS = {
   messenger: ['letter'], sweeper: ['square', 'street'], diplomat: ['treaty'], stablehand: ['stable', 'lunge'],
   // owner 2026-12-14: the mercenary on watch by a merchant's cart, at the grindstone, at the straw dummy (work.js, drills.js)
   mercenary: ['escort', 'grind', 'dummy'],
-  // owner 2026-12-18: the Rebel's fiery speech to the hens, his sword on the grindstone, the straw dummy
-  rebel: ['rally', 'grind', 'dummy'],
   // owner 2026-11-14: the Judge hears a case at the bench of the Hall of Justice or gives the verdict there (court.js), else
   // reads the law at a desk in the croft; the Bailiff keeps the court's door, else drills with his mace at a post
   // owner 2026-12-14 (a critic's look at the last 10 videos: premierak56, the apprentice judge, had the same desk in 4 of

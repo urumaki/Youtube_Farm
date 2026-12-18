@@ -1083,10 +1083,9 @@ Add new owner decisions here.
   University (and with a visitor), writes the catalogue at a desk in the croft (`desk`). Cavan357 and ChezzKahn, who had
   asked for it, set from scholar to librarian in the state. Test: `npm run render -- --real --subs 2500 --gallery
   "librarian:library,librarian"`.
-- Rebel (owner 2026-12-18, "Gwain deve diventare un ribelle"): one villager only, Gwain (`JOBS.rebel.only`), set by hand in both
-  saved files; no word in a comment asks for it. The owner's exception to "no villager is a villain": comic. A red hood and a
-  satchel of proclamations; scenes: a speech under a red banner that only four hens listen to (`rally`), his sword on the
-  grindstone, the straw dummy. Test: "the one Rebel"; `--gallery "rebel:rally,rebel:grind,rebel:dummy"`.
+- Gwain, who calls the town to arms under every video (owner 2026-12-18): a Prisoner in the Dungeon, the job of those who
+  go against the kingdom, set by hand in both saved files (`requestDay` 64, so he has one of the first cells). No trade of
+  his own: the Rebel made for him the same day was a misunderstanding and is gone.
 - Mercenary (owner 2026-12-14, "Crea il mestiere del mercenario", from the ideas in the comments: by request only;
   `tiers.js`, `requests.js`, `work.js`, `outfits.js`, `scenes.js`, `lines.js`, `events.js`, `stories.js`). Mercenary,
   mercenario, sellsword (sell-sword), "sword for hire", "hired sword/blade", "soldier of fortune", condottiero, landsknecht;
