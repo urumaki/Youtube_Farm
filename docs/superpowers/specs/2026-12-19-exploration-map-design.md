@@ -15,10 +15,13 @@ day, even while the subscribers stand still.
 - A new job, the Explorer. A map of the surroundings under a fog of war. Slow progress and expansion.
 - The **comments** move the world outside; the subscribers grow the city.
 - The map is in the video **only on the day a zone is discovered**.
+- No guaranteed discovery: without comments the Explorers stand still (a zone every 10 days at the latest was proposed and taken out).
+- The Explorer **hands the parchment to the King**, and the camera zooms into it: the parchment becomes the map.
 - The map is **drawn**, and each zone is a **set of its own** outside the world, as the Crusade's country is.
 
-## Proposed, shown to the owner on 2026-12-19 and not objected to
-100 miles a zone, 1 mile a commenter, 3 for an Explorer, at least a zone every 10 days, the direction chosen with commands.
+## Proposed by us, approved by the owner on 2026-12-19
+100 miles a zone, 1 mile a commenter, 3 for an Explorer, the direction chosen with commands, the first eight zones, the
+Explorer by request only, the dates.
 
 ## Goals, non-goals, anti-goals
 - **Goals:** every comment counts and people can see it; a discovery about every four days; a map that fills up.
@@ -44,8 +47,8 @@ day, even while the subscribers stand still.
 comments count once. A commenter whose villager is an Explorer is 3 miles. Blocked authors count nothing. With today's comments
 (median 24 people a video) a zone takes about four days.
 
-**Discovery.** At 100 miles the next zone is discovered; miles over 100 go to the next one. Ten days after the last discovery
-(or after the start) the zone is discovered whatever the miles, and the count starts again from 0.
+**Discovery.** At 100 miles the next zone is discovered; miles over 100 go to the next one. There is no other way to discover a
+zone: with few comments it takes longer.
 
 **Direction.** `!north`, `!east`, `!south`, `!west` anywhere in a comment. One vote a person for each zone, the last one
 counts. On the day of the discovery the most voted direction with a zone left wins. On a tie, or with no votes, the King decides
@@ -57,8 +60,9 @@ counts. On the day of the discovery the most voted direction with a zone left wi
 
 | Shot | Seconds | What is seen |
 |---|---|---|
-| The place | about 8 | Up to four Explorers with name tags reach the zone and find its landmark |
-| The map | about 4 | The parchment fills the frame, the fog over the zone burns away, its drawing and name appear |
+| The place | about 6 | Up to four Explorers with name tags reach the zone and find its landmark |
+| The throne room | about 3 | One of them, with a name tag, kneels and hands the rolled parchment to the King, who opens it |
+| The map | about 4 | The camera zooms into the open parchment until it fills the frame, with no cut to be seen: it is the map. The fog over the zone burns away, its drawing and name appear |
 
 The map is last. Its caption: `Where next? !north !east !south !west`, with only the directions left. The rest of the video is as
 on any story day: the length does not change.
@@ -114,12 +118,12 @@ The miles, the day of the last discovery, the votes for the next direction, and 
 kingdom starts with none. The map is drawn only from this, so any saved day can be rendered again.
 
 ## Checks
-- Miles: one a person, three for an Explorer, a blocked author none, the rest carried over, the ten-day limit.
+- Miles: one a person, three for an Explorer, a blocked author none, the rest carried over; no comments, no discovery.
 - Directions: the last vote counts, ties, no votes, a direction used up, "north" without the mark is no vote.
 - Nothing before 2027-01-02. No discovery on calendar or time-lapse days; a waiting one happens on the next free day.
 - The job words; "scout" still asks for a guard; no existing villager changes job.
 - A month simulated with 24 commenters a day: about seven discoveries, no zone twice.
-- A test render of any zone, with and without named Explorers; stills of all eight and of the map with 1, 4 and 8 zones, read at
+- A test render of any zone, with and without named Explorers; frames of the zoom one after another, to see no jump; stills of all eight and of the map with 1, 4 and 8 zones, read at
   phone size.
 
 ## Left to the builder
