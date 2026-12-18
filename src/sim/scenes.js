@@ -116,16 +116,19 @@ export const sceneReady = (state, variant, job = null) => (!NEEDS[variant] || bu
   && !(SUMMER.has(variant) && winter(state));
 const winter = (state) => { const m = Number(state?.date?.slice(5, 7)); return m === 12 || m <= 2; };
 // the guards' everyday shots are the same scenes as a guard's own walls and sparring shots
-const AMBIENT_KEY = { patrol: 'guard:walls', sparring: 'guard:sparring', change: 'guard:change' };
+// washing day too (owner 2026-12-18: it came back every 2-3 days, once as a peasant's own shot and once as the everyday one)
+const AMBIENT_KEY = { patrol: 'guard:walls', sparring: 'guard:sparring', change: 'guard:change', laundry: 'peasant:laundry' };
+// scenes that wait longer than SCENE_GAP: in winter washing day is the only country scene left (no fields, no pasture)
+const LONG_GAP = { 'peasant:laundry': 10 };
 const FIGHTERS = ['guard', 'knight', 'warrior', 'cavalier'];
 
 export const sceneKey = (job, variant) => (variant ? `${job}:${variant}` : job);
 export const ambientKey = (id) => AMBIENT_KEY[id] || `ambient:${id}`;
 
-/** True when the scene was shown in the last SCENE_GAP days (today's own entries do not count). */
+/** True when the scene was shown in the last SCENE_GAP days, or LONG_GAP for a scene that waits longer (today's own entries do not count). */
 export function recentScene(state, key) {
   const d = state.sceneLog?.[key];
-  return d !== undefined && d < state.day && state.day - d < SCENE_GAP;
+  return d !== undefined && d < state.day && state.day - d < (LONG_GAP[key] ?? SCENE_GAP);
 }
 
 /** True when every scene of the job was shown in the last days. */
@@ -212,7 +215,7 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
     const n = state.names[f.id];
     const job = f.job === 'apprentice' && n?.wants ? n.wants : f.job;
     // no innkeeper or bard shot inside the tavern on the day the tavern interior closes the video
-    const v = (f.today && !f.with && introVariant(state, job, used)) || pickVariant(job, state.seed, day, f.id, used, { croft: !!f.with, isRecent: (x) => recentScene(state, sceneKey(job, x)), isNew: (x) => state.sceneLog?.[sceneKey(job, x)] === undefined, ready: (x) => sceneReady(state, x, job) && !(tavern && (x === 'inside' || x === 'inn')), bow: archerOf(state, f.id, job) });
+    const v = (f.today && !f.with && introVariant(state, job, used)) || pickVariant(job, state.seed, day, f.id, used, { croft: !!f.with, isRecent: (x) => recentScene(state, sceneKey(job, x)), isNew: (x) => state.sceneLog?.[sceneKey(job, x)] === undefined, ready: (x) => sceneReady(state, x, job) && !(LONG_GAP[sceneKey(job, x)] && recentScene(state, sceneKey(job, x))) && !(tavern && (x === 'inside' || x === 'inn')), bow: archerOf(state, f.id, job) });
     if (v) used.add(v);
     variants[f.id] = v;
   }

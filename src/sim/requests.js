@@ -182,6 +182,9 @@ const NOT_ASKED = new RegExp([
 const LED = /\b(lead|leading|command|commanding|rally|rallying|gather)\s+(the\s+|my\s+|our\s+|your\s+|all\s+the\s+)?$/;
 // owner 2026-12-16, day 61 (paraphrased): a job called out to someone whose services one wants ("Mercenary! The rebels need your
 // services" made a prisoner a mercenary)
+// a rally (owner 2026-12-18: a rebel calling the citizens to join them would have become a peasant): others are called to join
+// the writer, who asks for nothing
+const RALLY = /\bjoin\s+(me|us|my|our)\b/, FOR_ME = /\b(can|may|could|shall|might)\s+i\b|\bi\s*('d|'ll|will|would|want|wanna|wish|ask|request)\b|\b(make|let)\s+me\b/;
 const CALLED = /^[\w-]*\s*[!,.:]/, YOUR_SERVICES = /(?<!\bat\s)\byour\s+(services?|help|aid|sword|blade)\b/;
 // a job named as someone else's ("I'll be the executioner's friend"), or as taken ("blacksmith was taken so I want priest"), is
 // no request for it (owner 2026-11-07)
@@ -243,6 +246,7 @@ export function plainText(raw) {
 export function wantsFromText(text) {
   const t = plainText(text).toLowerCase().replace(/[’‘]/g, "'").replace(BRAWL_ALL, ' ');
   if (ADVICE.test(t) && !ASKS.test(t.replace(SUGGEST, ' '))) return [];
+  if (RALLY.test(t) && !FOR_ME.test(t)) return [];
   // the name asked for is not a job: "call me Hunter, I want to bake" asks for the baker
   const n = NAME_RE.exec(t);
   const nameAt = n ? [n.index + n[0].length - n[1].length, n.index + n[0].length] : [-1, -1];

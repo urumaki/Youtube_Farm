@@ -1174,6 +1174,10 @@ Add new owner decisions here.
   - When the shots that share the time would get under 1.9 s each, the everyday scene (`ambient`) is dropped (`MIN_SHARED`).
   - Requests (`requests.js`): cleric is the priest, arsonist the prisoner; bringing or sharing bread asks for no baker; a trade
     called out to somebody ("your services") is no request.
+  - Washing day (owner 2026-12-18, "perchè continua a venire washing day?"): in winter it is the only country scene (no fields,
+    no pasture) and it had two keys in `sceneLog`. Now one key, `peasant:laundry`, and at least 10 days between two
+    (`LONG_GAP`, `scenes.js`); with no guards' scene either, the day has no everyday shot and the others last longer.
+  - A rally ("citizens, join me") asks for no trade (`RALLY`, `requests.js`; owner 2026-12-18).
   - The rest of that look (owner 2026-12-16, "Sì, correggili"): the Mine's adit is dark up to the lintel and its torch hangs on
     the right post (`buildings.js` `mine`); from high up (wide shot, end card, flights) every house is drawn in full detail
     (`main.js`, `updateLod`; about 1 s more a frame); no sheet between the camera and the face of the one hanging the washing

@@ -662,6 +662,20 @@ test('villagers introduced today are shown alone in an everyday scene of their j
   assert.equal(introVariant(seen, 'guard'), null);
 });
 
+test('washing day comes back after ten days at the earliest, everyday shot or a peasant\'s own (owner 2026-12-18)', async () => {
+  const { planScenes } = await import('../src/sim/scenes.js');
+  const jobs = ['blacksmith', 'peasant'];
+  const at = (day, shown, featured = []) => planScenes({
+    seed: SEED, day, date: '2026-12-18', subscriberCount: 2, unlockedTiers: [], buildings: [], pendingConstruction: [], sceneLog: { 'peasant:laundry': shown },
+    villagers: jobs.map((job) => ({ job })), names: Object.fromEntries(jobs.map((job, id) => [id, { name: `N${id}`, job, day: 1 }])),
+  }, { featured, tavern: false });
+  for (let day = 61; day < 70; day++) {
+    assert.equal(at(day, 60).ambient, null, `everyday, day ${day}`);
+    for (const today of [true, false]) assert.notEqual(at(day, 60, [{ id: 1, job: 'peasant', today, with: null }]).variants[1], 'laundry', `own, day ${day}`);
+  }
+  assert.equal(at(70, 60).ambient, 'laundry');
+});
+
 test('one villager seen through their own eyes, not again within three days (owner 2026-10-29; off for now)', async (t) => {
   const { planScenes, AWAY_VARIANTS, POV_ON } = await import('../src/sim/scenes.js');
   if (!POV_ON) {
@@ -2599,6 +2613,9 @@ test('requests: bread for others, a trade called out to, a cleric, an arsonist (
   assert.deepEqual(wantsFromText("I'd like to bring the workers some fresh bread, they must be hungry"), wantsFromText('they must be hungry'), 'bringing bread is no baker');
   assert.deepEqual(wantsFromText('I would like to bake bread'), ['baker']);
   assert.deepEqual(wantsFromText('Mercenary! I lead the rebels and we need your services against the king'), []);
+  // a rally (owner 2026-12-18): the citizens are called, the writer asks for no trade; one who asks for a trade too still gets it
+  assert.deepEqual(wantsFromText('Citizens of the realm, the rebels rise! Guards, farmers, who will join me?'), []);
+  assert.deepEqual(wantsFromText('Can I be a guard? Friends, join me!'), ['guard']);
   assert.deepEqual(wantsFromText('Mercenary! please'), ['mercenary']);
   assert.deepEqual(wantsFromText('mercenary, at your service'), ['mercenary']);
   assert.deepEqual(wantsFromText('I want to be a cleric or maybe an outlaw'), ['priest', 'prisoner']);
