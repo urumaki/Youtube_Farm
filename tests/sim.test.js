@@ -1852,6 +1852,25 @@ test('the mercenary, by request (owner 2026-12-14): a sellsword, a sword for hir
   assert.deepEqual(VARIANTS.mercenary, ['escort', 'grind', 'dummy']);
 });
 
+test('the one Rebel, given by hand: no word asks for it, his calls to arms leave him one (owner 2026-12-18)', async () => {
+  const { wantsFromText } = await import('../src/sim/requests.js');
+  const { JOBS } = await import('../src/sim/tiers.js');
+  const { VARIANTS } = await import('../src/sim/scenes.js');
+  assert.equal(JOBS.rebel.only.length, 1);
+  assert.deepEqual(VARIANTS.rebel, ['rally', 'grind', 'dummy']);
+  for (const t of ['can I be a rebel', 'The rebels rise, who will join me?']) assert.ok(!wantsFromText(t).includes('rebel'), t);
+});
+
+test('the end card: the gold of those who commented since the last video, the richest first (owner 2026-12-18)', async () => {
+  const { goldBoard } = await import('../src/sim/coins.js');
+  const s = { day: 9, names: {}, coins: {}, villagers: Array.from({ length: 30 }, () => ({})) };
+  const add = (id, seenDay, gold) => { s.names[id] = { name: `N${id}`, author: `a${id}`, ...(seenDay ? { seenDay } : {}) }; if (gold) s.coins[`a${id}`] = { gold, videos: [] }; };
+  add(1, 9, 150); add(2, 9, 300); add(3, 9); add(4, 8, 900); add(5, undefined, 999);
+  assert.deepEqual(goldBoard(s).rows.map((r) => [r.id, r.gold]), [[2, 300], [1, 150], [3, 100], [4, 900]]);
+  assert.equal(goldBoard(s).more, 0);
+  assert.deepEqual([goldBoard(s, 2).rows.length, goldBoard(s, 2).more], [2, 1]);
+});
+
 test('the messenger, the street sweeper and the one Diplomat (owner 2026-11-13); no spy (owner 2026-12-04)', async () => {
   const { wantsFromText } = await import('../src/sim/requests.js');
   const { JOBS } = await import('../src/sim/tiers.js');

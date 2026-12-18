@@ -2,8 +2,7 @@
 // no key text in the top 220 px, the bottom 380 px or the right 160 px of the 1080x1920 frame.
 import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
-import { tagSub } from '../../sim/requests.js';
-import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE } from '../../sim/coins.js';
+import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE, goldBoard } from '../../sim/coins.js';
 import { levelPrice } from '../../sim/levels.js';
 import { UPDATE_END, WIDE_END } from './timeline.js';
 
@@ -51,12 +50,13 @@ const CSS = `
 #ov .cta .big{font-family:'Cinzel',serif;font-weight:700;font-size:74px;line-height:1.1;color:#fff4d6;text-shadow:0 5px 0 #6b4a12,0 8px 26px rgba(0,0,0,.8)}
 #ov .cta .cmt{margin-top:26px;font-weight:800;font-size:40px;color:#fff4d6;text-shadow:0 3px 12px rgba(0,0,0,.9)}
 #ov .cta .btn{display:inline-block;margin-top:34px;padding:22px 54px;border-radius:60px;background:#c4302b;font-weight:800;font-size:52px;letter-spacing:2px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-#ov .credits{position:absolute;left:0;right:0;top:640px;height:460px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
-#ov .credits .roll{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);row-gap:8px;text-align:center}
+#ov .credits{position:absolute;left:0;right:0;top:640px;height:510px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#ov .credits .roll{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));row-gap:8px;text-align:center}
 #ov .credits .h.more{padding:14px 0 0;font-size:24px;letter-spacing:1px;text-transform:none}
 #ov .credits .h{grid-column:1/-1;padding:28px 0 8px;font-weight:800;font-size:26px;letter-spacing:3px;color:#e3b23c;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.9)}
-#ov .credits .n{font-family:'Cinzel',serif;font-weight:700;font-size:var(--fs);line-height:1.05;color:#fff4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;text-shadow:0 2px 0 #3a2a0a,0 3px 10px rgba(0,0,0,.9)}
-#ov .credits .n i{display:block;font-family:'Inter',sans-serif;font-style:normal;font-weight:700;font-size:calc(var(--fs) * .55);letter-spacing:1px;color:#e3b23c;text-transform:uppercase}
+#ov .credits .n{display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:var(--fs);line-height:1.1;color:#fff4d6;white-space:nowrap;min-width:0;padding:0 8px;text-shadow:0 2px 0 #3a2a0a,0 3px 10px rgba(0,0,0,.9)}
+#ov .credits .n b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ov .credits .n .gold{flex:none;font-family:'Inter',sans-serif;font-weight:800;font-size:.95em}
 #ov .day{position:absolute;left:0;top:0;font-weight:700;font-size:30px;color:#fff;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.9)}
 #ov .cap{position:absolute;left:0;right:0;bottom:30px;text-align:center}
 #ov .bracket{position:absolute;left:0;top:120px;width:860px;height:520px}
@@ -78,7 +78,7 @@ const CSS = `
 #ov .tag.me,#ov .label.me{border-color:#ffd35a;box-shadow:0 0 0 4px #c4302b,0 0 30px 8px rgba(255,211,90,.85)}
 `;
 
-const STR = { villagers: 'VILLAGERS', villager: 'VILLAGER', day: 'Day', more: (n) => `+${n} more homes`, until: (n, g) => `<b>${n}</b> more villager${n === 1 ? '' : 's'} until <b>${g}</b>`, cta1: 'Subscribe to', cta2: 'become a villager', btn: 'SUBSCRIBE', cmt: 'Comment to name a villager', credits: 'The villagers', others: (n) => `and ${n} more named villager${n === 1 ? '' : 's'}`, realm: 'SUBSCRIBER KINGDOM', weather: { clear: 'Clear skies', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow' }, none: 'No change today' };
+const STR = { villagers: 'VILLAGERS', villager: 'VILLAGER', day: 'Day', more: (n) => `+${n} more homes`, until: (n, g) => `<b>${n}</b> more villager${n === 1 ? '' : 's'} until <b>${g}</b>`, cta1: 'Subscribe to', cta2: 'become a villager', btn: 'SUBSCRIBE', cmt: 'Comment to name a villager', credits: 'Gold of those who commented', others: (n) => `and ${n} more`, realm: 'SUBSCRIBER KINGDOM', weather: { clear: 'Clear skies', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow' }, none: 'No change today' };
 
 export function createOverlay(root, data) {
   const s = STR;
@@ -134,14 +134,9 @@ export function createOverlay(root, data) {
   coins.innerHTML = coinLines.map((l) => `<div>${l}</div>`).join('');
   const coinRows = [...coins.children];
   const decreeDay = diff.story?.id === 'treasury';
-  // end credits: a short, still card during the wide shot. Only the newest named villagers fit (today's
-  // first); the others are counted in one line, so the card stays readable however many names there are.
+  // end card: a short, still card during the wide shot. Owner 2026-12-18: the gold of the villagers whose commenters wrote
+  // since the last video, the richest first (before: the newest villagers); those with no room are counted in one line.
   const credits = $('.credits'), roll = $('.roll');
-  const job = (n, id) => {
-    const j = data.state.villagers?.[id]?.job ?? n.job;
-    // owner 2026-12-02: the owner's trade title, the waiting list ("Apprentice Judge · at 3,400"), or the job (requests.js tagSub)
-    return tagSub(n, j);
-  };
   // owner 2026-11-25: each name tag shows the villager's gold (by name; a name two villagers share shows none)
   const goldBy = new Map(), twice = new Set();
   for (const n of Object.values(data.state.names || {})) {
@@ -149,16 +144,12 @@ export function createOverlay(root, data) {
     goldBy.set(n.name, data.state.coins?.[n.author]?.gold ?? START_GOLD);
   }
   const gold = (title) => (goldBy.has(title) && !twice.has(title) ? `<span class="gold"><i></i>${goldBy.get(title)}</span>` : '');
-  const people = Object.entries(data.state.names || {}).map(([id, n]) => ({ id: Number(id), n }))
-    .filter((p) => !data.state.villagers || p.id < data.state.villagers.length)
-    .sort((a, b) => (b.n.day ?? 0) - (a.n.day ?? 0) || a.id - b.id);
-  const MAX_CREDITS = 10;
-  const shownPeople = people.slice(0, MAX_CREDITS), others = people.length - shownPeople.length;
-  const cols = shownPeople.length > 5 ? 2 : 1;
+  const board = goldBoard(data.state), people = board.rows;
+  const cols = people.length > 9 ? 2 : 1;
   roll.style.setProperty('--cols', cols);
-  roll.style.setProperty('--fs', `${[0, 34, 30][cols]}px`);
-  roll.innerHTML = people.length ? `<div class="h">${s.credits}</div>` + shownPeople.map(({ id, n }) => `<div class="n">${esc(n.name)}<i>${esc(job(n, id))}</i></div>`).join('')
-    + (others > 0 ? `<div class="h more">${s.others(others.toLocaleString('en-US'))}</div>` : '') : '';
+  roll.style.setProperty('--fs', '27px');
+  roll.innerHTML = people.length ? `<div class="h">${s.credits}</div>` + people.map((p) => `<div class="n"><b>${esc(p.name)}</b><span class="gold"><i></i>${p.gold.toLocaleString('en-US')}</span></div>`).join('')
+    + (board.more ? `<div class="h more">${s.others(board.more.toLocaleString('en-US'))}</div>` : '') : '';
   const labelEls = new Map();
   // how far a building is: yesterday's share and today's (owner 2026-10-29: a percentage bar over the building going up)
   const buildSpan = (id) => {

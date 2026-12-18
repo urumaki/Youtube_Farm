@@ -131,8 +131,9 @@ Add new owner decisions here.
   for 2 s; owner 2026-10-23: smaller tags at three heights, and those that would overlap take turns
   through the shot, so every newcomer's name and job shows for a while, `overlay.js`; they walk three abreast, up to 60, the rest
   ride in the wagons) → up to 2 new buildings, ~2.5 s each → 3 named villagers at work (`work.js`) → wide shot with
-  credits (25-27.8 s, owner 2026-12-03: the end used to start at 23.5 s and felt too long; a still card with the 10 newest names and "and N more villagers", so it stays
-  readable as names grow) → call to action (27.8-30 s; the goal and payoff lines at 24.5 s, the call to action at 27.3 s, `FIXED_AT`
+  credits (25-27.8 s, owner 2026-12-03: the end used to start at 23.5 s and felt too long; a still card; owner 2026-12-18: no longer the newest names but the gold of
+  the villagers whose commenters wrote since the last video, the richest first, at most 18 and "and N more"; room left goes to
+  those who wrote last: `goldBoard`, `src/sim/coins.js`) → call to action (27.8-30 s; the goal and payoff lines at 24.5 s, the call to action at 27.3 s, `FIXED_AT`
   in `narration.js`; the whole-video events that end on the usual wide shot keep their own shot tables and line times,
   stretched by 25/23.5, `timeline.js` and `ownSentences`). The caravan shot lasts 4.5 s (owner: 4-5 s at most); the other shots share the
   rest by weight. New houses are not shown one by one on those days. Once the tavern is built,
@@ -1082,6 +1083,10 @@ Add new owner decisions here.
   University (and with a visitor), writes the catalogue at a desk in the croft (`desk`). Cavan357 and ChezzKahn, who had
   asked for it, set from scholar to librarian in the state. Test: `npm run render -- --real --subs 2500 --gallery
   "librarian:library,librarian"`.
+- Rebel (owner 2026-12-18, "Gwain deve diventare un ribelle"): one villager only, Gwain (`JOBS.rebel.only`), set by hand in both
+  saved files; no word in a comment asks for it. The owner's exception to "no villager is a villain": comic. A red hood and a
+  satchel of proclamations; scenes: a speech under a red banner that only four hens listen to (`rally`), his sword on the
+  grindstone, the straw dummy. Test: "the one Rebel"; `--gallery "rebel:rally,rebel:grind,rebel:dummy"`.
 - Mercenary (owner 2026-12-14, "Crea il mestiere del mercenario", from the ideas in the comments: by request only;
   `tiers.js`, `requests.js`, `work.js`, `outfits.js`, `scenes.js`, `lines.js`, `events.js`, `stories.js`). Mercenary,
   mercenario, sellsword (sell-sword), "sword for hire", "hired sword/blade", "soldier of fortune", condottiero, landsknecht;
@@ -1170,7 +1175,7 @@ Add new owner decisions here.
     with the animal in the frame from the start (`timeline.js` `orbitPose`).
   - Hoods are open over the face (`outfits.js` `HATS.hood`); the arrowheads sit in the quiver; the caravan's walkers move
     their legs; no name tag over the coin card; a finished building is whole by mid-shot and its tag says "Final touches"
-    until the bar is full, then "Completed!"; the credits say "and N more named villagers".
+    until the bar is full, then "Completed!".
   - When the shots that share the time would get under 1.9 s each, the everyday scene (`ambient`) is dropped (`MIN_SHARED`).
   - Requests (`requests.js`): cleric is the priest, arsonist the prisoner; bringing or sharing bread asks for no baker; a trade
     called out to somebody ("your services") is no request.

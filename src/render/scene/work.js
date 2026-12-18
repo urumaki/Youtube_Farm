@@ -548,6 +548,11 @@ JOB_SCENES['judge:verdict'] = { period: 4.4, raise: -2.75, down: -0.45, bend: -0
 JOB_SCENES.mercenary = { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'sword', props: 'goodscart', left: -0.6, look: true };
 JOB_SCENES['mercenary:escort'] = JOB_SCENES.mercenary;
 JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'sword', hood: false, wrist: 2.6 }; // the blade laid forward on the stone's top
+// owner 2026-12-18, the Rebel (Gwain): his fist in the air under a red banner, a speech to four hens ('rally', and his everyday
+// scene); the mercenary's grindstone; the straw dummy (drills.js)
+JOB_SCENES.rebel = { period: 1.3, raise: -2.95, down: -2.15, bend: -0.06, sound: 'none', tool: null, props: 'rally', smooth: true, left: -0.5, turn: 0.5, radius: 5.6 };
+JOB_SCENES['rebel:rally'] = JOB_SCENES.rebel;
+JOB_SCENES['rebel:grind'] = JOB_SCENES['mercenary:grind'];
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
 JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 10 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
@@ -1475,6 +1480,43 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       H.r.hand.add(purse);
       anim.push((t) => { const k = 0.5 + 0.5 * Math.sin(t * 1.4); H.r.g.rotation.set(-0.5 - 0.9 * k, 0, 0); H.l.g.rotation.set(-0.2, 0, 0); });
       return new THREE.Vector3(0, 1.2, 0.4);
+    }
+    case 'rally': { // a red banner on a pole and a crate of proclamations beside him; in front, four hens, pecking, now and then one looks up
+      add(cylGeo(0.035, 0.04, 2.7, 8).translate(-0.85, 1.35, -0.15), M.woodDark);
+      add(cylGeo(0.02, 0.02, 0.95, 6).rotateZ(Math.PI / 2).translate(-0.85, 2.55, -0.03), M.woodDark);
+      add(boxGeo(0.05, 0.05, 0.16).translate(-0.85, 2.55, -0.09), M.woodDark);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.0, 1, 6).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#a3231d', side: THREE.DoubleSide, roughness: 0.9 }));
+      flag.position.set(-0.85, 2.54, -0.03);
+      flag.castShadow = true;
+      holder.add(flag);
+      add(boxGeo(0.5, 0.4, 0.45).translate(0.85, 0.2, -0.1), M.wood);
+      for (const [x, z, r] of [[0.75, -0.05, 0.3], [0.95, -0.15, -0.4], [0.85, 0, 1.1]]) add(cylGeo(0.035, 0.035, 0.36, 8).rotateZ(Math.PI / 2).rotateY(r).translate(x, 0.44, z), M.clothIvory);
+      const comb = new THREE.MeshStandardMaterial({ color: '#c0281e', roughness: 0.8 }), beak = new THREE.MeshStandardMaterial({ color: '#d99a2b', roughness: 0.7 });
+      const hens = [[-0.6, 1.1, 2.6, '#f0e8d8'], [-0.1, 1.45, 3.2, '#9a5a2e'], [0.5, 1.15, 3.7, '#f0e8d8'], [0.35, 1.85, 3.0, '#5a3a24']].map(([x, z, r, c], i) => {
+        const hide = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }), hen = new THREE.Group(), neck = new THREE.Group();
+        const part = (geo, mat, to = hen) => to.add(Object.assign(new THREE.Mesh(geo, mat), { castShadow: true }));
+        part(new THREE.SphereGeometry(0.15, 10, 8).scale(0.85, 0.85, 1.2).translate(0, 0.25, 0), hide);
+        part(new THREE.ConeGeometry(0.09, 0.22, 6).rotateX(-0.9).translate(0, 0.37, -0.19), hide); // the tail
+        for (const s of [-1, 1]) part(cylGeo(0.01, 0.01, 0.14, 4).translate(s * 0.05, 0.07, 0), beak);
+        neck.position.set(0, 0.3, 0.12);
+        part(cylGeo(0.04, 0.065, 0.16, 8).translate(0, 0.07, 0.02), hide, neck);
+        part(new THREE.SphereGeometry(0.055, 8, 6).translate(0, 0.17, 0.03), hide, neck);
+        part(new THREE.ConeGeometry(0.02, 0.06, 5).rotateX(Math.PI / 2).translate(0, 0.165, 0.1), beak, neck);
+        part(boxGeo(0.012, 0.05, 0.08).translate(0, 0.235, 0.03), comb, neck);
+        hen.add(neck);
+        hen.position.set(x, 0, z);
+        hen.rotation.y = r;
+        holder.add(hen);
+        return { neck, i };
+      });
+      anim.push((t) => {
+        flag.rotation.x = -0.05 + 0.05 * Math.sin(t * 1.9); // (always clear of the pole)
+        for (const { neck, i } of hens) {
+          const u = (t * 0.33 + i * 0.27) % 1; // three pecks, then the head up at the speaker
+          neck.rotation.x = u < 0.6 ? 1.75 + 0.3 * Math.sin(t * 13 + i) : 1.75 * (1 - ease(Math.min(1, (u - 0.6) / 0.08))) + 1.75 * ease(Math.max(0, (u - 0.92) / 0.08));
+        }
+      });
+      return new THREE.Vector3(0, 0.6, 1.2);
     }
     case 'goodscart': { // a cart in front, loaded with crates and a barrel; sacks and crates stacked behind on the left
       add(boxGeo(1.3, 0.08, 1.8).translate(0.15, 0.62, 1.55), M.woodDark);

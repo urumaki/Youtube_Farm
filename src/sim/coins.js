@@ -28,6 +28,19 @@ export function payComment(s, author, video, { first = false } = {}) {
   return true;
 }
 
+/**
+ * The end card (owner 2026-12-18: gold in place of the newest villagers, first those who commented since the last video): the
+ * villagers who commented today (`names[id].seenDay`), the richest first, at most `max`; room left goes to those who wrote last.
+ * { rows: [{ id, name, gold }], more } (more: today's commenters with no room)
+ */
+export function goldBoard(state, max = 18) {
+  const count = state.villagers?.length ?? Infinity;
+  const all = Object.entries(state.names || {}).filter(([id, n]) => Number(id) < count && n.author && n.seenDay !== undefined)
+    .map(([id, n]) => ({ id: Number(id), name: n.name, gold: goldOf(state, n.author), seen: n.seenDay }))
+    .sort((a, b) => b.seen - a.seen || b.gold - a.gold || a.id - b.id);
+  return { rows: all.slice(0, max).map(({ id, name, gold }) => ({ id, name, gold })), more: Math.max(0, all.filter((p) => p.seen === state.day).length - max) };
+}
+
 /** Gives `n` gold to `author` (owner 2026-12-14: the King's pardon, 100 gold each). */
 export function grant(s, author, n) {
   s.coins ??= {};
