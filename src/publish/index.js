@@ -40,6 +40,13 @@ function withHashtags({ state, diff }) {
       description: `${INTRO}\n\nThirty days of the town growing, in thirty seconds.\n\n${JOIN}\n${DESCRIPTION_TAGS} #timelapse`,
       tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'timelapse', 'shorts'] };
   }
+  const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
+  const tags = ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'shorts'];
+  // owner 2026-12-18: the day's problem, then the day, no count of villagers (src/sim/problem.js, from 2026-12-19, a 14-day trial)
+  if (diff.problem) {
+    const { line, join } = diff.problem;
+    return { title: `${join ? `${line} Comment !join` : line.replace(/\.$/, '')} — Day ${state.day} #shorts`, description, tags };
+  }
   // owner 2026-10-30: back to the day's numbers (the hook-first titles of 2026-10-29 did worse)
   // owner 2026-10-30: the two days of the night raid say what happened first
   const raid = diff.story?.id === 'raid' ? { attack: 'The kingdom was attacked tonight', rescue: 'The guards brought them home' }[diff.story.step] || ''
@@ -77,8 +84,7 @@ function withHashtags({ state, diff }) {
   const change = d !== 0 ? `${d > 0 ? '+' : ''}${d} villagers` : n ? `${n} new villager${n === 1 ? '' : 's'}` : '';
   // owner 2026-12-04: no emoji; the day's event, the change and the count apart, with a dash between
   const title = `Day ${state.day}: ${[raid, change, `${state.subscriberCount} in the kingdom`].filter(Boolean).join(' — ')} #shorts`;
-  const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
-  return { title, description, tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'shorts'] };
+  return { title, description, tags };
 }
 
 function readJson(file) {

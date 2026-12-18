@@ -247,7 +247,27 @@ function trialVerdict(e) {
     : `The verdict! The accused's comment got ${n(a)}, the accuser's ${n(b)}: innocent! The accused walks free.`;
 }
 
-export function buildScript(state, diff, { seed = state.seed, shots = [] } = {}) {
+export function buildScript(state, diff, options = {}) {
+  const script = dayScript(state, diff, options);
+  return diff.problem ? openOnProblem(script, diff.problem.line) : script;
+}
+
+/**
+ * Owner 2026-12-18: the day's problem is the first thing said (src/sim/problem.js). In the usual script it is the 'hook' line already; in the
+ * stories with a script of their own it comes before the first line, which is kept (without its "Day N.") only when it ends before the
+ * second one: the others keep their times.
+ */
+function openOnProblem(script, line) {
+  const [first, second] = script.sentences;
+  if (first.role === 'hook') return script;
+  const text = first.text.replace(/^Day \d+\. /, ''), at = Math.round((0.35 + spokenLength(line) + 0.5) * 100) / 100;
+  const fits = at + spokenLength(text) + 0.2 <= (second?.at ?? Infinity);
+  const sentences = [{ ...first, text: line, role: 'hook', at: 0 }, ...(fits ? [{ ...first, text, role: 'story', at }] : []), ...script.sentences.slice(1)];
+  const all = sentences.map((s) => s.text).join(' ');
+  return { sentences, text: all, words: words(all) };
+}
+
+function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const r = rng(seed, 'narration', diff.date, 'en'); // 'en' keeps the draws of the days already published
   const pick = (a) => r.pick(a);
   if (diff.story?.id === 'raid') return raidScript(state, diff, pick);
@@ -281,7 +301,8 @@ export function buildScript(state, diff, { seed = state.seed, shots = [] } = {})
   };
 
   // owner 2026-12-02: the first thing said tells a new viewer what the kingdom is (lines.js HOOK_LINES, in turn by day)
-  if (diff.date >= HOOK_LINE_FROM) add(turn(HOOK_LINES, diff.day), 'hook', 10);
+  if (diff.problem) add(diff.problem.line, 'hook', 10); // owner 2026-12-18: the day's problem in its place
+  else if (diff.date >= HOOK_LINE_FROM) add(turn(HOOK_LINES, diff.day), 'hook', 10);
   if (!v2) addT(L.open, [diff], 'open', 9);
   else if (say.has('open')) addR([...L.open, ...MORE.open], [diff], 'open', 9, 0);
   const d = diff.delta;

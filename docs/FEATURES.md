@@ -164,6 +164,18 @@ Add new owner decisions here.
   here.", "Comment a job, and your villager does it."...), in turn by day (`src/audio/lines.js` `HOOK_LINES`, role `hook`,
   never dropped; each <= 2.6 s). Not in the stories with a script of their own (raid, joust results, takeovers). Test:
   `tests/hookline.test.js`.
+  The day's problem (owner 2026-12-18, `src/sim/problem.js`; a 14-day trial from 2026-12-19, design in
+  `docs/superpowers/specs/2026-12-18-problem-opening-design.md`): one line a day opens the video in place of the counter, of "1 SUBSCRIBER =
+  1 VILLAGER", of "IS THIS YOU?" and of the spoken hook. On screen alone from 0 to 2.6 s (no day line, banner, bracket or captions), said
+  at 0 s, and in the title ("The prisoners are escaping! — Day 70", with "Comment !join" on the days that ask for it; no count of
+  villagers). One written line for every story and every day of it (`STORY_PROBLEMS`; a test fails when a new story has none); on a
+  calm day what is true: a building begun or finished, an apprentice without their workplace, fog, rain or snow, the newcomers, the villagers short of the
+  next goal (two wordings in turn), never the last calm day's again. A line is true, seen in the first shot, never the ending, at most 2.6 s, no name. Its shot always
+  opens the video (the rule below "never the kind that opened yesterday's video" no longer holds for a story). Kept in the day
+  (`diff.problem`): days saved before stay as they were published. In the stories with a script of their own the old first line is kept after it
+  when it fits before the second. `PROBLEM=1` / `PROBLEM=0` force it in a test render. To compare: median views at 48 hours with the 14 daily
+  videos before (about 1,150), and "Stayed to watch" (57% on day 35). Test: `tests/problem.test.js`; `PROBLEM=1 npm run render -- --day
+  2026-12-18 --stills 0.3,1.5,3`.
   Narration sentences follow the same order (`src/audio/narration.js`).
   Owner 2026-11-22 (the preview of day 38 heard the shepherd 1.3 s and the bishop 1.8 s before their shots): when the
   script is too long for its shots, the voice pulls lines forward so the rest fits in 30 s. `startsEarly` in `narration.js`
@@ -985,6 +997,7 @@ Add new owner decisions here.
   join (subscribe; comment and a villager takes your name; say the job you want), then the gold (`COINS_LINE`: 10 gold a
   video commented, then one line each for !give, !buy sign and !upgrade). The time-lapse has the first two blocks and a line
   on the thirty days.
+- Titles from 2026-12-19: the day's problem, then the day ("The day's problem" above); the titles below are those before it.
 - Titles without emoji (owner 2026-12-04, tested): the day's event, the change and the count apart, a dash between them:
   "Day 50: Trapped under the mausoleum — +10 villagers — 3230 in the kingdom"; a day with no event "Day 50: 1 new
   villager — 3230 in the kingdom". The titles quoted elsewhere in this file show the emoji they had before.

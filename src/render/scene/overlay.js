@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
 import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE, goldBoard } from '../../sim/coins.js';
 import { levelPrice } from '../../sim/levels.js';
+import { PROBLEM_SECONDS } from '../../sim/problem.js';
 import { UPDATE_END, WIDE_END } from './timeline.js';
 
 // the daily coin card (owner 2026-12-01: where viewers left the video, near 0:23)
@@ -72,6 +73,7 @@ const CSS = `
 #ov .premise{position:absolute;left:-20px;right:-20px;top:-170px;text-align:center}
 #ov .premise span{display:inline-block;padding:12px 30px 14px;border-radius:16px;background:rgba(18,29,71,.88);border:4px solid #e3b23c;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:'Cinzel',serif;font-weight:700;font-size:52px;line-height:1.05;color:#fff4d6;text-shadow:0 3px 0 #6b4a12}
 #ov .premise span b{color:#ffd35a}
+#ov .problem{position:absolute;left:0;right:0;top:20px;text-align:center;font-weight:900;font-size:92px;line-height:1.08;text-transform:uppercase;color:#ffd35a;text-wrap:balance;paint-order:stroke fill;-webkit-text-stroke:16px #120a06;text-shadow:0 8px 0 #120a06,0 12px 34px rgba(0,0,0,.9);opacity:0}
 #ov .you{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap}
 #ov .you .q{display:inline-block;padding:10px 26px 12px;border-radius:40px;background:#c4302b;border:4px solid #fff4d6;font-weight:900;font-size:54px;letter-spacing:1px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #ov .you .arr{width:0;height:0;margin:-2px auto 0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:30px solid #fff4d6}
@@ -99,11 +101,15 @@ export function createOverlay(root, data) {
     <div class="foot"></div>
     <div class="cap"></div>
     <div class="premise"><span>1 SUBSCRIBER = <b>1 VILLAGER</b></span></div>
+    <div class="problem"></div>
     <div class="you"><div class="q">IS THIS YOU?</div><div class="arr"></div></div>
   </div>`;
   root.appendChild(ov);
   const $ = (q) => ov.querySelector(q);
   const banner = $('.banner'), foot = $('.foot'), bracket = $('.bracket'), premise = $('.premise'), you = $('.you');
+  // owner 2026-12-18: the first seconds show the day's problem alone (src/sim/problem.js): no counter, no premise, no question, no day
+  const problem = $('.problem');
+  problem.textContent = data.diff.problem?.line || '';
   let bracketKey = null;
   const tagEls = [];
   const counter = $('.counter'), num = $('.num'), unit = $('.unit'), delta = $('.delta'), goal = $('.goal'), cta = $('.cta'), cap = $('.cap'), day = $('.day');
@@ -165,9 +171,11 @@ export function createOverlay(root, data) {
   return {
     update(t, ev, camera) {
       // the raid's own shots (ev.takeover) open without the counter; a villager's day keeps it (ev.stats)
-      const hook = t < 2.2 && (!ev.takeover || ev.stats), wide = ev.section === 'wide', ctaOn = ev.section === 'cta';
+      const asks = !!diff.problem && t < PROBLEM_SECONDS;
+      problem.style.opacity = asks ? Math.min(1, (PROBLEM_SECONDS - t) * 6) : 0; // whole from the first frame (the cover of the Short)
+      const hook = !diff.problem && t < 2.2 && (!ev.takeover || ev.stats), wide = ev.section === 'wide', ctaOn = ev.section === 'cta';
       counter.style.opacity = hook || wide ? 1 : 0;
-      day.style.opacity = ev.takeover && !ev.stats ? 0 : '';
+      day.style.opacity = asks || (ev.takeover && !ev.stats) ? 0 : '';
       counter.style.transform = `scale(${hook ? 0.92 + 0.08 * Math.min(1, t / 0.4) : 0.8}) translateY(${wide ? -10 : 0}px)`;
       counter.style.transformOrigin = '50% 0';
       const shown = hook ? Math.round(diff.from + (pop - diff.from) * Math.min(1, t / 1.2)) : pop;
@@ -198,9 +206,9 @@ export function createOverlay(root, data) {
       // owner 2026-12-14, from a critic's look at the last 10 videos: no name over the counter in the opening (the top 430 px
       // of the safe area) nor over the banner ("Level 1: ..." was covered by the villager's name tag): the highest a label's
       // top edge may go; never over the day and the weather either ("Day 58 · Clear skies" under a tag, 12-12)
-      const bannerOn = !!(tg?.labels && tg.banner && !hook);
+      const bannerOn = !!(tg?.labels && tg.banner && !hook && !asks);
       banner.textContent = bannerOn ? tg.banner : '';
-      const floor = Math.max(day.offsetTop + day.offsetHeight + 10, hook ? 430 : 0, bannerOn ? banner.offsetTop + banner.offsetHeight + 12 : 0);
+      const floor = Math.max(day.offsetTop + day.offsetHeight + 10, hook ? 430 : 0, asks ? problem.offsetTop + problem.offsetHeight + 16 : 0, bannerOn ? banner.offsetTop + banner.offsetHeight + 12 : 0);
       let first = null;
       for (const [key, label, pos, from] of bigLabels) {
         if (!(ev.activeU > from && ev.activeU < 0.97)) continue;
@@ -250,7 +258,7 @@ export function createOverlay(root, data) {
       const bk = bk0 && (late ? { ...bk0, ...bk0.end } : step ? { ...bk0, ...step } : bk0);
       const key = bk ? JSON.stringify([bk.decided, bk.current, bk.champion, bk.mode]) : null;
       if (key !== bracketKey) { bracketKey = key; bracket.innerHTML = bk ? bracketHTML(bk) : ''; }
-      bracket.style.opacity = !bk ? 0 : bk.mode === 'big' || bk.mode === 'roster' ? Math.max(0, Math.min(1, (u - 0.05) * 8, (0.97 - u) * 12))
+      bracket.style.opacity = !bk || asks ? 0 : bk.mode === 'big' || bk.mode === 'roster' ? Math.max(0, Math.min(1, (u - 0.05) * 8, (0.97 - u) * 12))
         : late ? Math.max(0, Math.min(1, (u - bk.from) * 10, (0.995 - u) * 40)) : Math.max(0, Math.min(1, u * 40, (0.3 - u) * 10));
       foot.textContent = tg?.footer || '';
       foot.style.opacity = tg?.footer ? Math.max(0, Math.min(1, (ev.activeU - 0.05) * 6, (0.97 - ev.activeU) * 12)) : 0;
@@ -258,7 +266,7 @@ export function createOverlay(root, data) {
       const tagFrom = site ? 0.3 : 0.08;
       if (tg && tg.labels && ev.activeU > tagFrom && ev.activeU < 0.97) {
         // when the caravan opens the video, the banner waits for the counter to leave the top of the frame
-        banner.style.opacity = hook ? 0 : Math.max(0, Math.min(1, (ev.activeU - 0.08) * 6, (t - 2.2) * 6, (0.97 - ev.activeU) * 12));
+        banner.style.opacity = hook || asks ? 0 : Math.max(0, Math.min(1, (ev.activeU - 0.08) * 6, (t - 2.2) * 6, (0.97 - ev.activeU) * 12));
         const sw = W - SAFE.left - SAFE.right, sh = H - SAFE.top - SAFE.bottom;
         const placed = [];
         // the caravan (owner 2026-10-23: more names): smaller tags, and the ones that would overlap take turns, so
@@ -294,10 +302,10 @@ export function createOverlay(root, data) {
       }
       // the hook (src/render/hook.js, from 2026-11-23): the idea of the channel at the top of the frame, and "IS THIS YOU?"
       // over the name nearest the middle of the opening shot
-      const hookOn = !!data.hook && hook;
+      const hookOn = !!data.hook && hook && !diff.problem;
       // owner 2026-11-21: the line at the top of the frame, above the counter, for the whole first scene
       const firstEnd = ev.firstEnd ?? 2.2;
-      premise.style.opacity = data.hook && t < firstEnd && (!ev.takeover || ev.stats) ? Math.max(0, Math.min(1, t / 0.15, (firstEnd - t) * 6)) : 0;
+      premise.style.opacity = data.hook && !diff.problem && t < firstEnd && (!ev.takeover || ev.stats) ? Math.max(0, Math.min(1, t / 0.15, (firstEnd - t) * 6)) : 0;
       // (the tags' class is set again every frame, so the enlarged one is found by its transform, not by .me)
       for (const el of ov.querySelectorAll('.me')) el.classList.remove('me');
       for (const el of tagEls) el.style.transform = '';
@@ -330,6 +338,7 @@ export function createOverlay(root, data) {
       }
       // captions: the current phrase, the spoken word highlighted
       const c = (data.captions || []).find((p) => t >= p.start && t < p.end + 0.15);
+      cap.style.opacity = asks ? 0 : ''; // the line is already on screen
       if (c !== cap._cur) {
         cap._cur = c;
         cap.innerHTML = c ? c.words.map((w) => `<span>${esc(w.w)}</span>`).join('') : '';

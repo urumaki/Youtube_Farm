@@ -14,6 +14,7 @@ import { buildScript, sentenceAnchors } from './audio/narration.js';
 import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
 import { hookOn } from './render/hook.js';
+import { setProblem } from './sim/problem.js';
 import { renderVideo, renderStills, renderGallery, preparePage } from './render/capture.js';
 import { publish } from './publish/index.js';
 import { renderTimelapse } from './render/timelapse.js';
@@ -256,6 +257,9 @@ export async function testRender(args, log = console) {
   // the weather the story brings or needs, as the daily simulation does
   const sky = { storm: 'rain', christmas: 'snow', snowballs: 'snow', fogboat: 'fog', dayinlife: 'clear', eclipse: 'clear', falconer: 'clear', seastorm: 'rain' }[args.story?.split(':')[0]];
   if (sky) diff.weather = state.weather = sky;
+  // the day's problem (owner 2026-12-18) follows the story asked for; a saved day keeps its own, unless PROBLEM=1 or 0 says otherwise
+  if (!args.day || args.story || process.env.PROBLEM) setProblem(state, diff);
+  if (diff.problem) log.log(`[problem] ${diff.problem.line}`);
   log.log('[sim] ' + JSON.stringify(summarizeDiff(diff)));
   if (args.gallery) {
     // "job:variant" or "job:variant+guestJob:pair"; "job@6:variant" at a trade level (owner 2026-12-02, levels.js)

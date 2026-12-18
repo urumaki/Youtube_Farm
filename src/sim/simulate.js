@@ -11,6 +11,7 @@ import { dailyEvents } from './events.js';
 import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } from './stories.js';
 import { pickFeatured, shownJobs, markShown, timelapseDay } from './featured.js';
 import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob } from './scenes.js';
+import { setProblem } from './problem.js';
 import { planWall2, wallBlockers, insideWall2, crossesFields } from './wall.js';
 import { obbOverlap, obbAabb, SpatialHash } from './geometry.js';
 
@@ -223,9 +224,9 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   diff.events = events;
   s.events = events;
   // 5-6. The day's story, the villagers shown at work and the scenes
-  planDay(s, prev, diff);
   diff.population = target;
-  diff.next = nextGoal(target, s.unlockedTiers);
+  diff.next = nextGoal(target, s.unlockedTiers); // (before the plan: the day's problem counts the villagers short of it)
+  planDay(s, prev, diff);
   return { state: s, diff };
 }
 
@@ -291,6 +292,7 @@ export function planDay(s, prev, diff) {
   markShown(s, diff.featured);
   diff.scenes = planScenes(s, { featured: diff.featured, tavern, church, avoidJobs: diff.avoidJobs, buildingShots: Math.min(2, shownBuildings), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });
   s.scenes = diff.scenes;
+  setProblem(s, diff); // owner 2026-12-18: the line that opens the video, and the shot it speaks of
 }
 
 /**

@@ -144,8 +144,11 @@ The first one that is true today and was not the line of the last calm day; the 
 | a building begins | the building | We still have no Bank! |
 | a building is finished | the building | Is the Dungeon ready at last? |
 | an apprentice who waits for a trade is on screen | that apprentice | Our judge has no court! |
-| newcomers arrive | the caravan | Five strangers at the gate! |
-| always true | the castle | We are still 140 villagers short! (the end says of what: the next goal) |
+| fog, rain or snow | the caravan, else the castle | Nobody can see the road today! / Will this rain ever stop? / The kingdom is snowed in! |
+| newcomers arrive | the caravan | Five strangers at the gate! / Who are these five strangers? |
+| always true | the caravan, else the castle | We are still 140 villagers short! / The kingdom needs 140 more people! (the end says of what: the next goal) |
+
+(Added while building: the sky and the second wordings, in turn, because two weeks simulated gave the same line too often.)
 
 ## How it is built
 - One new module, `src/sim/problem.js`: the lines, and `problemOf(state, diff)` that returns the day's line and the shot that opens. Title,
