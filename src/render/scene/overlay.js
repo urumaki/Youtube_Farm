@@ -216,7 +216,7 @@ export function createOverlay(root, data) {
       // top edge may go; never over the day and the weather either ("Day 58 · Clear skies" under a tag, 12-12)
       const bannerOn = !!(tg?.labels && tg.banner && !hook && !asks);
       banner.textContent = bannerOn ? tg.banner : '';
-      banner.classList.toggle('call', banner.textContent.includes('\n'));
+      banner.classList.toggle('call', tg?.call || banner.textContent.includes('\n')); // (`call`: a caption of a timed event with one line only)
       const floor = Math.max(day.offsetTop + day.offsetHeight + 10, hook ? 430 : 0, asks ? problem.offsetTop + problem.offsetHeight + 16 : 0, bannerOn ? banner.offsetTop + banner.offsetHeight + 12 : 0);
       let first = null;
       for (const [key, label, pos, from] of bigLabels) {

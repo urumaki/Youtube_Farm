@@ -1682,13 +1682,14 @@ Add new owner decisions here.
 - Their shots (9 s each; `src/render/scene/stories/happening.js` the caravan and the traders, `banditcamp.js` the camp and its end,
   `happeningKit.js` the pieces they share, `src/render/scene/camel.js` the camels), on the empty country as the zones are. The
   caravan: three covered wagons on the road, mules, bales, a villager pays a coin for a painted jug. The traders: a striped awning,
-  carpets, spices, lamps, camels lying down, long robes and wound headcloths; a villager buys an oil lamp. The camp: dusk, a
+  carpets, spices, lamps, camels lying down, long robes and wound headcloths; a villager buys a length of patterned silk (no oil lamps:
+  with a spout and a handle they read as a genie's). The camp: dusk, a
   clearing among firs, tents, a fire, the stolen chests; the villagers watch from behind the bushes. Taken: the fighters run in with
   blades raised, the bandits throw up their hands and run off into the trees, arms go up over the chests; no blow lands. Found
   empty: cold ashes, the pot on its side, a tent fallen in; they look about and one scratches his head.
   The merchants, the traders and the bandits (faces covered) have no name. Up to four named villagers (six in the raid); nameless
   ones fill the empty places, guards in the raid. Ours: what to comment is the caption of the shot, on two lines, the first large and
-  gold (`.banner.call` in `overlay.js`: any banner with a line break); at the end "+25 gold to all who fought" or "They got away!".
+  gold (`.banner.call` in `overlay.js`: any banner with a line break, or the shot's `call`); at the end "+25 gold to all who fought" or "They got away!".
 - On the King's map an event that is on has a small mark in bright colours (a wagon, an awning, two swords) with one word under it
   ("Caravan", "Traders", "Bandits"), `drawEvent` in `mapArt.js`, if the zone it is near was found earlier. `eventSpot` looks for the
   free place nearest to the way from the kingdom to that zone, on no name, drawing, river or wall, among the zones on that day's map.

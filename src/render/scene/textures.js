@@ -353,6 +353,21 @@ export function awningTexture(colorA, colorB) {
 }
 
 /** A woven carpet, its long side upright: bands and a zigzag at the border, a row of medallions down the field, a fringe at both ends. */
+/** A length of silk: gold borders, a row of gold flowers down the middle, small ones beside them. */
+export function silkTexture([field, dark, gold, light]) {
+  const W = 192, H = 448, [c, ctx] = canvas(W, H);
+  const dot = (x, y, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+  ctx.fillStyle = field; ctx.fillRect(0, 0, W, H);
+  for (const [x, w, col] of [[0, 20, gold], [20, 8, dark], [W - 28, 8, dark], [W - 20, 20, gold]]) { ctx.fillStyle = col; ctx.fillRect(x, 0, w, H); }
+  for (const [y, h, col] of [[H - 64, 12, dark], [H - 52, 52, gold]]) { ctx.fillStyle = col; ctx.fillRect(0, y, W, h); }
+  for (let y = 44; y < H - 80; y += 84) {
+    for (let k = 0; k < 6; k++) dot(W / 2 + 21 * Math.cos((k * Math.PI) / 3), y + 21 * Math.sin((k * Math.PI) / 3), 12, gold);
+    dot(W / 2, y, 11, light);
+    for (const x of [50, W - 50]) dot(x, y + 42, 8, gold);
+  }
+  return tex(c);
+}
+
 export function carpetTexture([field, border, light, dark]) {
   const W = 256, H = 384, [c, ctx] = canvas(W, H);
   const rect = (d, col) => { ctx.fillStyle = col; ctx.fillRect(d, 14 + d, W - 2 * d, H - 28 - 2 * d); };

@@ -544,6 +544,7 @@ async function setup(data) {
       tg.labels = st.labels;
       tg.cam = st.cam;
       tg.banner = st.banner;
+      tg.call = st.call; // (the large gold caption of the timed events: overlay.js)
       // a banner that changes in the shot (the pie contest's winner, owner 2026-12-14)
       if (st.liveBanner) Object.defineProperty(tg, 'banner', { get: () => st.banner, configurable: true });
       if (st.phase !== undefined) tg.phase = st.phase;

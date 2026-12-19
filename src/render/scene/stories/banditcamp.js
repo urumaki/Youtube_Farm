@@ -53,6 +53,7 @@ function bandit(S, i) {
 function arm(S, P, kind) {
   const t = kind === 'club' ? new THREE.Group() : toolGeo(kind, S.M), g = new THREE.Group(), q = new THREE.Quaternion(), p = new THREE.Quaternion(), up = V(0, 1, 0);
   if (kind === 'club') wear(t, new THREE.CylinderGeometry(0.065, 0.035, 0.95, 8).translate(0, 0.32, 0.1), S.M.woodDark);
+  else t.traverse((o) => { if (o.isMesh && o.material === S.M.iron) { o.material = S.mat(S.tone('#cdd6de', { metalness: 0.35, roughness: 0.3, emissive: '#5c666e', emissiveIntensity: 0.6 })); o.scale.set(1.5, 1, 1); } }); // (bright steel and a broader blade: the kit's dark iron was a black stick at dusk)
   t.position.z = -0.1; // (made a little before the fist: through it)
   g.add(t); P.r.hand.add(g);
   return (x, y, z) => { P.root.updateWorldMatrix(true, true); P.r.hand.getWorldQuaternion(q).invert(); g.quaternion.copy(q).multiply(P.root.getWorldQuaternion(p)).multiply(q.setFromUnitVectors(up, V(x, y, z).normalize())); };
@@ -96,7 +97,7 @@ const evening = (S) => { // the evening's light on the villagers in front, so th
 export function buildCamp(args) {
   const S = clearing(args, { phase: 0.72 });
   evening(S);
-  const { people, labels } = company(S, args.story, 4, { ups: [1.95, 2.27] }), B = Array.from({ length: 5 }, (_, i) => bandit(S, i));
+  const { people, labels } = company(S, args.story, 4, { ups: [2.26, 2.6, 2.34, 2.58] }), B = Array.from({ length: 5 }, (_, i) => bandit(S, i));
   const tankard = toolGeo('tankard', S.M); B[0].r.hand.add(tankard);
   const gold = held(S.mesh(cylGeo(0.11, 0.11, 0.03, 16), coinMat(S))), AT = [[-1.15, 4.5], [-0.24, 4.75], [0.7, 4.65], [1.6, 4.45]];
   S.onFrame((t, u) => {
@@ -128,13 +129,13 @@ export function buildCamp(args) {
 export function buildRaid(args) {
   const { won, loot = 25 } = args.story, S = clearing(args, { state: won ? 'on' : 'gone', phase: won ? 0.52 : 0.3, fog: won ? 0.008 : 0.012 });
   if (won) evening(S);
-  const T = 9, { people, labels } = company(S, args.story, 5, { job: 'guard', ups: won ? [3.2, 2.52, 2.86, 2.86, 2.52, 3.2] : [2.45, 2.2, 2.95, 2.95, 2.12, 2.1] });
+  const T = 9, { people, labels } = company(S, args.story, 5, { job: 'guard', ups: won ? [3.2, 2.52, 2.86, 2.86, 2.52, 3.2] : [2.72, 2.3, 2.95, 2.95, 2.24, 2.2] });
   const blades = people.map((P, i) => arm(S, P, ['guard', 'knight', 'cavalier', 'warrior'].includes(args.story.cast?.[i]?.job ?? 'guard') ? 'sword' : 'club'));
   const B = won ? Array.from({ length: 5 }, (_, i) => bandit(S, i)) : [];
   // where each comes from, the way round the chests (or into the empty camp), where he stands at last and which way he looks
   const WAYS = won
     ? [[[-0.9, 3.6], [-2.25, -1.4], [-2.25, -3.6], [-0.42, -4.8]], [[0.95, 3.9], [2.35, -1.4], [2.35, -3.6], [0.42, -4.8]], [[-2.0, 4.5], [-2.95, -1.2], [-2.7, -3.8], [-1.22, -4.6]], [[2.05, 4.8], [3.05, -1.0], [2.75, -3.8], [1.25, -4.6]], [[-0.15, 5.0], [-1.5, 1.2], [-2.4, -0.8], [-1.95, -3.95]], [[1.0, 5.6], [1.9, 1.4], [2.5, -0.8], [1.98, -3.95]]]
-    : [[[-0.8, 3.6], [-0.95, 0.5], [-0.75, -2.5]], [[0.9, 3.9], [1.1, 0.4], [1.5, -3.3]], [[-1.9, 4.6], [-2.3, 0.4], [-2.1, -3.7]], [[2.1, 4.8], [2.5, 0.2], [2.4, -4.5]], [[-0.1, 5.1], [-1.3, 2.0], [-1.6, -1.3]], [[1.1, 5.7], [1.6, 1.8], [1.85, -1.8]]];
+    : [[[-0.35, 3.6], [-0.35, 0.5], [-0.1, -2.9]], [[0.9, 3.9], [1.0, 0.4], [1.2, -3.3]], [[-1.55, 4.4], [-2.35, 0.4], [-2.35, -3.9]], [[2.1, 4.8], [2.5, 0.2], [2.4, -4.5]], [[-0.45, 5.2], [-0.95, 2.0], [-0.85, -1.5]], [[1.1, 5.7], [1.6, 1.8], [1.85, -1.8]]];
   const DUR = won ? [3.7, 3.9, 4.1, 4.3, 4.35, 4.5] : [3.2, 3.4, 3.6, 3.9, 3.4, 3.7];
   const runs = people.map((_, i) => route(S, WAYS[i], DUR[i]));
   // the bandits: where they sit or stand, then off round the tents into the trees
@@ -189,7 +190,7 @@ export function buildRaid(args) {
   ];
   const END = won ? `+${loot} gold\nto all who fought` : 'They got away!';
   return shot(S, S.done({ out: OUT }), {
-    cast: people, labels, extras: B, bandits: B, banner: '', bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) > UP ? END : ''), focus: [0, 2, -5],
+    cast: people, labels, extras: B, bandits: B, call: true, banner: '', bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) > UP ? END : ''), focus: [0, 2, -5],
     cam: won ? view(S, [0.9, 2.5, 10.4], [0.35, 2.5, 4.6], [0, 1.4, -4], [0.05, 2.15, -4]) : view(S, [0.9, 2.6, 10.4], [0.3, 3.0, 6.0], [0, 1.4, -4], [0.0, 1.65, -4]),
   });
 }

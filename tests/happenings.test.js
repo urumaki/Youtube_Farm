@@ -224,6 +224,12 @@ for (const id of Object.keys(SHOTS)) {
         st.cast.forEach((P, i) => { const s = P.body.localToWorld(V(0, 0.6, 0)).project(cam); assert.ok(Math.abs(s.x) < 0.95 && s.y > -0.75 && s.y < 0.4, `cast ${i} at ${s.x.toFixed(2)}, ${s.y.toFixed(2)} at ${at}`); });
         const tags = st.labels.map((l) => { const q = l.pos.clone().project(cam); return [540 + q.x * 540, 960 - q.y * 960]; }), half = n > 4 ? 125 : 145;
         for (const [i, [x, y]] of tags.entries()) assert.ok(x > 20 && x < 960 && y > 350 && y < 1340, `the name ${i} at ${x | 0}, ${y | 0} at ${at}`); // (overlay.js: where a tag shows)
+        // (the tag's lower edge is on l.pos: above the hat of whoever it names, the highest point of it in the picture)
+        st.labels.forEach((l, i) => {
+          let top = Infinity; const p = V(0, 0, 0);
+          l.P.hat.traverse((o) => { if (o.isMesh && o.visible) for (let j = 0, g = o.geometry.attributes.position; j < g.count; j++) top = Math.min(top, 960 - 960 * p.fromBufferAttribute(g, j).applyMatrix4(o.matrixWorld).project(cam).y); });
+          assert.ok(top === Infinity || tags[i][1] < top - 4, `the name ${i} on its hat at ${at}: ${tags[i][1] | 0}, the hat ${top | 0}`);
+        });
         const cx = (x) => Math.min(920 - half, Math.max(60 + half, x));
         tags.forEach((a, i) => tags.slice(i + 1).forEach((b, j) => assert.ok(Math.abs(cx(a[0]) - cx(b[0])) > 2 * half - 6 || Math.abs(a[1] - b[1]) > 52, `the names ${i} and ${i + j + 1} at ${at}: ${a.map(Math.round)}, ${b.map(Math.round)}`)));
       }
@@ -240,6 +246,7 @@ test('the captions: the command and the days, the end of the camp', async () => 
   assert.equal(await at('camp', 0.5), 'Comment !fight\n4 days');
   assert.equal(await at('won', 0.9), '+25 gold\nto all who fought');
   assert.equal(await at('lost', 0.9), 'They got away!');
+  assert.equal((await shotOf('lost', 1)).st.call, true); // (as large as the others, on one line: overlay.js)
   for (const id of ['won', 'lost']) assert.ok(!(await at(id, 0.3)), 'the end is not told before it is seen');
 });
 

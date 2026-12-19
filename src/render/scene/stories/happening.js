@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { wagon } from '../caravan.js';
 import { camelModel } from '../camel.js';
-import { awningTexture, carpetTexture } from '../textures.js';
+import { awningTexture, carpetTexture, silkTexture } from '../textures.js';
 import { nod } from '../work.js';
 import { site, view, smooth, lerp, tufts, meadow, woods, edge, rocks, mountains, plume, mist } from './zoneKit.js';
 import { V, TAU, bump, held, stand, kneel, hold, hand, folded, company, extra, wear, shot, road, barrel, bale, jar, coinMat, chest, mule, campfire } from './happeningKit.js';
@@ -18,7 +18,7 @@ const skins = ['#c98f66', '#a56c44', '#d9a67c', '#8a5636']; // (the traders' fac
 
 
 /** Two people over a bargain, face to face: the coin goes from B's hand to S's, then the thing from S's to B's. At `m`, between them. */
-function bargain(S, B, T, m, coin, thing, u, { give = 0.3, take = 0.52 } = {}) {
+function bargain(S, B, T, m, coin, thing, u, { give = 0.3, take = 0.52, cloth = false } = {}) {
   const gap = 0.56;
   stand(S, B, m.x - gap, m.z, Math.PI / 2, { bend: 0.07 });
   stand(S, T, m.x + gap, m.z, -Math.PI / 2, { bend: 0.07 });
@@ -28,12 +28,12 @@ function bargain(S, B, T, m, coin, thing, u, { give = 0.3, take = 0.52 } = {}) {
   const cB = at(-0.3, 1.02, 0.2).lerp(at(0, 1.3, 0.2), pay * (1 - smooth(give + 0.02, give + 0.1, u)));
   const cT = at(0.3, 1.08, 0.2).lerp(at(0, 1.3, 0.2), pay * (1 - smooth(give + 0.02, give + 0.1, u)));
   const hand2 = bump(take - 0.06, take + 0.01, u, 0.08);
-  const tT = at(0.26, 1.42, -0.16).lerp(at(0, 1.3, -0.12), hand2), tB = at(-0.28, 1.05, -0.16).lerp(at(0, 1.3, -0.12), hand2).lerp(at(-0.14, 1.52, -0.12), look);
+  const tT = (cloth ? at(0.1, 1.5, -0.14) : at(0.26, 1.42, -0.16)).lerp(at(0, 1.3, -0.12), hand2), tB = (cloth ? at(-0.1, 1.46, -0.14) : at(-0.28, 1.05, -0.16)).lerp(at(0, 1.3, -0.12), hand2).lerp(at(cloth ? -0.1 : -0.14, 1.52, -0.12), look);
   const near = (P) => (Math.sign(Math.cos(P.root.rotation.y - Math.PI / 2)) > 0 ? 'l' : 'r'); // (whose near side is which hand)
   const far = (P) => (near(P) === 'l' ? 'r' : 'l');
   hold(S, B, near(B), cB); hold(S, T, near(T), cT); hold(S, T, far(T), got ? tT.lerp(at(0.3, 0.95, -0.16), look) : tT); hold(S, B, far(B), tB);
   coin.position.copy(paid ? cT : cB).add(V(0, 0.09, 0)); coin.rotation.set(Math.PI / 2, 0, 0.5 * Math.sin(u * 20));
-  thing.position.copy(got ? tB : tT).add(V(0, 0.07, 0)); thing.rotation.y = u * 5;
+  thing.position.copy(got ? tB : tT).add(cloth ? V(0, -0.04, 0.1) : V(0, 0.07, 0)); thing.rotation.y = cloth ? 0.12 * Math.sin(u * 9) : u * 5; // (a cloth hangs before the arm that holds it, its face to the picture)
   nod(B, got ? -0.05 : 0.18); nod(T, 0.12 + 0.1 * Math.sin(u * 22) * bump(give + 0.04, take - 0.1, u));
 }
 const coinOf = (S) => held(S.mesh(cylGeo(0.085, 0.085, 0.025, 18), coinMat(S)));
@@ -88,7 +88,7 @@ function passing(args) {
   tufts(S, 1700, (i) => { const p = meadow(S, 'verge', 8, -26)(i); return off(...p) > 1.5 ? p : null; }, { colors: GRASS });
   rocks(S, [[-3.6, 3.2, 0.26], [3.9, 2.4, 0.3]]);
 
-  const { people, labels } = company(S, args.story, 4), seller = pedlar(S, 0, '#a8552b'), cook = pedlar(S, 1, '#4f7396'), porter = pedlar(S, 2, '#7a5a86');
+  const { people, labels } = company(S, args.story, 4, { ups: [2.24, 2.5] }), seller = pedlar(S, 0, '#a8552b'), cook = pedlar(S, 1, '#4f7396'), porter = pedlar(S, 2, '#7a5a86');
   const coin = coinOf(S), thing = jug(S, '#2f6fc0'), deal = { x: -0.1, z: 3.1 };
   const pack = held(S.mesh(new THREE.CapsuleGeometry(0.24, 0.42, 5, 12).rotateZ(Math.PI / 2), S.tone('#c9b07a')));
   S.onFrame((t, u) => {
@@ -151,13 +151,27 @@ function awning(S, x, z, ry, { w, d, h0, h1, colors, poles = 'wood' }) {
   }
   H(poles, cylGeo(0.035, 0.035, w, 7).rotateZ(Math.PI / 2), 0, h0 - 0.09, d / 2 - 0.05);
 }
-/** A brass lamp on its chain, (x, y, z) where it hangs from; or standing, on the carpet. */
+/** A brass lantern on its chain, (x, y, z) where it hangs from; or standing, on the carpet. */
 function lamp(S, x, y, z, s = 1, chain = 0.3) {
   const brass = S.tone('#d9a132', { metalness: 0.75, roughness: 0.28 }), glow = S.tone('#ffcf70', { emissive: '#ffb030', emissiveIntensity: 1.3 }), y0 = y - chain - 0.3 * s;
   if (chain) S.put('iron', cylGeo(0.01, 0.01, chain, 5), x, y - chain / 2, z);
   S.put(brass, new THREE.ConeGeometry(0.12 * s, 0.14 * s, 8), x, y0 + 0.24 * s, z); S.put(glow, cylGeo(0.09 * s, 0.09 * s, 0.17 * s, 8), x, y0 + 0.085 * s, z);
   for (let i = 0; i < 4; i++) S.put(brass, boxGeo(0.018, 0.18 * s, 0.018), x + 0.095 * s * Math.cos(i * 1.571 + 0.4), y0 + 0.085 * s, z + 0.095 * s * Math.sin(i * 1.571 + 0.4));
   S.put(brass, cylGeo(0.12 * s, 0.07 * s, 0.07 * s, 8), x, y0 - 0.03 * s, z);
+}
+/** A bolt of patterned silk, a length of it unrolled and hanging; held by the roll (the group's origin), its face to +z. */
+function silk(S, colors, { w = 0.46, l = 0.86 } = {}) {
+  const g = new THREE.PlaneGeometry(w, l, 12, 20).translate(0, -l / 2, 0), p = g.attributes.position, base = p.array.slice(), o = new THREE.Group();
+  wear(o, g, new THREE.MeshStandardMaterial({ roughness: 0.42, side: THREE.DoubleSide, map: typeof document === 'undefined' ? null : silkTexture(colors) }));
+  wear(o, cylGeo(0.075, 0.075, w, 18).rotateZ(Math.PI / 2).translate(0, 0, -0.075), S.mat(S.tone(colors[0], { roughness: 0.42 })));
+  for (const s of [-1, 1]) wear(o, cylGeo(0.078, 0.078, 0.05, 18).rotateZ(Math.PI / 2).translate(s * (w / 2 - 0.024), 0, -0.075), S.mat(S.tone(colors[2], { roughness: 0.42 }))); // the gold borders on the roll
+  wear(o, cylGeo(0.024, 0.024, w + 0.12, 8).rotateZ(Math.PI / 2).translate(0, 0, -0.075), S.mat('woodDark'));
+  S.group.add(o);
+  S.onFrame((t) => {
+    for (let i = 0; i < p.count; i++) { const x = base[i * 3], b = -base[i * 3 + 1] / l; p.setZ(i, b * (0.025 * Math.sin(x * 22) + 0.04 * Math.sin(t * 2.1 + b * 4 + x * 3))); }
+    p.needsUpdate = true; g.computeVertexNormals();
+  });
+  return held(o);
 }
 /** A bowl heaped with spice. */
 function spice(S, x, z, color, s = 0.3, up = 0.03) {
@@ -169,7 +183,7 @@ function traders(args) {
   const S = site(args, { phase: 0.3, sun: 68, fog: 0.005, rise: (x, z) => 2.6 * smooth(-34, -80, z) + 1.25 * Math.exp(-(((x + 4.2) / 3.4) ** 2) - ((z + 6.2) / 3.6) ** 2), tint: (c) => c.lerp(new THREE.Color('#8a8a44'), 0.3) });
   const off = road(S, [[30, -10], [12, -12.5], [0, -14], [-14, -18], [-34, -34]]);
   awning(S, 1.9, -4.4, -0.1, { w: 4.6, d: 3.4, h0: 2.5, h1: 3.75, colors: ['#c22f2a', '#f6ead0'] });
-  // under it and before it: carpets, spices, rolls of cloth, lamps
+  // under it and before it: carpets, spices, rolls of cloth, lanterns
   carpet(S, 1.8, -3.6, 1.5, 3.2, 4.8, ['#8e1f2a', '#1f3f73', '#e7c77e', '#2a1620']);
   carpet(S, 0.35, 5.0, 1.49, 1.75, 3.1, ['#1f5a6b', '#a8302b', '#f0d9a0', '#14262e'], 0.035);
   carpet(S, 2.35, 0.3, -0.16, 1.8, 2.8, ['#b5521f', '#4a1f4f', '#f2d27a', '#2c1420'], 0.04);
@@ -200,19 +214,16 @@ function traders(args) {
   tufts(S, 1500, (i) => { const p = meadow(S, 'camel', 8, -24)(i); return off(...p) > 1.5 && bare.every(([x, z, r]) => Math.hypot(p[0] - x, p[1] - z) > r) ? p : null; }, { colors: ['#8a9440', '#a09a4c', '#6f8038', '#b3a558'] });
   mist(S, [[-10, 1.2, -44, 40, 7], [18, 1.2, -50, 40, 7]], { color: '#f3dfbd', a: 0.25 });
 
-  const { people, labels } = company(S, args.story, 4, { ups: [2.46, 2.12, 2.46, 1.75] });
+  const { people, labels } = company(S, args.story, 4, { ups: [2.46, 2.24, 2.5, 2.16] });
   const chief = trader(S, 0, '#1f5f78', '#f3e7cb', '#d99a2b', '#3a2a20'), clerk = trader(S, 1, '#8a2f4a', '#e3b23c', '#2f5f86');
-  const coin = coinOf(S), thing = new THREE.Group();
-  S.group.add(thing);
-  for (const [g, m] of [[new THREE.SphereGeometry(0.1, 14, 10).scale(1.25, 0.75, 1), 0], [cylGeo(0.05, 0.08, 0.06, 10).translate(0, -0.08, 0), 0], [new THREE.ConeGeometry(0.06, 0.1, 10).translate(0, 0.11, 0), 0], [new THREE.ConeGeometry(0.035, 0.2, 8).rotateZ(-1.1).translate(0.18, 0.04, 0), 0], [new THREE.TorusGeometry(0.065, 0.016, 6, 14).translate(-0.15, 0.02, 0), 0]]) wear(thing, g, S.mat(S.tone('#e3a92f', { metalness: 0.75, roughness: 0.25, emissive: '#5a3a00', emissiveIntensity: 0.5 }))); // an oil lamp of brass
-  held(thing);
+  const coin = coinOf(S), thing = silk(S, ['#7a2483', '#3d1248', '#f2c14a', '#fff0cf']);
   const deal = { x: -0.75, z: 2.6 };
   S.onFrame((t, u) => {
-    bargain(S, people[0], chief, deal, coin, thing, u);
+    bargain(S, people[0], chief, deal, coin, thing, u, { cloth: true });
     const [, a, b, c] = people;
     stand(S, a, 0.62, 2.85, -1.5, { bend: 0.1 }); folded(a); nod(a, 0.12);
-    stand(S, b, 1.4, 2.35, 2.75); hand(b, 'l', -0.2, 1.3, 0.55, smooth(0.16, 0.26, u)); hand(b, 'r', 0.36, 0.82, 0.06); nod(b, -0.06); // points at the lamps
-    kneel(S, c, 1.75, 3.85, -0.9, { bend: 0.22 }); hand(c, 'l', -0.16, 0.78, 0.6, smooth(0.2, 0.3, u)); hand(c, 'r', 0.3, 0.8, 0.3); nod(c, 0.2); // at the spices
+    stand(S, b, 1.34, 1.7, 2.75); hand(b, 'l', -0.2, 1.3, 0.55, smooth(0.16, 0.26, u)); hand(b, 'r', 0.36, 0.82, 0.06); nod(b, -0.06); // points at the lanterns
+    kneel(S, c, 1.8, 4.2, -0.9, { bend: 0.4 }); hand(c, 'l', -0.16, 0.78, 0.6, smooth(0.2, 0.3, u)); hand(c, 'r', 0.3, 0.8, 0.3); nod(c, 0.2); // at the spices
     if (people[4]) stand(S, people[4], -1.7, 3.9, 2.4);
     stand(S, clerk, 0.35, -3.1, 0.15); hand(clerk, 'r', 0.34, 1.75 + 0.1 * Math.sin(t * 6), 0.2, bump(0.3, 0.85, u, 0.08)); hand(clerk, 'l', -0.3, 0.95, 0.3);
   });
