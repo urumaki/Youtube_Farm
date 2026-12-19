@@ -54,30 +54,38 @@ const RANKS = [[-0.95, 1.7], [0.95, 1.7], [-0.95, 3.2], [0.95, 3.2], [-0.95, 4.7
 // the town's ground ends far behind the fog, so nothing of the town gets in the way: grass on the land's own heights, a
 // dirt road along -z, copses of trees either side, low hills far off. Frame: x across the road, z along it (the mausoleum
 // at MZ, its door toward +z), y the world's height.
+// Owner 2026-12-19: the zones the Explorers find stand on it too (zones.js), without the Crusade's own road, copses and green
+// hills (`bare`): `yaw` turns the frame (where the sun stands in it), `rise(x, z)` is the zone's own ground added to the land's,
+// `tint(c, x, z)` changes the grass's colour, `cells` is the mesh's fineness over its 260 m.
 const X0 = 7000;
-function country(w, M, seed) {
+export function country(w, M, seed, { yaw = 0, rise = null, tint = null, cells = 65, bare = false } = {}) {
   const group = new THREE.Group();
   group.position.set(X0, 0, 0);
+  group.rotation.y = yaw;
   group.updateMatrix();
   group.matrixAutoUpdate = false;
   group.updateMatrixWorld(true);
   group.visible = false;
-  const ground = (x, z) => heightAt(w, X0 + x, z);
-  const toWorld = (x, y, z) => new THREE.Vector3(X0 + x, y, z);
-  const geo = new THREE.PlaneGeometry(260, 260, 65, 65).rotateX(-Math.PI / 2);
+  const cos = Math.cos(yaw), sin = Math.sin(yaw);
+  const ground = (x, z) => heightAt(w, X0 + x * cos + z * sin, z * cos - x * sin) + (rise ? rise(x, z) : 0);
+  const toWorld = (x, y, z) => new THREE.Vector3(X0 + x * cos + z * sin, y, z * cos - x * sin);
+  const geo = new THREE.PlaneGeometry(260, 260, cells, cells).rotateX(-Math.PI / 2);
   const p = geo.attributes.position, col = [];
   const c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     p.setY(i, ground(x, z));
     c.set('#5d7a38').offsetHSL(0, 0, (rand01(seed, 'cgr', i) - 0.5) * 0.06);
+    tint?.(c, x, z);
     col.push(c.r, c.g, c.b);
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
   const land = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
   land.receiveShadow = true;
+  land.userData.soft = true; // (the land: what stands on it is what one can walk into)
   group.add(land);
+  if (bare) return { group, ground, toWorld, land };
   // the road, a strip of dirt following the land
   const rp = [], ri = [];
   for (let k = 0, z = 40; z >= MZ + 4; z -= 2, k++) {

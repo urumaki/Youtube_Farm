@@ -1627,6 +1627,49 @@ Add new owner decisions here.
   "13. Day of asking for a job", "how do I see who I am". What the commenters ask for most, not built: a way to find one's
   own villager, ranks and units for the guards, a tannery, a court, trade with other cities, iron for the blacksmith.
 
+- The Explorers and the King's map (owner 2026-12-19; nothing of it before 2027-01-02, `EXPLORE_FROM` in `src/sim/explore.js`;
+  design: `docs/superpowers/specs/2026-12-19-exploration-map-design.md`). The subscribers grow the town, the comments discover
+  the land round it.
+  Decided by the owner: a new job, the Explorer; a map under a fog that opens slowly; the comments move it; the map is in the
+  video only on the day a zone is found; no zone is found without comments; an Explorer hands the parchment to the King and
+  the camera goes into it; the map is drawn and every place is a set of its own. Our proposal, approved by the owner the same
+  day: the miles, the directions by command, the job by request only, the first eight places. Added by the owner after that:
+  ruins and villages, so four more places.
+  **Miles** (`countMiles`): each person who commented since the last video walks 1 mile, an Explorer 3, whatever was written and
+  however many comments. At 100 miles a zone is found (`discover`) and the miles over 100 stay for the next one. The coin card
+  shows the count (`exploreCard`). **Directions**: `!north`, `!east`, `!south`, `!west` in a comment, the last one of each person
+  counts; the most asked for wins, a tie or no vote is the King's choice (seeded). Only a direction with a zone left is asked for.
+  Saved in `state.explore` (miles, votes by author id, zones found with their day); no text of a comment is kept.
+  **The Explorer** (`JOBS.explorer`): asked for in a comment ("explorer", "pathfinder", "cartographer", "map maker"...; a scout
+  is still a guard), never drawn. Hood, cloak and satchel; three scenes: the chart at a table, a pack on a mule, a hand over the
+  eyes on a rise. No spyglass (not medieval).
+- The day a zone is found (the story `explore`, `src/render/scene/stories/explore.js`) has two shots: the place (6 s), then the
+  throne room and the map (7 s, step `map`). It is the day's story, its line opens the video as the day's problem and title. Up to
+  four Explorers: the named ones who commented since the last zone first; nameless ones fill the empty places.
+  At the place they come in with their names, stop, the first one points at what they found, another holds a hand over the eyes.
+  Before the King one of them kneels and gives him the parchment; his name goes with it (ours: from behind the King's shoulder the
+  tag hung between the two). The camera then enters the sheet with no cut and the clouds burn away over the new zone.
+- The twelve places (`src/render/scene/stories/zones.js`, one function each in `ZONE_SETS`; the shared pieces in `zoneKit.js`: land
+  and light, grass, trees, mountains, broken walls, huts, smoke, mist, water, the people of the place). They stand on the Crusade's
+  empty country (`country` in `crusade.js`), far from the town, with fog enough to hide it. In the order they are found:
+  north: the Old Watchtower (ruined tower, old red banner), the Snow Pass (two peaks, a shrine half under the snow, snow in every
+  season), the Hill Village (stone huts with grass roofs, sheep, two shepherds); east: the Great Forest (an oak as wide as a
+  house), the Nomad Camp (round tents, horses, three nomads), the Lost City (columns, half an arch, a fallen stone head); south:
+  the Silver Lake (dawn, an old boat on the shore), the Fishing Village (huts on stilts, nets, two villagers), the Mill Village (two
+  windmills turning, wheat, three villagers); west: the Standing Stones (a ring in the mist), the Broken Abbey (a great empty
+  window, ivy, the bell in the grass), the Fallen Fort (burnt palisade and gate, rusty shields; empty, no bodies).
+  The people who live there are nameless and friendly. Ours: the cameras, and for each place its own colours and light whatever the
+  day's weather is, so that it is known at a glance behind the line at the top of the frame.
+- The map (`src/render/scene/mapArt.js`) is ink on parchment: the kingdom in the middle with its real wall and river, each zone found with
+  a drawing and its name, clouds over the rest, "Where next?" with the directions still open. Room for all twelve at once
+  (`ZONE_SPOTS`, ours): for it the town is drawn at 0.30 pixels a metre, the drawings at 0.74 of their first size, the compass is at
+  the top on the right; the names keep their 44 px. No name touches another name, a drawing, the river or the wall
+  (`tests/explore.test.js` measures it). To add a zone: a line at the end of `ZONES`, a set in `ZONE_SETS`, a drawing in `DRAWINGS`, a
+  free spot in `ZONE_SPOTS`, its sentence in `src/audio/narration.js`.
+  Test: `npm run render -- --real --subs <n> --story explore:<zone id> --found N --stills 0.5,5,12` (`N` other zones already found: 11
+  shows the whole map; 0.5 and 5 are the place, 12 the map); `EXPLORE=1` before the command turns the miles and the job on before their
+  day; `node --test tests/explore.test.js`.
+
 ## Open ideas the owner mentioned
 - Done 2026-11-25: a less robotic free voice (Chatterbox with am_adam's timbre from 2026-11-26, see `src/audio/`).
 - Done: comment text picks a job and a name (`src/sim/requests.js`), end credits roll in the wide shot

@@ -6,7 +6,7 @@ export const MILES_PER_ZONE = 100;
 export const EXPLORER_MILES = 3;
 export const DIRECTIONS = ['north', 'east', 'south', 'west'];
 
-/** The first eight zones, the first of a direction before its second. `line` opens the video (title and voice). */
+/** The zones, in the order they are found in their direction (the third of each: owner 2026-12-19, "rovine, villaggi"); a new one goes at the end. `line` opens the video (title and voice). */
 export const ZONES = [
   { id: 'watchtower', dir: 'north', name: 'The Old Watchtower', line: 'Who built this tower?' },
   { id: 'snowpass', dir: 'north', name: 'The Snow Pass', line: 'Is there a way through?' },
@@ -16,6 +16,10 @@ export const ZONES = [
   { id: 'fishers', dir: 'south', name: 'The Fishing Village', line: 'We are not alone!' },
   { id: 'stones', dir: 'west', name: 'The Standing Stones', line: 'Who put these stones here?' },
   { id: 'abbey', dir: 'west', name: 'The Broken Abbey', line: 'What happened to this abbey?' },
+  { id: 'hillvillage', dir: 'north', name: 'The Hill Village', line: 'There are people up here!' },
+  { id: 'lostcity', dir: 'east', name: 'The Lost City', line: 'Who lived here?' },
+  { id: 'millvillage', dir: 'south', name: 'The Mill Village', line: 'Whose windmills are these?' },
+  { id: 'fallenfort', dir: 'west', name: 'The Fallen Fort', line: 'Who lost this battle?' },
 ];
 
 /** EXPLORE=1 or EXPLORE=0 in the environment turns it on or off for a test render. */

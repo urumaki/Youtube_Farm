@@ -35,6 +35,10 @@ const EXPLORE_FIND = {
   fishers: 'The Explorers found a whole village of fishers!',
   stones: 'The Explorers found a ring of standing stones!',
   abbey: 'The Explorers found an abbey, broken and empty!',
+  hillvillage: 'The Explorers found a village of shepherds, high in the hills!',
+  lostcity: 'The Explorers found the ruins of a lost city!',
+  millvillage: 'The Explorers found a village with two great windmills!',
+  fallenfort: 'The Explorers found an old fort, burnt and silent!',
 };
 
 const L = {

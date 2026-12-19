@@ -12,20 +12,24 @@ const LEFT = 76, RIGHT = 908; // the writing stays between: the overlay's safe a
 const INK = '#472a13', RED = '#7c1f12', PAPER = '#efe2c2', SNOW = '#f7f1e1';
 const STONE = 'rgba(176,160,132,.75)', GREEN = 'rgba(126,139,74,.5)', BLUE = 'rgba(96,139,150,.6)', EARTH = 'rgba(160,118,66,.4)', ROOF = 'rgba(163,73,43,.75)';
 
-/** Where each zone lies, in shares of the map (y down). The first rows of writing (the day, "Where next?") and the spoken captions stay clear. */
+/**
+ * Where each zone lies, in shares of the map (y down), all twelve at once: found by trying, so that no name (as wide as Cinzel writes
+ * it) touches another name, a drawing, the river or the wall (tests/explore.test.js). The first rows of writing (the day, "Where
+ * next?") and the spoken captions stay clear.
+ */
 export const ZONE_SPOTS = {
-  watchtower: [0.498, 0.308], snowpass: [0.745, 0.284],
-  greatforest: [0.755, 0.445], nomads: [0.745, 0.605],
-  lake: [0.22, 0.664], fishers: [0.49, 0.655],
-  stones: [0.21, 0.362], abbey: [0.22, 0.513],
+  hillvillage: [0.145, 0.267], watchtower: [0.533, 0.304], snowpass: [0.763, 0.271],
+  greatforest: [0.733, 0.42], lostcity: [0.772, 0.571], nomads: [0.683, 0.695],
+  lake: [0.549, 0.612], fishers: [0.4, 0.692], millvillage: [0.145, 0.695],
+  abbey: [0.243, 0.383], fallenfort: [0.145, 0.501], stones: [0.273, 0.59],
 };
 const HOME = [0.5, 0.46];
 
 // ------------------------------------------------------------------------------------------------ the fog
 const smooth = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-const CLEAR = { home: { at: [0.5, 0.462], r: 160, w: 34 }, sign: { at: [0.523, 0.548], r: 125, w: 35 }, zone: { r: 150, w: 40 } }; // the town, its name, a zone
+const CLEAR = { home: { at: [0.5, 0.462], r: 100, w: 30 }, sign: { at: [0.523, 0.548], r: 84, w: 28 }, zone: { r: 108, w: 28 } }; // the town, its name, a zone
 /** Distance in map pixels, the clearings wider than tall (a name is). */
-const away = (x, y, at) => Math.hypot((x - at[0]) * W * 0.72, (y - at[1]) * H);
+const away = (x, y, at) => Math.hypot((x - at[0]) * W * 0.5, (y - at[1]) * H * 0.92);
 /** The fog round one clearing: 0 in it, 1 outside; `open` 0 is closed, 1 whole. */
 const veil = (x, y, at, { r, w }, open = 1) => smooth(0, 1, (away(x, y, at) - (-w + (r + w) * open)) / w);
 const oldFog = (x, y, before) => before.reduce((f, id) => (ZONE_SPOTS[id] ? Math.min(f, veil(x, y, ZONE_SPOTS[id], CLEAR.zone)) : f), Math.min(veil(x, y, CLEAR.home.at, CLEAR.home), veil(x, y, CLEAR.sign.at, CLEAR.sign)));
@@ -260,14 +264,86 @@ const DRAWINGS = {
     p.shape([[8, 14], [13, 8], [15, -6], [24, -11], [33, -6], [35, 8], [40, 14]], 'rgba(176,130,52,.7)', 2.6); // the bell in the grass
     grass(p, r, 12, 10, 17);
   },
+  hillvillage(p, r) {
+    // a green hill in steps, stone huts with grass roofs up it
+    p.shape([[-112, 10], [-96, -14], [-60, -30], [-30, -62], [8, -76], [44, -60], [70, -30], [100, -12], [112, 10]], GREEN, 3);
+    p.hatch(60, -36, 96, -8, 6, -7, 11, 1.5).hatch(22, -66, 46, -50, 4, -5, 9, 1.5);
+    const home = (x, y, s) => {
+      p.shape([[x - s, y], [x - s, y - s * 0.8], [x + s, y - s * 0.8], [x + s, y]], STONE, 2.4);
+      p.shape([[x - s * 1.3, y - s * 0.7], [x - s * 0.8, y - s * 1.75], [x + s * 0.8, y - s * 1.75], [x + s * 1.3, y - s * 0.7]], 'rgba(112,132,58,.85)', 2.6);
+      p.shape([[x - s * 0.28, y], [x - s * 0.28, y - s * 0.62], [x + s * 0.24, y - s * 0.62], [x + s * 0.24, y]], INK, 1.5);
+      p.hatch(x - s * 0.7, y - s * 1.6, x + s * 0.8, y - s * 1.6, 5, 0, s * 0.6, 1.3);
+    };
+    home(6, -64, 17); smoke(p, 16, -96, 30);
+    home(-46, -24, 20); home(44, -20, 21); home(-4, 6, 23);
+    for (const [x, y] of [[-88, 2], [-62, 8], [82, 4]]) { // sheep
+      p.shape(crown(x, y - 8, 7, 4, 4.5, 7), null, 1.9).shape(arc(x - 11, y - 8, 3.6, 4, 0, 360, 8), INK, 1.5);
+      p.line([[x - 4, y - 2], [x - 4, y + 4]], 2).line([[x + 5, y - 2], [x + 5, y + 4]], 2);
+    }
+    grass(p, r, 5, 12, 16);
+  },
+  lostcity(p, r) {
+    p.shape([[-112, 10], [-104, 0], [104, 0], [112, 10]], STONE, 2.4).line([[-100, 0], [-92, -8], [92, -8], [100, 0]], 2.2);
+    const column = (x, h, whole) => {
+      p.shape([[x - 9, -8], [x - 8, -h], ...(whole ? [] : [[x - 3, -h - 7], [x + 2, -h - 1]]), [x + 8, -h - (whole ? 0 : 4)], [x + 9, -8]], STONE, 2.6);
+      p.line([[x - 2, -12], [x - 2, -h + 4]], 1.4).line([[x + 4, -12], [x + 4, -h + 4]], 1.4).shape([[x - 13, -6], [x - 13, -13], [x + 13, -13], [x + 13, -6]], STONE, 2.2);
+      if (whole) p.shape([[x - 13, -h + 1], [x - 15, -h - 9], [x + 15, -h - 9], [x + 13, -h + 1]], STONE, 2.4);
+    };
+    // two columns still under their beam, one broken; half an arch
+    column(-86, 86, true); column(-46, 86, true); column(-8, 44);
+    p.shape([[-106, -95], [-106, -110], [-24, -110], [-30, -102], [-26, -95]], STONE, 2.8);
+    p.shape([[20, -8], [20, -74], ...arc(58, -74, 38, 42, 180, 285, 9), [64, -100], ...arc(58, -74, 20, 23, 275, 180, 7), [38, -8]], STONE, 2.8);
+    for (const a of [195, 225, 255]) { const q = (a * Math.PI) / 180; p.line([[58 + 20 * Math.cos(q), -74 + 23 * Math.sin(q)], [58 + 38 * Math.cos(q), -74 + 42 * Math.sin(q)]], 1.6); }
+    // the great stone head lying before it
+    p.shape([[58, 14], [56, -4], [50, -18], [56, -34], [72, -42], [90, -38], [100, -24], [99, -8], [92, 6], [84, 14]], PAPER, 3).wash([[58, 14], [56, -4], [50, -18], [56, -34], [72, -42], [90, -38], [100, -24], [99, -8], [92, 6], [84, 14]], STONE);
+    for (const [x, y] of [[58, -36], [68, -42], [79, -43], [90, -38], [98, -29]]) p.shape(arc(x, y, 6, 6, 0, 360, 9), STONE, 1.9);
+    p.line([[60, -17], [70, -18]], 3).line([[80, -18], [91, -17]], 3).line([[75, -20], [73, -6], [79, -5]], 2.2).line([[66, 3], [85, 3]], 2.4);
+    for (const [x, y, n] of [[-96, -92, 7], [26, -84, 8]]) for (let i = 0; i < n; i++) p.wash(arc(x + r.float(-7, 7), y + i * 8, 5, 4, 0, 360, 7), 'rgba(96,112,50,.9)'); // ivy
+    grass(p, r, 6, 13, 17);
+  },
+  millvillage(p, r) {
+    const mill = (x, y, s, a0) => {
+      p.shape([[x - s * 0.46, y], [x - s * 0.3, y - s * 1.2], [x + s * 0.3, y - s * 1.2], [x + s * 0.46, y]], 'rgba(240,232,210,.9)', 2.8);
+      p.shape([[x - s * 0.38, y - s * 1.17], [x, y - s * 1.6], [x + s * 0.38, y - s * 1.17]], ROOF, 2.6);
+      p.shape([[x - s * 0.12, y], [x - s * 0.12, y - s * 0.34], [x + s * 0.12, y - s * 0.34], [x + s * 0.12, y]], INK, 1.5);
+      p.hatch(x + s * 0.28, y - s * 1.1, x + s * 0.4, y - s * 0.1, 7, -s * 0.12, s * 0.05, 1.4);
+      const cx = x, cy = y - s * 1.24;
+      for (let k = 0; k < 4; k++) {
+        const a = ((a0 + k * 90) * Math.PI) / 180, d = [Math.cos(a), Math.sin(a)], n = [-d[1], d[0]], at = (l, w) => [cx + d[0] * l * s + n[0] * w * s, cy + d[1] * l * s + n[1] * w * s];
+        p.shape([at(0.28, 0), at(1, 0), at(1, 0.24), at(0.28, 0.24)], PAPER, 2).line([at(0, 0), at(1.02, 0)], 2.8);
+        for (const l of [0.5, 0.75]) p.line([at(l, 0), at(l, 0.24)], 1.4);
+      }
+    };
+    hill(p, 10, 4, 216, 34);
+    mill(64, 0, 50, 28); mill(-60, -4, 58, 12);
+    hut(p, 8, 2, 46, 44, ROOF);
+    // the wheat before them
+    const wheat = [[-112, 18], [-108, 2], [108, 2], [112, 18]];
+    p.wash(wheat, PAPER).wash(wheat, 'rgba(214,168,62,.75)');
+    for (let i = 0; i < 27; i++) { const x = -106 + i * 8.2 + r.float(-2, 2); p.line([[x, 17], [x + r.float(-2, 2), 1]], 1.6).line([[x - 2, 5], [x, 0], [x + 3, 5]], 1.6); }
+  },
+  fallenfort(p, r) {
+    p.shape([[-114, 12], [-84, -20], [-50, -30], [50, -30], [84, -20], [114, 12]], EARTH, 3);
+    p.hatch(-70, -22, 80, -20, 11, 3, 14, 1.5);
+    const stake = (x, h, lean = 0, w = 11) => p.shape([[x - w / 2, -22], [x - w / 2 + lean, -22 - h], [x + lean, -34 - h], [x + w / 2 + lean, -22 - h], [x + w / 2, -22]], 'rgba(92,70,50,.85)', 2.3);
+    for (const [x, h, l] of [[-88, 34, -9], [-74, 50, -4], [-60, 46, 2], [60, 40, 0], [74, 52, 5], [88, 26, 12]]) stake(x, h, l);
+    // the gate, its beam slipped, one leaf hanging; a torn flag
+    stake(-36, 84, -2, 14); stake(38, 62, 2, 14);
+    p.shape([[-46, -96], [-44, -108], [52, -82], [50, -70]], 'rgba(92,70,50,.85)', 2.6);
+    p.shape([[-28, -20], [-28, -74], [-4, -66], [-8, -14]], 'rgba(120,92,62,.8)', 2.4).line([[-20, -22], [-20, -70]], 1.5).line([[-12, -18], [-12, -67]], 1.5);
+    p.line([[-38, -116], [-38, -150]], 2.8).shape([[-37, -149], [2, -146], [-8, -138], [3, -128], [-37, -126]], ROOF, 2.4);
+    for (const [x, y, s] of [[18, -8, 13], [-58, 2, 11], [66, 2, 10]]) p.shape(arc(x, y, s, s * 0.82, 0, 360, 14), ROOF, 2.4).shape(arc(x, y, s * 0.3, s * 0.26, 0, 360, 8), STONE, 1.8); // shields
+    grass(p, r, 7, 13, 17);
+  },
 };
 
+const DRAWN = 0.74; // how large the drawings stand on the sheet
 /** A zone's drawing and, under it, its name on two lines ("The Old / Watchtower"). */
-function drawZone(ctx, id, name, seed) {
+export function drawZone(ctx, id, name, seed) {
   const r = rng(seed, 'map', id), x = ZONE_SPOTS[id][0] * W, y = ZONE_SPOTS[id][1] * H;
-  DRAWINGS[id](pen(ctx, r, x, y + 8), r);
+  DRAWINGS[id](pen(ctx, r, x, y, DRAWN), r);
   const cut = name.lastIndexOf(' ');
-  write(ctx, [name.slice(0, cut), name.slice(cut + 1)], x, y + 62, 44);
+  write(ctx, [name.slice(0, cut), name.slice(cut + 1)], x, y + 49, 44);
 }
 
 /** Lines of lettering centred on x, the first one's foot at y, kept inside the safe area, a halo of paper round them. */
@@ -284,8 +360,10 @@ function write(ctx, lines, x, y, px, color = INK) {
 }
 
 // ------------------------------------------------------------------------------------------------ the ground under the fog
-const SCALE = 0.38; // map pixels a metre
-const place = ([x, z]) => [HOME[0] * W + (x - 161) * SCALE, HOME[1] * H + (z - 15) * SCALE]; // (161, 15): the middle of the town in its wall
+const SCALE = 0.3; // map pixels a metre
+const place = ([x, z], s = SCALE) => [HOME[0] * W + (x - 161) * s, HOME[1] * H + (z - 15) * s]; // (161, 15): the middle of the town in its wall
+const TOWN = SCALE / 0.38; // the town is drawn at 0.38, then made smaller with its pen strokes
+export const wallOnMap = (pts) => pts.map((q) => place(q));
 function toSegment(x, y, [ax, ay], [bx, by]) {
   const dx = bx - ax, dy = by - ay, f = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(x - ax - dx * f, y - ay - dy * f);
@@ -305,24 +383,27 @@ const parchment = (n) => pixels(W / 2, H / 2, (x, y) => {
   return [238 + k - roll - 62 * b - 80 * c, 225 + k - roll - 78 * b - 84 * c, 192 + k * 1.15 - roll - 92 * b - 70 * c, 1];
 });
 
-/** The river on the map (from off its edge), drawn up to the border; its points. Away from the town the pen lets it wander a little. */
-function drawRiver(ctx, river, n) {
+const mapNoise = (seed) => noise(rng(seed, 'map-noise'));
+/** The river's points on the map, from off its edge. Away from the town the pen lets it wander a little. */
+export function riverOnMap(river, seed, n = mapNoise(seed)) {
   const [a, b] = river, off = (k) => [a[0] + (a[0] - b[0]) * k, a[1] + (a[1] - b[1]) * k];
-  const pts = [...Array.from({ length: 12 }, (_, i) => off(120 - i * 10)), ...river].map(place).map(([x, y]) => {
+  return [...Array.from({ length: 12 }, (_, i) => off(120 - i * 10)), ...river].map((q) => place(q)).map(([x, y]) => {
     const k = 60 * smooth(170, 420, away(x / W, y / H, HOME));
     return [x + (n(x / 90, y / 90) - 0.5) * k, y + (n(x / 90 + 30, y / 90 + 30) - 0.5) * k];
   });
+}
+/** The river, drawn up to the border. */
+function drawRiver(ctx, pts) {
   ctx.save();
   ctx.beginPath(); ctx.rect(63, 63, W - 126, H - 126); ctx.clip();
   ctx.lineCap = 'round';
   trace(ctx, pts, 19, INK); trace(ctx, pts, 14, '#d9dcc9'); trace(ctx, pts, 14, BLUE);
   ctx.setLineDash([16, 22, 7, 30]); trace(ctx, pts, 1.8, 'rgba(71,42,19,.55)'); ctx.setLineDash([]);
   ctx.restore();
-  return pts;
 }
 
 function drawTown(ctx, p, r, wall, water) {
-  const ring = wall.map(place), castle = place([0, 0]);
+  const ring = wall.map((q) => place(q, 0.38)), castle = place([0, 0], 0.38);
   // the side along the water closes the town
   const near = ([x, y]) => water.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(water[b][0] - x, water[b][1] - y) ? i : b), 0);
   const i0 = near(ring[0]), i1 = near(ring.at(-1)), bank = water.slice(Math.min(i0, i1), Math.max(i0, i1) + 1);
@@ -355,8 +436,11 @@ function drawTown(ctx, p, r, wall, water) {
 }
 
 function drawKingdom(ctx, r, wall, water) {
-  if (wall?.length) drawTown(ctx, pen(ctx, r), r, wall, water);
-  const [x, y] = place([0, 0]), c = pen(ctx, r, x, y + 16);
+  const [hx, hy] = [HOME[0] * W, HOME[1] * H];
+  ctx.save();
+  ctx.translate(hx, hy); ctx.scale(TOWN, TOWN); ctx.translate(-hx, -hy);
+  if (wall?.length) drawTown(ctx, pen(ctx, r), r, wall, water.map(([x, y]) => [hx + (x - hx) / TOWN, hy + (y - hy) / TOWN]));
+  const [x, y] = place([0, 0], 0.38), c = pen(ctx, r, x, y + 16);
   const tower = (tx, w, h) => {
     c.shape([[tx - w / 2, 0], [tx - w / 2, -h], [tx + w / 2, -h], [tx + w / 2, 0]], STONE, 2.6);
     c.shape([[tx - w * 0.66, -h], [tx, -h - w * 1.2], [tx + w * 0.66, -h]], 'rgba(52,72,128,.8)', 2.4);
@@ -366,7 +450,8 @@ function drawKingdom(ctx, r, wall, water) {
   tower(0, 26, 48); tower(-32, 18, 36); tower(32, 18, 36);
   c.shape([[-7, 0], [-7, -10], [0, -17], [7, -10], [7, 0]], INK, 1.6);
   c.line([[0, -78], [0, -98]], 2.4).shape([[1, -98], [22, -92], [1, -85]], ROOF, 2);
-  write(ctx, ['The Kingdom'], CLEAR.sign.at[0] * W, 1068, 46, RED);
+  ctx.restore();
+  write(ctx, ['The Kingdom'], CLEAR.sign.at[0] * W, CLEAR.sign.at[1] * H + 16, 46, RED);
 }
 
 /** Hills and trees over the land, never where a zone lies. */
@@ -374,7 +459,7 @@ function drawLand(ctx, r, water) {
   const p = pen(ctx, r), spots = Object.values(ZONE_SPOTS), all = [];
   for (let i = 0; i < 1600; i++) {
     const x = r.float(106, W - 106), y = r.float(120, H - 80);
-    if (spots.some((s) => away(x / W, (y - 10) / H, s) < 172) || away(x / W, y / H, CLEAR.home.at) < 172 || away(x / W, y / H, CLEAR.sign.at) < 130 || toLine(x, y - 14, water) < 42 || all.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.3) < 58)) continue;
+    if (spots.some((s) => away(x / W, (y - 10) / H, s) < 150) || away(x / W, y / H, CLEAR.home.at) < 150 || away(x / W, y / H, CLEAR.sign.at) < 130 || toLine(x, y - 14, water) < 42 || all.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.3) < 58)) continue;
     all.push([x, y, r.next()]);
   }
   for (const [x, y, k] of all.sort((a, b) => a[1] - b[1])) {
@@ -394,7 +479,7 @@ function drawBorder(ctx, r) {
   for (const [d, w] of [[A, 3], [B, 3], [B + 9, 1.6]]) p.line([[d, d], [W - d, d], [W - d, H - d], [d, H - d], [d, d]], w);
 }
 
-const ROSE = [146, 514];
+const ROSE = [866, 196];
 function drawRose(ctx, r) {
   const p = pen(ctx, r, ...ROSE, 0.85);
   p.wash(arc(0, 0, 78, 78, 0, 360, 40), 'rgba(239,226,194,.94)').line(arc(0, 0, 74, 74, 0, 360, 40), 3).line(arc(0, 0, 66, 66, 0, 360, 40), 1.6);
@@ -474,14 +559,15 @@ const drawn = new WeakMap(); // a canvas's parts that stay the same from frame t
 
 /** All that lies under and round the fog. */
 function prepare({ seed, wall, river, before }) {
-  const [ground, g] = layer(W, H), r = rng(seed, 'map'), n = noise(rng(seed, 'map-noise'));
+  const [ground, g] = layer(W, H), r = rng(seed, 'map'), n = mapNoise(seed);
   g.drawImage(parchment(n), 0, 0, W, H);
   for (let i = 0; i < 700; i++) { // the skin's grain
     const x = r.float(0, W), y = r.float(0, H), a = r.float(0, Math.PI), l = r.float(6, 26);
     g.strokeStyle = `rgba(110,74,36,${r.float(0.03, 0.1)})`; g.lineWidth = r.float(0.6, 1.5);
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
   }
-  const water = drawRiver(g, river, n);
+  const water = riverOnMap(river, seed, n);
+  drawRiver(g, water);
   drawLand(g, r, water);
   drawKingdom(g, r, wall, water);
   drawBorder(g, r);

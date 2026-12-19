@@ -19,7 +19,7 @@ function colored(g, c) {
   return g;
 }
 
-function broadleafGeo(detail = 1) {
+export function broadleafGeo(detail = 1) {
   const trunk = colored(clean(new THREE.CylinderGeometry(0.22, 0.34, 3.4, 6).translate(0, 1.7, 0)), new THREE.Color(0.32, 0.24, 0.17));
   const blobs = [[0, 4.6, 0, 2.3], [0.9, 3.9, 0.4, 1.6], [-0.8, 4.0, -0.5, 1.7], [0.2, 5.6, -0.2, 1.5]].map(([x, y, z, r], i) => {
     const g = clean(new THREE.IcosahedronGeometry(r, detail));
@@ -33,7 +33,7 @@ function broadleafGeo(detail = 1) {
   });
   return mergeGeometries([trunk, ...blobs]);
 }
-function coniferGeo(seg = 7) {
+export function coniferGeo(seg = 7) {
   const trunk = colored(clean(new THREE.CylinderGeometry(0.16, 0.26, 2.4, 6).translate(0, 1.2, 0)), new THREE.Color(0.3, 0.22, 0.16));
   const cones = [[2.6, 3.4, 2.2], [2.0, 3.0, 4.2], [1.35, 2.6, 6.0]].map(([r, h, y], i) =>
     colored(clean(new THREE.ConeGeometry(r, h, seg).translate(0, y + h / 2 - 0.6, 0)), new THREE.Color(1, 1, 1).multiplyScalar(0.85 + i * 0.08)));

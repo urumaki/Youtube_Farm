@@ -89,7 +89,7 @@ test('the direction: the most votes among the open ones, then the first zone the
   const north = ZONES.filter((z) => z.dir === 'north').map((z) => ({ id: z.id, day: 60 }));
   assert.notEqual(ZONES.find((z) => z.id === pickStory(kingdom({}, { votes: { a: 'north' }, found: north })).zone).dir, 'north');
   // `left`: the directions open afterwards
-  const all = ZONES.slice(0, 7).map((z) => ({ id: z.id, day: 60 }));
+  const all = ZONES.slice(0, -1).map((z) => ({ id: z.id, day: 60 }));
   assert.deepEqual(discover({ day: 80, explore: { miles: 100, since: 70, votes: {}, found: all } }, rng(SEED, 'x')).left, []);
 });
 
@@ -315,6 +315,8 @@ test('the hall: no Explorer, one or four; it plays from start to end; tags and b
       st.group.traverse((o) => { for (const v of o.matrixWorld.elements) assert.ok(Number.isFinite(v), `${o.name} at ${u}`); if (o.name === 'map') sheet = o; });
       const c = st.cam(u);
       assert.ok([...c.pos, ...c.look, ...c.up].every(Number.isFinite));
+      // (the one who kneels: no name between him and the King once the parchment has changed hands)
+      if (n) assert.equal(!!st.labels.find((l) => l.title === 'V1').hidden, u > 0.27, `the kneeling Explorer's name at ${u}`);
       if (u >= 0.4) { assert.ok(!st.banner); assert.ok(st.labels.every((l) => l.hidden)); }
       if (last) assert.ok(c.pos.distanceTo(last) < 0.45, `the camera jumps at ${u}`);
       last = c.pos.clone();
@@ -329,5 +331,126 @@ test('the hall: no Explorer, one or four; it plays from start to end; tags and b
       }
     }
   }
-  assert.equal(buildStory(args(1, undefined)), null); // the zones' own sets come with them (stories/zones.js)
+});
+
+// ---- Tasks 5 and 6: the zones' own sets (stories/zones.js) --------------------------------------------------------------------
+test('every zone has its set, and no set is without a zone', async () => {
+  const { ZONE_SETS } = await import('../src/render/scene/stories/zones.js');
+  assert.deepEqual(Object.keys(ZONE_SETS).sort(), ZONES.map((z) => z.id).sort());
+});
+
+for (const { id, dir, name } of ZONES) {
+  test(`${name}: the Explorers come in on the ground, stop and one points; nobody in anybody or in anything, the camera in the open`, async () => {
+    const THREE = await import('three');
+    const { fakeMaterials, fakeCanvases } = await import('./helpers/scene.js');
+    const { buildStory } = await import('../src/render/scene/stories/index.js');
+    const { world, heightAt } = await import('../src/sim/world.js');
+    fakeCanvases();
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), w = world(saved.seed);
+    for (const n of [4, 0]) {
+      const st = buildStory({ state: saved, w, seed: saved.seed, M: fakeMaterials(),
+        story: { id: 'explore', zone: id, dir, name, before: [], left: ['north'], explorers: [1, 2, 3, 4].slice(0, n).map((k) => ({ id: k, name: `V${k}`, job: 'explorer' })) } });
+      const { set, cast } = st, people = [...cast, ...(set.folk || [])];
+      assert.equal(cast.length, 4);
+      assert.deepEqual(st.labels.map((l) => l.title), ['V1', 'V2', 'V3', 'V4'].slice(0, n)); // (who lives there has no name)
+      assert.ok(set.landmark.y > set.ground(set.landmark.x, set.landmark.z));
+      // what a person or the camera can run into: every mesh of the set but the land, the grass and what is only air
+      const solid = [];
+      set.group.traverse((o) => { if (o.isMesh && !o.userData.soft) solid.push(o); });
+      for (const P of people) P.root.traverse((o) => { const i = solid.indexOf(o); if (i >= 0) solid.splice(i, 1); });
+      const ray = new THREE.Raycaster();
+      ray.camera = new THREE.PerspectiveCamera();
+      const hit = (from, d, far) => { ray.set(from, d); ray.far = far; return ray.intersectObjects(solid, false)[0]; };
+      const walked = cast.map(() => 0), last = cast.map(() => null);
+      for (let k = 0; k <= 24; k++) {
+        const u = k / 24;
+        st.update(10 + 6 * u, 10, 16);
+        st.group.updateMatrixWorld(true);
+        st.group.traverse((o) => { for (const v of o.matrixWorld.elements) assert.ok(Number.isFinite(v), `${o.name || o.type} at ${u}`); });
+        people.forEach((P, i) => {
+          const at = P.root.position, who = `${i < 4 ? 'Explorer' : 'local'} ${i} at ${u.toFixed(2)}`;
+          // the soles on the ground: none under it, one of the two on it
+          const soles = P.legs.map((leg) => {
+            const p = st.set.toLocal(leg.userData.foot.localToWorld(V(0, -0.04, 0.04)));
+            return p.y - set.ground(p.x, p.z);
+          });
+          assert.ok(Math.min(...soles) > -0.09 && Math.min(...soles) < 0.09, `${who}: the soles at ${soles.map((s) => s.toFixed(3))}`);
+          for (const Q of people) if (Q !== P) assert.ok(Math.hypot(at.x - Q.root.position.x, at.z - Q.root.position.z) > 0.62, `${who} in someone`);
+          if (k % 3 === 0) for (const h of [0.35, 0.9, 1.45]) for (let a = 0; a < 8; a++) {
+            const d = V(Math.cos((a * Math.PI) / 4), 0, Math.sin((a * Math.PI) / 4)).transformDirection(st.group.matrixWorld);
+            const got = hit(st.group.localToWorld(V(at.x, at.y + h, at.z)), d, 0.36);
+            assert.ok(!got, `${who}: ${got?.object.name || got?.object.material?.name} ${got?.distance.toFixed(2)} m away at ${h} m up`);
+          }
+          if (i < 4) { if (last[i]) walked[i] += Math.hypot(at.x - last[i].x, at.z - last[i].z); last[i] = at.clone(); }
+        });
+        // the camera over the ground (its own land and the world's, or main.js would lift it), nothing within half a metre
+        const c = st.cam(u), p = set.toLocal(c.pos);
+        assert.ok(p.y > set.ground(p.x, p.z) + 0.8 && c.pos.y > heightAt(w, c.pos.x, c.pos.z) + 0.6, `the camera at ${u}`);
+        for (let a = 0; a < 14; a++) {
+          const d = V(Math.cos(a * 2.4) * Math.sqrt(1 - ((a + 0.5) / 7 - 1) ** 2), (a + 0.5) / 7 - 1, Math.sin(a * 2.4) * Math.sqrt(1 - ((a + 0.5) / 7 - 1) ** 2));
+          assert.ok(!hit(c.pos, d, 0.6), `something at the camera at ${u}`);
+        }
+        // the Explorers and the landmark in the picture, nothing before the Explorers' chests
+        const cam = new THREE.PerspectiveCamera(c.fov, 9 / 16, 1, 1000);
+        cam.position.copy(c.pos); cam.lookAt(c.look); cam.updateMatrixWorld(true);
+        const lm = st.group.localToWorld(set.landmark.clone()).project(cam);
+        assert.ok(Math.abs(lm.x) < 0.75 && lm.y > -0.5 && lm.y < 0.62, `the landmark at ${lm.x.toFixed(2)}, ${lm.y.toFixed(2)} at ${u}`);
+        // where they stand, room for every name: a tag of 210 x 50 px each, none over another (the overlay would leave it out)
+        const tags = st.labels.map((l) => l.pos.clone().project(cam));
+        if (u >= 0.5) tags.forEach((a, i) => tags.slice(i + 1).forEach((b, j) => assert.ok(Math.abs(a.x - b.x) * 540 > 210 || Math.abs(a.y - b.y) * 960 > 50, `the names ${i} and ${i + j + 1} at ${u.toFixed(2)}`)));
+        if (u >= 0.08) cast.forEach((P, i) => {
+          const chest = P.body.localToWorld(V(0, 0.6, 0)), s = chest.clone().project(cam);
+          assert.ok(Math.abs(s.x) < 0.95 && s.y > -0.8 && s.y < 0.4, `Explorer ${i} at ${s.x.toFixed(2)}, ${s.y.toFixed(2)} at ${u.toFixed(2)}`);
+          const d = chest.clone().sub(c.pos), far = d.length();
+          const got = hit(c.pos, d.normalize(), far - 0.5);
+          assert.ok(!got, `${got?.object.name} hides Explorer ${i} at ${u.toFixed(2)}`);
+        });
+      }
+      for (const d of walked) assert.ok(d > 2 && d < 5, `walked ${d}`);
+      // the first one points at it, and all stand still at the end
+      const P = cast[0], sh = P.l.g.getWorldPosition(V(0, 0, 0)), hand = P.l.hand.getWorldPosition(V(0, 0, 0));
+      const to = st.group.localToWorld(set.landmark.clone()).sub(sh).normalize();
+      assert.ok(hand.sub(sh).normalize().dot(to) > 0.97, 'the arm points at the landmark');
+    }
+  });
+}
+
+test('the zones are far from the town, each in a light of its own, the same on every run', async () => {
+  const { fakeMaterials, fakeCanvases } = await import('./helpers/scene.js');
+  const { ZONE_SETS } = await import('../src/render/scene/stories/zones.js');
+  const { world } = await import('../src/sim/world.js');
+  fakeCanvases();
+  const w = world(saved.seed), count = (S) => { let n = 0, h = 0; S.group.traverse((o) => { const p = o.geometry?.attributes.position; if (p) { n += p.count; h = (h * 31 + Math.round(1e3 * (p.getX(p.count >> 1) + p.getY(p.count >> 1)))) % 1e9; } }); return [n, h]; };
+  for (const id of ['stones', 'lostcity']) {
+    const [a, b] = [0, 1].map(() => ZONE_SETS[id]({ w, M: fakeMaterials(), seed: 7, story: {} }));
+    assert.deepEqual(count(a), count(b));
+    assert.ok(a.group.position.x > 6000 && a.fog >= 0.003);
+  }
+});
+
+test('the map with all twelve: no name on another name, a drawing, the river or the wall', async () => {
+  const { riverOnMap, wallOnMap, drawZone } = await import('../src/render/scene/mapArt.js');
+  const { world } = await import('../src/sim/world.js');
+  const river = riverOnMap(world(saved.seed).riverPts, saved.seed), wall = wallOnMap(saved.wall2.pts);
+  // how wide Cinzel writes each line at 44 px (measured in the render's browser)
+  const WIDE = { 'The Old': 193, Watchtower: 304, 'The Snow': 229, Pass: 99, 'The Great': 240, Forest: 162, 'The Nomad': 268, Camp: 126, 'The Silver': 241, Lake: 110, 'The Fishing': 276, Village: 179, 'The Standing': 324, Stones: 167, 'The Broken': 278, Abbey: 137, 'The Hill': 198, 'The Lost': 208, City: 105, 'The Mill': 203, 'The Fallen': 256, Fort: 114 };
+  // a drawing's own ink and letters, on a canvas that only takes note
+  const boxes = ZONES.map((z) => {
+    const ink = [], words = [];
+    const ctx = new Proxy({ font: '' }, { get: (o, k) => (k in o ? o[k] : k === 'measureText' ? (t) => ({ width: (WIDE[t] / 44) * parseFloat(o.font.match(/([\d.]+)px/)[1]) })
+      : k === 'lineTo' || k === 'moveTo' ? (x, y) => ink.push([x, y]) : k === 'fillText' ? (t, x, y) => { const px = parseFloat(o.font.match(/([\d.]+)px/)[1]), half = (WIDE[t] / 88) * px; words.push([x - half, y - px * 0.74, x + half, y]); } : () => {}) });
+    drawZone(ctx, z.id, z.name, saved.seed);
+    return { id: z.id, words, ink: [Math.min(...ink.map((q) => q[0])), Math.min(...ink.map((q) => q[1])), Math.max(...ink.map((q) => q[0])), Math.max(...ink.map((q) => q[1]))] };
+  });
+  const meet = (a, b, gap) => a[0] - gap < b[2] && b[0] - gap < a[2] && a[1] - gap < b[3] && b[1] - gap < a[3];
+  const near = (pts, b, gap) => pts.some(([x, y], i) => i && Array.from({ length: 41 }, (_, k) => [pts[i - 1][0] + ((x - pts[i - 1][0]) * k) / 40, pts[i - 1][1] + ((y - pts[i - 1][1]) * k) / 40]).some(([px, py]) => px > b[0] - gap && px < b[2] + gap && py > b[1] - gap && py < b[3] + gap));
+  for (const a of boxes) {
+    for (const x of a.words) {
+      assert.ok(!near(river, x, 12), `${a.id}'s name on the river`);
+      assert.ok(!near(wall, x, 14), `${a.id}'s name on the wall`);
+      for (const b of boxes) if (b !== a) { assert.ok(!meet(x, b.ink, 2), `${a.id}'s name on the drawing of ${b.id}`); for (const y of b.words) assert.ok(!meet(x, y, 6), `${a.id}'s name on ${b.id}'s`); }
+    }
+    assert.ok(!near(river, a.ink, 8) && !near(wall, a.ink, 10), `the drawing of ${a.id} on the river or the wall`);
+    for (const b of boxes) if (b !== a) assert.ok(!meet(a.ink, b.ink, 0), `the drawings of ${a.id} and ${b.id}`);
+  }
 });

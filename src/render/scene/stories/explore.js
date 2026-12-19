@@ -1,4 +1,5 @@
-// The Explorers' discovery (owner 2026-12-19, src/sim/explore.js): the shot at the zone, then (step 'map') the throne room: an
+// The Explorers' discovery (owner 2026-12-19, src/sim/explore.js): the shot at the zone (its set: zones.js): up to four Explorers
+// walk in with their names, stop before the landmark, and the first one points at it. Then (step 'map') the throne room: an
 // Explorer kneels and holds out a rolled parchment, the King takes it, steps back and opens it, and the camera goes over his
 // shoulder into the sheet until it fills the frame. The sheet is the map itself (mapArt.js, one canvas on one plane), so there is
 // no cut: its clouds burn away over the zone found today while the camera stands still before it.
@@ -11,7 +12,9 @@ import { drawMap, CROP } from '../mapArt.js';
 import { king, bannerGuard } from './royal.js';
 import { throneHall } from './throne.js';
 import { reach } from './masterpiece.js';
-import { stride, legPose, castTag, castPerson, ease, clamp01, flicker } from './common.js';
+import { ZONE_SETS } from './zones.js';
+import { toolGeo, nod } from '../work.js';
+import { stride, strideLength, legPose, castTag, castPerson, ease, clamp01, flicker } from './common.js';
 
 const TAKE = 0.2, OPEN = [0.28, 0.38], ZOOM = [0.4, 0.55], BURN = [0.55, 0.8]; // the shares of the shot
 const FOV = 62;
@@ -32,9 +35,77 @@ const CAM = [v3(3.0, 1.9, -5.5), v3(1.05, 2.4, -8.2)], ROUND = v3(0.8, 2.45, -7.
 const INTO = READ.clone().addScaledVector(NORMAL, ((SH / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / CROP);
 
 export function buildExplore(args) {
-  return args.story.step === 'map' ? hallShot(args) : null; // the zones' own sets: the next task (zones.js)
+  return args.story.step === 'map' ? hallShot(args) : zoneShot(args);
 }
 
+/** The cast: the named Explorers first, nameless ones in the empty places. */
+const castOf = (story, M, n = 4) => Array.from({ length: n }, (_, i) => { const c = story.explorers?.[i] ?? null; return { c, P: castPerson(M, JOBS.explorer.color, c) }; });
+
+// ------------------------------------------------------------------ at the zone
+// where each stands round the walk: across it and behind its end; when each arrives, as a share of the shot
+const PLACES = [[0, 0], [1.65, 0.3], [-1.65, 0.2], [-0.75, 1.25]], ARRIVE = [0.44, 0.47, 0.45, 0.49], POINT = [0.54, 0.62], AMP = 0.42;
+/** How far along a walk one is at the share `x` of its time: steady, then slowing down over the last quarter. */
+const along = (x) => { const c = 0.25, y = Math.max(0, x - (1 - c)); return (Math.min(x, 1 - c) + y - (y * y) / (2 * c)) / (1 - c / 2); };
+
+function zoneShot(args) {
+  const { story, M } = args, make = ZONE_SETS[story.zone];
+  if (!make) return null;
+  const set = make(args), { group, ground, landmark } = set, [from, to] = set.walk;
+  group.visible = false;
+  const L = Math.hypot(to[0] - from[0], to[1] - from[1]), dir = [(to[0] - from[0]) / L, (to[1] - from[1]) / L], yaw = Math.atan2(dir[0], dir[1]);
+  const cast = castOf(story, M), labels = [];
+  const spots = set.offsets ?? PLACES, row = spots.map((_, i) => i).sort((a, b) => spots[a][0] - spots[b][0]); // from the left
+  cast.forEach(({ c, P }, i) => {
+    group.add(P.root);
+    if (c) labels.push({ ...castTag(c), P, up: row.indexOf(i) % 2 ? 2.1 : 2.52 }); // (one name higher than the next: no tag over another)
+    if (i === 2) { P.staff = toolGeo('staff', M); P.r.hand.add(P.staff); } // one leans on his staff
+  });
+  const q = new THREE.Quaternion(), qr = new THREE.Quaternion();
+  return {
+    group, labels, set, cast: cast.map((k) => k.P), banner: story.name, phase: set.phase, fog: set.fog, low: true,
+    focus: set.toWorld(landmark.x, landmark.y, landmark.z),
+    cam: set.cam,
+    update(t, t0, t1) {
+      group.visible = t >= t0 - 0.05 && t <= t1 + 0.05;
+      if (!group.visible) return;
+      const u = clamp01((t - t0) / (t1 - t0));
+      set.update(t, u);
+      cast.forEach(({ P }, i) => {
+        const [wide, back] = spots[i], x = clamp01(u / ARRIVE[i]), far = L * along(x), side = wide * lerp(0.8, 1, along(x)); // (they spread out as they come)
+        // (the walk's right hand is (-dir z, dir x))
+        const px = from[0] + dir[0] * (far - back) - dir[1] * side, pz = from[1] + dir[1] * (far - back) + dir[0] * side;
+        P.root.position.set(px, ground(px, pz), pz);
+        const there = ease(clamp01((u - ARRIVE[i]) / 0.1)), face = Math.atan2(landmark.x - px, landmark.z - pz) + [0, -0.35, 0.3, 0.15][i];
+        P.root.rotation.y = yaw + Math.atan2(Math.sin(face - yaw), Math.cos(face - yaw)) * there;
+        P.body.rotation.set(0, 0, 0);
+        nod(P, 0);
+        const slow = clamp01((1 - x) / 0.25);
+        stride(P, (far / strideLength(AMP)) * Math.PI * 2 + i * 1.9, AMP * Math.sqrt(slow), { ground: set.worldGround });
+        if (i === 0 && u > POINT[0]) { // the arm goes up to the landmark
+          const k = ease(clamp01((u - POINT[0]) / (POINT[1] - POINT[0])));
+          const at = group.localToWorld(landmark.clone());
+          P.root.updateWorldMatrix(true, true);
+          const sh = P.l.g.getWorldPosition(v3(0, 0, 0)), low = sh.clone().add(v3(0, -0.6, 0)), up = sh.clone().addScaledVector(at.sub(sh).normalize(), 1);
+          reach(P, 'l', P.root.worldToLocal(low.lerp(up, k))); // (the rig's l is the hand on our right, seen from behind)
+        }
+        if (i === 1) { // a hand over the eyes
+          const k = ease(clamp01((u - 0.6) / 0.08));
+          if (k > 0) { P.l.g.rotation.set(lerp(-0.15, -1.8, k), 0.2 * k, lerp(0.08, 0.4, k)); P.l.elbow.rotation.x = lerp(-0.15, -1.4, k); nod(P, -0.08 * k); }
+        }
+        if (P.staff) { // upright whatever the arm does, its foot on the ground
+          P.r.g.rotation.set(-0.62, 0, 0.14); P.r.elbow.rotation.x = -0.75;
+          P.root.updateWorldMatrix(true, true);
+          P.r.hand.getWorldQuaternion(q); P.root.getWorldQuaternion(qr);
+          P.staff.quaternion.copy(q.invert().multiply(qr));
+        }
+        if (i === 3) nod(P, 0.12 * Math.sin(t * 2.2) * there * (u > 0.66 ? 1 : 0)); // he nods
+      });
+      for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + l.up).applyMatrix4(group.matrixWorld);
+    },
+  };
+}
+
+// ------------------------------------------------------------------ before the King
 function hallShot({ story, w, state, M, seed }) {
   const group = new THREE.Group();
   group.position.set(0, CASTLE.ground - 60, 0); // under the castle, as the throne room
@@ -46,9 +117,8 @@ function hallShot({ story, w, state, M, seed }) {
   const guards = [-1, 1].map((s) => { const { P } = bannerGuard(M); P.root.position.set(s * 2.8, 0.3, -9.1); group.add(P.root); return P; });
   const labels = [{ pos: new THREE.Vector3(), title: 'The King', sub: '', P: K }];
   // four Explorers: the named ones first, nameless ones in the empty places
-  const cast = CAST_AT.map((at, i) => {
-    const c = story.explorers?.[i], P = castPerson(M, JOBS.explorer.color, c);
-    P.root.position.copy(at);
+  const cast = castOf(story, M, CAST_AT.length).map(({ c, P }, i) => {
+    P.root.position.copy(CAST_AT[i]);
     P.root.rotation.y = Math.PI;
     group.add(P.root);
     if (c) labels.push({ ...castTag(c), P });
@@ -141,7 +211,8 @@ function hallShot({ story, w, state, M, seed }) {
       // the sheet is the picture now: no names, no title over it
       const still = u < ZOOM[0];
       live.banner = still ? 'The King gets a map!' : '';
-      for (const l of labels) { l.hidden = !still; l.pos.copy(toWorld(l.P.root.position)).y += l.P === E ? 1.95 : 2.3; } // (he kneels, bent forward)
+      // (the kneeling Explorer's name goes with the parchment: from behind the King's shoulder it would hang between the two)
+      for (const l of labels) { l.hidden = !still || (l.P === E && u > TAKE + 0.07); l.pos.copy(toWorld(l.P.root.position)).y += l.P === E ? 1.95 : 2.3; } // (he kneels, bent forward)
     },
   };
 }
