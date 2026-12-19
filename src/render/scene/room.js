@@ -230,6 +230,8 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
     update(t, inside) {
       room.visible = !!inside;
       ws.update(t);
+      // owner 2026-12-19: a raised arm passed before his face: it goes out to the side as it rises
+      if (master) for (const [arm, out] of [[ws.rig.r, 0.3], [ws.rig.l, -0.65]]) arm.g.rotation.z += out * THREE.MathUtils.smoothstep(-arm.g.rotation.x, 0.8, 2.0);
       for (const { P, i } of students) {
         const up = i === hand && Math.sin(t * 0.7 + 1) > 0.55;
         // writing (owner 2026-11-01): bent over the desk, the quill on the page in small strokes, the hand moving along the line
