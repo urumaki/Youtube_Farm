@@ -1637,11 +1637,11 @@ Add new owner decisions here.
   ruins and villages, so four more places.
   **Miles** (`countMiles`): each person who commented since the last video walks 1 mile, an Explorer 3, whatever was written and
   however many comments. At 100 miles a zone is found (`discover`) and the miles over 100 stay for the next one. The coin card
-  shows the count (`exploreCard`). **Directions**: `!north`, `!east`, `!south`, `!west` in a comment, the last one of each person
+  shows the count (`exploreCard`; 100/100 while a discovery waits for a free day). **Directions**: `!north`, `!east`, `!south`, `!west` in a comment, the last one of each person
   counts; the most asked for wins, a tie or no vote is the King's choice (seeded). Only a direction with a zone left is asked for.
   Saved in `state.explore` (miles, votes by author id, zones found with their day); no text of a comment is kept.
   **The Explorer** (`JOBS.explorer`): asked for in a comment ("explorer", "pathfinder", "cartographer", "map maker"...; a scout
-  is still a guard), never drawn. Hood, cloak and satchel; three scenes: the chart at a table, a pack on a mule, a hand over the
+  is still a guard), never drawn. No trade levels yet: `!upgrade` takes no gold from an Explorer. Hood, cloak and satchel; three scenes: the chart at a table, a pack on a mule, a hand over the
   eyes on a rise. No spyglass (not medieval).
 - The day a zone is found (the story `explore`, `src/render/scene/stories/explore.js`) has two shots: the place (6 s), then the
   throne room and the map (7 s, step `map`). It is the day's story, its line opens the video as the day's problem and title. Up to
@@ -1678,7 +1678,9 @@ Add new owner decisions here.
   from the caravan (`TRADE_GOLD`), a bargain of 10 to 40 from the traders (`BARGAINS`, seeded). **The bandit camp** (`banditcamp`, 4
   days): everyone who comments adds 1 a day, 3 with `!fight`; at 110 (`CAMP_STRENGTH`) the camp is taken and each who wrote `!fight`
   gets 25 gold (`LOOT`); else they are gone in the night and nobody loses anything. The end is a story of its own (step `raid`).
-  The coin card shows the event and its days left (`happeningCard`). Only who wrote and the command are used, no text is kept.
+  The coin card shows the event and its days left (`happeningCard`), in the place of the `!give` and `!buy sign` row. Only who wrote and the command are used, no text is kept.
+  Beside `!trade`, `!fight` or a direction a comment changes a job only when it asks outright ("make me a baker", "can I be a
+  guard"): "!trade with the traders please" makes no merchant (`jobsFromText` in `src/sim/requests.js`).
 - Their shots (9 s each; `src/render/scene/stories/happening.js` the caravan and the traders, `banditcamp.js` the camp and its end,
   `happeningKit.js` the pieces they share, `src/render/scene/camel.js` the camels), on the empty country as the zones are. The
   caravan: three covered wagons on the road, mules, bales, a villager pays a coin for a painted jug. The traders: a striped awning,
