@@ -1,0 +1,516 @@
+// The King's map (owner 2026-12-19, src/sim/explore.js): ivory parchment and brown ink, drawn on a canvas that is the texture of
+// the sheet in his hands (stories/explore.js). The kingdom stands in the middle with its real wall and river, each zone found has
+// its own little drawing and its name, and grey clouds lie over all the rest; over the zone of the day they burn away (`reveal`).
+// Laid out on 1080x1920, north up. Nothing of a zone not found is ever drawn, so nothing can show through the clouds.
+import { rng } from '../../sim/prng.js';
+import { ZONES } from '../../sim/explore.js';
+
+const W = 1080, H = 1920;
+/** The camera stops this much closer than the whole sheet, its worn edge just out of the frame (stories/explore.js). */
+export const CROP = 1.03;
+const LEFT = 76, RIGHT = 908; // the writing stays between: the overlay's safe area (overlay.js SAFE) as it falls on the sheet
+const INK = '#472a13', RED = '#7c1f12', PAPER = '#efe2c2', SNOW = '#f7f1e1';
+const STONE = 'rgba(176,160,132,.75)', GREEN = 'rgba(126,139,74,.5)', BLUE = 'rgba(96,139,150,.6)', EARTH = 'rgba(160,118,66,.4)', ROOF = 'rgba(163,73,43,.75)';
+
+/** Where each zone lies, in shares of the map (y down). The first rows of writing (the day, "Where next?") and the spoken captions stay clear. */
+export const ZONE_SPOTS = {
+  watchtower: [0.498, 0.308], snowpass: [0.745, 0.284],
+  greatforest: [0.755, 0.445], nomads: [0.745, 0.605],
+  lake: [0.22, 0.664], fishers: [0.49, 0.655],
+  stones: [0.21, 0.362], abbey: [0.22, 0.513],
+};
+const HOME = [0.5, 0.46];
+
+// ------------------------------------------------------------------------------------------------ the fog
+const smooth = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const CLEAR = { home: { at: [0.5, 0.462], r: 160, w: 34 }, sign: { at: [0.523, 0.548], r: 125, w: 35 }, zone: { r: 150, w: 40 } }; // the town, its name, a zone
+/** Distance in map pixels, the clearings wider than tall (a name is). */
+const away = (x, y, at) => Math.hypot((x - at[0]) * W * 0.72, (y - at[1]) * H);
+/** The fog round one clearing: 0 in it, 1 outside; `open` 0 is closed, 1 whole. */
+const veil = (x, y, at, { r, w }, open = 1) => smooth(0, 1, (away(x, y, at) - (-w + (r + w) * open)) / w);
+const oldFog = (x, y, before) => before.reduce((f, id) => (ZONE_SPOTS[id] ? Math.min(f, veil(x, y, ZONE_SPOTS[id], CLEAR.zone)) : f), Math.min(veil(x, y, CLEAR.home.at, CLEAR.home), veil(x, y, CLEAR.sign.at, CLEAR.sign)));
+
+/** How thick the fog is at a point of the map (shares): 0 none, 1 nothing to be seen. */
+export function fogAt(x, y, { before = [], zone, reveal = 0 }) {
+  const f = oldFog(x, y, before);
+  return ZONE_SPOTS[zone] ? Math.min(f, veil(x, y, ZONE_SPOTS[zone], CLEAR.zone, reveal)) : f;
+}
+
+// ------------------------------------------------------------------------------------------------ canvas and noise
+function layer(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return [c, c.getContext('2d')];
+}
+
+/** Smooth noise 0..1 over the plane, about one bump a unit, `oct` - 1 finer ones on top. */
+function noise(r) {
+  const N = 64, v = Float32Array.from({ length: N * N }, () => r.next());
+  const at = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy), g = (i, j) => v[((yi + j) & (N - 1)) * N + ((xi + i) & (N - 1))];
+    return (g(0, 0) * (1 - u) + g(1, 0) * u) * (1 - w) + (g(0, 1) * (1 - u) + g(1, 1) * u) * w;
+  };
+  return (x, y, oct = 1) => {
+    let s = 0, a = 1, t = 0;
+    for (let k = 0; k < oct; k++) { s += a * at(x + k * 17.3, y + k * 9.1); t += a; a *= 0.5; x *= 2; y *= 2; }
+    return s / t;
+  };
+}
+
+/** A canvas filled pixel by pixel: `at(x, y)` in map pixels gives [r, g, b, alpha 0..1]; it covers (x0, y0) by sw x sh of the map. */
+function pixels(w, h, at, x0 = 0, y0 = 0, sw = W, sh = H) {
+  const [c, g] = layer(w, h), img = g.createImageData(w, h);
+  for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i += 4) {
+    const p = at(x0 + ((k + 0.5) * sw) / w, y0 + ((j + 0.5) * sh) / h);
+    img.data[i] = p[0]; img.data[i + 1] = p[1]; img.data[i + 2] = p[2]; img.data[i + 3] = p[3] * 255;
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+// ------------------------------------------------------------------------------------------------ the pen
+/** A quill on `ctx` with its origin at (ox, oy), `k` its scale: lines that tremble and swell a little, washes that miss them by a hair. */
+function pen(ctx, r, ox = 0, oy = 0, k = 1) {
+  const P = {
+    line(pts, w = 3, color = INK) {
+      let dx = 0, dy = 0;
+      const path = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.max(1, Math.round((Math.hypot(bx - ax, by - ay) * k) / 7));
+        for (let j = i ? 1 : 0; j <= n; j++) {
+          dx = dx * 0.7 + r.float(-0.55, 0.55); dy = dy * 0.7 + r.float(-0.55, 0.55);
+          path.push([ox + (ax + ((bx - ax) * j) / n) * k + dx, oy + (ay + ((by - ay) * j) / n) * k + dy]);
+        }
+      }
+      ctx.strokeStyle = color; ctx.lineCap = ctx.lineJoin = 'round';
+      let press = r.float(0.8, 1.15);
+      for (let i = 0; i < path.length - 1; i++) {
+        press = Math.max(0.65, Math.min(1.3, press + r.float(-0.12, 0.12)));
+        ctx.lineWidth = w * press;
+        ctx.beginPath(); ctx.moveTo(...path[i]); ctx.lineTo(...path[i + 1]); ctx.stroke();
+      }
+      return P;
+    },
+    wash(pts, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](ox + x * k + r.float(-0.8, 0.8), oy + y * k + r.float(-0.8, 0.8)));
+      ctx.closePath(); ctx.fill();
+      return P;
+    },
+    /** Paper first (it stands before what is behind it), then the colour, then the outline. */
+    shape(pts, color, w = 3) {
+      P.wash(pts, PAPER);
+      if (color) P.wash(pts, color);
+      return P.line([...pts, pts[0]], w);
+    },
+    /** n short strokes (dx, dy) from the line (x0, y0)-(x1, y1). */
+    hatch(x0, y0, x1, y1, n, dx, dy, w = 1.6) {
+      for (let i = 0; i < n; i++) {
+        const f = n > 1 ? i / (n - 1) : 0, l = r.float(0.65, 1), x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f;
+        P.line([[x, y], [x + dx * l, y + dy * l]], w);
+      }
+      return P;
+    },
+  };
+  return P;
+}
+/** Points of an arc (degrees, 0 right, 90 down), rx by ry. */
+const arc = (x, y, rx, ry, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [x + rx * Math.cos(a), y + ry * Math.sin(a)]; });
+/** The outline of a crown of leaves: `n` bumps of `b` round (x, y), rx by ry. */
+const crown = (x, y, rx, ry, b, n) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 360 - 90, q = (a * Math.PI) / 180; return arc(x + Math.cos(q) * rx, y + Math.sin(q) * ry, b, b, a - 72, a + 72, 5); }).flat();
+
+function hill(p, x, y, w, h) {
+  const top = arc(x, y, w / 2, h, 180, 360);
+  p.wash(top, PAPER).wash(top, GREEN).line(top, 2.6);
+  p.hatch(x + w * 0.16, y - h * 0.86, x + w * 0.42, y - h * 0.42, 5, w * 0.03, h * 0.34);
+}
+function tree(p, x, y, s) {
+  p.line([[x, y], [x, y - s * 0.45]], 2.6);
+  p.shape(crown(x, y - s * 0.78, s * 0.26, s * 0.26, s * 0.17, 7), GREEN, 2.2);
+  p.hatch(x + s * 0.08, y - s * 0.95, x + s * 0.26, y - s * 0.68, 3, -s * 0.06, s * 0.16, 1.5);
+}
+function fir(p, x, y, s) {
+  p.line([[x, y], [x, y - s * 0.2]], 2.4);
+  p.shape([[x, y - s * 1.1], [x + s * 0.17, y - s * 0.7], [x + s * 0.1, y - s * 0.7], [x + s * 0.26, y - s * 0.18], [x - s * 0.26, y - s * 0.18], [x - s * 0.1, y - s * 0.7], [x - s * 0.17, y - s * 0.7]], GREEN, 2.2);
+  p.hatch(x + s * 0.03, y - s * 0.8, x + s * 0.1, y - s * 0.32, 4, s * 0.07, s * 0.07, 1.4);
+}
+function peak(p, x, y, w, h, lean = 0.06) { // a mountain, snow on its head, hatched on the side away from the sun
+  const t = [x + w * lean, y - h];
+  p.shape([[x - w / 2, y], [x - w * 0.3, y - h * 0.42], [x - w * 0.2, y - h * 0.5], t, [x + w * 0.22, y - h * 0.58], [x + w * 0.3, y - h * 0.44], [x + w / 2, y]], 'rgba(170,158,140,.45)', 3);
+  p.wash([t, [x - w * 0.13, y - h * 0.62], [x - w * 0.05, y - h * 0.56], [x + w * 0.02, y - h * 0.66], [x + w * 0.1, y - h * 0.55], [x + w * 0.2, y - h * 0.64]], SNOW);
+  p.line([t, [x + w * 0.1, y - h * 0.72], [x + w * 0.03, y - h * 0.5], [x + w * 0.12, y - h * 0.24], [x + w * 0.08, y]], 2);
+  p.hatch(x + w * 0.14, y - h * 0.6, x + w * 0.42, y - h * 0.16, 8, -w * 0.07, h * 0.15, 1.6);
+}
+const wave = (p, x, y, w) => p.line(Array.from({ length: 9 }, (_, i) => [x + (w * i) / 8, y + (i % 2 ? -2.6 : 1.4)]), 2);
+const boat = (p, x, y, s) => p.shape([[x - s, y - s * 0.3], [x - s * 0.7, y + s * 0.12], [x + s * 0.65, y + s * 0.12], [x + s, y - s * 0.36], [x + s * 0.5, y - s * 0.18], [x - s * 0.5, y - s * 0.16]], EARTH, 2.6);
+const smoke = (p, x, y, h) => p.line(Array.from({ length: 12 }, (_, i) => [x + Math.sin(i * 0.95) * (2 + i * 0.75), y - (h * i) / 11]), 2, 'rgba(71,42,19,.65)');
+const grass = (p, r, n, y0, y1) => { for (let i = 0; i < n; i++) { const x = r.float(-104, 104), y = r.float(y0, y1); p.line([[x - 3, y - 7], [x, y], [x + 3, y - 8]], 1.6); } };
+function hut(p, x, y, w, h, roof = EARTH) {
+  p.shape([[x - w / 2, y], [x - w / 2, y - h * 0.45], [x + w / 2, y - h * 0.45], [x + w / 2, y]], null, 2.4);
+  p.shape([[x - w * 0.62, y - h * 0.42], [x - w * 0.36, y - h], [x + w * 0.36, y - h], [x + w * 0.62, y - h * 0.42]], roof, 2.4);
+  p.shape([[x - w * 0.12, y], [x - w * 0.12, y - h * 0.28], [x + w * 0.1, y - h * 0.28], [x + w * 0.1, y]], INK, 1.5);
+  p.hatch(x - w * 0.3, y - h * 0.9, x + w * 0.34, y - h * 0.9, 5, 0, h * 0.34, 1.3);
+}
+
+// ------------------------------------------------------------------------------------------------ the zones' drawings
+// each about 230 wide and 130 tall, standing on y = 0 round x = 0
+const DRAWINGS = {
+  watchtower(p) {
+    hill(p, -62, 4, 130, 40); hill(p, 64, 6, 108, 34);
+    p.shape([[-70, 8], [-34, -22], [-8, -30], [30, -27], [64, 8]], GREEN, 3);
+    // the tower: whole on the left, broken down on the right, its stones on the ground
+    p.shape([[-27, -24], [-23, -112], [-28, -112], [-28, -128], [-17, -128], [-17, -120], [-8, -120], [-8, -129], [1, -126], [4, -112], [12, -106], [14, -88], [23, -80], [27, -24]], STONE, 3.2);
+    for (const [x, y, w] of [[-18, -98, 12], [2, -90, 10], [-16, -72, 10], [6, -66, 14], [-18, -44, 13], [8, -40, 11]]) p.line([[x, y], [x + w, y]], 1.6);
+    p.shape([[-7, -24], [-7, -40], [0, -47], [7, -40], [7, -24]], INK, 1.6);
+    p.line([[-5, -84], [-5, -97]], 4.5);
+    p.hatch(15, -84, 23, -32, 9, -9, 5);
+    p.line([[-22, -128], [-22, -164]], 3); // the old banner
+    p.shape([[-21, -163], [18, -158], [8, -150], [20, -140], [-21, -143]], ROOF, 2.4);
+    for (const [x, y, s] of [[42, 0, 9], [56, 4, 7], [34, 6, 6]]) p.shape([[x - s, y], [x - s * 0.8, y - s], [x + s * 0.6, y - s * 1.2], [x + s, y]], STONE, 2);
+    fir(p, -88, 8, 40); fir(p, 92, 10, 36);
+  },
+  snowpass(p, r) {
+    peak(p, 0, -34, 120, 74);
+    peak(p, -66, 4, 130, 142, 0.05); peak(p, 70, 6, 124, 126, -0.02);
+    p.wash([[-34, 8], [-14, -24], [-2, -38], [8, -38], [14, -22], [44, 8]], SNOW);
+    p.line([[-16, 12], [-2, 0], [-10, -12], [4, -22], [2, -34]], 2.4); // the way up
+    // the shrine, half in the snow
+    p.shape([[14, -2], [14, -22], [34, -22], [34, -2]], STONE, 2.4);
+    p.shape([[9, -20], [24, -38], [39, -20]], ROOF, 2.4);
+    p.line([[24, -38], [24, -52]], 2.4).line([[19, -47], [29, -47]], 2.4);
+    p.wash(arc(24, 2, 20, 9, 180, 360), SNOW).line(arc(24, 2, 20, 9, 180, 360), 1.8);
+    for (let i = 0; i < 8; i++) { const x = r.float(-105, 100), y = r.float(6, 14); p.line([[x, y], [x + 8, y - 2]], 1.8); }
+  },
+  greatforest(p, r) {
+    for (const [x, y, s] of [[-92, -22, 50], [-58, -34, 48], [62, -34, 50], [96, -20, 48], [-108, 6, 50], [108, 8, 50]]) (r.chance(0.35) ? fir : tree)(p, x, y, s);
+    // the great oak
+    p.shape([[-34, 8], [-18, -8], [-16, -46], [-34, -62], [-26, -66], [0, -52], [24, -68], [33, -63], [16, -46], [18, -8], [36, 8], [12, 2], [0, 8], [-12, 2]], EARTH, 3);
+    p.hatch(-8, -40, -8, -4, 4, 5, 7, 1.6).hatch(8, -42, 9, -4, 5, 4, 8, 1.6);
+    p.shape(crown(0, -92, 58, 34, 19, 12), GREEN, 3);
+    for (let i = 0; i < 11; i++) p.line(arc(r.float(-50, 44), -92 + r.float(-28, 26), 11, 8, 200, 345, 6), 1.8);
+    p.hatch(38, -104, 66, -82, 6, -8, 12, 1.6);
+    tree(p, -66, 12, 46); tree(p, 70, 13, 44);
+  },
+  nomads(p) {
+    hill(p, 0, -20, 210, 26);
+    const tent = (x, y, s, cloth) => { // a round felt tent: a low wall, a dome, a band of cloth
+      p.shape([[x - s, y], [x - s, y - s * 0.6], ...arc(x, y - s * 0.6, s, s * 0.62, 180, 360, 12), [x + s, y]], 'rgba(214,190,140,.55)', 2.8);
+      p.wash([[x - s, y - s * 0.46], [x - s, y - s * 0.64], [x + s, y - s * 0.64], [x + s, y - s * 0.46]], cloth);
+      for (const h of [0.46, 0.64]) p.line([[x - s, y - s * h], [x + s, y - s * h]], 2);
+      for (const f of [-0.5, 0, 0.5]) p.line([[x + f * s * 0.4, y - s * 1.2], [x + f * s * 1.5, y - s * 0.68]], 1.6);
+      p.shape([[x - s * 0.22, y], [x - s * 0.22, y - s * 0.44], [x + s * 0.2, y - s * 0.44], [x + s * 0.2, y]], ROOF, 2);
+    };
+    tent(-58, -18, 30, ROOF); tent(52, -20, 32, BLUE); tent(-6, 8, 40, ROOF);
+    smoke(p, -6, -42, 62); smoke(p, 52, -60, 48);
+    // a horse grazing
+    p.shape([[62, 8], [63, -8], [60, -20], [66, -27], [90, -27], [96, -20], [106, -8], [112, -7], [110, -1], [102, -2], [93, -12], [91, 8], [87, 8], [87, -9], [69, -10], [67, 8]], EARTH, 2.4);
+    p.line([[60, -22], [54, -8]], 2.4);
+  },
+  lake(p, r) {
+    for (const x of [-92, -60, 66, 98]) fir(p, x, -56 + Math.abs(x) * 0.08, 36);
+    p.shape(arc(0, -28, 108, 34, 0, 360, 36).map(([x, y], i) => [x + Math.sin(i * 1.7) * 5, y + Math.cos(i * 2.3) * 3]).slice(0, -1), BLUE, 3.2);
+    p.line(arc(0, -28, 98, 27, 20, 160, 16), 1.5);
+    for (const [x, y, w] of [[-72, -36, 34], [-30, -48, 30], [26, -42, 40], [-48, -18, 38], [8, -14, 34], [58, -24, 28]]) wave(p, x, y, w);
+    boat(p, 62, 8, 26); // the old boat drawn up on the shore
+    p.line([[44, 2], [82, -14]], 2.2);
+    for (const x of [-98, -92, -86, -80]) p.line([[x, 4], [x + r.float(-4, 4), -22]], 2.2).line([[x, -22], [x + 1, -15]], 5);
+  },
+  fishers(p) {
+    p.wash([[-112, -6], [112, -10], [112, 16], [-112, 16]], BLUE);
+    p.line([[-114, -8], [-60, -4], [0, -10], [58, -5], [114, -11]], 3);
+    hut(p, -74, -10, 46, 56); hut(p, -22, -18, 50, 64, ROOF); hut(p, 34, -12, 44, 52);
+    smoke(p, -12, -82, 40);
+    // the nets drying on poles
+    p.line([[66, -8], [66, -50]], 2.8).line([[108, -12], [108, -54]], 2.8);
+    p.line([[66, -48], [87, -38], [108, -51]], 2.2);
+    for (let i = 0; i <= 5; i++) { const x = 66 + i * 8.4; p.line([[x, -46 + Math.sin((i / 5) * Math.PI) * 9], [x, -14]], 1.3); }
+    for (const y of [-36, -27, -18]) p.line([[66, y], [87, y + 7], [108, y - 2]], 1.3);
+    wave(p, -104, 6, 40); wave(p, 50, 8, 46); boat(p, -6, 10, 25);
+  },
+  stones(p, r) {
+    p.wash(arc(0, -16, 112, 32, 0, 360, 24), GREEN);
+    p.line(arc(0, -16, 112, 32, 20, 160, 18), 1.8);
+    const stone = (x, y, w, h, t = 0) => {
+      p.shape([[x - w / 2, y], [x - w * 0.46 + t, y - h * 0.8], [x - w * 0.2 + t, y - h], [x + w * 0.3 + t, y - h * 0.95], [x + w * 0.48 + t * 0.5, y - h * 0.5], [x + w / 2, y]], STONE, 2.8);
+      p.hatch(x + w * 0.24 + t * 0.5, y - h * 0.82, x + w * 0.36, y - h * 0.15, 5, -w * 0.22, h * 0.06, 1.5);
+    };
+    stone(-38, -34, 17, 44); stone(0, -38, 18, 48); stone(38, -34, 17, 42, 2);
+    stone(-78, -22, 20, 56, -2); stone(80, -22, 20, 52, 3);
+    stone(-58, 2, 23, 74); stone(-20, 6, 23, 76); // two with a lintel over them
+    p.shape([[-76, -72], [-74, -88], [-4, -86], [-3, -70]], STONE, 2.8).hatch(-68, -74, -12, -72, 9, 4, -8, 1.4);
+    stone(28, 6, 22, 70, 5);
+    p.shape([[50, 10], [54, -4], [96, -8], [102, 6]], STONE, 2.8); // one fallen
+    grass(p, r, 12, 6, 14);
+  },
+  abbey(p, r) {
+    const pointed = (x, y, w, h) => [[x - w / 2, y], [x - w / 2, y - h * 0.55], [x - w * 0.3, y - h * 0.84], [x, y - h], [x + w * 0.3, y - h * 0.84], [x + w / 2, y - h * 0.55], [x + w / 2, y]];
+    // the west front, its gable broken, and the arches of the nave going down to one last pillar
+    p.shape([[-100, 4], [-100, -112], [-94, -112], [-94, -128], [-86, -134], [-78, -128], [-78, -108], [-58, -136], [-46, -124], [-40, -130], [-26, -100], [-22, -104], [-16, -84], [0, -78], [14, -84], [30, -74], [50, -78], [62, -66], [72, -70], [78, -52], [78, 4]], STONE, 3);
+    p.shape(pointed(-58, 4, 30, 58), INK, 2.4);
+    p.shape(arc(-58, -84, 14, 14, 0, 340, 18), null, 2.4).line([[-58, -98], [-58, -70]], 1.8).line([[-72, -84], [-44, -84]], 1.8);
+    for (const x of [-6, 28, 60]) p.shape(pointed(x, 4, 24, 58 - x * 0.08), null, 2.6);
+    p.shape([[94, 6], [95, -36], [100, -42], [108, -34], [108, 6]], STONE, 2.6);
+    p.hatch(-98, -100, -98, -8, 10, 9, 4, 1.5);
+    for (const [x, y, n] of [[-84, -70, 9], [12, -62, 7], [76, -48, 7]]) for (let i = 0; i < n; i++) { // ivy
+      const q = [x + r.float(-9, 9), y + i * 8 + r.float(-3, 3)];
+      p.wash(arc(...q, 5, 4, 0, 360, 7), 'rgba(96,112,50,.85)').line(arc(...q, 5, 4, 180, 330, 4), 1.4);
+    }
+    p.shape([[8, 14], [13, 8], [15, -6], [24, -11], [33, -6], [35, 8], [40, 14]], 'rgba(176,130,52,.7)', 2.6); // the bell in the grass
+    grass(p, r, 12, 10, 17);
+  },
+};
+
+/** A zone's drawing and, under it, its name on two lines ("The Old / Watchtower"). */
+function drawZone(ctx, id, name, seed) {
+  const r = rng(seed, 'map', id), x = ZONE_SPOTS[id][0] * W, y = ZONE_SPOTS[id][1] * H;
+  DRAWINGS[id](pen(ctx, r, x, y + 8), r);
+  const cut = name.lastIndexOf(' ');
+  write(ctx, [name.slice(0, cut), name.slice(cut + 1)], x, y + 62, 44);
+}
+
+/** Lines of lettering centred on x, the first one's foot at y, kept inside the safe area, a halo of paper round them. */
+function write(ctx, lines, x, y, px, color = INK) {
+  ctx.font = `700 ${px}px Cinzel, serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  const half = Math.max(...lines.map((l) => ctx.measureText(l).width)) / 2 + 4;
+  const cx = Math.max(LEFT + half, Math.min(RIGHT - half, x));
+  lines.forEach((l, i) => {
+    const ly = y + i * px * 0.98;
+    ctx.strokeStyle = 'rgba(239,226,194,.82)'; ctx.lineWidth = 11; ctx.strokeText(l, cx, ly);
+    ctx.fillStyle = color; ctx.fillText(l, cx, ly);
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ the ground under the fog
+const SCALE = 0.38; // map pixels a metre
+const place = ([x, z]) => [HOME[0] * W + (x - 161) * SCALE, HOME[1] * H + (z - 15) * SCALE]; // (161, 15): the middle of the town in its wall
+function toSegment(x, y, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, f = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - dx * f, y - ay - dy * f);
+}
+const toLine = (x, y, pts) => pts.reduce((d, p, i) => (i ? Math.min(d, toSegment(x, y, pts[i - 1], p)) : d), Infinity);
+const within = (x, y, poly) => poly.reduce((on, [ax, ay], i) => { const [bx, by] = poly[(i || poly.length) - 1]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !on : on; }, false);
+function trace(ctx, pts, width, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round';
+  ctx.beginPath(); pts.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...q)); ctx.stroke();
+}
+
+const parchment = (n) => pixels(W / 2, H / 2, (x, y) => {
+  const edge = Math.min(x, y, W - x, H - y) + (n(x / 60, y / 60, 3) - 0.5) * 60;
+  const k = (n(x / 260, y / 260, 4) - 0.5) * 34 + (n(x / 9, y / 9, 2) - 0.5) * 12 - 22 * smooth(0.62, 0.85, n(x / 150 + 31, y / 150 + 5, 3));
+  const roll = 5 * Math.sin((y / H) * Math.PI * 14) ** 6; // it lay rolled up
+  const b = 1 - smooth(-12, 74, edge), c = 1 - smooth(-22, 26, edge); // brown and worn toward the edges
+  return [238 + k - roll - 62 * b - 80 * c, 225 + k - roll - 78 * b - 84 * c, 192 + k * 1.15 - roll - 92 * b - 70 * c, 1];
+});
+
+/** The river on the map (from off its edge), drawn up to the border; its points. Away from the town the pen lets it wander a little. */
+function drawRiver(ctx, river, n) {
+  const [a, b] = river, off = (k) => [a[0] + (a[0] - b[0]) * k, a[1] + (a[1] - b[1]) * k];
+  const pts = [...Array.from({ length: 12 }, (_, i) => off(120 - i * 10)), ...river].map(place).map(([x, y]) => {
+    const k = 60 * smooth(170, 420, away(x / W, y / H, HOME));
+    return [x + (n(x / 90, y / 90) - 0.5) * k, y + (n(x / 90 + 30, y / 90 + 30) - 0.5) * k];
+  });
+  ctx.save();
+  ctx.beginPath(); ctx.rect(63, 63, W - 126, H - 126); ctx.clip();
+  ctx.lineCap = 'round';
+  trace(ctx, pts, 19, INK); trace(ctx, pts, 14, '#d9dcc9'); trace(ctx, pts, 14, BLUE);
+  ctx.setLineDash([16, 22, 7, 30]); trace(ctx, pts, 1.8, 'rgba(71,42,19,.55)'); ctx.setLineDash([]);
+  ctx.restore();
+  return pts;
+}
+
+function drawTown(ctx, p, r, wall, water) {
+  const ring = wall.map(place), castle = place([0, 0]);
+  // the side along the water closes the town
+  const near = ([x, y]) => water.reduce((b, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(water[b][0] - x, water[b][1] - y) ? i : b), 0);
+  const i0 = near(ring[0]), i1 = near(ring.at(-1)), bank = water.slice(Math.min(i0, i1), Math.max(i0, i1) + 1);
+  const town = [...ring, ...(i1 > i0 ? bank.reverse() : bank)];
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply'; // (the river's lines stay)
+  p.wash(town, 'rgba(222,190,130,.5)');
+  ctx.restore();
+  // the houses inside, the near ones last
+  const homes = [];
+  for (let i = 0; i < 900 && homes.length < 46; i++) {
+    const x = r.float(400, 690), y = r.float(760, 1020);
+    if (within(x, y, town) && Math.hypot(x - castle[0], (y - castle[1] + 14) * 1.1) > 56 && toLine(x, y - 6, ring) > 18 && toLine(x, y - 4, water) > 20 && homes.every((h) => Math.hypot(h[0] - x, (h[1] - y) * 1.15) > 23)) homes.push([x, y]);
+  }
+  homes.sort((a, b) => a[1] - b[1]).forEach(([x, y]) => {
+    p.shape([[x - 8, y], [x - 8, y - 8], [x + 8, y - 8], [x + 8, y]], null, 1.7);
+    p.shape([[x - 11, y - 7], [x - 5, y - 18], [x + 5, y - 18], [x + 11, y - 7]], r.chance(0.6) ? ROOF : EARTH, 1.7);
+  });
+  // the wall: ink, stone, its battlements; a tower every so often, the near ones last
+  ctx.lineCap = 'round';
+  trace(ctx, ring, 14, INK); trace(ctx, ring, 9, '#d8c8a2');
+  ctx.lineCap = 'butt'; ctx.setLineDash([4, 7]); trace(ctx, ring, 5, 'rgba(71,42,19,.75)'); ctx.setLineDash([]);
+  const towers = [ring[0]], far = (q, d) => Math.hypot(q[0] - towers.at(-1)[0], q[1] - towers.at(-1)[1]) > d;
+  for (const q of ring) if (far(q, 40)) towers.push(q);
+  if (far(ring.at(-1), 22)) towers.push(ring.at(-1));
+  towers.sort((a, b) => a[1] - b[1]).forEach(([x, y]) => {
+    p.shape([[x - 8, y + 9], [x - 8, y - 13], [x - 10, y - 13], [x - 10, y - 22], [x - 4, y - 22], [x - 4, y - 18], [x + 4, y - 18], [x + 4, y - 22], [x + 10, y - 22], [x + 10, y - 13], [x + 8, y - 13], [x + 8, y + 9]], STONE, 2.2);
+    p.line([[x, y - 8], [x, y - 2]], 2.6);
+  });
+}
+
+function drawKingdom(ctx, r, wall, water) {
+  if (wall?.length) drawTown(ctx, pen(ctx, r), r, wall, water);
+  const [x, y] = place([0, 0]), c = pen(ctx, r, x, y + 16);
+  const tower = (tx, w, h) => {
+    c.shape([[tx - w / 2, 0], [tx - w / 2, -h], [tx + w / 2, -h], [tx + w / 2, 0]], STONE, 2.6);
+    c.shape([[tx - w * 0.66, -h], [tx, -h - w * 1.2], [tx + w * 0.66, -h]], 'rgba(52,72,128,.8)', 2.4);
+    c.line([[tx, -h * 0.72], [tx, -h * 0.58]], 3);
+  };
+  c.shape([[-34, 0], [-34, -24], [-27, -24], [-27, -19], [-20, -19], [-20, -24], [20, -24], [20, -19], [27, -19], [27, -24], [34, -24], [34, 0]], STONE, 2.6);
+  tower(0, 26, 48); tower(-32, 18, 36); tower(32, 18, 36);
+  c.shape([[-7, 0], [-7, -10], [0, -17], [7, -10], [7, 0]], INK, 1.6);
+  c.line([[0, -78], [0, -98]], 2.4).shape([[1, -98], [22, -92], [1, -85]], ROOF, 2);
+  write(ctx, ['The Kingdom'], CLEAR.sign.at[0] * W, 1068, 46, RED);
+}
+
+/** Hills and trees over the land, never where a zone lies. */
+function drawLand(ctx, r, water) {
+  const p = pen(ctx, r), spots = Object.values(ZONE_SPOTS), all = [];
+  for (let i = 0; i < 1600; i++) {
+    const x = r.float(106, W - 106), y = r.float(120, H - 80);
+    if (spots.some((s) => away(x / W, (y - 10) / H, s) < 172) || away(x / W, y / H, CLEAR.home.at) < 172 || away(x / W, y / H, CLEAR.sign.at) < 130 || toLine(x, y - 14, water) < 42 || all.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.3) < 58)) continue;
+    all.push([x, y, r.next()]);
+  }
+  for (const [x, y, k] of all.sort((a, b) => a[1] - b[1])) {
+    if (k < 0.4) hill(p, x, y, 50 + k * 60, 18 + k * 22);
+    else if (k < 0.72) { tree(p, x - 10, y - 3, 30); tree(p, x + 11, y + 4, 34); }
+    else if (k < 0.9) { fir(p, x - 11, y - 3, 30); fir(p, x + 9, y + 3, 34); }
+    else for (const d of [-9, 0, 9]) p.line([[x + d - 3, y - 9], [x + d, y], [x + d + 4, y - 10]], 1.8);
+  }
+}
+
+/** The border: two lines with a band of inked and bare lengths between them. */
+function drawBorder(ctx, r) {
+  const p = pen(ctx, r), A = 40, B = 54, nx = 20, ny = 36, lx = (W - 2 * B) / nx, ly = (H - 2 * B) / ny;
+  ctx.fillStyle = 'rgba(71,42,19,.72)';
+  for (let i = 0; i < nx; i++) ctx.fillRect(B + i * lx, i % 2 ? A : H - B, lx, B - A);
+  for (let i = 0; i < ny; i++) ctx.fillRect(i % 2 ? A : W - B, B + i * ly, B - A, ly);
+  for (const [d, w] of [[A, 3], [B, 3], [B + 9, 1.6]]) p.line([[d, d], [W - d, d], [W - d, H - d], [d, H - d], [d, d]], w);
+}
+
+const ROSE = [146, 514];
+function drawRose(ctx, r) {
+  const p = pen(ctx, r, ...ROSE, 0.85);
+  p.wash(arc(0, 0, 78, 78, 0, 360, 40), 'rgba(239,226,194,.94)').line(arc(0, 0, 74, 74, 0, 360, 40), 3).line(arc(0, 0, 66, 66, 0, 360, 40), 1.6);
+  const point = (deg, long, wide) => {
+    const a = (deg * Math.PI) / 180, d = [Math.sin(a), -Math.cos(a)], tip = [d[0] * long, d[1] * long];
+    const side = (s) => [(d[0] + d[1] * s) * wide, (d[1] - d[0] * s) * wide];
+    p.shape([[0, 0], side(1), tip], null, 1.8).shape([[0, 0], side(-1), tip], deg ? INK : RED, 1.8);
+  };
+  for (const d of [45, 135, 225, 315]) point(d, 46, 9);
+  for (const d of [90, 180, 270, 0]) point(d, 64, 13);
+  write(ctx, ['N'], ROSE[0], ROSE[1] - 73, 40, RED);
+}
+
+/** "Where next?" and the directions still open, on a strip of parchment. */
+function drawQuestion(ctx, r, left) {
+  if (!left.length) return;
+  const x0 = LEFT + 8, x1 = RIGHT, mid = (x0 + x1) / 2, y0 = 284, y1 = 405, p = pen(ctx, r);
+  const strip = [[x0, y0 + 6], [mid, y0 - 2], [x1, y0 + 4], [x1 - 13, (y0 + y1) / 2], [x1, y1 - 3], [mid, y1 + 3], [x0, y1 - 4], [x0 + 13, (y0 + y1) / 2]];
+  p.wash(strip.map(([x, y]) => [x + 5, y + 8]), 'rgba(50,28,10,.35)');
+  p.wash(strip, PAPER).line([...strip, strip[0]], 3.4);
+  write(ctx, ['Where next?'], mid, y0 + 53, 54);
+  write(ctx, [left.map((d) => `!${d}`).join(' ')], mid, y0 + 107, 53, RED);
+}
+
+// ------------------------------------------------------------------------------------------------ the clouds
+function cloudscape(r) {
+  const [c, g] = layer(W, H), n = noise(r), puffs = [];
+  g.fillStyle = '#a2a5ab'; g.fillRect(0, 0, W, H);
+  for (let y = -50; y < H + 110; y += 40) for (let x = -50; x < W + 70; x += 74) puffs.push([x + r.float(-37, 37), y + r.float(-26, 26), 40 + 78 * r.next() ** 1.6]);
+  puffs.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, s] of puffs) {
+    const d = Math.round(30 * (n(x / 190, y / 120, 2) - 0.5)), tone = (v, a) => `rgba(${v + d - 16},${v + d - 11},${v + d + 2},${a})`; // (bluish: the light on the sheet is warm)
+    const k = g.createRadialGradient(x - s * 0.1, y - s * 0.3, 0, x, y, s);
+    k.addColorStop(0, tone(228, 0.85)); k.addColorStop(0.55, tone(212, 0.72)); k.addColorStop(0.84, tone(186, 0.3)); k.addColorStop(1, tone(172, 0));
+    g.fillStyle = k; g.fillRect(x - s, y - s, 2 * s, 2 * s);
+    if (s > 62 && r.chance(0.5)) { // the pen's curl round a billow
+      const a = r.float(175, 215), e = r.float(290, 350), q = pen(g, r, x, y);
+      q.line([...arc(0, 0, s * 0.74, s * 0.62, a, e, 12), ...arc(s * 0.74 * Math.cos((e * Math.PI) / 180) - s * 0.13, s * 0.62 * Math.sin((e * Math.PI) / 180) + s * 0.08, s * 0.13, s * 0.11, -30, 190, 7)], 2.2, '#7f7c7c');
+    }
+  }
+  return c;
+}
+
+const Q = 4, FW = W / Q, FH = H / Q; // the fog is worked out on every fourth pixel and drawn smooth
+/** A point (map pixels) moved about a little, in shares: the fog ends in wisps, not in circles. */
+const bend = (n, x, y) => [(x + (n(x / 70, y / 70, 3) - 0.5) * 66) / W, (y + (n(x / 70 + 20, y / 70 + 40, 3) - 0.5) * 66) / H];
+/** The fog of the morning, before today's zone; the border stays bare. */
+const morningFog = (n, before) => Float32Array.from({ length: FW * FH }, (_, i) => {
+  const x = ((i % FW) + 0.5) * Q, y = (Math.floor(i / FW) + 0.5) * Q;
+  return oldFog(...bend(n, x, y), before) * smooth(52, 92, Math.min(x, y, W - x, H - y) + (n(x / 55 + 9, y / 55, 2) - 0.5) * 46);
+});
+
+function drawFog(ctx, { noise: n, clouds, fog }, zone, reveal) {
+  const spot = ZONE_SPOTS[zone], R = 290;
+  const old = (x, y) => (x > 0 && y > 0 && x < W && y < H ? fog[Math.floor(y / Q) * FW + Math.floor(x / Q)] : 0);
+  const today = (x, y) => (spot && away(x / W, y / H, spot) < R ? veil(...bend(n, x, y), spot, CLEAR.zone, reveal) : 1);
+  const mask = pixels(FW, FH, (x, y) => [60, 38, 20, old(x, y) * today(x, y)]);
+  // their shadow on the parchment, then the clouds
+  ctx.globalAlpha = 0.42; ctx.drawImage(mask, 7, 13, W, H); ctx.globalAlpha = 1;
+  const [c, g] = layer(W, H);
+  g.drawImage(clouds, 0, 0);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0, W, H);
+  ctx.drawImage(c, 0, 0);
+  // the edge burning: char, ember, flame
+  const burn = smooth(0, 0.06, reveal) * (1 - smooth(0.86, 1, reveal));
+  if (!spot || !burn) return;
+  const x0 = spot[0] * W - R, y0 = spot[1] * H - R;
+  ctx.drawImage(pixels(R, R, (x, y) => {
+    const f = today(x, y) + (n(x / 13, y / 13, 2) - 0.5) * 0.45, bell = (at, w) => Math.exp(-(((f - at) / w) ** 2));
+    const char = bell(0.16, 0.12), ember = bell(0.5, 0.2), flame = bell(0.56, 0.09), m = ember / (char + ember + 1e-6);
+    return [84 + 156 * m + 15 * flame, 38 + 92 * m + 95 * flame, 12 + 12 * m + 95 * flame, Math.max(char * 0.75, ember) * burn * smooth(0.25, 0.8, old(x, y))];
+  }, x0, y0, 2 * R, 2 * R), x0, y0, 2 * R, 2 * R);
+}
+
+// ------------------------------------------------------------------------------------------------ the map
+const drawn = new WeakMap(); // a canvas's parts that stay the same from frame to frame: only `reveal` may change on it
+
+/** All that lies under and round the fog. */
+function prepare({ seed, wall, river, before }) {
+  const [ground, g] = layer(W, H), r = rng(seed, 'map'), n = noise(rng(seed, 'map-noise'));
+  g.drawImage(parchment(n), 0, 0, W, H);
+  for (let i = 0; i < 700; i++) { // the skin's grain
+    const x = r.float(0, W), y = r.float(0, H), a = r.float(0, Math.PI), l = r.float(6, 26);
+    g.strokeStyle = `rgba(110,74,36,${r.float(0.03, 0.1)})`; g.lineWidth = r.float(0.6, 1.5);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+  const water = drawRiver(g, river, n);
+  drawLand(g, r, water);
+  drawKingdom(g, r, wall, water);
+  drawBorder(g, r);
+  for (const z of ZONES) if (before.includes(z.id)) drawZone(g, z.id, z.name, seed);
+  // what the years have left of the sheet's edge
+  const worn = pixels(W, H, (x, y) => [0, 0, 0, smooth(0, 2.5, Math.min(x, y, W - x, H - y) - 1 - 26 * Math.max(0, n(x / 34, y / 34, 4) - 0.42))]);
+  return { ground, worn, noise: n, clouds: cloudscape(rng(seed, 'map-clouds')), fog: morningFog(n, before) };
+}
+
+/**
+ * Draws the map on `ctx` (w x h, of the shape of 1080x1920). `wall` and `river`: the kingdom's own ([x, z] in metres); `before`: the
+ * zones found earlier, `zone` and `name`: the one found today, `reveal` 0..1 how far its fog is gone; `left`: the directions still open.
+ */
+export function drawMap(ctx, { w, h, seed, wall, river, before = [], zone, name, reveal = 0, left = [] }) {
+  if (!drawn.has(ctx.canvas)) drawn.set(ctx.canvas, prepare({ seed, wall, river, before }));
+  const parts = drawn.get(ctx.canvas);
+  ctx.save();
+  ctx.scale(w / W, h / H);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(parts.ground, 0, 0);
+  if (reveal > 0 && ZONE_SPOTS[zone]) {
+    const [c, g] = layer(W, H); // (a clearing beside it may reach over its place: nothing there before the fog burns)
+    drawZone(g, zone, name, seed);
+    ctx.globalAlpha = smooth(0, 0.35, reveal); ctx.drawImage(c, 0, 0); ctx.globalAlpha = 1;
+  }
+  drawFog(ctx, parts, zone, reveal);
+  drawRose(ctx, rng(seed, 'map-rose'));
+  drawQuestion(ctx, rng(seed, 'map-strip'), left);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(parts.worn, 0, 0);
+  ctx.restore();
+}

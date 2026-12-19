@@ -61,6 +61,7 @@ import { buildTreasure } from './treasure.js';
 import { buildSmugglers } from './smugglers.js';
 import { buildTrial, buildCourtQuarrel } from '../court.js';
 import { buildPardon } from './pardon.js';
+import { buildExplore } from './explore.js';
 
 const BUILDERS = {
   // owner 2026-11-14: the quarrel made up before the Judge once the Hall of Justice stands (court.js)
@@ -93,6 +94,7 @@ const BUILDERS = {
   honeyhunt: buildHoneyHunt, // the honey hunt in the forest (owner 2026-12-14, bees.js)
   appletheft: buildTheft, // the Golden Apple stolen in the night (owner 2026-12-14, theft.js)
   pardon: buildPardon, // the King's pardon (owner 2026-12-14): the informant found out, then the gold (step 'gold', pardon.js)
+  explore: buildExplore, // the Explorers' discovery (owner 2026-12-19): the zone, then the King's map (step 'map', explore.js, mapArt.js)
   noble: buildThrone, // a villager the owner makes a Noble: the throne room, then the manor (step 'manor', manor.js) // the Dungeon escape and the eclipse: one scene per shot (escape.js, eclipse.js)
 };
 

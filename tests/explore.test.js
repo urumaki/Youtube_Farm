@@ -242,3 +242,92 @@ test('the coin card of a discovery day shows the miles left after the zone is pa
   planDay(s, saved, d);
   assert.deepEqual(exploreCard(s), { miles: 14, price: 100 }); // (replan-day.js sets diff.explore from it)
 });
+
+// ---- Task 4: the throne room, the zoom and the map ---------------------------------------------------------------------------
+const { ZONE_SPOTS, CROP, fogAt, drawMap } = await import('../src/render/scene/mapArt.js');
+const HOME = [0.5, 0.46], apartOf = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+test('the map: a spot for every zone, on its side of the kingdom, none on top of another', () => {
+  assert.deepEqual(Object.keys(ZONE_SPOTS).sort(), ZONES.map((z) => z.id).sort());
+  for (const z of ZONES) {
+    const [x, y] = ZONE_SPOTS[z.id];
+    assert.ok(x >= 0.14 && x <= 0.86 && y >= 0.16 && y <= 0.74, z.id);
+    assert.ok({ north: y < HOME[1], south: y > HOME[1], west: x < HOME[0], east: x > HOME[0] }[z.dir], `${z.id} lies ${z.dir}`);
+    assert.ok(apartOf([x, y], HOME) >= 0.15, `${z.id} and the kingdom`);
+    for (const o of ZONES) if (o.id !== z.id) assert.ok(apartOf([x, y], ZONE_SPOTS[o.id]) >= 0.15, `${z.id} and ${o.id}`);
+  }
+});
+
+test('the fog: none over the kingdom and the zones found, all of it over the others; it burns away over the new one', () => {
+  for (const z of ZONES) {
+    const at = ZONE_SPOTS[z.id], others = ZONES.filter((o) => o.id !== z.id).map((o) => o.id);
+    for (const reveal of [0, 0.5, 1]) assert.equal(fogAt(...HOME, { before: [], zone: z.id, reveal }), 0);
+    assert.equal(fogAt(...at, { before: [z.id], zone: others[0], reveal: 0 }), 0);
+    assert.equal(fogAt(...at, { before: others.slice(1), zone: others[0], reveal: 1 }), 1, `${z.id} is hidden whatever else is found`);
+    assert.equal(fogAt(...at, { before: others, zone: z.id, reveal: 0 }), 1);
+    assert.equal(fogAt(...at, { before: others, zone: z.id, reveal: 1 }), 0);
+  }
+});
+
+test('the map\'s writing: only the places found, big enough for a phone, inside the safe area; where next, from what is left', async () => {
+  const { fakeCanvases } = await import('./helpers/scene.js');
+  const { SAFE } = await import('../src/render/scene/overlay.js');
+  const { canvas, writes } = fakeCanvases();
+  const wall = [[-159, -182], [150, -246], [482, 0], [273, 302]], river = [[-520, -1300], [-150, -80], [-50, 245], [2600, 420]];
+  const write = (o) => { writes.length = 0; drawMap(canvas().getContext('2d'), { w: 1080, h: 1920, seed: 7, wall, river, ...o }); return writes.slice(); };
+  const said = (ws) => ws.map((x) => x.text).join(' ').toLowerCase();
+  const before = ['watchtower', 'lake'], name = 'The Standing Stones';
+  const hidden = ZONES.filter((z) => !before.includes(z.id) && z.id !== 'stones');
+  const dark = write({ before, zone: 'stones', name, reveal: 0, left: ['north', 'west'] });
+  assert.ok(said(dark).includes('the old watchtower') && said(dark).includes('the silver lake'));
+  assert.ok(!said(dark).includes('stones'));
+  const lit = write({ before, zone: 'stones', name, reveal: 1, left: ['north', 'west'] });
+  assert.ok(said(lit).includes('the standing stones'));
+  for (const z of hidden) assert.ok(!said(lit).includes(z.name.slice(4).toLowerCase()), z.name);
+  assert.match(said(lit), /where next\? !north !west/);
+  assert.ok(!/!east|!south/.test(said(lit)));
+  assert.ok(!said(write({ before, zone: 'stones', name, reveal: 1, left: [] })).includes('where next'));
+  const all = write({ before: ZONES.slice(0, 7).map((z) => z.id), zone: 'abbey', name: 'The Broken Abbey', reveal: 1, left: ['north', 'east', 'south', 'west'] });
+  for (const x of all.filter((y) => y.text.length > 1)) { // (the compass has its one letter)
+    assert.ok(x.size >= (/[!?]/.test(x.text) ? 52 : 44), `"${x.text}" ${x.size} px`);
+    const on = (v, size) => size / 2 + (v - size / 2) * CROP; // where the camera shows it
+    assert.ok(on(x.y - x.size * 0.75, 1920) >= SAFE.top && on(x.y, 1920) <= 1920 - SAFE.bottom, `"${x.text}" at y ${x.y}`);
+    if (x.width < 800) assert.ok(on(x.x - x.width / 2, 1080) >= SAFE.left && on(x.x + x.width / 2, 1080) <= 1080 - SAFE.right, `"${x.text}" at x ${x.x}`); // (the canvas here has no font: its long line reads wider than it is)
+  }
+});
+
+test('the hall: no Explorer, one or four; it plays from start to end; tags and banner go as the camera enters the sheet', async () => {
+  const THREE = await import('three');
+  const { fakeMaterials, fakeCanvases } = await import('./helpers/scene.js');
+  const { buildStory } = await import('../src/render/scene/stories/index.js');
+  const { world } = await import('../src/sim/world.js');
+  fakeCanvases();
+  const args = (n, stp) => ({ state: saved, w: world(saved.seed), seed: saved.seed, M: fakeMaterials(),
+    story: { id: 'explore', step: stp, zone: 'lake', dir: 'south', name: 'The Silver Lake', before: ['stones'], left: ['north'], explorers: [1, 2, 3, 4].slice(0, n).map((id) => ({ id, name: `V${id}`, job: 'explorer' })) } });
+  for (const n of [0, 1, 4]) {
+    const st = buildStory(args(n, 'map'));
+    assert.equal(st.labels.filter((l) => /^V\d/.test(l.title)).length, n);
+    let last = null, sheet = null;
+    for (let k = 0; k <= 70; k++) {
+      const u = k / 70, t = 10 + 7 * u;
+      st.update(t, 10, 17);
+      st.group.updateMatrixWorld(true);
+      st.group.traverse((o) => { for (const v of o.matrixWorld.elements) assert.ok(Number.isFinite(v), `${o.name} at ${u}`); if (o.name === 'map') sheet = o; });
+      const c = st.cam(u);
+      assert.ok([...c.pos, ...c.look, ...c.up].every(Number.isFinite));
+      if (u >= 0.4) { assert.ok(!st.banner); assert.ok(st.labels.every((l) => l.hidden)); }
+      if (last) assert.ok(c.pos.distanceTo(last) < 0.45, `the camera jumps at ${u}`);
+      last = c.pos.clone();
+      if (u < 0.56) continue;
+      // the sheet's corners at the frame's or just outside it, the map upright: it is the whole picture
+      const cam = new THREE.PerspectiveCamera(c.fov, 9 / 16, c.near, 100);
+      cam.position.copy(c.pos); cam.up.copy(c.up); cam.lookAt(c.look); cam.updateMatrixWorld(true);
+      const { width, height } = sheet.geometry.parameters;
+      for (const [x, y] of [[-1, -1], [1, 1]]) {
+        const p = sheet.localToWorld(new THREE.Vector3((x * width) / 2, (y * height) / 2, 0)).project(cam);
+        assert.ok(p.x * x >= 1 && p.x * x < 1.06 && p.y * y >= 1 && p.y * y < 1.06, `corner ${x},${y} at ${p.x.toFixed(3)},${p.y.toFixed(3)}`);
+      }
+    }
+  }
+  assert.equal(buildStory(args(1, undefined)), null); // the zones' own sets come with them (stories/zones.js)
+});

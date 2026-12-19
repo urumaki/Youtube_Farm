@@ -29,3 +29,23 @@ export async function checkScene(job, variant = null, opts = {}) {
   }
   return { ws: workScene(job, variant, opts), env: [] };
 }
+
+/** Canvases under Node for scenes that draw their own textures: nothing is painted, `writes` keeps what fillText wrote ({ text, x, y, size }). */
+export function fakeCanvases() {
+  const writes = [];
+  const canvas = () => {
+    const c = { width: 300, height: 150 };
+    const own = {
+      canvas: c, font: '10px serif',
+      measureText: (s) => ({ width: String(s).length * parseFloat(own.font.match(/(\d+(\.\d+)?)px/)[1]) * 0.7 }),
+      fillText: (text, x, y) => { writes.push({ text, x, y, size: parseFloat(own.font.match(/(\d+(\.\d+)?)px/)[1]), width: own.measureText(text).width }); },
+      createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+      createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }),
+    };
+    const ctx = new Proxy(own, { get: (o, k) => (k in o ? o[k] : () => {}) });
+    c.getContext = () => ctx;
+    return c;
+  };
+  globalThis.document = { createElement: canvas };
+  return { canvas, writes };
+}
