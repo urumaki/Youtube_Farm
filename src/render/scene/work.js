@@ -332,6 +332,7 @@ let dotTexture = null;
 let horseCoat = null; // the stablehand's brown horse
 let muleCoat = null; // the Explorer's mule
 let parchmentMat = null; // the Explorer's chart
+let riseGrass = null; // the Explorer's rise, the colour of the meadow round it
 let mineDark = null, rockMat = null; // the miner's mine mouth and rough rock
 let herbPurple = null; // the physician's lavender
 let honeyMaterial = null; // the beekeeper's honey and combs
@@ -1856,8 +1857,6 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       add(cylGeo(0.05, 0.06, 0.08, 8).translate(0.55, 0.88, 0.45), M.iron); // the inkpot
       for (const s of [-1, 1]) add(boxGeo(0.012, 0.012, 0.2).rotateY(s * 0.28).translate(-0.56 + s * 0.04, 0.85, 0.5), M.iron); // the dividers
       add(cylGeo(0.045, 0.045, 0.42, 8).rotateZ(Math.PI / 2).translate(-0.4, 0.89, 0.93), M.clothIvory); // a rolled chart
-      add(cylGeo(0.03, 0.03, 0.2, 6).translate(0.55, 0.94, 0.88), M.clothIvory); // the candle
-      add(new THREE.ConeGeometry(0.025, 0.07, 6).translate(0.55, 1.08, 0.88), M.flame);
       add(cylGeo(0.026, 0.03, 1.9, 7).rotateX(-0.12).translate(0.82, 0.95, 0.9), M.wood); // his staff, leaning against the table's end
       return new THREE.Vector3(0, 0.88, 0.55);
     }
@@ -1897,8 +1896,7 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
     }
     case 'rise': { // owner 2026-12-19, the Explorer's lookout: a grassy rise with stones and a cairn, he stands on top (cfg.lookout lifts him)
       const mound = new THREE.LatheGeometry([[1.6, 0], [1.35, 0.1], [0.95, 0.27], [0.55, 0.34], [0.001, 0.34]].map(([r, y]) => new THREE.Vector2(r, y)), 20);
-      add(mound, M.dirt);
-      add(cylGeo(0.62, 0.7, 0.02, 16).translate(0, 0.335, 0), M.greens); // grass on top, where he stands
+      add(mound, (riseGrass ??= new THREE.MeshStandardMaterial({ color: '#48501f', roughness: 0.95 })));
       for (const [x, z, r, y] of [[-0.9, 0.5, 0.2, 0.18], [0.95, -0.2, 0.17, 0.2], [0.6, 0.75, 0.13, 0.12], [-0.35, -0.8, 0.18, 0.22]]) add(new THREE.SphereGeometry(r, 8, 6).scale(1.2, 0.7, 1).translate(x, y, z), M.stone);
       for (const [r, y] of [[0.2, 0.4], [0.15, 0.58], [0.1, 0.72]]) add(new THREE.SphereGeometry(r, 8, 6).scale(1.1, 0.7, 1).translate(0.4, y, -0.5), M.stoneDark); // a cairn on the far side
       return new THREE.Vector3(0, 0.34, 0.5);
@@ -2596,7 +2594,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         P.root.position.y = 0.34;
         P.root.rotation.y = -0.6 + 0.4 * Math.sin(c * Math.PI) + 0.1 * Math.sin(t * 1.3); // (turning along the horizon, his face to the camera's side)
         P.r.g.rotation.set(-0.25, 0, 0.08); P.r.elbow.rotation.x = -0.2;
-        P.l.g.rotation.set(lerp(-0.15, -1.56, sh), 0, lerp(0.08, 0.47, sh)); P.l.elbow.rotation.x = lerp(-0.15, -1.34, sh);
+        P.l.g.rotation.set(lerp(-0.15, -1.8, sh), 0.2 * sh, lerp(0.08, 0.4, sh)); P.l.elbow.rotation.x = lerp(-0.15, -1.4, sh); // the hand at the brow
         P.body.rotation.set(0.03 + 0.07 * sh, 0, 0);
         nod(P, 0.04 - 0.12 * sh);
       }
