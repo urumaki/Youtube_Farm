@@ -1214,13 +1214,17 @@ const BUILD = {
   },
 };
 // (owner 2026-11-15: an archer keeps the bow in the stories, `bow`)
-/** The Explorers of a discovery (owner 2026-12-19): named Explorers, those who commented since the last zone first, then the ones not in a story for the longest; four at most. */
+/**
+ * The Explorers of a discovery (owner 2026-12-19): named Explorers, those who commented since the last zone first, then the ones not in a story for the longest; four at most.
+ * `happening`: the timed event that is on, for its mark on the King's map (mapArt.js), only when there is one.
+ */
 function exploreStory(state, found, since = state.explore.since) {
   const seen = (n) => state.names[n.id]?.seenDay ?? -1, cast = (n) => state.lastCast?.[n.id] ?? -Infinity;
   const explorers = namedVillagers(state).filter((n) => n.job === 'explorer')
     .sort((a, b) => (seen(b) >= since) - (seen(a) >= since) || cast(a) - cast(b)).slice(0, 4)
     .map(({ id, name, job }) => ({ id, name, job }));
-  return { ...found, explorers, cast: explorers };
+  const on = state.happening && state.happening.won === undefined ? { happening: { id: state.happening.id, near: state.happening.near } } : {};
+  return { ...found, explorers, cast: explorers, ...on };
 }
 
 /** The story that opens a timed event: where it is, its days, and up to four named villagers who look on (Explorers first, then the ones who wrote last). */

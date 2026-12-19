@@ -351,3 +351,18 @@ export function awningTexture(colorA, colorB) {
   for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? colorA : colorB; ctx.fillRect(i * 8, 0, 8, 64); }
   return tex(c);
 }
+
+/** A woven carpet, its long side upright: bands and a zigzag at the border, a row of medallions down the field, a fringe at both ends. */
+export function carpetTexture([field, border, light, dark]) {
+  const W = 256, H = 384, [c, ctx] = canvas(W, H);
+  const rect = (d, col) => { ctx.fillStyle = col; ctx.fillRect(d, 14 + d, W - 2 * d, H - 28 - 2 * d); };
+  const rhomb = (x, y, a, b, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - b); ctx.lineTo(x + a, y); ctx.lineTo(x, y + b); ctx.lineTo(x - a, y); ctx.fill(); };
+  ctx.fillStyle = '#e9dfc4'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#8d7f63'; for (let x = 0; x < W; x += 8) { ctx.fillRect(x, 0, 3, 14); ctx.fillRect(x, H - 14, 3, 14); }
+  rect(0, dark); rect(7, border); rect(34, light); rect(39, dark); rect(44, field);
+  for (let x = 21; x < W; x += 21.4) for (const y of [35, H - 35]) rhomb(x, y, 9, 10, light);
+  for (let y = 56; y < H - 40; y += 21) for (const x of [21, W - 21]) rhomb(x, y, 9, 10, light);
+  for (const y of [110, 192, 274]) { rhomb(W / 2, y, 62, 46, dark); rhomb(W / 2, y, 54, 39, border); rhomb(W / 2, y, 36, 26, light); rhomb(W / 2, y, 22, 16, field); rhomb(W / 2, y, 9, 7, light); }
+  for (const y of [70, 151, 233, 314]) for (const x of [66, W - 66]) { rhomb(x, y, 13, 17, light); rhomb(x, y, 8, 11, border); }
+  return tex(c);
+}

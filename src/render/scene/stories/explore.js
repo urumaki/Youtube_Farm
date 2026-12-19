@@ -135,7 +135,7 @@ function hallShot({ story, w, state, M, seed }) {
   const paint = (reveal) => { // only when the fog has moved
     if (reveal === shown) return;
     shown = reveal;
-    drawMap(ctx, { w: 1080, h: 1920, seed, wall: state.wall2?.pts, river: w.riverPts, before: story.before, zone: story.zone, name: story.name, reveal, left: story.left });
+    drawMap(ctx, { w: 1080, h: 1920, seed, wall: state.wall2?.pts, river: w.riverPts, before: story.before, zone: story.zone, name: story.name, reveal, left: story.left, happening: story.happening });
     tex.needsUpdate = true;
   };
   const front = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, fog: false });

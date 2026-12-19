@@ -19,24 +19,24 @@ const STONE = 'rgba(176,160,132,.75)', GREEN = 'rgba(126,139,74,.5)', BLUE = 'rg
  */
 export const ZONE_SPOTS = {
   hillvillage: [0.145, 0.267], watchtower: [0.533, 0.304], snowpass: [0.763, 0.271],
-  greatforest: [0.733, 0.42], lostcity: [0.772, 0.571], nomads: [0.683, 0.695],
-  lake: [0.549, 0.612], fishers: [0.4, 0.692], millvillage: [0.145, 0.695],
+  greatforest: [0.733, 0.42], lostcity: [0.772, 0.571], nomads: [0.6985, 0.7025],
+  lake: [0.5525, 0.612], fishers: [0.4185, 0.692], millvillage: [0.145, 0.695],
   abbey: [0.243, 0.383], fallenfort: [0.145, 0.501], stones: [0.273, 0.59],
 };
 const HOME = [0.5, 0.46];
 
 // ------------------------------------------------------------------------------------------------ the fog
 const smooth = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-const CLEAR = { home: { at: [0.5, 0.462], r: 100, w: 30 }, sign: { at: [0.523, 0.548], r: 84, w: 28 }, zone: { r: 108, w: 28 } }; // the town, its name, a zone
+const CLEAR = { home: { at: [0.5, 0.462], r: 100, w: 30 }, sign: { at: [0.523, 0.548], r: 84, w: 28 }, zone: { r: 108, w: 28 }, event: { r: 74, w: 26 } }; // the town, its name, a zone, a timed event's mark
 /** Distance in map pixels, the clearings wider than tall (a name is). */
 const away = (x, y, at) => Math.hypot((x - at[0]) * W * 0.5, (y - at[1]) * H * 0.92);
 /** The fog round one clearing: 0 in it, 1 outside; `open` 0 is closed, 1 whole. */
 const veil = (x, y, at, { r, w }, open = 1) => smooth(0, 1, (away(x, y, at) - (-w + (r + w) * open)) / w);
-const oldFog = (x, y, before) => before.reduce((f, id) => (ZONE_SPOTS[id] ? Math.min(f, veil(x, y, ZONE_SPOTS[id], CLEAR.zone)) : f), Math.min(veil(x, y, CLEAR.home.at, CLEAR.home), veil(x, y, CLEAR.sign.at, CLEAR.sign)));
+const oldFog = (x, y, before, event) => before.reduce((f, id) => (ZONE_SPOTS[id] ? Math.min(f, veil(x, y, ZONE_SPOTS[id], CLEAR.zone)) : f), Math.min(veil(x, y, CLEAR.home.at, CLEAR.home), veil(x, y, CLEAR.sign.at, CLEAR.sign), event ? veil(x, y, event, CLEAR.event) : 1));
 
-/** How thick the fog is at a point of the map (shares): 0 none, 1 nothing to be seen. */
-export function fogAt(x, y, { before = [], zone, reveal = 0 }) {
-  const f = oldFog(x, y, before);
+/** How thick the fog is at a point of the map (shares): 0 none, 1 nothing to be seen; `event`: where a timed event is marked. */
+export function fogAt(x, y, { before = [], zone, reveal = 0, event = null }) {
+  const f = oldFog(x, y, before, event);
   return ZONE_SPOTS[zone] ? Math.min(f, veil(x, y, ZONE_SPOTS[zone], CLEAR.zone, reveal)) : f;
 }
 
@@ -359,6 +359,74 @@ function write(ctx, lines, x, y, px, color = INK) {
   });
 }
 
+// the timed events' marks (owner 2026-12-19): about 90 wide and 60 tall, in bright colours, so they are not taken for a place
+const BRIGHT = { red: 'rgba(190,44,32,.88)', gold: 'rgba(222,164,44,.9)', steel: 'rgba(128,146,166,.85)' };
+const EVENTS = {
+  passing: ['Caravan', (p) => { // a covered wagon
+    p.shape([[-38, -20], [-38, -34], ...arc(0, -34, 38, 25, 180, 360, 12), [38, -20]], BRIGHT.red, 3);
+    for (const x of [-18, 0, 18]) p.line([[x, -22], [x, -34 - 25 * Math.sqrt(1 - (x / 38) ** 2)]], 2);
+    p.shape([[-42, -20], [-40, -9], [40, -9], [42, -20]], EARTH, 3).line([[40, -13], [60, -5]], 3.4);
+    for (const x of [-23, 23]) { p.shape(arc(x, -5, 11, 11, 0, 360, 16), BRIGHT.gold, 3); p.line([[x - 9, -5], [x + 9, -5]], 1.8).line([[x, -14], [x, 4]], 1.8); }
+  }],
+  traders: ['Traders', (p) => { // a striped awning over a heap of goods
+    for (const x of [-38, 38]) p.line([[x, 4], [x, -40]], 3.6);
+    for (let i = 0; i < 6; i++) { // its stripes, each with a round foot
+      const a = -48 + i * 16, t = (x) => x * 0.74;
+      p.shape([[t(a), -58], [a, -32], ...arc(a + 8, -32, 8, 8, 180, 0, 5), [a + 16, -32], [t(a + 16), -58]], i % 2 ? null : BRIGHT.red, 2.4);
+    }
+    p.shape(arc(-14, 4, 13, 13, 180, 360, 8), BRIGHT.gold, 2.4).shape([[4, 4], [4, -13], [26, -13], [26, 4]], BLUE, 2.4);
+  }],
+  banditcamp: ['Bandits', (p) => { // two swords crossed
+    for (const s of [-1, 1]) {
+      const at = (along, side) => { const c = Math.SQRT1_2; return [s * (along * c + side * c), -28 - along * c + side * c]; };
+      p.shape([at(-14, -4), at(36, -4), at(45, 0), at(36, 4), at(-14, 4)], BRIGHT.steel, 2.8).line([at(-12, 0), at(34, 0)], 1.4);
+      p.shape([at(-18, -13), at(-13, -13), at(-13, 13), at(-18, 13)], BRIGHT.gold, 2.6).shape([at(-33, -4), at(-18, -4), at(-18, 4), at(-33, 4)], BRIGHT.red, 2.4);
+    }
+  }],
+};
+/** What drawing `draw` would put on the sheet: its letters' boxes and points along its lines; nothing is drawn, `ctx` only measures. */
+function traceOf(ctx, draw) {
+  const words = [], ink = [], note = { font: '', measureText: (t) => { ctx.font = note.font; return ctx.measureText(t); } };
+  let at = null;
+  const to = (x, y) => { // (a point every few pixels)
+    const n = Math.max(1, Math.ceil(Math.hypot(x - at[0], y - at[1]) / 6));
+    for (let i = 1; i <= n; i++) ink.push([at[0] + ((x - at[0]) * i) / n, at[1] + ((y - at[1]) * i) / n]);
+    at = [x, y];
+  };
+  draw(Object.assign(note, {
+    beginPath() {}, closePath() {}, stroke() {}, fill() {}, strokeText() {}, moveTo(x, y) { ink.push(at = [x, y]); }, lineTo: to,
+    fillText(t, x, y) { const px = parseFloat(note.font.match(/([\d.]+)px/)[1]), half = note.measureText(t).width / 2; words.push([x - half, y - px * 0.74, x + half, y]); },
+  }));
+  return { words, ink };
+}
+/**
+ * Where the mark of an event near the zone `near` goes (shares of the map): as close as it can be to the middle of the way there from the
+ * kingdom, its drawing and its word on no name, no drawing, not on the river (`water`) nor the wall (`ring`). `shown`: the zones on the map.
+ */
+export function eventSpot(ctx, near, shown, seed, water, ring) {
+  const zones = ZONES.filter((z) => shown.includes(z.id)).map((z) => traceOf(ctx, (c) => drawZone(c, z.id, z.name, seed)));
+  const path = (pts) => traceOf(ctx, (c) => pts.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...q))).ink;
+  const sign = [CLEAR.sign.at[0] * W, CLEAR.sign.at[1] * H], words = [...zones.flatMap((z) => z.words), [sign[0] - 180, sign[1] - 24, sign[0] + 180, sign[1] + 18]];
+  const ink = [...zones.flatMap((z) => z.ink), ...path(water), ...path(ring)];
+  const home = [HOME[0] * W, HOME[1] * H], zone = [ZONE_SPOTS[near][0] * W, ZONE_SPOTS[near][1] * H], mid = [0, 1].map((k) => home[k] + (zone[k] - home[k]) * 0.62);
+  const spots = [];
+  for (let x = 176; x <= 808; x += 6) for (let y = 480; y <= 1450; y += 6) spots.push([x, y, Math.hypot(x - mid[0], y - mid[1]) + 0.5 * Math.hypot(x - zone[0], y - zone[1])]);
+  spots.sort((a, b) => a[2] - b[2]);
+  const free = (x, y, gap) => [[-60, -62, 62, 8], [-98, 8, 98, 44]].every(([x0, y0, x1, y1]) => { // the drawing, the word
+    const b = [x + x0 - gap, y + y0 - gap, x + x1 + gap, y + y1 + gap];
+    return !words.some((o) => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1]) && !ink.some((q) => q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3]);
+  });
+  // (room to spare, or a narrower place when it is much nearer)
+  const best = [10, 5, 1].map((gap) => { const q = spots.find((p) => free(p[0], p[1], gap)); return q && [q[0] / W, q[1] / H, q[2] + (10 - gap) * 12]; }).filter(Boolean).sort((a, b) => a[2] - b[2])[0];
+  return best ? best.slice(0, 2) : null;
+}
+/** The mark of the timed event `id` at `at`, its word under it. */
+export function drawEvent(ctx, id, seed, at) {
+  const r = rng(seed, 'map', id), x = at[0] * W, y = at[1] * H, [word, draw] = EVENTS[id]; // (its size: eventSpot)
+  draw(pen(ctx, r, x, y));
+  write(ctx, [word], x, y + 42, 44, RED);
+}
+
 // ------------------------------------------------------------------------------------------------ the ground under the fog
 const SCALE = 0.3; // map pixels a metre
 const place = ([x, z], s = SCALE) => [HOME[0] * W + (x - 161) * s, HOME[1] * H + (z - 15) * s]; // (161, 15): the middle of the town in its wall
@@ -454,15 +522,16 @@ function drawKingdom(ctx, r, wall, water) {
   write(ctx, ['The Kingdom'], CLEAR.sign.at[0] * W, CLEAR.sign.at[1] * H + 16, 46, RED);
 }
 
-/** Hills and trees over the land, never where a zone lies. */
-function drawLand(ctx, r, water) {
-  const p = pen(ctx, r), spots = Object.values(ZONE_SPOTS), all = [];
+/** Hills and trees over the land, never where a zone lies, nor the mark of an event (`mark`: its place). */
+function drawLand(ctx, r, water, mark) {
+  const here = pen(ctx, r), off = pen(layer(1, 1)[1], r), spots = Object.values(ZONE_SPOTS), all = [];
   for (let i = 0; i < 1600; i++) {
     const x = r.float(106, W - 106), y = r.float(120, H - 80);
     if (spots.some((s) => away(x / W, (y - 10) / H, s) < 150) || away(x / W, y / H, CLEAR.home.at) < 150 || away(x / W, y / H, CLEAR.sign.at) < 130 || toLine(x, y - 14, water) < 42 || all.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.3) < 58)) continue;
     all.push([x, y, r.next()]);
   }
   for (const [x, y, k] of all.sort((a, b) => a[1] - b[1])) {
+    const p = mark && away(x / W, (y - 10) / H, mark) < 96 ? off : here; // (drawn all the same, elsewhere: the rest of the map is the one of the day before)
     if (k < 0.4) hill(p, x, y, 50 + k * 60, 18 + k * 22);
     else if (k < 0.72) { tree(p, x - 10, y - 3, 30); tree(p, x + 11, y + 4, 34); }
     else if (k < 0.9) { fir(p, x - 11, y - 3, 30); fir(p, x + 9, y + 3, 34); }
@@ -527,9 +596,9 @@ const Q = 4, FW = W / Q, FH = H / Q; // the fog is worked out on every fourth pi
 /** A point (map pixels) moved about a little, in shares: the fog ends in wisps, not in circles. */
 const bend = (n, x, y) => [(x + (n(x / 70, y / 70, 3) - 0.5) * 66) / W, (y + (n(x / 70 + 20, y / 70 + 40, 3) - 0.5) * 66) / H];
 /** The fog of the morning, before today's zone; the border stays bare. */
-const morningFog = (n, before) => Float32Array.from({ length: FW * FH }, (_, i) => {
+const morningFog = (n, before, event) => Float32Array.from({ length: FW * FH }, (_, i) => {
   const x = ((i % FW) + 0.5) * Q, y = (Math.floor(i / FW) + 0.5) * Q;
-  return oldFog(...bend(n, x, y), before) * smooth(52, 92, Math.min(x, y, W - x, H - y) + (n(x / 55 + 9, y / 55, 2) - 0.5) * 46);
+  return oldFog(...bend(n, x, y), before, event) * smooth(52, 92, Math.min(x, y, W - x, H - y) + (n(x / 55 + 9, y / 55, 2) - 0.5) * 46);
 });
 
 function drawFog(ctx, { noise: n, clouds, fog }, zone, reveal) {
@@ -558,7 +627,7 @@ function drawFog(ctx, { noise: n, clouds, fog }, zone, reveal) {
 const drawn = new WeakMap(); // a canvas's parts that stay the same from frame to frame: only `reveal` may change on it
 
 /** All that lies under and round the fog. */
-function prepare({ seed, wall, river, before }) {
+function prepare({ seed, wall, river, before, zone, event }) {
   const [ground, g] = layer(W, H), r = rng(seed, 'map'), n = mapNoise(seed);
   g.drawImage(parchment(n), 0, 0, W, H);
   for (let i = 0; i < 700; i++) { // the skin's grain
@@ -567,22 +636,25 @@ function prepare({ seed, wall, river, before }) {
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
   }
   const water = riverOnMap(river, seed, n);
+  const mark = event && eventSpot(g, event.near, [...before, zone], seed, water, wall?.length ? wallOnMap(wall) : []);
   drawRiver(g, water);
-  drawLand(g, r, water);
+  drawLand(g, r, water, mark);
   drawKingdom(g, r, wall, water);
   drawBorder(g, r);
   for (const z of ZONES) if (before.includes(z.id)) drawZone(g, z.id, z.name, seed);
+  if (mark) drawEvent(g, event.id, seed, mark);
   // what the years have left of the sheet's edge
   const worn = pixels(W, H, (x, y) => [0, 0, 0, smooth(0, 2.5, Math.min(x, y, W - x, H - y) - 1 - 26 * Math.max(0, n(x / 34, y / 34, 4) - 0.42))]);
-  return { ground, worn, noise: n, clouds: cloudscape(rng(seed, 'map-clouds')), fog: morningFog(n, before) };
+  return { ground, worn, noise: n, clouds: cloudscape(rng(seed, 'map-clouds')), fog: morningFog(n, before, mark) };
 }
 
 /**
  * Draws the map on `ctx` (w x h, of the shape of 1080x1920). `wall` and `river`: the kingdom's own ([x, z] in metres); `before`: the
- * zones found earlier, `zone` and `name`: the one found today, `reveal` 0..1 how far its fog is gone; `left`: the directions still open.
+ * zones found earlier, `zone` and `name`: the one found today, `reveal` 0..1 how far its fog is gone; `left`: the directions still open;
+ * `happening`: the timed event that is on, { id, near } or null, marked when the zone it is near was found earlier.
  */
-export function drawMap(ctx, { w, h, seed, wall, river, before = [], zone, name, reveal = 0, left = [] }) {
-  if (!drawn.has(ctx.canvas)) drawn.set(ctx.canvas, prepare({ seed, wall, river, before }));
+export function drawMap(ctx, { w, h, seed, wall, river, before = [], zone, name, reveal = 0, left = [], happening = null }) {
+  if (!drawn.has(ctx.canvas)) drawn.set(ctx.canvas, prepare({ seed, wall, river, before, zone, event: happening && EVENTS[happening.id] && before.includes(happening.near) ? happening : null }));
   const parts = drawn.get(ctx.canvas);
   ctx.save();
   ctx.scale(w / W, h / H);

@@ -39,6 +39,9 @@ const CSS = `
 #ov .gold{display:inline-flex;align-items:center;gap:.25em;margin-left:.55em;color:#ffe08a;letter-spacing:0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #ov .gold i{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2 0 14%,#ffd24a 30%,#d79a16 68%,#8a5a07 100%);box-shadow:inset 0 0 0 .09em #9a6a0c,inset 0 0 0 .2em #ffd65e,0 1px 2px rgba(0,0,0,.6)}
 #ov .banner{position:absolute;left:0;right:0;top:46px;text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:48px;color:#fff4d6;text-shadow:0 4px 0 #6b4a12,0 6px 20px rgba(0,0,0,.8)}
+/* a banner of two lines (the timed events, owner 2026-12-19: what to comment, then for how long): the first large and gold */
+#ov .banner.call{white-space:pre-line;line-height:1.12}
+#ov .banner.call::first-line{font-size:76px;color:#ffd35a}
 #ov .pin{position:absolute;width:4px;background:#e3b23c;transform:translateX(-50%)}
 #ov .goal{position:absolute;left:20px;right:20px;top:330px;text-align:center;font-weight:800;font-size:48px;line-height:1.2;text-shadow:0 3px 14px rgba(0,0,0,.9)}
 #ov .goal b{color:#e3b23c}
@@ -213,6 +216,7 @@ export function createOverlay(root, data) {
       // top edge may go; never over the day and the weather either ("Day 58 · Clear skies" under a tag, 12-12)
       const bannerOn = !!(tg?.labels && tg.banner && !hook && !asks);
       banner.textContent = bannerOn ? tg.banner : '';
+      banner.classList.toggle('call', banner.textContent.includes('\n'));
       const floor = Math.max(day.offsetTop + day.offsetHeight + 10, hook ? 430 : 0, asks ? problem.offsetTop + problem.offsetHeight + 16 : 0, bannerOn ? banner.offsetTop + banner.offsetHeight + 12 : 0);
       let first = null;
       for (const [key, label, pos, from] of bigLabels) {

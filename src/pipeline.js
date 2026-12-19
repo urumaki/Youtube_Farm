@@ -49,6 +49,7 @@ export function parseArgs(argv) {
     else if (k === '--award') a.award = Number(v()); // test renders: which of the King's prize-givings (0, 1, 2: common.js awardOf)
     else if (k === '--look') a.look = Number(v()); // test renders: the Grand Joust's look (0, 1: grandjoust.js lookOf)
     else if (k === '--found') a.found = Number(v()); // test renders: the first N other zones of the map already found (--story explore:<zone id>)
+    else if (k === '--event') a.event = v(); // test renders: this timed event is on (passing, traders, banditcamp), near the last zone found or "traders:lake"
     else if (k === '--story') a.story = v(); // test renders: force today's story event (bandits, quarrel, merchants, halloween)
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
@@ -218,6 +219,11 @@ export async function testRender(args, log = console) {
   if (args.found !== undefined) {
     const zone = args.story?.split(':')[1];
     withExplore(state).explore.found = ZONES.filter((z) => z.id !== zone).slice(0, args.found).map((z) => ({ id: z.id, day: state.day - 1 }));
+  }
+  // a timed event that is on: its mark on the King's map (--story explore:<zone> shows it) and the coin card (a test render, never saved)
+  if (args.event) {
+    const [id, near] = args.event.split(':');
+    if (HAPPENING[id]) { state.happening = null; Object.assign(beginHappening(withExplore(state), id), near ? { near } : {}); diff.happening = happeningCard(state); }
   }
   if (args.story) diff.story = state.story = storyFor(state, args.story);
   // a timed event's opening shot (owner 2026-12-19, happenings.js): it is on, so the coin card shows it (a test render, never saved);

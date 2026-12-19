@@ -26,8 +26,8 @@ function personParts() {
   };
 }
 
-/** Covered wagon with cargo, pulled by an ox. Faces +z (the ox in front). */
-export function wagon(M, seed, k, coverColor = null) {
+/** Covered wagon with cargo, pulled by an ox. Faces +z (the ox in front). `halted`: unhitched, no ox, its tongue down on the ground. */
+export function wagon(M, seed, k, coverColor = null, { halted = false } = {}) {
   const g = new THREE.Group();
   const add = (geo, mat, parent = g) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   add(boxGeo(1.7, 0.5, 3.6).translate(0, 1.05, 0), M.wood);
@@ -56,6 +56,7 @@ export function wagon(M, seed, k, coverColor = null) {
     g.add(w);
     wheels.push(w);
   }
+  if (halted) { add(boxGeo(0.12, 0.12, 2.2).translate(0, 0, 1.1).rotateX(0.37).translate(0, 0.85, 1.8), M.woodDark); return { g, wheels, legs: [] }; }
   add(boxGeo(0.12, 0.12, 2.2).translate(0, 0.85, 2.9), M.woodDark); // tongue
   // the ox
   const ox = new THREE.Group();

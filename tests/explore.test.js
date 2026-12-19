@@ -448,7 +448,7 @@ test('the map with all twelve: no name on another name, a drawing, the river or 
     for (const x of a.words) {
       assert.ok(!near(river, x, 12), `${a.id}'s name on the river`);
       assert.ok(!near(wall, x, 14), `${a.id}'s name on the wall`);
-      for (const b of boxes) if (b !== a) { assert.ok(!meet(x, b.ink, 2), `${a.id}'s name on the drawing of ${b.id}`); for (const y of b.words) assert.ok(!meet(x, y, 6), `${a.id}'s name on ${b.id}'s`); }
+      for (const b of boxes) if (b !== a) { assert.ok(!meet(x, b.ink, 2), `${a.id}'s name on the drawing of ${b.id}`); for (const y of b.words) { assert.ok(!meet(x, y, 6), `${a.id}'s name on ${b.id}'s`); if (meet(x, y, 29) && Math.abs(x[3] - y[3]) < 25) assert.fail(`${a.id}'s name and ${b.id}'s read as one line`); } }
     }
     assert.ok(!near(river, a.ink, 8) && !near(wall, a.ink, 10), `the drawing of ${a.id} on the river or the wall`);
     for (const b of boxes) if (b !== a) assert.ok(!meet(a.ink, b.ink, 0), `the drawings of ${a.id} and ${b.id}`);

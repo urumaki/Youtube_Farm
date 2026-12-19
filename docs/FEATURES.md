@@ -1670,6 +1670,33 @@ Add new owner decisions here.
   shows the whole map; 0.5 and 5 are the place, 12 the map); `EXPLORE=1` before the command turns the miles and the job on before their
   day; `node --test tests/explore.test.js`.
 
+- The timed events (owner 2026-12-19: "events that last some days: a passing caravan, traders, a bandit camp", tied to the map and the
+  comments; the rest is our call. Nothing of it before 2027-01-02, nor before a zone is found; `src/sim/happenings.js`, design:
+  `docs/superpowers/specs/2026-12-19-timed-events-and-places-design.md`). One at a time, `PAUSE_DAYS` (6) after the last one, the one
+  seen the longest time ago first; it begins on a free day, as that day's story, near the last zone found.
+  **The merchant caravan** (`passing`, 3 days) and **the far traders** (`traders`, 3 days): `!trade` in a comment, once a person: 20 gold
+  from the caravan (`TRADE_GOLD`), a bargain of 10 to 40 from the traders (`BARGAINS`, seeded). **The bandit camp** (`banditcamp`, 4
+  days): everyone who comments adds 1 a day, 3 with `!fight`; at 110 (`CAMP_STRENGTH`) the camp is taken and each who wrote `!fight`
+  gets 25 gold (`LOOT`); else they are gone in the night and nobody loses anything. The end is a story of its own (step `raid`).
+  The coin card shows the event and its days left (`happeningCard`). Only who wrote and the command are used, no text is kept.
+- Their shots (9 s each; `src/render/scene/stories/happening.js` the caravan and the traders, `banditcamp.js` the camp and its end,
+  `happeningKit.js` the pieces they share, `src/render/scene/camel.js` the camels), on the empty country as the zones are. The
+  caravan: three covered wagons on the road, mules, bales, a villager pays a coin for a painted jug. The traders: a striped awning,
+  carpets, spices, lamps, camels lying down, long robes and wound headcloths; a villager buys an oil lamp. The camp: dusk, a
+  clearing among firs, tents, a fire, the stolen chests; the villagers watch from behind the bushes. Taken: the fighters run in with
+  blades raised, the bandits throw up their hands and run off into the trees, arms go up over the chests; no blow lands. Found
+  empty: cold ashes, the pot on its side, a tent fallen in; they look about and one scratches his head.
+  The merchants, the traders and the bandits (faces covered) have no name. Up to four named villagers (six in the raid); nameless
+  ones fill the empty places, guards in the raid. Ours: what to comment is the caption of the shot, on two lines, the first large and
+  gold (`.banner.call` in `overlay.js`: any banner with a line break); at the end "+25 gold to all who fought" or "They got away!".
+- On the King's map an event that is on has a small mark in bright colours (a wagon, an awning, two swords) with one word under it
+  ("Caravan", "Traders", "Bandits"), `drawEvent` in `mapArt.js`, if the zone it is near was found earlier. `eventSpot` looks for the
+  free place nearest to the way from the kingdom to that zone, on no name, drawing, river or wall, among the zones on that day's map.
+  With all twelve on the map only a place or two is left, beside the town: the mark may then be on another side of it.
+  Test: `npm run render -- --real --subs <n> --story <passing|traders|banditcamp|banditcamp:raid|banditcamp:lost> --stills 0.5,4,7.5,23`
+  (23 is the coin card); the map: `--story explore:abbey --found 5 --event traders:lake --stills 12` (`--event <id>[:<zone>]`: this
+  event is on, near the last zone found or the given one); `node --test tests/happenings.test.js`.
+
 ## Open ideas the owner mentioned
 - Done 2026-11-25: a less robotic free voice (Chatterbox with am_adam's timbre from 2026-11-26, see `src/audio/`).
 - Done: comment text picks a job and a name (`src/sim/requests.js`), end credits roll in the wide shot
