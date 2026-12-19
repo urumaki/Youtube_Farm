@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { genesis, advance, beginWorkshop } from './sim/simulate.js';
 import { storyFor } from './sim/stories.js';
+import { ZONES, withExplore } from './sim/explore.js';
 import { pickFeatured, shownJobs } from './sim/featured.js';
 import { churchScene } from './sim/tiers.js';
 import { AWAY_VARIANTS } from './sim/scenes.js';
@@ -46,6 +47,7 @@ export function parseArgs(argv) {
     else if (k === '--entrants') a.entrants = Number(v()); // test renders: the first N named guards commented "!join" (the joust's size)
     else if (k === '--award') a.award = Number(v()); // test renders: which of the King's prize-givings (0, 1, 2: common.js awardOf)
     else if (k === '--look') a.look = Number(v()); // test renders: the Grand Joust's look (0, 1: grandjoust.js lookOf)
+    else if (k === '--found') a.found = Number(v()); // test renders: the first N other zones of the map already found (--story explore:<zone id>)
     else if (k === '--story') a.story = v(); // test renders: force today's story event (bandits, quarrel, merchants, halloween)
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
@@ -211,6 +213,10 @@ export async function testRender(args, log = console) {
     state.riddleSolvers = Object.keys(state.names || {}).map(Number).filter((id) => state.villagers[id]?.job === 'scholar').slice(0, 2);
   }
   if (args.entrants) state.gamesEntrants = Object.keys(state.names || {}).map(Number).filter((id) => state.villagers[id]?.job === 'guard' && id !== state.guardCaptain).slice(0, args.entrants);
+  if (args.found !== undefined) {
+    const zone = args.story?.split(':')[1];
+    withExplore(state).explore.found = ZONES.filter((z) => z.id !== zone).slice(0, args.found).map((z) => ({ id: z.id, day: state.day - 1 }));
+  }
   if (args.story) diff.story = state.story = storyFor(state, args.story);
   // the result of the kingdom's vote with no votes yet: made-up numbers (a test render, never saved)
   if (args.award !== undefined && diff.story) diff.story.award = args.award;

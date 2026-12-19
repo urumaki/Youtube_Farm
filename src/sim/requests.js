@@ -451,8 +451,8 @@ export function upgradeFromText(text) {
 }
 
 // owner 2026-12-19, the Explorers (src/sim/explore.js): "!north", "!east", "!south", "!west" is a vote for where they walk next;
-// only with the mark and the whole word ("north", "Let's go north!" and "!northern" are none), the last one counts
-const HEADING_RE = /!\s*(north|east|south|west)(?![\p{L}\p{N}])/giu;
+// only with the mark at the start or after a space, and the whole word ("north", "Let's go north!", "wow!east" and "!northern" are none), the last one counts
+const HEADING_RE = /(?:^|\s)!\s*(north|east|south|west)(?![\p{L}\p{N}])/giu;
 
 /** 'north', 'east', 'south' or 'west' when the comment asks for a direction, else null. */
 export function headingFromText(text) {

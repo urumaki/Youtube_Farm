@@ -14,6 +14,7 @@ import { RIDDLES, RIDDLE } from './riddles.js';
 import { VOTES, VOTE, voteWinner } from './votes.js';
 import { timelapseDay } from './featured.js';
 import { grant } from './coins.js';
+import { ZONES, MILES_PER_ZONE, discover, openDirections, withExplore } from './explore.js';
 
 export const PARDON_GOLD = 100; // owner 2026-12-14
 
@@ -216,6 +217,9 @@ export const STORIES = {
   // King about those villagers; found out, he runs off, and the King pardons them and gives each PARDON_GOLD gold (only by
   // hand, `state.pardon`: [{ day, ids }], scripts/pardon.js; stories/pardon.js: the throne room, then step 'gold')
   pardon: { manual: true, minPop: 1 },
+  // owner 2026-12-19: the Explorers' miles (src/sim/explore.js): every MILES_PER_ZONE miles a zone is found, never by chance: on the
+  // first free day (after the decrees read once, before the rebel), its set, then the King's map (stories/explore.js, step 'map')
+  explore: { manual: true, minPop: 1 },
   // owner 2026-12-14: the Golden Apple stolen (stories/theft.js): at night a hooded thief lifts it off its pedestal in the
   // throne room and runs; in the morning the King storms, the named guards search and find nothing. Never found: the
   // Crusade can ride out to win it back (`crusade` needs it gone). At least 14 days after it came home.
@@ -1046,6 +1050,10 @@ const BUILD = {
     const crowd = named.filter((n) => !heroes.some((h) => h.id === n.id)).slice(0, 6);
     return { heroes: heroes.map(strip), crowd: crowd.map(strip), gold: PARDON_GOLD, cast: [...heroes, ...crowd].map(strip) };
   },
+  explore(state, r) {
+    const since = state.explore?.since, found = discover(state, r); // (discover moves `since` to today)
+    return found && exploreStory(state, found, since);
+  },
   escape(state, r) {
     // up to four named prisoners (the newest first), three named guards, the named baker at the cart when there is one, and
     // the newest named villagers watching from the stalls
@@ -1188,6 +1196,15 @@ const BUILD = {
   },
 };
 // (owner 2026-11-15: an archer keeps the bow in the stories, `bow`)
+/** The Explorers of a discovery (owner 2026-12-19): named Explorers, those who commented since the last zone first, then the ones not in a story for the longest; four at most. */
+function exploreStory(state, found, since = state.explore.since) {
+  const seen = (n) => state.names[n.id]?.seenDay ?? -1, cast = (n) => state.lastCast?.[n.id] ?? -Infinity;
+  const explorers = namedVillagers(state).filter((n) => n.job === 'explorer')
+    .sort((a, b) => (seen(b) >= since) - (seen(a) >= since) || cast(a) - cast(b)).slice(0, 4)
+    .map(({ id, name, job }) => ({ id, name, job }));
+  return { ...found, explorers, cast: explorers };
+}
+
 const strip = ({ id, name, job, day, bow }) => ({ id, name, job, day, ...(bow && job === 'guard' ? { bow: true } : {}) });
 
 /**
@@ -1428,6 +1445,11 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
     const story = BUILD[k](state, r);
     if (story) { state.storyLog[k] = state.day; return { id: k, ...story }; }
   }
+  // owner 2026-12-19: a zone found by the Explorers' miles, on the first free day (the miles wait, nothing is lost)
+  if (!id && !ownerDay && state.explore?.miles >= MILES_PER_ZONE && openDirections(state.explore.found).length && possible('explore', STORIES.explore)) {
+    const story = BUILD.explore(state, r);
+    if (story) { state.storyLog.explore = state.day; return { id: 'explore', ...story }; }
+  }
   // a rebel waiting for the pillory (no more than once every 10 days)
   if (!id && rebelsWaiting(state).length && possible('rebel', STORIES.rebel)
     && (state.storyLog.rebel === undefined || state.day - state.storyLog.rebel >= STORIES.rebel.cooldown)) {
@@ -1474,6 +1496,11 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
 /** A given story for today, whatever the calendar and cooldowns say (test renders: --story bandits). */
 export function storyFor(state, id) {
   const [name, step] = id.split(':'); // "merchants:camp" for a later step
+  if (name === 'explore') { // test renders (--story explore:<zone id>, --found N): the zone's set, no miles spent
+    const zone = ZONES.find((z) => z.id === step) ?? ZONES.find((z) => !state.explore?.found.some((f) => f.id === z.id)) ?? ZONES[0];
+    const before = (state.explore?.found || []).map((f) => f.id).filter((x) => x !== zone.id);
+    return { id: 'explore', ...exploreStory(withExplore(state), { zone: zone.id, dir: zone.dir, name: zone.name, before, left: openDirections([...before, zone.id].map((x) => ({ id: x }))) }) };
+  }
   if (!BUILD[name]) throw new Error(`unknown story "${name}" (one of: ${Object.keys(BUILD).join(', ')})`);
   const r = rng(state.seed, 'story', state.date);
   const steps = STORIES[name].steps;

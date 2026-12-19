@@ -172,7 +172,7 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   assignNames(s, commenters, blocked, diff, walkers);
   diff.treasury = treasuryCard(s); // the day's coin card (overlay.js; owner 2026-12-01)
   diff.explore = null;
-  if (exploreOn(date)) { countMiles(s, walkers); diff.explore = exploreCard(s); }
+  if (exploreOn(date)) { countMiles(s, walkers); diff.explore = exploreCard(s); diff.exploreBefore = structuredClone(s.explore); } // (planned again from these: replan-day.js)
 
   // 3. Unlocks (tiers never re-lock; history is never deleted).
   const begin = (b, tier) => {

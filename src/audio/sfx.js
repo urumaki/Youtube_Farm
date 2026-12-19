@@ -552,6 +552,9 @@ const SCENES = {
   // the King's pardon (owner 2026-12-14): the murmur at the informant's lies, then the fanfare and the cheers for the gold
   ev_pardon: [['chatter', 0.5], ['thud', 0.25]],
   ev_pardon_gold: [['fanfare', 0.45], ['cheer', 0.55]],
+  // the Explorers' discovery (owner 2026-12-19): the wind and the steps at the zone, then the fanfare and the cheers at the map
+  ev_explore: [['breeze', 0.5], ['thud', 0.2]],
+  ev_explore_map: [['fanfare', 0.45], ['cheer', 0.55]],
   ev_noble_manor: [['cheer', 0.5], ['birds', 0.4]],
   // the trial at the Hall of Justice (owner 2026-11-14): the murmur of the public, the cheers or the gasp at the verdict
   ev_trial: [['chatter', 0.45]],

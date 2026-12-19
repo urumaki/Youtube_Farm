@@ -264,6 +264,8 @@ export const PAYOFF = {
   noble_manor: ['Bow when you pass the manor.'],
   pardon: ['And the informant? Still running.'],
   pardon_gold: ['Spend it well, and trust no informant!'],
+  explore: ['And beyond? Nobody knows yet.'],
+  explore_map: ['The map grows with every mile.'],
   riddle: ['Scholars, the King is waiting.'],
   riddle_answer: ['The King will have another riddle soon.'],
   vote: ['Vote now. Tomorrow, we count!'],

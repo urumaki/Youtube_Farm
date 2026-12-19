@@ -25,6 +25,18 @@ const NEWS_SOLO = {
 };
 const newsSolo = (s, k) => (s.places?.length === 1 ? NEWS_SOLO[s.places[0].id]?.[k] : null);
 
+// owner 2026-12-19: what the Explorers found, over the zone's shot (src/sim/explore.js ZONES): no name, no direction
+const EXPLORE_FIND = {
+  watchtower: 'The Explorers found an old watchtower, standing alone on a hill!',
+  snowpass: 'The Explorers found a pass through the snowy mountains!',
+  greatforest: 'The Explorers found a forest older than the kingdom!',
+  nomads: 'The Explorers found a camp of wandering nomads!',
+  lake: 'The Explorers found a silver lake, and a boat on it!',
+  fishers: 'The Explorers found a whole village of fishers!',
+  stones: 'The Explorers found a ring of standing stones!',
+  abbey: 'The Explorers found an abbey, broken and empty!',
+};
+
 const L = {
   open: [
     (d) => `Day ${d.day} in Subscriber Kingdom.`,
@@ -124,6 +136,9 @@ const L = {
     // owner 2026-12-14: the Golden Apple stolen, never found
     appletheft: ['In the dead of night, a thief crept into the throne room... and the Golden Apple is gone! The guards search everywhere. Nothing.',
       'Someone stole the Golden Apple right from under the King\'s nose! The guards turn the castle upside down, and find nothing.'],
+    // owner 2026-12-19: the Explorers' discovery: what they found (no direction, no name), then the King's map
+    explore: [(s) => EXPLORE_FIND[s.zone] || 'The Explorers are back, with news of a new place!'],
+    explore_map: [(s) => (s.left?.length ? 'A new piece of the map! Where should they go next?' : 'The whole map is ours!')],
     pardon_gold: ['So the King pardons them all, and gives each of them one hundred gold!', 'Forgiven by the King, and one hundred gold each to make up for it!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
@@ -385,6 +400,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   if (storyLines) { const f = pick(storyLines); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
   if (diff.story?.id === 'pardon') add(pick(L.story.pardon_gold), 'story', 9); // over the gold's shot
+  if (diff.story?.id === 'explore') add(L.story.explore_map[0](diff.story), 'story', 9); // over the map's shot
   // owner 2026-12-02, trade levels: over the shot of a level bought with gold, the trade and the new piece (never the name)
   for (const lv of diff.levels || []) {
     const p = pieceName(lv.job, lv.level);

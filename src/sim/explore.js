@@ -59,3 +59,26 @@ export function exploreCard(s) {
   if (!e || openDirections(e.found).length === 0) return null;
   return { miles: e.miles, price: MILES_PER_ZONE };
 }
+
+/**
+ * A due discovery: null under MILES_PER_ZONE; else takes 100 miles off, adds the zone to `found`, empties the votes and sets `since`.
+ * The direction with the most votes among the open ones (a tie or no votes: `r.pick`), then its first zone not found.
+ * Returns { zone, dir, name, before: ids found earlier, in order, left: the directions open afterwards }.
+ */
+export function discover(s, r) {
+  const e = s.explore;
+  if (!e || e.miles < MILES_PER_ZONE) return null;
+  const open = openDirections(e.found);
+  if (!open.length) return null;
+  const tally = {};
+  for (const d of Object.values(e.votes)) if (open.includes(d)) tally[d] = (tally[d] || 0) + 1;
+  const best = Math.max(0, ...Object.values(tally));
+  const dir = r.pick(best ? open.filter((d) => tally[d] === best) : open);
+  const got = new Set(e.found.map((f) => f.id)), zone = ZONES.find((z) => z.dir === dir && !got.has(z.id));
+  const before = e.found.map((f) => f.id);
+  e.found.push({ id: zone.id, day: s.day });
+  e.miles -= MILES_PER_ZONE;
+  e.votes = {};
+  e.since = s.day;
+  return { zone: zone.id, dir, name: zone.name, before, left: openDirections(e.found) };
+}

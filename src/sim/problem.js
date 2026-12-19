@@ -5,6 +5,7 @@
 // Chosen once, when the day is planned, and kept in the day (diff.problem): a day saved without it stays as it was published.
 import { BUILDINGS, JOBS } from './tiers.js';
 import { STORIES } from './stories.js';
+import { ZONES } from './explore.js';
 
 export const PROBLEM_FROM = '2026-12-19';
 export const PROBLEM_SECONDS = 2.6; // how long the line stays on screen
@@ -59,6 +60,7 @@ export const STORY_PROBLEMS = {
   noble: 'The King has sent for one of us!',
   news: (e) => `What is going on in the ${(e.places?.length === 1 && NEWS_PLACE[e.places[0].id]) || 'kingdom'}?`,
   pardon: 'The informant lied to the King!',
+  explore: (e) => ZONES.find((z) => z.id === e.zone)?.line ?? 'What is out there?', // owner 2026-12-19: the zone the Explorers found
   falconer: 'Will the falcon come back?',
   dream: 'The castle is falling down!',
   oath: 'No sleep for the new guards tonight!',

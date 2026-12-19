@@ -61,6 +61,7 @@ function withHashtags({ state, diff }) {
     : diff.story?.id === 'crusade' ? { announce: 'A Crusade tomorrow! Guards: comment !join', quest: 'Trapped under the mausoleum', home: 'The Crusaders brought the Golden Apple home' }[diff.story.step] || ''
     : diff.story?.id === 'treasury' ? 'The Royal Treasury opens' // owner 2026-12-01
     : diff.story?.id === 'pardon' ? 'The informant lied to the King' // owner 2026-12-14
+    : diff.story?.id === 'explore' ? `The Explorers found ${diff.story.name}` // owner 2026-12-19
     : diff.story?.id === 'news' ? (diff.buildingsStarted?.includes('new_docks') ? 'News from the kingdom: the New Docks begin'
       : diff.story.places?.length === 1 ? `News from the ${({ mine: 'Mine', observatory: 'Observatory', harbor: 'Harbor', dock: 'Dock' })[diff.story.places[0].id] || 'kingdom'}` : 'News from the kingdom') // owner 2026-12-08; one place alone 2026-12-11
     // owner 2026-11-23: the four new events

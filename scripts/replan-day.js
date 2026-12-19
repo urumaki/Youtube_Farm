@@ -43,6 +43,7 @@ diff.housesMoved ??= [];
 ensureWall2(s, undefined, diff);
 if (diff.housesMoved.length) console.log(`  houses moved off the Second Wall: ${diff.housesMoved.map((m) => m.house).join(', ')}`);
 const before = { story: diff.story?.id ?? null, featured: (diff.featured || []).map((f) => f.name + (f.with ? ` + ${f.with.name}` : '')) };
+if (diff.exploreBefore) s.explore = structuredClone(diff.exploreBefore); // the miles as the morning had them: not spent twice
 planDay(s, prev, diff);
 console.log(`[replan] ${date} (+${diff.delta} subscribers)`);
 console.log(`  story:    ${before.story} -> ${diff.story ? diff.story.id + (diff.story.step ? ':' + diff.story.step : '') : null}`);
