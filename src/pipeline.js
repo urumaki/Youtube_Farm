@@ -4,13 +4,14 @@ import path from 'node:path';
 import { genesis, advance, beginWorkshop } from './sim/simulate.js';
 import { storyFor } from './sim/stories.js';
 import { ZONES, withExplore } from './sim/explore.js';
+import { HAPPENING, beginHappening, happeningCard } from './sim/happenings.js';
 import { pickFeatured, shownJobs } from './sim/featured.js';
 import { churchScene } from './sim/tiers.js';
 import { AWAY_VARIANTS } from './sim/scenes.js';
 import { baseStateFor, saveDay, lastKnownCount, migrate, STATE_DIR } from './sim/state.js';
 import { getSubscriberCount } from './fetch/youtube.js';
 import { fetchCommenters } from './fetch/comments.js';
-import { wantsFromText, nameFromText, complainsFromText, giveFromText, buyFromText, headingFromText } from './sim/requests.js';
+import { wantsFromText, nameFromText, complainsFromText, giveFromText, buyFromText, headingFromText, deedsFromText } from './sim/requests.js';
 import { buildScript, sentenceAnchors } from './audio/narration.js';
 import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
@@ -139,9 +140,10 @@ export function testKingdom({ subs, from, date = today(), seed, names = [] }) {
 
 /** --names "Mario=can I work at the tavern?,Luca": a fake commenter, optionally with a comment text. */
 const fakeCommenter = (date, prefix) => (entry, i) => {
-  const [name, text = ''] = entry.split('=');
+  const [name, said = ''] = entry.split('=');
+  const { rest: text, trade, fight } = deedsFromText(said);
   const call = nameFromText(text);
-  return { author: `${prefix}-${name}`, name, at: `${date}T00:00:${String(i).padStart(2, '0')}Z`, wants: wantsFromText(text), ...(call ? { call } : {}), ...(complainsFromText(text) ? { complains: true } : {}), ...(giveFromText(text) ? { give: giveFromText(text) } : {}), ...(buyFromText(text) ? { buy: buyFromText(text) } : {}), ...(headingFromText(text) ? { heading: headingFromText(text) } : {}) };
+  return { author: `${prefix}-${name}`, name, at: `${date}T00:00:${String(i).padStart(2, '0')}Z`, wants: wantsFromText(text), ...(call ? { call } : {}), ...(complainsFromText(text) ? { complains: true } : {}), ...(giveFromText(text) ? { give: giveFromText(text) } : {}), ...(buyFromText(text) ? { buy: buyFromText(text) } : {}), ...(headingFromText(text) ? { heading: headingFromText(text) } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}) };
 };
 
 /** state/blocked.json: { "names": ["SomeName"], "authors": ["UC..."] } — names never to show. */
@@ -218,6 +220,9 @@ export async function testRender(args, log = console) {
     withExplore(state).explore.found = ZONES.filter((z) => z.id !== zone).slice(0, args.found).map((z) => ({ id: z.id, day: state.day - 1 }));
   }
   if (args.story) diff.story = state.story = storyFor(state, args.story);
+  // a timed event's opening shot (owner 2026-12-19, happenings.js): it is on, so the coin card shows it (a test render, never saved);
+  // `--story banditcamp:raid` shows the camp taken, `banditcamp:lost` found empty
+  if (HAPPENING[diff.story?.id] && diff.story.step !== 'raid') { state.happening = null; beginHappening(state, diff.story.id); diff.happening = happeningCard(state); }
   // the result of the kingdom's vote with no votes yet: made-up numbers (a test render, never saved)
   if (args.award !== undefined && diff.story) diff.story.award = args.award;
   if (args.look !== undefined && diff.story) diff.story.look = args.look;

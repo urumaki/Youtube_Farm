@@ -10,6 +10,7 @@ import { migrate, saveDay, writeAtomic, STATE_DIR } from '../src/sim/state.js';
 import { planDay, ensureWall2 } from '../src/sim/simulate.js';
 import { tavernScene } from '../src/sim/tiers.js';
 import { exploreCard } from '../src/sim/explore.js';
+import { happeningCard } from '../src/sim/happenings.js';
 import { pickVariant, sceneKey } from '../src/sim/scenes.js';
 
 const date = process.argv[2];
@@ -45,8 +46,10 @@ ensureWall2(s, undefined, diff);
 if (diff.housesMoved.length) console.log(`  houses moved off the Second Wall: ${diff.housesMoved.map((m) => m.house).join(', ')}`);
 const before = { story: diff.story?.id ?? null, featured: (diff.featured || []).map((f) => f.name + (f.with ? ` + ${f.with.name}` : '')) };
 if (diff.exploreBefore) s.explore = structuredClone(diff.exploreBefore); // the miles as the morning had them: not spent twice
+if (diff.happeningBefore) Object.assign(s, structuredClone(diff.happeningBefore)); // (the gold of the day is paid already, and stays)
 planDay(s, prev, diff);
 if (diff.exploreBefore) diff.explore = exploreCard(s); // the card after the zone is paid
+if (diff.happeningBefore) diff.happening = happeningCard(s);
 console.log(`[replan] ${date} (+${diff.delta} subscribers)`);
 console.log(`  story:    ${before.story} -> ${diff.story ? diff.story.id + (diff.story.step ? ':' + diff.story.step : '') : null}`);
 console.log(`  featured: ${before.featured.join(', ')} -> ${diff.featured.map((f) => f.name + (f.with ? ` + ${f.with.name}` : '')).join(', ')}`);

@@ -15,6 +15,7 @@ import { VOTES, VOTE, voteWinner } from './votes.js';
 import { timelapseDay } from './featured.js';
 import { grant } from './coins.js';
 import { ZONES, MILES_PER_ZONE, discover, openDirections, withExplore } from './explore.js';
+import { HAPPENING, CAMP_STRENGTH, LOOT, beginHappening, dueHappening, endHappening } from './happenings.js';
 
 export const PARDON_GOLD = 100; // owner 2026-12-14
 
@@ -221,6 +222,11 @@ export const STORIES = {
   // owner 2026-12-19: the Explorers' miles (src/sim/explore.js): every MILES_PER_ZONE miles a zone is found, never by chance: on the
   // first free day (after the decrees read once, before the rebel), its set, then the King's map (stories/explore.js, step 'map')
   explore: { manual: true, minPop: 1 },
+  // owner 2026-12-19, the timed events (src/sim/happenings.js, stories/happening.js): the shot that opens one; the bandits' camp has an
+  // end too, the first free day from its last ('raid': taken, or found empty)
+  passing: { manual: true, minPop: 1 },
+  traders: { manual: true, minPop: 1 },
+  banditcamp: { manual: true, minPop: 1, steps: ['camp', 'raid'] },
   // owner 2026-12-14: the Golden Apple stolen (stories/theft.js): at night a hooded thief lifts it off its pedestal in the
   // throne room and runs; in the morning the King storms, the named guards search and find nothing. Never found: the
   // Crusade can ride out to win it back (`crusade` needs it gone). At least 14 days after it came home.
@@ -1055,6 +1061,17 @@ const BUILD = {
     const since = state.explore?.since, found = discover(state, r); // (discover moves `since` to today)
     return found && exploreStory(state, found, since);
   },
+  passing: (state) => happeningStory(state, 'passing'),
+  traders: (state) => happeningStory(state, 'traders'),
+  banditcamp(state, r, arc) {
+    if (arc?.step !== 'raid') return happeningStory(state, 'banditcamp');
+    // the ones who wrote "!fight" first, in the order they wrote, then guards: six named at most
+    const { won = true, strength = CAMP_STRENGTH, done = [] } = state.happening || {};
+    const named = namedVillagers(state), byAuthor = new Map(named.map((n) => [state.names[n.id].author, n]));
+    const fighters = done.map((a) => byAuthor.get(a)).filter(Boolean).slice(0, 6);
+    const cast = [...fighters, ...roleCast(state, r, ['guard'], Math.max(0, 4 - fighters.length), fighters)].map(strip);
+    return { won, strength, need: CAMP_STRENGTH, loot: LOOT, fighters: done.length, cast };
+  },
   escape(state, r) {
     // up to four named prisoners (the newest first), three named guards, the named baker at the cart when there is one, and
     // the newest named villagers watching from the stalls
@@ -1204,6 +1221,13 @@ function exploreStory(state, found, since = state.explore.since) {
     .sort((a, b) => (seen(b) >= since) - (seen(a) >= since) || cast(a) - cast(b)).slice(0, 4)
     .map(({ id, name, job }) => ({ id, name, job }));
   return { ...found, explorers, cast: explorers };
+}
+
+/** The story that opens a timed event: where it is, its days, and up to four named villagers who look on (Explorers first, then the ones who wrote last). */
+function happeningStory(state, id) {
+  const seen = (n) => state.names[n.id]?.seenDay ?? -1;
+  const cast = namedVillagers(state).sort((a, b) => (b.job === 'explorer') - (a.job === 'explorer') || seen(b) - seen(a)).slice(0, 4).map(strip);
+  return { near: state.explore?.found.at(-1)?.id ?? null, days: HAPPENING[id].days, act: HAPPENING[id].act, cast };
 }
 
 const strip = ({ id, name, job, day, bow }) => ({ id, name, job, day, ...(bow && job === 'guard' ? { bow: true } : {}) });
@@ -1446,10 +1470,25 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
     const story = BUILD[k](state, r);
     if (story) { state.storyLog[k] = state.day; return { id: k, ...story }; }
   }
+  // owner 2026-12-19: the end of the bandits' camp (happenings.js), the first free day from its last
+  if (!id && !ownerDay && state.happening?.won !== undefined) {
+    const story = BUILD.banditcamp(state, r, { step: 'raid' });
+    endHappening(state);
+    state.storyLog.banditcamp = state.day;
+    return { id: 'banditcamp', step: 'raid', ...story };
+  }
   // owner 2026-12-19: a zone found by the Explorers' miles, on the first free day (the miles wait, nothing is lost)
   if (!id && !ownerDay && state.explore?.miles >= MILES_PER_ZONE && openDirections(state.explore.found).length && possible('explore', STORIES.explore)) {
     const story = BUILD.explore(state, r);
     if (story) { state.storyLog.explore = state.day; return { id: 'explore', ...story }; }
+  }
+  // owner 2026-12-19: a timed event begins (happenings.js), on a day with nothing else of its own
+  const event = !id && !ownerDay && !unlocked.length ? dueHappening(state, r) : null;
+  if (event) {
+    const story = BUILD[event](state, r);
+    beginHappening(state, event);
+    state.storyLog[event] = state.day;
+    return { id: event, ...(STORIES[event].steps ? { step: STORIES[event].steps[0] } : {}), ...story };
   }
   // a rebel waiting for the pillory (no more than once every 10 days)
   if (!id && rebelsWaiting(state).length && possible('rebel', STORIES.rebel)
@@ -1502,6 +1541,7 @@ export function storyFor(state, id) {
     const before = (state.explore?.found || []).map((f) => f.id).filter((x) => x !== zone.id);
     return { id: 'explore', ...exploreStory(withExplore(state), { zone: zone.id, dir: zone.dir, name: zone.name, before, left: openDirections([...before, zone.id].map((x) => ({ id: x }))) }) };
   }
+  if (id === 'banditcamp:lost') return { ...storyFor(state, 'banditcamp:raid'), won: false, strength: 60 }; // test renders: the camp found empty
   if (!BUILD[name]) throw new Error(`unknown story "${name}" (one of: ${Object.keys(BUILD).join(', ')})`);
   const r = rng(state.seed, 'story', state.date);
   const steps = STORIES[name].steps;

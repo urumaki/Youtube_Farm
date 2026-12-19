@@ -555,6 +555,11 @@ const SCENES = {
   // the Explorers' discovery (owner 2026-12-19): the wind and the steps at the zone, then the fanfare and the cheers at the map
   ev_explore: [['breeze', 0.5], ['thud', 0.2]],
   ev_explore_map: [['fanfare', 0.45], ['cheer', 0.55]],
+  // the timed events (owner 2026-12-19): talk round the caravan and the goods; the wind at the bandits' camp, then the raid
+  ev_passing: [['chatter', 0.45], ['breeze', 0.3]],
+  ev_traders: [['chatter', 0.55]],
+  ev_banditcamp: [['breeze', 0.5], ['thud', 0.2]],
+  ev_banditcamp_raid: [['thud', 0.35], ['cheer', 0.5]],
   ev_noble_manor: [['cheer', 0.5], ['birds', 0.4]],
   // the trial at the Hall of Justice (owner 2026-11-14): the murmur of the public, the cheers or the gasp at the verdict
   ev_trial: [['chatter', 0.45]],

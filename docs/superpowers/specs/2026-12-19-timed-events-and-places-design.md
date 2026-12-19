@@ -28,7 +28,7 @@ first free day (after a discovery, before the rebel and the stories drawn by cha
 |---|---|---|---|
 | `passing` | A merchant caravan stops on the road | 3 days | `!trade`: 20 gold, once a person |
 | `traders` | Traders from the far lands lay their goods on the grass | 3 days | `!trade`: a bargain of 10, 15, 20, 30 or 40 gold, seeded, once a person |
-| `banditcamp` | Bandits camp by the road | 4 days | every commenter is 1 strength a day, `!fight` makes it 3; 90 strength drive them out |
+| `banditcamp` | Bandits camp by the road | 4 days | every commenter is 1 strength a day, `!fight` makes it 3; 110 strength drive them out |
 
 - Day 0 is the story that opens it. The comments of the next 3 (or 4) videos count; the coin card shows one line with the days left.
 - The caravan and the traders leave without a story. The camp has an end: on its last day, or the first free day after it.

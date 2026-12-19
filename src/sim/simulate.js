@@ -12,6 +12,7 @@ import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } fr
 import { pickFeatured, shownJobs, markShown, timelapseDay } from './featured.js';
 import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob } from './scenes.js';
 import { exploreOn, withExplore, countMiles, exploreCard } from './explore.js';
+import { countHappening, happeningCard } from './happenings.js';
 import { setProblem } from './problem.js';
 import { planWall2, wallBlockers, insideWall2, crossesFields } from './wall.js';
 import { obbOverlap, obbAabb, SpatialHash } from './geometry.js';
@@ -174,6 +175,9 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   diff.explore = null;
   if (exploreOn(date)) { countMiles(s, walkers); diff.explore = exploreCard(s); diff.exploreBefore = structuredClone(s.explore); } // (planned again from these: replan-day.js)
 
+  countHappening(s, walkers, diff); // owner 2026-12-19: the timed event the comments work on (src/sim/happenings.js)
+  diff.happeningBefore = structuredClone({ happening: s.happening ?? null, happenings: s.happenings ?? null }); // (planned again from these)
+
   // 3. Unlocks (tiers never re-lock; history is never deleted).
   const begin = (b, tier) => {
     const days = BUILDINGS[b].days;
@@ -233,6 +237,7 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   diff.next = nextGoal(target, s.unlockedTiers); // (before the plan: the day's problem counts the villagers short of it)
   planDay(s, prev, diff);
   if (diff.exploreBefore) diff.explore = exploreCard(s); // after the plan: a zone paid today is no longer in the miles
+  diff.happening = happeningCard(s); // (after the plan too: an event may begin today)
   return { state: s, diff };
 }
 
@@ -388,7 +393,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
   for (const c of [...commenters].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
     if (c.at && (!s.commentsSeen || c.at > s.commentsSeen)) s.commentsSeen = c.at;
     if (!c.author || blockedAuthors.has(c.author)) continue;
-    { const v = villagerOf(c.author); walkers.push({ author: c.author, explorer: v !== undefined && jobBefore[v] === 'explorer', heading: c.heading }); }
+    { const v = villagerOf(c.author); walkers.push({ author: c.author, explorer: v !== undefined && jobBefore[v] === 'explorer', heading: c.heading, trade: !!c.trade, fight: !!c.fight }); }
     if (voting && (c.vote === 'a' || c.vote === 'b') && !voted.has(c.author)) { voted.add(c.author); diff.votes[c.vote] += 1; s.voteTally[c.vote] += 1; }
     if (parties) {
       const likes = Number.isSafeInteger(c.likes) && c.likes >= 0 ? c.likes : 0;

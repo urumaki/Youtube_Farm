@@ -463,6 +463,17 @@ export function headingFromText(text) {
   return all.length ? all[all.length - 1][1].toLowerCase() : null;
 }
 
+// owner 2026-12-19, the timed events (src/sim/happenings.js): "!trade" with the caravan or the traders, "!fight" the bandits; the mark at
+// the start or after a space, as the directions. Taken out of the comment before the job requests are read: "!trade" asks for no
+// merchant, "!fight in the tavern" for no brawl
+const DEED_RE = /(?:^|\s)!\s*(trade|fight)(?![\p{L}\p{N}])/giu;
+
+/** The comment without its commands of a timed event, and which of them it had: { rest, trade, fight }. */
+export function deedsFromText(text) {
+  const t = plainText(text), said = new Set([...t.matchAll(DEED_RE)].map((m) => m[1].toLowerCase()));
+  return { rest: t.replace(DEED_RE, ' '), trade: said.has('trade'), fight: said.has('fight') };
+}
+
 /** The item a comment buys ("!buy sign"), or null. */
 export function buyFromText(text) {
   return BUY_RE.test(plainText(text)) ? 'sign' : null;

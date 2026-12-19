@@ -4,6 +4,7 @@
 // A failed upload is logged and never fails the daily cycle (the state is already saved).
 import fs from 'node:fs';
 import path from 'node:path';
+import { TRADE_GOLD, BARGAINS, LOOT } from '../sim/happenings.js';
 import { accessToken, publishAtFor, uploadVideo, videoResource } from './youtube.js';
 
 // Owner (2026-10-20): at most 5 hashtags per video, title and description together, none repeated.
@@ -25,6 +26,12 @@ export const COINS_LINE = [
   '!buy sign: a sign with your name on your house (60 gold)',
   '!upgrade: the next level of your trade, with new gear on screen (100 gold x the level)',
 ].join('\n');
+// owner 2026-12-19: while a timed event lasts (src/sim/happenings.js), its command
+const EVENT_LINE = {
+  passing: `!trade: ${TRADE_GOLD} gold from the caravan on our road`,
+  traders: `!trade: a bargain with the far traders, ${BARGAINS[0]} to ${BARGAINS.at(-1)} gold`,
+  banditcamp: `!fight: help drive the bandits out, ${LOOT} gold if we do`,
+};
 const hashtags = (text) => (HASHTAGS ? text : text.replace(/\s*#\w+/g, '').trim());
 
 export function metadata(args) {
@@ -40,7 +47,8 @@ function withHashtags({ state, diff }) {
       description: `${INTRO}\n\nThirty days of the town growing, in thirty seconds.\n\n${JOIN}\n${DESCRIPTION_TAGS} #timelapse`,
       tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'timelapse', 'shorts'] };
   }
-  const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}\n${DESCRIPTION_TAGS}`;
+  const event = diff.happening ? `\n${EVENT_LINE[diff.happening.id]} (${diff.happening.left === 1 ? 'last day' : `${diff.happening.left} days left`})` : '';
+  const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}${event}\n${DESCRIPTION_TAGS}`;
   const tags = ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'shorts'];
   // owner 2026-12-18: the day's problem, then the day, no count of villagers (src/sim/problem.js, from 2026-12-19, a 14-day trial)
   if (diff.problem) {
@@ -62,6 +70,8 @@ function withHashtags({ state, diff }) {
     : diff.story?.id === 'treasury' ? 'The Royal Treasury opens' // owner 2026-12-01
     : diff.story?.id === 'pardon' ? 'The informant lied to the King' // owner 2026-12-14
     : diff.story?.id === 'explore' ? `The Explorers found ${diff.story.name}` // owner 2026-12-19
+    : diff.story?.id === 'passing' ? 'A merchant caravan, three days only' : diff.story?.id === 'traders' ? 'Traders from far away' // owner 2026-12-19
+    : diff.story?.id === 'banditcamp' ? (diff.story.step !== 'raid' ? 'Bandits by our road' : diff.story.won ? 'We took the bandit camp' : 'The bandits got away')
     : diff.story?.id === 'news' ? (diff.buildingsStarted?.includes('new_docks') ? 'News from the kingdom: the New Docks begin'
       : diff.story.places?.length === 1 ? `News from the ${({ mine: 'Mine', observatory: 'Observatory', harbor: 'Harbor', dock: 'Dock' })[diff.story.places[0].id] || 'kingdom'}` : 'News from the kingdom') // owner 2026-12-08; one place alone 2026-12-11
     // owner 2026-11-23: the four new events
