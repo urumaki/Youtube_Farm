@@ -85,7 +85,9 @@ export function rig(M, color, { seated = false, walk = false, ground = false } =
     });
   }
   add(body, merged([cylGeo(0.19, 0.33, 0.9, 12).translate(0, 0.36, 0),
-    new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.25, 0.5, 0.85).translate(0, 0.8, 0)]), tunic);
+    new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.25, 0.5, 0.85).translate(0, 0.8, 0),
+    // owner 2026-12-19: a raised arm looked like a loose stick with a flat end: the shoulders reach out to the arms' joints
+    ...[-1, 1].map((s) => new THREE.SphereGeometry(0.08, 10, 8).scale(1.6, 1, 1).translate(s * 0.2, 0.795, 0))]), tunic);
   add(body, cylGeo(0.235, 0.24, 0.07, 12).translate(0, 0.46, 0), M.gear); // the belt
   // the head piece is a group: the plain cap, or the hat of the job's outfit (outfits.js)
   const hat = new THREE.Group();
@@ -98,7 +100,7 @@ export function rig(M, color, { seated = false, walk = false, ground = false } =
     body.add(g);
     {
       // owner 2026-11-25: an elbow halfway down the arm; the hand hangs from the forearm
-      add(g, cylGeo(0.075, 0.085, 0.34, 8).translate(0, -0.16, 0), tunic);
+      add(g, merged([new THREE.SphereGeometry(0.083, 12, 10), cylGeo(0.078, 0.085, 0.33, 8).translate(0, -0.165, 0)]), tunic); // round at the shoulder
       const elbow = new THREE.Group();
       elbow.position.y = -0.32;
       g.add(elbow);

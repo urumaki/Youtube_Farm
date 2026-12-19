@@ -6,6 +6,7 @@ import { polyline } from '../../sim/world.js';
 import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
 import { cylGeo, boxGeo } from './kit.js';
+import { roundSleeve } from './life.js';
 
 const SPEED = 1.35; // m/s
 const ROW = 1.7; // m between rows
@@ -13,7 +14,7 @@ const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribut
 const merged = (parts) => mergeGeometries(parts.map(flat));
 
 function personParts() {
-  const sleeve = (sx) => cylGeo(0.075, 0.095, 0.62, 8).rotateZ(sx * 0.16).translate(sx * 0.29, 1.12, 0);
+  const sleeve = (sx) => roundSleeve().translate(0, 0.31, 0).rotateZ(sx * 0.16).translate(sx * 0.29, 1.12, 0);
   return {
     tunic: merged([cylGeo(0.19, 0.33, 0.9, 12).translate(0, 0.98, 0), new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.25, 0.5, 0.85).translate(0, 1.42, 0), sleeve(-1), sleeve(1)]),
     leg: merged([cylGeo(0.075, 0.085, 0.58, 6).translate(0, -0.29, 0)]), // from the hip (owner 2026-12-16: the newcomers glided)

@@ -21,6 +21,22 @@ test('rest pose matches the old rig', () => {
   }
 });
 
+test("a raised arm stays joined to the body, round at the shoulder (owner 2026-12-19)", () => {
+  const P = rig(fakeMaterials(), '#7a6a55');
+  const spread = (mesh, near) => { // the part of a mesh within 10 cm of the arm's joint, as a box in the body's frame
+    const box = new THREE.Box3(), v = new THREE.Vector3(), at = mesh.geometry.attributes.position;
+    for (let i = 0; i < at.count; i++) if (v.fromBufferAttribute(at, i).distanceTo(near) < 0.1) box.expandByPoint(v);
+    return box;
+  };
+  const torso = P.body.children.find((m) => m.isMesh);
+  for (const [arm, s] of [[P.r, 1], [P.l, -1]]) {
+    const joint = spread(torso, new THREE.Vector3(s * 0.3, 0.8, 0));
+    assert.ok(Math.max(s * joint.min.x, s * joint.max.x) >= 0.3, 'the torso reaches the joint');
+    const top = spread(arm.g.children.find((m) => m.isMesh), new THREE.Vector3());
+    assert.ok(top.max.y > 0.07, `the sleeve is round over the joint: ${top.max.y}`);
+  }
+});
+
 test('feet stay planted', () => {
   for (const [job, v] of [['baker', 'oven'], ['blacksmith', null], ['farmer', null]]) {
     const ws = workScene(job, v);

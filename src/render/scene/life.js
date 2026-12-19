@@ -113,9 +113,11 @@ function ship(M, len, sail) {
 }
 
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); return q; };
+/** A sleeve hanging from the shoulder (at the origin), round at the top (owner 2026-12-19: it ended in a flat disc). */
+export const roundSleeve = () => mergeGeometries([cylGeo(0.075, 0.095, 0.62, 8).translate(0, -0.31, 0), new THREE.SphereGeometry(0.076, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2)].map(flat));
 /** Tunic, shoulders and (unless the arms swing apart: armGeo) sleeves: tinted per instance by the villager's job. */
 function personGeo({ sleeves = true } = {}) {
-  const sleeve = (sx) => cylGeo(0.075, 0.095, 0.62, 8).rotateZ(sx * 0.16).translate(sx * 0.29, 1.12, 0);
+  const sleeve = (sx) => roundSleeve().translate(0, 0.31, 0).rotateZ(sx * 0.16).translate(sx * 0.29, 1.12, 0);
   return mergeGeometries([
     cylGeo(0.19, 0.33, 0.9, 12).translate(0, 0.98, 0),                          // flared tunic
     new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.25, 0.5, 0.85).translate(0, 1.42, 0), // shoulders
@@ -124,7 +126,6 @@ function personGeo({ sleeves = true } = {}) {
 }
 /** A walker's sleeve and hand, hanging from the shoulder (at the origin), turned out a little and swung by the updater. */
 const SHOULDER = [0.24, 1.42], ARM_OUT = 0.16;
-function sleeveGeo() { return cylGeo(0.075, 0.095, 0.62, 8).translate(0, -0.31, 0); }
 function handGeo() { return new THREE.SphereGeometry(0.06, 8, 6).translate(0, -0.62, 0); }
 /** A walker's thigh, from the hip (at its origin) to the knee; and the shin with the shoe, from the knee (owner 2026-12-04). */
 function thighGeo() {
@@ -201,7 +202,7 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
   const bodyIm = new THREE.InstancedMesh(personGeo({ sleeves: false }), M.people, Math.max(1, walkers.length));
   const headIm = new THREE.InstancedMesh(headGeo({ hands: false }), M.skin, Math.max(1, walkers.length));
   // owner 2026-12-04 ("now that there are more joints"): the arms swing too, each forward with the other side's leg
-  const sleeveIm = new THREE.InstancedMesh(sleeveGeo(), M.people, Math.max(1, walkers.length * 2));
+  const sleeveIm = new THREE.InstancedMesh(roundSleeve(), M.people, Math.max(1, walkers.length * 2));
   const handIm = new THREE.InstancedMesh(handGeo(), M.skin, Math.max(1, walkers.length * 2));
   sleeveIm.count = handIm.count = walkers.length * 2;
   sleeveIm.castShadow = handIm.castShadow = true;

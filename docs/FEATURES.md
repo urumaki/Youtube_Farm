@@ -379,6 +379,8 @@ Add new owner decisions here.
   every video. The camera turns half round while it looks down at the start (it flipped in one frame; a shot may give
   `camera.up`). The corridor is wider, its scholars clear of one another. One pixel that is not a number no longer turns a
   quarter of a frame black (env.js, before the bloom, every video). Captions: the outline under the letters, not over them.
+  Everyone's shoulders (owner 2026-12-19: "correggi le spalle"): the body reaches the arms' joints and the sleeves are round
+  there, so a raised arm no longer looks like a loose stick (`rig` in work.js; `roundSleeve` in life.js for the crowd).
   Test: `tests/dayinlife.test.js`, `npm run render -- --real --subs 3260 --story dayinlife --stills 1,2,9.3,11,13.6,18.3,22.5,25.8`.
   The Crusade (owner 2026-11-07; story `crusade`, `stories/crusade.js`): guards only, like the games. Owner 2026-12-05
   ("deve essere più elaborata e ci devono essere momenti drammatici", "lungo anche 3 shorts"): three days, the call, the
