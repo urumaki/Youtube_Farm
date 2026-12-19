@@ -63,7 +63,7 @@ export function countHappening(s, comments, diff = {}) {
   if (s.day < h.until) return;
   if (act === 'fight') {
     h.won = h.strength >= CAMP_STRENGTH;
-    if (h.won) for (const author of h.done) pay(author, LOOT);
+    if (h.won) for (const author of h.done) if (owns.has(author)) pay(author, LOOT); // (not one blocked since)
   } else endHappening(s);
 }
 

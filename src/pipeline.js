@@ -11,7 +11,7 @@ import { AWAY_VARIANTS } from './sim/scenes.js';
 import { baseStateFor, saveDay, lastKnownCount, migrate, STATE_DIR } from './sim/state.js';
 import { getSubscriberCount } from './fetch/youtube.js';
 import { fetchCommenters } from './fetch/comments.js';
-import { wantsFromText, nameFromText, complainsFromText, giveFromText, buyFromText, headingFromText, deedsFromText } from './sim/requests.js';
+import { jobsFromText, nameFromText, complainsFromText, giveFromText, buyFromText, headingFromText, deedsFromText } from './sim/requests.js';
 import { buildScript, sentenceAnchors } from './audio/narration.js';
 import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
@@ -144,7 +144,7 @@ const fakeCommenter = (date, prefix) => (entry, i) => {
   const [name, said = ''] = entry.split('=');
   const { rest: text, trade, fight } = deedsFromText(said);
   const call = nameFromText(text);
-  return { author: `${prefix}-${name}`, name, at: `${date}T00:00:${String(i).padStart(2, '0')}Z`, wants: wantsFromText(text), ...(call ? { call } : {}), ...(complainsFromText(text) ? { complains: true } : {}), ...(giveFromText(text) ? { give: giveFromText(text) } : {}), ...(buyFromText(text) ? { buy: buyFromText(text) } : {}), ...(headingFromText(text) ? { heading: headingFromText(text) } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}) };
+  return { author: `${prefix}-${name}`, name, at: `${date}T00:00:${String(i).padStart(2, '0')}Z`, wants: jobsFromText(said), ...(call ? { call } : {}), ...(complainsFromText(text) ? { complains: true } : {}), ...(giveFromText(text) ? { give: giveFromText(text) } : {}), ...(buyFromText(text) ? { buy: buyFromText(text) } : {}), ...(headingFromText(text) ? { heading: headingFromText(text) } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}) };
 };
 
 /** state/blocked.json: { "names": ["SomeName"], "authors": ["UC..."] } — names never to show. */

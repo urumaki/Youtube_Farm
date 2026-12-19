@@ -146,7 +146,7 @@ const L = {
     // owner 2026-12-19: the timed events (src/sim/happenings.js): what is there, the command and the days; then the end of the camp
     passing: ['A merchant caravan is resting on our road, for three days only! Comment trade, with an exclamation mark in front, for twenty gold!', 'Merchants on the road! They leave in three days. Comment exclamation mark trade, and earn twenty gold!'],
     traders: ['Traders from far away, with goods nobody here has seen! Three days only: comment trade, with an exclamation mark in front!', 'Far traders lay out their goods! For three days, comment exclamation mark trade, and strike a bargain!'],
-    banditcamp: ['Bandits are camping by our road! We have four days to drive them out: comment fight, with an exclamation mark in front!', 'A bandit camp by the road! Every comment makes us stronger. Comment exclamation mark fight, and join the raid!'],
+    banditcamp: ['Tents, a fire, and stolen chests! We have four days to drive them out: comment fight, with an exclamation mark in front!', 'A bandit camp by the road! Every comment makes us stronger. Comment exclamation mark fight, and join the raid!'],
     banditcamp_raid: [(s) => (s.won ? 'The kingdom storms the camp... and the bandits run for their lives! Gold for everyone who fought!' : 'The kingdom storms the camp... and it is empty! The bandits got away. Next time, we need more fighters!')],
     pardon_gold: ['So the King pardons them all, and gives each of them one hundred gold!', 'Forgiven by the King, and one hundred gold each to make up for it!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],

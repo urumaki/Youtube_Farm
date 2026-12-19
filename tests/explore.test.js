@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ZONES, countMiles, openDirections, exploreCard, discover } from '../src/sim/explore.js';
-import { headingFromText } from '../src/sim/requests.js';
+import { headingFromText, jobsFromText, wantsFromText } from '../src/sim/requests.js';
+import { buyLevel } from '../src/sim/levels.js';
 import { advance, planDay } from '../src/sim/simulate.js';
 import { migrate } from '../src/sim/state.js';
 import { pickStory, STORIES } from '../src/sim/stories.js';
@@ -208,7 +209,6 @@ test('through advance: a commenter whose villager is an Explorer walks 3 miles, 
 });
 
 test('the Explorer, by request: the words, nothing before 2027-01-02, never drawn', async () => {
-  const { wantsFromText } = await import('../src/sim/requests.js');
   const { JOBS, jobFor } = await import('../src/sim/tiers.js');
   const { VARIANTS } = await import('../src/sim/scenes.js');
   for (const t of ['can I be an explorer', 'pathfinder', 'trailblazer', 'adventurer please', 'I want to be a cartographer', 'map maker', 'mapmaker', 'esploratore', 'cartografo'])
@@ -453,4 +453,21 @@ test('the map with all twelve: no name on another name, a drawing, the river or 
     assert.ok(!near(river, a.ink, 8) && !near(wall, a.ink, 10), `the drawing of ${a.id} on the river or the wall`);
     for (const b of boxes) if (b !== a) assert.ok(!meet(a.ink, b.ink, 0), `the drawings of ${a.id} and ${b.id}`);
   }
+});
+
+// ---- the commands and the jobs (found by the last review) ---------------------------------------------------------------------
+test('beside "!trade", "!fight" or a direction only words that ask outright for a job do', () => {
+  for (const t of ['!trade with the traders please', 'I would like to !trade with the merchants', '!fight the bandits at the docks, I am ready', '!south please, I want fish',
+    'I want the explorers to go !north', '! fight the bandits in the tavern', '!trade', 'I want to be strong and !fight the bandits at the docks', '!fight !trade !north'])
+    assert.deepEqual(jobsFromText(t), [], t);
+  for (const [t, job] of [['!trade make me a baker', 'baker'], ['Can I be a guard? !north', 'guard'], ['!fight! I want to become a blacksmith', 'blacksmith'], ['!east, I want to be an explorer', 'explorer'], ['!north voglio diventare un fabbro', 'blacksmith']])
+    assert.deepEqual(jobsFromText(t), [job], t);
+  for (const t of ['can I work at the tavern?', 'baker', 'I want fish', 'the merchants are great']) assert.deepEqual(jobsFromText(t), wantsFromText(t), t); // no command: as ever
+});
+
+test('no gold for a level the Explorers do not have', () => {
+  const s = { day: 90, villagers: [{ job: 'explorer' }, { job: 'guard' }], names: { 0: { name: 'A', author: 'a', job: 'explorer' }, 1: { name: 'B', author: 'b', job: 'guard' } }, coins: { a: { gold: 500, videos: [] }, b: { gold: 500, videos: [] } } };
+  assert.equal(buyLevel(s, 0, 'a'), 0);
+  assert.equal(s.coins.a.gold, 500);
+  assert.equal(buyLevel(s, 1, 'b'), 1);
 });

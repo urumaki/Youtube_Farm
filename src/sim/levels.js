@@ -45,6 +45,7 @@ export const HAS_LADDER = new Set(['guard', 'blacksmith', 'farmer', 'baker', 'me
 export function buyLevel(s, id, author) {
   const n = s.names?.[id];
   if (!n || n.levelDay === s.day) return 0;
+  if (ladderJob(s, id) === 'explorer') return 0; // no levels for the Explorers yet (owner 2026-12-19's design): no gold taken for nothing
   const next = levelOf(s, id) + 1;
   if (next > LEVEL_MAX || goldOf(s, author) < levelPrice(next)) return 0;
   spend(s, author, levelPrice(next));

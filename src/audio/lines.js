@@ -36,10 +36,11 @@ export const CARAVAN_QUIET = [
 ]
 
 // over the shot of a villager who got the job they asked for today
+const a = (j) => `${/^[aeiou]/i.test(j) ? 'an' : 'a'} ${j}`; // ("an explorer")
 export const WISH = [
-  (j) => `This one asked to be a ${j}. Done!`,
-  (j) => `Wanted to be a ${j}? Wish granted!`,
-  (j) => `A ${j}, as requested!`,
+  (j) => `This one asked to be ${a(j)}. Done!`,
+  (j) => `Wanted to be ${a(j)}? Wish granted!`,
+  (j) => `${a(j).replace(/^a/, 'A')}, as requested!`,
 ];
 
 export const WORK = {

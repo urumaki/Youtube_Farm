@@ -2,7 +2,7 @@
 // commentThreads.list with the same API key as the subscriber count). Never throws.
 import { DEFAULT_HANDLE } from './youtube.js';
 import { VIDEO_RE } from '../sim/coins.js';
-import { asksFromText, voteFromText, wantsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, pieFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, headingFromText, deedsFromText, answerFromText, plainText } from '../sim/requests.js';
+import { asksFromText, voteFromText, jobsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, pieFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, headingFromText, deedsFromText, answerFromText, plainText } from '../sim/requests.js';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 // Everything in a comment is untrusted: the author id and time are checked for their shape, the display name
@@ -59,7 +59,7 @@ export async function fetchCommenters({ apiKey, handle = DEFAULT_HANDLE, channel
         const likes = Number.isSafeInteger(c.likeCount) && c.likeCount >= 0 ? c.likeCount : 0;
         // owner 2026-11-25: the video the comment is on (its id only), for the gold coins (src/sim/coins.js)
         const video = typeof th.snippet?.videoId === 'string' && VIDEO_RE.test(th.snippet.videoId) ? th.snippet.videoId : null;
-        out.push({ author, name: String(c.authorDisplayName ?? '').slice(0, 100), at, likes, ...(video ? { video } : {}), wants: wantsFromText(text), asks: asksFromText(text), ...(call ? { call } : {}), ...(complains ? { complains } : {}), ...(rebel ? { rebel } : {}), ...(brawl ? { brawl } : {}), ...(pie ? { pie } : {}), ...(join ? { join } : {}), ...(vote ? { vote } : {}), ...(give ? { give } : {}), ...(buy ? { buy } : {}), ...(upgrade ? { upgrade } : {}), ...(heading ? { heading } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}), ...(answers.length ? { answers } : {}) });
+        out.push({ author, name: String(c.authorDisplayName ?? '').slice(0, 100), at, likes, ...(video ? { video } : {}), wants: jobsFromText(rest), asks: asksFromText(text), ...(call ? { call } : {}), ...(complains ? { complains } : {}), ...(rebel ? { rebel } : {}), ...(brawl ? { brawl } : {}), ...(pie ? { pie } : {}), ...(join ? { join } : {}), ...(vote ? { vote } : {}), ...(give ? { give } : {}), ...(buy ? { buy } : {}), ...(upgrade ? { upgrade } : {}), ...(heading ? { heading } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}), ...(answers.length ? { answers } : {}) });
       }
       pageToken = body.nextPageToken;
       if (older || !pageToken) break;

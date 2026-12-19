@@ -14,14 +14,14 @@ comment text is read once to spot a job request ("can I work at the tavern?") or
 Violet"), or a note that you could not find your villager ("I can't see myself", so you are shown in the
 next video), and is then discarded: only the resulting job, name and the day of that note are stored, never the text.
 The day you last commented is stored too, and when your villager stands trial in the video, the number of likes on your
-comment (a number YouTube shows with every public comment) is kept until the verdict the next day. The direction you ask the Explorers to walk ("!north", "!east", "!south" or "!west") is kept with the public channel ID until the next discovery, and nothing else of the comment. While a timed event lasts (a caravan, a bandit camp), that you wrote its command ("!trade" or "!fight") is kept with the public channel ID until the event is over. Names that are offensive are skipped. To have your name removed, reply to any
+comment (a number YouTube shows with every public comment) is kept until the verdict the next day. The direction you ask the Explorers to walk ("!north", "!east", "!south" or "!west") is kept with the public channel ID, and nothing else of the comment; it counts until the next discovery. While a timed event lasts (a caravan, a bandit camp), that you wrote its command ("!trade" or "!fight") is kept with the public channel ID; it counts until the event is over. Names that are offensive are skipped. To have your name removed, reply to any
 video asking for it or contact the channel: it is added to a block list and disappears from the next
 video. From time to time the owner also reads the public comments of a video, as any viewer can, sometimes with the help
 of an AI assistant (Anthropic's Claude), to decide what to build next and to find comments the tool misread; nothing from
 them is stored. No other data about viewers or subscribers is accessed or stored.
 
-**What it stores.** The daily subscriber number, the simulated kingdom state (including the names
-above) and the IDs of uploaded videos, in the project repository. OAuth credentials are kept only in the owner's local `.env` file
+**What it stores.** The daily subscriber number, the simulated kingdom state of every day (including the names,
+public channel IDs, directions and commands above; the copies of past days stay in the repository, which is public) and the IDs of uploaded videos, in the project repository. OAuth credentials are kept only in the owner's local `.env` file
 and in encrypted GitHub Actions secrets; they are never shared with anyone.
 
 **Third parties.** Data is sent only to Google/YouTube through YouTube API Services; the text of public comments the owner

@@ -474,6 +474,18 @@ export function deedsFromText(text) {
   return { rest: t.replace(DEED_RE, ' '), trade: said.has('trade'), fight: said.has('fight') };
 }
 
+// a sentence round one of the new commands ("!trade with the traders please", "!fight the bandits at the docks", "!south please, I
+// want fish") names trades and places without asking for them: beside a command only words that ask outright for a job do, and only
+// up to the end of their sentence or the next command
+const OUTRIGHT = /\b(?:(?:make|turn|call)\s+me|(?:can|could|may)\s+i\s+(?:please\s+)?(?:be|become|work)|let\s+me\s+(?:be|work)|(?:want|wish|like|love|hope)\s+to\s+(?:be|become|work)|wanna\s+(?:be|become)|(?:change|switch)\s+(?:my\s+job\s+)?(?:in)?to|job\s+(?:of|as)|(?:voglio|vorrei|posso)\s+(?:essere|diventare|fare|lavorare))\b[^.!?\n]*/giu;
+
+/** The jobs a whole comment asks for (its "!answer" taken out already), whatever commands it has. */
+export function jobsFromText(text) {
+  const { rest, trade, fight } = deedsFromText(text);
+  if (!trade && !fight && !headingFromText(text)) return wantsFromText(rest);
+  return [...new Set((plainText(text).replace(/[’‘]/g, "'").match(OUTRIGHT) || []).flatMap(wantsFromText))];
+}
+
 /** The item a comment buys ("!buy sign"), or null. */
 export function buyFromText(text) {
   return BUY_RE.test(plainText(text)) ? 'sign' : null;
