@@ -64,6 +64,7 @@ export const TRIAL_CHARGES = {
   miner: [['digging a tunnel under their cellar', []]], librarian: [['shushing them at their own wedding', []]],
   prisoner: [['slipping out of the dungeon to eat their dinner, then slipping back in', ['guard']]],
   mercenary: [['charging them a silver coin to walk them home', ['merchant']]],
+  explorer: [['leading the whole village down a shortcut that ended in their cabbage patch', ['farmer']]],
   messenger: [['delivering their love letter to the wrong house', []]], sweeper: [['sweeping all the dust into their doorway', []]],
   diplomat: [['promising their cow to a foreign envoy', ['farmer']]],
   physicist: [['rolling a bronze ball down a ramp straight into their market stall', ['merchant', 'cook', 'butcher']]], bailiff: [['locking them out of the Hall of Justice by mistake', []]],

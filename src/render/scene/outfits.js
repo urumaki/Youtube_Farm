@@ -154,6 +154,9 @@ const OUTFITS = {
   messenger: (O, M) => [HATS.beret(O, M.clothRed), satchel(O.leather)],
   // owner 2026-12-14: the mercenary in a dark hood over a mail collar, a purse for his pay
   mercenary: (O, M) => [HATS.hood(O, O.black), [...mailCollar(O), ...purse(M.gold)]],
+  // owner 2026-12-19: the Explorer in a hood and a long brown travel cloak, a leather satchel at the hip (the staff is held, leaned or slung
+  // in each scene, work.js)
+  explorer: (O) => [HATS.hood(O, O.brown), [[boxGeo(0.48, 0.86, 0.035).rotateX(0.1).translate(0, 0.36, -0.3), O.brown], ...satchel(O.leather)]],
   sweeper: (O) => [HATS.knit(O, O.grey), apron(O.canvas)],
   diplomat: (O, M) => [HATS.wideFelt(O, O.navy), chain(O, M.gold), O.navy],
   // owner 2026-11-15: the Physicist in a dark teal cap and robe

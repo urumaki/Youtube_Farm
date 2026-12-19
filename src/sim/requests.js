@@ -15,6 +15,9 @@ const KEYWORDS = [
   [/tavern|\binn\b|innkeeper|bar\s*keep|bartender|taverna|\boste\b|\bpub\b/, 'innkeeper'],
   // owner 2026-12-14: the mercenary is a job of its own (before, a guard): a sellsword, a sword for hire, a soldier of fortune
   [/mercenar|\bsell\s*-?\s*swords?\b|\bswords?\s*(for|to)\s*hire|\bhired?\s*(sword|blade)s?\b|soldiers?\s*of\s*fortune|\bventurier|\bcondottier|\blandsknecht/, 'mercenary'],
+  // owner 2026-12-19: the Explorer, by request (src/sim/explore.js; asked for before 2027-01-02 it asks for nothing): an explorer, a
+  // pathfinder, a trailblazer, an adventurer, a cartographer, a map maker; "explore the map" is no job, and a scout is still a guard
+  [/\bexplorers?\b|\bpathfinder|\btrail\s*-?\s*blazer|\badventurer|\bcartograph|\bmap\s*-?\s*makers?\b|esploratore|esploratrice|cartograf/, 'explorer'],
   [/warrior|\bfighter|\bsword|\bwarlord|guerrier|combattent|spadaccin/, 'guard'],
   [/\bbeggar|\bbegger|\bdrunk|\bdrink|sit all day|mendicant|ubriac|homeless|senza\s*tetto|vagabond|\btramp\b|\bhobo/, 'beggar'],
   [/weirdo|\bweird\b|\bfool\b|\bdumb\s+(person|guy|man|one|villager)\b|crazy(?!\s+(begg|drunk|hobo|tramp))|lunatic|\bscemo|\bmatto|\bidiot|nitwit/, 'jester'],

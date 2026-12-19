@@ -330,6 +330,8 @@ export function legIK(P, feet) {
 // a soft round dot, so particles are not drawn as squares (made once, in the browser only)
 let dotTexture = null;
 let horseCoat = null; // the stablehand's brown horse
+let muleCoat = null; // the Explorer's mule
+let parchmentMat = null; // the Explorer's chart
 let mineDark = null, rockMat = null; // the miner's mine mouth and rough rock
 let herbPurple = null; // the physician's lavender
 let honeyMaterial = null; // the beekeeper's honey and combs
@@ -550,6 +552,12 @@ JOB_SCENES['judge:verdict'] = { period: 4.4, raise: -2.75, down: -0.45, bend: -0
 JOB_SCENES.mercenary = { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'sword', props: 'goodscart', left: -0.6, look: true };
 JOB_SCENES['mercenary:escort'] = JOB_SCENES.mercenary;
 JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'sword', hood: false, wrist: 2.6 }; // the blade laid forward on the stone's top
+// owner 2026-12-19, the Explorer (by request; src/sim/explore.js): draws the chart at a table, ties a pack on his mule, looks out from a rise
+// with a hand over his eyes (the staff in the other). Nothing magic, no spyglass: the chart is a parchment with drawn lines
+JOB_SCENES.explorer = { period: 1.4, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: 'quill', props: 'chartdesk', smooth: true, left: -1.05, chart: true };
+JOB_SCENES['explorer:chart'] = JOB_SCENES.explorer;
+JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, radius: 7.4 };
+JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 7 };
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
 JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 10 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
@@ -645,6 +653,14 @@ export function toolGeo(kind, M) {
   } else if (kind === 'sword') {
     add(boxGeo(0.05, 0.9, 0.015).translate(0, 0.45, 0.1), iron);
     add(boxGeo(0.2, 0.04, 0.04).translate(0, 0, 0.1), M.gold);
+  } else if (kind === 'quill') { // the Explorer's pen: the shaft from the fist, the nib forward and down onto the parchment, the feather up behind
+    add(cylGeo(0.008, 0.012, 0.223, 5).rotateX(0.343).translate(0, -0.055, -0.0175), M.clothIvory);
+    add(new THREE.SphereGeometry(0.03, 6, 5).scale(0.5, 3.2, 0.9).rotateX(0.343).translate(0, 0.135, 0.051), M.clothIvory); // the feather
+    add(new THREE.ConeGeometry(0.01, 0.05, 5).rotateX(0.343 + Math.PI).translate(0, -0.1835, -0.0635), M.iron); // the nib
+  } else if (kind === 'staff') { // a walking staff with an iron ferrule, as tall as he is; the fist a third of the way up
+    add(cylGeo(0.026, 0.03, 1.95, 7).translate(0, 0.05, 0.02), M.wood);
+    add(cylGeo(0.034, 0.034, 0.07, 7).translate(0, -0.9, 0.02), M.iron);
+    add(cylGeo(0.036, 0.036, 0.05, 7).translate(0, 0.0, 0.02), M.woodDark); // a leather grip
   } else if (kind === 'tankard') {
     add(cylGeo(0.095, 0.09, 0.24, 12).translate(0, -0.02, 0.12), M.wood);
     add(cylGeo(0.098, 0.098, 0.035, 12).translate(0, 0.115, 0.12), M.clothIvory); // foam
@@ -1820,6 +1836,73 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       });
       return new THREE.Vector3(0, 1.2, 0);
     }
+    case 'chartdesk': { // owner 2026-12-19, the Explorer's table: a parchment with drawn lines (a coast, hills, a river, a route that grows, a compass), ink, dividers, a rolled chart, his staff against the end
+      add(boxGeo(1.3, 0.07, 0.75).translate(0, 0.8, 0.65), M.wood);
+      for (const x of [-0.55, 0.55]) add(boxGeo(0.08, 0.8, 0.65).translate(x, 0.4, 0.65), M.woodDark);
+      const skin = (parchmentMat ??= new THREE.MeshStandardMaterial({ color: '#dfc98f', roughness: 0.9 })); // parchment, not paper
+      add(boxGeo(1.0, 0.012, 0.6).translate(0.1, 0.846, 0.62), skin);
+      for (const x of [-0.4, 0.6]) add(cylGeo(0.022, 0.022, 0.62, 8).rotateX(Math.PI / 2).translate(x, 0.858, 0.62), skin); // the rolled ends
+      const ink = (x1, z1, x2, z2, mat = M.woodDark, w = 0.016) => add(boxGeo(Math.hypot(x2 - x1, z2 - z1) + w * 0.6, 0.004, w).rotateY(-Math.atan2(z2 - z1, x2 - x1)).translate((x1 + x2) / 2 + 0.12, 0.854, (z1 + z2) / 2), mat);
+      const coast = [[-0.46, 0.84], [-0.36, 0.75], [-0.27, 0.77], [-0.18, 0.66], [-0.2, 0.57], [-0.1, 0.5], [0.04, 0.52], [0.14, 0.43]];
+      for (let i = 1; i < coast.length; i++) ink(...coast[i - 1], ...coast[i]);
+      const river = [[0.05, 0.9], [0.12, 0.78], [0.08, 0.68], [0.18, 0.6]];
+      for (let i = 1; i < river.length; i++) ink(...river[i - 1], ...river[i], M.clothBlue, 0.014);
+      for (const [x, z] of [[-0.05, 0.76], [0.0, 0.8], [0.27, 0.72], [0.33, 0.66]]) add(new THREE.ConeGeometry(0.035, 0.05, 5).translate(x + 0.12, 0.88, z), M.stone); // hills drawn in relief
+      // the route: dots that come one after another as he draws on
+      const dots = [[-0.3, 0.64], [-0.24, 0.6], [-0.15, 0.66], [-0.06, 0.64], [0.03, 0.6], [0.1, 0.66], [0.2, 0.7], [0.28, 0.6]].map(([x, z]) => add(cylGeo(0.016, 0.016, 0.006, 8).translate(x + 0.12, 0.856, z), M.clothRed));
+      anim.push((t) => { const n = Math.floor((t * 0.8) % (dots.length + 3)); dots.forEach((d, i) => { d.visible = i < n; }); });
+      add(new THREE.TorusGeometry(0.06, 0.006, 4, 16).rotateX(Math.PI / 2).translate(0.47, 0.856, 0.8), M.woodDark); // the compass rose
+      ink(0.35, 0.72, 0.35, 0.88, M.woodDark, 0.008); ink(0.27, 0.8, 0.43, 0.8, M.woodDark, 0.008);
+      add(cylGeo(0.05, 0.06, 0.08, 8).translate(0.55, 0.88, 0.45), M.iron); // the inkpot
+      for (const s of [-1, 1]) add(boxGeo(0.012, 0.012, 0.2).rotateY(s * 0.28).translate(-0.56 + s * 0.04, 0.85, 0.5), M.iron); // the dividers
+      add(cylGeo(0.045, 0.045, 0.42, 8).rotateZ(Math.PI / 2).translate(-0.4, 0.89, 0.93), M.clothIvory); // a rolled chart
+      add(cylGeo(0.03, 0.03, 0.2, 6).translate(0.55, 0.94, 0.88), M.clothIvory); // the candle
+      add(new THREE.ConeGeometry(0.025, 0.07, 6).translate(0.55, 1.08, 0.88), M.flame);
+      add(cylGeo(0.026, 0.03, 1.9, 7).rotateX(-0.12).translate(0.82, 0.95, 0.9), M.wood); // his staff, leaning against the table's end
+      return new THREE.Vector3(0, 0.88, 0.55);
+    }
+    case 'muleload': { // owner 2026-12-19, the Explorer's mule, side on in front of him: a pack saddle, two bags, a bedroll and a map case, a strap to pull tight
+      const mule = new THREE.Group();
+      mule.position.set(0, 0, 1.05);
+      mule.rotation.y = -Math.PI / 2; // its nose to -x (toward the camera), the near flank to him
+      mule.scale.setScalar(0.82);
+      holder.add(mule);
+      const coat = (muleCoat ??= new THREE.MeshStandardMaterial({ color: '#7a6a58', roughness: 0.9 }));
+      const H = horseModel(coat, { mane: new THREE.MeshStandardMaterial({ color: '#3b2f27', roughness: 0.95 }) }); // horse.js
+      mule.add(H.g);
+      for (const s of [-1, 1]) H.head.add(Object.assign(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.32, 6).scale(1, 1, 0.55).rotateZ(-s * 0.28).translate(s * 0.075, 0.3, -0.05), coat), { castShadow: true })); // a mule's long ears
+      const put = (geo, mat) => Object.assign(new THREE.Mesh(geo, mat), { castShadow: true, receiveShadow: true });
+      const pack = new THREE.Group();
+      H.body.add(pack);
+      const padd = (geo, mat) => { const m = put(geo, mat); pack.add(m); return m; };
+      padd(boxGeo(0.62, 0.05, 1.0).translate(0, 1.63, 0), M.clothRed); // the blanket over the back
+      for (const s of [-1, 1]) padd(boxGeo(0.04, 0.4, 1.0).rotateZ(s * 0.18).translate(s * 0.3, 1.43, 0), M.clothRed);
+      for (const z of [-0.3, 0.3]) padd(boxGeo(0.66, 0.05, 0.07).translate(0, 1.69, z), M.woodDark); // the pack saddle's bars
+      for (const s of [-1, 1]) { // a bag each side
+        padd(boxGeo(0.22, 0.46, 0.9).translate(s * 0.44, 1.3, 0), M.hay);
+        padd(boxGeo(0.23, 0.07, 0.92).translate(s * 0.44, 1.55, 0), M.woodDark); // its flap
+      }
+      padd(cylGeo(0.12, 0.12, 0.9, 10).rotateZ(Math.PI / 2).translate(0, 1.82, -0.12), M.clothBlue); // the bedroll across the top
+      padd(cylGeo(0.022, 0.026, 1.7, 6).rotateX(Math.PI / 2).translate(0.17, 1.74, 0.25), M.wood); // his staff, slung along the top
+      padd(cylGeo(0.05, 0.05, 0.5, 8).rotateX(Math.PI / 2).rotateZ(-0.2).translate(-0.58, 1.43, 0), M.woodDark).userData.touch = true; // the map case on the near bag
+      for (const z of [-0.2, 0.2]) { padd(boxGeo(0.03, 0.5, 0.09).translate(-0.31, 1.0, z), M.woodDark); padd(boxGeo(0.03, 0.5, 0.09).translate(0.31, 1.0, z), M.woodDark); } // the girths under the belly
+      const near = padd(boxGeo(0.03, 0.36, 0.08).translate(0, -0.18, 0), M.woodDark); // the strap he pulls tight, hanging from the near bag
+      near.position.set(-0.56, 1.58, -0.34); near.userData.touch = true;
+      holder.userData.pack = { strap: near };
+      anim.push((t) => {
+        H.head.rotation.x = 0.08 * Math.sin(t * 0.7) + 0.05; H.tail.rotation.x = 0.12 * Math.sin(t * 1.6);
+        H.legs[2].rotation.x = 0.05 * Math.max(0, Math.sin(t * 0.5)); // shifts a foot now and then
+      });
+      return new THREE.Vector3(0.1, 1.2, 0.72);
+    }
+    case 'rise': { // owner 2026-12-19, the Explorer's lookout: a grassy rise with stones and a cairn, he stands on top (cfg.lookout lifts him)
+      const mound = new THREE.LatheGeometry([[1.6, 0], [1.35, 0.1], [0.95, 0.27], [0.55, 0.34], [0.001, 0.34]].map(([r, y]) => new THREE.Vector2(r, y)), 20);
+      add(mound, M.dirt);
+      add(cylGeo(0.62, 0.7, 0.02, 16).translate(0, 0.335, 0), M.greens); // grass on top, where he stands
+      for (const [x, z, r, y] of [[-0.9, 0.5, 0.2, 0.18], [0.95, -0.2, 0.17, 0.2], [0.6, 0.75, 0.13, 0.12], [-0.35, -0.8, 0.18, 0.22]]) add(new THREE.SphereGeometry(r, 8, 6).scale(1.2, 0.7, 1).translate(x, y, z), M.stone);
+      for (const [r, y] of [[0.2, 0.4], [0.15, 0.58], [0.1, 0.72]]) add(new THREE.SphereGeometry(r, 8, 6).scale(1.1, 0.7, 1).translate(0.4, y, -0.5), M.stoneDark); // a cairn on the far side
+      return new THREE.Vector3(0, 0.34, 0.5);
+    }
     case 'mapdesk': { // a table with a map of the kingdom, a candle, a little stack of letters with a seal
       add(boxGeo(1.3, 0.07, 0.75).translate(0, 0.8, 0.65), M.wood);
       for (const x of [-0.55, 0.55]) add(boxGeo(0.08, 0.8, 0.65).translate(x, 0.4, 0.65), M.woodDark);
@@ -2247,7 +2330,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   // Owner 2026-11-25: a clock with some life in it. Every stroke a little longer or shorter and a little higher or lower, and now and
   // then a pause after a stroke (a hand to the brow, a stretch of the back, a look round). Strokes, particles and sounds follow it.
   const LIVE = !cfg.once && !cfg.archer && !cfg.errand && !cfg.adit && !cfg.sleep && !cfg.carry && !cfg.dance && !cfg.juggle && !cfg.net
-    && !cfg.lute && !cfg.flute && !cfg.read && !cfg.drink && !cfg.wave && !cfg.haul && !cfg.look;
+    && !cfg.lute && !cfg.flute && !cfg.read && !cfg.drink && !cfg.wave && !cfg.haul && !cfg.look && !cfg.pack && !cfg.lookout;
   const STRIKE = LIVE && !cfg.push && !cfg.smooth && !cfg.stir && !cfg.sweep;
   let cyc = null;
   if (LIVE) {
@@ -2494,6 +2577,29 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         });
       }
       if (cfg.look) P.root.rotation.y = 0.5 * Math.sin(t * 0.8);
+      if (cfg.chart) {
+        // the pen runs over the parchment, a stroke each way; the other hand holds it flat (the clock's pauses look up from it)
+        P.r.g.rotation.z = 0.1 * Math.sin(c * Math.PI * 3) + 0.04;
+      }
+      if (cfg.pack) {
+        // owner 2026-12-19: both hands on the straps of the pack, hauling the cinch tight: lean back, pull, ease, again
+        const pull = 0.5 + 0.5 * Math.sin(c * Math.PI * 2);
+        P.body.rotation.set(0.28 - 0.14 * pull, -0.08, 0);
+        // (the arm angles that put the hands on the bag's strap, solved for the mule's place: pull 0 hands high and close, 1 low and out)
+        P.r.g.rotation.set(lerp(-0.24, -0.44, pull), 0, lerp(0, 0.02, pull)); P.r.elbow.rotation.x = lerp(-1.9, -0.98, pull);
+        P.l.g.rotation.set(lerp(-0.34, -0.68, pull), 0, lerp(0.06, 0.08, pull)); P.l.elbow.rotation.x = lerp(-1.6, -0.56, pull);
+      }
+      if (cfg.lookout) {
+        // on the rise, the staff planted in the right hand; the left hand goes up over the eyes to look far, comes down, and he
+        // turns slowly along the horizon (owner 2026-12-19: the hand beside the face, never through it)
+        const sh = ease(THREE.MathUtils.clamp(0.5 + 0.9 * Math.sin(c * Math.PI * 2 - 0.6), 0, 1));
+        P.root.position.y = 0.34;
+        P.root.rotation.y = -0.6 + 0.4 * Math.sin(c * Math.PI) + 0.1 * Math.sin(t * 1.3); // (turning along the horizon, his face to the camera's side)
+        P.r.g.rotation.set(-0.25, 0, 0.08); P.r.elbow.rotation.x = -0.2;
+        P.l.g.rotation.set(lerp(-0.15, -1.56, sh), 0, lerp(0.08, 0.47, sh)); P.l.elbow.rotation.x = lerp(-0.15, -1.34, sh);
+        P.body.rotation.set(0.03 + 0.07 * sh, 0, 0);
+        nod(P, 0.04 - 0.12 * sh);
+      }
       if (cfg.sway) P.root.rotation.z = 0.06 * Math.sin(t * 1.3);
       if (cfg.dance) {
         // flapping, hopping and spinning: the town weirdo

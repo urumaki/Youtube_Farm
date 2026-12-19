@@ -232,6 +232,7 @@ export function advance(prev, { subscribers, date, source = 'api', commenters = 
   diff.population = target;
   diff.next = nextGoal(target, s.unlockedTiers); // (before the plan: the day's problem counts the villagers short of it)
   planDay(s, prev, diff);
+  if (diff.exploreBefore) diff.explore = exploreCard(s); // after the plan: a zone paid today is no longer in the miles
   return { state: s, diff };
 }
 
@@ -394,7 +395,8 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
       for (const k of ['accused', 'accuser']) if (parties[k] && c.author === parties[k]) s.trialLikes[k] = Math.max(s.trialLikes[k] ?? 0, likes);
     }
     // owner 2026-11-13: a job only some commenters may have (the Diplomat, tiers.js `only`) is no request from anyone else
-    const said = (Array.isArray(c.wants) ? c.wants : []).filter((j) => typeof j === 'string' && (j === ARCHER || j === CRAFTSMAN || Object.hasOwn(JOBS, j)) && (j === ARCHER || j === CRAFTSMAN || !JOBS[j].only || JOBS[j].only.includes(c.author)));
+    // owner 2026-12-19: nobody asks to be an Explorer before the miles start (src/sim/explore.js)
+    const said = (Array.isArray(c.wants) ? c.wants : []).filter((j) => typeof j === 'string' && (j !== 'explorer' || exploreOn(s.date)) && (j === ARCHER || j === CRAFTSMAN || Object.hasOwn(JOBS, j)) && (j === ARCHER || j === CRAFTSMAN || !JOBS[j].only || JOBS[j].only.includes(c.author)));
     // "craftsman": the carpenter, but nothing for a villager who is a craftsman already (owner 2026-11-25)
     const craftsman = () => { const v = villagerOf(c.author); return v !== undefined && CRAFTS.includes(jobBefore[v]); };
     const wants = [...new Set(said.flatMap((j) => (j === CRAFTSMAN ? (craftsman() ? [] : ['carpenter']) : [j])))];

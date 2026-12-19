@@ -97,6 +97,9 @@ export const JOBS = {
   // owner 2026-12-14, by request (a sellsword, asked for in the comments): a sword for hire who guards the merchants' carts on the
   // road, sharpens his blade and drills at the straw dummy; nobody gets hurt
   mercenary: { label: 'Mercenary', color: '#5c4a3a', requestOnly: true },
+  // owner 2026-12-19, by request (an explorer, a pathfinder, a cartographer; asked for from 2027-01-02, src/sim/explore.js): the
+  // commenters' miles count 3 when their villager is an Explorer; draws the chart, loads the mule, looks out from a rise
+  explorer: { label: 'Explorer', color: '#5b6b3a', requestOnly: true },
   // owner 2026-11-13: the kingdom's one Diplomat, only the commenter who asked for it day after day (`only`: their channel ids)
   diplomat: { label: 'Diplomat', color: '#1f5a5a', requestOnly: true, only: ['UC4EhWDIDSVx1mVTSKQk03gw'] },
   // owner 2026-11-15: the kingdom's one Physicist, only the commenter who asked for it day after day (before, a scholar)

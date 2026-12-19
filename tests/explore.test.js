@@ -2,10 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ZONES, countMiles, openDirections, exploreCard } from '../src/sim/explore.js';
+import { ZONES, countMiles, openDirections, exploreCard, discover } from '../src/sim/explore.js';
 import { headingFromText } from '../src/sim/requests.js';
-import { advance } from '../src/sim/simulate.js';
+import { advance, planDay } from '../src/sim/simulate.js';
 import { migrate } from '../src/sim/state.js';
+import { pickStory, STORIES } from '../src/sim/stories.js';
+import { setProblem, STORY_PROBLEMS } from '../src/sim/problem.js';
+import { buildScript } from '../src/audio/narration.js';
+import { metadata } from '../src/publish/index.js';
+import { rng } from '../src/sim/prng.js';
 
 const fresh = () => ({ miles: 0, since: 70, votes: {}, found: [] });
 const saved = migrate(JSON.parse(fs.readFileSync(new URL('../state/history/2026-12-18.json', import.meta.url))).state);
@@ -43,14 +48,6 @@ test('through advance: nothing before 2027-01-02; a blocked author walks nothing
 });
 
 // ---- Task 2: a discovery is the day's story ----------------------------------------------------------------------------------
-import { discover } from '../src/sim/explore.js';
-import { pickStory, STORIES } from '../src/sim/stories.js';
-import { planDay } from '../src/sim/simulate.js';
-import { setProblem, STORY_PROBLEMS } from '../src/sim/problem.js';
-import { buildScript } from '../src/audio/narration.js';
-import { metadata } from '../src/publish/index.js';
-import { rng } from '../src/sim/prng.js';
-
 const SEED = 7;
 const DECREES = Object.fromEntries(Object.entries(STORIES).filter(([, s]) => s.once).map(([k]) => [k, 1])); // (read already: they come before a zone)
 const JOBS4 = ['guard', 'explorer', 'baker', 'explorer', 'explorer', 'explorer', 'explorer', 'hunter'];
@@ -196,4 +193,52 @@ test('the day planned again, or rendered again: the same zone, the miles spent o
 test('a "!" counts as the vote only at the start or after a space', () => {
   for (const [t, d] of [["Let's go north! South is nicer", null], ['wow!east', null], ['go ! West please', 'west'], ['!North !south', 'south'], ['!east', 'east']])
     assert.equal(headingFromText(t), d, t);
+});
+
+// ---- Task 3: the Explorer ----------------------------------------------------------------------------------------------------
+test('through advance: a commenter whose villager is an Explorer walks 3 miles, the others 1', () => {
+  const s0 = structuredClone(saved);
+  const [id] = Object.keys(s0.names);
+  s0.names[id].job = 'explorer'; s0.villagers[id].job = 'explorer';
+  const author = s0.names[id].author, other = Object.values(s0.names).find((n) => n.author !== author).author;
+  s0.explore = { miles: 0, since: saved.day, votes: {}, found: [] };
+  const r = advance(s0, { subscribers: saved.subscriberCount, date: '2027-01-05', source: 'test',
+    commenters: [author, other].map((a, i) => ({ author: a, name: a, at: `2027-01-05T00:00:0${i}Z`, wants: [] })) });
+  assert.equal(r.state.explore.miles, 4);
+});
+
+test('the Explorer, by request: the words, nothing before 2027-01-02, never drawn', async () => {
+  const { wantsFromText } = await import('../src/sim/requests.js');
+  const { JOBS, jobFor } = await import('../src/sim/tiers.js');
+  const { VARIANTS } = await import('../src/sim/scenes.js');
+  for (const t of ['can I be an explorer', 'pathfinder', 'trailblazer', 'adventurer please', 'I want to be a cartographer', 'map maker', 'mapmaker', 'esploratore', 'cartografo'])
+    assert.deepEqual(wantsFromText(t), ['explorer'], t);
+  assert.deepEqual(wantsFromText('make me a scout'), ['guard']);
+  assert.deepEqual(wantsFromText('explore the map'), []);
+  assert.deepEqual(JOBS.explorer, { label: 'Explorer', color: '#5b6b3a', requestOnly: true });
+  assert.deepEqual(VARIANTS.explorer, ['chart', 'mule', 'lookout']);
+  for (let i = 0; i < 12000; i++) assert.notEqual(jobFor(saved.seed, i), 'explorer');
+  const ask = (date) => {
+    const s0 = structuredClone(saved);
+    const r = advance(s0, { subscribers: saved.subscriberCount, date, source: 'test',
+      commenters: [{ author: 'askexp', name: 'askexp', at: `${date}T00:00:00Z`, wants: ['explorer'] }] });
+    return r.state.villagers[Object.keys(r.state.names).find((id) => r.state.names[id].author === 'askexp')]?.job;
+  };
+  assert.notEqual(ask('2027-01-01'), 'explorer');
+  assert.equal(ask('2027-01-02'), 'explorer');
+});
+
+test('the coin card of a discovery day shows the miles left after the zone is paid', () => {
+  const s0 = structuredClone(saved);
+  s0.explore = { miles: 90, since: saved.day, votes: {}, found: [] };
+  const r1 = advance(s0, { subscribers: saved.subscriberCount, date: '2027-01-05', source: 'test',
+    commenters: Array.from({ length: 24 }, (_, i) => ({ author: `c${i}`, name: `c${i}`, at: `2027-01-05T00:00:${String(i).padStart(2, '0')}Z`, wants: [] })) });
+  assert.equal(r1.diff.story?.id, 'explore');
+  assert.deepEqual(r1.diff.explore, { miles: 14, price: 100 });
+  // replan-day.js: the miles of the morning, the day planned again
+  const s = structuredClone(r1.state), d = structuredClone(r1.diff);
+  s.storyLog = { ...saved.storyLog }; s.storyArc = saved.storyArc ?? null; s.lastShown = { ...saved.lastShown }; s.lastCast = { ...saved.lastCast }; s.sceneLog = { ...saved.sceneLog };
+  s.explore = structuredClone(d.exploreBefore);
+  planDay(s, saved, d);
+  assert.deepEqual(exploreCard(s), { miles: 14, price: 100 }); // (replan-day.js sets diff.explore from it)
 });
