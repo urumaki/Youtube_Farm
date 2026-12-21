@@ -149,7 +149,7 @@ test('through advance: six weeks, one at a time, and a day planned again is the 
     }
     if (diff.happening && i < 20) { // (as scripts/replan-day.js does it)
       const again = structuredClone(state), d = structuredClone(diff), coins = structuredClone(state.coins);
-      Object.assign(again, structuredClone(d.happeningBefore), { explore: structuredClone(d.exploreBefore), storyLog: { ...before.storyLog }, storyArc: before.storyArc, lastShown: { ...before.lastShown }, lastCast: { ...before.lastCast }, sceneLog: { ...before.sceneLog } });
+      Object.assign(again, structuredClone(d.happeningBefore), { explore: structuredClone(d.exploreBefore), storyLog: { ...before.storyLog }, storyCount: { ...before.storyCount }, storyArc: before.storyArc, lastShown: { ...before.lastShown }, lastCast: { ...before.lastCast }, sceneLog: { ...before.sceneLog } });
       planDay(again, before, d);
       assert.deepEqual(d.story, diff.story);
       assert.deepEqual(again.happening, state.happening);

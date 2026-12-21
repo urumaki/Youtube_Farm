@@ -26449,6 +26449,14 @@
   "pardon": 62,
   "dayinlife": 65
  },
+ "storyCount": {
+  "guild": 2,
+  "halloween": 2,
+  "noble": 2,
+  "brawl": 2,
+  "crusade": 2,
+  "pardon": 2
+ },
  "story": {
   "id": "guild",
   "step": "announce",

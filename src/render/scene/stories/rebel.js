@@ -8,7 +8,9 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { toolGeo } from '../work.js';
+import { versionOf } from '../../../sim/stories.js';
 import { person, castTag, ease, clamp01, castPerson } from './common.js';
+import { buildDonkeyRide, buildPotWash } from './punishments.js';
 
 const PL = 1.07; // the platform's top
 const BEND = 0.94; // the rebel bent forward at the hips, so the head is at the board's height
@@ -17,9 +19,14 @@ const HOLES = [-1.95, -1.05]; // the hand holes; the head's is at x -1.5
 const BLOCK = { x: 1.0, z: -0.3, top: 1.65 };
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'];
 const HIT = 0.6; // the share of the shot when the axe falls
+const OOPS = 0.74; // owner 2026-12-21: ...and when a tomato hits the executioner (`gag`: the stories that carry their turn)
 const PERIOD = 1.5, FLIGHT = 0.5; // seconds between one villager's throws, a tomato's time in the air
 
-export function buildRebel({ story, M, buildings, seed }) {
+export function buildRebel(args) {
+  const { story, M, buildings, seed } = args;
+  // owner 2026-12-21: three punishments in turn; the pillory when the other two have no square to stand on
+  const other = [null, buildDonkeyRide, buildPotWash][versionOf(story)]?.(args);
+  if (other) return other;
   const item = buildings.items.pillory;
   if (!item || !story.rebel) return null;
   const group = new THREE.Group();
@@ -103,6 +110,10 @@ export function buildRebel({ story, M, buildings, seed }) {
       : new THREE.Vector3(head.x + j * 0.2, head.y + h * 0.2, head.z - 0.16);
   };
   const splats = [];
+  // owner 2026-12-21: after the blow one tomato goes wrong, on the executioner's hood; he turns to the square, everybody stands still
+  const gag = story.nth !== undefined, GUILTY = 3;
+  const oops = gag ? [red, pulp].map((mat, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(k ? 0.12 : 0.09, 10, 8).scale(1, 1, k ? 0.45 : 1), mat); m.castShadow = true; m.visible = false; group.add(m); return m; }) : null;
+  if (gag) { E.body.add(oops[1]); oops[1].position.set(0.04, 1.1, 0.2); }
   let T0 = 0, T1 = 1;
   const throwsIn = (t0, t1) => {
     // every throw that lands inside the shot: [time it lands, thrower, throw number]
@@ -132,7 +143,7 @@ export function buildRebel({ story, M, buildings, seed }) {
       T0 = t0; T1 = t1;
       splats.forEach((s) => group.remove(s.m));
       splats.length = 0;
-      for (const [land, i, k] of throwsIn(t0, t1)) {
+      for (const [land, i, k] of throwsIn(t0, gag ? t0 + (HIT + 0.02) * (t1 - t0) + 0.1 : t1)) {
         const m = new THREE.Mesh(new THREE.SphereGeometry(0.07 + rand01(seed, 'tomsz', i, k) * 0.03, 8, 6).scale(1, 0.8, 0.35), pulp);
         m.position.copy(landing(i, k));
         m.visible = false;
@@ -141,7 +152,7 @@ export function buildRebel({ story, M, buildings, seed }) {
       }
     },
     // the axe on the block and every tomato bursting, for the sound effects (src/audio/sfx.js)
-    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + HIT * (t1 - t0), 'axe'], ...throwsIn(t0, t1).map(([t]) => [t, 'splat'])] },
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + HIT * (t1 - t0), 'axe'], ...throwsIn(t0, gag ? t0 + (HIT + 0.02) * (t1 - t0) + 0.1 : t1).map(([t]) => [t, 'splat']), ...(gag ? [[t0 + OOPS * (t1 - t0), 'splat']] : [])] },
     cam(u) {
       // from the square, a little to the side and high, the pillory, the block and the crowd's heads below
       return { pos: toWorld(-1.6 + 1.0 * u, 3.7, -8.6 + 0.8 * ease(u)), look: toWorld(-0.3, 1.75, -0.6) };
@@ -154,7 +165,9 @@ export function buildRebel({ story, M, buildings, seed }) {
       const lift = ease(clamp01((u - 0.3) / 0.2)), drop = clamp01((u - (HIT - 0.04)) / 0.04);
       const top = -2.8, rest = -0.5;
       const a = u < HIT - 0.04 ? rest + (top - rest) * lift : u < HIT ? top + (down - top) * drop * drop : down;
-      pose(a);
+      const cross = gag ? t - (t0 + OOPS * (t1 - t0)) : -1; // seconds since the wrong tomato
+      pose(cross > 0.25 ? down + (rest - down) * ease((cross - 0.25) / 0.4) : a);
+      if (cross > 0) E.body.rotation.x = EBEND * (1 - ease((cross - 0.2) / 0.4)) + (cross < 0.2 ? 0.2 * Math.sin((cross / 0.2) * Math.PI) : 0);
       E.root.rotation.y = Math.PI + (u < 0.3 ? 0.5 * (1 - ease(u / 0.3) * 0.3) : u < 0.5 ? 0.35 * (1 - ease((u - 0.3) / 0.2)) : 0);
       // the rebel wriggles in the pillory and jumps at the blow
       const flinch = since > 0 ? Math.exp(-since * 5) : 0;
@@ -176,6 +189,24 @@ export function buildRebel({ story, M, buildings, seed }) {
         const { P, off } = m;
         const c = (t - t0 - off) / PERIOD, k = Math.floor(c), v = c - k;
         const wind = v < 0.35 ? v / 0.35 : 0;
+        const over = gag && t > t0 + (HIT + 0.02) * (t1 - t0) - FLIGHT + 0.1; // nobody throws any more, but one
+        if (over && i === GUILTY && cross < 0.3) {
+          const w = clamp01((cross + FLIGHT + 0.45) / 0.45);
+          P.r.g.rotation.set(cross < -FLIGHT ? -0.4 - 2.4 * ease(w) : -2.8 + 2.0 * clamp01((cross + FLIGHT) / 0.2), 0, -0.15);
+          P.l.g.rotation.set(-0.3, 0, 0.2);
+          tomatoes[i].b.visible = tomatoes[i].burst.visible = false;
+          return;
+        }
+        if (over && (i === GUILTY || since > 0.25)) {
+          // "it was not me": the hands behind the back, a step back from the one who threw it; the others point there
+          const k = ease((cross - 0.35) / 0.4);
+          if (i === GUILTY) { P.r.g.rotation.set(0.5 * k, 0, 0.3 * k); P.l.g.rotation.set(0.5 * k, 0, -0.3 * k); } else {
+            const s = P.root.position.x > throwers[GUILTY].P.root.position.x ? 1 : -1;
+            (s > 0 ? P.l : P.r).g.rotation.set(-1.2 * k, 0, s * 0.9 * k); (s > 0 ? P.r : P.l).g.rotation.set(-0.25, 0, 0);
+          }
+          tomatoes[i].b.visible = tomatoes[i].burst.visible = false;
+          return;
+        }
         P.r.g.rotation.set(c < 0 ? -0.3 : v < 0.35 ? -0.4 - 2.4 * ease(wind) : -2.8 + 2.0 * clamp01((v - 0.35) / 0.25), 0, -0.15);
         P.l.g.rotation.set(since > 0 && since < 1.2 && i % 2 ? -2.6 : -0.3, 0, 0.2);
         const { b, burst } = tomatoes[i];
@@ -195,6 +226,17 @@ export function buildRebel({ story, M, buildings, seed }) {
         }
       });
       for (const s of splats) s.m.visible = t >= s.land + 0.1;
+      if (gag) {
+        const q = (cross + FLIGHT) / FLIGHT;
+        oops[0].visible = q >= 0 && q < 1;
+        oops[1].visible = q >= 1;
+        if (oops[0].visible) {
+          E.root.updateMatrix(); E.body.updateMatrix();
+          tmp.set(0.04, 1.1, 0.2).applyMatrix4(E.body.matrix).applyMatrix4(E.root.matrix);
+          oops[0].position.lerpVectors(throwers[GUILTY].P.root.position.clone().setY(2.0), tmp, q);
+          oops[0].position.y += Math.sin(Math.PI * q) * 1.0;
+        }
+      }
       for (const l of labels) l.pos.copy(l.at()).applyMatrix4(group.matrix);
     },
   };

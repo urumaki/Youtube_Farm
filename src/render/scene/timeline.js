@@ -7,6 +7,7 @@ import { tagSub } from '../../sim/requests.js';
 import { pieceName, levelVariant } from './levels.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
 import { rankOf } from '../../sim/levels.js'; // owner 2026-12-14: a guard's rank
 import { NIGHT_STORIES, storyCue } from './stories/index.js';
+import { stepKey } from '../../sim/stories.js';
 import { RAID_SHOTS } from './stories/raid.js';
 import { joustShots } from './stories/grandjoust.js';
 import { DAY_SHOTS } from './stories/dayinlife.js';
@@ -74,11 +75,11 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // quest running to the end (a cliffhanger)
   // owner 2026-11-13: both days of the ambush in the forest (ambush.js); the first runs to the end (the cliffhanger)
   const OWN = diff.story?.id === 'crusade' ? (CRUSADE_SHOTS[diff.story.step] ? [CRUSADE_SHOTS[diff.story.step], 0.3] : null)
-    : diff.story?.id === 'ambush' ? (AMBUSH_SHOTS[diff.story.step] ? [AMBUSH_SHOTS[diff.story.step], 0.25] : null)
-    : EVENT_SHOTS[diff.story?.id] ? (EVENT_SHOTS[diff.story.id][0][diff.story.step ?? 'day'] ? [EVENT_SHOTS[diff.story.id][0][diff.story.step ?? 'day'], EVENT_SHOTS[diff.story.id][1]] : null)
+    : diff.story?.id === 'ambush' ? (AMBUSH_SHOTS[stepKey(diff.story)] ? [AMBUSH_SHOTS[stepKey(diff.story)], 0.25] : null)
+    : EVENT_SHOTS[diff.story?.id] ? (EVENT_SHOTS[diff.story.id][0][stepKey(diff.story)] ? [EVENT_SHOTS[diff.story.id][0][stepKey(diff.story)], EVENT_SHOTS[diff.story.id][1]] : null)
     : { escape: [ESCAPE_SHOTS, 0.45], eclipse: [ECLIPSE_SHOTS, 0.3] }[diff.story?.id];
   const day = diff.story?.id === 'dayinlife' ? DAY_SHOTS[diff.story.job] : OWN ? OWN[0] : null;
-  const ownShots = diff.story?.id === 'raid' ? RAID_SHOTS[diff.story.step] : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? joustShots(diff.story) : day;
+  const ownShots = diff.story?.id === 'raid' ? RAID_SHOTS[stepKey(diff.story)] : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? joustShots(diff.story) : day;
   if (ownShots) {
     const k = ownShots.at(-1)[2] === OLD_UPDATE_END ? UPDATE_END / OLD_UPDATE_END : 1;
     const own = ownShots.map(([shot, t0, t1]) => [shot, t0 * k, t1 * k]).map(([shot, t0, t1]) => ({

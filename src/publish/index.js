@@ -57,13 +57,15 @@ function withHashtags({ state, diff }) {
   }
   // owner 2026-10-30: back to the day's numbers (the hook-first titles of 2026-10-29 did worse)
   // owner 2026-10-30: the two days of the night raid say what happened first
-  const raid = diff.story?.id === 'raid' ? { attack: 'The kingdom was attacked tonight', rescue: 'The guards brought them home' }[diff.story.step] || ''
+  const raid = diff.story?.id === 'raid' && diff.story.trap ? { attack: 'The bandits walked into our trap', rescue: 'We caught the bandit chief' }[diff.story.step] || '' // owner 2026-12-21
+    : diff.story?.id === 'raid' ? { attack: 'The kingdom was attacked tonight', rescue: 'The guards brought them home' }[diff.story.step] || ''
     : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? 'The Grand Joust' // owner 2026-11-01
     : diff.story?.id === 'dayinlife' ? 'A day as a Scholar'
     : diff.story?.id === 'escape' ? 'The prisoners escaped!' // owner 2026-11-05
     : diff.story?.id === 'eclipse' ? 'The sun went dark at noon'
     : diff.story?.id === 'brawl' ? 'A brawl broke out in the tavern' // owner 2026-11-17
     // owner 2026-11-13: the ambush in the forest, a cliffhanger, then the rescue
+    : diff.story?.id === 'ambush' && diff.story.decoy ? { ambush: 'Six guards hid in the royal cart', rescue: "We found the bandits' den" }[diff.story.step] || '' // owner 2026-12-21
     : diff.story?.id === 'ambush' ? { ambush: 'Bandits attacked the royal cart', rescue: 'The cavalry came just in time' }[diff.story.step] || ''
     // owner 2026-12-04: the call for Crusaders asks for "!join" in the title too; no emoji in any title
     : diff.story?.id === 'crusade' ? { announce: 'A Crusade tomorrow! Guards: comment !join', quest: 'Trapped under the mausoleum', home: 'The Crusaders brought the Golden Apple home' }[diff.story.step] || ''
@@ -88,6 +90,7 @@ function withHashtags({ state, diff }) {
     : diff.story?.id === 'pies' && diff.story.step === 'announce' ? 'Pie eating contest tomorrow! Comment !join' // owner 2026-12-14
     : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen', contest: diff.story.champion != null && diff.story.winner === diff.story.champion ? 'Still the Master of the Guild' : 'A new Master of the Guild' }[diff.story.step] || ''
     : diff.story?.id === 'treasure' ? { breach: 'The miners found a secret tunnel', tunnel: 'Trapped under the kingdom', gold: 'Treasure in the Mine!' }[diff.story.step] || ''
+    : diff.story?.id === 'smugglers' && diff.story.disguise ? { watch: 'Our guards dressed up as fishermen', chase: 'The smugglers forgot to untie the boat' }[diff.story.step] || '' // owner 2026-12-21
     : diff.story?.id === 'smugglers' ? { watch: 'Smugglers in the harbour at midnight', chase: 'The smugglers ended up in the sea' }[diff.story.step] || '' : '';
   // owner 2026-11-17: YouTube shows the count rounded to tens above 1,000, so a day can read +0 while people came: then the
   // title counts the villagers named today ("3 new villagers"), or leaves the change out when nobody was

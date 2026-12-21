@@ -444,6 +444,33 @@ Add new owner decisions here.
   N: The Crusaders brought the Golden Apple home — ...". Tests: `tests/sim.test.js` (the Crusade). Test renders: `npm run
   render -- --real --subs N --story crusade:quest --stills 1.5,4.8,5.9,7.3,9.3,11.1,12.6,14.6,16.4,18.2,18.9,20.6,22.8,24.6,26,29`
   and `--story crusade:home --stills 1.5,4.5,6.8,8.5,10.5,12.5,14.5,16.5,18.5,22`.
+  An event that comes back is never told the same way twice running (owner 2026-12-21: "find other events and improvements to make
+  them less repetitive", then "yes, go on" to the first three groups and the rule for all). `state.storyCount` counts how many times
+  each story was told; the story of a day carries its turn, `nth` (0 the first time; the same one on its later days; a story saved
+  before has none and keeps the first scene). From it come the scene (`VERSIONS`, `versionOf` in `stories.js`), the narrator's line and
+  the payoff (`storyLine` in `narration.js`: the pool `cue@version` first, else the story's own, in turn). One told before the count
+  counts as once; the counts of guild, Halloween, Noble, brawl, Crusade and pardon were set by hand to 2, so that their next line
+  is not the last one said.
+  - The would-be rebel, three punishments (`rebel.js`, `punishments.js`): 0 the pillory, a tomato lands on the executioner's hood; 1 a
+    ride through the square sitting backwards on a donkey, a paper crown on; 2 the castle's mountain of pots to wash, and one falls on
+    the head. Six lines, two for each.
+  - The crier's proclamation, three gags (`proclaim.js`): 0 the wind steals the scroll; 1 no voice until a sip from the mug; 2 the scroll
+    never ends and rolls down off the dais. Behind him the masons at work on the new building, its name on the scaffold. Only for the
+    real proclamation (a new goal), not the other calls the crier makes on the same dais.
+  - "The guards have learned": every second raid, ambush and smugglers' night (`story.trap`, `story.decoy`, `story.disguise`; the
+    shots and scripts under `attack2`, `rescue2`, `ambush2`, `watch2`, `chase2`: `stepKey`). The raid (`raidTrap.js`): the gate opens
+    by itself, the ram's crew trips over a rope and a net falls on them all, no house burns, nobody is missing, the chief escapes; the
+    next day the bandits mend the gate and he is caught with his loot. The ambush (`ambushDecoy.js`): a cart with no escort, six guards and
+    a hen under the canvas; the next day on tiptoe to the den, the ring, hands up. The smugglers (`smugglers.js`, `WATCH2`,
+    `CHASE2`): the guards as fishermen carry the crates themselves until a hat falls off the helmet; the next day the boat is
+    still tied to the jetty, and the real fishermen want their hats back. Own problem lines, titles and sounds.
+  - Stories with a script of their own and one version (treasure, football, Crusade, escape, eclipse, falconer, lesson, joust
+    results, a day in the life) still say the same lines when they come back.
+  Pools whose second line was the last one said before the count start again from their first (`SAID_SECOND` in `narration.js`; the
+  lines keep their order, the days saved before must read the same). Fixed with it: legs with no body in "Changing of the guard"
+  (`hideGuards` in `life.js`).
+  Test: `tests/turns.test.js`; renders with a turn after `#`: `npm run render -- --real --subs N --story "rebel#1"|"proclaim#2"|"raid#1"|
+  "raid:rescue#1"|"ambush#1"|"smugglers:chase#1" --stills ...` (without it, the turn that comes next).
   The ambush in the forest (owner 2026-11-13; story `ambush`, `stories/ambush.js`): two days that both take the whole video
   (`takeover: true`, `AMBUSH_SHOTS`), the second the very next day (`urgent`). From 500, with four named guards, no rain or
   snow, never on a day a building must be shown, nor the day before a calendar event or a time-lapse; cooldown 30, weight 3.

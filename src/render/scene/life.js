@@ -535,7 +535,7 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     guards: guardCount,
     smokeSources: sources,
     /** The castle's walking guards off (a wall watch shot has its own guards up there). */
-    hideGuards(off) { gBody.visible = gHead.visible = gSpear.visible = !off; },
+    hideGuards(off) { gBody.visible = gHead.visible = gSpear.visible = gThigh.visible = gShin.visible = !off; },
     /** The people walking the streets off (the night of the raid has its own people only). */
     hideWalkers(off) { for (const m of [bodyIm, headIm, gearIm, thighIm, shinIm, sleeveIm, handIm]) m.visible = !off; },
     /** Where villager `id` walks at time t (null if they have no walker). dir is smoothed over ~12 m. */

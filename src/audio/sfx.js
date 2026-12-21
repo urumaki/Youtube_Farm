@@ -399,7 +399,7 @@ function sound(name, sec, r, dir) {
 }
 
 /** What to hear for each kind of shot. Gains are relative; the bed sounds are deliberately quiet. */
-const SCENES = {
+export const SCENES = {
   house: [['hammer', 0.9], ['saw', 0.28]],
   rebuilt: [['hammer', 0.9], ['saw', 0.3]],
   forge: [['anvil', 0.55], ['fire', 0.35]],
@@ -507,6 +507,30 @@ const SCENES = {
   ev_raid_breach: [['fire', 0.45], ['chatter', 0.6]],
   ev_raid_house: [['fire', 0.85], ['chatter', 0.4]],
   ev_raid_smoke: [['fire', 0.18], ['breeze', 0.5]],
+  // owner 2026-12-21: the second raid (the trap), the second ambush (the decoy cart), the smugglers and the guards in disguise
+  ev_raid_hush: [['breeze', 0.4], ['fire', 0.15]],
+  ev_raid_trap: [['chatter', 0.65], ['creak', 0.35]],
+  ev_raid_caught: [['cheer', 0.6], ['fire', 0.3], ['chatter', 0.4]],
+  ev_raid_away: [['breeze', 0.5], ['fire', 0.15]],
+  ev_raid_mend: [['hammer', 0.75], ['saw', 0.3], ['birds', 0.3]],
+  ev_ambush_alone: [['hooves', 0.3], ['creak', 0.35], ['birds', 0.4]],
+  ev_ambush_squeeze: [['creak', 0.6], ['hooves', 0.25]],
+  ev_ambush_surprise: [['chatter', 0.55], ['cheer', 0.35]],
+  ev_ambush_scatter: [['chatter', 0.6], ['cheer', 0.45]],
+  ev_ambush_tracks: [['breeze', 0.5], ['fire', 0.2]],
+  ev_ambush_tiptoe: [['birds', 0.3], ['breeze', 0.35]],
+  ev_ambush_den: [['fire', 0.45], ['chatter', 0.45]],
+  ev_ambush_close: [['breeze', 0.4], ['hooves', 0.3], ['fire', 0.25]],
+  ev_ambush_hands: [['chatter', 0.5], ['fire', 0.3]],
+  ev_ambush_home: [['cheer', 0.5], ['hooves', 0.35], ['creak', 0.35]],
+  ev_smugglers_quay: [['water', 0.5], ['breeze', 0.35]],
+  ev_smugglers_disguise: [['water', 0.45], ['breeze', 0.25]],
+  ev_smugglers_help: [['chatter', 0.3], ['creak', 0.35], ['water', 0.4]],
+  ev_smugglers_armour: [['water', 0.35], ['breeze', 0.25]],
+  ev_smugglers_reveal: [['chatter', 0.6], ['water', 0.3]],
+  ev_smugglers_tied: [['oars', 0.65], ['water', 0.6]],
+  ev_smugglers_haul: [['water', 0.6], ['chatter', 0.4], ['creak', 0.4]],
+  ev_smugglers_hats: [['water', 0.4], ['birds', 0.4], ['chatter', 0.35]],
   ev_raid_repair: [['hammer', 0.8], ['saw', 0.3], ['birds', 0.3]],
   ev_raid_chase: [['chatter', 0.5], ['breeze', 0.3]],
   ev_raid_return: [['cheer', 0.7], ['chatter', 0.3]],
@@ -729,7 +753,7 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
   };
   // the night of the raid has no birds, no drawbridge and no chime: its own shots fill the whole video (the Grand Joust
   // has its own opening and end too: no drawbridge or chime)
-  const raid = cues.some((c) => c.id === 'raid_arrow');
+  const arrow = cues.some((c) => c.id === 'raid_arrow'), raid = arrow || cues.some((c) => c.id === 'raid_hush');
   const own = raid || cues.some((c) => c.id === 'joust_intro' || String(c.id).startsWith('ambush_') || String(c.id).startsWith('crusade_'));
   // quiet beds for the whole video
   place(sound('breeze', duration, r, workDir), 0, raid ? 0.15 : 0.05, 0, 1, 1);
@@ -761,7 +785,7 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
   if (!own) place(sound('chime', 1.2, r, workDir), 27.9, 0.4, 0, 0.005, 0.5);
   if (!own) place(sound('chain', 1.7, r, workDir), 28.3, 0.25, 0.3, 0.1, 0.4);
   // the arrow's whoosh into the roof at the start of the raid
-  if (raid) place(hit('axe', r), 0.62 - AXE_LEAD, 0.7, -0.3, 0.002, 0.3);
+  if (arrow) place(hit('axe', r), 0.62 - AXE_LEAD, 0.7, -0.3, 0.002, 0.3);
   // gentle limiter
   for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i] * 1.1) / 1.1; R[i] = Math.tanh(R[i] * 1.1) / 1.1; }
   writeWav(file, [L, R], RATE);

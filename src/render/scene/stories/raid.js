@@ -19,6 +19,8 @@ import { boxGeo, cylGeo } from '../kit.js';
 import { person, stride, torch, flicker, flameMaterial, castTag, ease, clamp01, castPerson } from './common.js';
 import { houseStage, buildFire, buildRebuild } from './house.js';
 import { buildProclaim } from './proclaim.js';
+import { stepKey } from '../../../sim/stories.js';
+import { hushShot, trapShot, caughtShot, awayShot, mendShot, chief, lootHeap } from './raidTrap.js';
 
 const GUARD = JOBS.guard.color;
 const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
@@ -123,7 +125,7 @@ export function doors(M) {
 }
 
 /** A dark tree line across the road, from z0 outward (the edge of the northern woods); no trunk on the lanes kept clear. */
-function treeLine(F, M, seed, z0, lanes = []) {
+export function treeLine(F, M, seed, z0, lanes = []) {
   const g = new THREE.Group();
   const leaves = new THREE.MeshStandardMaterial({ color: '#1f3322', roughness: 0.95 });
   const cone = new THREE.ConeGeometry(2.6, 9, 8).translate(0, 6.5, 0), trunk = cylGeo(0.3, 0.4, 2.4, 6).translate(0, 1.2, 0);
@@ -144,7 +146,7 @@ function treeLine(F, M, seed, z0, lanes = []) {
 }
 
 /** A bandit: black clothes and bandanas, a torch, a club or a sack. */
-function bandit(M, i, kind = i % 3 ? 'torch' : 'club') {
+export function bandit(M, i, kind = i % 3 ? 'torch' : 'club') {
   const P = person(M, BANDIT);
   if (kind === 'torch') P.flame = torch(M, P.r.hand);
   else if (kind === 'club') { const c = new THREE.Mesh(cylGeo(0.04, 0.075, 0.8, 6).translate(0, -0.25, 0.08), M.woodDark); c.castShadow = true; P.r.hand.add(c); }
@@ -153,7 +155,7 @@ function bandit(M, i, kind = i % 3 ? 'torch' : 'club') {
 }
 
 /** A guard of the kingdom, a spear or (k) a sword; an archer (owner 2026-11-15: c.bow) his bow. */
-function guardRig(M, c, sword = false) {
+export function guardRig(M, c, sword = false) {
   const P = castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c);
   if (c?.bow) { P.l.hand.add(bowGeo(M)); return P; }
   P.r.hand.add(toolGeo(sword || ['knight', 'cavalier'].includes(c?.job) ? 'sword' : 'spear', M));
@@ -200,7 +202,7 @@ export function obstacles(F, state, nature, half = 60, far = -110, story = null)
 }
 
 /** Lanes across x (step apart, within half of cx) free of every obstacle with z between z0 and z1. */
-function clearLanes(obs, z0, z1, half, step = 1.1, clear = 0.8, cx = 0) {
+export function clearLanes(obs, z0, z1, half, step = 1.1, clear = 0.8, cx = 0) {
   const lanes = [];
   for (let x = cx - half; x <= cx + half; x += step) if (!obs.some(([ox, oz, r]) => oz > Math.min(z0, z1) - r && oz < Math.max(z0, z1) + r && Math.abs(ox - x) < r + clear)) lanes.push(x);
   return lanes;
@@ -902,7 +904,9 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
   add(cylGeo(0.7, 0.8, 0.15, 10), M.stoneDark, C.x + 2.5, C.z + 2, 0.07);
   const fire = add(new THREE.ConeGeometry(0.45, 1.0, 8).translate(0, 0.5, 0), flameMaterial('#ff8a2a'), C.x + 2.5, C.z + 2, 0.1);
   add(cylGeo(0.12, 0.14, 2.2, 6).translate(0, 1.1, 0), M.woodDark, C.x, C.z); // the post the captive is tied to
-  const captive = castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing);
+  // (owner 2026-12-21, the second raid, `story.trap`: nobody was taken; the chief gives up by the heap of what he stole, and is tied)
+  if (story.trap) lootHeap(F, M, C.x - 2.6, C.z + 0.4);
+  const captive = story.trap ? chief(M, false) : castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing);
   put(F, captive, C.x, C.z + 0.45, 0, 1);
   group.add(captive.root);
   const rope = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 6, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b59a62', roughness: 0.9 }));
@@ -944,7 +948,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
   return {
     group,
     labels,
-    banner: 'The rescue',
+    banner: story.trap ? 'Hands up!' : 'The rescue',
     phase: MORNING + 0.05,
     focus: F.toWorld(C.x, F.ground(C.x, C.z) + 1.5, C.z),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => shots.map((s) => [t0 + s.at * (t1 - t0) + FLY, 'chop']) },
@@ -1002,7 +1006,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
         s.a.quaternion.setFromUnitVectors(fwd, tmp.copy(to).sub(from).normalize());
       }
       const free = u > FREE;
-      rope.visible = !free;
+      rope.visible = story.trap ? u > FREE + 0.16 : !free;
       captive.r.g.rotation.x = free ? -2.8 + 0.2 * Math.sin(t * 8) : 0.3;
       captive.l.g.rotation.x = free ? -2.6 : 0.3;
       captive.r.g.rotation.z = free ? 0 : 0.4;
@@ -1024,7 +1028,8 @@ function returnShot({ story, w, M, seed, yFn }) {
   const party = Array.from({ length: Math.max(5, walkers.length) + 1 }, (_, i) => {
     const freed = i === 0;
     const c = freed ? story.missing : walkers[i - 1] || null;
-    const P = freed ? castPerson(M, c ? JOBS[c.job]?.color || '#8a6d4f' : '#8a6d4f', c) : guardRig(M, c);
+    const P = freed ? (story.trap ? chief(M, false) : castPerson(M, c ? JOBS[c.job]?.color || '#8a6d4f' : '#8a6d4f', c)) : guardRig(M, c);
+    if (story.trap && !freed && i % 2) { const k = new THREE.Mesh(boxGeo(0.62, 0.4, 0.42).translate(0, -0.1, 0.32), M.woodDark); k.castShadow = true; P.l.hand.add(k); } // the stolen chests come home
     P.c = c; P.freed = freed;
     P.x = freed ? 0 : [-1.6, 1.6, -2.4, 2.4, 0][(i - 1) % 5];
     P.dz = freed ? 0 : [-0.8, -0.8, -2.4, -2.4, -3.4][(i - 1) % 5];
@@ -1049,7 +1054,7 @@ function returnShot({ story, w, M, seed, yFn }) {
   return {
     group,
     labels,
-    banner: 'Welcome home!',
+    banner: story.trap ? 'The chief is caught!' : 'Welcome home!',
     phase: MORNING,
     focus: F.toWorld(0, 1.6, 6),
     cam(u) {
@@ -1064,7 +1069,8 @@ function returnShot({ story, w, M, seed, yFn }) {
         const z = head + P.dz;
         put(F, P, P.x, z, 0, 1);
         stride(P, z * 3 + i, u < 0.85 ? 0.6 : 0, { arms: !P.freed });
-        if (P.freed) { P.r.g.rotation.x = -2.7 + 0.25 * Math.sin(t * 7); P.l.g.rotation.x = -2.5 + 0.25 * Math.cos(t * 7); }
+        if (P.freed && story.trap) { P.r.g.rotation.set(0.55, 0, 0.45); P.l.g.rotation.set(0.55, 0, -0.45); P.body.rotation.x = 0.25; } // the hands tied behind the back
+        else if (P.freed) { P.r.g.rotation.x = -2.7 + 0.25 * Math.sin(t * 7); P.l.g.rotation.x = -2.5 + 0.25 * Math.cos(t * 7); }
       });
       crowd.forEach((P) => {
         // clapping, and now and then an arm up
@@ -1082,19 +1088,22 @@ function returnShot({ story, w, M, seed, yFn }) {
 function crierShot({ story, M, buildings, seed }) {
   const st = buildProclaim({ story: { crier: story.crier, cast: [...(story.crier ? [story.crier] : []), ...(story.crowd || []).slice(0, 5)] }, M, buildings, seed });
   if (!st) return null;
-  return { ...st, banner: 'The bandits are gone!', phase: MORNING };
+  return { ...st, banner: story.trap ? 'The woods are safe!' : 'The bandits are gone!', phase: MORNING };
 }
 
 export const RAID_SHOTS = {
   attack: [['arrow', 0, 2, arrowShot], ['woods', 2, 6, woodsShot], ['guard', 6, 11, guardShot], ['fight', 11, 15, fightShot], ['breach', 15, 18, breachShot],
     ['house', 18, 24, houseShot], ['smoke', 24, 30, smokeShot]],
   rescue: [['repair', 0, 5, repairShot], ['chase', 5, 12, chaseShot], ['return', 12, 19, returnShot], ['crier', 19, 23.5, crierShot]],
+  // owner 2026-12-21: the second raid, the trap at the gate (raidTrap.js)
+  attack2: [['woods', 0, 4.5, woodsShot], ['hush', 4.5, 9, hushShot], ['fight', 9, 13.5, fightShot], ['trap', 13.5, 20, trapShot], ['caught', 20, 25, caughtShot], ['away', 25, 30, awayShot]],
+  rescue2: [['mend', 0, 5, mendShot], ['chase', 5, 12, chaseShot], ['return', 12, 19, returnShot], ['crier', 19, 23.5, crierShot]],
 };
 
 /** The scene of one shot of the raid (args.story.shot). */
 export function buildRaid(args) {
   const { step, shot } = args.story;
-  const f = RAID_SHOTS[step]?.find((s) => s[0] === shot)?.[3];
+  const f = RAID_SHOTS[stepKey(args.story)]?.find((s) => s[0] === shot)?.[3];
   if (!f) return null;
   const st = f(args);
   if (st && st.phase === undefined) st.phase = step === 'attack' ? NIGHT : MORNING;

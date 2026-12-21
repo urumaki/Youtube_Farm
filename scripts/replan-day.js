@@ -26,6 +26,8 @@ const s = migrate(raw);
 
 // what the planning knew on the morning of that day
 s.storyLog = { ...(prev.storyLog || {}) };
+if (prev.storyCount) s.storyCount = { ...prev.storyCount };
+else delete s.storyCount;
 s.storyArc = prev.storyArc ?? null;
 s.lastShown = { ...(prev.lastShown || {}) };
 s.lastCast = { ...(prev.lastCast || {}) };

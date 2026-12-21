@@ -21,10 +21,14 @@ import { person, stride, castTag, ease, clamp01, castPerson } from './common.js'
 import { horse } from './royal.js';
 import { mount, gallop } from './joust.js';
 import { bowGeo } from './raid.js';
+import { aloneShot, squeezeShot, surpriseShot, scatterShot, tracksShot, tiptoeShot, denShot, closeShot, homeShot } from './ambushDecoy.js';
 
 export const AMBUSH_SHOTS = {
   ambush: [['road', 0, 4.5], ['escort', 4.5, 8.5], ['trap', 8.5, 12.5], ['defend', 12.5, 17], ['flee', 17, 21.5], ['clash', 21.5, 30]],
   rescue: [['weary', 0, 4.5], ['ring', 4.5, 9], ['closing', 9, 13.5], ['cavalry', 13.5, 18], ['rout', 18, 21], ['saved', 21, 23.5]],
+  // owner 2026-12-21: the second ambush, the decoy cart (ambushDecoy.js)
+  ambush2: [['alone', 0, 4.5], ['squeeze', 4.5, 9.5], ['trap', 9.5, 14], ['surprise', 14, 19], ['scatter', 19, 24], ['tracks', 24, 30]],
+  rescue2: [['tiptoe', 0, 5], ['den', 5, 10], ['close', 10, 15], ['hands', 15, 19], ['home', 19, 23.5]],
 };
 const X0 = 7000; // the set's place in the world (far east of the map, flat land)
 const ZF = -21; // the clearing where the cart is stopped and they fight (both days)
@@ -34,8 +38,8 @@ const COATS = ['#6b4226', '#2a2522', '#9a9590', '#a0582c', '#4a3020', '#c9c2b5']
 const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 /** The path's middle at z (a gentle bend), and its slope. */
-const pathX = (z) => 2.6 * Math.sin(z / 28);
-const slope = (z) => (2.6 / 28) * Math.cos(z / 28);
+export const pathX = (z) => 2.6 * Math.sin(z / 28);
+export const slope = (z) => (2.6 / 28) * Math.cos(z / 28);
 const CX = pathX(ZF); // the clearing's middle across
 // the bandits' hiding bushes on both sides at the far edge of the clearing (absolute [across the path, z])
 const HIDE = [[-3.8, -12], [4.2, -11.5], [-4.4, -9.5], [4.6, -9], [-3.6, -7.5], [-4.8, -5.5]];
@@ -148,12 +152,12 @@ export function frame(args) {
 }
 
 /** Someone on the path at z, `dx` across it, facing along it (+z, or back toward -z), or facing a point. */
-function onPath(F, P, dx, z, back = false) {
+export function onPath(F, P, dx, z, back = false) {
   const x = pathX(z) + dx;
   P.root.position.set(x, F.ground(x, z), z);
   P.root.rotation.set(0, Math.atan(slope(z)) + (back ? Math.PI : 0), 0);
 }
-function at(F, P, x, z, lookX, lookZ) {
+export function at(F, P, x, z, lookX, lookZ) {
   P.root.position.set(x, F.ground(x, z), z);
   P.root.rotation.set(0, Math.atan2(lookX - x, lookZ - z), 0);
 }
@@ -161,7 +165,7 @@ function at(F, P, x, z, lookX, lookZ) {
 // --- the people ---
 let shieldMat = null;
 /** A guard of the kingdom: the guard's outfit, a sword and a kite shield in the kingdom's blue. */
-function guard(M, c) {
+export function guard(M, c) {
   const P = castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c);
   P.c = c;
   // owner 2026-11-15: a guard who asked to be an archer has his bow instead
@@ -176,7 +180,7 @@ function guard(M, c) {
   return P;
 }
 /** A bandit: black clothes, bandanas, a club. */
-function bandit(M) {
+export function bandit(M) {
   const P = person(M, BANDIT);
   const club = new THREE.Mesh(cylGeo(0.04, 0.08, 0.8, 6).translate(0, -0.25, 0.08), M.woodDark);
   club.castShadow = true;
@@ -210,7 +214,7 @@ function weary(P, t, i) {
 }
 
 /** The kingdom's cart: a covered wagon in blue and gold, the banner at the back, two merchants on the box, two horses. */
-function cart(M, story) {
+export function cart(M, story) {
   const g = new THREE.Group();
   const add = (geo, mat, parent = g) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   const blue = new THREE.MeshStandardMaterial({ color: '#23408a', roughness: 0.6 });
@@ -219,12 +223,14 @@ function cart(M, story) {
   add(boxGeo(1.8, 0.1, 3.6).translate(0, 0.8, 0), M.woodDark);
   const cover = new THREE.CylinderGeometry(0.95, 0.95, 2.6, 18, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2);
   const canvas = M.clothIvory.clone();
-  add(cover.translate(0, 1.32, -0.35), canvas);
-  for (const z of [-1.6, -0.35, 0.9]) add(new THREE.TorusGeometry(0.97, 0.04, 6, 16, Math.PI).translate(0, 1.32, z), M.woodDark);
-  add(new THREE.TorusGeometry(0.96, 0.06, 6, 16, Math.PI).translate(0, 1.32, -0.35), M.gold); // the gold band
+  const top = new THREE.Group(), chests = new THREE.Group(); // (the canvas and the chests: they come off the decoy cart, ambushDecoy.js)
+  g.add(top, chests);
+  add(cover.translate(0, 1.32, -0.35), canvas, top);
+  for (const z of [-1.6, -0.35, 0.9]) add(new THREE.TorusGeometry(0.97, 0.04, 6, 16, Math.PI).translate(0, 1.32, z), M.woodDark, top);
+  add(new THREE.TorusGeometry(0.96, 0.06, 6, 16, Math.PI).translate(0, 1.32, -0.35), M.gold, top); // the gold band
   // chests at the back, and the banner of the kingdom on a pole
-  add(boxGeo(0.6, 0.4, 0.4).translate(-0.4, 1.5, -1.55), M.woodDark);
-  add(boxGeo(0.6, 0.4, 0.4).translate(0.35, 1.5, -1.45), M.woodDark);
+  add(boxGeo(0.6, 0.4, 0.4).translate(-0.4, 1.5, -1.55), M.woodDark, chests);
+  add(boxGeo(0.6, 0.4, 0.4).translate(0.35, 1.5, -1.45), M.woodDark, chests);
   add(cylGeo(0.03, 0.03, 2.6, 6).translate(0.75, 2.4, -1.65), M.woodDark);
   const flag = add(new THREE.PlaneGeometry(0.8, 0.55).translate(0.4, 0, 0), M.clothBlue);
   flag.position.set(0.75, 3.4, -1.65);
@@ -266,7 +272,7 @@ function cart(M, story) {
   });
   let dist = 0;
   return {
-    g, men, horses, whip,
+    g, men, horses, whip, top, chests,
     /** the cart's move: `d` metres more, `pace` 0 standing .. 1 gallop, `rear` 0..1 the horses up on their hind legs */
     step(d, t, pace, rear = 0) {
       dist += d;
@@ -281,7 +287,7 @@ function cart(M, story) {
     },
   };
 }
-function placeCart(F, C, s) {
+export function placeCart(F, C, s) {
   const x = pathX(s);
   C.g.position.set(x, F.ground(x, s), s);
   C.g.rotation.set(0, Math.atan(slope(s)), 0);
@@ -294,11 +300,11 @@ const escort = (M, story) => (story.guards || []).slice(0, 6).concat(Array(6).fi
 const RING = (i, n = 6, r = 1.6) => { const a = (i / n) * Math.PI * 2 + 0.3; return [CX + Math.sin(a) * r, ZF + Math.cos(a) * r, a]; };
 
 /** Name tags that follow their people (y over the head). */
-function tags(list, sub) {
+export function tags(list, sub) {
   return list.filter((P) => P.c?.name).map((P) => ({ P, ...castTag(P.c, sub?.(P)) }));
 }
 const tmp = new THREE.Vector3();
-function placeTags(labels, y = 2.45) {
+export function placeTags(labels, y = 2.45) {
   for (const l of labels) { l.P.root.updateWorldMatrix(true, false); l.P.root.getWorldPosition(tmp); l.pos.set(tmp.x, tmp.y + y, tmp.z); }
 }
 /** Sword meeting club: a clang now and then while they fight. */
@@ -357,7 +363,7 @@ function trapShot(args) {
   const F = frame(args);
   const C = cart(M, story);
   F.group.add(C.g);
-  const G = escort(M, story);
+  const G = story.decoy ? [] : escort(M, story); // (the decoy cart comes alone)
   for (const P of G) F.group.add(P.root);
   const B = HIDE.map(() => bandit(M));
   for (const P of B) F.group.add(P.root);
@@ -600,7 +606,7 @@ function ringShot(args, kind) {
 }
 
 /** A rider of the town: on a horse at the gallop, a sword raised, the leader with the kingdom's banner. */
-function rider(M, c, k, banner) {
+export function rider(M, c, k, banner) {
   const color = c ? JOBS[c.job]?.color || JOBS.cavalier?.color || GUARD : JOBS.cavalier?.color || GUARD;
   const m = mount(M, color, COATS[k % COATS.length]);
   m.lance.visible = false;
@@ -621,8 +627,8 @@ function rider(M, c, k, banner) {
   }
   return m;
 }
-const tagsRiders = (list) => list.filter((m) => m.c?.name).map((m) => ({ m, ...castTag(m.c) }));
-function placeRiderTags(labels) {
+export const tagsRiders = (list) => list.filter((m) => m.c?.name).map((m) => ({ m, ...castTag(m.c) }));
+export function placeRiderTags(labels) {
   for (const l of labels) { l.m.h.g.updateWorldMatrix(true, false); l.m.h.g.getWorldPosition(tmp); l.pos.set(tmp.x, tmp.y + 3.3, tmp.z); }
 }
 // the cavalry's column: two files
@@ -777,6 +783,8 @@ const SHOTS = {
   road: (a) => convoyShot(a, false), escort: (a) => convoyShot(a, true), trap: trapShot,
   defend: (a) => defendShot(a, false), flee: (a) => defendShot(a, true), clash: clashShot,
   weary: (a) => ringShot(a, 'weary'), ring: (a) => ringShot(a, 'ring'), closing: (a) => ringShot(a, 'closing'),
+  alone: aloneShot, squeeze: squeezeShot, surprise: surpriseShot, scatter: scatterShot, tracks: tracksShot, // owner 2026-12-21
+  tiptoe: tiptoeShot, den: denShot, close: (a) => closeShot(a, false), hands: (a) => closeShot(a, true), home: homeShot,
   cavalry: cavalryShot, rout: (a) => routShot(a, false), saved: (a) => routShot(a, true),
 };
 

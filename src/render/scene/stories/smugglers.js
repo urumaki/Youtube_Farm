@@ -17,9 +17,13 @@ import { BANDIT } from '../outfits.js';
 import { particles } from '../work.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, apart } from './common.js';
 import { NIGHT, nightLights } from './raid.js';
+import { stepKey } from '../../../sim/stories.js';
 
 export const SMUGGLER_SHOTS = {
   watch: [['harbor', 0, 4.5], ['hide', 4.5, 9], ['boat', 9, 14], ['unload', 14, 20], ['sneeze', 20, 30]],
+  // owner 2026-12-21: the second time the guards play fishermen (WATCH2, CHASE2 below)
+  watch2: [['quay', 0, 4.5], ['disguise', 4.5, 9.5], ['boat', 9.5, 13.5], ['help', 13.5, 20], ['armour', 20, 30]],
+  chase2: [['reveal', 0, 4.5], ['tied', 4.5, 9], ['haul', 9, 13.5], ['hats', 13.5, 18.5], ['crates', 18.5, 23.5]],
   chase: [['caught', 0, 4], ['run', 4, 9], ['splash', 9, 13.5], ['net', 13.5, 18.5], ['crates', 18.5, 23.5]],
 };
 const X0 = 7000, Z0 = 0; // the set's place in the world
@@ -156,6 +160,7 @@ function shot(args, def) {
   return {
     group: B.group, labels: def.labels ? def.labels(B) : B.tags, banner: def.banner ?? null, phase: def.phase ?? NIGHT, fog: def.fog ?? 0.018,
     deep: def.deep ?? ((def.phase ?? NIGHT) >= 0.9 ? 1 : 0), // the moonlit dark of midnight (env.js), not the purple of dusk
+    ...(def.hits ? { work: { strikeTimes: () => [], sound: null, hits: def.hits } } : {}), ...(def.footer ? { footer: def.footer } : {}),
     ...(def.bannerAt ? { bannerAt: def.bannerAt } : {}), ...(def.low ? { low: true } : {}), ...(def.phaseAt ? { phaseAt: def.phaseAt } : {}),
     focus: B.toWorld(...def.focus),
     cam: (u) => { const c = def.cam(u); return { pos: B.toWorld(...c[0]), look: B.toWorld(...c[1]) }; },
@@ -169,6 +174,9 @@ function shot(args, def) {
       const u = clamp01((t - t0) / (t1 - t0));
       for (const P of [...B.guards, ...B.smugglers]) pose0(P);
       splashAt(B.S, seed, 0, 0, -1);
+      B.S.boat.children[3].visible = true; // the sail
+      if (B.rack) B.rack.visible = false; // (only while they mend: nobody walks through the net)
+      if (B.glow) { const [x, y, z, p] = def.glow || [0, 3, 0, 0]; B.glow.position.set(x, y, z); B.glow.intensity = p * (1 + 0.05 * Math.sin(t * 13)); }
       boatAt(B.S, 0);
       def.play(B, t, u, t1 - t0);
       apart([...B.guards, ...B.smugglers, ...(B.nets || []), ...(B.crowd || [])], 0.55); // nobody through anybody (owner 2026-11-23)
@@ -358,11 +366,267 @@ const CHASE = {
   },
 };
 
-const DAYS = { watch: WATCH, chase: CHASE };
+// ===== The second time (owner 2026-12-21: "the guards have learned"; story.disguise) =====
+// Day 1: under the lantern four fishermen mend their nets, very badly: a helmet shines under a straw hat; the boat with no
+// lights comes in, the smugglers call them over to help, and the guards carry the crates themselves... until a hat falls off
+// and the helmet rings on the planks. Day 2: "Surprise!"; the smugglers row for their lives, but the boat is still tied to the
+// jetty; the guards pull it back in; at dawn the real fishermen want their hats back; the crates opened (CHASE.crates).
+const STRAW = '#c9a65a', SMOCK = '#5d7f8c';
+/** The fisherman's smock and straw hat over a guard: P.guise { hat, smock }. */
+function disguise(M, P) {
+  const straw = new THREE.MeshStandardMaterial({ color: STRAW, roughness: 1 }), wool = new THREE.MeshStandardMaterial({ color: SMOCK, roughness: 1, side: THREE.DoubleSide });
+  const smock = new THREE.Mesh(cylGeo(0.235, 0.42, 0.82, 14, 1, true).translate(0, 0.3, 0), wool);
+  const hat = new THREE.Group();
+  hat.add(new THREE.Mesh(cylGeo(0.44, 0.47, 0.04, 20), straw), new THREE.Mesh(cylGeo(0.2, 0.27, 0.24, 16).translate(0, 0.12, 0), straw));
+  for (const o of [smock, ...hat.children]) o.castShadow = true;
+  hat.position.y = HAT_Y;
+  P.body.add(smock);
+  P.hat.add(hat);
+  P.guise = { hat, smock };
+}
+const HAT_Y = 1.24;
+const NETS = [[0.1, 2.7], [1.4, 3.1], [2.8, 3.1], [4.1, 2.7]]; // where they mend, by lantern light
+/** The net hung between two posts before the menders, sagging. */
+function netRack(B) {
+  const map = typeof document === 'undefined' ? null : (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const x = c.getContext('2d');
+    x.strokeStyle = '#e5dcc0'; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 32); x.moveTo(32, 0); x.lineTo(0, 32); x.stroke();
+    const m = new THREE.CanvasTexture(c);
+    m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(24, 5);
+    return m;
+  })();
+  const geo = new THREE.PlaneGeometry(5.4, 0.9, 30, 4), a = geo.attributes.position;
+  for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i), a.getY(i) - 0.22 * Math.cos((a.getX(i) / 5.4) * Math.PI) , 0.08 * Math.sin(a.getX(i) * 5));
+  geo.computeVertexNormals();
+  const g = new THREE.Group(), net = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#cfc4a0', map, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }));
+  net.position.set(2.1, 0.62, 2.0);
+  g.add(net);
+  for (const x of [-0.6, 4.8]) {
+    const p = new THREE.Mesh(cylGeo(0.05, 0.06, 1.9, 6), B.M.woodDark), l = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd08a' }));
+    p.position.set(x, 0.95, 2.0); p.castShadow = true; l.position.set(x, 1.98, 2.0); g.add(p, l); // a lantern on each
+  }
+  B.group.add(g);
+  B.rack = g;
+}
+/** What the guards' second night needs: the smocks and hats, a needle each, a crate each (hidden), the net. */
+function dressUp(B) {
+  for (const P of B.guards) {
+    disguise(B.M, P);
+    P.needle = new THREE.Mesh(cylGeo(0.014, 0.02, 0.3, 5), B.M.wood);
+    P.r.hand.add(P.needle);
+    P.crate = new THREE.Mesh(boxGeo(0.6, 0.5, 0.5), B.M.woodDark);
+    P.crate.castShadow = true; P.crate.position.set(-0.3, -0.25, 0.3); P.crate.visible = false;
+    P.r.hand.add(P.crate);
+  }
+  netRack(B);
+  B.glow = new THREE.PointLight('#ffb870', 0, 26, 1.7); // the lanterns' light, where the shot needs it (def.glow)
+  B.group.add(B.glow);
+}
+const carrying = (P) => { P.r.g.rotation.set(-1.3, 0, 0.3); P.l.g.rotation.set(-1.3, 0, -0.3); };
+/** Mending: big clumsy stitches, facing the water. */
+function mend(B, t) {
+  B.rack.visible = true;
+  B.guards.forEach((P, i) => {
+    at(P, ...NETS[i], (2.1 - NETS[i][0]) * 0.12, -1);
+    const s = Math.sin(t * 3.2 + i * 1.8);
+    P.r.g.rotation.set(-1.25 - 0.45 * s, 0, 0.1); P.l.g.rotation.set(-1.15, 0, -0.1);
+    P.body.rotation.set(0.12, 0.1 * s, 0);
+    P.crate.visible = false; P.needle.visible = true;
+  });
+}
+const gone = (B) => { for (const P of B.smugglers) P.root.visible = false; };
+const rope = (B, a, b, sag) => {
+  B.ropes ??= Array.from({ length: 14 }, () => { const m = new THREE.Mesh(cylGeo(0.035, 0.035, 1, 5), new THREE.MeshStandardMaterial({ color: '#cdb98a', roughness: 1 })); B.group.add(m); return m; });
+  const n = B.ropes.length, up = new THREE.Vector3(0, 1, 0), P = (k) => a.clone().lerp(b, k).add(new THREE.Vector3(0, -sag * 4 * k * (1 - k), 0));
+  B.ropes.forEach((m, i) => { const p = P(i / n), q = P((i + 1) / n), d = q.clone().sub(p); m.visible = true; m.position.copy(p).lerp(q, 0.5); m.scale.y = d.length() * 1.05; m.quaternion.setFromUnitVectors(up, d.normalize()); });
+};
+/** The smugglers in their boat, rowing (k: how hard), the boat at z with its bow out to sea. */
+function rowing(B, t, z, k, fear = 0) {
+  B.S.boat.children[3].visible = false; // (no sail up: they row)
+  B.S.boat.position.set(JX, WATER + 0.35 + 0.06 * Math.sin(t * 5), z);
+  B.S.boat.rotation.set(0.03 * Math.sin(t * 7) * k, 0, 0.04 * Math.sin(t * 3));
+  B.oars ??= [-1, 1].map((s) => { const m = new THREE.Mesh(cylGeo(0.035, 0.05, 3.2, 6).translate(0, -1.0, 0), B.M.wood); m.castShadow = true; B.group.add(m); m.s = s; return m; });
+  const st = Math.sin(t * 9);
+  for (const o of B.oars) { o.visible = true; o.position.set(JX + o.s * 1.0, WATER + 1.15, z + 0.2); o.rotation.set(0.7 * st * k, 0, o.s * 1.05); }
+  B.smugglers.forEach((P, i) => {
+    P.crate.visible = false; P.root.visible = true;
+    at(P, JX + (i % 2 ? 0.45 : -0.45), z + 1.5 - Math.floor(i / 2) * 1.25, 0, 1, WATER + 0.5); // backs to the bow, as one rows: they see the jetty not getting any smaller
+    P.r.g.rotation.set(-1.35 - 0.45 * st * k, 0, 0.15); P.l.g.rotation.set(-1.35 - 0.45 * st * k, 0, -0.15);
+    P.body.rotation.x = 0.35 * st * k;
+    if (fear && i === B.smugglers.length - 1) { P.r.g.rotation.set(-1.6, 0, 0); P.body.rotation.x = 0.2; } // "the rope!"
+  });
+}
+
+const WATCH2 = {
+  quay: {
+    banner: 'The harbour, at midnight', focus: [2, 1, 2], fog: 0.018, setup: dressUp, labels: () => [], glow: [2.1, 2.9, 0.6, 34],
+    cam: (u) => [[-1.6 + 2.0 * u, 1.9, -10 + 2.6 * ease(u)], [2.0, 0.9, 2.5]],
+    play(B, t) { mend(B, t); gone(B); boatAt(B.S, 0); },
+  },
+  disguise: {
+    banner: 'Fishermen? Really?', focus: [2.1, 1, 2.8], low: true, setup: dressUp, glow: [2.1, 2.9, 0.4, 30],
+    cam: (u) => [[1.7 + 0.5 * u, 1.75, -2.7 + 0.5 * u], [2.1, 1.1, 2.9]],
+    play(B, t, u) {
+      mend(B, t); gone(B); boatAt(B.S, 0);
+      // one pricks a finger and shakes the hand; one's hat slides over his eyes, the helmet shines, he pulls it back on
+      const [, A, C] = B.guards, ouch = span(u, 0.2, 0.24) * (1 - span(u, 0.42, 0.46)), slip = ease(span(u, 0.5, 0.58)) * (1 - ease(span(u, 0.8, 0.88)));
+      if (ouch) { A.l.g.rotation.set(-1.9, 0, 0.35 * Math.sin(t * 26)); A.body.rotation.x = -0.12; }
+      C.guise.hat.position.set(0, HAT_Y - 0.12 * slip, 0.27 * slip); C.guise.hat.rotation.x = 0.75 * slip;
+      if (u > 0.74 && u < 0.92) { C.l.g.rotation.set(-2.75, 0, 0.1); C.r.g.rotation.set(-2.75, 0, -0.1); }
+    },
+  },
+  boat: { ...WATCH.boat, setup: dressUp, play(B, t, u) { mend(B, t); gone(B); boatAt(B.S, u, 0.05 * Math.sin(t * 2)); } },
+  help: {
+    banner: '"You there! Give us a hand!"', focus: [JX, 1, 1], setup: dressUp, glow: [3.6, 5.2, 6.2, 60],
+    cam: (u) => [[1.0 - 0.8 * u, 2.3, 8.6], [lerp(5.4, 3.6, u), 0.95, 1.0]],
+    play(B, t, u) {
+      boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
+      // each smuggler comes up the jetty with a crate; the "fisherman" takes it at its head and carries it off to the left
+      B.guards.forEach((P, i) => {
+        const S = B.smugglers[i], g0 = 0.1 + i * 0.17, give = g0 + 0.17, off = ease(span(u, give + 0.03, give + 0.75)), s = span(u, g0 - 0.1, give);
+        const hx = JX - 0.4 - 0.25 * (i % 2), hz = 0.9 + 0.35 * i, come = ease(span(u, g0 - 0.18, give - 0.04));
+        const x = off > 0 ? lerp(hx - 1.0, SHED.x, off) : lerp(NETS[i][0], hx - 1.0, come), z = off > 0 ? lerp(hz + 0.5, 3.2 + 0.3 * i, off) : lerp(NETS[i][1], hz + 0.5, come);
+        at(P, x, z, off > 0 ? -1 : come < 1 ? -1 : 1, off > 0 ? 0.2 : come < 1 ? -0.4 : -0.4);
+        const has = u > give;
+        P.crate.visible = has; P.needle.visible = false;
+        if (has) carrying(P); else if (come >= 1) { P.r.g.rotation.set(-1.4, 0, 0.1); P.l.g.rotation.set(-1.4, 0, -0.1); }
+        if (off > 0 ? off < 1 : come > 0 && come < 1) stride(P, t * 7 + i, 0.4, { arms: !has });
+        if (!S) return;
+        const back = ease(span(u, give + 0.05, give + 0.4));
+        at(S, lerp(JX + (i % 2 ? 0.35 : -0.1), hx, s), back > 0 ? lerp(hz, JEND + 2, back) : lerp(JEND + 1, hz, s), back > 0 ? 0.1 : s >= 1 ? -1 : 0, back > 0 ? -1 : s >= 1 ? 0.4 : 1);
+        S.crate.visible = !has; S.root.visible = s > 0 && back < 1;
+        if (has) S.r.g.rotation.set(-0.2, 0, 0); else carrying(S);
+        if ((s > 0 && s < 1) || (back > 0 && back < 1)) stride(S, t * 7 + i, 0.4, { arms: has });
+      });
+      for (const S of B.smugglers.slice(B.guards.length)) { at(S, JX + 0.8, 0.9, -1, 0.3); S.crate.visible = false; S.r.g.rotation.set(-1.5 + 0.15 * Math.sin(t * 5), 0, 0.2); } // "over there, over there"
+    },
+  },
+  armour: {
+    banner: null, focus: [-2, 1, 3], setup: dressUp, glow: [-0.8, 3.4, 5.4, 36], footer: 'Subscribe to see what happens tomorrow',
+    bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < 0.25 ? 'Careful...' : u < 0.5 ? 'CLANG!' : 'To be continued...'; },
+    hits: (t0, t1) => [0.25, 0.29, 0.32].map((k) => [t0 + k * (t1 - t0), 'clang']),
+    cam: (u) => (u < 0.42 ? [[-2.2, 1.55, 7.2 - 0.6 * u], [-2.3, 1.15, 3.0]] : [[-6.2 + 0.8 * u, 2.0, 6.6 - 1.2 * u], [0.9, 1.0, 1.6]]),
+    labels: (B) => B.tags.filter((l) => l.P.i === (B.sneezer ?? 0)),
+    play(B, t, u) {
+      boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
+      const S = B.guards[B.sneezer ?? 0] || B.guards[0], rest = B.guards.filter((P) => P !== S), fall = span(u, 0.16, 0.25), still = u > 0.26;
+      // the hat slides, and off it goes, the helmet with it: it rings on the planks and spins to a stop
+      at(S, lerp(-0.9, -2.3, span(u, 0, 0.16)), 3.0, still ? 0.5 : -1, still ? 0.6 : 0.25);
+      if (u < 0.16) stride(S, t * 6, 0.35, { arms: false });
+      S.crate.visible = true; S.needle.visible = false; carrying(S);
+      S.guise.hat.position.set(0.25 * fall, HAT_Y - (HAT_Y + 0.55) * fall * fall, 0.55 * fall); S.guise.hat.rotation.set(1.3 * fall, 0, 0.4 * fall);
+      S.body.rotation.x = 0.12 * fall;
+      if (still) S.body.rotation.set(0, 0, 0);
+      rest.forEach((P, i) => {
+        at(P, -3.9 - i * 1.1, 3.0 + (i % 2) * 0.8, still ? 1 : -1, still ? -0.1 : 0.1);
+        P.crate.visible = true; P.needle.visible = false; carrying(P);
+        if (u < 0.16) stride(P, t * 6 + i, 0.3, { arms: false });
+      });
+      // the smugglers: stopped dead, one points slowly at the helmet
+      B.smugglers.forEach((P, i) => {
+        at(P, 1.4 + i * 0.95, 1.2 + (i % 2) * 0.9, -1, still ? 0.35 : 0.1);
+        P.crate.visible = i > 1; if (i > 1) carrying(P);
+        if (!still && u < 0.16) stride(P, t * 5 + i, 0.2, { arms: false });
+        if (i === 0) P.r.g.rotation.set(-1.5 * ease(span(u, 0.5, 0.62)), 0, 0.05);
+        if (i === 1) P.l.g.rotation.set(-2.3 * ease(span(u, 0.34, 0.4)), 0, 0.5); // scratching his head
+      });
+    },
+  },
+};
+
+const CHASE2 = {
+  reveal: {
+    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, glow: [0.4, 3.6, 4.8, 44],
+    cam: (u) => [[4.9, 2.2, 5.8 - 0.3 * u], [-1.4 + 0.6 * u, 1.15, 2.3]],
+    hits: (t0, t1) => [[t0 + 0.3 * (t1 - t0), 'chop'], [t0 + 0.36 * (t1 - t0), 'chop']],
+    play(B, t, u) {
+      boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
+      const off = span(u, 0.08, 0.34), run = span(u, 0.36, 1);
+      B.guards.forEach((P, i) => {
+        at(P, -2.6 - (i % 2) * 1.2 + (i > 1 ? -0.4 : 0) + 3.2 * run * run, 2.0 + i * 0.75, 1, -0.1);
+        P.needle.visible = false; P.crate.visible = off < 0.35; if (off < 0.35) carrying(P);
+        // hats in the air, the smocks after them
+        P.guise.hat.position.set(-0.8 * off, HAT_Y + 3.2 * off - 2.4 * off * off, -0.6 * off); P.guise.hat.rotation.set(-5 * off, 0, 2 * off); P.guise.hat.visible = off < 1;
+        P.guise.smock.position.set(-0.9 * off, 2.0 * off, -0.5 * off); P.guise.smock.rotation.z = 2.2 * off; P.guise.smock.visible = off < 1;
+        if (off >= 0.35) { P.r.g.rotation.set(-2.7, 0, -0.15); P.l.g.rotation.set(-0.8, 0, 0.3); }
+        if (run > 0) stride(P, t * 11 + i, 0.7, { arms: false });
+      });
+      B.smugglers.forEach((P, i) => {
+        at(P, 1.2 + (i % 3) * 0.9 + 5 * run * run, 1.2 + (i % 2) * 0.9 + (i > 2 ? 1.2 : 0), run > 0 ? 1 : -1, run > 0 ? -0.35 : 0.3);
+        P.crate.visible = false;
+        const fright = ease(span(u, 0.1, 0.2));
+        P.r.g.rotation.set(-2.7 * fright, 0, -0.35); P.l.g.rotation.set(-2.7 * fright, 0, 0.35);
+        P.body.rotation.x = run > 0 ? 0.2 : -0.18 * fright;
+        if (run > 0) stride(P, t * 12 + i, 0.85);
+      });
+    },
+  },
+  tied: {
+    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], glow: [JX - 2.4, 3.6, JEND + 0.6, 110],
+    cam: (u) => [[JX - 5.6 + 0.4 * u, 2.7, JEND + 3.2 - 0.6 * u], [JX - 0.1, -0.3, JEND - 3.2]],
+    play(B, t, u) {
+      B.guards.forEach((P) => { P.root.visible = false; });
+      // away they go, the rope runs out... and that is as far as it goes
+      const far = JEND - 5.6, go = ease(span(u, 0, 0.42)), z = lerp(JEND - 3.2, far, go) + (u > 0.42 ? 0.3 * Math.exp(-(u - 0.42) * 14) * Math.sin((u - 0.42) * 60) : 0);
+      rowing(B, t, z, 1, u > 0.55);
+      rope(B, new THREE.Vector3(JX + 0.9, 0.35, JEND + 0.3), new THREE.Vector3(JX, WATER + 0.9, z + 3.0), 0.9 * (1 - go) + 0.03);
+      const c = (t * 1.3) % 1;
+      splashAt(B.S, B.seed, JX + (Math.floor(t * 1.3) % 2 ? 1.9 : -1.9), z + 0.6, c * 0.8);
+    },
+  },
+  haul: {
+    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 1.8, 3.4, JEND - 1.4, 46],
+    cam: (u) => [[JX - 4.6 + 0.3 * u, 2.9, JEND - 9.2 + 0.4 * u], [JX, 0.35, JEND - 1.0]],
+    play(B, t, u) {
+      const pull = Math.sin(t * 4.2), z = lerp(JEND - 5.6, JEND - 3.3, u) + 0.12 * pull;
+      rowing(B, t, z, 1);
+      const bow = new THREE.Vector3(JX, WATER + 0.9, z + 3.0), hands = new THREE.Vector3(JX, 1.05, JEND + 1.2);
+      rope(B, hands, bow, 0.02);
+      B.guards.forEach((P, i) => {
+        P.guise.hat.visible = i === 3; P.guise.smock.visible = false; P.crate.visible = P.needle.visible = false;
+        at(P, JX + (i % 2 ? 0.28 : -0.28), JEND + 1.3 + i * 0.85, 0, -1);
+        P.body.rotation.x = -0.28 - 0.16 * pull; P.r.g.rotation.set(-1.45, 0, 0.12); P.l.g.rotation.set(-1.3, 0, -0.12);
+        for (const [k, l] of P.legs.entries()) l.rotation.x = k ? -0.55 : 0.15;
+      });
+    },
+  },
+  hats: {
+    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014,
+    cam: (u) => [[4.2 + 0.6 * u, 2.2, 11.0 - 0.6 * u], [4.55, 1.05, 2.4]],
+    labels: (B) => [...(B.netTags || []), ...B.tags.slice(0, 2)],
+    setup(B) { dressUp(B); CHASE.net.setup(B); },
+    play(B, t, u) {
+      // two real fishermen, a hand out each; two guards take the hats off their helmets and give them back, ashamed
+      boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
+      B.nets.forEach((P, i) => { pose0(P); at(P, i ? 5.0 : 4.1, 2.7, i ? 1 : -1, 0.15); P.l.g.rotation.set(0.1, 0, 0.6); P.r.g.rotation.set(-1.45 + 0.12 * Math.sin(t * 6 + i), 0, 0.1); });
+      B.guards.forEach((P, i) => {
+        P.needle.visible = P.crate.visible = false;
+        const k = ease(span(u, 0.2 + 0.12 * i, 0.36 + 0.12 * i));
+        if (i < 2) {
+          at(P, i ? 6.35 : 2.75, 2.7, i ? -1 : 1, 0.15);
+          // off the head, down into the hands and over
+          P.guise.hat.position.set(0, HAT_Y + 0.35 * Math.sin(Math.PI * k) - 0.62 * k, 0.62 * k); P.guise.hat.rotation.x = 0.2 * k;
+          const a = lerp(k > 0 ? -2.7 : -0.2, -1.3, k); P.r.g.rotation.set(a, 0, 0.12); P.l.g.rotation.set(a, 0, -0.12);
+          P.body.rotation.x = 0.16 * k;
+        } else {
+          at(P, i === 2 ? 2.7 : 6.4, 0.85, i === 2 ? 1 : -1, 0.6); P.guise.hat.visible = false; P.guise.smock.visible = false;
+          P.r.g.rotation.set(-1.4, 0, 0); // these two hold the smugglers
+        }
+      });
+      B.smugglers.forEach((P, i) => { P.crate.visible = false; at(P, 3.35 + i * (2.5 / Math.max(1, B.smugglers.length - 1)), 0.8, 0, 1); P.r.g.rotation.set(0.5, 0, 0.4); P.l.g.rotation.set(0.5, 0, -0.4); P.body.rotation.x = 0.3; });
+    },
+  },
+  crates: CHASE.crates,
+};
+
+const DAYS = { watch: WATCH, chase: CHASE, watch2: WATCH2, chase2: CHASE2 };
 
 /** The scene of one shot of the smugglers' two nights (args.story.step, args.story.shot). */
 export function buildSmugglers(args) {
-  const def = DAYS[args.story.step]?.[args.story.shot];
+  const def = DAYS[stepKey(args.story)]?.[args.story.shot];
   if (!def) return null;
   return shot(args, def);
 }

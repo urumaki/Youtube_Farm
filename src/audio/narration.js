@@ -1,7 +1,7 @@
 // Narration script from the day's diff: template-based with seeded variation, ~60-75 words for 30 s.
 import { rng } from '../sim/prng.js';
 import { JOBS, BUILDINGS, tavernScene, mergedJob } from '../sim/tiers.js';
-import { storyCue, TRIAL_SENTENCES, trialCharge, guildBreak } from '../sim/stories.js';
+import { storyCue, versionOf, stepKey, VERSIONS, TRIAL_SENTENCES, trialCharge, guildBreak } from '../sim/stories.js';
 import { RIDDLE } from '../sim/riddles.js';
 import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
@@ -89,13 +89,18 @@ const L = {
     // owner 2026-11-14: the trial at the Hall of Justice; the two must comment, the comment with the most likes wins
     trial: [(e) => `Order in the court! ${trialCharge(e)}. Accused and accuser, leave a comment! Tomorrow, the comment with the most likes wins the case.`,
       (e) => `The court is in session! ${trialCharge(e)}. You two, comment! The comment with the most likes wins, so like the one you believe!`],
-    trial_verdict: [(e) => trialVerdict(e)],
+    trial_verdict: [(e) => trialVerdict(e), (e) => trialVerdict(e).replace('The verdict!', 'The Judge has decided!')],
     quarrel_peace_court: [(e) => (e.over === 'cabbage' ? 'The quarrel goes to court! The Judge hears them both, and cuts the cabbage in two. Case closed!'
-      : `The quarrel goes to court! The Judge rules the ${e.over} belongs to them both. Case closed!`)],
+      : `The quarrel goes to court! The Judge rules the ${e.over} belongs to them both. Case closed!`),
+      (e) => `Still not friends, so off to the Judge! And the ruling: ${e.over === 'cabbage' ? 'half a cabbage each' : `they share the ${e.over}`}!`],
     quarrel_peace: ['Yesterday they quarrelled, today they shake hands. Friends again!', 'Peace in the square: the two make up!'],
     martinmas: ['Happy St Martin’s Day! The new wine is open, and the whole square raises a cup.', 'St Martin’s Day: a barrel of new wine, and cheers all round!'],
     christmas: ['Merry Christmas Eve! The villagers sing round the Yule fire in the snow.', 'Snow, candles and carols: Christmas Eve in the kingdom!'],
     proclaim: [(e) => `Hear ye, hear ye! The crier proclaims: we are now ${e.title}!`, (e) => `By order of the crier: the kingdom is now ${e.title}!`],
+    // owner 2026-12-21: three proclamations in turn (proclaim.js): the wind, the lost voice, the endless scroll
+    'proclaim@0': [(e) => `Hear ye! We are now ${e.title}! And there goes the scroll, with the wind!`, (e) => `The wind stole the scroll, but he knows it by heart: ${e.title}!`],
+    'proclaim@1': [(e) => `Big news today, and the crier has lost his voice! We are now ${e.title}!`, (e) => `He opens his mouth... nothing! A sip, and: we are ${e.title}!`],
+    'proclaim@2': [(e) => `News so long that the scroll rolls off the stage! We are now ${e.title}!`, (e) => `Mind the scroll! It says we are now ${e.title}!`],
     bigfish: ['What a catch! The fisherman brings in a giant fish.', 'A fish as big as a man, carried into the square on a pole!'],
     bigfish_roast: ['The giant fish turns on the spit: roast fish for everyone!', 'Yesterday’s catch is today’s feast!'],
     chicken: ['A hen got into the tavern, and nobody can catch it!', 'Chaos in the tavern: a hen runs between the tables!'],
@@ -103,6 +108,10 @@ const L = {
     tugofwar: ['Tug of war over the mud: guards against farmers!', 'Pull! Guards and farmers heave on the rope, and somebody ends up in the mud!'],
     haycart: ['A hay cart is stuck in the gate, and everyone pushes!', 'Push! The hay cart is stuck in the mud of the gate.'],
     snowballs: ['A snowball fight in the square!', 'Snow day! The villagers pelt each other with snowballs.'],
+    // owner 2026-12-21: three punishments in turn (rebel.js): the pillory, backwards on a donkey, the castle's pots
+    'rebel@0': ['To the pillory with the rebel! Wait, who hit the executioner?', 'Tomatoes for the rebel! And one for the executioner. Oops!'],
+    'rebel@1': ['Treason! The rebel rides through town, backwards on a donkey!', 'Backwards on a donkey, past the whole town: that is what a rebel gets!'],
+    'rebel@2': ['Plot against the King, and you wash his pots. All of them!', 'A mountain of dirty pots from the castle, and one rebel to wash them!'],
     rebel: ['Treason! A would-be rebel spends the day in the pillory.', 'Plotting against the king? To the pillory, and here come the tomatoes!'],
     // the games at the Tournament Ground (owner 2026-10-28): the crier's announcement, then the results and the title
     race: ['Hear ye! A chariot race at the Tournament Ground! Every guard may enter: comment join, with an exclamation mark in front!', 'A chariot race is announced! Guards, comment exclamation mark join to take the reins!'],
@@ -142,21 +151,25 @@ const L = {
       'Someone stole the Golden Apple right from under the King\'s nose! The guards turn the castle upside down, and find nothing.'],
     // owner 2026-12-19: the Explorers' discovery: what they found (no direction, no name), then the King's map
     explore: [(s) => EXPLORE_FIND[s.zone] || 'The Explorers are back, with news of a new place!'],
-    explore_map: [(s) => (s.left?.length ? 'A new piece of the map! Where should they go next?' : 'The whole map is ours!')],
+    explore_map: [(s) => (s.left?.length ? 'A new piece of the map! Where should they go next?' : 'The whole map is ours!'),
+      (s) => (s.left?.length ? 'The King unrolls the map, and it has grown! Which way now?' : 'There is nothing left to find: the map is whole!')],
     // owner 2026-12-19: the timed events (src/sim/happenings.js): what is there, the command and the days; then the end of the camp
     passing: ['A merchant caravan is resting on our road, for three days only! Comment trade, with an exclamation mark in front, for twenty gold!', 'Merchants on the road! They leave in three days. Comment exclamation mark trade, and earn twenty gold!'],
     traders: ['Traders from far away, with goods nobody here has seen! Three days only: comment trade, with an exclamation mark in front!', 'Far traders lay out their goods! For three days, comment exclamation mark trade, and strike a bargain!'],
     banditcamp: ['Stolen chests and masked bandits! We have four days to drive them out: comment fight, with an exclamation mark in front!', 'A bandit camp by the road! Every comment makes us stronger. Comment exclamation mark fight, and join the raid!'],
-    banditcamp_raid: [(s) => (s.won ? 'The kingdom storms the camp... and the bandits run for their lives! Gold for everyone who fought!' : 'The kingdom storms the camp... and it is empty! The bandits got away. Next time, we need more fighters!')],
+    banditcamp_raid: [(s) => (s.won ? 'The kingdom storms the camp... and the bandits run for their lives! Gold for everyone who fought!' : 'The kingdom storms the camp... and it is empty! The bandits got away. Next time, we need more fighters!'),
+      (s) => (s.won ? 'Charge! The bandit camp falls, and the road is ours again! Gold for everyone who fought!' : 'Charge! But the tents are empty, and the fire is still warm. They got away!')],
     pardon_gold: ['So the King pardons them all, and gives each of them one hundred gold!', 'Forgiven by the King, and one hundred gold each to make up for it!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
-    riddle: [(s) => `Hear ye! The King has a riddle, and a reward for whoever solves it. ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`],
+    riddle: [(s) => `Hear ye! The King has a riddle, and a reward for whoever solves it. ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`,
+      (s) => `Quiet, please: the King asks a new riddle! ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`],
     riddle_answer: [(s) => (s.winners?.length
       ? `The answer to the King's riddle: ${RIDDLE[s.riddle].answer}! ${s.winners.length === 1 ? 'The scholar who solved it is' : 'The first two scholars to solve it are'} now Engineers!`.replace('is now Engineers', 'is now an Engineer')
       : `Nobody solved the King's riddle! The answer was ${RIDDLE[s.riddle].answer}.`)],
     // owner 2026-11-10: the kingdom's vote, asked, then counted (what won happens the day after)
-    vote: [(s) => `Hear ye! The people decide: ${VOTE[s.vote].a.label}, or ${VOTE[s.vote].b.label}? Comment exclamation mark vote A, or vote B!`],
+    vote: [(s) => `Hear ye! The people decide: ${VOTE[s.vote].a.label}, or ${VOTE[s.vote].b.label}? Comment exclamation mark vote A, or vote B!`,
+      (s) => `The King cannot choose, so you will: ${VOTE[s.vote].a.label}, or ${VOTE[s.vote].b.label}? Comment exclamation mark vote A, or vote B!`],
     vote_result: [(s) => {
       const w = voteWinner(s.tally), l = w === 'a' ? 'b' : 'a', q = VOTE[s.vote];
       return s.tally.a + s.tally.b ? `The people have spoken! ${cap(q[w].label)} wins, ${s.tally[w]} ${s.tally[w] === 1 ? 'vote' : 'votes'} to ${s.tally[l]}. It begins tomorrow!` : `Nobody voted, so the King decides: ${q[w].label}, tomorrow!`;
@@ -249,8 +262,22 @@ const L = {
 };
 
 // owner 2026-11-25: every story cue has its payoff (src/audio/lines.js PAYOFF); the pools that take turns from 2026-11-26
-export const STORY_CUES = Object.keys(L.story);
+export const STORY_CUES = Object.keys(L.story).filter((k) => !k.includes('@')); // (the lines of one version of a story aside)
 export const BASE_POOLS = { open: L.open, comment: L.comment, cta: L.cta, goal: L.goal, tavern: L.tavern, church: L.church, weather: L.weather };
+
+/**
+ * Owner 2026-12-21: the line of a story told again is never the one of the last time. The pool of its version when it has one
+ * ('rebel@1': the second scene of VERSIONS in src/sim/stories.js), else the story's own; in turn by how many times it was told.
+ */
+// the pools whose second line was the one said the last time before the count (2026-12-21): the next time starts from the first
+const SAID_SECOND = { line: ['royal_feast', 'royal_leave', 'flood_recede', 'ship_leave', 'ship_unload'], payoff: ['vote', 'news'] };
+export function storyLine(pools, story) {
+  const cue = storyCue(story), v = versionOf(story), of = VERSIONS[story.id] || 1;
+  const own = pools[`${cue}@${v}`];
+  const pool = own || (story.court && pools[`${cue}_court`]) || pools[cue] || pools[story.id];
+  const from = (pools === PAYOFF ? SAID_SECOND.payoff : SAID_SECOND.line).includes(cue) ? 1 : 0;
+  return pool[((own ? Math.floor(story.nth / of) : story.nth) + from) % pool.length];
+}
 
 const OVER_EN = { chicken: 'a runaway chicken', goat: 'a stubborn goat', cabbage: 'the last cabbage' };
 function plural(j) { return j.endsWith('man') ? j.slice(0, -3) + 'men' : j + 's'; }
@@ -296,7 +323,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const pick = (a) => r.pick(a);
   if (diff.story?.id === 'raid') return raidScript(state, diff, pick);
   if (diff.story?.id === 'ambush') return ambushScript(diff, pick);
-  if (['football', 'guild', 'treasure', 'smugglers', 'falconer', 'lesson'].includes(diff.story?.id) && EVENT_LINES[diff.story.id]?.[diff.story.step ?? 'day']) return eventScript(diff, pick);
+  if (['football', 'guild', 'treasure', 'smugglers', 'falconer', 'lesson'].includes(diff.story?.id) && EVENT_LINES[diff.story.id]?.[stepKey(diff.story)]) return eventScript(diff, pick);
   if (diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds) return grandJoustScript(diff);
   if (diff.story?.id === 'dayinlife') return dayInLifeScript(diff);
   if (diff.story?.id === 'escape' || diff.story?.id === 'eclipse' || (diff.story?.id === 'crusade' && ['quest', 'home'].includes(diff.story.step))) return takeoverScript(diff, pick);
@@ -316,7 +343,8 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   // its pool in turn by day, and the freed words go to what is on screen
   const v2 = diff.date >= NARRATION_FROM;
   const say = v2 ? routineRoles(diff) : null;
-  const payoff = v2 && diff.story ? PAYOFF[storyCue(diff.story)] : null;
+  // (owner 2026-12-21: a story with its turn takes the payoff of its turn, never the one of the time before)
+  const payoff = v2 && diff.story && PAYOFF[storyCue(diff.story)] ? (diff.story.nth === undefined ? PAYOFF[storyCue(diff.story)] : [storyLine(PAYOFF, diff.story)]) : null;
   // with no payoff to say over the wide shot, the goal takes the place of the second routine line (never silence there)
   if (v2 && !payoff && diff.next && !say.has('goal')) { say.delete([...say].at(-1)); say.add('goal'); }
   const addR = (pool, args, role, priority, k, about = null) => {
@@ -406,7 +434,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
     shown.forEach((v, i) => add(pick(L.person)({ job: job(v.job) }), 'person', 6 - i, v.job));
   }
   const storyLines = diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
-  if (storyLines) { const f = pick(storyLines); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
+  if (storyLines) { const f = diff.story.nth === undefined ? pick(storyLines) : storyLine(L.story, diff.story); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
   if (diff.story?.id === 'pardon') add(pick(L.story.pardon_gold), 'story', 9); // over the gold's shot
   if (diff.story?.id === 'explore') add(L.story.explore_map[0](diff.story), 'story', 9); // over the map's shot
@@ -531,7 +559,33 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
  */
 function raidScript(state, diff, pick) {
   const e = diff.story, n = (x) => Number(x || 0).toLocaleString('en-US');
-  const lines = e.step === 'rescue' ? [
+  const side = { east: 'eastern', west: 'western', south: 'southern' }[e.gate?.side] || 'northern', five = ['One', 'Two', 'Three', 'Four', 'Five'][(e.guards || []).length - 1] || 'Five';
+  // owner 2026-12-21: the second raid, the trap at the gate (raidTrap.js)
+  const lines = e.trap && e.step === 'rescue' ? [
+    [`Day ${diff.day}. They broke the gate, so they mend it.`, 0.4],
+    ['No breakfast until it is done!', 3.1],
+    [`${five} guards follow the chief's footprints to his camp.`, 5.3],
+    ['Hands up! And there is all he ever stole.', 9.2],
+    ['Home they come, with the chief and his chests!', 12.4],
+    ['The whole town came out to see his face.', 15.4],
+    [`Hear ye! The ${side} woods are safe again!`, 19.3],
+    ...(diff.next ? [[pick(L.goal)(n(diff.next.remaining), diff.next.goal), FIXED_AT.goal]] : []),
+    [pick(L.cta), FIXED_AT.cta],
+  ] : e.trap ? [
+    ['They came back at midnight.', 0.4],
+    [`The same woods. ${n(e.bandits)} of them.`, 2.4],
+    ['But this time, the guards were waiting.', 4.7],
+    ['A net above. A rope below. Shh...', 7.0],
+    ['The ram swings at the gate.', 9.2],
+    ['Nobody inside makes a sound.', 11.3],
+    ['And the gate opens by itself!', 13.7],
+    ['Over they go... and down comes the net!', 15.7],
+    ['Caught like herrings!', 18.3],
+    ['Not one house burned tonight.', 20.2],
+    ['Every bandit, under one net.', 22.4],
+    ['Every bandit... but their chief.', 25.1],
+    ['Will he be back? Find out tomorrow.', 27.2],
+  ] : e.step === 'rescue' ? [
     [`Day ${diff.day}. The morning after the raid, the town starts to rebuild.`, 0.4],
     [`At dawn, ${['one', 'two', 'three', 'four', 'five'][(e.guards || []).length - 1] || 'five'} guards tracked the bandits to their camp.`, 5.3],
     [e.missing ? 'The bandits ran, and the missing villager was free!' : 'The bandits ran for their lives!', 8.9],
@@ -566,7 +620,35 @@ function raidScript(state, diff, pick) {
  */
 function ambushScript(diff, pick) {
   const e = diff.story, n = (x) => Number(x || 0).toLocaleString('en-US');
-  const lines = e.step === 'rescue' ? [
+  // owner 2026-12-21: the second ambush, the decoy cart (ambushDecoy.js)
+  const lines = e.decoy && e.step === 'rescue' ? [
+    [`Day ${diff.day}. Six guards follow the tracks, on tiptoe.`, 0.4],
+    ['Shh...', 3.8],
+    ["There! The bandits' den, and all they ever stole.", 5.3],
+    ['Supper time. Nobody is on watch.', 8.2],
+    ['So the guards sent for the cavalry.', 10.4],
+    ['Step by step, the ring closes.', 12.7],
+    ['Drop your clubs! You are surrounded!', 15.3],
+    ['Not one blow was struck.', 17.4],
+    ['And the stolen goods ride home.', 19.3],
+    ['The forest road is safe again!', 21.4],
+    ...(diff.next ? [[pick(L.goal)(n(diff.next.remaining), diff.next.goal), FIXED_AT.goal]] : []),
+    [pick(L.cta), FIXED_AT.cta],
+  ] : e.decoy ? [
+    [`Day ${diff.day}. The kingdom's cart, alone in the forest.`, 0.4],
+    ['Not one guard. Or so it looks...', 3.0],
+    ['Six of them, under the canvas! And a hen.', 5.0],
+    ['Nobody move. Nobody sneeze.', 7.6],
+    ['Then the forest goes quiet...', 9.8],
+    ['Out they jump!', 11.8],
+    ['Nobody to stop them. Easy gold!', 14.1],
+    ['Surprise!', 16.2],
+    ['Six swords, and one very angry hen!', 17.0],
+    [`${n(e.bandits)} bandits, and not one looks back.`, 19.3],
+    ['Two of them should have looked ahead.', 21.6],
+    ['But they left tracks, deep into the dark woods.', 24.3],
+    ['Where do they lead? Find out tomorrow.', 27.2],
+  ] : e.step === 'rescue' ? [
     [`Day ${diff.day}. The six guards are still standing. Barely.`, 0.4],
     [`${['No', 'One', 'Two', 'Three', 'Four', 'Five'][e.downed] || n(e.downed)} bandits lie out cold.`, 3.4],
     [`But more come out of the trees. ${n(e.ring)} of them.`, 5.0],
@@ -764,11 +846,32 @@ const EVENT_LINES = {
       ['At dawn, the fishermen haul them out in a net.', 13.8],
       [`And in the crates: ${e.cargo || 'smuggled goods'}. Seized for the kingdom!`, 18.8],
     ],
+    // owner 2026-12-21: the second time, the guards play fishermen (smugglers.js)
+    watch2: () => [
+      ['Midnight at the harbour. Some fishermen mend their nets.', 0.4],
+      ['Odd fishermen. They have never held a needle.', 4.7],
+      ['And is that... a helmet?', 7.5],
+      ['Here comes a boat, all dark.', 9.8],
+      ['You there! Help us with these crates!', 13.7],
+      ["So the guards carry them. Straight to the King's shed.", 16.0],
+      ['Careful now... hold on to that hat...', 20.2],
+      ['Oh no.', 22.6],
+      ['Fishermen do not wear armour. What now? Find out tomorrow.', 25.0],
+    ],
+    chase2: (e) => [
+      ['Surprise! In the name of the King!', 0.4],
+      ['Back to the boat, quick!', 2.7],
+      ['They row. And row. And row...', 4.9],
+      ['Who tied the boat to the jetty?', 7.0],
+      ['Heave! Pulled back in, like one big fish.', 9.4],
+      ['At dawn, the real fishermen want their hats back.', 13.8],
+      [`The crates? Full of ${String(e.cargo || 'smuggled goods').replace(/^(barrels|wheels|sacks|bolts) of /, '')}. All for the kingdom!`, 18.8],
+    ],
   },
 };
 function eventScript(diff, pick) {
   const e = diff.story, n = (x) => Number(x || 0).toLocaleString('en-US');
-  const lines = EVENT_LINES[e.id][e.step ?? 'day'](e, diff.day);
+  const lines = EVENT_LINES[e.id][stepKey(e)](e, diff.day);
   // a cliffhanger day runs to the end; the others end with the goal and the call to action
   const cliff = (e.id === 'treasure' && e.step !== 'gold') || (e.id === 'smugglers' && e.step === 'watch');
   if (!cliff) {

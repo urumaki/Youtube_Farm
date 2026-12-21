@@ -49,6 +49,7 @@ export function genesis({ seed = DEFAULT_SEED, date = '1970-01-01' } = {}) {
     commentsSeen: null, // publishedAt of the newest comment already processed
     coins: {},        // owner 2026-11-25: author -> { gold, videos } (src/sim/coins.js)
     storyLog: {},     // story event id -> last day it happened (cooldowns)
+    storyCount: {},   // story event id -> how many times it was told: the next one takes another version and another line (stories.js pickStory)
     story: null,      // today's story event
     storyArc: null,   // a story to continue on a later day: { id, day, step?, data? }
     sceneLog: {},     // scene key -> last day shown (src/sim/scenes.js)

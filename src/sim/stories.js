@@ -992,7 +992,9 @@ const BUILD = {
     while (guards.length < 4) guards.push(null);
     const cargo = r.pick(['barrels of wine without the King\'s seal', 'wheels of cheese nobody paid the tax on', 'sacks of pepper hidden under fish', 'bolts of silk in herring barrels']);
     const sneezer = r.int(0, guards.filter(Boolean).length - 1);
-    return { guards: guards.map((c) => c && strip(c)), sneezer, cargo, smugglers: r.int(4, 5), cast: guards.filter(Boolean).map(strip) };
+    return { guards: guards.map((c) => c && strip(c)), sneezer, cargo, smugglers: r.int(4, 5),
+      ...(turnOf(state, 'smugglers') % VERSIONS.smugglers === 1 ? { disguise: true } : {}), // owner 2026-12-21: every second time the guards play fishermen (smugglers.js)
+      cast: guards.filter(Boolean).map(strip) };
   },
   riddle(state, r, arc) {
     const crier = roleCast(state, r, ['crier'], 1)[0] || null;
@@ -1132,6 +1134,7 @@ const BUILD = {
     while (merchants.length < 2) merchants.push(null);
     const cargo = r.pick(['the taxes of the eastern villages', 'grain for the winter', 'iron for the forge', 'cloth for the market']);
     return { guards: guards.map((c) => c && strip(c)), merchants: merchants.map((c) => c && strip(c)), bandits: r.int(14, 18), cargo,
+      ...(turnOf(state, 'ambush') % VERSIONS.ambush === 1 ? { decoy: true } : {}), // owner 2026-12-21: every second time the guards hide in the cart (ambushDecoy.js)
       cast: [...merchants, ...guards].filter(Boolean).map(strip) };
   },
   trial(state, r, arc) {
@@ -1198,6 +1201,15 @@ const BUILD = {
     const w = world(state.seed);
     const gate = raidGate(w, state);
     if (!gate) return null;
+    const watchers = () => Math.max(5, Math.round(state.villagers.filter((v) => GUARDS.includes(v.job)).length / 20));
+    // owner 2026-12-21: every second raid the guards have learned (raidTrap.js): a trap at the gate, no house burns, nobody is missing
+    if (turnOf(state, 'raid') % VERSIONS.raid === 1) {
+      const team = roleCast(state, r, GUARDS, 5);
+      if (!team.length) return null;
+      const guardCount = watchers();
+      return { trap: true, gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, houses: [], owner: null, guard: strip(team[0]), defenders: team.slice(1).map(strip), missing: null, chain: [],
+        bandits: Math.max(30, Math.round((guardCount * 2 + r.int(-4, 4)) / 10) * 10), guardCount, population: state.subscriberCount, cast: team.map(strip) };
+    }
     // three houses burn: the house with a named villager inside the wall nearest the gate (the one the video shows) and
     // the two next to it
     const named = namedVillagers(state), namedIds = new Set(named.map((n) => n.id));
@@ -1221,7 +1233,7 @@ const BUILD = {
     // (today's commenters first)
     const defenders = roleCast(state, r, GUARDS, 4, [owner, guard]);
     const chain = named.filter((n) => ![owner.id, guard.id, missing?.id, ...defenders.map((x) => x.id)].includes(n.id)).slice(0, 3);
-    const watch = Math.max(5, Math.round(state.villagers.filter((v) => GUARDS.includes(v.job)).length / 20));
+    const watch = watchers();
     const bandits = Math.max(30, Math.round((watch * 2 + r.int(-4, 4)) / 10) * 10);
     return {
       gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, houses: [shown.h.id, ...rest.map((o) => o.h.id)],
@@ -1433,7 +1445,32 @@ const JOB_COUNT = (state) => Object.fromEntries(namedVillagers(state).map((n) =>
  * Today's story, or null. Records it in state.storyLog (id -> last day) for the cooldowns.
  * Call after the population and names of the day are settled.
  */
-export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
+export function pickStory(state, options = {}) {
+  const before = { count: { ...state.storyCount }, log: { ...state.storyLog } };
+  const story = drawStory(state, options);
+  if (!story) return story;
+  // the turn of the story (`nth`): a new one at its first step, the same one on its later days
+  const first = story.step === undefined || story.step === STORIES[story.id].steps?.[0];
+  const n = turnOf({ storyCount: before.count, storyLog: before.log }, story.id);
+  const nth = first ? n : Math.max(0, n - 1);
+  (state.storyCount ??= {})[story.id] = nth + 1;
+  return { ...story, nth };
+}
+
+/**
+ * Owner 2026-12-21: an event that comes back is never told twice running the same way. `state.storyCount` counts the times each
+ * story has been told; the story of a day carries its turn (`nth`, 0 the first time), and from it the scene takes its version
+ * (VERSIONS: how many different scenes a story has, in turn) and the narrator the next line of the pool (storyLine in
+ * src/audio/narration.js). A story saved before has no `nth`: the first version, as it was published.
+ */
+export const VERSIONS = { rebel: 3, proclaim: 3, raid: 2, ambush: 2, smugglers: 2 };
+export const versionOf = (story) => (story?.nth ?? 0) % (VERSIONS[story?.id] || 1);
+/** The key of a day's shots and script when a story has two versions: 'attack' the first time, 'attack2' the second (raid.js, ambush.js, smugglers.js). */
+export const stepKey = (story) => (story.step ?? 'day') + (versionOf(story) ? versionOf(story) + 1 : '');
+/** The turn a story would have if it began today (one told before the count began counts as once). */
+export const turnOf = (state, id) => state.storyCount?.[id] ?? (state.storyLog?.[id] !== undefined ? 1 : 0);
+
+function drawStory(state, { unlocked = [], buildingShots = 0 } = {}) {
   state.storyLog ??= {};
   const r = rng(state.seed, 'story', state.date);
   const pop = state.subscriberCount;
@@ -1556,15 +1593,25 @@ export function pickStory(state, { unlocked = [], buildingShots = 0 } = {}) {
   return { id, ...story };
 }
 
-/** A given story for today, whatever the calendar and cooldowns say (test renders: --story bandits). */
-export function storyFor(state, id) {
+/**
+ * A given story for today, whatever the calendar and cooldowns say (test renders: --story bandits). Its next version, or with
+ * `#n` the one of turn n (--story rebel#1, --story raid:rescue#0).
+ */
+export function storyFor(state, what) {
+  const [id, turn] = what.split('#'), name = id.split(':')[0];
+  const nth = turn === undefined ? turnOf(state, name) : Number(turn);
+  const story = storyOf(Object.assign(state, { storyCount: { ...state.storyCount, [name]: nth } }), id);
+  return story && { ...story, nth };
+}
+
+function storyOf(state, id) {
   const [name, step] = id.split(':'); // "merchants:camp" for a later step
   if (name === 'explore') { // test renders (--story explore:<zone id>, --found N): the zone's set, no miles spent
     const zone = ZONES.find((z) => z.id === step) ?? ZONES.find((z) => !state.explore?.found.some((f) => f.id === z.id)) ?? ZONES[0];
     const before = (state.explore?.found || []).map((f) => f.id).filter((x) => x !== zone.id);
     return { id: 'explore', ...exploreStory(withExplore(state), { zone: zone.id, dir: zone.dir, name: zone.name, before, left: openDirections([...before, zone.id].map((x) => ({ id: x }))) }) };
   }
-  if (id === 'banditcamp:lost') return { ...storyFor(state, 'banditcamp:raid'), won: false, strength: 60 }; // test renders: the camp found empty
+  if (id === 'banditcamp:lost') return { ...storyOf(state, 'banditcamp:raid'), won: false, strength: 60 }; // test renders: the camp found empty
   if (!BUILD[name]) throw new Error(`unknown story "${name}" (one of: ${Object.keys(BUILD).join(', ')})`);
   const r = rng(state.seed, 'story', state.date);
   const steps = STORIES[name].steps;

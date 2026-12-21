@@ -50,7 +50,7 @@ export function parseArgs(argv) {
     else if (k === '--look') a.look = Number(v()); // test renders: the Grand Joust's look (0, 1: grandjoust.js lookOf)
     else if (k === '--found') a.found = Number(v()); // test renders: the first N other zones of the map already found (--story explore:<zone id>)
     else if (k === '--event') a.event = v(); // test renders: this timed event is on (passing, traders, banditcamp), near the last zone found or "traders:lake"
-    else if (k === '--story') a.story = v(); // test renders: force today's story event (bandits, quarrel, merchants, halloween)
+    else if (k === '--story') a.story = v(); // test renders: force today's story event (bandits, quarrel, merchants, halloween); `#n`: as told the n-th time (rebel#1, stories.js storyFor)
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
     else if (k === '--church') a.church = true; // test renders: the church interior closes the video (not the tavern)
@@ -295,7 +295,7 @@ export async function testRender(args, log = console) {
   }
   if (args.stills) {
     const times = args.stills.split(',').map(Number);
-    const r = await renderStills({ mode: 'video', state, diff, quality: args.quality, hook: hookOn(state.date) }, times, path.join("output", `stills_${args.day || args.subs}`));
+    const r = await renderStills({ mode: 'video', state, diff, quality: args.quality, hook: hookOn(state.date) }, times, path.join("output", `stills_${args.day || args.subs}${args.story ? `_${args.story.replace(/\W+/g, "_")}` : ""}`));
     log.log('[shots] ' + (r.stats.cues || []).map((c) => `${c.kind}:${c.id ?? ''} ${c.t0.toFixed(1)}-${c.t1.toFixed(1)}`).join(' | '));
     if (r.errors.length) log.error('[render] browser errors: ' + r.errors.join(' | '));
     log.log(r.files.join('\n'));

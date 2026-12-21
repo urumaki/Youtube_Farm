@@ -25,6 +25,7 @@
     "namedAuthors": { "type": "array", "items": { "type": "string" } },
     "commentsSeen": { "type": ["string", "null"] },
     "storyLog": { "type": "object" },
+    "storyCount": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
     "story": { "type": ["object", "null"] },
     "storyArc": { "type": ["object", "null"] },
     "featured": { "type": "array" },
