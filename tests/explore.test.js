@@ -458,15 +458,15 @@ test('the map with all twelve: no name on another name, a drawing, the river or 
 // ---- the commands and the jobs (found by the last review) ---------------------------------------------------------------------
 test('beside "!trade", "!fight" or a direction only words that ask outright for a job do', () => {
   for (const t of ['!trade with the traders please', 'I would like to !trade with the merchants', '!fight the bandits at the docks, I am ready', '!south please, I want fish',
-    'I want the explorers to go !north', '! fight the bandits in the tavern', '!trade', 'I want to be strong and !fight the bandits at the docks', '!fight !trade !north'])
+    '!trade can I work with the traders?', '!fight I want to join the fight', '!trade voglio il mercante', '!trade!fight', 'I want the explorers to go !north', '! fight the bandits in the tavern', '!trade', 'I want to be strong and !fight the bandits at the docks', '!fight !trade !north'])
     assert.deepEqual(jobsFromText(t), [], t);
-  for (const [t, job] of [['!trade make me a baker', 'baker'], ['Can I be a guard? !north', 'guard'], ['!fight! I want to become a blacksmith', 'blacksmith'], ['!east, I want to be an explorer', 'explorer'], ['!north voglio diventare un fabbro', 'blacksmith']])
+  for (const [t, job] of [['!trade make me a baker', 'baker'], ['Can I be a guard? !north', 'guard'], ['!fight! I want to become a blacksmith', 'blacksmith'], ['!east, I want to be an explorer', 'explorer'], ['!north voglio diventare un fabbro', 'blacksmith'], ['!trade voglio il fabbro', 'blacksmith'], ['!fight lets go, I want to join the guards', 'guard']])
     assert.deepEqual(jobsFromText(t), [job], t);
   for (const t of ['can I work at the tavern?', 'baker', 'I want fish', 'the merchants are great']) assert.deepEqual(jobsFromText(t), wantsFromText(t), t); // no command: as ever
 });
 
-test('no gold for a level the Explorers do not have', () => {
-  const s = { day: 90, villagers: [{ job: 'explorer' }, { job: 'guard' }], names: { 0: { name: 'A', author: 'a', job: 'explorer' }, 1: { name: 'B', author: 'b', job: 'guard' } }, coins: { a: { gold: 500, videos: [] }, b: { gold: 500, videos: [] } } };
+test('an Explorer buys levels as every trade; no gold for a trade with no pieces (the mercenary)', () => {
+  const s = { day: 90, villagers: [{ job: 'mercenary' }, { job: 'explorer' }], names: { 0: { name: 'A', author: 'a', job: 'mercenary' }, 1: { name: 'B', author: 'b', job: 'explorer' } }, coins: { a: { gold: 500, videos: [] }, b: { gold: 500, videos: [] } } };
   assert.equal(buyLevel(s, 0, 'a'), 0);
   assert.equal(s.coins.a.gold, 500);
   assert.equal(buyLevel(s, 1, 'b'), 1);

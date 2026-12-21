@@ -121,6 +121,7 @@ test('levels: every trade with a ladder has ten named pieces, each replacing onl
   assert.equal(pieceName('scholar', 1), 'spectacles');
   assert.equal(pieceName('tailor', 1), 'a pair of shears at the belt');
   assert.equal(pieceName('potter', 1), 'a cutting wire at the belt');
+  assert.equal(pieceName('explorer', 10), 'a great map of the known lands');
   assert.equal(pieceName('weaver', 1), null); // folded into the tailor (tiers.js MERGED): never anyone's job
 });
 
@@ -171,7 +172,7 @@ test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and not
   const WAVE4 = ['tailor', 'stablehand', 'bishop', 'woodcutter', 'librarian', 'fletcher', 'teacher', 'astronomer', 'philosopher', 'ratcatcher',
     'tanner', 'butcher', 'cobbler', 'adviser', 'barber',
     'brewer', 'miller', 'sailor', 'knight', 'cavalier', 'bard', 'apothecary', 'potter', 'cooper', 'bellfounder', 'clockmaker', 'physicist',
-    'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff'];
+    'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff', 'explorer'];
   const SHOP = new Set(['carpenter', 'taxcollector', 'cook', 'barber', 'brewer']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
   for (const job of ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason',
     'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant', ...WAVE4]) {

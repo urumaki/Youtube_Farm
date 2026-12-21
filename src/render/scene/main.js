@@ -385,6 +385,13 @@ async function setup(data) {
       const k = Math.cos(0.3), q = Math.sin(0.3);
       return { anchor, ax: -ox * k + oz * q, az: -oz * k - ox * q, floorAt: null, face: Math.atan2(ox, oz) + Math.atan2(Math.cos(1.3), Math.sin(1.3)) };
     }
+    // owner 2026-12-20: the Explorer's table stands in the hunter's clearing, the camera looking out to the trees: behind him there is
+    // room for the camp his levels buy (levels7.js), in a croft the house is 4 m away
+    if (job === 'explorer' && (variant ?? 'chart') === 'chart') {
+      const { ox, oz } = hunt, anchor = new THREE.Vector3(hunt.x - ox * 3, 0, hunt.z - oz * 3);
+      anchor.y = yFn(anchor.x, anchor.z);
+      return { anchor, ax: -ox, az: -oz, floorAt: null };
+    }
     // the engineer in front of a building going up, the plan in hand
     if (variant === 'site') {
       const id0 = (state.pendingConstruction || []).map((p) => p.building).find((b) => buildings.items[b]?.lot?.hw > 0);

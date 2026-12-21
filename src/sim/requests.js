@@ -454,8 +454,9 @@ export function upgradeFromText(text) {
 }
 
 // owner 2026-12-19, the Explorers (src/sim/explore.js): "!north", "!east", "!south", "!west" is a vote for where they walk next;
-// only with the mark at the start or after a space, and the whole word ("north", "Let's go north!", "wow!east" and "!northern" are none), the last one counts
-const HEADING_RE = /(?:^|\s)!\s*(north|east|south|west)(?![\p{L}\p{N}])/giu;
+// only with the mark at the start, after a space or right after another command ("!trade!north"), and the whole word ("north", "Let's go north!",
+// "wow!east" and "!northern" are none), the last one counts
+const HEADING_RE = /(?:^|\s|(?<=(?:^|\s|\w)!\s*(?:trade|fight|upgrade|give|north|east|south|west)))!\s*(north|east|south|west)(?![\p{L}\p{N}])/giu;
 
 /** 'north', 'east', 'south' or 'west' when the comment asks for a direction, else null. */
 export function headingFromText(text) {
@@ -466,7 +467,7 @@ export function headingFromText(text) {
 // owner 2026-12-19, the timed events (src/sim/happenings.js): "!trade" with the caravan or the traders, "!fight" the bandits; the mark at
 // the start or after a space, as the directions. Taken out of the comment before the job requests are read: "!trade" asks for no
 // merchant, "!fight in the tavern" for no brawl
-const DEED_RE = /(?:^|\s)!\s*(trade|fight)(?![\p{L}\p{N}])/giu;
+const DEED_RE = /(?:^|\s|(?<=(?:^|\s|\w)!\s*(?:trade|fight|upgrade|give|north|east|south|west)))!\s*(trade|fight)(?![\p{L}\p{N}])/giu;
 
 /** The comment without its commands of a timed event, and which of them it had: { rest, trade, fight }. */
 export function deedsFromText(text) {
@@ -476,8 +477,8 @@ export function deedsFromText(text) {
 
 // a sentence round one of the new commands ("!trade with the traders please", "!fight the bandits at the docks", "!south please, I
 // want fish") names trades and places without asking for them: beside a command only words that ask outright for a job do, and only
-// up to the end of their sentence or the next command
-const OUTRIGHT = /\b(?:(?:make|turn|call)\s+me|(?:can|could|may)\s+i\s+(?:please\s+)?(?:be|become|work)|let\s+me\s+(?:be|work)|(?:want|wish|like|love|hope)\s+to\s+(?:be|become|work)|wanna\s+(?:be|become)|(?:change|switch)\s+(?:my\s+job\s+)?(?:in)?to|job\s+(?:of|as)|(?:voglio|vorrei|posso)\s+(?:essere|diventare|fare|lavorare))\b[^.!?\n]*/giu;
+// up to the end of their sentence or the next command ("can I work with the traders", "I want to join the fight" are about the event)
+const OUTRIGHT = /\b(?:(?:make|turn|call)\s+me|(?:can|could|may)\s+i\s+(?:please\s+)?(?:be|become|work(?!\s+(?:with|for|alongside)\s+(?:the\s+|these\s+|those\s+)?(?:trader|merchant|caravan|bandit)))|let\s+me\s+(?:be|work(?!\s+(?:with|for|alongside)\s+(?:the\s+|these\s+|those\s+)?(?:trader|merchant|caravan|bandit)))|(?:want|wish|like|love|hope)\s+to\s+(?:be|become|work(?!\s+(?:with|for|alongside)\s+(?:the\s+|these\s+|those\s+)?(?:trader|merchant|caravan|bandit))|join\s+the\s+(?!(?:trad|merchant|caravan|bandit|fight|raid)))|wanna\s+(?:be|become)|(?:change|switch)\s+(?:my\s+job\s+)?(?:in)?to|job\s+(?:of|as)|(?:voglio|vorrei|posso)\s+(?:essere|diventare|fare|lavorare)|(?:voglio|vorrei)\s+(?:(?:il|lo|la|un|una)\s+|l')(?!mercant|carovan|bandit))\b[^.!?\n]*/giu;
 
 /** The jobs a whole comment asks for (its "!answer" taken out already), whatever commands it has. */
 export function jobsFromText(text) {

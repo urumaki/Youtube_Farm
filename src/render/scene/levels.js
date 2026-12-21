@@ -16,8 +16,9 @@ import { WAVE3, SET_SCENES3, PREFER3 } from './levels3.js';
 import { WAVE4, SET_SCENES4, PREFER4 } from './levels4.js';
 import { WAVE5, SET_SCENES5, PREFER5 } from './levels5.js';
 import { WAVE6, SET_SCENES6, PREFER6 } from './levels6.js';
+import { WAVE7, SET_SCENES7, PREFER7 } from './levels7.js';
 
-const SET_SCENES = { ...SET2, ...SET_SCENES3, ...SET_SCENES4, ...SET_SCENES5, ...SET_SCENES6 };
+const SET_SCENES = { ...SET2, ...SET_SCENES3, ...SET_SCENES4, ...SET_SCENES5, ...SET_SCENES6, ...SET_SCENES7 };
 
 export { CAM_DIR, mat };
 
@@ -417,7 +418,7 @@ const FISHERMAN = [
 ];
 
 /** The ten pieces of each trade (wave 1 here, owner 2026-12-02; waves 2 and 3 in levels2.js and levels3.js). */
-export const LADDERS = { guard: GUARD, blacksmith: BLACKSMITH, farmer: FARMER, baker: BAKER, merchant: MERCHANT, fisherman: FISHERMAN, ...WAVE2, ...WAVE3, ...WAVE4, ...WAVE5, ...WAVE6 };
+export const LADDERS = { guard: GUARD, blacksmith: BLACKSMITH, farmer: FARMER, baker: BAKER, merchant: MERCHANT, fisherman: FISHERMAN, ...WAVE2, ...WAVE3, ...WAVE4, ...WAVE5, ...WAVE6, ...WAVE7 };
 
 /** The pieces in force at `level` (a replaced piece left out). */
 export function piecesAt(job, level) {
@@ -483,7 +484,7 @@ export const wearHero = (P, hero, M) => (hero?.level ? wearLevel(P, { job: hero.
 export function levelVariant(job, level, ready = () => true) {
   const boat = job === 'fisherman' && LADDERS.fisherman[level - 1]?.boat && LADDERS.fisherman[level - 1].boat !== 'row';
   const PREFER = { guard: ['walls', 'wall2', 'dummy'], blacksmith: ['anvil', 'quench'], farmer: ['hoe', 'sow', 'scythe'], baker: ['knead', 'oven'],
-    merchant: ['stall', 'cart'], fisherman: boat ? ['boat', 'rod'] : ['rod', 'net'], ...PREFER2, ...PREFER3, ...PREFER4, ...PREFER5, ...PREFER6 };
+    merchant: ['stall', 'cart'], fisherman: boat ? ['boat', 'rod'] : ['rod', 'net'], ...PREFER2, ...PREFER3, ...PREFER4, ...PREFER5, ...PREFER6, ...PREFER7 };
   return (PREFER[job] || []).find((v) => ready(v)) ?? null;
 }
 

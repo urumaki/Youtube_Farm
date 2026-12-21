@@ -25,7 +25,7 @@ const gold = (s, a) => s.coins?.[a]?.gold ?? 100;
 const r = () => rng(7, 'x');
 
 test('"!trade" and "!fight": only with the mark, and no job or brawl asked', () => {
-  for (const [t, trade, fight] of [['!trade', true, false], ['lets !Fight them', false, true], ['! trade !fight', true, true], ['trade!', false, false], ['!traders', false, false], ['wow!fight', false, false]]) {
+  for (const [t, trade, fight] of [['!trade', true, false], ['lets !Fight them', false, true], ['! trade !fight', true, true], ['!trade!fight', true, true], ['!north!fight', false, true], ['trade!', false, false], ['!traders', false, false], ['wow!fight', false, false]]) {
     const d = deedsFromText(t);
     assert.deepEqual([d.trade, d.fight], [trade, fight], t);
   }
@@ -67,6 +67,23 @@ test('the caravan: 20 gold once a person, for three days of comments, then it is
   assert.equal(s.happening, null);
   assert.equal(s.happenings.last, 93);
   assert.equal(happeningCard(s), null);
+});
+
+test('what the voice and the titles say of the events is what they are', () => {
+  assert.deepEqual([TRADE_GOLD, HAPPENING.passing.days, HAPPENING.traders.days, HAPPENING.banditcamp.days], [20, 3, 3, 4], 'the numbers changed: change the words in src/audio/narration.js (passing, traders, banditcamp) too');
+});
+
+test('a fighter blocked before the camp falls gets no loot, and an event goes on after the state is saved and read', () => {
+  let s = kingdom(); beginHappening(s, 'banditcamp');
+  s.day = 91; countHappening(s, [{ author: 'a0', fight: true }, { author: 'a1', fight: true }]);
+  s = JSON.parse(JSON.stringify(s));
+  delete s.names[1]; // (what a block does: simulate.js)
+  s.happening.strength = 500;
+  s.day = 94; const diff = {}; countHappening(s, [{ author: 'a0' }], diff);
+  assert.equal(s.happening.won, true);
+  assert.equal(diff.happeningGold, LOOT);
+  assert.equal(gold(s, 'a0'), 100 + LOOT);
+  assert.equal(gold(s, 'a1'), 100);
 });
 
 test('the far traders: a bargain of the list, the same on two runs', () => {
@@ -298,11 +315,13 @@ test('the map: the story has the event only while one is on, its mark on the way
     const at = eventSpot(note([], []), z.id, shown, saved.seed, water, ring), far = d([0.5, 0.46], ZONE_SPOTS[z.id]);
     assert.ok(at, `${z.id}: no room`);
     if (shown.length === 1) assert.ok(d(at, ZONE_SPOTS[z.id]) < Math.max(far * 0.95, 330) && d(at, [0.5, 0.46]) < far * 1.05, `${z.id}: not on the way there`);
-    assert.equal(fogAt(...at, { before: [], zone: 'x', event: at }), 0);
+    for (const o of shown) if (o !== z.id) assert.ok(d(at, ZONE_SPOTS[o]) > d(at, ZONE_SPOTS[z.id]), `near ${z.id}: beside ${o}`);
+    assert.equal(fogAt(...at.slice(0, 2), { before: [], zone: 'x', event: at }), 0);
     for (const id of ['passing', 'traders', 'banditcamp']) {
       const m = boxOf((c) => drawEvent(c, id, saved.seed, at));
       for (const b of [round(m.ink), ...m.words]) {
         assert.ok(b[0] >= 76 && b[2] <= 908, `${id} near ${z.id}: off the safe area`);
+        if (at[2]) { for (const o of zones) for (const x of o.words) assert.ok(!meet(b, x, 0), `the seal of ${z.id} on the name of ${o.id}`); continue; }
         for (const l of lines) assert.ok(!on(l, b, 2), `${id} near ${z.id} on the river or the wall`);
         assert.ok(!meet(b, sign, 2), `${id} near ${z.id} on the kingdom's name`);
         for (const o of zones) if (shown.includes(o.id)) { for (const x of o.words) assert.ok(!meet(b, x, 3), `${id} near ${z.id} on the name of ${o.id}`); assert.ok(!on(o.ink, b, 1), `${id} near ${z.id} on the drawing of ${o.id}`); }

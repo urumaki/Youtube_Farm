@@ -3,6 +3,7 @@
 Owner 2026-12-19: "Fai in modo che esistano eventi a tempo (creane alcuni come carovana di passaggio o traders e campo di banditi) e
 luoghi fissi come rovine, villaggi ecc." It builds on `2026-12-19-exploration-map-design.md`. The owner was away: everything below the
 first heading is **our call**, to be corrected by the owner.
+**Confirmed by the owner on 2026-12-20** ("implementa le tue scelte").
 
 ## Asked by the owner
 - Events that last some days and then are over: a passing caravan or traders, a bandit camp.

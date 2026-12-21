@@ -1120,7 +1120,7 @@ Add new owner decisions here.
     road like the guard at his post.
   - `grind`: his sword on the grindstone, sparks (the executioner's `grind` with the sword).
   - `dummy`: the guards' straw dummy in the castle's training yard (`drills.js`).
-  - No trade levels yet (the level shows on his tag, as for the trades before the waves); the first-day line "guards a
+  - No trade levels, and `!upgrade` takes no gold from him (2026-12-20); the first-day line "guards a
     merchant's cart all the way to market for one silver coin"; a quarrel: "charging them a silver coin to walk them home".
   - Test: "the mercenary, by request" (`tests/sim.test.js`); stills `npm run render -- --real --subs N --gallery
     "mercenary:escort,mercenary:grind,mercenary:dummy"`.
@@ -1634,14 +1634,18 @@ Add new owner decisions here.
   video only on the day a zone is found; no zone is found without comments; an Explorer hands the parchment to the King and
   the camera goes into it; the map is drawn and every place is a set of its own. Our proposal, approved by the owner the same
   day: the miles, the directions by command, the job by request only, the first eight places. Added by the owner after that:
-  ruins and villages, so four more places.
+  ruins and villages, so four more places. Owner 2026-12-20, on the list of our choices: "correct the defects and implement your
+  choices": what is marked "ours" here and under the timed events stays as it is.
   **Miles** (`countMiles`): each person who commented since the last video walks 1 mile, an Explorer 3, whatever was written and
   however many comments. At 100 miles a zone is found (`discover`) and the miles over 100 stay for the next one. The coin card
   shows the count (`exploreCard`; 100/100 while a discovery waits for a free day). **Directions**: `!north`, `!east`, `!south`, `!west` in a comment, the last one of each person
   counts; the most asked for wins, a tie or no vote is the King's choice (seeded). Only a direction with a zone left is asked for.
   Saved in `state.explore` (miles, votes by author id, zones found with their day); no text of a comment is kept.
   **The Explorer** (`JOBS.explorer`): asked for in a comment ("explorer", "pathfinder", "cartographer", "map maker"...; a scout
-  is still a guard), never drawn. No trade levels yet: `!upgrade` takes no gold from an Explorer. Hood, cloak and satchel; three scenes: the chart at a table, a pack on a mule, a hand over the
+  is still a guard), never drawn. His ten trade levels (owner 2026-12-20; `src/render/scene/levels7.js`): a coil of
+  rope, a broad hat with a feather, a water flask, a bedroll, a campfire with a pot, a pack donkey, a signpost, a tent, a lantern on a
+  pole, a great map of the known lands. His table stands in the hunter's clearing, where there is room for the camp (in a croft the house
+  is 4 m behind him). A trade with no pieces (the mercenary) pays no gold for `!upgrade` (`HAS_LADDER`). Hood, cloak and satchel; three scenes: the chart at a table, a pack on a mule, a hand over the
   eyes on a rise. No spyglass (not medieval).
 - The day a zone is found (the story `explore`, `src/render/scene/stories/explore.js`) has two shots: the place (6 s), then the
   throne room and the map (7 s, step `map`). It is the day's story, its line opens the video as the day's problem and title. Up to
@@ -1680,7 +1684,7 @@ Add new owner decisions here.
   gets 25 gold (`LOOT`); else they are gone in the night and nobody loses anything. The end is a story of its own (step `raid`).
   The coin card shows the event and its days left (`happeningCard`), in the place of the `!give` and `!buy sign` row. Only who wrote and the command are used, no text is kept.
   Beside `!trade`, `!fight` or a direction a comment changes a job only when it asks outright ("make me a baker", "can I be a
-  guard"): "!trade with the traders please" makes no merchant (`jobsFromText` in `src/sim/requests.js`).
+  guard", "I want to join the guards"): "!trade with the traders please" makes no merchant (`jobsFromText` in `src/sim/requests.js`).
 - Their shots (9 s each; `src/render/scene/stories/happening.js` the caravan and the traders, `banditcamp.js` the camp and its end,
   `happeningKit.js` the pieces they share, `src/render/scene/camel.js` the camels), on the empty country as the zones are. The
   caravan: three covered wagons on the road, mules, bales, a villager pays a coin for a painted jug. The traders: a striped awning,
@@ -1695,7 +1699,8 @@ Add new owner decisions here.
 - On the King's map an event that is on has a small mark in bright colours (a wagon, an awning, two swords) with one word under it
   ("Caravan", "Traders", "Bandits"), `drawEvent` in `mapArt.js`, if the zone it is near was found earlier. `eventSpot` looks for the
   free place nearest to the way from the kingdom to that zone, on no name, drawing, river or wall, among the zones on that day's map.
-  With all twelve on the map only a place or two is left, beside the town: the mark may then be on another side of it.
+  Always closer to that zone than to any other; where no such place is left (nearly all twelve on the map) it is a seal, a red ring
+  round the drawing without the word, on the zone's own drawing (2026-12-20: "Bandits" had ended beside another zone).
   Test: `npm run render -- --real --subs <n> --story <passing|traders|banditcamp|banditcamp:raid|banditcamp:lost> --stills 0.5,4,7.5,23`
   (23 is the coin card); the map: `--story explore:abbey --found 5 --event traders:lake --stills 12` (`--event <id>[:<zone>]`: this
   event is on, near the last zone found or the given one); `node --test tests/happenings.test.js`.

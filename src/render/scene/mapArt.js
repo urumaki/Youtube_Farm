@@ -402,6 +402,8 @@ function traceOf(ctx, draw) {
 /**
  * Where the mark of an event near the zone `near` goes (shares of the map): as close as it can be to the middle of the way there from the
  * kingdom, its drawing and its word on no name, no drawing, not on the river (`water`) nor the wall (`ring`). `shown`: the zones on the map.
+ * On a full map that may leave it beside another zone (owner 2026-12-20: "Bandits" stood next to The Fallen Fort, the camp was elsewhere):
+ * then it is a seal on the drawing of `near` itself, without the word: [x, y, true].
  */
 export function eventSpot(ctx, near, shown, seed, water, ring) {
   const zones = ZONES.filter((z) => shown.includes(z.id)).map((z) => traceOf(ctx, (c) => drawZone(c, z.id, z.name, seed)));
@@ -409,8 +411,9 @@ export function eventSpot(ctx, near, shown, seed, water, ring) {
   const sign = [CLEAR.sign.at[0] * W, CLEAR.sign.at[1] * H], words = [...zones.flatMap((z) => z.words), [sign[0] - 180, sign[1] - 24, sign[0] + 180, sign[1] + 18]];
   const ink = [...zones.flatMap((z) => z.ink), ...path(water), ...path(ring)];
   const home = [HOME[0] * W, HOME[1] * H], zone = [ZONE_SPOTS[near][0] * W, ZONE_SPOTS[near][1] * H], mid = [0, 1].map((k) => home[k] + (zone[k] - home[k]) * 0.62);
-  const spots = [];
-  for (let x = 176; x <= 808; x += 6) for (let y = 480; y <= 1450; y += 6) spots.push([x, y, Math.hypot(x - mid[0], y - mid[1]) + 0.5 * Math.hypot(x - zone[0], y - zone[1])]);
+  const others = shown.filter((id) => id !== near).map((id) => [ZONE_SPOTS[id][0] * W, ZONE_SPOTS[id][1] * H]);
+  const spots = []; // (only where `near` is the closest zone)
+  for (let x = 176; x <= 808; x += 6) for (let y = 480; y <= 1450; y += 6) if (others.every((o) => Math.hypot(x - o[0], y - o[1]) > 1.1 * Math.hypot(x - zone[0], y - zone[1]))) spots.push([x, y, Math.hypot(x - mid[0], y - mid[1]) + 0.5 * Math.hypot(x - zone[0], y - zone[1])]);
   spots.sort((a, b) => a[2] - b[2]);
   const free = (x, y, gap) => [[-60, -62, 62, 8], [-98, 8, 98, 44]].every(([x0, y0, x1, y1]) => { // the drawing, the word
     const b = [x + x0 - gap, y + y0 - gap, x + x1 + gap, y + y1 + gap];
@@ -418,11 +421,24 @@ export function eventSpot(ctx, near, shown, seed, water, ring) {
   });
   // (room to spare, or a narrower place when it is much nearer)
   const best = [10, 5, 1].map((gap) => { const q = spots.find((p) => free(p[0], p[1], gap)); return q && [q[0] / W, q[1] / H, q[2] + (10 - gap) * 12]; }).filter(Boolean).sort((a, b) => a[2] - b[2])[0];
-  return best ? best.slice(0, 2) : null;
+  if (best) return best.slice(0, 2);
+  // the seal: over the drawing's upper right corner, or as near to it as no name lies under it
+  const at = [];
+  for (let dx = -96; dx <= 96; dx += 6) for (let dy = -126; dy <= 0; dy += 6) at.push([zone[0] + dx, zone[1] + dy, Math.hypot(dx - 66, dy + 84)]);
+  const clear = ([x, y]) => x - SEAL > LEFT && x + SEAL < RIGHT && !words.some((o) => o[0] < x + SEAL + 2 && o[2] > x - SEAL - 2 && o[1] < y + SEAL + 2 && o[3] > y - SEAL - 2);
+  const open = at.sort((a, b) => a[2] - b[2]).find(clear) ?? at[0];
+  return [open[0] / W, open[1] / H, true];
 }
-/** The mark of the timed event `id` at `at`, its word under it. */
+const SEAL = 44; // the seal's radius
+/** The mark of the timed event `id` at `at`, its word under it; or its seal, a red ring round it (eventSpot). */
 export function drawEvent(ctx, id, seed, at) {
   const r = rng(seed, 'map', id), x = at[0] * W, y = at[1] * H, [word, draw] = EVENTS[id]; // (its size: eventSpot)
+  if (at[2]) {
+    const ring = (q) => arc(0, 0, q, q, 0, 360, 30);
+    pen(ctx, r, x, y).wash(ring(SEAL - 1), PAPER).line(ring(SEAL - 3), 5.5, RED);
+    draw(pen(ctx, r, x, y + 17, 0.6));
+    return;
+  }
   draw(pen(ctx, r, x, y));
   write(ctx, [word], x, y + 42, 44, RED);
 }

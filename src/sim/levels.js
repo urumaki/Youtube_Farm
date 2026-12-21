@@ -36,7 +36,8 @@ export const HAS_LADDER = new Set(['guard', 'blacksmith', 'farmer', 'baker', 'me
   'tailor', 'stablehand', 'bishop', 'woodcutter', 'librarian', 'fletcher', 'teacher', 'astronomer', 'philosopher', 'ratcatcher',
   'tanner', 'butcher', 'cobbler', 'adviser', 'barber', // wave 4
   'brewer', 'miller', 'sailor', 'knight', 'cavalier', 'bard', 'apothecary', 'potter', 'cooper', 'bellfounder', 'clockmaker', 'physicist', // wave 5
-  'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff', 'prisoner']); // wave 5, second part
+  'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff', 'prisoner', // wave 5, second part
+  'explorer']); // owner 2026-12-20
 
 /**
  * "!upgrade" from the commenter of villager `id` today: the next level when they have its full price and bought none
@@ -45,7 +46,7 @@ export const HAS_LADDER = new Set(['guard', 'blacksmith', 'farmer', 'baker', 'me
 export function buyLevel(s, id, author) {
   const n = s.names?.[id];
   if (!n || n.levelDay === s.day) return 0;
-  if (ladderJob(s, id) === 'explorer') return 0; // no levels for the Explorers yet (owner 2026-12-19's design): no gold taken for nothing
+  if (!HAS_LADDER.has(ladderJob(s, id))) return 0; // a trade with no pieces (the mercenary): no gold taken for nothing (2026-12-20)
   const next = levelOf(s, id) + 1;
   if (next > LEVEL_MAX || goldOf(s, author) < levelPrice(next)) return 0;
   spend(s, author, levelPrice(next));

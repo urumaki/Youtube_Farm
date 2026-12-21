@@ -69,17 +69,29 @@ export function route(S, pts, T, { stop = true, amp = 0.82 } = {}) {
   };
 }
 
-/** The shot's people: the named ones first, nameless ones in the empty places of `n`; a name higher than the next (`up`), no tag over another. */
-export function company(S, story, n, { job = null, ups = [2.12, 2.46] } = {}) {
+/** The shot's people: the named ones first, nameless ones in the empty places of `n`; a name higher than the next (`up`), no tag over another;
+ * `hats`: a tall hat lifts its own name (`ups` is then the height for a bare head). */
+export function company(S, story, n, { job = null, ups = [2.12, 2.46], hats = false } = {}) {
   const COLORS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'], labels = [];
   const people = Array.from({ length: Math.max(n, Math.min(6, story.cast?.length || 0)) }, (_, i) => {
     const c = story.cast?.[i] ?? null, color = JOBS[c?.job ?? job]?.color ?? COLORS[i % COLORS.length];
     const P = castPerson(S.M, color, c);
     S.group.add(P.root);
-    if (c) labels.push({ ...castTag(c), P, up: ups[i % ups.length] });
+    if (c) labels.push({ ...castTag(c), P, up: ups[i % ups.length] + (hats ? hatOver(P) : 0) });
     return P;
   });
+  if (hats) { // each as low as its hat lets it, a row (0.3 m) apart from the one beside it: from the low or the high row, whichever ends lower
+    const rows = [0, 0.3].map((first) => labels.reduce((r, l, i) => [...r, !i ? l.up + first : Math.abs(l.up - r[i - 1]) >= 0.3 ? l.up : r[i - 1] + 0.3], []));
+    const low = rows.sort((x, y) => Math.max(...x) - Math.max(...y))[0];
+    labels.forEach((l, i) => { l.up = low[i]; });
+  }
   return { people, labels };
+}
+/** How much higher than a bare head the hat of P reaches (metres). */
+function hatOver(P) {
+  let top = 0;
+  P.hat.traverse((o) => { if (o.isMesh && o.visible) { o.geometry.computeBoundingBox(); top = Math.max(top, o.geometry.boundingBox.max.y); } });
+  return Math.max(0, top - 1.12);
 }
 /** Somebody nameless of this colour, on the set. */
 export function extra(S, color) { const P = person(S.M, color); S.group.add(P.root); return P; }

@@ -54,10 +54,11 @@ function zoneShot(args) {
   group.visible = false;
   const L = Math.hypot(to[0] - from[0], to[1] - from[1]), dir = [(to[0] - from[0]) / L, (to[1] - from[1]) / L], yaw = Math.atan2(dir[0], dir[1]);
   const cast = castOf(story, M), labels = [];
+  const UP = set.people ? [2.14 + (set.tagsUp ?? 0), 1.86 + (set.tagsUp ?? 0)] : [2.52, 2.1]; // (where the zone's people wave, the names are at the Explorers' hoods, not over the arms behind them)
   const spots = set.offsets ?? PLACES, row = spots.map((_, i) => i).sort((a, b) => spots[a][0] - spots[b][0]); // from the left
   cast.forEach(({ c, P }, i) => {
     group.add(P.root);
-    if (c) labels.push({ ...castTag(c), P, up: row.indexOf(i) % 2 ? 2.1 : 2.52 }); // (one name higher than the next: no tag over another)
+    if (c) labels.push({ ...castTag(c), P, up: UP[row.indexOf(i) % 2] }); // (one name higher than the next: no tag over another)
     if (i === 2) { P.staff = toolGeo('staff', M); P.r.hand.add(P.staff); } // one leans on his staff
   });
   const q = new THREE.Quaternion(), qr = new THREE.Quaternion();

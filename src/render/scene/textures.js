@@ -352,7 +352,6 @@ export function awningTexture(colorA, colorB) {
   return tex(c);
 }
 
-/** A woven carpet, its long side upright: bands and a zigzag at the border, a row of medallions down the field, a fringe at both ends. */
 /** A length of silk: gold borders, a row of gold flowers down the middle, small ones beside them. */
 export function silkTexture([field, dark, gold, light]) {
   const W = 192, H = 448, [c, ctx] = canvas(W, H);
@@ -368,6 +367,7 @@ export function silkTexture([field, dark, gold, light]) {
   return tex(c);
 }
 
+/** A woven carpet, its long side upright: bands and a zigzag at the border, a row of medallions down the field, a fringe at both ends. */
 export function carpetTexture([field, border, light, dark]) {
   const W = 256, H = 384, [c, ctx] = canvas(W, H);
   const rect = (d, col) => { ctx.fillStyle = col; ctx.fillRect(d, 14 + d, W - 2 * d, H - 28 - 2 * d); };

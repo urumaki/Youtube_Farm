@@ -118,7 +118,7 @@ function hillvillage(args) {
   mountains(S, [{ x: -44, z: -104, r: 44, h: 30 }, { x: 10, z: -118, r: 46, h: 36 }, { x: 62, z: -100, r: 44, h: 27 }], { rock: ['#5f6f7c', '#6f7f86'], foot: '#6f7d62', rough: 0.6 });
   tufts(S, 2000, meadow(S, 'grass', 8, -30), { colors: ['#7f9a48', '#93a552', '#6a8440', '#8d7f90'], h: [0.14, 0.36] });
   rocks(S, [[-7, -3, 0.7], [7.6, -3.4, 0.6], [-9.5, -14, 1], [10.5, -20, 1.2]]);
-  return S.done({ walk: WALK, landmark: V(2.9, S.ground(2.9, -10.5) + 2.6, -10.5), cam: from(S, 2.9, 3.6, -0.1) });
+  return S.done({ walk: WALK, people: true, landmark: V(2.9, S.ground(2.9, -10.5) + 2.6, -10.5), cam: from(S, 2.9, 3.6, -0.1) });
 }
 
 // ------------------------------------------------------------------ east: the Great Forest
@@ -223,7 +223,7 @@ function nomads(args) {
   local(S, { x: 3.2, z: -5.3, color: '#b3822e', hat, wave: 0.3, side: -1 });
   local(S, { x: -2.7, z: -5.2, color: '#8c3b2c', hat, wave: 0.16 });
   tufts(S, 1900, meadow(S, 'grass', 8, -30), { colors: ['#b79b52', '#c9ae62', '#9c8644', '#8f8a48'], h: [0.2, 0.46] });
-  return S.done({ walk: WALK, landmark: tops[0].clone().add(V(0, -1.6, 0)), cam: from(S, 2.9, 2.9, -0.1) });
+  return S.done({ walk: WALK, people: true, landmark: tops[0].clone().add(V(0, -1.6, 0)), cam: from(S, 2.9, 2.9, -0.1) });
 }
 
 // ------------------------------------------------------------------ east: the Lost City
@@ -369,7 +369,7 @@ function fishers(args) {
   tufts(S, 900, (i) => { const q = near(i); return q[1] + 0.35 * q[0] > 0.6 ? q : null; }, { colors: ['#7f9a48', '#93a552', '#b3a862'] });
   mountains(S, [{ x: -60, z: -122, r: 46, h: 9, y: -3 }, { x: 70, z: -126, r: 56, h: 11, y: -3 }], { rock: ['#56754a', '#64805a'], rough: 0.3 });
   birds(S, 7, [1, y + 9.5, -18], 6, '#ffffff', 1);
-  return S.done({ walk: WALK, landmark: V(3.2, S.ground(4.0, -10.6) + 4.2, -10.6), cam: from(S, 3.1, 2.5, -0.1) });
+  return S.done({ walk: WALK, people: true, landmark: V(3.2, S.ground(4.0, -10.6) + 4.2, -10.6), cam: from(S, 3.1, 2.5, -0.1) });
 }
 
 // ------------------------------------------------------------------ south: the Mill Village
@@ -418,7 +418,7 @@ function millvillage(args) {
   const near = meadow(S, 'grass', 8, -12);
   tufts(S, 1200, (i) => { const q = near(i); return Math.abs(q[0] - lane(q[1])) > 1.1 ? q : null; }, { colors: ['#7f9a44', '#93a850', '#6f8a3c'] });
   birds(S, 5, [-2, S.ground(0, 0) + 13, -24], 6, '#2a2a2a', 0.9);
-  return S.done({ walk: WALK, landmark: hub, cam: from(S, 2.9, 3.9, 0.1) });
+  return S.done({ walk: WALK, people: true, tagsUp: 0.22, landmark: hub, cam: from(S, 2.9, 3.9, 0.1) });
 }
 
 // ------------------------------------------------------------------ west: the Standing Stones
@@ -523,8 +523,8 @@ function fallenfort(args) {
   for (const x of [-1.3, 1.3]) for (const z of [-1.3, 1.3]) W(char[0], cylGeo(0.17, 0.2, 7.6, 8), x, 3.8, z);
   for (const i of [0, 1, 2, 3, 5, 6]) W(char[i % 3], boxGeo(0.42, 0.12, 3.2), -1.4 + i * 0.46, 5.6, 0);
   for (const z of [-1.3, 1.3]) { W(char[1], boxGeo(3.7, 0.16, 0.12), 0, 3, z, 0, 0, 0.75); W(char[1], boxGeo(3, 0.14, 0.12), 0, 6.6, z); }
-  S.put(char[0], cylGeo(0.07, 0.09, 4, 7), C[0] - 2.6, gy + 8.0, gz);
-  banner(S, 2.5, 1.5, '#5a1d1a', V(C[0] - 2.6, gy + 9.9, gz), { fly: true, ry: 0.15 });
+  S.put(char[0], cylGeo(0.07, 0.09, 3, 7), C[0] - 2.6, gy + 7.5, gz); // (low enough to show under the zone's name)
+  banner(S, 2.3, 1.3, '#6a211d', V(C[0] - 2.6, gy + 8.85, gz), { fly: true, ry: 0.15 });
   // shields left in the mud, rust on them; arrows in the ground, a cart's wheel
   const rust = S.tone('#8a4a28', { metalness: 0.45, roughness: 0.65 }), rust2 = S.tone('#6f5a48', { metalness: 0.5, roughness: 0.6 });
   for (const [x, z, ry, rx, s] of [[0.8, -4.0, 0.1, -0.5, 0.72], [-3.5, -5.3, 0.6, -0.75, 0.62], [3.9, -6.6, -0.2, -1.2, 0.6], [-2.5, -8.2, 0.3, -1.35, 0.6]]) {

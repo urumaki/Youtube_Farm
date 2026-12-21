@@ -97,7 +97,7 @@ const evening = (S) => { // the evening's light on the villagers in front, so th
 export function buildCamp(args) {
   const S = clearing(args, { phase: 0.72 });
   evening(S);
-  const { people, labels } = company(S, args.story, 4, { ups: [2.26, 2.6, 2.34, 2.58] }), B = Array.from({ length: 5 }, (_, i) => bandit(S, i));
+  const { people, labels } = company(S, args.story, 4, { hats: true, ups: [2.0] }), B = Array.from({ length: 5 }, (_, i) => bandit(S, i));
   const tankard = toolGeo('tankard', S.M); B[0].r.hand.add(tankard);
   const gold = held(S.mesh(cylGeo(0.11, 0.11, 0.03, 16), coinMat(S))), AT = [[-1.15, 4.5], [-0.24, 4.75], [0.7, 4.65], [1.6, 4.45]];
   S.onFrame((t, u) => {

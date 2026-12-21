@@ -26,7 +26,7 @@ Explorer by request only, the dates.
 ## Goals, non-goals, anti-goals
 - **Goals:** every comment counts and people can see it; a discovery about every four days; a map that fills up.
 - **Non-goals:** the monthly quest, odds, annexing, trade, resources, a rival kingdom; discovered places visible from the town;
-  trade levels (`!upgrade`) for the Explorer.
+  trade levels (`!upgrade`) for the Explorer (added 2026-12-20, after the owner confirmed our choices).
 - **Anti-goals:** progress that needs a command (the Treasury got 3 gold of 1,000 that way); anybody named lost or hurt;
   a map too small to read on a phone; magic or monsters.
 
