@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { TRADE_GOLD, BARGAINS, LOOT } from '../sim/happenings.js';
+import { versionOf } from '../sim/stories.js';
 import { accessToken, publishAtFor, uploadVideo, videoResource } from './youtube.js';
 
 // Owner (2026-10-20): at most 5 hashtags per video, title and description together, none repeated.
@@ -34,6 +35,12 @@ const EVENT_LINE = {
 };
 const hashtags = (text) => (HASHTAGS ? text : text.replace(/\s*#\w+/g, '').trim());
 
+// owner 2026-12-21: the second version of the stories that take the whole video has a title of its own (VERSIONS in stories.js)
+const secondTitle = (e) => ({
+  football: { match: `A pig in the match, and the ${e.winner === 'blue' ? 'Blues' : 'Reds'} win` }, treasure: { breach: 'Water in the Mine', tunnel: 'A lake under the kingdom', gold: 'The gold at the bottom of the lake' },
+  crusade: { quest: 'Someone stole the Golden Apple', home: 'The Crusaders and the cabbage' }, joust: { results: e.rounds ? 'The Grand Joust returns' : null },
+}[e.id]?.[e.step] || { dayinlife: 'Late for school', escape: 'The prisoners hid in the barrels', eclipse: 'The town danced in the dark', falconer: 'The falcon stole the sausages', lesson: 'The Founder and the giant goose' }[e.id] || null);
+
 export function metadata(args) {
   const m = withHashtags(args);
   return { ...m, title: hashtags(m.title), description: hashtags(m.description) };
@@ -57,7 +64,8 @@ function withHashtags({ state, diff }) {
   }
   // owner 2026-10-30: back to the day's numbers (the hook-first titles of 2026-10-29 did worse)
   // owner 2026-10-30: the two days of the night raid say what happened first
-  const raid = diff.story?.id === 'raid' && diff.story.trap ? { attack: 'The bandits walked into our trap', rescue: 'We caught the bandit chief' }[diff.story.step] || '' // owner 2026-12-21
+  const raid = versionOf(diff.story) === 1 && secondTitle(diff.story) ? secondTitle(diff.story)
+    : diff.story?.id === 'raid' && diff.story.trap ? { attack: 'The bandits walked into our trap', rescue: 'We caught the bandit chief' }[diff.story.step] || '' // owner 2026-12-21
     : diff.story?.id === 'raid' ? { attack: 'The kingdom was attacked tonight', rescue: 'The guards brought them home' }[diff.story.step] || ''
     : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? 'The Grand Joust' // owner 2026-11-01
     : diff.story?.id === 'dayinlife' ? 'A day as a Scholar'

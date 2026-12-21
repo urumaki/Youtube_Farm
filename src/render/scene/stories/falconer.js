@@ -10,7 +10,9 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { huntSpot } from '../../../sim/wall.js';
 import { CASTLE } from '../../../sim/world.js';
+import { versionOf } from '../../../sim/stories.js';
 import { boxGeo, cylGeo } from '../kit.js';
+import { thiefShot } from './falconThief.js';
 import { castPerson, castTag, ease, clamp01, stride } from './common.js';
 
 export const FALCONER_SHOTS = [['glove', 0, 4.5], ['climb', 4.5, 8], ['pov', 8, 13], ['over', 13, 17], ['stoop', 17, 20.5], ['return', 20.5, 23.5]];
@@ -19,7 +21,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 let plumage = null;
 /** The falcon: a big brown bird, a pale breast, dark wing tips; `hood`: the leather hood on its head. */
-function falcon(M) {
+export function falcon(M) {
   plumage ??= new THREE.MeshStandardMaterial({ color: '#6b5440', roughness: 0.85 });
   const bird = new THREE.Group();
   const part = (geo, m, parent = bird) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
@@ -43,7 +45,7 @@ function falcon(M) {
 }
 
 /** The clearing, the falconer's stand and the falcon's flight for the day (the same in every shot). */
-function place(args) {
+export function place(args) {
   const { w, state, yFn } = args;
   const H = huntSpot(w, state);
   const A = V(H.x, yFn(H.x, H.z), H.z);
@@ -163,5 +165,6 @@ function shot(args, kind) {
 
 /** One shot of the falconer's day (story.shot). */
 export function buildFalconer(args) {
+  if (versionOf(args.story)) return thiefShot(args); // owner 2026-12-21: the second time, she steals a lunch
   return FALCONER_SHOTS.some(([k]) => k === args.story.shot) ? shot(args, args.story.shot) : null;
 }

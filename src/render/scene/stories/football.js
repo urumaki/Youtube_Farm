@@ -13,10 +13,12 @@ import { boxGeo, cylGeo } from '../kit.js';
 import { particles } from '../work.js';
 import { person, stride, legPose, castTag, ease, clamp01, apart } from './common.js';
 import { stands } from './joust.js';
+import { versionOf } from '../../../sim/stories.js';
+import { pigMatch } from './footballPig.js';
 
 export const FOOTBALL_SHOTS = [['lineup', 0, 4], ['scrum', 4, 8.5], ['slide', 8.5, 12.5], ['goal', 12.5, 18], ['carry', 18, 23.5]];
 const RED = '#b3202a', BLUE = '#2a4fb3';
-const GX = 15, ZM = 10; // the goals' x, the field's middle (z)
+export const GX = 15, ZM = 10; // the goals' x, the field's middle (z)
 const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 
@@ -71,28 +73,28 @@ function teams(M, story) {
 }
 
 /** Running: legs and arms swing, the body leans into it. */
-function run(P, ph, amp = 0.7, lean = 0.18) {
+export function run(P, ph, amp = 0.7, lean = 0.18) {
   stride(P, ph, amp);
   P.body.rotation.x = lean;
 }
-function stand(P) {
+export function stand(P) {
   P.body.rotation.set(0, 0, 0);
   for (const l of P.legs || []) l.rotation.set(0, 0, 0);
   P.r.g.rotation.set(0, 0, 0);
   P.l.g.rotation.set(0, 0, 0);
 }
 /** Lying flat after a fall (k 0..1): pitched forward onto the ground, arms out. */
-function fallen(P, k, dir = 1) {
+export function fallen(P, k, dir = 1) {
   P.body.rotation.x = 1.45 * ease(k) * dir;
   P.root.position.y = -0.55 * ease(k);
   P.r.g.rotation.set(-2.6 * ease(k), 0, -0.4);
   P.l.g.rotation.set(-2.6 * ease(k), 0, 0.4);
   for (const l of P.legs || []) l.rotation.x = -0.5 * ease(k);
 }
-const face = (P, dx, dz) => { P.root.rotation.y = Math.atan2(dx, dz); };
+export const face = (P, dx, dz) => { P.root.rotation.y = Math.atan2(dx, dz); };
 
 /** Everything every shot shares: the frame, the stands, the goals, the players, the ball, mud and splashes. */
-function pitch(args, crowdLoud = 0.6) {
+export function pitch(args, crowdLoud = 0.6) {
   const { story, M, buildings, seed, state } = args;
   const L = lot(buildings);
   if (!L) return null;
@@ -134,7 +136,7 @@ function pitch(args, crowdLoud = 0.6) {
 }
 
 /** The named players first (the ones the story names), up to n, for the tags. */
-const named = (list, n) => list.filter((P) => P.c?.name).slice(0, n);
+export const named = (list, n) => list.filter((P) => P.c?.name).slice(0, n);
 
 // --- 0-4 s: the sides lined up face to face, the ball thrown up between them, everyone charges ---
 function lineupShot(args) {
@@ -273,7 +275,7 @@ function slideShot(args) {
 }
 
 /** The scorer of the winning goal (the last goal), as a rig of the winners. */
-function scorerOf(T, story) {
+export function scorerOf(T, story) {
   const last = (story.goals || []).at(-1);
   const side = story.winner === 'blue' ? T.blues : T.reds;
   return side.find((P) => P.c && P.c.id === last?.by) || side.find((P) => P.c?.name) || side[0];
@@ -406,6 +408,7 @@ const SHOTS = { lineup: lineupShot, scrum: scrumShot, slide: slideShot, goal: go
 
 /** The scene of one shot of the match (args.story.shot); the announcement is games.js. */
 export function buildFootball(args) {
+  if (versionOf(args.story)) return pigMatch(args); // owner 2026-12-21: the second time, a pig has the ball (footballPig.js)
   const f = SHOTS[args.story.shot];
   return f ? f(args) : null;
 }

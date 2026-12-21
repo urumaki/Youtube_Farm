@@ -6,6 +6,8 @@
 // falls asleep and gets the ruler on the desk ('ruler'), another doodles instead of writing and gets it on the knuckles.
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
+import { versionOf } from '../../../sim/stories.js';
+import { gooseShot } from './lessonGoose.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rig, nod } from '../work.js';
 import { buildLectureRoom } from '../room.js';
@@ -208,5 +210,6 @@ function shot(args, kind) {
 
 /** One shot of the Founder's lesson (story.shot). */
 export function buildLesson(args) {
+  if (versionOf(args.story)) return gooseShot(args); // owner 2026-12-21: the second time, the teacher asleep and the goose
   return LESSON_SHOTS.some(([k]) => k === args.story.shot) ? shot(args, args.story.shot) : null;
 }

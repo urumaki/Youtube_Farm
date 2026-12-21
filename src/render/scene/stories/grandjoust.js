@@ -12,6 +12,7 @@ import { castTag, ease, clamp01 } from './common.js';
 import { mount, gallop, stands, COLORS, COATS } from './joust.js';
 import { plateArmor } from '../outfits.js';
 import { boxGeo } from '../kit.js';
+import { versionOf } from '../../../sim/stories.js';
 
 export const JOUST_SHOTS = [['intro', 0, 3.5], ['quarter', 3.5, 9], ['semi', 9, 14.5], ['final', 14.5, 21.5], ['crown', 21.5, 25.5], ['outro', 25.5, 30]];
 // owner 2026-11-23: 16 or 32 riders (stories.js `ridersFor`): a longer line-up, where the bracket shows the first rounds
@@ -25,6 +26,12 @@ const ROUND = { quarter: 0, semi: 1, final: 2 };
 // camera turning round the blow, the final from high above coming down to where the loser lands, the champion's horse
 // rearing before the lap of honour while the stands throw their hats. Test renders: --look 0|1.
 export const lookOf = (story) => (((Number(story?.look) || 0) % 2) + 2) % 2;
+// owner 2026-12-21 (an event that comes back is never told the same way twice running): the second joust's three bouts end another
+// way (`twist`): the loser of the quarter-final is spun round in the saddle and rides off back to front; in the semi-final the
+// champion too is knocked half off his horse, hangs on by one leg and pulls himself up again; the final's loser flies into a
+// heap of straw. The bouts, the crowning and who wins are the same
+const twistOf = (story) => versionOf(story) === 1;
+const HAY = 2.5; // the heap of straw, beside the loser's track, away from the tilt
 const lerp = THREE.MathUtils.lerp;
 const SPEED = 6; // m/s at full gallop
 const SLOW = 0.22; // the speed of the slow motion
@@ -124,9 +131,15 @@ function bout({ story, M, buildings, seed }, round, T) {
   const tmp = new THREE.Vector3();
   const saddle = new THREE.Vector3(0, 1.2, -0.12);
   const shower = final ? petals(group, seed) : null;
-  const look = lookOf(story);
+  const look = lookOf(story), twist = twistOf(story);
   // look 1: where the loser lands (lot frame: the horse runs on from under him, he stays where the blow came)
-  const dirL = Lz === A ? 1 : -1, landX = -dirL * 0.72, landZ = (Lz === A ? -1 : 1) * 1.1;
+  const dirL = Lz === A ? 1 : -1, landX = -dirL * 0.72, landZ = (Lz === A ? -1 : 1) * (twist && round === 2 ? 0.85 + HAY : 1.1);
+  if (twist && round === 2) {
+    const hay = new THREE.Mesh(new THREE.SphereGeometry(1.25, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.72, 0.9), new THREE.MeshStandardMaterial({ color: '#c9a64e', roughness: 1, flatShading: true }));
+    hay.position.set(landX, 0, landZ);
+    hay.castShadow = hay.receiveShadow = true;
+    group.add(hay);
+  }
   // where the champion is (lot frame) at action time s
   const dirW = W === A ? 1 : -1, zW = W === A ? -0.85 : 0.85;
   const champX = (s) => dirW * (-D0 + run(s));
@@ -158,17 +171,23 @@ function bout({ story, M, buildings, seed }, round, T) {
       return { pos: top.pos.lerp(low.pos, k), look: top.look.lerp(low.look, k) };
     },
   ][round];
+  // the second joust's quarter-final: after the blow the camera goes along with the one riding off back to front
+  const follow = (c, u) => {
+    if (!twist || round !== 0) return c;
+    const s = act(u * T), k = ease(clamp01((s - MEET - 0.1) / 0.6)), x = dirL * (-D0 + run(s) + 2.6 * Math.max(0, s - MEET - 0.5));
+    return { ...c, pos: c.pos.lerp(toWorld(x + dirL * 1.4, 2.5, -zW + 6.4), k), look: c.look.lerp(toWorld(x, 1.9, -zW), k) };
+  };
   return {
     group,
     labels,
     banner: { 0: 'Quarter-final', 1: 'Semi-final', 2: 'The final!' }[round],
     focus: toWorld(0, 1.6, -4),
-    work: { strikeTimes: () => [], sound: null, hits: (t0) => [[t0 + real(MEET), 'lance'], [t0 + real(MEET + FALL), 'hoe']] },
+    work: { strikeTimes: () => [], sound: null, hits: (t0) => [[t0 + real(MEET), 'lance'], ...(twist && round === 0 ? [] : [[t0 + real(MEET + FALL), 'hoe']])] },
     cam(u) {
       if (look === 1) {
         const c = cam1(act(u * T)), d = act(u * T) - MEET;
         if (d > 0) { const a = 0.1 * Math.exp(-5 * d); c.pos.x += a * Math.sin(d * 55); c.pos.y += a * Math.sin(d * 70 + 1); }
-        return c;
+        return follow(c, u);
       }
       // wide from the near side; through the slow motion close in on the meeting point, then back out
       const s = u * T;
@@ -180,7 +199,7 @@ function bout({ story, M, buildings, seed }, round, T) {
       // the camera shaken by the blow (in action time, so slowly through the slow motion)
       const d = act(s) - MEET;
       if (d > 0) { const a = 0.12 * Math.exp(-5 * d); pos.x += a * Math.sin(d * 55); pos.y += a * Math.sin(d * 70 + 1); }
-      return { pos, look: w.look.lerp(close.look, e) };
+      return follow({ pos, look: w.look.lerp(close.look, e) }, u);
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -214,15 +233,37 @@ function bout({ story, M, buildings, seed }, round, T) {
           Lz.R.root.rotation.set(-0.15 * k, 2.6 * ease(k), side * 1.3 * Math.sin(Math.PI * k));
         }
 
+        if (twist && round === 0) {
+          // spun round in the saddle: off he goes, back to front, holding on to the tail
+          Lz.h.g.position.x += (Lz === A ? 1 : -1) * 2.6 * Math.max(0, since - 0.5);
+          gallop(Lz.h, dA * 1.6 + since * 7, 0.45);
+          Lz.R.root.position.copy(saddle).setY(saddle.y + 0.25 * Math.sin(Math.PI * k));
+          Lz.R.root.rotation.set(0, 5 * Math.PI * ease(clamp01(since / 0.9)), 0);
+        } else if (twist && round === 2) {
+          // a long flight, into the straw up to the chest
+          Lz.R.root.position.x = HAY * k;
+          Lz.R.root.position.y = lerp(saddle.y, 0.02, ease(k)) + 1.7 * Math.sin(Math.PI * k);
+          Lz.R.root.rotation.set(k < 1 ? -(Math.PI * 2 + 0.3) * ease(k) : -0.3, 0, 0);
+        }
+
         const sat = since - FALL;
         // dazed, then a wave to the stands
         Lz.R.body.rotation.z = sat > 0 ? 0.12 * Math.sin(sat * 5) * Math.exp(-sat) : 0;
         Lz.R.r.g.rotation.set(sat > 1.2 ? -2.7 + 0.25 * Math.sin(t * 8) : -0.4, 0, 0.15);
+        if (twist && round === 0) { Lz.R.r.g.rotation.set(-1.3, 0, 0.1); Lz.R.body.rotation.x = 0.35 * k; } else Lz.R.body.rotation.x = 0;
         Lz.lance.visible = k < 0.2;
       } else {
         Lz.R.root.position.copy(saddle);
         Lz.R.root.rotation.set(0, 0, 0);
+        Lz.R.body.rotation.x = 0;
         Lz.lance.visible = true;
+      }
+      if (twist && round === 1) {
+        // the champion half out of the saddle on the side away from the tilt, and up again
+        const h = after ? ease(clamp01(since / 0.35)) * (1 - ease(clamp01((since - 0.95) / 0.6))) : 0;
+        W.R.root.position.set(0.62 * h, saddle.y - 0.42 * h, saddle.z);
+        W.R.root.rotation.set(0, 0, -1.25 * h + 0.12 * h * Math.sin(t * 14));
+        W.R.l.g.rotation.z = 0.9 * h;
       }
       for (const m of [A, B]) if (m === W || !after) {
         m.lance.rotation.x = after ? -0.9 * ease(since / 0.6) : 0;
@@ -253,7 +294,7 @@ function bout({ story, M, buildings, seed }, round, T) {
       shower?.(t, after ? clamp01((since - FALL) / 0.6) : 0);
       for (const l of riderTags) {
         l.pos.copy(l.P.root.getWorldPosition(tmp)).setY(tmp.y + 1.55);
-        l.sub = after && since > FALL ? (l.c.id === won.id ? (final ? 'Wins the joust!' : 'Rides on!') : 'Out!') : l.sub0;
+        l.sub = after && since > FALL ? (l.c.id === won.id ? (final ? 'Wins the joust!' : twist && round === 1 ? 'Still in the saddle!' : 'Rides on!') : twist && round === 0 ? 'Wrong way!' : 'Out!') : l.sub0;
       }
     },
   };

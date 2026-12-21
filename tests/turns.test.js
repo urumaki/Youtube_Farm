@@ -12,6 +12,22 @@ import { metadata } from '../src/publish/index.js';
 import { RAID_SHOTS } from '../src/render/scene/stories/raid.js';
 import { AMBUSH_SHOTS } from '../src/render/scene/stories/ambush.js';
 import { SMUGGLER_SHOTS } from '../src/render/scene/stories/smugglers.js';
+import { TREASURE_SHOTS } from '../src/render/scene/stories/treasure.js';
+import { LAKE_SHOTS } from '../src/render/scene/stories/treasureLake.js';
+import { MATCH2 } from '../src/render/scene/stories/footballPig.js';
+import { CRUSADE_SHOTS } from '../src/render/scene/stories/crusade.js';
+import { DEN_SHOTS } from '../src/render/scene/stories/crusadeDen.js';
+import { ESCAPE_SHOTS } from '../src/render/scene/stories/escape.js';
+import { BARREL_SHOTS } from '../src/render/scene/stories/escapeBarrels.js';
+import { ECLIPSE_SHOTS } from '../src/render/scene/stories/eclipse.js';
+import { FAIR_SHOTS } from '../src/render/scene/stories/eclipseFair.js';
+import { FALCONER_SHOTS } from '../src/render/scene/stories/falconer.js';
+import { THIEF_SHOTS } from '../src/render/scene/stories/falconThief.js';
+import { LESSON_SHOTS } from '../src/render/scene/stories/lesson.js';
+import { GOOSE_SHOTS } from '../src/render/scene/stories/lessonGoose.js';
+import { DAY_SHOTS } from '../src/render/scene/stories/dayinlife.js';
+import { LATE_SHOTS } from '../src/render/scene/stories/dayLate.js';
+import { JOUST_SHOTS } from '../src/render/scene/stories/grandjoust.js';
 import { genesis, advance } from '../src/sim/simulate.js';
 import { testKingdom } from '../src/pipeline.js';
 
@@ -142,6 +158,48 @@ test('the second time has its own script, title and problem; no line runs over t
     for (const { lines } of [second.plain, second.withProblem]) for (let i = 0; i < lines.length - (step === one ? 0 : 2); i++) { // (the goal and the call to action are every video's)
       const next = lines[i + 1]?.at ?? 30;
       assert.ok(lines[i].at + spokenLength(lines[i].text) <= next + 0.6, `${id} ${step}: "${lines[i].text}" (${spokenLength(lines[i].text).toFixed(1)} s) runs over ${next}`);
+      for (const n of second.names) assert.ok(!lines[i].text.includes(n));
+    }
+  }
+});
+
+// The nine stories with a script of their own the second time (owner 2026-12-21: "a second version for those that still repeat")
+const NINE = [
+  ['treasure:breach', LAKE_SHOTS.breach2, TREASURE_SHOTS.breach], ['treasure:tunnel', LAKE_SHOTS.tunnel2, TREASURE_SHOTS.tunnel], ['treasure:gold', LAKE_SHOTS.gold2, TREASURE_SHOTS.gold],
+  ['football:match', MATCH2, null], ['crusade:quest', DEN_SHOTS.quest2, CRUSADE_SHOTS.quest], ['crusade:home', DEN_SHOTS.home2, CRUSADE_SHOTS.home],
+  ['escape', BARREL_SHOTS, ESCAPE_SHOTS], ['eclipse', FAIR_SHOTS, ECLIPSE_SHOTS], ['falconer', THIEF_SHOTS, FALCONER_SHOTS], ['lesson', GOOSE_SHOTS, LESSON_SHOTS],
+  ['dayinlife', LATE_SHOTS, DAY_SHOTS.scholar], ['joust:results', JOUST_SHOTS, null], // (the joust's shots are the same, its bouts end another way: grandjoust.js)
+];
+function trades() {
+  const s = town(), free = Object.keys(s.names).map(Number).filter((id) => s.villagers[id] && s.villagers[id].job !== 'guard');
+  ['prisoner', 'prisoner', 'prisoner', 'scholar', 'scholar', 'scholar', 'falconer', 'miner', 'miner', 'miner'].forEach((job, i) => { s.villagers[free[i]].job = job; });
+  return s;
+}
+
+test('the nine stories with their own script: other scenes, script, title and problem the second time; nothing runs over', () => {
+  for (const [what, SHOTS, before] of NINE) {
+    const id = what.split(':')[0], end = SHOTS.at(-1)[2], cliff = end === 30;
+    assert.equal(SHOTS[0][1], 0, what);
+    for (let i = 1; i < SHOTS.length; i++) assert.equal(SHOTS[i][1], SHOTS[i - 1][2], what);
+    assert.ok(cliff || end === 23.5, what);
+    for (const [shot] of SHOTS) assert.ok(SCENES[`ev_${id}_${shot}`], `a sound for ${id}_${shot}`);
+    if (before) for (const [shot] of SHOTS.filter(([x]) => !(id === 'dayinlife' && ['dive', 'loop'].includes(x)))) assert.ok(!before.some(([x]) => x === shot), `${what}: ${shot} again`);
+    const say = (nth) => {
+      const s = trades(), e = storyFor(s, `${what}#${nth}`);
+      assert.ok(e, what);
+      const plain = spoken(s, e), withProblem = spoken(s, e, true);
+      return { names: (e.cast || []).map((c) => c?.name).filter(Boolean), plain, withProblem, title: metadata({ state: s, diff: { ...plain.diff, delta: 3 } }).title };
+    };
+    const first = say(0), second = say(1), texts = first.plain.lines.map((x) => x.text), third = say(2);
+    const own = cliff ? second.plain.lines : second.plain.lines.slice(0, -2);
+    for (const x of own) assert.ok(!texts.includes(x.text), `${what}: "${x.text}" again`);
+    assert.deepEqual(third.plain.lines.map((x) => x.text).slice(0, -2), texts.slice(0, -2), `${what}: the third time as the first`);
+    assert.notEqual(first.withProblem.diff.problem.line, second.withProblem.diff.problem.line, what);
+    assert.ok(spokenLength(second.withProblem.diff.problem.line) <= 2.6);
+    assert.notEqual(first.title, second.title, what);
+    for (const { lines } of [second.plain, second.withProblem]) for (let i = 0; i < lines.length - (cliff ? 0 : 2); i++) {
+      const next = lines[i + 1]?.at ?? 30;
+      assert.ok(lines[i].at + spokenLength(lines[i].text) <= next + 0.6, `${what}: "${lines[i].text}" runs over ${next}`);
       for (const n of second.names) assert.ok(!lines[i].text.includes(n));
     }
   }

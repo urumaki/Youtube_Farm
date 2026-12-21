@@ -1463,7 +1463,8 @@ export function pickStory(state, options = {}) {
  * (VERSIONS: how many different scenes a story has, in turn) and the narrator the next line of the pool (storyLine in
  * src/audio/narration.js). A story saved before has no `nth`: the first version, as it was published.
  */
-export const VERSIONS = { rebel: 3, proclaim: 3, raid: 2, ambush: 2, smugglers: 2 };
+export const VERSIONS = { rebel: 3, proclaim: 3, raid: 2, ambush: 2, smugglers: 2,
+  treasure: 2, football: 2, crusade: 2, escape: 2, eclipse: 2, falconer: 2, lesson: 2, joust: 2, dayinlife: 2 };
 export const versionOf = (story) => (story?.nth ?? 0) % (VERSIONS[story?.id] || 1);
 /** The key of a day's shots and script when a story has two versions: 'attack' the first time, 'attack2' the second (raid.js, ambush.js, smugglers.js). */
 export const stepKey = (story) => (story.step ?? 'day') + (versionOf(story) ? versionOf(story) + 1 : '');

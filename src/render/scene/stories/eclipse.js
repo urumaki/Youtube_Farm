@@ -8,7 +8,9 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
+import { versionOf } from '../../../sim/stories.js';
 import { boxGeo, cylGeo } from '../kit.js';
+import { fairShot } from './eclipseFair.js';
 import { nod } from '../work.js';
 import { person, stride, legPose, stage, castTag, torch, flicker, ease, clamp01, castPerson } from './common.js';
 
@@ -19,7 +21,7 @@ const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 // where the sun stands at phase 0 (env.js): the eclipse is at noon, in the light of the start of the video
 const EL = THREE.MathUtils.degToRad(33), AZ = 0.95 + 0.6;
-const SUN = new THREE.Vector3(Math.cos(EL) * Math.sin(AZ), Math.sin(EL), Math.cos(EL) * Math.cos(AZ)).normalize();
+export const SUN = new THREE.Vector3(Math.cos(EL) * Math.sin(AZ), Math.sin(EL), Math.cos(EL) * Math.cos(AZ)).normalize();
 // how far the moon is over the sun through each shot (0 none, 1 total)
 const COVER = {
   noon: (u) => lerp(0.2, 0.42, u),
@@ -29,11 +31,11 @@ const COVER = {
   light: (u) => lerp(1, 0.45, ease(Math.min(1, u * 1.4))),
 };
 // the crowd in the square (stage frame: the stalls in rows at z +-10.5, the market cross at z -15.5), facing the sun (+x)
-const SPOTS = [[2, -1.4], [3.3, 0.8], [1.0, 1.9], [4.5, -0.4], [0.3, -0.1], [3.7, 2.7], [5.4, 1.6], [1.6, -2.9]];
-const C = new THREE.Vector3(2.6, 0, 0.3); // the middle of the crowd
-const CART = new THREE.Vector3(5.8, 0, -2.6), BARREL = new THREE.Vector3(4.6, 0, 2.4);
+export const SPOTS = [[2, -1.4], [3.3, 0.8], [1.0, 1.9], [4.5, -0.4], [0.3, -0.1], [3.7, 2.7], [5.4, 1.6], [1.6, -2.9]];
+export const C = new THREE.Vector3(2.6, 0, 0.3); // the middle of the crowd
+export const CART = new THREE.Vector3(5.8, 0, -2.6), BARREL = new THREE.Vector3(4.6, 0, 2.4);
 
-const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
+export const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -41,11 +43,11 @@ const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
   parent.add(m);
   return m;
 };
-function put(P, x, z, dx = 0, dz = 1, y = 0) {
+export function put(P, x, z, dx = 0, dz = 1, y = 0) {
   P.root.position.set(x, y, z);
   P.root.rotation.y = Math.atan2(dx, dz);
 }
-function still(P) {
+export function still(P) {
   P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
   P.r.g.rotation.set(0, 0, 0); P.l.g.rotation.set(0, 0, 0);
   P.body.rotation.set(0, 0, 0);
@@ -54,7 +56,7 @@ function still(P) {
 }
 
 /** The square with its crowd, shared by every shot: named villagers first, folk without names after. */
-function square({ story, M, buildings, seed }, shot) {
+export function square({ story, M, buildings, seed }, shot) {
   const st = stage(buildings);
   if (!st) return null;
   const { group } = st;
@@ -76,7 +78,7 @@ function square({ story, M, buildings, seed }, shot) {
   mesh(cylGeo(0.38, 0.34, 0.85, 12), M.wood, group, BARREL.x, 0.425, BARREL.z);
   return { st, group, sun, crowd };
 }
-const wiseOf = (story) => story.wise || { name: null, job: 'scholar' };
+export const wiseOf = (story) => story.wise || { name: null, job: 'scholar' };
 
 function shotScene(args, shot) {
   const sq = square(args, shot);
@@ -236,5 +238,6 @@ function shotScene(args, shot) {
 
 /** The scene of one shot of the eclipse (args.story.shot). */
 export function buildEclipse(args) {
+  if (versionOf(args.story)) return fairShot(args); // owner 2026-12-21: the second time, a feast
   return ECLIPSE_SHOTS.some((s) => s[0] === args.story.shot) ? shotScene(args, args.story.shot) : null;
 }

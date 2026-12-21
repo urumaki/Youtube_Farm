@@ -4,7 +4,7 @@
 // Rules for a line: true and seen in the first shot, never the ending, at most 2.6 s to say, no subscriber's name, nobody a villain.
 // Chosen once, when the day is planned, and kept in the day (diff.problem): a day saved without it stays as it was published.
 import { BUILDINGS, JOBS } from './tiers.js';
-import { STORIES } from './stories.js';
+import { STORIES, versionOf } from './stories.js';
 import { ZONES } from './explore.js';
 
 export const PROBLEM_FROM = '2026-12-19';
@@ -89,6 +89,14 @@ export const STORY_PROBLEMS = {
   lastvoyage: 'One last voyage for the old fisherman.',
   appletheft: 'A thief in the throne room!',
 };
+// owner 2026-12-21: the second version of the stories that take the whole video has another problem (VERSIONS in stories.js)
+const SECOND_PROBLEMS = {
+  'crusade:quest': 'Someone stole the Golden Apple!', 'crusade:home': 'The Crusaders are in a cage!',
+  'treasure:breach': 'Water is coming into the Mine!', 'treasure:tunnel': 'What is shining down there?', 'treasure:gold': 'Trapped on an island, underground!',
+  'football:match': 'A pig stole the ball!', 'joust:results': 'Who can stay in the saddle?',
+  dayinlife: 'This scholar is late for school!', escape: 'Why do these barrels have legs?', eclipse: 'Today, the sun goes out!',
+  falconer: 'This falcon is a thief!', lesson: 'The teacher fell asleep!',
+};
 const NEWS_PLACE = { mine: 'Mine', observatory: 'Observatory', harbor: 'harbor', dock: 'dock' };
 // the days whose crier asks for "!join": the title asks for it too (owner 2026-12-04)
 const JOIN = new Set(['crusade:announce', 'football:announce', 'pies:announce', 'race:announce', 'joust:announce', 'guild:announce']);
@@ -138,7 +146,7 @@ export function setProblem(state, diff, { on = problemOn(state.date) } = {}) {
   delete diff.problem;
   if (!on || diff.timelapse) return null;
   if (diff.story) {
-    const key = storyKey(diff.story), said = STORY_PROBLEMS[key];
+    const key = storyKey(diff.story), said = (versionOf(diff.story) === 1 && SECOND_PROBLEMS[key]) || STORY_PROBLEMS[key];
     if (said) diff.problem = { line: typeof said === 'function' ? said(diff.story) : said, opening: 'story', ...(JOIN.has(key) ? { join: true } : {}) };
   }
   if (!diff.problem) {

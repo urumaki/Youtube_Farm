@@ -27,6 +27,8 @@ import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, castPer
 import { heightAt } from '../../../sim/world.js';
 import { gateFrame, put, doors, obstacles } from './raid.js';
 import { bolt, FLASHES } from './storm.js';
+import { versionOf } from '../../../sim/stories.js';
+import { denShot } from './crusadeDen.js';
 
 export const CRUSADE_SHOTS = {
   quest: [['march', 0, 3.5], ['bridge', 3.5, 8.5], ['mausoleum', 8.5, 12], ['trap', 12, 15.5], ['fight', 15.5, 21], ['relic', 21, 25], ['trapped', 25, 30]],
@@ -34,21 +36,21 @@ export const CRUSADE_SHOTS = {
 };
 const FOOTER = 'Subscribe to join the kingdom';
 const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
-const MZ = -40; // the mausoleum's middle along the road; its door faces the way the Crusaders come (+z) at MZ + 3
+export const MZ = -40; // the mausoleum's middle along the road; its door faces the way the Crusaders come (+z) at MZ + 3
 const CRYPT = -60; // the crypt under it (a set of its own, only seen in its shots)
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 const lerp = THREE.MathUtils.lerp;
 const pulse = (u, c, w) => Math.exp(-(((u - c) / w) ** 2));
-const hitsAt = (list) => ({ strikeTimes: () => [], sound: null, hits: (t0, t1) => list.map(([u, kind]) => [t0 + u * (t1 - t0), kind]) });
+export const hitsAt = (list) => ({ strikeTimes: () => [], sound: null, hits: (t0, t1) => list.map(([u, kind]) => [t0 + u * (t1 - t0), kind]) });
 const clangs = (from, to, every) => { const out = []; for (let u = from; u < to; u += every) out.push([u, 'clang']); return out; };
 /** A shaking camera (the crypt coming down): pos and look moved together a few centimetres. */
-function shaken(c, t, a) {
+export function shaken(c, t, a) {
   if (a <= 0) return c;
   const d = new THREE.Vector3(Math.sin(t * 41) * a, Math.sin(t * 53 + 1) * a * 0.7, Math.sin(t * 47 + 2) * a);
   return { ...c, pos: c.pos.clone().add(d), look: c.look.clone().add(d.multiplyScalar(0.6)) };
 }
 // the formation behind the Knight: two files, three deep (frame offsets, behind = toward the town, +z)
-const RANKS = [[-0.95, 1.7], [0.95, 1.7], [-0.95, 3.2], [0.95, 3.2], [-0.95, 4.7], [0.95, 4.7]];
+export const RANKS = [[-0.95, 1.7], [0.95, 1.7], [-0.95, 3.2], [0.95, 3.2], [-0.95, 4.7], [0.95, 4.7]];
 
 // The country the Crusaders ride through (owner 2026-11-07): a set of its own east of the map, where the land is flat and
 // the town's ground ends far behind the fog, so nothing of the town gets in the way: grass on the land's own heights, a
@@ -126,7 +128,7 @@ export function country(w, M, seed, { yaw = 0, rise = null, tint = null, cells =
 
 
 /** The cast: the Knight first, then the Crusaders (named), each a rig in plate with the white and red. */
-function company(M, story, { banner = true } = {}) {
+export function company(M, story, { banner = true } = {}) {
   const lead = story.knight || { name: null, job: 'knight' };
   const K = person(M, JOBS.knight?.color || JOBS.guard.color);
   const k = paladinArmor(K, M);
@@ -157,14 +159,14 @@ function company(M, story, { banner = true } = {}) {
   });
   return { K, men, all: [K, ...men] };
 }
-const tagsOf = (all) => all.filter((P) => P.c?.name || P.sub === 'Knight').map((P) => ({ P, ...castTag(P.c, P.sub) }));
-function placeTags(labels, group, tmp = new THREE.Vector3()) {
+export const tagsOf = (all) => all.filter((P) => P.c?.name || P.sub === 'Knight').map((P) => ({ P, ...castTag(P.c, P.sub) }));
+export function placeTags(labels, group, tmp = new THREE.Vector3()) {
   for (const l of labels) { l.pos.copy(tmp.copy(l.P.root.position).setY(l.P.root.position.y + 2.45)).applyMatrix4(group.matrix); l.hidden = !l.P.root.visible; }
 }
 // owner 2026-12-14 (a critic's look at the last 10 videos: on 12-06 the standard's banner dragged on the cobbles): the pole
 // followed the arm, forward and down; it stands upright every frame, whatever the arm does, the banner across the body
 const qHand = new THREE.Quaternion(), qRoot = new THREE.Quaternion();
-function holdStandard(co) {
+export function holdStandard(co) {
   for (const P of co.men) {
     if (!P.standard) continue;
     P.root.updateWorldMatrix(true, true);
@@ -174,21 +176,21 @@ function holdStandard(co) {
   }
 }
 /** March: legs swinging, the sword at the shoulder (or the standard held up), the shield arm across. */
-function marching(P, ph, amp = 0.5) {
+export function marching(P, ph, amp = 0.5) {
   stride(P, ph, amp, { arms: false });
   P.r.g.rotation.set(P.standard ? -1.2 : -0.55, 0, -0.1);
   P.l.g.rotation.set(-0.5 + 0.15 * Math.sin(ph), 0, 0.15);
   nod(P, 0);
 }
 /** Back to a plain standing pose (a rig a shot moved about in another pose last frame). */
-function stand(P) {
+export function stand(P) {
   P.root.rotation.x = P.root.rotation.z = 0;
   P.body.rotation.set(0, 0, 0);
   stride(P, 0, 0, { arms: false });
   nod(P, 0);
 }
 /** Down on one knee (k 0..1), facing where the root faces. */
-function kneel(P, k) {
+export function kneel(P, k) {
   legPose(P, 0, -1.9 * k, 1.9 * k);
   legPose(P, 1, 1.05 * k, 0.52 * k);
   return -0.45 * k; // how far the root goes down
@@ -227,8 +229,8 @@ function marchShot(args) {
 }
 
 // --- the old rope bridge over a gorge: a plank snaps, the Knight catches the Crusader ---
-const BZ = 88, HALF = 8, CLIFF = 12, SAG = 1.0, PLANKS = 24, BREAK = 12;
-function gorge(F, M, seed) {
+export const BZ = 88, HALF = 8, CLIFF = 12, SAG = 1.0, PLANKS = 24, BREAK = 12;
+export function gorge(F, M, seed) {
   const g = new THREE.Group();
   const g0 = F.ground(0, BZ);
   const top = g0 + CLIFF;
@@ -411,7 +413,7 @@ function crowRig(mat) {
   });
   return { g, wings };
 }
-function mausoleum(M, seed) {
+export function mausoleum(M, seed) {
   const g = new THREE.Group();
   const b = new THREE.Group(); // the building itself (it falls in on day 3); the graves, the tree and the fence stay
   g.add(b);
@@ -465,14 +467,14 @@ function mausoleum(M, seed) {
   return { g, b, leaves, crows };
 }
 /** The mausoleum falling in on itself (k 0..1): the building sinks and slumps, tilting. */
-function fallIn(ma, k) {
+export function fallIn(ma, k) {
   const e = ease(k);
   ma.b.position.y = -3.4 * e * e;
   ma.b.scale.y = 1 - 0.72 * e;
   ma.b.rotation.set(0.07 * e, 0, -0.05 * e);
 }
 /** Clouds of dust (k 0..1 grows and fades them): soft spheres pushed out from a middle. */
-function puffs(seed, key, n = 14, color = '#a39985') {
+export function puffs(seed, key, n = 14, color = '#a39985') {
   const g = new THREE.Group();
   const mat = new THREE.MeshLambertMaterial({ color, transparent: true, opacity: 0, depthWrite: false });
   const geo = new THREE.SphereGeometry(1, 10, 8);
@@ -576,12 +578,12 @@ function mausoleumShot(args) {
 // --- the crypt: the trap, the fight, the relic, the slab; on day 3 the way out ---
 // where the bandits stand round the Crusaders (the chief by the tomb), and where the Crusaders stand back to back
 const BAND = [[-2.3, -1.5], [2.3, -1.3], [-2.5, 0.7], [2.5, 0.9], [-2.0, 2.9], [2.1, 3.1], [-1.0, -2.7], [1.2, -2.8]];
-const CHIEF = 6;
+export const CHIEF = 6;
 const RING = [[0, -0.1], [-0.95, 0.4], [0.95, 0.4], [-0.95, 1.5], [0.95, 1.5], [-0.3, 2.1], [0.4, 2.1]]; // the Knight first
 const MID = [0, 0.8];
 const TORCHES = [[-4.75, -3.5], [4.75, -3.5], [-4.75, -0.5], [4.75, -0.5], [-4.75, 2.5], [4.75, 2.5]];
-const facing = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
-function crypt(F, M, seed) {
+export const facing = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
+export function crypt(F, M, seed) {
   const g = new THREE.Group();
   g.position.set(0, CRYPT, MZ);
   let n = 0;
@@ -657,7 +659,7 @@ function crypt(F, M, seed) {
     seal(k) { slab.position.y = lerp(6.5, 1.55, k * k); },
   };
 }
-function bandit(M, chief = false) {
+export function bandit(M, chief = false) {
   const P = person(M, BANDIT);
   const club = new THREE.Mesh(cylGeo(chief ? 0.06 : 0.04, chief ? 0.11 : 0.075, chief ? 1.0 : 0.8, 6).translate(0, -0.25, 0.08), M.woodDark);
   club.castShadow = true;
@@ -698,7 +700,7 @@ function ringPose(P, i, guard = 1) {
   P.l.g.rotation.set(lerp(-0.3, -1.2, guard), 0, 0.35);
 }
 /** The crypt shots' cast: the company, the bandits, the apple; tags placed from the crypt's frame. */
-function cryptCast(args) {
+export function cryptCast(args) {
   const { story, w, M, seed } = args;
   const F = country(w, M, seed);
   const cr = crypt(F, M, seed);
@@ -1165,7 +1167,7 @@ function wakeShot(args) {
 
 // --- outside again: out of the tunnel, the mausoleum falls in; the bandits bow and run ---
 const MOUND = [7, MZ + 3]; // the hillock the tunnel comes out of, beside the mausoleum; its mouth toward +z
-function mound(F, M, seed) {
+export function mound(F, M, seed) {
   const g = new THREE.Group();
   const y = F.ground(MOUND[0], MOUND[1]);
   g.position.set(MOUND[0], y - 0.2, MOUND[1]);
@@ -1181,7 +1183,7 @@ function mound(F, M, seed) {
   F.group.add(g);
   return { g, mouth: [MOUND[0], MOUND[1] + 3.1] };
 }
-function outsideCast(args) {
+export function outsideCast(args) {
   const { story, w, M, seed } = args;
   const F = country(w, M, seed);
   const ma = mausoleum(M, seed);
@@ -1215,7 +1217,7 @@ function outsideCast(args) {
  * Run from the tunnel's mouth to (x, z), then duck down on a knee, the arms over the helmet (k 0..1 along the run, dive 0..1).
  * (Owner 2026-12-14, a critic's look at the last 10 videos: the dive flat in the grass looked like Crusaders lying hurt.)
  */
-function runOut(F, P, from, x, z, k, dive, ph) {
+export function runOut(F, P, from, x, z, k, dive, ph) {
   const px = lerp(from[0], x, k), pz = lerp(from[1], z, k);
   stand(P);
   const h = Math.atan2(x - from[0], z - from[1]);
@@ -1335,7 +1337,7 @@ function banditsShot(args) {
 }
 
 // --- home through the gate, the town cheering (as after the raid) ---
-function returnShot(args) {
+export function returnShot(args, { banner = 'Welcome home, Crusaders!', load = null } = {}) {
   const { story, w, M, seed, yFn } = args;
   const F = gateFrame(w, story, yFn);
   const { group } = F;
@@ -1346,6 +1348,7 @@ function returnShot(args) {
   for (const P of co.all) group.add(P.root);
   const apple = goldenApple(M);
   apple.position.set(0, -0.78, 0.05);
+  if (load) for (const P of co.men) if (!P.standard) load(P, M); // (what they bring along: crusadeDen.js)
   co.K.l.hand.add(apple);
   const crowd = Array.from({ length: Math.max(12, (story.crowd || []).length + 4) }, (_, i) => {
     const c = story.crowd?.[i] || null;
@@ -1368,7 +1371,7 @@ function returnShot(args) {
   });
   const eye = [[1.2, 27], [1.2, 21], [-3, 24], [4, 24], [1.2, 17], [-5, 19], [5, 19], [1.2, 14]].find((p) => !blocked(p)) || [1.2, 15];
   return {
-    group, labels, banner: 'Welcome home, Crusaders!', footer: FOOTER, phase: 0.3,
+    group, labels, banner, footer: FOOTER, phase: 0.3,
     focus: F.toWorld(0, 1.6, 6),
     cam(u) { return { pos: F.toWorld(eye[0] - 0.6 * u, 2.9, eye[1] - 2 * u), look: F.toWorld(0, 1.6, 6) }; },
     update(t, t0, t1) {
@@ -1401,6 +1404,7 @@ const SHOTS = {
 
 /** The scene of one shot of the Crusade's quest or its way home (args.story.shot). */
 export function buildCrusade(args) {
+  if (versionOf(args.story)) return denShot(args); // owner 2026-12-21: the second time, the bandits' den
   const f = SHOTS[args.story.shot];
   return f && args.story.gate ? f(args) : null;
 }

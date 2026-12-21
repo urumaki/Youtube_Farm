@@ -7,7 +7,7 @@ import { tagSub } from '../../sim/requests.js';
 import { pieceName, levelVariant } from './levels.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
 import { rankOf } from '../../sim/levels.js'; // owner 2026-12-14: a guard's rank
 import { NIGHT_STORIES, storyCue } from './stories/index.js';
-import { stepKey } from '../../sim/stories.js';
+import { stepKey, versionOf } from '../../sim/stories.js';
 import { RAID_SHOTS } from './stories/raid.js';
 import { joustShots } from './stories/grandjoust.js';
 import { DAY_SHOTS } from './stories/dayinlife.js';
@@ -21,10 +21,19 @@ import { LESSON_SHOTS } from './stories/lesson.js';
 import { GUILD_SHOTS } from './stories/guild.js';
 import { TREASURE_SHOTS } from './stories/treasure.js';
 import { SMUGGLER_SHOTS } from './stories/smugglers.js';
+// owner 2026-12-21: the second versions (versionOf in src/sim/stories.js)
+import { MATCH2 } from './stories/footballPig.js';
+import { LAKE_SHOTS } from './stories/treasureLake.js';
+import { DEN_SHOTS } from './stories/crusadeDen.js';
+import { GOOSE_SHOTS } from './stories/lessonGoose.js';
+import { LATE_SHOTS } from './stories/dayLate.js';
+import { BARREL_SHOTS } from './stories/escapeBarrels.js';
+import { FAIR_SHOTS } from './stories/eclipseFair.js';
+import { THIEF_SHOTS } from './stories/falconThief.js';
 // owner 2026-11-23: the four events that take the whole video on some of their days (by step), and the light of the usual
 // wide shot after them
-const EVENT_SHOTS = { football: [{ match: FOOTBALL_SHOTS }, 0.25], guild: [{ contest: GUILD_SHOTS }, 0.25], treasure: [TREASURE_SHOTS, 0.25], smugglers: [SMUGGLER_SHOTS, 0.3],
-  falconer: [{ day: FALCONER_SHOTS }, 0.1], lesson: [{ day: LESSON_SHOTS }, 0.1] }; // owner 2026-12-14: one day, no steps ('day')
+const EVENT_SHOTS = { football: [{ match: FOOTBALL_SHOTS, match2: MATCH2 }, 0.25], guild: [{ contest: GUILD_SHOTS }, 0.25], treasure: [{ ...TREASURE_SHOTS, ...LAKE_SHOTS }, 0.25], smugglers: [SMUGGLER_SHOTS, 0.3],
+  falconer: [{ day: FALCONER_SHOTS, day2: THIEF_SHOTS }, 0.1], lesson: [{ day: LESSON_SHOTS, day2: GOOSE_SHOTS }, 0.1] }; // owner 2026-12-14: one day, no steps ('day')
 import { BRAWL_SECONDS } from './stories/brawl.js';
 import { pickFeatured } from '../../sim/featured.js';
 import { rand01 } from '../../sim/prng.js';
@@ -74,11 +83,12 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // and the Crusade's quest (owner 2026-11-07, crusade.js), its second day; owner 2026-12-05: and its third ('home'), the
   // quest running to the end (a cliffhanger)
   // owner 2026-11-13: both days of the ambush in the forest (ambush.js); the first runs to the end (the cliffhanger)
-  const OWN = diff.story?.id === 'crusade' ? (CRUSADE_SHOTS[diff.story.step] ? [CRUSADE_SHOTS[diff.story.step], 0.3] : null)
+  const crusade = diff.story?.id === 'crusade' ? { ...CRUSADE_SHOTS, ...DEN_SHOTS }[stepKey(diff.story)] : null;
+  const OWN = diff.story?.id === 'crusade' ? (crusade ? [crusade, 0.3] : null)
     : diff.story?.id === 'ambush' ? (AMBUSH_SHOTS[stepKey(diff.story)] ? [AMBUSH_SHOTS[stepKey(diff.story)], 0.25] : null)
     : EVENT_SHOTS[diff.story?.id] ? (EVENT_SHOTS[diff.story.id][0][stepKey(diff.story)] ? [EVENT_SHOTS[diff.story.id][0][stepKey(diff.story)], EVENT_SHOTS[diff.story.id][1]] : null)
-    : { escape: [ESCAPE_SHOTS, 0.45], eclipse: [ECLIPSE_SHOTS, 0.3] }[diff.story?.id];
-  const day = diff.story?.id === 'dayinlife' ? DAY_SHOTS[diff.story.job] : OWN ? OWN[0] : null;
+    : { escape: [versionOf(diff.story) ? BARREL_SHOTS : ESCAPE_SHOTS, 0.45], eclipse: [versionOf(diff.story) ? FAIR_SHOTS : ECLIPSE_SHOTS, 0.3] }[diff.story?.id];
+  const day = diff.story?.id === 'dayinlife' ? versionOf(diff.story) && diff.story.job === 'scholar' ? LATE_SHOTS : DAY_SHOTS[diff.story.job] : OWN ? OWN[0] : null;
   const ownShots = diff.story?.id === 'raid' ? RAID_SHOTS[stepKey(diff.story)] : diff.story?.id === 'joust' && diff.story.step === 'results' && diff.story.rounds ? joustShots(diff.story) : day;
   if (ownShots) {
     const k = ownShots.at(-1)[2] === OLD_UPDATE_END ? UPDATE_END / OLD_UPDATE_END : 1;

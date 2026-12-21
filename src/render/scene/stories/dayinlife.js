@@ -16,6 +16,7 @@ import { Builder, boxGeo, cylGeo, archGeo, lancetGeo } from '../kit.js';
 import { buildLectureRoom, quill } from '../room.js';
 import { povCamera } from '../pov.js';
 import { GATE_STEPS } from '../buildings.js';
+import { LATE } from './dayLate.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { rand01 } from '../../../sim/prng.js';
 
@@ -27,11 +28,11 @@ const lerp = THREE.MathUtils.lerp;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // where the sun stands at the start of the video (env.js, phase 0): the first and the last frame look straight at it
 const EL = THREE.MathUtils.degToRad(33), AZ = 0.95 + 0.6;
-const SUN = V(Math.cos(EL) * Math.sin(AZ), Math.sin(EL), Math.cos(EL) * Math.cos(AZ)).normalize();
+export const SUN = V(Math.cos(EL) * Math.sin(AZ), Math.sin(EL), Math.cos(EL) * Math.cos(AZ)).normalize();
 // the candle room inside the gatehouse (lot frame): the floor, the window in the gatehouse's face, where the camera goes out
 const ROOM = { X0: 25.6, X1: 29.05, Z0: -1.8, Z1: 1.8, FLOOR: 8.4, CEIL: 12.0, SILL: 9.1, SPRING: 11.05, HW: 0.65 };
 const CROSS = V(29.25, 10.225, 0.165); // between the lead bars
-const OUT = 45; // metres from the window to the first (and last) camera place, toward the sun
+export const OUT = 45; // metres from the window to the first (and last) camera place, toward the sun
 
 /** The University's lot frame for a shot: a group in it, local to world, the lane's ground (local y) and the first camera place. */
 function frame(buildings, yFn) {
@@ -93,7 +94,7 @@ function candle(group, M, p, power = 7) {
 }
 
 /** The night outside (world space round `c`): a dark sky, stars and the moon where the sun will be. Returns update(night, sun). */
-function nightSky(group, c) {
+export function nightSky(group, c) {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(12000, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, uniforms: { k: { value: 1 } },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -162,23 +163,23 @@ function glowTexture() {
 }
 
 /** The shot's window: shown from t0 to t1 only (the sets of two shots may stand in the same place). */
-const within = (t, t0, t1) => t >= t0 && t < t1;
+export const within = (t, t0, t1) => t >= t0 && t < t1;
 
 // ---------------------------------------------------------------- shots
 // Owner 2026-11-01 (first look): the camera stays in the scholar's eyes from the drop into his head to the flight out of
 // the window (pov.js: the eye, the head hidden while the camera is in it).
 const FOV = 70;
-const BOB = (t) => 0.03 * Math.abs(Math.cos(t * 5.2)); // the eyes rise and fall a little with the stride
+export const BOB = (t) => 0.03 * Math.abs(Math.cos(t * 5.2)); // the eyes rise and fall a little with the stride
 
 /** The scholar's eyes on a rig (pov.js): eye(out) and hide(on). */
-function eyesOf(P) {
+export function eyesOf(P) {
   // his own hands: seen down the arm from his eyes the wide sleeves hid them (owner 2026-12-19), so they reach a little further
   for (const a of [P.r, P.l]) for (const m of a.elbow.children) if (m.isMesh && m.material === P.head.material) { m.scale.setScalar(1.4); m.position.y = 0.09; }
   return povCamera(P, () => {});
 }
 
 /** Along the lane (dive and walk, one path in video seconds): the hero's place, the eyes, the way he faces. */
-function lane(F) {
+export function lane(F) {
   const { toWorld, ground, toLocal, group } = F;
   const s0 = toLocal(F.start);
   const x = (t) => s0.x + 1.8 - 1.3 * t;
@@ -317,7 +318,7 @@ function passageCut(item, group) {
 }
 
 /** Up to the gatehouse: its great doors swing open before him and he walks in, the courtyard at the passage's end. */
-function gate(args, F) {
+function gate(args, F, late = false) {
   const { M } = args;
   const { group, toWorld, ground } = F;
   const P = person(M, COLOR);
@@ -361,20 +362,26 @@ function gate(args, F) {
   // up the lane to the doors, a pause while they swing open, then in
   const T = 4.2;
   // up the lane, a pause while the doors swing open, then on into the doorway
-  const x = (s) => (s < 1.2 ? 38 - 2 * s : s < 1.8 ? 35.6 : 35.6 - 1.6 * (s - 1.8));
-  const going = (s) => (s < 1.2 ? 1 : s < 1.8 ? 0 : 1);
+  // (owner 2026-12-21, the second time (dayLate.js): at a run, the leaves closing before him, through just in time)
+  const x = (s) => (late ? 39.6 - 3.1 * Math.min(s, 3.6) : s < 1.2 ? 38 - 2 * s : s < 1.8 ? 35.6 : 35.6 - 1.6 * (s - 1.8));
+  const going = (s) => (late ? (s < 3.6 ? 2.4 : 0) : s < 1.2 ? 1 : s < 1.8 ? 0 : 1);
   // up the steps from the lane to the paving (owner 2026-12-19: the camera jumped up a metre there), one even climb
   const EDGE = 32.5, FOOT = EDGE + GATE_STEPS.tread * GATE_STEPS.n + 0.2;
   const floor = (px, z) => lerp(GATE_STEPS.top, Math.max(ground(px, z), GATE_STEPS.top - 2), THREE.MathUtils.smoothstep(px, EDGE - 0.3, FOOT));
   return {
     group,
     low: true,
+    ...(late ? { labels: [], banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.7 ? 'Hold the doors!' : 'Just made it.') } : {}),
     focus: toWorld(31, 2, 0),
     cam(u) {
       const s = u * T, px = x(s), e = ease(u);
-      const pos = toWorld(px - 0.08, floor(px, 0.2) + 1.69 + BOB(s) * going(s), 0.2);
+      const pos = toWorld(px - 0.08, floor(px, 0.2) + 1.69 + BOB(late ? s * 1.7 : s) * going(s), 0.2);
+      if (late) { // straight ahead, and once inside round on his heels: the doors fall shut behind him
+        const a = Math.PI * ease(clamp01((s - 3.22) / 0.42));
+        return { pos, look: toWorld(px - 0.08 - 4 * Math.cos(a), floor(px, 0.2) + 1.69 + 0.25 * (1 - e), 0.2 + 4 * Math.sin(a)), fov: FOV, near: 0.05 };
+      }
       // up at the doors as they open, then straight ahead into the passage
-      return { pos, look: toWorld(29.6, floor(px, 0.2) + lerp(3.6, 1.7, e), 0.2), fov: FOV, near: 0.05 };
+      return { pos, look: toWorld(29.6, floor(px, 0.2) + lerp(late ? 2.4 : 3.6, 1.7, e), 0.2), fov: FOV, near: 0.05 };
     },
     update(t, t0, t1) {
       group.visible = within(t, t0, t1);
@@ -382,18 +389,18 @@ function gate(args, F) {
       if (!group.visible) return;
       torches.forEach(({ flame }, i) => flicker(flame, t + i, 1));
       const s = t - t0, px = x(s);
-      const open = ease(clamp01((s - 0.2) / 1.5)) * 1.45;
+      const open = late ? lerp(1.45, 0.62, clamp01(s / 3.1)) - 0.62 * ease(clamp01((s - 3.5) / 0.4)) : ease(clamp01((s - 0.2) / 1.5)) * 1.45;
       for (const { hinge, side } of leaves) hinge.rotation.y = side * -open;
       P.root.position.set(px, floor(px, 0.2), 0.2);
-      P.root.rotation.y = -Math.PI / 2;
-      stride(P, s * 5.6, 0.38 * going(s));
+      P.root.rotation.y = -Math.PI / 2 + (late ? Math.PI * ease(clamp01((s - 3.22) / 0.42)) : 0);
+      stride(P, s * (late ? 9 : 5.6), late ? (s < 3.6 ? 0.7 : 0) : 0.38 * going(s));
       eyes.hide(true);
     },
   };
 }
 
-/** A vaulted corridor of the University through his eyes: the named scholars talking in twos and threes as he passes. */
-function corridor(args, F) {
+/** The corridor's set and the scholars talking in it: { group, set, labels, w, light(on), talk(t, x, u) } (`x`: where someone runs by). */
+function corridorSet(args, F) {
   const { M, seed, story } = args;
   const { group, toWorld } = F;
   const O = V(0, 150, 0); // the set, far above the lot
@@ -448,6 +455,31 @@ function corridor(args, F) {
       if (who) labels.push({ pos: w(P.root.position.x, 2.15, P.root.position.z), title: who.name, sub: JOBS.scholar.label });
     }
   });
+  return {
+    group, set, labels, w,
+    light(on) { group.visible = on; for (const l of lamps) l.visible = on; },
+    talk(t, x = null) {
+      for (const { P: Q, k } of talkers) {
+        const talk = Math.max(0, Math.sin(t * 1.6 + k * 1.9));
+        Q.r.g.rotation.set(-0.35 - 0.75 * talk + 0.15 * Math.sin(t * 7 + k), 0, 0.15 * talk);
+        Q.l.g.rotation.set(-0.15 - 0.2 * Math.max(0, Math.sin(t * 1.3 + k)), 0, 0);
+        nod(Q, 0.08 * Math.sin(t * 2.1 + k));
+        Q.head.rotation.y = 0.3 * Math.sin(t * 0.9 + k * 2.3);
+        if (x === null) continue;
+        // someone runs by: they turn and stare, a hand up
+        const p = Q.root.position, near = ease(clamp01(1.6 - Math.abs(p.x + 2.2 - x) / 3)), yaw = Math.atan2(x - p.x, -p.z);
+        const from = Q.talkYaw ??= Q.root.rotation.y, d = Math.atan2(Math.sin(yaw - from), Math.cos(yaw - from));
+        Q.root.rotation.y = from + d * near;
+        Q.r.g.rotation.x = lerp(Q.r.g.rotation.x, k % 2 ? -2.6 : -1.5, near);
+      }
+    },
+  };
+}
+
+/** A vaulted corridor of the University through his eyes: the named scholars talking in twos and threes as he passes. */
+function corridor(args, F) {
+  const { M } = args;
+  const { group, set, labels, w, light, talk } = corridorSet(args, F);
   const P = person(M, COLOR);
   set.add(P.root);
   P.l.hand.add(toolGeo('book', M));
@@ -467,8 +499,7 @@ function corridor(args, F) {
       return { pos, look: pos.clone().add(V(-Math.cos(yaw), -0.06, Math.sin(yaw))), fov: FOV, near: 0.05 };
     },
     update(t, t0, t1) {
-      group.visible = within(t, t0, t1);
-      for (const l of lamps) l.visible = group.visible;
+      light(within(t, t0, t1));
       if (!group.visible) return;
       const s = t - t0;
       P.root.position.set(at(s), 0, 0.05);
@@ -476,13 +507,7 @@ function corridor(args, F) {
       stride(P, s * 5.2, 0.34);
       P.l.g.rotation.x = -0.25; // the book held a little forward
       eyes.hide(true);
-      for (const { P: Q, k } of talkers) {
-        const talk = Math.max(0, Math.sin(t * 1.6 + k * 1.9));
-        Q.r.g.rotation.set(-0.35 - 0.75 * talk + 0.15 * Math.sin(t * 7 + k), 0, 0.15 * talk);
-        Q.l.g.rotation.set(-0.15 - 0.2 * Math.max(0, Math.sin(t * 1.3 + k)), 0, 0);
-        nod(Q, 0.08 * Math.sin(t * 2.1 + k));
-        Q.head.rotation.y = 0.3 * Math.sin(t * 0.9 + k * 2.3);
-      }
+      talk(t);
     },
   };
 }
@@ -517,7 +542,7 @@ function lecture(args, F) {
 }
 
 /** The scholar's room in the gatehouse (lot frame): night, the candle, the closed arched window and the moon in it. */
-function candleRoom(group, M, seed) {
+export function candleRoom(group, M, seed) {
   const { X0, X1, Z0, Z1, FLOOR, CEIL, SILL, SPRING, HW } = ROOM;
   const b = new Builder();
   const W = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2;
@@ -674,10 +699,12 @@ function loopShot(args, F) {
 }
 
 const SHOTS = { dive, walk, gate, corridor, lecture, candle: candleShot, loop: loopShot };
+// owner 2026-12-21: the second time the scholar is late (dayLate.js): the same dive and the same flight out of the window
+const SHOTS2 = { closing: (args, F) => gate(args, F, true), books: (args, F) => LATE.books(args, F, corridorSet) };
 
 /** One shot of the day (story.shot); null when the University does not stand. */
 export function buildDayInLife(args) {
   const F = frame(args.buildings, args.yFn);
-  const fn = SHOTS[args.story.shot];
+  const s = args.story.shot, fn = SHOTS2[s] || LATE[s] || SHOTS[s];
   return F && fn ? fn(args, F) : null;
 }

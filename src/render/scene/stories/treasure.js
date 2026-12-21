@@ -16,6 +16,8 @@ import { JOBS } from '../../../sim/tiers.js';
 import { CASTLE } from '../../../sim/world.js';
 import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { toolGeo, particles } from '../work.js';
+import { versionOf } from '../../../sim/stories.js';
+import { lakeShot } from './treasureLake.js';
 import { person, stride, stage, castTag, flameMaterial, flicker, ease, clamp01, apart, castPerson } from './common.js';
 
 export const TREASURE_SHOTS = {
@@ -23,17 +25,17 @@ export const TREASURE_SHOTS = {
   tunnel: [['ready', 0, 4.5], ['descend', 4.5, 10], ['cavern', 10, 15], ['rumble', 15, 21], ['trapped', 21, 30]],
   gold: [['follow', 0, 4.5], ['chest', 4.5, 10], ['daylight', 10, 15], ['home', 15, 23.5]],
 };
-const WALL = -12; // the end of the gallery, where they break through
-const STEPS0 = -16, STEPS1 = -26, DROP = 3; // the old steps down (z), and how far down they go
-const CAV = -37, CAVR = 10; // the cavern's middle (z) and radius
-const FALL = -27.5; // where the rocks come down (the cavern's mouth)
-const CHEST = new THREE.Vector3(5.2, -DROP, -43);
-const EXIT = new THREE.Vector3(-4, -DROP, -46.5);
+export const WALL = -12; // the end of the gallery, where they break through
+export const STEPS0 = -16, STEPS1 = -26, DROP = 3; // the old steps down (z), and how far down they go
+export const CAV = -37, CAVR = 10; // the cavern's middle (z) and radius
+export const FALL = -27.5; // where the rocks come down (the cavern's mouth)
+export const CHEST = new THREE.Vector3(5.2, -DROP, -43);
+export const EXIT = new THREE.Vector3(-4, -DROP, -46.5);
 const BASE = new THREE.Vector3(0, CASTLE.ground - 180, 0); // deep under the castle mound, below the Guild Hall
 const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 /** The floor's height at z (the gallery, the steps down, the cavern). */
-const floorY = (z) => (z > STEPS0 ? 0 : z < STEPS1 ? -DROP : -DROP * (STEPS0 - z) / (STEPS0 - STEPS1));
+export const floorY = (z) => (z > STEPS0 ? 0 : z < STEPS1 ? -DROP : -DROP * (STEPS0 - z) / (STEPS0 - STEPS1));
 
 let SET = null;
 /** The whole underground, built once per render and shared by the shots. */
@@ -148,7 +150,7 @@ function underground(M, seed) {
 }
 
 /** The crew as rigs with lanterns: [four miners..., guard] (null: a nameless miner). */
-function crewOf(M, story, group) {
+export function crewOf(M, story, group) {
   const list = (story.crew || []).slice(0, 5);
   const jobs = ['miner', 'miner', 'miner', 'miner', 'guard'];
   return list.map((c, i) => {
@@ -183,7 +185,7 @@ function shotBase(args) {
   const tmp = new THREE.Vector3();
   const toWorld = (x, y, z) => new THREE.Vector3(x, y, z).add(BASE);
   const place = (ls) => { group.updateMatrixWorld(true); for (const l of ls) l.pos.copy(l.P.root.getWorldPosition(tmp)).setY(tmp.y + 2.3); };
-  return { S, group, crew, tags, toWorld, place };
+  return { S, M, group, crew, tags, toWorld, place };
 }
 /** Shows the shared set while this shot is on; the lanterns lit, flames flickering (and leaning in the draught). */
 function lights(B, t, on, { lean = 0, fill = 1.2 } = {}) {
@@ -198,16 +200,16 @@ function lights(B, t, on, { lean = 0, fill = 1.2 } = {}) {
   B.S.fill.visible = on;
   B.S.fill.intensity = on ? fill : 0;
 }
-const walkTo = (P, x, z, dx, dz, ph, amp = 0.5) => {
+export const walkTo = (P, x, z, dx, dz, ph, amp = 0.5) => {
   P.root.position.set(x, floorY(z), z);
   P.root.rotation.y = Math.atan2(dx, dz);
   P.body.rotation.set(0, 0, 0);
   if (amp) stride(P, ph, amp);
   else for (const l of P.legs) l.rotation.x = 0;
 };
-const lanternUp = (P, a = -1.2) => P.l.g.rotation.set(a, 0, 0.15);
+export const lanternUp = (P, a = -1.2) => P.l.g.rotation.set(a, 0, 0.15);
 /** The blocks of the breach wall: standing (k 0), falling in (0..1), lying as rubble (1). */
-function wallAt(S, k) {
+export function wallAt(S, k) {
   S.wallBack.visible = k <= 0;
   for (const bl of S.blocks) {
     const f = clamp01((k - bl.k * 0.5) / 0.5);
@@ -216,7 +218,7 @@ function wallAt(S, k) {
   }
 }
 /** The rocks at the cavern's mouth: up in the roof (k 0), coming down (0..1), a heap closing the way (1). */
-function rockfallAt(S, k) {
+export function rockfallAt(S, k) {
   for (const r of S.rocks) {
     const f = clamp01((k - r.d * 0.5) / 0.5);
     r.m.visible = k > 0;
@@ -225,7 +227,7 @@ function rockfallAt(S, k) {
   }
 }
 /** Dust in the air around (x, y, z): falling slowly (k: how much). */
-function dustAt(S, seed, t, x, y, z, k, spread = 2) {
+export function dustAt(S, seed, t, x, y, z, k, spread = 2) {
   const arr = S.dust.geometry.attributes.position.array;
   for (let i = 0; i < 120; i++) {
     if (rand01(seed, 'tdu', i) > k) { arr[i * 3 + 1] = -1e4; continue; }
@@ -237,7 +239,7 @@ function dustAt(S, seed, t, x, y, z, k, spread = 2) {
   S.dust.geometry.attributes.position.needsUpdate = true;
 }
 /** A miner swinging the pick at the wall in front (period 1.3 s). */
-function dig(P, t, ph = 0) {
+export function dig(P, t, ph = 0) {
   const p = ((t + ph) % 1.3) / 1.3;
   const a = p < 0.55 ? lerp(-1.2, -2.6, ease(p / 0.55)) : p < 0.7 ? lerp(-2.6, -1.0, (p - 0.55) / 0.15) : -1.0;
   P.r.g.rotation.set(a, 0, 0);
@@ -246,7 +248,7 @@ function dig(P, t, ph = 0) {
   P.l.g.rotation.set(-0.5, 0, 0.2);
 }
 /** Each shot's setting of the set: the wall, the rockfall, the chest, daylight. */
-function setState(S, step, shot, u) {
+export function setState(S, step, shot, u) {
   const breached = step !== 'breach' || ['passage', 'draught'].includes(shot);
   wallAt(S, step === 'breach' && shot === 'fall' ? ease(span(u, 0.25, 0.75)) : breached ? 1 : 0);
   rockfallAt(S, step === 'gold' ? 1 : step === 'tunnel' && shot === 'rumble' ? span(u, 0.35, 0.8) : step === 'tunnel' && shot === 'trapped' ? 1 : 0);
@@ -257,13 +259,13 @@ function setState(S, step, shot, u) {
   S.sun.intensity = 40 * day;
 }
 
-function shot(args, def) {
+export function shot(args, def) {
   const B = shotBase(args);
   const { story, seed } = args;
   return {
     group: B.group, labels: def.labels ? def.labels(B) : B.tags, interior: true, low: !!def.low, banner: def.banner ?? null,
     ...(def.bannerAt ? { bannerAt: def.bannerAt } : {}), ...(def.footer ? { footer: def.footer } : {}),
-    focus: B.toWorld(...def.focus),
+    focus: B.toWorld(...def.focus), ...(def.work ? { work: def.work } : {}),
     cam: (u) => { const c = def.cam(u); return { pos: B.toWorld(...c[0]), look: B.toWorld(...c[1]), fov: c[2] || 62 }; },
     setWindow(t0, t1) { B.t0 = t0; B.t1 = t1; },
     update(t, t0, t1) {
@@ -463,7 +465,7 @@ const D3 = {
 };
 
 /** Day 3, last shot: the crew carries the chest through the market square to the cheers (outdoors, in the town). */
-function homeShot(args) {
+export function homeShot(args) {
   const { story, M, buildings, seed } = args;
   const st = stage(buildings);
   if (!st) return null;
@@ -531,6 +533,7 @@ const DAYS = { breach: D1, tunnel: D2, gold: D3 };
 /** The scene of one shot of the treasure's three days (args.story.step, args.story.shot). */
 export function buildTreasure(args) {
   const { step, shot: name } = args.story;
+  if (versionOf(args.story)) return lakeShot(args); // owner 2026-12-21: the second time, the Mine under water (treasureLake.js)
   if (step === 'gold' && name === 'home') return homeShot(args);
   const def = DAYS[step]?.[name];
   return def ? shot(args, def) : null;

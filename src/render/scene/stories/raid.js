@@ -209,7 +209,7 @@ export function clearLanes(obs, z0, z1, half, step = 1.1, clear = 0.8, cx = 0) {
 }
 
 /** The top of the Second Wall near frame point (x, 0): a point on the wall walk, in the frame ([x, y, z]). */
-function wallWalk(F, w, state) {
+export function wallWalk(F, w, state) {
   const pieces = wallLayout(w, state.wall2.pts).pieces;
   return (x) => {
     const p = F.toWorld(x, 0, 0);

@@ -8,20 +8,22 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
+import { versionOf } from '../../../sim/stories.js';
 import { boxGeo, cylGeo } from '../kit.js';
+import { barrelShot } from './escapeBarrels.js';
 import { nod } from '../work.js';
 import { person, stride, legPose, stage, castTag, flameMaterial, flicker, ease, clamp01, castPerson } from './common.js';
 
 export const ESCAPE_SHOTS = [['dig', 0, 4.5], ['popup', 4.5, 9], ['alarm', 9, 12.5], ['chase', 12.5, 17.5], ['caught', 17.5, 23.5]];
 const FOOTER = 'Subscribe to join the kingdom';
-const PRISONER = JOBS.prisoner?.color || '#6b6250', GUARD = JOBS.guard.color, BAKER = JOBS.baker.color;
-const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
-const NIGHT = 1, MORNING = 0.1;
+export const PRISONER = JOBS.prisoner?.color || '#6b6250', GUARD = JOBS.guard.color, BAKER = JOBS.baker.color;
+export const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
+export const NIGHT = 1, MORNING = 0.1;
 const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 
 /** A group in the frame of a building (x across its front, z out of its front, y up from its ground). */
-function frameOf(buildings, id) {
+export function frameOf(buildings, id) {
   const it = buildings.items[id];
   if (!it) return null;
   const group = new THREE.Group();
@@ -32,7 +34,7 @@ function frameOf(buildings, id) {
   return { group, toWorld: (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(group.matrix) };
 }
 
-const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
+export const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -41,24 +43,24 @@ const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
   return m;
 };
 /** Someone at (x, z) of the frame facing (dx, dz). */
-function put(P, x, z, dx = 0, dz = 1, y = 0) {
+export function put(P, x, z, dx = 0, dz = 1, y = 0) {
   P.root.position.set(x, y, z);
   P.root.rotation.y = Math.atan2(dx, dz);
 }
-function still(P) {
+export function still(P) {
   P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
   P.r.g.rotation.set(0, 0, 0); P.l.g.rotation.set(0, 0, 0);
   P.body.rotation.set(0, 0, 0);
   for (const m of [P.head, P.hat]) m.rotation.y = 0;
 }
-function look(P, a) { for (const m of [P.head, P.hat]) m.rotation.y = a; }
-function loafGeo() { return new THREE.SphereGeometry(0.1, 10, 7).scale(1.9, 0.9, 1); }
-function breadMat(M) { const m = M.people.clone(); m.color.set('#c98a44'); return m; }
+export function look(P, a) { for (const m of [P.head, P.hat]) m.rotation.y = a; }
+export function loafGeo() { return new THREE.SphereGeometry(0.1, 10, 7).scale(1.9, 0.9, 1); }
+export function breadMat(M) { const m = M.people.clone(); m.color.set('#c98a44'); return m; }
 /** A name tag over each named member of the cast, following them. */
-function tags(list, sub) {
+export function tags(list, sub) {
   return list.filter((x) => x.c).map((x) => ({ x, ...castTag(x.c, sub?.(x)) }));
 }
-function placeTags(labels, group, y = 2.35) {
+export function placeTags(labels, group, y = 2.35) {
   for (const l of labels) l.pos.copy(l.x.P.root.position).setY(l.x.P.root.position.y + y).applyMatrix4(group.matrix);
 }
 
@@ -481,6 +483,7 @@ const SHOTS = { dig: digShot, popup: popupShot, alarm: alarmShot, chase: chaseSh
 
 /** The scene of one shot of the escape (args.story.shot). */
 export function buildEscape(args) {
+  if (versionOf(args.story)) return barrelShot(args); // owner 2026-12-21: the second time, in barrels
   const f = SHOTS[args.story.shot];
   return f ? f(args) : null;
 }

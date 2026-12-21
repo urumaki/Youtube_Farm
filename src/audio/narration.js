@@ -270,7 +270,7 @@ export const BASE_POOLS = { open: L.open, comment: L.comment, cta: L.cta, goal: 
  * ('rebel@1': the second scene of VERSIONS in src/sim/stories.js), else the story's own; in turn by how many times it was told.
  */
 // the pools whose second line was the one said the last time before the count (2026-12-21): the next time starts from the first
-const SAID_SECOND = { line: ['royal_feast', 'royal_leave', 'flood_recede', 'ship_leave', 'ship_unload'], payoff: ['vote', 'news'] };
+const SAID_SECOND = { line: ['crusade', 'royal_feast', 'royal_leave', 'flood_recede', 'ship_leave', 'ship_unload'], payoff: ['vote', 'news', 'crusade'] };
 export function storyLine(pools, story) {
   const cue = storyCue(story), v = versionOf(story), of = VERSIONS[story.id] || 1;
   const own = pools[`${cue}@${v}`];
@@ -687,7 +687,20 @@ function grandJoustScript(diff) {
   const joined = diff.story.joined || 0;
   // owner 2026-11-01 (second look): more lines through the bouts, for the thrill; no call to "!join" at the end (that is
   // the announcement's), the blows at about 6.4, 11.9 and 18.2 s (grandjoust.js)
-  const lines = [
+  // owner 2026-12-21: the second joust, whose bouts end another way (grandjoust.js `twist`)
+  const again = versionOf(diff.story) === 1;
+  const lines = again ? [
+    [`The Grand Joust is back! ${word} riders, one title.`, 0.4],
+    [joined ? `${joined === 1 ? 'One of them' : `${joined} of them`} asked to ride. Here they come!` : 'The first bout. Here they come!', 3.9],
+    ['Crack! ...Wait, that is the wrong way round!', 6.5],
+    ['The semi-final. Hold on tight.', 9.4],
+    ['Falling... falling... no! Still in the saddle!', 12.0],
+    ['The final. One of these two becomes a Knight.', 14.9],
+    ['Here it comes...', 17.2],
+    ['Into the hay! It is over!', 18.5],
+    ['On one knee... and up again, a Knight!', 21.9],
+    ['The kingdom has its new Knight. And somebody is still in the hay.', 25.9],
+  ] : [
     [`The Grand Joust! ${word} guards ride for one title.`, 0.4],
     [joined ? `${joined === 1 ? 'One of them' : `${joined} of them`} answered the call. Lances down!` : 'The first round. Lances down!', 3.9],
     ['What a blow! Out of the saddle!', 6.5],
@@ -701,7 +714,9 @@ function grandJoustScript(diff) {
   ];
   // owner 2026-11-23: 16 or 32 riders (JOUST_SHOTS_BIG: a longer line-up, the bouts from 5 s, the blows at about 7.6 and
   // 12.6 s): the first rounds go by in the bracket, then the last eight ride
-  if (n > 8) lines.splice(1, 4, ['After the first rounds, only eight are left. Lances down!', 3.2], ['What a blow! Out of the saddle!', 7.7],
+  if (n > 8 && again) lines.splice(1, 4, ['Only eight are still in it. Here they come!', 3.2], ['Crack! ...Wait, that is the wrong way round!', 7.7],
+    ['The semi-final. Hold on tight.', 10.4], ['Falling... falling... no! Still in the saddle!', 12.7]);
+  else if (n > 8) lines.splice(1, 4, ['After the first rounds, only eight are left. Lances down!', 3.2], ['What a blow! Out of the saddle!', 7.7],
     ['The semi-final! Only four are left.', 10.4], ['Crack! Down he goes, into the sand!', 12.7]);
   const sentences = ownSentences(lines);
   const text = sentences.map((x) => x.text).join(' ');
@@ -713,7 +728,17 @@ function grandJoustScript(diff) {
  * src/render/scene/stories/dayinlife.js); the last line runs into the first, as the video loops. The name stays on screen.
  */
 function dayInLifeScript(diff) {
-  const lines = [
+  // owner 2026-12-21: the second time the scholar is late (dayLate.js)
+  const lines = versionOf(diff.story) === 1 ? [
+    [`Day ${diff.day}. Inside the head of a scholar who read all night.`, 0.4],
+    ['Wait. Is that the bell? We are late!', 4.7],
+    ['The doors are closing. Hold them! Hold them!', 8.6],
+    ['No running in the halls... mind the books!', 12.7],
+    ['Too late.', 15.6],
+    ['The whole class is looking. Good morning.', 17.3],
+    ['At night, one more page. Just... one...', 21.8],
+    ['...and the moon carries us off, until the sun is up again.', 26.2],
+  ] : [
     [`Day ${diff.day}. Today we step inside the head of a scholar.`, 0.4],
     ['Morning. Never without a book, not even on the road.', 4.7],
     ['The great doors of the University swing open.', 8.6],
@@ -745,6 +770,15 @@ const EVENT_LINES = {
       ['One subscriber, one villager. And the castle rose. Stop doodling!', 15.9],
       ['And that is how our kingdom began. Write it down!', 19.9],
     ],
+    // owner 2026-12-21: the second time, a pupil tells it (lessonGoose.js)
+    day2: (e, d) => [
+      [`Day ${d}. A lesson so long that the teacher falls asleep.`, 0.4],
+      ['So a pupil goes up to tell it. The Founder... and the giant goose!', 4.7],
+      ['It stole the flag! Round and round the meadow they ran!', 9.2],
+      ['So they built walls. High ones. And the goose is still knocking.', 13.2],
+      ['The teacher is awake. What goose?', 17.6],
+      ['There was no goose. Back to work, everybody!', 20.2],
+    ],
   },
   // owner 2026-12-14: a falconer's day (FALCONER_SHOTS in src/render/scene/stories/falconer.js)
   falconer: {
@@ -755,6 +789,16 @@ const EVENT_LINES = {
       ['From up here, the whole kingdom fits under one wing.', 13.2],
       ['A whistle, the lure, and down she comes like a stone!', 17.2],
       ['Back on the glove. Good bird.', 20.7],
+    ],
+    // owner 2026-12-21: the second time, the falcon steals the sausages (falconThief.js)
+    day2: (e, d) => [
+      [`Day ${d}. The falconer asks for a rabbit. The falcon has other plans.`, 0.4],
+      ['In the market, a guard and a nice string of sausages...', 4.7],
+      ['Gone! Stop that bird!', 7.2],
+      ['Over the roofs she goes, and nobody can catch her.', 8.8],
+      ['Lunch, on top of a hat. Come down, please?', 12.9],
+      ['No.', 16.6],
+      ['And now she comes back. Not to the glove. To the head!', 18.4],
     ],
   },
   football: {
@@ -768,6 +812,18 @@ const EVENT_LINES = {
       ['Past the keeper... GOAL!', 15.6],
       [`The ${e.winner === 'blue' ? 'Blues' : 'Reds'} win, ${Math.max(e.score?.red ?? 0, e.score?.blue ?? 0)} to ${Math.min(e.score?.red ?? 0, e.score?.blue ?? 0)}!`, 18.4],
       ['And the losers just laugh it off in the mud.', 20.8],
+    ],
+    // owner 2026-12-21: the second match, with a pig in it (footballPig.js)
+    match2: (e, d) => [
+      [`Day ${d}. Reds against Blues. And... a pig?`, 0.4],
+      ['The pig has the ball!', 2.7],
+      ['Twenty players, and nobody can catch it.', 4.8],
+      ['They all dive... got it!', 9.2],
+      ['No. They have not.', 11.7],
+      ['The ball flies off, over everybody...', 13.7],
+      ['With the head! GOAL!', 16.5],
+      [`${Math.max(e.score?.red ?? 0, e.score?.blue ?? 0)} to ${Math.min(e.score?.red ?? 0, e.score?.blue ?? 0)} for the ${e.winner === 'blue' ? 'Blues' : 'Reds'}!`, 18.7],
+      ['And the scorer gets a nice cold bath.', 20.9],
     ],
   },
   guild: {
@@ -826,6 +882,41 @@ const EVENT_LINES = {
       ['Gold! Hundreds of old coins!', 7.6],
       ['Now dig upward... Daylight!', 10.3],
       [`${Number(e.coins || 500).toLocaleString('en-US')} gold coins for the kingdom! The whole town cheers the crew home.`, 15.3],
+    ],
+    // owner 2026-12-21: the second time the Mine is under water (treasureLake.js)
+    breach2: () => [
+      ['Somewhere in the Mine... drip. Drip. Drip.', 0.4],
+      ['Did you hear that?', 3.7],
+      ['The rock bursts! Water, everywhere!', 6.6],
+      ['Plug it! With a board! With a helmet!', 10.2],
+      ['It is not working.', 12.8],
+      ['And there goes the wall!', 16.4],
+      ['The water runs off, down some old steps.', 18.4],
+      ['Nobody ever knew they were here.', 21.3],
+      ['And at the bottom, something golden is shining.', 23.6],
+      ['What is it? Find out tomorrow.', 26.8],
+    ],
+    tunnel2: () => [
+      ['The steps are under water. So they build a raft.', 0.4],
+      ['All aboard! Four miners, one guard.', 4.8],
+      ['Down into the dark, as quiet as they can.', 7.4],
+      ['A whole lake, under the kingdom!', 10.3],
+      ['Nobody has ever been here before.', 12.6],
+      ['So quiet down here...', 15.2],
+      ['Crack! They hit something!', 17.1],
+      ['An old stone king, under the water.', 19.0],
+      ['Everybody swims for the island. The raft is gone.', 21.4],
+      ['No raft, no way back. What now? Find out tomorrow.', 25.0],
+    ],
+    gold2: (e) => [
+      ['A chest on the island! And in it... one old boot.', 0.4],
+      ['But what is this ring for?', 4.8],
+      ['Pull!', 6.7],
+      ['The lake is running dry!', 7.6],
+      ['And the gold was under the water the whole time!', 10.3],
+      ['Look at it all!', 13.3],
+      [`${Number(e.coins || 500).toLocaleString('en-US')} gold coins for the kingdom! And one old boot.`, 15.4],
+      ['The whole town comes out to see it.', 18.9],
     ],
   },
   smugglers: {
@@ -895,7 +986,51 @@ function takeoverScript(diff, pick) {
   // ends on a twist and runs to the end of the video, no goal and no call to action: come back tomorrow; the way home ends
   // as usual
   const quest = diff.story.id === 'crusade' && diff.story.step === 'quest';
-  const lines = quest ? [
+  // owner 2026-12-21: the second time, another script (crusadeDen.js, escapeBarrels.js, eclipseFair.js)
+  const second = versionOf(diff.story) === 1 ? {
+    quest: [
+      [`Day ${diff.day}. A thief has the Golden Apple! Crusaders, ride!`, 0.4],
+      ['The road ends in a swamp.', 3.8],
+      ['Pull! Pull!', 5.8],
+      ['One boot stays behind.', 7.0],
+      ["Night. The bandits' den, and everybody is asleep.", 8.8],
+      ['Not a sound now. On tiptoe...', 12.3],
+      ["The apple is on the chief's belly!", 15.7],
+      ['Slowly...', 17.7],
+      ['A cabbage in its place. He will never know.', 18.6],
+      ['Got it! Now out, quietly...', 21.0],
+      ['Clang! Who left a bucket there?', 22.6],
+      ['Caught! The whole company, in one cage.', 25.1],
+      ['How do they get out? Find out tomorrow.', 27.2],
+    ],
+    home: [
+      [`Day ${diff.day}. The Crusaders are in a cage, and a bandit has the key.`, 0.4],
+      ['The bandit is asleep. So they go fishing.', 3.8],
+      ['Got it!', 6.4],
+      ['Now a small present: one knot in every pair of boots.', 7.7],
+      ['A cabbage?! After them!', 11.2],
+      ['And down they all go.', 13.4],
+      ['Over the bridge... and the bridge comes along too.', 15.8],
+      ['The Golden Apple is home! And so are all the Crusaders.', 19.3],
+    ],
+    escape: [
+      [`Day ${diff.day}. Night in the Dungeon. Three empty barrels...`, 0.4],
+      ['Morning in the market. Since when do barrels have legs?', 4.8],
+      ['A guard sits down for lunch. On the wrong barrel.', 9.7],
+      ['There they go! Stop those barrels!', 14.2],
+      ['They can not stop. They can not even see.', 16.4],
+      ['And they roll right back to the Dungeon door. Home again!', 19.3],
+    ],
+    eclipse: [
+      [`Day ${diff.day}. Eclipse day! This time, the whole town brought benches.`, 0.4],
+      ['Five... four... three... two... one...', 5.0],
+      ['Dark! The hens think it is night, and go to bed.', 9.2],
+      ['Good night, hens.', 12.2],
+      ['And the town? The town dances in the dark!', 14.7],
+      ['The light is back! And one villager slept through it all.', 18.8],
+    ],
+  }[diff.story.id === 'crusade' ? diff.story.step : diff.story.id] : null;
+  const lines = second ? second : quest ? [
     [diff.story.joined ? `Day ${diff.day}. ${word(diff.story.joined)} ${diff.story.joined === 1 ? 'guard' : 'guards'} answered the call. Crusaders, ride!` : `Day ${diff.day}. The Crusaders ride out, a Knight at their head.`, 0.4],
     ['The old rope bridge creaks...', 3.7],
     ['Crack! A plank gives way!', 5.2],
