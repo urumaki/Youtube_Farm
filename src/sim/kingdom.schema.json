@@ -30,6 +30,7 @@
     "featured": { "type": "array" },
     "lastShown": { "type": "object" },
     "lastCast": { "type": "object" },
+    "guildMaster": { "type": ["object", "null"] },
     "treasury": { "type": ["object", "null"] },
     "funded": { "type": "array", "items": { "type": "string" } },
     "patrons": { "type": "object" },

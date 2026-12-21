@@ -92,3 +92,63 @@ test('owner 2026-11-26: the hammer face lands on the work at each blow', async (
     assert.ok(Math.abs(low - 1.0) < 0.06, `${job}: the hammer face at its lowest ${low.toFixed(2)} m (the work at ~1.0 m)`);
   }
 });
+
+test('owner 2026-12-21: the winner\'s piece breaks in the final, then it is made again', async () => {
+  const { contestBench } = await import('../src/render/scene/stories/masterpiece.js');
+  const [, t0, t1] = GUILD_SHOTS.find((s) => s[0] === 'final');
+  for (const job of ['blacksmith', 'carpenter', 'fletcher', 'baker', 'potter']) {
+    const cr = crafters.map((c) => (c.id === 3 ? { ...c, job } : c.job === job ? { ...c, job: 'cobbler' } : c));
+    const story = { shot: 'final', crafters: cr, finalists: [3, 2], winner: 3, champion: 3, broke: true, task: 'x' };
+    const sc = buildGuild({ story, M: fakeMaterials(), seed: 7, state: { day: 67 } });
+    for (let t = t0; t < t1; t += 0.05) { sc.update(t, t0, t1); assert.ok(finite(sc.group), `${job}: a NaN at ${t.toFixed(2)}`); }
+    assert.equal(sc.bannerAt(t0 + 1, t0, t1), 'The final!');
+    assert.match(sc.bannerAt(t0 + 2.5, t0, t1), /breaks|apart|snaps/);
+    assert.equal(sc.work.hits(t0, t1).length, 2);
+    // whole again after stage(): nothing of the break is left on the piece
+    const pose = (b) => { const p = []; b.piece.group.traverseVisible((o) => p.push([...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray()].map((v) => (typeof v === 'number' ? Math.abs(v).toFixed(4) : v)).join())); return p.join('|'); };
+    const bench = () => contestBench({ job, M: fakeMaterials(), x: 0, z: 0, makePiece: () => new THREE.Group() });
+    const a = bench(), b = bench();
+    a.rest(1); const before = pose(a);
+    b.rest(1); b.mishap(0.8, 0.92); b.rest(1);
+    assert.equal(pose(b), before, `${job}: not whole again`);
+  }
+  // no break, no champion: the first contest's shots as they were
+  assert.equal(shot('final').sc.bannerAt, undefined);
+});
+
+test('owner 2026-12-21: the last Master comes back to defend the title, another task, the break not twice running', async () => {
+  const { storyFor, GUILD_TASKS } = await import('../src/sim/stories.js');
+  const { buildScript } = await import('../src/audio/narration.js');
+  const jobs = ['farmer', 'blacksmith', 'carpenter', 'potter', 'tailor', 'baker', 'fletcher', 'scholar'];
+  const k = (day, extra) => ({
+    seed: 7, date: '2026-12-21', day, subscriberCount: 3000, weather: 'clear', storyLog: {}, storyArc: null, houses: [], unlockedTiers: [],
+    buildings: [{ id: 'market', status: 'done' }], villagers: Array.from({ length: 40 }, (_, id) => ({ id, job: jobs[id % 8] })),
+    names: Object.fromEntries(Array.from({ length: 40 }, (_, id) => [id, { name: `V${id}`, day: 1 + id, job: jobs[id % 8] }])), eventEntrants: [], ...extra,
+  });
+  for (let day = 30; day < 60; day++) {
+    const last = { id: 9, task: GUILD_TASKS[day % 3], day: 5, broke: day % 2 === 1 };
+    const s = k(day, { guildMaster: last });
+    const g = storyFor(s, 'guild:contest');
+    assert.equal(g.champion, 9);
+    assert.ok(g.crafters.some((c) => c.id === 9) && g.finalists.includes(9) && g.crafters.length === 4);
+    assert.equal(new Set(g.crafters.map((c) => c.id)).size, 4);
+    assert.notEqual(g.task, last.task);
+    assert.equal(g.broke, !last.broke);
+    assert.deepEqual(s.guildMaster, { id: g.winner, task: g.task, day, broke: g.broke });
+    // one who joined still beats a Master who did not
+    assert.equal(storyFor(k(day, { guildMaster: last, eventEntrants: [10] }), 'guild:contest').winner, 10);
+    // four who joined keep their places
+    const four = storyFor(k(day, { guildMaster: last, eventEntrants: [10, 11, 12, 13] }), 'guild:contest');
+    assert.deepEqual(four.crafters.map((c) => c.id).sort(), [10, 11, 12, 13]);
+    assert.equal(four.champion, null);
+    // a Master who changed job (a farmer now) is not there
+    assert.equal(storyFor(k(day, { guildMaster: { ...last, id: 8 } }), 'guild:contest').champion, null);
+    const text = buildScript({ ...s, story: g }, { day, date: s.date, story: g, named: [], events: [], from: 1, to: 1, delta: 0 }).text;
+    assert.match(text, /defends the title/);
+    assert.match(text, g.winner === 9 ? /Still the Master/ : /new Master of the Guild/);
+    assert.equal(/Start again/.test(text), g.broke);
+    assert.ok(!/V\d/.test(text));
+  }
+  const first = storyFor(k(30), 'guild:contest');
+  assert.ok(first.champion === null && first.broke === false);
+});

@@ -353,6 +353,10 @@ const crafters = (s) => namedVillagers(s).filter((n) => CRAFTS.includes(n.job));
 export const TREASURY_LAUNCH = '2026-12-01'; // the Treasury's decree, read once from this day (owner 2026-12-01)
 export const FOOTBALL_SIDE = 10; // players a side (owner 2026-11-23)
 export const GUILD_SIZE = 4; // craftsmen in the contest
+// owner 2026-12-21: the winner's piece breaks in the final (guild.js); the words on screen and in the narration
+const GUILD_BREAK = { blacksmith: 'The sword breaks!', carpenter: 'The casket falls apart!', baker: 'The loaf falls apart!', fletcher: 'The bow snaps!' };
+export const guildBreak = (job) => GUILD_BREAK[job] || 'It falls apart!';
+export const GUILD_TASKS = ['something useful for the kingdom', 'something fit for the King', 'something for the winter'];
 /** Who may enter the open event by "!join" (simulate.js): football and the pies anyone named, the guild contest a craftsman. */
 export function canEnter(eventId, job) {
   return eventId === 'football' || eventId === 'pies' || (eventId === 'guild' && CRAFTS.includes(job));
@@ -922,19 +926,34 @@ const BUILD = {
     }
     if (out.length < 3) return null;
     state.eventEntrants = [];
+    // owner 2026-12-21: the last contest's Master, a craftsman still, comes back to defend the title: a bench even without
+    // "!join" (never the place of one who joined, and still four trades when it can be)
+    const last = state.guildMaster || null;
+    const master = last && namedVillagers(state).find((v) => v.id === last.id && CRAFTS.includes(v.job));
+    if (master && !out.some((c) => c.id === master.id)) {
+      const free = out.filter((c) => !c.joined);
+      const seat = free.find((c) => c.job === master.job) || free.at(-1);
+      if (seat) out[out.indexOf(seat)] = { ...strip(master), joined: false };
+    }
+    const champion = master && out.some((c) => c.id === master.id) ? master.id : null;
     // two tasks decide the final pair, the King's choice decides the winner
     // (owner 2026-11-25: who commented "!join" goes to the final first and wins over who did not)
     const ids = out.map((c) => c.id);
     const joinedIds = out.filter((c) => c.joined).map((c) => c.id);
     const finalists = [];
     for (const pool of [joinedIds.filter(() => true), ids.filter((id) => !joinedIds.includes(id))]) {
+      // the Master to beat goes to the final before the others of the same pool (owner 2026-12-21)
+      if (finalists.length < 2 && pool.includes(champion)) finalists.push(pool.splice(pool.indexOf(champion), 1)[0]);
       while (finalists.length < 2 && pool.length) finalists.push(pool.splice(r.int(0, pool.length - 1), 1)[0]);
     }
     const winner = r.pick(finalists.filter((id) => joinedIds.includes(id)).length ? finalists.filter((id) => joinedIds.includes(id)) : finalists);
-    const task = r.pick(['something useful for the kingdom', 'something fit for the King', 'something for the winter']);
+    // never the last contest's task again; the winner's piece breaks in the final, not two contests running (owner 2026-12-21)
+    const task = r.pick(GUILD_TASKS.filter((x) => x !== last?.task));
+    const broke = !!last && !last.broke;
+    state.guildMaster = { id: winner, task, day: state.day, broke };
     const taken = new Set(ids);
     const crowd = namedVillagers(state).filter((n) => !taken.has(n.id)).slice(0, 8).map(strip);
-    return { crafters: out, finalists, winner, task, joined: out.filter((c) => c.joined).length, crowd, cast: [...out, ...crowd].map(strip) };
+    return { crafters: out, finalists, winner, champion, broke, task, joined: out.filter((c) => c.joined).length, crowd, cast: [...out, ...crowd].map(strip) };
   },
   treasure(state, r, arc) {
     if (arc?.step === 'tunnel' || arc?.step === 'gold') {

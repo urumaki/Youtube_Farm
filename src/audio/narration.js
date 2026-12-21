@@ -1,7 +1,7 @@
 // Narration script from the day's diff: template-based with seeded variation, ~60-75 words for 30 s.
 import { rng } from '../sim/prng.js';
 import { JOBS, BUILDINGS, tavernScene, mergedJob } from '../sim/tiers.js';
-import { storyCue, TRIAL_SENTENCES, trialCharge } from '../sim/stories.js';
+import { storyCue, TRIAL_SENTENCES, trialCharge, guildBreak } from '../sim/stories.js';
 import { RIDDLE } from '../sim/riddles.js';
 import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
@@ -689,7 +689,24 @@ const EVENT_LINES = {
     ],
   },
   guild: {
-    contest: (e, d) => [
+    contest: (e, d) => {
+      const at = (id) => (e.crafters || []).find((c) => c.id === id);
+      const again = e.champion !== undefined && e.champion !== null, kept = again && e.winner === e.champion;
+      const rivals = NUM[(e.crafters || []).length - 1] || 'Three';
+      // owner 2026-12-21: another contest, other words: the Master defends the title, the winner's piece breaks in the final
+      if (again || e.broke) return [
+        [again ? `Day ${d}. The Master of the Guild defends the title!` : `Day ${d}. The Guild Contest is back!`, 0.4],
+        // (the day's problem may take the first line's place: the Master is named again here)
+        [again ? `The Master defends the title against ${rivals.toLowerCase()} rivals!` : `The task: ${e.task || 'something useful'}.`, 3.4],
+        [again ? 'Can anyone win?' : 'Who will be the new Master?', 7.0],
+        ['The King takes a very close look.', 9.3],
+        ['Only two are left!', 12.0],
+        ['The final! Faster, faster!', 13.6],
+        ...(e.broke ? [[`Oh no! ${guildBreak(at(e.winner)?.job)}`, 15.4], ['Start again! Quick!', 17.0]] : []),
+        ['The King has decided.', 18.8],
+        [kept ? 'Still the Master of the Guild!' : 'We have a new Master of the Guild!', 20.6],
+      ];
+      return [
       [`Day ${d}. The Guild Contest, before the King himself.`, 0.4],
       ['Four craftsmen, four trades. The task: ' + (e.task || 'something useful') + '.', 2.4],
       ['Hammers ring, ovens roar, needles fly!', 5.0],
@@ -698,7 +715,8 @@ const EVENT_LINES = {
       ['The final! Twice as fast now!', 13.8],
       ['And the rosette goes to...', 18.8],
       ['the new Master of the Guild!', 20.6],
-    ],
+      ];
+    },
   },
   treasure: {
     breach: () => [

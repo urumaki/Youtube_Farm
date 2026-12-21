@@ -86,7 +86,7 @@ function withHashtags({ state, diff }) {
     : diff.story?.id === 'honeyhunt' ? 'A honey hunt in the forest' // owner 2026-12-14
     : diff.story?.id === 'appletheft' ? 'The Golden Apple was stolen!' // owner 2026-12-14
     : diff.story?.id === 'pies' && diff.story.step === 'announce' ? 'Pie eating contest tomorrow! Comment !join' // owner 2026-12-14
-    : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen', contest: 'A new Master of the Guild' }[diff.story.step] || ''
+    : diff.story?.id === 'guild' ? { announce: 'The King calls the craftsmen', contest: diff.story.champion != null && diff.story.winner === diff.story.champion ? 'Still the Master of the Guild' : 'A new Master of the Guild' }[diff.story.step] || ''
     : diff.story?.id === 'treasure' ? { breach: 'The miners found a secret tunnel', tunnel: 'Trapped under the kingdom', gold: 'Treasure in the Mine!' }[diff.story.step] || ''
     : diff.story?.id === 'smugglers' ? { watch: 'Smugglers in the harbour at midnight', chase: 'The smugglers ended up in the sea' }[diff.story.step] || '' : '';
   // owner 2026-11-17: YouTube shows the count rounded to tens above 1,000, so a day can read +0 while people came: then the

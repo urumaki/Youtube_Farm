@@ -36650,5 +36650,11 @@
   "since": 64,
   "votes": {},
   "found": []
+ },
+ "guildMaster": {
+  "id": 779,
+  "task": "something fit for the King",
+  "day": 42,
+  "broke": false
  }
 }

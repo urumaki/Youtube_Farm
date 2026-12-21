@@ -92,7 +92,15 @@ function lean(P, a, sway = 0) {
   if (P.legs2) legIK(P, FEET);
 }
 
-// --- the pieces ---------------------------------------------------------------------------------------------------------
+/** Tips `o` over to the ground side (dx, dz) by `a` radians, about its foot at (x, y, z) (its geometry is placed from its parent's origin). */
+function topple(o, x, y, z, dx, dz, a) {
+  const p = v3(x, y, z);
+  o.quaternion.setFromAxisAngle(v3(dz, 0, -dx).normalize(), a);
+  o.position.copy(p).sub(p.clone().applyQuaternion(o.quaternion));
+}
+const hop = (k, h) => 4 * h * k * (1 - k);
+
+// --- the pieces (stage(s): made so far, 0-1; broken(k): called after stage(), coming apart, 0-1, owner 2026-12-21) ---------------------------------------------------------------------------------------------------------
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o });
 const mesh = (geo, m, parent) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
@@ -104,15 +112,28 @@ function sword(M) {
   const guard = mesh(boxGeo(0.04, 0.03, 0.26), M.gold, g);
   const grip = mesh(cylGeo(0.022, 0.022, 0.18, 8).rotateZ(Math.PI / 2).translate(-0.1, 0, 0), M.woodDark, g);
   const pommel = mesh(new THREE.SphereGeometry(0.035, 8, 6).translate(-0.2, 0, 0), M.gold, g);
+  // the broken blade: a stub on the hilt, the tip thrown up in the air and down on the bench
+  const stub = new THREE.Group(), tip = new THREE.Group();
+  g.add(stub, tip);
+  mesh(boxGeo(0.4, 0.018, 0.07).translate(0.2, 0, 0), steel, stub);
+  mesh(boxGeo(0.05, 0.016, 0.05).rotateY(Math.PI / 4).translate(0.4, 0, 0.01), steel, stub);
+  mesh(boxGeo(0.34, 0.018, 0.07), steel, tip);
+  mesh(boxGeo(0.05, 0.016, 0.05).rotateY(Math.PI / 4).translate(-0.17, 0, -0.01), steel, tip);
   const hot = new THREE.Color('#ff6a1a'), cold = new THREE.Color('#000000');
   return {
     group: g, holdAt: v3(0.25, 0, 0),
     stage(s) {
+      blade.visible = true; stub.visible = tip.visible = false;
       blade.scale.x = lerp(0.45, 1, span(s, 0, 0.55));
       const glow = s < 0.78 ? 0.9 * (1 - span(s, 0.62, 0.78)) + 0.1 : 0;
       steel.emissive.copy(cold).lerp(hot, glow);
       steel.color.set(glow > 0.3 ? '#8a5a44' : '#b8bec6');
       guard.visible = s > 0.62; grip.visible = s > 0.7; pommel.visible = s > 0.86;
+    },
+    broken(k) {
+      blade.visible = false; stub.visible = tip.visible = true;
+      tip.position.set(lerp(0.6, 0.72, k), lerp(0, -0.105, k) + hop(k, 0.75), lerp(0, 0.12, k));
+      tip.rotation.set(0, 0.9 * k, 3 * Math.PI * k);
     },
   };
 }
@@ -123,7 +144,8 @@ function casket(M) {
   mesh(boxGeo(0.5, 0.04, 0.32).translate(0, 0.02, 0), wood, g);
   const walls = new THREE.Group();
   g.add(walls);
-  for (const [w, d, x, z] of [[0.5, 0.03, 0, 0.145], [0.5, 0.03, 0, -0.145], [0.03, 0.29, 0.235, 0], [0.03, 0.29, -0.235, 0]]) mesh(boxGeo(w, 0.2, d).translate(x, 0.1, z), wood, walls);
+  const falls = []; // what tips over when it falls apart: [mesh, its foot, the side it falls to]
+  for (const [w, d, x, z] of [[0.5, 0.03, 0, 0.145], [0.5, 0.03, 0, -0.145], [0.03, 0.29, 0.235, 0], [0.03, 0.29, -0.235, 0]]) falls.push([mesh(boxGeo(w, 0.2, d).translate(x, 0.1, z), wood, walls), x, 0, z, Math.sign(x), Math.sign(z)]);
   walls.position.y = 0.04;
   const lid = new THREE.Group();
   g.add(lid);
@@ -132,14 +154,21 @@ function casket(M) {
   lid.position.y = 0.27;
   const gold = new THREE.Group();
   g.add(gold);
-  for (const x of [-0.25, 0.25]) for (const z of [-0.16, 0.16]) mesh(boxGeo(0.04, 0.24, 0.04).translate(x, 0.14, z), M.gold, gold);
-  mesh(boxGeo(0.06, 0.07, 0.02).translate(0, 0.22, 0.17), M.gold, gold);
+  for (const x of [-0.25, 0.25]) for (const z of [-0.16, 0.16]) falls.push([mesh(boxGeo(0.04, 0.24, 0.04).translate(x, 0.14, z), M.gold, gold), x, 0.02, z, Math.sign(x), Math.sign(z)]);
+  falls.push([mesh(boxGeo(0.06, 0.07, 0.02).translate(0, 0.22, 0.17), M.gold, gold), 0, 0.02, 0.17, 0, 1]);
   return {
     group: g, holdAt: v3(0, 0.12, 0),
     stage(s) {
       const w = span(s, 0.08, 0.6);
       walls.visible = w > 0.02; walls.scale.y = Math.max(0.02, w);
       lid.visible = s > 0.7; gold.visible = s > 0.88;
+      for (const [o] of falls) { o.position.set(0, 0, 0); o.quaternion.identity(); }
+      lid.position.set(0, 0.27, 0); lid.rotation.set(0, 0, 0);
+    },
+    broken(k) {
+      for (const [o, x, y, z, dx, dz] of falls) topple(o, x, y, z, dx, dz, 1.5 * k * k);
+      lid.position.set(0.05 * k, lerp(0.27, 0.09, k * k), 0.02 * k);
+      lid.rotation.set(0.12 * k, 0.3 * k, -0.2 * k);
     },
   };
 }
@@ -196,6 +225,12 @@ function bow(M) {
       for (const h of halves) h.visible = api.strung;
       arrows.visible = s > 0.82;
     },
+    broken(k) {
+      // the right half thrown off from the middle, the string gone
+      const c = segs[N / 2].position.clone(), q = new THREE.Quaternion().setFromAxisAngle(UP, 1.1 * k), off = v3(0.06 * k, hop(k, 0.45), 0.12 * k);
+      for (let i = N / 2; i < N; i++) { segs[i].position.sub(c).applyQuaternion(q).add(c).add(off); segs[i].quaternion.premultiply(q); }
+      for (const h of halves) h.visible = false;
+    },
   };
   return api;
 }
@@ -212,7 +247,7 @@ function crownLoaf() {
     const a = (k / 8) * Math.PI * 2;
     knots.push(mesh(new THREE.SphereGeometry(0.06, 10, 8).scale(1, 0.7, 1).translate(Math.cos(a) * 0.2, 0.1, Math.sin(a) * 0.2), dough, ring));
   }
-  const raw = new THREE.Color('#ead9b4'), baked = new THREE.Color('#c4802f');
+  const raw = new THREE.Color('#ead9b4'), baked = new THREE.Color('#c4802f'), burnt = new THREE.Color('#2c1d14');
   return {
     group: g, holdAt: v3(0, 0.05, 0),
     stage(s) {
@@ -220,6 +255,14 @@ function crownLoaf() {
       knots.forEach((kn, k) => { kn.visible = s > 0.3 + k * 0.035; });
       dough.color.copy(raw).lerp(baked, span(s, 0.62, 0.8));
       dough.roughness = s > 0.8 ? 0.45 : 0.85; // glazed
+      ring.scale.set(1, 1, 1);
+      for (const kn of knots) kn.position.set(0, 0, 0);
+    },
+    broken(k) {
+      // burnt: it sinks flat and black, the knots roll off
+      dough.color.lerp(burnt, Math.min(1, 0.85 * k + 0.1));
+      ring.scale.y = lerp(1, 0.45, k);
+      knots.forEach((kn, i) => { const a = (i / 8) * Math.PI * 2, d = (0.08 + 0.05 * (i % 3)) * k; kn.position.set(Math.cos(a) * d * 1.4, hop(k, 0.25 + 0.05 * (i % 3)) - 0.05 * k, Math.sin(a) * d * 0.5); });
     },
   };
 }
@@ -228,7 +271,16 @@ function anyPiece(M, job, make) {
   const g = new THREE.Group();
   const p = make(M, job);
   g.add(p);
-  return { group: g, holdAt: v3(0, 0.12, 0), stage(s) { const k = lerp(0.3, 0.75, span(s, 0, 0.8)); p.scale.setScalar(k); } };
+  // in two halves when it breaks: the same thing at half its width, twice
+  const halves = [-1, 1].map((s) => { const h = new THREE.Group(), c = make(M, job); c.scale.x = 0.5; h.add(c); h.userData.s = s; h.visible = false; g.add(h); return h; });
+  return {
+    group: g, holdAt: v3(0, 0.12, 0),
+    stage(s) { const k = lerp(0.3, 0.75, span(s, 0, 0.8)); p.scale.setScalar(k); p.visible = true; for (const h of halves) { h.visible = false; h.scale.setScalar(k); } },
+    broken(k) {
+      p.visible = false;
+      for (const h of halves) { const s = h.userData.s; h.visible = true; h.position.set(s * (0.06 + 0.12 * k), hop(k, 0.12), 0); h.rotation.set(0, 0, -s * 0.9 * k); }
+    },
+  };
 }
 
 // --- the benches ----------------------------------------------------------------------------------------------------------
@@ -414,18 +466,18 @@ export function contestBench({ job, M, x, z, i = 0, makePiece }) {
   const off = i * 1.17; // the four benches out of step
   const w = { period: T.period, tool };
   const placePiece = () => { piece.group.position.copy(T.at); piece.group.rotation.set(0, T.rot, 0); };
-  let last = 0;
+  let made = 0; // how much of the piece is made
   return {
     group, rig: P, piece, tool,
-    update(t) {
-      last = t;
-      const s = clamp01((t - START) / (END - START));
+    /** The work at time t. `stage`: how much is made (from the time when not given); `busy`: no pause to look the piece over. */
+    update(t, { stage, busy = false } = {}) {
+      const s = made = stage ?? clamp01((t - START) / (END - START));
       piece.stage(s);
       if (piece.setPull) piece.setPull(0);
       const c = (t + off) % CYCLE, k = t + off;
       restArms(P);
       for (const side of ['r', 'l']) if (tool[side]) tool[side].visible = true;
-      if (c > CYCLE - LOOK && t > START + 0.6) {
+      if (!busy && c > CYCLE - LOOK && t > START + 0.6) {
         // the piece looked over: lifted from the bench and back (a short ease each way)
         const u = (c - (CYCLE - LOOK)) / LOOK;
         lean(P, 0.06, 0);
@@ -453,7 +505,23 @@ export function contestBench({ job, M, x, z, i = 0, makePiece }) {
       void r;
     },
     /** Hands down, standing straight: when the work stops (the judging, the prize-giving). */
-    rest() { restPose(P); piece.stage(clamp01((last - START) / (END - START))); placePiece(); bits.visible = false; },
+    rest(stage) { restPose(P); piece.stage(stage ?? made); placePiece(); bits.visible = false; },
+    /** The piece, made up to `stage`, came apart `a` seconds ago: a start back, then both hands on the head (owner 2026-12-21). */
+    mishap(a, stage) {
+      piece.stage(stage);
+      placePiece();
+      piece.broken(clamp01(a / 0.55));
+      restPose(P);
+      const up = ease(span(a, 0.12, 0.4)), shake = up * Math.sin(a * 11) * 0.12;
+      lean(P, lerp(0.15, -0.1, ease(span(a, 0, 0.15))) + 0.16 * ease(span(a, 0.5, 0.8)), 0);
+      P.body.rotation.y = shake;
+      for (const side of ['r', 'l']) if (tool[side]) tool[side].visible = false; // dropped behind the bench
+      reach(P, 'r', v3(0.3, 1.1, 0.35).lerp(v3(0.2, 1.72, 0.1), up));
+      reach(P, 'l', v3(-0.3, 1.1, 0.35).lerp(v3(-0.2, 1.72, 0.1), up));
+      nod(P, lerp(0.3, -0.08, up)); // the face up to the camera
+      bits.visible = bitList.length > 0 && a < 0.5;
+      if (bits.visible) bitList.forEach((b) => { const d = b.userData.d; b.position.set(0.2 + 1.6 * d.x * a, TOP + 0.15 + 1.5 * d.y * a - 4.9 * a * a, BENCH_Z + 1.2 * d.z * a); });
+    },
     /** The finished piece, held in both hands in front of the chest (the winner's). */
     finish() { piece.stage(1); if (piece.setPull) piece.setPull(0); return piece; },
   };

@@ -328,6 +328,15 @@ Add new owner decisions here.
     The prize: a page holds the rosette on a red cushion, the King takes it, steps up to the winner, who bows, pins it on
     the chest with both hands and pats the shoulder; the winner straightens and the award follows. Test renders:
     `--crafters carpenter,fletcher,baker,blacksmith` sets the four trades. Tests: `tests/guild.test.js`.
+    Owner 2026-12-21 (the second contest must not look like the first one again): `state.guildMaster` ({ id, task, day,
+    broke }) keeps the last contest. Its Master, a craftsman still, comes back to defend the title: a bench even without
+    "!join" (never the place of one who joined), the final before the others of the same pool, last time's rosette on the
+    chest, "Master <trade>" on the tag, the second bench (in view in the first shot). One who joined still beats a Master who
+    did not. The task is never the last one again. In the final the winner's piece comes apart (`story.broke`: from the
+    second contest, never two running; `broken(k)` of each piece in `masterpiece.js`: the sword snaps, the casket falls
+    open, the bow snaps, the loaf burns and falls apart, any other piece in two halves), close up, hands on the head, the
+    hall silent; then it is made again at triple speed. The narrator has other lines for it ("Still the Master of the
+    Guild!" / "We have a new Master of the Guild!"). The Master of 2026-11-26 was written by hand into the saved state.
   - The treasure of the Mine (`treasure`, urgent, three days, needs the Mine and 2 named miners): the breach into an old
     tunnel (cliffhanger), the expedition and the rockfall behind them (cliffhanger, nobody hurt), the draught, the chest of
     old coins, daylight and the chest carried through the market. The crew is of the Mine only: four miners (the fourth

@@ -14,7 +14,8 @@ import { Builder, boxGeo, cylGeo } from '../kit.js';
 import { legIK, nod } from '../work.js';
 import { contestBench, rosette, reach } from './masterpiece.js';
 import { king } from './royal.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
+import { guildBreak } from '../../../sim/stories.js';
+import { person, jobLabel, stride, castTag, flameMaterial, flicker, ease, clamp01, petals, awardOf, castPerson } from './common.js';
 
 export const GUILD_SHOTS = [['hall', 0, 4], ['work', 4, 9], ['judge', 9, 13.5], ['final', 13.5, 18.5], ['medal', 18.5, 23.5]];
 const HX = 9, HZ = 8, H = 7; // the hall's inner half width and depth, its height
@@ -98,16 +99,34 @@ function banner(M) {
   return g;
 }
 
+/** Where a rosette at (x, 0.63) sits on this body: in front of what they wear there (an apron covered half of it). */
+function chestAt(P, x) {
+  P.root.updateWorldMatrix(true, true);
+  const arms = new Set([P.r.g, P.l.g]);
+  const worn = P.body.children.filter((o) => !arms.has(o) && !o.userData.rosette);
+  let z = 0.2;
+  for (const dx of [-0.08, 0, 0.08]) for (const dy of [-0.08, 0, 0.08]) {
+    const a = P.body.localToWorld(new THREE.Vector3(x + dx, 0.63 + dy, 1)), b = P.body.localToWorld(new THREE.Vector3(x + dx, 0.63 + dy, 0));
+    const hit = new THREE.Raycaster(a, b.sub(a).normalize(), 0, 1).intersectObjects(worn, true)[0];
+    if (hit) z = Math.max(z, 1 - hit.distance);
+  }
+  return new THREE.Vector3(x, 0.63, Math.min(z, 0.42) + 0.012);
+}
+const isMaster = (story, c) => story.champion !== undefined && story.champion !== null && c.id === story.champion;
 /** The hall with its people for one shot: the four benches (work.js scenes), the King, the crowd. */
 function setUp(args) {
   const { story, M, seed } = args;
   const Hl = hall(M);
   const { group } = Hl;
   const cr = (story.crafters || []).slice(0, 4);
+  const mi = cr.findIndex((c) => isMaster(story, c));
+  if (mi > 1 || mi === 0) [cr[1], cr[mi]] = [cr[mi], cr[1]]; // the Master in the middle, where the first shot looks
   const benches = cr.map((c, i) => {
     // owner 2026-11-25: each makes a masterpiece for the King at a contest bench, not the everyday work (masterpiece.js)
     const ws = contestBench({ job: c.job, M, x: BX[i], z: BZ, i, makePiece: piece });
     group.add(ws.group);
+    // the Master of the last contest wears that rosette, on the other side of the chest (owner 2026-12-21)
+    if (isMaster(story, c)) { const old = rosette(M); old.position.copy(chestAt(ws.rig, -0.11)); old.userData.rosette = true; ws.rig.body.add(old); }
     return { c, ws, i };
   });
   const K = king(M, { seated: false });
@@ -124,7 +143,7 @@ function setUp(args) {
     return P;
   });
   const tmp = new THREE.Vector3();
-  const tags = benches.map((b) => ({ b, ...castTag(b.c), pos: new THREE.Vector3() }));
+  const tags = benches.map((b) => ({ b, ...castTag(b.c, isMaster(story, b.c) ? `Master ${jobLabel(b.c.job)}` : undefined), pos: new THREE.Vector3() }));
   const placeTags = (ls) => {
     group.updateMatrixWorld(true);
     for (const l of ls) {
@@ -159,7 +178,7 @@ function tick(S, t, t0, t1, { working = () => true, speed = 1 } = {}) {
 function hallShot(args) {
   const S = setUp(args);
   return {
-    group: S.group, labels: S.tags, interior: true, banner: 'The Guild Contest!',
+    group: S.group, labels: S.tags, interior: true, banner: S.benches.some((b) => isMaster(args.story, b.c)) ? 'Can they beat the Master?' : 'The Guild Contest!',
     footer: `The task: ${args.story.task || 'something useful for the kingdom'}`,
     focus: S.toWorld(0, 1.4, BZ),
     cam(u) { const e = ease(u); return { pos: S.toWorld(-1.5 + 3 * e, 3.4 - 0.6 * e, 7.5 - 1.5 * e), look: S.toWorld(0, 1.3, BZ - 1.5), fov: 66 }; },
@@ -224,7 +243,10 @@ function judgeShot(args) {
 }
 const nodBody = (P, a) => { P.body.rotation.x = a; };
 
-// --- 13.5-18.5 s: the final, the two finalists at double speed, the other two watching ---
+// --- 13.5-18.5 s: the final, the two finalists at double speed, the other two watching. Owner 2026-12-21 (story.broke): the
+// winner's piece comes apart close to the end, close up; the hall falls silent, the rival stares; then all over again, faster ---
+const CLOSE_UP = 0.31, BREAK = 0.38, REDO = 0.6; // parts of the shot: the camera close, the break, back to work
+const AGAIN = { blacksmith: 0.45, baker: 0.2, carpenter: 0.1, fletcher: 0.2 }; // how much is left to start again from
 function finalShot(args) {
   const S = setUp(args);
   const fin = new Set(args.story.finalists || []);
@@ -234,15 +256,32 @@ function finalShot(args) {
   for (const b of S.benches) if (!fin.has(b.c.id)) b.ws.group.position.x = b.i < 2 ? -6.5 : 6.5;
   const mid = 0;
   const labels = S.tags.filter((l) => fin.has(l.b.c.id));
+  const W = args.story.broke ? two.find((b) => b.c.id === args.story.winner) : null, rival = two.find((b) => b !== W);
+  const wx = W ? W.ws.group.position.x : 0, side = Math.sign(wx);
+  const orbit = (u) => { const a = -0.35 + 0.7 * u, r = W && u >= REDO ? 6 : 5.2; return { pos: S.toWorld(mid + Math.sin(a) * r, 2.0, BZ + Math.cos(a) * r), look: S.toWorld(mid, 1.1, BZ), fov: 62 }; };
+  const close = (u) => ({ pos: S.toWorld(wx - side * (0.9 - 0.25 * u), 1.7, BZ + 3.5 - 0.5 * u), look: S.toWorld(wx, 1.5, BZ + 0.2), fov: 50 }); // from the middle, so the King is not right behind the head
   return {
     group: S.group, labels, interior: true, banner: 'The final!', low: true,
+    ...(W ? {
+      bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < BREAK ? 'The final!' : u < REDO ? guildBreak(W.c.job) : 'Start again! Quick!'; },
+      work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + BREAK * (t1 - t0), W.c.job === 'blacksmith' ? 'clang' : 'lance'], [t0 + BREAK * (t1 - t0) + 0.01, 'lance']] },
+    } : {}),
     focus: S.toWorld(mid, 1.2, BZ),
     // far enough back that both finalists are in the narrow frame
-    cam(u) { const a = -0.35 + 0.7 * u, r = 5.2; return { pos: S.toWorld(mid + Math.sin(a) * r, 2.0, BZ + Math.cos(a) * r), look: S.toWorld(mid, 1.1, BZ), fov: 62 }; },
+    cam(u) { return W && u >= CLOSE_UP && u < REDO ? close((u - CLOSE_UP) / (REDO - CLOSE_UP)) : orbit(u); },
     update(t, t0, t1) {
-      if (!tick(S, t, t0, t1, { working: (b) => fin.has(b.c.id), speed: 2 })) return;
+      const u = clamp01((t - t0) / (t1 - t0)), shock = !!W && u >= BREAK && u < REDO;
+      if (!tick(S, t, t0, t1, { working: (b) => fin.has(b.c.id) && !(W && b === W && u >= CLOSE_UP) && !(shock && b === rival), speed: 2 })) return;
+      if (W && u >= CLOSE_UP) {
+        const T = t1 - t0, done = 0.92; // nearly finished when it breaks
+        const from = AGAIN[W.c.job] ?? 0.2;
+        if (u < BREAK) W.ws.update(t0 + (t - t0) * 2, { stage: done, busy: true });
+        else if (shock) W.ws.mishap((u - BREAK) * T, done);
+        else W.ws.update(t0 + (t - t0) * 3, { stage: lerp(from, 1, span(u, REDO, 0.96)), busy: true });
+        if (shock && rival) { rival.ws.rest(done); rival.ws.rig.body.rotation.y = 0.7 * side * ease(span(u, BREAK + 0.03, BREAK + 0.08)); }
+      }
       for (const b of S.benches) if (!fin.has(b.c.id)) { b.ws.rest(); b.ws.rig.r.g.rotation.set(-0.2, 0, 0); b.ws.rig.l.g.rotation.set(-0.2, 0, 0); }
-      S.cheer(t, 0.6);
+      S.cheer(t, shock ? 0 : 0.6);
       S.placeTags(labels);
     },
   };
@@ -274,6 +313,7 @@ function medalShot(args) {
   const win = S.benches.find((b) => b.c.id === args.story.winner) || S.benches[0];
   const W = win.ws.rig;
   const work = win.ws.finish();
+  const fin = new Set(args.story.finalists || []);
   for (const tl of Object.values(win.ws.tool || {})) tl.visible = false; // the tools put down for the prize
   const tag = S.tags.find((l) => l.b === win);
   const labels = [tag];
@@ -308,16 +348,16 @@ function medalShot(args) {
   const flat = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2);
   const local = (P, worldPt) => P.root.worldToLocal(worldPt.clone()); // a world point in a rig's root frame
   const toGroup = (v) => S.group.worldToLocal(v);
-  const CHEST = V(0.1, 0.63, 0.23); // where the rosette is pinned, on the winner's body
+  const CHEST = chestAt(W, 0.1); // where the rosette is pinned, on the winner's body
   const wide = win.c.job === 'fletcher' ? 0.3 : 0.18;
   return {
-    group: S.group, labels, interior: true, banner: 'Master of the Guild!',
+    group: S.group, labels, interior: true, banner: isMaster(args.story, win.c) ? 'Still the Master!' : 'Master of the Guild!',
     focus: S.toWorld(X, 1.5, BZ + 1),
     cam: (u) => cams[award](u),
     update(t, t0, t1) {
       if (!tick(S, t, t0, t1, { working: () => false })) return;
       const u = clamp01((t - t0) / (t1 - t0));
-      for (const b of S.benches) b.ws.rest();
+      for (const b of S.benches) b.ws.rest(fin.has(b.c.id) ? 1 : 0.65); // the two sent out at the judging had not finished
       work.stage(1);
       // where everyone stands: the King turns to the page, steps up to the winner, then back
       const step = ease(span(u, 0.3, 0.4)), away = ease(span(u, 0.64, 0.74));
