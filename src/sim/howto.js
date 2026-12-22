@@ -68,8 +68,8 @@ export const EPISODES = [
     shots: [
       { id: 'ask', say: ['Why did people sleep twice every night?'], hold: 0.5 },
       { id: 'teller', say: ['I walk these streets at night. And at midnight, I see candles in the windows.'], hold: 0.4 },
-      { id: 'first', say: ['Soon after dark, people went to bed. They called it the first sleep.'], hold: 0.6 },
-      { id: 'wake', say: ['Then, in the middle of the night, many of them woke up. And no, it was not my bell!'], hold: 0.7 },
+      { id: 'first', say: ['Candles cost money. So soon after dark, people went to bed. They called it the first sleep.'], hold: 0.6 },
+      { id: 'wake', say: ['But the night was longer than their sleep. So in the middle, many of them woke up. And no, it was not my bell!'], hold: 0.7 },
       { id: 'busy', say: ['They prayed, they talked, they fed the fire. Some even went to see the neighbours.'], hold: 0.8 },
       { id: 'second', say: ['After a while, back to bed, for a second sleep, until the morning.'], hold: 0.7 },
       { id: 'debate', say: ['Did everybody do it? Historians still argue. But the first sleep turns up in hundreds of old texts.'], hold: 0.6 },

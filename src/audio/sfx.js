@@ -735,7 +735,7 @@ export const SCENES = {
 /** One impact, synced to a strike in the animation (blacksmith, woodcutter, farmer, mason, guards training). */
 const AXE_LEAD = 0.22; // the axe's whoosh before the blow
 function hit(kind, r) {
-  const o = buf(kind === 'anvil' ? 0.9 : kind === 'axe' || kind === 'ram' ? 0.8 : kind === 'crash' ? 1.2 : 0.4);
+  const o = buf(kind === 'anvil' ? 0.9 : kind === 'axe' || kind === 'ram' ? 0.8 : kind === 'crash' ? 1.2 : kind === 'handbell' ? 0.9 : 0.4);
   if (kind === 'anvil') {
     const f = r.float(1050, 1180), a = r.float(0.4, 0.5);
     modes(o, 0, [[f, 0.5, 0.45], [f * 2.76, 0.32, 0.22], [f * 5.4, 0.18, 0.1], [f * 8.93, 0.1, 0.05], [f * 0.5, 0.15, 0.3]], a, r);
@@ -750,6 +750,9 @@ function hit(kind, r) {
     const f = r.float(1500, 1900);
     modes(o, 0, [[f, 0.5, 0.18], [f * 2.41, 0.35, 0.1], [f * 3.9, 0.2, 0.06], [f * 0.63, 0.25, 0.08]], 0.55, r);
     noiseBurst(o, 0, 0.012, 0.6, r, [new Biquad('hp', 2800)]);
+  } else if (kind === 'handbell') { // the crier's bell, two quick strokes of the clapper (how it works, 'sleep')
+    const f = r.float(1150, 1250);
+    for (const [at, a] of [[0, 0.34], [0.14, 0.28]]) modes(o, Math.round(at * RATE), [[f, 0.6, 0.35], [f * 2.4, 0.35, 0.22], [f * 4.1, 0.2, 0.12]], a, r);
   } else if (kind === 'straw') { // a blade into the straw dummy: a dull thump and a rustle
     modes(o, 0, [[r.float(110, 150), 0.6, 0.06]], 0.5, r);
     noiseBurst(o, 0, 0.12, 0.5, r, [new Biquad('bp', 2200, 0.8)]);

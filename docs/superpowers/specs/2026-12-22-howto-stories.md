@@ -37,8 +37,8 @@ Sources: Carbon from charcoal, quench judged by colour: [Tricks of Smiths](https
 ## sleep (crier, about 48 s): Why did people sleep twice every night?
 - `ask` (0.5) Why did people sleep twice every night?
 - `teller` (0.4) I walk these streets at night. And at midnight, I see candles in the windows.
-- `first` (0.6) Soon after dark, people went to bed. They called it the first sleep.
-- `wake` (0.7) Then, in the middle of the night, many of them woke up. And no, it was not my bell!
+- `first` (0.6) Candles cost money. So soon after dark, people went to bed. They called it the first sleep.
+- `wake` (0.7) But the night was longer than their sleep. So in the middle, many of them woke up. And no, it was not my bell! (changed after the check of the first render: the title asked why and nobody answered)
 - `busy` (0.8) They prayed, they talked, they fed the fire. Some even went to see the neighbours.
 - `second` (0.7) After a while, back to bed, for a second sleep, until the morning.
 - `debate` (0.6) Did everybody do it? Historians still argue. But the first sleep turns up in hundreds of old texts.
