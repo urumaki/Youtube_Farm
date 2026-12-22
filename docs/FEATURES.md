@@ -1259,7 +1259,8 @@ Add new owner decisions here.
   worn pieces go on the rig" (`tests/levels.test.js`); `npm run render -- --real --subs N --gallery
   "farmer:hoe+tailor:visit,miller+farmer:grain,guard@1:walls" --gallery-times 1.5,2.1,2.6` and `--stills 23`.
 - Payday (owner 2026-12-22: "fai 3", the third of the scenes proposed from the comments, which ask every day for "my gold" and how much
-  they have; story `payday`, `stories/payday.js`, `draft` until the owner approves it). In front of the Counting House a named tax
+  they have; story `payday`, `stories/payday.js`; approved the same day, first told on day 69,
+  2026-12-23, set by `storyArc.owner`). In front of the Counting House a named tax
   collector hands purses over a table to the five villagers who wrote last; the third one's is so heavy that it pulls them down, and they
   drag it off on a rope. Then the five with the most gold (`richest` in `stories.js`, from `state.coins`) empty a sack each, the fifth
   first; the richest one's does not stop and the heap lifts them over everybody, while the others hold their heads. The gold shown is

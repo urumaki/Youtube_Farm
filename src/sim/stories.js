@@ -166,8 +166,8 @@ export const STORIES = {
   // up while the innkeeper fumes. Comic: every swing misses, nobody gets hurt. Much likelier while someone has asked
   // owner 2026-12-22, payday at the Counting House (stories/payday.js): the villagers whose commenters wrote last are handed their
   // purses, then the five with the most gold (coins.js) empty their sacks, the richest last. Nothing is paid for it: the gold
-  // shown is what each has. `draft` until the owner approves it
-  payday: { minPop: 250, cooldown: 21, weight: 3, draft: true, needs: (s) => built(s, 'counting_house') && richest(s, 5).length === 5 },
+  // shown is what each has. Approved by the owner 2026-12-22
+  payday: { minPop: 250, cooldown: 21, weight: 3, needs: (s) => built(s, 'counting_house') && richest(s, 5).length === 5 },
   brawl: { minPop: 50, cooldown: 12, weight: (s) => (brawlersWaiting(s).length ? 8 : 2), needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 2 },
   // a pie eating contest in the tavern: three named villagers, stacks of pies, one winner. Owner 2026-12-14: two days, as
   // mob football: the crier calls for eaters ('announce', anyone named enters with "!join", `state.eventEntrants`), then

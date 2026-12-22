@@ -26626,7 +26626,11 @@
   "1209": 63,
   "1212": 64
  },
- "storyArc": null,
+ "storyArc": {
+  "id": "payday",
+  "day": 69,
+  "owner": true
+ },
  "sceneLog": {
   "tavern": 66,
   "blacksmith:bellows": 55,
