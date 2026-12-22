@@ -3,6 +3,8 @@
 Owner 2026-12-22: the arrows episode must be the fletcher going through the different kinds of arrows; look things up online first, above all
 the history; at least ten stories, with a report of what each explains and its length before any render; after a render a subagent watches
 it for mistakes (movement, shapes) and scores how interesting it is from 1.00 to 10.00.
+Owner 2026-12-22, later: only what people commonly did, never something that happened once; best of all, habits of the past that make us
+wonder today why they did it. So the bakers' trial of 1327 and the arrow in the prince's face are out; leeches and bread plates are in.
 
 With fake coins (41 s) and the owl (47 s), already in `src/sim/howto.js`, they are twelve. "arrows" replaces the episode of the same id.
 Lengths are estimates: words timed as in `src/howto.js`, corrected by the real voice of the first three (+8%). END follows each one.
@@ -32,16 +34,17 @@ Sources: Broadhead for large game, bodkin against mail, plate mostly holds: [arr
 
 Sources: Carbon from charcoal, quench judged by colour: [Tricks of Smiths](https://www.tf.uni-kiel.de/matwis/amat/iss/kap_b/illustr/sb_1_1.html), [How were swords made](https://thearma.org/essays/How_Were_Swords_Made.htm). Straw, purple, blue: [Tempering colours](https://www.westyorkssteel.com/technical-information/steel-heat-treatment/tempering-temperatures/).
 
-## dough (baker, about 43 s): How did bakers steal your dough while you watched?
-- `ask` (0.5) How did bakers steal your dough while you watched?
-- `teller` (0.4) Not me! But in London, in the year 1327, a whole group of them got caught.
-- `home` (0.5) Many people had no oven. They made the dough at home, and carried it to the baker.
-- `table` (0.6) He put it on his table to shape the loaves. But the table had a little hole, with a lid.
-- `under` (0.8) Under the table sat a helper. You watched the baker, and a hand took your dough, bit by bit.
-- `pillory` (0.8) Then the city looked under the tables. The bakers stood in the pillory, with the stolen dough around their necks.
-- `joke` (1.5) My table? No hole. Look for yourself. And that noise is only the cat.
+## plate (baker, about 41 s): Why did people use old bread as a plate?
+- `ask` (0.5) Why did people use old bread as a plate?
+- `teller` (0.4) You wash your plate. We could eat ours. Let me show you.
+- `old` (0.6) First, the bread must be old. Four days is perfect.
+- `fresh` (0.8) Fresh bread goes soft, and the sauce lands on your knees. Old bread stays firm, and drinks the sauce.
+- `cut` (0.7) So I cut it thick and flat, and the meat goes right on top. We call it a trencher.
+- `gate` (0.7) And after a feast? They say the plates, full of sauce, went to the poor at the gate. Or to the dogs.
+- `wood` (0.6) Later came plates of wood and metal. Stronger, yes. But try to eat one.
+- `joke` (1.4) No dishes to wash. And you call us strange?
 
-Sources: The trial of 4 June 1327, read in full: [Riley, Memorials of London](https://www.british-history.ac.uk/no-series/memorials-london-life/pp153-169). The teller is never one of them.
+Sources: Stale bread as a plate, four days old, ordered from the baker (Menagier de Paris, 14th century): [Medieval Cookery](https://www.medievalcookery.com/notes/trenchers.html), [Trencher](https://en.wikipedia.org/wiki/Trencher_(tableware)). To the poor and the dogs: commonly told, thinly documented, so "they say". Wood and metal later: [London Museum](https://www.londonmuseum.org.uk/collections/v/object-30172/dish/).
 
 ## arch (stonemason, about 44 s): Why does a stone arch not fall down?
 - `ask` (0.5) Why does a stone arch not fall down?
@@ -55,17 +58,18 @@ Sources: The trial of 4 June 1327, read in full: [Riley, Memorials of London](ht
 
 Sources: [Arch](https://www.wikipedia.org/wiki/Arch), [Flying buttress](https://www.wikipedia.org/wiki/Arc-boutant), [Construction techniques](https://www.encyclopedia.com/humanities/culture-magazines/construction-techniques).
 
-## prince (physician, about 52 s): How do you pull an arrow out of a prince's face?
-- `ask` (0.5) How do you pull an arrow out of a prince's face?
-- `teller` (0.4) It really happened, in England, in 1403. The prince was sixteen.
-- `stuck` (0.6) The wood came out. The iron head stayed inside, six inches deep. Other doctors tried, and gave up.
-- `probes` (0.6) Then came the surgeon John Bradmore. He opened the way with little sticks of elder, wrapped in linen, each one bigger than the last.
-- `honey` (0.6) He soaked them in honey. Germs hardly grow in honey. He did not know that. He only knew it worked.
-- `tool` (0.8) Then he made a new tool. Thin tongs, with a screw inside. It slides into the hollow arrowhead. Turn the screw, and it grips.
-- `pull` (0.8) A little to the left, a little to the right, and out it came.
-- `joke` (1.4) The prince lived, and became King Henry the Fifth. And I still keep honey here. For the patients. Mostly.
+## leech (physician, about 52 s): Why did doctors put leeches on sick people?
+- `ask` (0.5) Why did doctors put leeches on sick people?
+- `teller` (0.4) Today it sounds mad. But to us, it made perfect sense.
+- `humours` (0.6) We believed the body holds four juices. Blood, phlegm, yellow bile and black bile.
+- `balance` (0.7) When they are in balance, you are well. A fever, a red face? Too much blood. So some of it has to go.
+- `small` (0.6) A knife can do that. But on the gums, or the nose? A little leech reaches where my knife cannot.
+- `bite` (0.8) It has three tiny jaws, and its spit numbs the skin. It drinks until it is full, and then it lets go.
+- `wrong` (0.6) Did it work? For most illnesses, no. The four juices were a mistake.
+- `today` (0.7) But that spit also keeps blood flowing. So surgeons still use leeches today, to help save a finger they have sewn back on.
+- `joke` (1.4) So, who is mad now? Next patient, please!
 
-Sources: [John Bradmore](https://en.wikipedia.org/wiki/John_Bradmore), his own words in [Medievalists](https://www.medievalists.net/2013/05/prince-hals-head-wound-cause-and-effect/). Which cheek is disputed: not said. Shown on a wooden practice head: no blood.
+Sources: Four humours, leeches where other tools did not reach (gums, nose, lips): [British Library](https://www.bl.uk/stories/blogs/posts/bloodletting-and-leeches-not-so-ancient), [Wellcome Collection](https://wellcomecollection.org/stories/bloodletting-at-the-barber-surgeon-s). Three jaws, saliva that numbs and keeps blood flowing, used today on reattached fingers: [review](https://pmc.ncbi.nlm.nih.gov/articles/PMC3933224), [Pharmacy Times](https://www.pharmacytimes.com/view/2005-11-5004). Shown on a wooden arm: no blood.
 
 ## rock (miner, about 42 s): How did miners break solid rock without explosives?
 - `ask` (0.5) How did miners break solid rock without explosives?

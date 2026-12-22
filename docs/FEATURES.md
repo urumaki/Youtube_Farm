@@ -1819,6 +1819,8 @@ Add new owner decisions here.
   Owner 2026-12-22: facts, above all the historical ones, are looked up online before a text is written; the owner reads what each one explains
   and its length before any render; a subagent then watches the render for mistakes and scores it from 1.00 to 10.00. Texts and sources of
   the next ten (arrows told again as the kinds of arrows): `docs/superpowers/specs/2026-12-22-howto-stories.md`.
+  Only what people commonly did, never something that happened once; best of all, habits that make us wonder today why they did it
+  (owner 2026-12-22).
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 
