@@ -101,6 +101,8 @@ export function buildMill({ M, teller }) {
 
   // ---- inside: the flour under the thumb, the screw that brings the stones closer
   const S = tellerSet(M, teller, { dress(bb, Z) { for (const [x, y, z, h] of [[-1.6, 0.35, 0.5, 0.7], [-1.05, 0.32, 0.45, 0.62], [-1.4, 0.9, 0.45, 0.45]]) bb.add('clothIvory', cylGeo(0.2, 0.3, h, 12), x, y, Z + z); } });
+  // the miller's white clothes, close to the lamp: a greyer cloth, or they burn out
+  const cloths = new Map(); S.P.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m?.color) return; const { r, g, b } = m.color; if (Math.min(r, g, b) < 0.45) return; if (!cloths.has(m)) { const c = m.clone(); c.color.multiplyScalar(0.5); cloths.set(m, c); } o.material = cloths.get(m); });
   const mound = mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.24, 0.11, 0.17), flour, S.g, 0.3, S.top, 0.7), tray = mesh(boxGeo(0.62, 0.03, 0.44), M.woodDark, S.g, 0.3, S.top + 0.012, 0.7);
   tray.receiveShadow = true; mound.receiveShadow = true;
   const screw = group(S.g, -0.42, S.top, 0.7); mesh(cylGeo(0.035, 0.035, 0.42, 12), M.iron, screw, 0, 0.21, 0); for (let i = 0; i < 9; i++) mesh(new THREE.TorusGeometry(0.037, 0.008, 5, 16).rotateX(Math.PI / 2 + 0.15), M.gear, screw, 0, 0.05 + i * 0.035, 0); mesh(boxGeo(0.34, 0.05, 0.06), M.wood, screw, 0, 0.43, 0); mesh(boxGeo(0.2, 0.1, 0.18), M.woodDark, S.g, -0.42, S.top + 0.05, 0.7);

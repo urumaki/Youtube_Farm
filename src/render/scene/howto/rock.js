@@ -122,14 +122,14 @@ export function buildRock({ M, teller }) {
       update(t, u, line, d) {
         clear(t);
         const at = 0.36, k = ramp(u, 0.2, at), s = (u - at + 0.02) * d;
-        embers.visible = true; P.root.position.set(-0.15, 0.05, -0.15); P.root.rotation.y = back + 0.15;
+        embers.visible = true; P.root.position.set(-0.12, 0.05, -0.1); P.root.rotation.y = back - 0.75; // half turned to us, so that the bucket shows
         P.body.rotation.set(lerp(-0.1, 0.28, k), 0, 0);
-        const c = V(0, lerp(0.92, 1.22, k), lerp(0.36, 0.52, k));
+        const c = V(0, lerp(0.95, 1.3, k), lerp(0.4, 0.56, k));
         talkArms(P, c.clone().add(V(0.17, 0, 0)), c.clone().add(V(-0.17, 0, 0)));
         P.root.updateMatrixWorld(true);
         bucket.visible = true; bucket.position.copy(P.root.localToWorld(c.clone().add(V(0, 0.02, 0.06)))); bucket.quaternion.copy(P.root.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(lerp(0, 1.5, k), 0, 0)));
         const from = bucket.position.clone();
-        water.forEach(({ m, a, b: q, c: w }) => { const f = s * 1.5 - 0.18 * w; m.visible = f > 0 && f < 0.62 + 0.1 * q; if (!m.visible) return; const v = f / 0.65; m.position.set(from.x + a * (0.2 + 1.9 * v), from.y + (0.9 + 1.4 * q) * v - 1.1 * v * v, lerp(from.z - 0.2, -2.2, v)); m.scale.set(1, 1, 4.2); m.rotation.x = Math.atan2(0.9 + 1.4 * q - 2.2 * v, from.z + 2) * 1; });
+        water.forEach(({ m, a, b: q, c: w }) => { const f = s * 1.5 - 0.18 * w; m.visible = f > 0 && f < 0.62 + 0.1 * q; if (!m.visible) return; const v = f / 0.65; m.position.set(from.x - 0.2 * v + a * (0.2 + 1.9 * v), from.y + (0.9 + 1.4 * q) * v - 1.1 * v * v, lerp(from.z - 0.2, -2.2, v)); m.scale.set(1, 1, 4.2); m.rotation.x = Math.atan2(0.9 + 1.4 * q - 2.2 * v, from.z + 2) * 1; });
         const cool = ramp(u, at + 0.04, 0.8); setFace(t, { hot: 0.8 * (1 - cool), open: lerp(0.8, 1.5, ramp(u, at + 0.05, at + 0.2)), wet: cool }); steam.at(t, during(u, at + 0.03, 1.2, 0.08) * (1 - 0.6 * ramp(u, 0.7, 1)));
       },
       notes: [note('Cracks again', V(0.1, 2.8, -2.1), 0.62, 1, { kind: 'good', free: true })],

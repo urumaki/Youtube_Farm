@@ -38,11 +38,13 @@ function jar(M, parent, color, { h = 1.7, r = 0.52 } = {}) {
 
 export function buildLeech({ M, teller }) {
   const T = tableSet(M, { power: 290 }), wood = std('#c79a63', { roughness: 0.55 }), seam = std('#8a6238', { roughness: 0.7 }), brass = std('#b98a3a', { roughness: 0.4, metalness: 0.5, envMapIntensity: 3 });
-  const linen = std('#efe8da', { roughness: 1 });
+  const linen = std('#c4bdae', { roughness: 1 });
   /** The wooden arm lying along x, the hand at +x, its upper side at y 1. */
+  const ARM = [[0, -3.4], [0.62, -3.3], [0.72, -2.2], [0.66, -0.6], [0.46, 1.0], [0.4, 1.35], [0, 1.4]];
+  const skin = (x) => { const i = Math.max(1, ARM.findIndex(([, y]) => y >= x)), [a, ya] = ARM[i - 1], [b, yb] = ARM[i]; return 0.32 + a + (b - a) * (x - ya) / (yb - ya); }; // the height of its upper side at x
   const arm = (parent) => {
     const g = group(parent, 0, 1, 0);
-    mesh(new THREE.LatheGeometry([[0, -3.4], [0.62, -3.3], [0.72, -2.2], [0.66, -0.6], [0.46, 1.0], [0.4, 1.35], [0, 1.4]].map(([x, y]) => new THREE.Vector2(x, y)), 32).rotateZ(-Math.PI / 2), wood, g, 0, -0.68, 0);
+    mesh(new THREE.LatheGeometry(ARM.map(([x, y]) => new THREE.Vector2(x, y)), 32).rotateZ(-Math.PI / 2), wood, g, 0, -0.68, 0);
     mesh(new THREE.SphereGeometry(0.42, 20, 14), seam, g, 1.45, -0.7, 0);
     mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.72, 0.3, 0.6), wood, g, 2.2, -0.72, 0);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) mesh(new THREE.CapsuleGeometry(0.13, 0.36, 6, 12).rotateZ(Math.PI / 2), wood, g, 2.95 + j * 0.55, -0.74 - 0.05 * j, -0.4 + i * 0.27);
@@ -50,7 +52,7 @@ export function buildLeech({ M, teller }) {
     return g;
   };
   // the leech along the arm: its tail holds at x a, its mouth at x b, a hump between
-  const crawl = (a, b, hump, y = 1.02, z = 0) => (k) => V(lerp(a, b, k), y + 0.12 + hump * Math.sin(Math.PI * k), z);
+  const crawl = (a, b, hump) => (k) => { const x = lerp(a, b, k); return V(x, skin(x) + 0.09 + hump * Math.sin(Math.PI * k), 0); };
 
   const askS = T.set('ask'); arm(askS); const l0 = leech(askS);
   const ju = T.set('humours'), J = JUICES.map(([, c], i) => { const j = jar(M, ju, c); j.g.position.set((i % 2 ? 0.95 : -0.95), i < 2 ? 2.75 : 0, i < 2 ? -0.7 : 0.5); return j; });
@@ -163,7 +165,7 @@ export function buildLeech({ M, teller }) {
         l3.pose((q) => V(0.1 + 1.0 * (1 - q) + 1.4 * (1 - k), 1.35 + 0.42 * Math.sin((1 - q) * 2.4) + 1.2 * (1 - k) + 0.03 * Math.sin(t * 3 + q * 4), 0.24), 0.35 * ramp(u, 0.6, 0.95), 0.1);
         pulse.forEach((m, i) => { const f = (i / 5 + t * 0.4) % 1, on = ramp(u, 0.56, 0.64); m.visible = on > 0; m.position.copy(V(-0.05, 0.6, 0.3)).lerp(V(-0.34, 4.0, 0.25), f); m.scale.setScalar(on * Math.min(1, f * 6, (1 - f) * 6)); });
       },
-      notes: [note('Sewn back on', V(-0.3, 3.4, 0.3), 0.08, 0.34), note('Blood keeps flowing', V(-0.2, 1.2, 0.5), 0.62, 1, { kind: 'good', down: true })],
+      notes: [note('Sewn back on', V(-0.34, 4.35, 0.3), 0.08, 0.34), note('Blood keeps flowing', V(-0.2, 1.2, 0.5), 0.62, 1, { kind: 'good', down: true })],
     },
     joke: S.shot({
       update(t, u) {
