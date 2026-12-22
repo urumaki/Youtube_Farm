@@ -44,7 +44,7 @@ export function lamps(g, at, target, { power = 260, fill = 14, warm = '#ffdcae',
   return { spot, fill: f };
 }
 
-/** The teller's workshop: stone and timber, a window on the left, shelves behind, a counter in front. Returns { g, counter } (its top's height). */
+/** The teller's workshop: stone and timber, a window on the left, shelves behind, a counter in front. Returns { g, counter } (its top's height, with the bevel the Builder adds). */
 export function workshop(M, { dress = null } = {}) {
   const g = new THREE.Group(), b = new Builder();
   const W = 5.2, D = 5.6, H = 3.1, Z = -1.9;
@@ -72,7 +72,7 @@ export function workshop(M, { dress = null } = {}) {
   const win = new THREE.PointLight('#dbe6f2', 10, 0, 2);
   win.position.set(-W / 2 + 0.7, 1.9, Z + 1.3);
   g.add(win);
-  return { g, counter: 0.96, back: Z, lights: L };
+  return { g, counter: 0.996, back: Z, lights: L };
 }
 
 /** A table top as large as a room, for things shown many times their size; behind it the dark of the workshop and two candles. */

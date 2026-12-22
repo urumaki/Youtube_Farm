@@ -103,7 +103,7 @@ export function buildSword({ M, teller }) {
   const forge = blaze(group(S.g, -1.6, 0.8, S.back + 0.5), { spots: [[0, 0, 0.22], [0.2, 0.05, 0.16], [-0.2, 0, 0.17]], power: 5, light: V(0.1, 0.6, 0.6), key: 'forge' });
   const small = blade(S.g, row(10), { hilt: { metal: brass, grip: M.clothRed } });
   small.g.scale.setScalar(0.17);
-  const lay = () => { small.g.position.set(-0.42, S.top + 0.03, 0.72); small.g.rotation.set(0, 0, -Math.PI / 2); small.g.rotation.x = 0; };
+  const lay = () => { small.g.position.set(-0.42, S.top + 0.012, 0.72); small.g.rotation.set(0, 0, -Math.PI / 2); small.g.rotation.x = 0; };
   const thumb = mesh(new THREE.SphereGeometry(0.028, 12, 10).scale(1, 1.9, 1), std('#15110f', { roughness: 0.9 }), S.g), soot = puffs(S.g, { at: V(0, 0, 0), n: 7, r: 0.02, size: 0.05, rise: 0.35, color: '#a8a29a', opacity: 0.45, key: 'thumb' });
 
   return {
