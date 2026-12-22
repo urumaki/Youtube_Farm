@@ -35,7 +35,7 @@ export const EPISODES = [
       { id: 'pigeon', say: ['Now, the wings. When a pigeon flies, the air rushes over the feathers and swirls. That is the noise you hear.'], hold: 0.5 },
       { id: 'comb', say: ['The owl has a tiny comb on the front edge. It splits the wind into small, quiet streams.'], hold: 0.6 },
       { id: 'fringe', say: ['On top, the feathers are soft as velvet. At the back, a loose fringe lets the air slip away without a hiss.'], hold: 0.6 },
-      { id: 'swoop', say: ['Big wings, light body, slow flight. And the mouse hears nothing at all.'], hold: 2.0 },
+      { id: 'swoop', say: ['Big wings, light body, slow flight. And the mouse hears nothing at all.'], hold: 2.8 },
     ] },
   { id: 'arrows', jobs: ['fletcher'], draft: true, title: 'Why did archers carry so many kinds of arrows?',
     answer: 'Broad barbs to hunt, a thin point against mail, a whistle for signals, a bag of powder for fire, and one the enemy cannot shoot back.',
