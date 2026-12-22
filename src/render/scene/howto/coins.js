@@ -1,0 +1,263 @@
+// "How did merchants spot a fake gold coin?" (src/sim/howto.js, episode 'coins'): two coins under the merchant's lamp, as large as cart wheels.
+import * as THREE from 'three';
+import { boxGeo, cylGeo } from '../kit.js';
+import { rand01 } from '../../../sim/prng.js';
+import { V, lerp, span, ramp, during, mesh, group, std, move, workshop, bigTable, makeTeller, talk, note } from './kit.js';
+
+const R = 1.25, T = 0.2; // a coin on the big table: its radius and thickness
+const GOLD = '#f0b32e', COPPER = '#96583c';
+
+/** The crown and the ring of beads struck on the coins' faces (y up from the face). */
+function relief(mat, parent, y, k = R) {
+  const s = new THREE.Shape();
+  const pts = [[-0.42, -0.28], [0.42, -0.28], [0.5, 0.26], [0.24, 0.02], [0, 0.38], [-0.24, 0.02], [-0.5, 0.26]];
+  pts.forEach(([x, z], i) => (i ? s.lineTo(x * k, z * k) : s.moveTo(x * k, z * k)));
+  const g = group(parent, 0, y, 0);
+  mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03 * k, bevelEnabled: true, bevelSize: 0.015 * k, bevelThickness: 0.015 * k, bevelSegments: 2 }).rotateX(-Math.PI / 2), mat, g);
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; mesh(new THREE.SphereGeometry(0.036 * k, 8, 6), mat, g, Math.cos(a) * 0.78 * k, 0.005, Math.sin(a) * 0.78 * k); }
+  return g;
+}
+
+/** A whole coin lying flat, its middle at the origin. */
+function coin(mat, parent) {
+  const g = group(parent);
+  const prof = [[0, -T / 2], [R * 0.88, -T / 2], [R * 0.9, -T / 2 - 0.025], [R * 0.98, -T / 2 - 0.02], [R, -T / 2 + 0.03], [R, T / 2 - 0.03], [R * 0.98, T / 2 + 0.02], [R * 0.9, T / 2 + 0.025], [R * 0.88, T / 2], [0, T / 2]];
+  mesh(new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 72), mat, g);
+  relief(mat, g, T / 2);
+  relief(mat, g, -T / 2).rotation.z = Math.PI; // upright too when the coin turns on its edge
+  return g;
+}
+
+/** Half a fake coin: gold skin, copper inside. The cut lies in the plane z = 0, the coin on the side z < 0 (side -1) or z > 0. */
+function halfCoin(gold, copper, parent, side) {
+  const g = group(parent), skin = 0.045;
+  const half = (r, h) => new THREE.CylinderGeometry(r, r, h, 48, 1, false, side > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI);
+  mesh(half(R, T * 1.6), gold, g);
+  // the two faces of the cut: the gold all round, the copper within, both looking out of the half
+  const face = (w, h, m, off) => { const p = mesh(new THREE.PlaneGeometry(w, h), m, g, 0, 0, -side * off); if (side > 0) p.rotation.y = Math.PI; return p; };
+  face(R * 2, T * 1.6, gold, 0.002);
+  face(R * 2 - skin * 2.4, T * 1.6 - skin * 2, copper, 0.006);
+  return g;
+}
+
+/** Balance scales as tall as a house. tip(k): the right pan up (k > 0). */
+function scales(M, brass, parent) {
+  const g = group(parent), H = 4.5, ARM = 2.05;
+  mesh(cylGeo(0.95, 1.15, 0.25, 32), M.woodDark, g, 0, 0.12, 0);
+  mesh(cylGeo(0.09, 0.13, H, 14), brass, g, 0, H / 2, 0);
+  mesh(new THREE.SphereGeometry(0.17, 16, 12), brass, g, 0, H + 0.08, 0);
+  const beam = group(g, 0, H - 0.12, 0.1);
+  mesh(boxGeo(ARM * 2, 0.12, 0.09), brass, beam);
+  mesh(new THREE.ConeGeometry(0.07, 0.75, 8).rotateX(Math.PI).translate(0, -0.4, 0.06), brass, beam);
+  const pans = [-1, 1].map((s) => {
+    const p = group(g);
+    for (let i = 0; i < 3; i++) {
+      const a = Math.PI / 2 + (i * 2 * Math.PI) / 3, d = V(Math.cos(a) * 1.25, -2.1, Math.sin(a) * 1.25), c = mesh(cylGeo(0.013, 0.013, d.length(), 5), brass, p);
+      c.position.copy(d).multiplyScalar(0.5);
+      c.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize());
+    }
+    mesh(new THREE.LatheGeometry([[0, -2.28], [0.8, -2.26], [1.2, -2.16], [1.36, -2.04], [1.39, -2.05], [1.22, -2.2], [0.8, -2.31], [0, -2.33]].map(([x, y]) => new THREE.Vector2(x, y)), 48), brass, p);
+    return { g: p, s };
+  });
+  return { g, pans, tip(k) { beam.rotation.z = k; for (const p of pans) p.g.position.set(p.s * ARM * Math.cos(k), H - 0.12 + p.s * ARM * Math.sin(k), 0.1); } };
+}
+
+/** The touchstone's streak: from x0 along +x, as long as grow() says. */
+function streak(parent, color, x, z, y) {
+  const g = group(parent, x, y, z), m = std(color, { roughness: 0.45, metalness: 0.25, emissive: color, emissiveIntensity: 0.22 });
+  for (let i = 0; i < 15; i++) { // many fine scratches side by side, as metal leaves on a rough stone
+    const a = 0.1 * rand01('streak', z, i, 'a'), b = 1 - 0.14 * rand01('streak', z, i, 'b');
+    mesh(new THREE.PlaneGeometry(b - a, 0.012 + 0.022 * rand01('streak', z, i, 'w')).rotateX(-Math.PI / 2).translate((a + b) / 2, 0.0004 * i, (i - 7) * 0.024), m, g).castShadow = false;
+  }
+  return { grow(k) { g.visible = k > 0.001; g.scale.x = Math.max(0.001, k * 2.7); } };
+}
+
+export function buildCoins({ M, teller }) {
+  const metal = (color, o) => std(color, { roughness: 0.32, metalness: 0.55, envMapIntensity: 3, emissive: color, emissiveIntensity: 0.07, side: THREE.DoubleSide, ...o });
+  const gold = metal(GOLD), fakeGold = metal('#eba93a'), copper = metal(COPPER, { roughness: 0.6, metalness: 0.4, emissiveIntensity: 0.03 }), brass = metal('#b98a3a', { roughness: 0.4 }), steel = metal('#9aa3ad', { emissiveIntensity: 0.03 });
+  // ---- the big table: one set, the props of each shot shown in turn
+  const table = bigTable(M), props = {};
+  const show = (name, t) => { for (const [k, p] of Object.entries(props)) p.visible = k === name; table.update(t); };
+  const set = (name) => (props[name] = group(table.g));
+
+  const ask = set('ask'), a1 = coin(gold, ask), a2 = coin(fakeGold, ask);
+  const sc = set('scales'), S = scales(M, brass, sc), s1 = coin(gold, S.pans[0].g), s2 = coin(fakeGold, S.pans[1].g);
+  for (const c of [s1, s2]) c.scale.setScalar(0.72);
+
+  // a coin whose edge is cut off in four chords; the shears stay on the right and the coin turns to them
+  const clip = set('clip'), CH = 0.82, cutCoin = group(clip, -0.35, 1.6, 0), disc = group(cutCoin), slivers = [];
+  cutCoin.rotation.x = 0.95;
+  const ha = Math.acos(CH);
+  const flat = (shape) => new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false, curveSegments: 40 }).rotateX(-Math.PI / 2).translate(0, -T / 2, 0);
+  const core = new THREE.Shape();
+  for (let i = 0; i < 4; i++) { const m = (i * Math.PI) / 2; if (!i) core.moveTo(R * Math.cos(m - ha), R * Math.sin(m - ha)); else core.lineTo(R * Math.cos(m - ha), R * Math.sin(m - ha)); core.lineTo(R * Math.cos(m + ha), R * Math.sin(m + ha)); if (i < 3) core.absarc(0, 0, R, m + ha, m + Math.PI / 2 - ha, false); }
+  mesh(flat(core), gold, disc);
+  relief(gold, disc, T / 2);
+  for (let i = 0; i < 4; i++) {
+    const s = new THREE.Shape();
+    s.moveTo(R * Math.cos(-ha), R * Math.sin(-ha)); s.absarc(0, 0, R, -ha, ha, false); s.closePath();
+    const p = group(disc), m = mesh(flat(s), gold, p);
+    p.rotation.y = (i * Math.PI) / 2; // chord i is cut when the coin has turned to it
+    slivers.push({ p, m });
+  }
+  // the shears come down along the cut, one blade before the coin and one behind it
+  const shears = group(cutCoin, CH * R + 0.02, 0, -1.15), blades = [1, -1].map((s) => {
+    const b = group(shears);
+    // a blade in the plane of x (its width) and z (its length), its edge on the cut
+    const bl = new THREE.Shape(); bl.moveTo(0, 0.25); bl.lineTo(0, -2.1); bl.lineTo(0.12, -2.0); bl.lineTo(0.36, -0.3); bl.lineTo(0.3, 0.25); bl.closePath();
+    mesh(new THREE.ExtrudeGeometry(bl, { depth: 0.05, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, s > 0 ? 0.13 : -0.18, 0), steel, b);
+    mesh(cylGeo(0.09, 0.12, 1.9, 10).rotateX(Math.PI / 2).translate(0.16 + s * 0.2, s * 0.14, -1.1), M.iron, b);
+    return { b, s };
+  });
+  mesh(cylGeo(0.1, 0.1, 0.42, 12), brass, shears, 0.16, 0, 0);
+  const heap = Array.from({ length: 4 }, (_, i) => { const m = mesh(slivers[0].m.geometry, gold, clip, 0.05 + 0.32 * i - R * 0.9, 0.12 + 0.03 * (i % 2), 1.55 + 0.2 * (i % 2)); m.rotation.y = 0.5 + i * 1.1; return m; });
+
+  // the fake, cut across: each half turns its section to us
+  const cut = set('cut'), whole = coin(fakeGold, cut), h1 = halfCoin(fakeGold, copper, cut, -1), h2 = halfCoin(fakeGold, copper, cut, 1);
+  relief(fakeGold, h1, T * 0.8).visible = false;
+  const knife = group(cut);
+  mesh(boxGeo(3.1, 0.9, 0.05).translate(0, 0.45, 0), steel, knife);
+  mesh(boxGeo(3.2, 0.16, 0.2).translate(0, 0.95, 0), M.woodDark, knife);
+
+  // the touchstone
+  const st = set('stone'), slab = mesh(boxGeo(4.1, 0.5, 3.5), std('#17181c', { roughness: 0.55 }), st, 0, 0.45, 0);
+  mesh(boxGeo(4.5, 0.2, 3.9), M.woodDark, st, 0, 0.1, 0);
+  const top = slab.position.y + 0.256, X0 = -1.45, rows = [-1.05, -0.2, 0.95];
+  const marks = [streak(st, '#f0b32e', X0, rows[0], top), streak(st, '#f0b32e', X0, rows[1], top), streak(st, '#b9602f', X0, rows[2], top)];
+  const r1 = coin(gold, st), r3 = coin(fakeGold, st), needle = group(st);
+  for (const c of [r1, r3]) c.scale.setScalar(0.62);
+  mesh(cylGeo(0.12, 0.12, 2.6, 12).translate(0, 1.75, 0), brass, needle);
+  mesh(new THREE.ConeGeometry(0.12, 0.45, 12).rotateX(Math.PI).translate(0, 0.225, 0), gold, needle);
+
+  // rubs `o` along row z while the streak grows (k 0..1), lifted before and after
+  const rub = (o, mark, z, k, u, a, b, tilt, half) => {
+    const on = u > a - 0.05 && u < b + 0.06, up = 1 - ramp(u, a - 0.05, a) + ramp(u, b, b + 0.06);
+    o.visible = on;
+    mark.grow(k);
+    o.position.set(X0 + 2.7 * k, top + half + up * 1.6, z);
+    o.rotation.set(0, 0, tilt);
+  };
+
+  // ---- the merchant's shop
+  const shop = workshop(M, { dress(b, Z) {
+    for (const [x, k] of [[-1.35, 'clothRed'], [-0.95, 'clothBlue'], [-0.55, 'clothIvory']]) b.add(k, cylGeo(0.13, 0.13, 0.95, 12), x, 0.5, Z + 0.3); // rolls of cloth
+    b.add('wood', boxGeo(0.7, 0.45, 0.45), 1.5, 0.22, Z + 0.4);
+  } });
+  const P = makeTeller(M, teller);
+  P.root.position.set(0, 0, 0);
+  shop.g.add(P.root);
+  const small = (mat) => { const g = new THREE.Group(), c = coin(mat, g); c.scale.setScalar(0.062); return g; };
+  const handGold = small(gold), handFake = small(fakeGold), pile = group(shop.g, 0.56, shop.counter, 0.72), mini = group(shop.g, -0.5, shop.counter, 0.74);
+  shop.g.add(handGold, handFake);
+  for (let i = 0; i < 7; i++) { const c = small(gold); c.position.set((i % 3) * 0.03, 0.01 + i * 0.016, 0.02 * (i % 2)); pile.add(c); }
+  const ms = scales(M, brass, mini); ms.g.scale.setScalar(0.105); ms.tip(0.12);
+  const tag = () => shop.g.localToWorld(V(0, 2.22, 0));
+  const hold = (c, side) => { // the coin upright between the fingers of that hand, its face to us
+    P.root.updateWorldMatrix(true, true);
+    shop.g.worldToLocal(P[side].hand.getWorldPosition(c.position)).add(V(0, 0.09, 0.05));
+    c.rotation.set(Math.PI / 2, 0, 0);
+  };
+  const near = move(V(0.35, 1.6, 4.3), V(0, 1.12, 0), V(0.12, 1.56, 3.75), V(0, 1.14, 0), 40);
+
+  return {
+    ask: {
+      group: table.g, phase: 0.2, radius: 9,
+      cam: move(V(0.5, 3.2, 14.5), V(0, 1.7, 0), V(-0.2, 2.6, 12.6), V(0, 1.65, 0)),
+      update(t) {
+        show('ask', t);
+        [a1, a2].forEach((c, i) => { c.position.set(i ? 1.3 : -1.3, R + 0.02, i ? 0.25 : -0.25); c.rotation.set(0, 0, 0); c.rotation.order = 'YXZ'; c.rotation.x = Math.PI / 2; c.rotation.y = 0.5 * (i ? -1 : 1) + (i ? -1 : 1) * 3.2 * t; });
+      },
+      hits: () => [[0.05, 'coins']],
+    },
+    teller: {
+      group: shop.g, radius: 4, cam: near, name: tag,
+      update(t, u) {
+        const a = ramp(u, 0.02, 0.18), b = ramp(u, 0.45, 0.6);
+        talk(P, t, { r: V(0.34, lerp(1.0, 1.36, a), lerp(0.42, 0.5, a)), l: V(-0.34, lerp(1.0, 1.36, b), lerp(0.42, 0.5, b)) });
+        handGold.visible = handFake.visible = true;
+        hold(handGold, 'r'); hold(handFake, 'l');
+      },
+    },
+    scales: {
+      group: table.g, radius: 9, cam: move(V(1.2, 4.0, 18), V(0, 2.5, 0), V(-0.6, 3.6, 16.6), V(0, 2.5, 0)),
+      update(t, u) {
+        show('scales', t);
+        const a = ramp(u, 0.02, 0.14), b = ramp(u, 0.1, 0.24), w = ramp(u, 0.26, 0.42);
+        S.tip(w * (0.3 + 0.05 * Math.sin(t * 5) * (1 - ramp(u, 0.42, 0.8))));
+        s1.position.set(0, -2.1 + 3 * (1 - a), 0); s2.position.set(0, -2.1 + 3 * (1 - b), 0);
+        s1.rotation.y = 0.3; s2.rotation.y = -0.3;
+      },
+      notes: [note('Gold', () => S.pans[0].g.position.clone().add(V(0, -1.75, 0.6)), 0.34, 1, { kind: 'good' }), note('Copper inside', () => S.pans[1].g.position.clone().add(V(0, -1.75, 0.6)), 0.72, 1, { kind: 'bad' })],
+      hits: () => [[0.14, 'coins'], [0.24, 'coins']],
+    },
+    clip: {
+      group: table.g, radius: 7, cam: move(V(1.0, 4.6, 9.8), V(0.15, 1.5, 0.3), V(0.3, 4.3, 8.6), V(0.1, 1.45, 0.4)),
+      update(t, u) {
+        show('clip', t);
+        const k = span(u, 0.12, 0.9) * 4, i = Math.min(3, Math.floor(k)), f = k >= 4 ? 1 : k - i; // cut i: close 0..0.35, the sliver falls, then the coin turns
+        disc.rotation.y = -(i + (i < 3 ? ramp(f, 0.6, 0.95) : 0)) * (Math.PI / 2);
+        const open = u < 0.12 ? 0.3 : 0.3 * (1 - ramp(f, 0.05, 0.3)) + 0.3 * ramp(f, 0.4, 0.7);
+        blades.forEach(({ b, s }) => { b.rotation.x = -s * open; });
+        shears.position.x = CH * R + 0.02 + 0.5 * (1 - during(f, 0, 0.62, 0.05));
+        slivers.forEach(({ p }, j) => {
+          const fall = k >= 4 || j < i ? 1 : j === i ? span(f, 0.3, 0.55) : 0;
+          p.visible = fall < 1;
+          p.position.set(0, 0, 0);
+          if (fall) p.position.applyAxisAngle(V(0, 1, 0), 0).add(V(0.25 * fall, -2 * fall * fall, 0).applyAxisAngle(V(0, 1, 0), -disc.rotation.y));
+        });
+        heap.forEach((m, j) => { m.visible = k >= 4 || j < i || (j === i && f >= 0.55); });
+      },
+      notes: [note('Shaved off', V(0.25, 0.3, 1.6), 0.4, 1, { down: true })],
+      hits: () => [0.05, 0.3, 0.55, 0.8].map((x) => [0.12 + 0.78 * (x === 0.05 ? 0.06 : x), 'chisel']),
+    },
+    cut: {
+      group: table.g, radius: 6, cam: move(V(0.7, 4.6, 9.6), V(0, 0.9, 0), V(0.1, 3.0, 8.4), V(0, 0.95, 0.2)),
+      update(t, u) {
+        show('cut', t);
+        const d = ramp(u, 0.14, 0.26), o = ramp(u, 0.3, 0.52), done = u >= 0.26;
+        whole.visible = !done; h1.visible = h2.visible = done;
+        whole.position.set(0, 0.14, 0);
+        knife.visible = u < 0.42;
+        knife.position.set(0, lerp(2.4, 0.02, d) + 4 * ramp(u, 0.3, 0.42), 0);
+        // the back half stands up behind, the front half is laid aside: we look at the section of the first
+        h1.position.set(0, lerp(0.16, 0.75, o), lerp(0, -0.35, o)); h1.rotation.set(-0.1 * o, 0.35 * o * Math.sin(t * 0.8), 0); h1.scale.setScalar(1 + 0.35 * o);
+        h2.position.set(0.45 * o, 0.16, 1.5 * o); h2.rotation.set(0, 0.7 * o, 0); h2.scale.setScalar(1 - 0.25 * o);
+      },
+      notes: [note('A thin coat of gold', V(-0.6, 1.1, -0.2), 0.52, 0.76), note('Only copper', V(0.3, 0.74, 0), 0.78, 1, { kind: 'bad', down: true })],
+      hits: () => [[0.25, 'chop']],
+    },
+    stone: {
+      group: table.g, radius: 7, cam: move(V(0.6, 8.0, 8.8), V(0, 0.7, 0.1), V(-0.2, 7.4, 7.4), V(0, 0.7, 0.1)),
+      update(t, u, line) {
+        show('stone', t);
+        const b = line(1), w = 1 - b, q = [[b * 0.45, b * 0.85], [b + w * 0.06, b + w * 0.3], [b + w * 0.62, b + w * 0.78]];
+        rub(r1, marks[0], rows[0], ramp(u, ...q[0]), u, ...q[0], 1.15, 0.72);
+        rub(needle, marks[1], rows[1], ramp(u, ...q[1]), u, ...q[1], -0.5, 0.02);
+        rub(r3, marks[2], rows[2], ramp(u, ...q[2]), u, ...q[2], 1.15, 0.72);
+      },
+      notes: [note('Same colour: gold', V(0.1, 0.72, -1.6), (l) => l(1) + (1 - l(1)) * 0.38, 1, { kind: 'good', free: true }),
+        note('Different: fake', V(0.1, 0.72, 0.95), (l) => l(1) + (1 - l(1)) * 0.84, 1, { kind: 'bad', down: true })],
+    },
+    bite: {
+      group: shop.g, radius: 4, name: tag, cam: move(V(0.1, 1.6, 3.6), V(0, 1.24, 0), V(0.25, 1.62, 2.9), V(0, 1.36, 0), 40),
+      update(t, u) {
+        const up = ramp(u, 0.04, 0.24), ouch = ramp(u, 0.5, 0.58);
+        // up to the teeth, a bite, then the hand goes to the sore cheek and the head shakes
+        const mouth = V(0.1, 1.55, 0.36), cheek = V(0.24, 1.55, 0.2), rest = V(0.34, 1.0, 0.42);
+        talk(P, t, { r: rest.lerp(mouth, up).lerp(cheek, ouch), on: 1 - ouch, turn: ouch * 0.16 * Math.sin(t * 9) * (1 - 0.6 * ramp(u, 0.7, 1)), lean: -0.1 * ouch });
+        handFake.visible = false;
+        hold(handGold, 'r');
+        if (ouch > 0) handGold.position.set(0.22, shop.counter + 0.014, 0.8), handGold.rotation.set(0, 0, 0);
+      },
+      hits: () => [[0.5, 'anvil']],
+    },
+    end: {
+      group: shop.g, radius: 4, name: null, cam: near,
+      update(t) {
+        talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22) });
+        handFake.visible = false; handGold.visible = true;
+        handGold.position.set(0.22, shop.counter + 0.014, 0.8); handGold.rotation.set(0, 0, 0);
+      },
+    },
+  };
+}

@@ -15,7 +15,7 @@ const COIN_CARD = [21.5, 24.9]; // ends as the wide shot begins (timeline.js UPD
 export const SAFE = { top: 220, bottom: 380, right: 160, left: 60 };
 const W = 1080, H = 1920;
 
-const CSS = `
+export const CSS = `
 #ov{position:absolute;inset:0;pointer-events:none;font-family:'Inter',sans-serif;color:#fff;overflow:hidden}
 #ov .safe{position:absolute;left:${SAFE.left}px;top:${SAFE.top}px;width:${W - SAFE.left - SAFE.right}px;height:${H - SAFE.top - SAFE.bottom}px}
 #ov .counter{position:absolute;left:0;right:0;top:40px;text-align:center;transition:none}

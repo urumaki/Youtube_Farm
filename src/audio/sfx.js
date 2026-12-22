@@ -479,6 +479,8 @@ export const SCENES = {
   ev_bell_raise: [['creak', 0.5], ['chatter', 0.4], ['cheer', 0.3]],
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
+  // owner 2026-12-22, the "how it works" Shorts (howto/): quiet, the voice explains; the strikes are synced hits, the pigeon's air is heard and the owl's is not
+  ev_howto: [], ev_howto_owl_pigeon: [['breeze', 0.9]], ev_howto_arrows_feathers: [['breeze', 0.7]],
   ev_payday: [['chatter', 0.45], ['cheer', 0.3]], // owner 2026-12-22 (the coins are synced hits)
   ev_news: [['fanfare', 0.35], ['chatter', 0.35], ['water', 0.25]], // owner 2026-12-08: news from the kingdom
   ev_seastorm: [['rain', 0.7], ['thunder', 0.5], ['bell', 0.3]], ev_lastvoyage: [['water', 0.4], ['oars', 0.4], ['birds', 0.2]], // owner 2026-12-14
@@ -825,10 +827,11 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
   // the night of the raid has no birds, no drawbridge and no chime: its own shots fill the whole video (the Grand Joust
   // has its own opening and end too: no drawbridge or chime)
   const arrow = cues.some((c) => c.id === 'raid_arrow'), raid = arrow || cues.some((c) => c.id === 'raid_hush');
-  const own = raid || cues.some((c) => c.id === 'joust_intro' || String(c.id).startsWith('ambush_') || String(c.id).startsWith('crusade_'));
+  const own = raid || cues.some((c) => c.id === 'joust_intro' || String(c.id).startsWith('ambush_') || String(c.id).startsWith('crusade_') || String(c.id).startsWith('howto_'));
+  const howto = cues.some((c) => String(c.id).startsWith('howto_')); // a workshop or a wood at night: no birds
   // quiet beds for the whole video
   place(sound('breeze', duration, r, workDir), 0, raid ? 0.15 : 0.05, 0, 1, 1);
-  if (!raid) place(sound('birds', duration, r, workDir), 0, 0.22, 0.2, 1, 1);
+  if (!raid && !howto) place(sound('birds', duration, r, workDir), 0, 0.22, 0.2, 1, 1);
   if (weather === 'rain') place(sound('rain', duration, r, workDir), 0, 0.35, 0, 1, 1);
   // hook: the drawbridge chain runs down and the bridge lands
   if (!own) place(sound('chain', 1.7, r, workDir), 0.05, 0.3, 0.3, 0.1, 0.2);

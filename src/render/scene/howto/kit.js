@@ -1,0 +1,203 @@
+// The sets of the "how it works" Shorts (owner 2026-12-22): a workshop for the teller and a table as large as a room for what is explained,
+// in the kingdom's own materials. Everything is a pure function of time. Frames of the sets: y up, the camera looks toward -z.
+import * as THREE from 'three';
+import { boxGeo, cylGeo, Builder } from '../kit.js';
+import { broadleafGeo, coniferGeo } from '../nature.js';
+import { rig, nod } from '../work.js';
+import { wearLevel } from '../levels.js';
+import { reach } from '../stories/masterpiece.js';
+import { JOBS } from '../../../sim/tiers.js';
+import { rand01 } from '../../../sim/prng.js';
+
+export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const lerp = THREE.MathUtils.lerp;
+export const clamp01 = (x) => Math.max(0, Math.min(1, x));
+export const ease = (x) => { const k = clamp01(x); return k * k * (3 - 2 * k); };
+export const span = (u, a, b) => clamp01((u - a) / (b - a));
+export const ramp = (u, a, b) => ease(span(u, a, b));
+/** 0 outside [a, b], 1 inside, `f` to come and go. */
+export const during = (u, a, b, f = 0.04) => Math.min(ramp(u, a, a + f), 1 - ramp(u, b - f, b));
+export const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
+export const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  parent?.add(m);
+  return m;
+};
+export const group = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent?.add(g); return g; };
+/** A camera that goes from one place to another: at(u) for u 0..1. */
+export const move = (p0, l0, p1 = p0, l1 = l0, fov = 42) => (u) => { const k = ease(u); return { pos: p0.clone().lerp(p1, k), look: l0.clone().lerp(l1, k), fov }; };
+
+/** A warm lamp with soft shadows from above and a cool fill: what lights an indoor set. */
+export function lamps(g, at, target, { power = 260, fill = 14, warm = '#ffdcae', angle = 0.75 } = {}) {
+  const spot = new THREE.SpotLight(warm, power, 0, angle, 0.6, 2);
+  spot.position.copy(at);
+  spot.target.position.copy(target);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.bias = -0.0006; spot.shadow.normalBias = 0.02;
+  spot.shadow.camera.near = 0.5; spot.shadow.camera.far = 30;
+  const f = new THREE.PointLight('#bcd0ff', fill, 0, 2);
+  f.position.set(target.x - at.x * 0.9 - 1.5, at.y * 0.55, at.z + 1.5);
+  g.add(spot, spot.target, f);
+  return { spot, fill: f };
+}
+
+/** The teller's workshop: stone and timber, a window on the left, shelves behind, a counter in front. Returns { g, counter } (its top's height). */
+export function workshop(M, { dress = null } = {}) {
+  const g = new THREE.Group(), b = new Builder();
+  const W = 5.2, D = 5.6, H = 3.1, Z = -1.9;
+  const mats = { ...M, daylight: new THREE.MeshBasicMaterial({ color: '#dfe8ef' }) };
+  b.add('woodDark', boxGeo(W, 0.06, D, 2), 0, -0.04, Z + D / 2);
+  b.add('stone', boxGeo(W, H, 0.2), 0, H / 2, Z - 0.1);
+  for (const s of [-1, 1]) b.add('plaster', boxGeo(0.2, H, D), s * (W / 2 + 0.1), H / 2, Z + D / 2);
+  b.add('plaster', boxGeo(W, 0.1, D), 0, H + 0.05, Z + D / 2);
+  for (let z = Z + 0.5; z < Z + D; z += 1.2) b.add('woodDark', boxGeo(W, 0.2, 0.2), 0, H - 0.1, z);
+  for (const s of [-1, 1]) for (const z of [Z + 0.09, Z + 2.2]) b.add('woodDark', boxGeo(0.18, H, 0.18), s * (W / 2 - 0.08), H / 2, z);
+  // the window in the left wall, its frame and its bars
+  b.add('daylight', boxGeo(0.03, 1.0, 0.9), -W / 2 + 0.02, 1.75, Z + 1.2);
+  for (const y of [1.24, 2.26]) b.add('woodDark', boxGeo(0.12, 0.08, 1.06), -W / 2 + 0.05, y, Z + 1.2);
+  for (const z of [0.74, 1.2, 1.66]) b.add('woodDark', boxGeo(0.1, 1.0, 0.06), -W / 2 + 0.05, 1.75, Z + z);
+  // two shelves on the back wall
+  for (const y of [1.55, 2.15]) { b.add('wood', boxGeo(2.1, 0.05, 0.3), 1.15, y, Z + 0.18); for (const x of [0.25, 2.05]) b.add('woodDark', boxGeo(0.05, 0.2, 0.24), x, y - 0.12, Z + 0.14); }
+  for (let i = 0; i < 5; i++) b.add(i % 2 ? 'clay' : 'woodDark', cylGeo(0.07 + 0.02 * (i % 3), 0.08, 0.16 + 0.05 * (i % 2), 10), 0.4 + i * 0.36, 2.29, Z + 0.18);
+  // the counter
+  b.add('wood', boxGeo(2.3, 0.08, 0.7), 0, 0.92, 0.62);
+  b.add('woodDark', boxGeo(2.1, 0.86, 0.06), 0, 0.45, 0.9);
+  for (const x of [-1.02, 1.02]) b.add('woodDark', boxGeo(0.1, 0.88, 0.56), x, 0.44, 0.62);
+  dress?.(b, Z);
+  g.add(b.build(mats));
+  const L = lamps(g, V(1.5, 2.9, 2.9), V(0, 1.1, 0), { power: 60, fill: 5 });
+  const win = new THREE.PointLight('#dbe6f2', 10, 0, 2);
+  win.position.set(-W / 2 + 0.7, 1.9, Z + 1.3);
+  g.add(win);
+  return { g, counter: 0.96, back: Z, lights: L };
+}
+
+/** A table top as large as a room, for things shown many times their size; behind it the dark of the workshop and two candles. */
+export function bigTable(M, { power = 420, at = V(3.2, 7, 5), look = V(0, 1, 0), candles = true } = {}) {
+  const g = new THREE.Group(), b = new Builder();
+  for (let i = 0; i < 17; i++) b.add(i % 2 ? 'wood' : 'woodDark', boxGeo(30, 0.4, 1.9, 5), (i % 3) * 0.7, -0.22 - 0.02 * (i % 2), -11 + i * 1.95);
+  b.add('stoneDark', boxGeo(40, 26, 0.6, 9), 0, 8, -14);
+  g.add(b.build(M));
+  const flames = [];
+  if (candles) for (const [x, z, h] of [[-3.9, -7.5, 2.6], [-5.0, -8.6, 1.7]]) {
+    mesh(cylGeo(0.42, 0.46, h, 18), M.clothIvory, g, x, h / 2, z);
+    mesh(cylGeo(0.75, 0.85, 0.14, 20), M.iron, g, x, 0.07, z);
+    const f = mesh(new THREE.SphereGeometry(0.2, 10, 10).scale(1, 2.1, 1), M.flame, g, x, h + 0.42, z);
+    f.castShadow = false;
+    flames.push(f);
+    const l = new THREE.PointLight('#ffb55e', 36, 0, 2);
+    l.position.set(x, h + 0.8, z + 0.4);
+    g.add(l);
+  }
+  const L = lamps(g, at, look, { power, fill: 60, angle: 0.62 });
+  return { g, lights: L, update: (t) => flames.forEach((f, i) => f.scale.set(1, 1 + 0.09 * Math.sin(t * 13 + i * 2) + 0.05 * Math.sin(t * 29 + i), 1)) };
+}
+
+/** The villager who tells it: their trade's clothes and the pieces of their level. */
+export function makeTeller(M, teller) {
+  const P = rig(M, JOBS[teller.job].color);
+  // seen this near, the feathers of the quiver need their arrows (outfits.js)
+  if (['fletcher', 'hunter'].includes(teller.job)) for (const x of [0.17, 0.22, 0.27]) { const s = mesh(cylGeo(0.008, 0.008, 0.3, 5), M.wood, P.body, (x + 0.15) / 2, 0.88, -0.27); s.rotation.z = -Math.atan2(x - 0.15, 0.2); }
+  if (teller.level) wearLevel(P, { job: teller.job, level: teller.level }, M, { crowd: true });
+  return P;
+}
+
+/** Talking: a breath, small nods, the weight from foot to foot. The hands go where `r` and `l` say (root frame), or rest on the counter. */
+export function talk(P, t, { r = null, l = null, on = 1, turn = 0, lean = 0 } = {}) {
+  P.body.rotation.set(0.05 + lean + 0.015 * Math.sin(t * 2.1), turn + 0.05 * Math.sin(t * 1.1), 0.02 * Math.sin(t * 0.9));
+  nod(P, on * (0.05 * Math.sin(t * 5.3) + 0.04 * Math.sin(t * 3.1)));
+  reach(P, 'r', r || V(0.34, 0.99 + 0.01 * Math.sin(t * 2), 0.42));
+  reach(P, 'l', l || V(-0.34, 0.99, 0.42));
+}
+
+/** A text that points at something: shown from u a to b (`place`: 'up' over the point, 'down' under it). */
+export const note = (text, pos, a = 0, b = 1, o = {}) => ({ text, pos, a, b, ...o });
+
+/**
+ * Air: streaks that follow `path(k, lane)` -> [x, y, z] for k 0..1, `n` of them in `lanes` lanes. at(t, speed) places them; `tint` per lane.
+ * Each streak is a short tapered ribbon facing the camera plane (the paths lie across the view).
+ */
+export function streams(parent, { path, lanes, n = 6, len = 0.09, width = 0.03, color = '#bfe4ff', opacity = 0.85, seg = 10 }) {
+  const count = lanes * n, geo = new THREE.BufferGeometry(), pos = new Float32Array(count * (seg + 1) * 2 * 3), alpha = new Float32Array(count * (seg + 1) * 2), idx = [];
+  for (let s = 0; s < count; s++) for (let i = 0; i < seg; i++) { const a = (s * (seg + 1) + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('alpha', new THREE.BufferAttribute(alpha, 1));
+  geo.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { color: { value: new THREE.Color(color) }, opacity: { value: opacity } },
+    vertexShader: 'attribute float alpha; varying float a; void main(){ a = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 color; uniform float opacity; varying float a; void main(){ gl_FragColor = vec4(color, a * opacity); }' });
+  const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled = false;
+  parent.add(m);
+  return {
+    mesh: m, mat,
+    at(t, speed = 0.35, show = 1) {
+      mat.uniforms.opacity.value = opacity * show;
+      m.visible = show > 0.001;
+      let v = 0;
+      for (let lane = 0; lane < lanes; lane++) for (let j = 0; j < n; j++) {
+        const head = (j / n + rand01('air', lane, j) / n + t * speed) % 1;
+        for (let i = 0; i <= seg; i++) {
+          const f = i / seg, k = clamp01(head - len * (1 - f)), a = path(k, lane, t), b = path(Math.min(1, k + 0.004), lane, t), c = path(Math.max(0, k - 0.004), lane, t);
+          const dx = b[0] - c[0], dy = b[1] - c[1], d = Math.hypot(dx, dy) || 1, w = width * (0.25 + 0.75 * f) / 2;
+          const q = v * 3;
+          pos[q] = a[0] - (dy / d) * w; pos[q + 1] = a[1] + (dx / d) * w; pos[q + 2] = a[2];
+          pos[q + 3] = a[0] + (dy / d) * w; pos[q + 4] = a[1] - (dx / d) * w; pos[q + 5] = a[2];
+          alpha[v] = alpha[v + 1] = f * Math.min(1, k * 8, (1 - k) * 8);
+          v += 2;
+        }
+      }
+      geo.attributes.position.needsUpdate = geo.attributes.alpha.needsUpdate = true;
+    },
+  };
+}
+
+/** A few bright specks thrown from `at` after `t0` (sparks, crumbs): call at(t). */
+export function burst(parent, { at, n = 24, color = '#ffd27a', size = 0.05, speed = 3, dir = V(0, 1, 0), spread = 1, g = 6, life = 0.7, key = 'burst' }) {
+  const ms = Array.from({ length: n }, (_, i) => {
+    const r = (k) => rand01(key, i, k) * 2 - 1;
+    const m = mesh(new THREE.TetrahedronGeometry(size * (0.6 + 0.8 * rand01(key, i, 's'))), new THREE.MeshBasicMaterial({ color }), parent);
+    m.castShadow = false;
+    m.userData.v = dir.clone().add(V(r('x'), r('y'), r('z')).multiplyScalar(spread)).normalize().multiplyScalar(speed * (0.4 + 0.6 * rand01(key, i, 'v')));
+    return m;
+  });
+  return { at(t) { ms.forEach((m) => { m.visible = t > 0 && t < life; if (!m.visible) return; m.position.copy(at).addScaledVector(m.userData.v, t).add(V(0, -g * t * t / 2, 0)); m.scale.setScalar(1 - t / life); m.rotation.set(t * 9, t * 7, 0); }); } };
+}
+
+/** Trees, bushes and grass on level ground, out to the haze. trees: [[x, z, height, 'fir' | 'oak'], ...]; tufts scattered round the origin within `r`. */
+export function wood(M, { trees, r = 14, tufts = 260, clear = () => true, ground = '#5d7f38', key = 'wood', dark = 1 }) {
+  const g = new THREE.Group();
+  const floor = mesh(new THREE.CircleGeometry(900, 48).rotateX(-Math.PI / 2), std(new THREE.Color(ground).multiplyScalar(dark), { roughness: 1 }), g);
+  floor.castShadow = false;
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0);
+  for (const kind of ['fir', 'oak']) {
+    const list = trees.filter((t) => t[3] === kind), geo = kind === 'fir' ? coniferGeo(10) : broadleafGeo(2);
+    if (!list.length) continue;
+    geo.computeBoundingBox();
+    const im = new THREE.InstancedMesh(geo, mat, list.length), h = geo.boundingBox.max.y;
+    list.forEach(([x, z, size], i) => { im.setMatrixAt(i, m4.compose(V(x, 0, z), q.setFromAxisAngle(up, i * 2.4), V(1, 1, 1).multiplyScalar(size / h))); im.setColorAt(i, new THREE.Color(kind === 'fir' ? '#3f5c34' : '#5f8a3a').multiplyScalar((0.8 + 0.3 * rand01(key, 'tint', i)) * dark)); });
+    im.castShadow = im.receiveShadow = true;
+    im.frustumCulled = false;
+    g.add(im);
+  }
+  const blade = new THREE.ConeGeometry(0.035, 0.34, 3).translate(0, 0.15, 0), at = [];
+  for (let i = 0; at.length < tufts && i < tufts * 6; i++) { const x = (rand01(key, 'x', i) * 2 - 1) * r, z = (rand01(key, 'z', i) * 2 - 1) * r; if (clear(x, z)) at.push([x, z]); }
+  const gr = new THREE.InstancedMesh(blade, std('#ffffff', { roughness: 1 }), at.length * 3);
+  at.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) { const s = 0.7 + 0.9 * rand01(key, 's', i, k); gr.setMatrixAt(i * 3 + k, m4.compose(V(x + 0.07 * (k - 1), 0, z + 0.05 * (k % 2)), q.setFromEuler(new THREE.Euler(0.25 * (rand01(key, 'a', i, k) - 0.5), i, 0.5 * (k - 1))), V(s, s, s))); gr.setColorAt(i * 3 + k, new THREE.Color('#6f9440').multiplyScalar((0.7 + 0.5 * rand01(key, 'c', i, k)) * dark)); } });
+  gr.receiveShadow = true;
+  gr.frustumCulled = false;
+  g.add(gr);
+  return g;
+}
+
+/** A flight feather lying along +x from its root at the origin, `l` long and `w` wide, its vane in the plane of x and z. */
+export function featherGeo(l, w, { lead = 0.3, tip = 0.5, seg = 10, thick = 0.012 } = {}) {
+  const s = new THREE.Shape(), prof = (k) => Math.min(1, 0.35 + k * 3) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (k - tip) / (1 - tip)), 2)));
+  s.moveTo(0, 0);
+  for (let i = 0; i <= seg; i++) s.lineTo((l * i) / seg, w * lead * prof(i / seg));
+  for (let i = seg; i >= 0; i--) s.lineTo((l * i) / seg, -w * (1 - lead) * prof(i / seg));
+  return new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }).rotateX(-Math.PI / 2);
+}

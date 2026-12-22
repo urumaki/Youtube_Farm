@@ -39,6 +39,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { pointInObb, grow } from '../../sim/geometry.js';
 import { shopsOf, shopOf, SHOP_SCENES, COUNTING_HOUSE } from '../../sim/shops.js';
 import { setCastLevels } from './stories/common.js';
+import { setupHowto } from './howto/index.js';
 
 const FPS = 30;
 
@@ -48,6 +49,7 @@ function seasonOf(date) {
 }
 
 async function setup(data) {
+  if (data.mode === 'howto') return setupHowto(data); // owner 2026-12-22: a "how it works" Short, sets of its own and no town
   const t0 = performance.now();
   const { state, diff } = data;
   const viewer = data.mode === 'viewer';
@@ -818,6 +820,7 @@ async function galleryShot(i, t, turn = 0.25) {
 
 async function frame(f) {
   const ctx = window.__ctx;
+  if (ctx.frame) return ctx.frame(f); // (howto/index.js)
   const ev = applyFrame(ctx, f / FPS);
   return { section: ev.section };
 }

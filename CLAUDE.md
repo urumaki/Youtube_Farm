@@ -41,7 +41,7 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
   only) instead of a fresh two-day test kingdom: needed to test anything that exists only later (tavern).
   More test flags: `--story <kind>[:<step>][#<turn>]`, `--entrants N` (N named guards commented "!join": the joust's size), `--award 0|1|2` (which of the King's prize-givings), `--look 0|1` (the Grand Joust's look), `--event <id>[:<zone>]` (a timed event is on: its mark on the King's map, its line on the coin card), `--gallery "job:variant,job+guest:variant,job@6:variant"` (`output/gallery/`; `@n`: a trade level),
   `--level 6:fisherman` (a level bought yesterday: its shot), `--built a,b` (buildings stand finished), `--show a,b` (...and get their shot), `--church`, `--day <date>` (a saved
-  day again, read only), `--pov work|stroll` (a villager seen through their eyes).
+  day again, read only), `--pov work|stroll` (a villager seen through their eyes), `--howto <id> [--stills each]` (a "how it works" episode).
 - `npm run daily -- --dry-run --subs 80` — simulate the next real day without saving (no video).
 - `node scripts/preview-day.js 1600 [date]` — render the next real day (real comments since the last saved day, the given
   subscribers) to `output/<date>_en_preview_<subs>.mp4`, read only: nothing saved, nothing published.
@@ -89,6 +89,8 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
   `shopfronts.js` (shop fronts on houses; who works where: `src/sim/shops.js`), `clipcheck.js` (no tool or hand through a prop:
   `tests/clip.test.js`, `node tests/helpers/worklist.js`).
   `src/render/timelapse.js` — the time-lapse (every 30th day's video).
+- `src/howto.js`, `src/sim/howto.js`, `src/render/scene/howto/` — the "how it works" Shorts (at most 3 a month, in place of the day's
+  video; the kingdom stands still that day): the voice sets the length, small sets without the town.
 - `src/audio/` — narration templates (names never read aloud), TTS: Chatterbox from 2026-11-26 (am_adam's timbre), Kokoro
   `am_adam` before and as fallback; procedural music, synced sfx.
 - `src/publish/` — YouTube upload; `state/published.json` prevents double uploads.

@@ -105,13 +105,14 @@ function chatterboxAt(sentences, { outDir, tempo, limit }) {
  * When each sentence starts: right after the previous one, or later at its anchor (`at`, seconds on the
  * narration track) so it lines up with its shot; never so late that the rest no longer fits in `limit`.
  */
-export function schedule(lengths, anchors = [], limit = Infinity) {
+export function schedule(lengths, anchors = [], limit = Infinity, pauses = []) {
   const n = lengths.length, starts = [];
   const rest = new Array(n + 1).fill(0); // speech still to come from sentence i on, with pauses
   for (let i = n - 1; i >= 0; i--) rest[i] = rest[i + 1] + lengths[i] + GAP;
   let t = 0;
   for (let i = 0; i < n; i++) {
     const at = anchors[i];
+    t += pauses[i] || 0; // a longer silence before this one (the shots of src/howto.js)
     if (at !== null && at !== undefined) t = Math.max(t, Math.min(at, limit - rest[i] + GAP));
     starts.push(t);
     t += lengths[i] + GAP;
@@ -144,7 +145,7 @@ function assemble(sentences, parts, outDir, provider, limit) {
     return p.samples.subarray(a, z);
   });
   const lengths = segs.map((g) => g.length / rate);
-  const starts = schedule(lengths, sentences.map((s) => s.at), limit);
+  const starts = schedule(lengths, sentences.map((s) => s.at), limit, sentences.map((s) => s.pause));
   const words = [];
   const all = new Float32Array(Math.round((starts.at(-1) + lengths.at(-1) + GAP) * rate) + 1);
   segs.forEach((g, i) => {
@@ -206,7 +207,7 @@ async function elevenlabs(sentences, { outDir, env = process.env }) {
 
 function silent(sentences, { outDir, limit }) {
   const lengths = sentences.map((s) => s.text.split(/\s+/).filter(Boolean).length / 2.7);
-  const starts = schedule(lengths, sentences.map((s) => s.at), limit);
+  const starts = schedule(lengths, sentences.map((s) => s.at), limit, sentences.map((s) => s.pause));
   const words = sentences.flatMap((s, i) => timeWords(s.text, starts[i], starts[i] + lengths[i]));
   const t = starts.at(-1) + lengths.at(-1) + GAP;
   const rate = 22050, file = path.join(outDir, 'narration.wav');

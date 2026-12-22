@@ -7,6 +7,7 @@ import path from 'node:path';
 
 const file = process.argv[2];
 const fi = process.argv.indexOf('--frames');
+const si = process.argv.indexOf('--seconds'), seconds = si > 0 ? Number(process.argv[si + 1]) : 30; // a "how it works" video has its own length
 const times = (fi > 0 ? process.argv[fi + 1] : '1,10,25').split(',').map(Number);
 const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', file], { encoding: 'utf8' }));
 const v = probe.streams.find((s) => s.codec_type === 'video'), a = probe.streams.find((s) => s.codec_type === 'audio');
@@ -16,9 +17,9 @@ const checks = {
   'h264': v.codec_name === 'h264',
   'yuv420p': v.pix_fmt === 'yuv420p',
   '30 fps': Math.abs(num / den - 30) < 1e-6,
-  'duration 30.0 s': Math.abs(Number(probe.format.duration) - 30) < 0.05,
+  [`duration ${seconds.toFixed(1)} s`]: Math.abs(Number(probe.format.duration) - seconds) < 0.05,
   'aac audio track': !!a && a.codec_name === 'aac',
-  'frame count 900': Number(v.nb_frames) === 900,
+  [`frame count ${Math.round(seconds * 30)}`]: Number(v.nb_frames) === Math.round(seconds * 30),
 };
 const dir = path.join(path.dirname(file), path.basename(file, '.mp4') + '_frames');
 fs.mkdirSync(dir, { recursive: true });

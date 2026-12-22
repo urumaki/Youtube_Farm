@@ -1801,6 +1801,24 @@ Add new owner decisions here.
   (23 is the coin card); the map: `--story explore:abbey --found 5 --event traders:lake --stills 12` (`--event <id>[:<zone>]`: this
   event is on, near the last zone found or the given one); `node --test tests/happenings.test.js`.
 
+- "How it works" Shorts (owner 2026-12-22; design and sources: `docs/superpowers/specs/2026-12-22-howto-design.md`): at most three days a
+  month (`PER_MONTH`) the Short explains how something of the Middle Ages works, told by a named villager of that trade. Always opens
+  with a question, no 31 s limit, no "Day X": the kingdom stands still, nothing is simulated or saved, and the next day has the next
+  number and reads the comments of both days. When: `howtoDue` in `src/sim/howto.js`, drawn by date (`CHANCE`), a week apart, never on a
+  feast or the day before one, with a story, an ennobling or a pardon due, a timed event on, or before the time-lapse.
+  `state/howto.json` keeps what came out (each once). The teller is the villager of the trade who commented last; the owl is told by a
+  hunter while no named villager is a falconer. In first person, by the usual voice; the name is only on the tag.
+  Episodes: `EPISODES` (question, shots with their lines, `hold` = seconds of picture after the last word). `draft: true` = never comes out
+  until the owner approves it. Every claim is checked against a source first. To add one: its texts there, its sets in
+  `src/render/scene/howto/<id>.js` (one entry for each shot: `group`, `cam(u)`, `update(t, u, line, d)`, `notes`, `hits`), its line in
+  `BUILD` (`howto/index.js`).
+  The voice comes first and sets the length (`src/howto.js`: `planShots`): a shot begins with its first word. Without a voice the run
+  fails: it is made again. The sets are small and without the town (`howto/kit.js`: workshop, big table, wood, air streaks).
+  The first three, drafts: `coins` (merchant: weight, clipped edges, copper under the gold, touchstone), `arrows` (fletcher: broadhead,
+  bodkin, mail, plate, feathers), `owl` (hunter: face and ears, a pigeon's noise, comb, velvet and fringe).
+  Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
+  `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
+
 ## Open ideas the owner mentioned
 - Done 2026-11-25: a less robotic free voice (Chatterbox with am_adam's timbre from 2026-11-26, see `src/audio/`).
 - Done: comment text picks a job and a name (`src/sim/requests.js`), end credits roll in the wide shot

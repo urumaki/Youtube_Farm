@@ -105,7 +105,7 @@ export async function renderGallery(data, items, times, outDir) {
   }
 }
 
-/** Render the full video. audioFile (optional) is muxed; output is exactly 30.0 s, 30 fps, H.264 + AAC.
+/** Render the full video. audioFile (optional) is muxed; output is exactly `frames` / 30 s (30.0 s by default), 30 fps, H.264 + AAC.
  * Frames are split across `workers` browser processes (each with its own software-GL process), written
  * as numbered JPEGs, then encoded in order. Every frame depends only on its time, so splitting is exact. */
 export async function renderVideo(data, outFile, { audioFile, audio, log = console, frames = FPS * DURATION, workers = defaultWorkers(), prepared = null } = {}) {
@@ -155,7 +155,7 @@ export async function renderVideo(data, outFile, { audioFile, audio, log = conso
       '-c:v', 'libx264', '-preset', process.env.X264_PRESET || 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-r', String(FPS),
       '-profile:v', 'high', '-level', '4.2', '-g', String(FPS * 2),
       '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-      '-t', String(DURATION), '-movflags', '+faststart', outFile,
+      '-t', String(frames / FPS), '-movflags', '+faststart', outFile,
     );
     await new Promise((res, rej) => spawn('ffmpeg', args, { stdio: 'inherit' }).on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
     return { stats, errors, seconds: (Date.now() - t0) / 1000 };

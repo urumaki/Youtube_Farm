@@ -1,0 +1,77 @@
+// A "how it works" Short (owner 2026-12-22, src/sim/howto.js, src/howto.js): the browser side. No town here: each shot is a small set of its
+// own (set up in half a second; a frame costs about as much as a daily one, 1.2 to 2 s, nearly all of it pixels). window.SK.setup() comes here when data.mode is 'howto'; the shots' times come from the voice.
+import * as THREE from 'three';
+import { makeMaterials } from '../materials.js';
+import { buildEnvironment } from '../env.js';
+import { createHowtoOverlay } from './overlay.js';
+import { buildCoins } from './coins.js';
+import { buildArrows } from './arrows.js';
+import { buildOwl } from './owl.js';
+
+export const BUILD = { coins: buildCoins, arrows: buildArrows, owl: buildOwl };
+const FPS = 30;
+
+/**
+ * The shots of an episode, ready to play: [{ id, t0, t1, says, group, cam(u), update(t, u, s), notes, ... }].
+ * update(t, u, s): t seconds since the shot began, u its share 0..1, s(k) the share at which its line k begins.
+ */
+export function buildShots(howto, args) {
+  const made = BUILD[howto.id]({ ...args, teller: howto.teller });
+  return howto.shots.map((s) => {
+    const shot = made[s.id];
+    if (!shot) throw new Error(`episode ${howto.id} has no shot ${s.id}`);
+    return { notes: [], phase: 0.15, indoor: 1, radius: 8, ...shot, ...s, line: (k) => (s.says[k][0] - s.t0) / (s.t1 - s.t0) };
+  });
+}
+
+/** Puts shot `s` in its place for time t of the video. */
+export function play(s, t) {
+  const d = s.t1 - s.t0, u = Math.max(0, Math.min(1, (t - s.t0) / d));
+  s.update?.(t - s.t0, u, s.line, d);
+  return u;
+}
+
+export async function setupHowto(data) {
+  const begun = performance.now(), width = 1080, height = 1920;
+  await Promise.all([document.fonts.load('700 40px Cinzel'), document.fonts.load('900 40px Inter')]).catch(() => {});
+  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const root = document.getElementById('stage');
+  root.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, width / height, 0.05, 30000);
+  const M = makeMaterials(data.seed);
+  const shots = buildShots(data.howto, { M, seed: data.seed });
+  for (const s of shots) { s.group.visible = false; if (!s.group.parent) scene.add(s.group); }
+  const env = buildEnvironment(renderer, scene, camera, { weather: 'clear', seed: data.seed, width, height, quality: data.quality || 'medium' });
+  env.sun.shadow.normalBias = 0.02; // the town's 0.6 m would eat the shadows of things this small
+  const overlay = createHowtoOverlay(root, data);
+
+  const frame = (f) => {
+    const t = f / FPS, s = shots.find((x) => t < x.t1) || shots.at(-1);
+    for (const x of shots) if (x.group !== s.group) x.group.visible = false;
+    s.group.visible = true;
+    env.sun.castShadow = s.indoor < 1; // indoors the sun is out: no shadows to draw for it
+    const u = play(s, t), c = s.cam(u, t - s.t0);
+    camera.fov = c.fov || 42;
+    camera.position.copy(c.pos);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(c.look);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    M.setNight(Math.max(env.set(s.phase, c.look, s.radius, t, s.indoor, s.fog || 0, 0, s.deep || 0), s.indoor));
+    env.composer.render();
+    overlay.update(t, s, u, camera);
+    return { section: s.id };
+  };
+  const stats = {
+    setupMs: Math.round(performance.now() - begun), howto: data.howto.id,
+    cues: shots.map((s) => ({ kind: 'event', id: `howto_${data.howto.id}_${s.id}`, t0: s.t0, t1: s.t1, pan: 0, hits: (s.hits?.(s.line, s.t1 - s.t0) || []).map(([u, k]) => [s.t0 + u * (s.t1 - s.t0), k]) })),
+  };
+  window.__ctx = { data, scene, camera, renderer, env, shots, stats, frame };
+  return stats;
+}

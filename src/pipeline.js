@@ -21,6 +21,7 @@ import { renderVideo, renderStills, renderGallery, preparePage } from './render/
 import { publish } from './publish/index.js';
 import { renderTimelapse } from './render/timelapse.js';
 import { HAS_LADDER } from './sim/levels.js';
+import { takeHowto, produceHowto, testHowto } from './howto.js';
 
 export function today() {
   return new Date().toISOString().slice(0, 10);
@@ -51,6 +52,7 @@ export function parseArgs(argv) {
     else if (k === '--found') a.found = Number(v()); // test renders: the first N other zones of the map already found (--story explore:<zone id>)
     else if (k === '--event') a.event = v(); // test renders: this timed event is on (passing, traders, banditcamp), near the last zone found or "traders:lake"
     else if (k === '--story') a.story = v(); // test renders: force today's story event (bandits, quarrel, merchants, halloween); `#n`: as told the n-th time (rebel#1, stories.js storyFor)
+    else if (k === '--howto') a.howto = v(); // test renders: a "how it works" episode (src/sim/howto.js), with the villagers of the real state/ (read only)
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
     else if (k === '--church') a.church = true; // test renders: the church interior closes the video (not the tavern)
@@ -155,6 +157,19 @@ export function loadBlocked(dir) {
 export async function daily(args, log = console) {
   const date = args.date || today();
   const dir = args.stateDir || STATE_DIR;
+  // owner 2026-12-22: at most three days a month the Short explains how something works (src/sim/howto.js); the kingdom stands still, its next
+  // day has the next number and reads the comments of both days
+  const before = baseStateFor(date, { dir, seed: args.seed }), blocked = loadBlocked(dir);
+  const howto = takeHowto(before, { date, dir, blocked, dryRun: args.dryRun });
+  if (howto) {
+    log.log(`[howto] ${howto.ep.title} (villager ${howto.teller.id}, ${howto.teller.job}); no day of the kingdom today`);
+    if (args.dryRun || args.noVideo) return { howto, saved: !args.dryRun };
+    const out = args.out || path.join('output', `${date}_en.mp4`);
+    // an explanation without its voice explains nothing: the run fails and is made again
+    await produceHowto({ state: before, date, ...howto, out, quality: args.quality, tts: args.tts, needVoice: args.tts !== 'none', log });
+    await publish({ video: out, state: { ...before, date }, diff: { howto: howto.ep }, log, stateDir: dir });
+    return { howto, saved: true, video: out };
+  }
   const { count, source, error } = await getSubscriberCount({ override: args.subs, lastKnown: lastKnownCount({ dir }), log });
   log.log(`[fetch] ${count} subscribers (${source})${error ? ` — ${error}` : ''}`);
   const base = baseStateFor(date, { dir, seed: args.seed });
@@ -195,6 +210,11 @@ export function savedDay(date, stateDir = STATE_DIR) {
 }
 
 export async function testRender(args, log = console) {
+  if (args.howto) {
+    const date = args.date || today();
+    const state = baseStateFor(new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10), { dir: args.stateDir || STATE_DIR });
+    return testHowto({ state, date, id: args.howto, stills: args.stills, quality: args.quality, tts: args.tts, out: args.out, log });
+  }
   if (!args.day && !Number.isFinite(args.subs)) throw new Error('--subs N is required');
   if (args.day) args.subs ??= 0;
   const { state, diff } = args.day ? savedDay(args.day) : args.real ? realNextDay(args) : testKingdom({ subs: args.subs, from: args.from, date: args.date, seed: args.seed, names: args.names });
