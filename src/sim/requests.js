@@ -37,7 +37,7 @@ const KEYWORDS = [
   // (2026-11-04: the jailer keeps the Dungeon, he is a guard)
   // (2026-11-07: "I wish to fight, instead of begging for booze")
   [/\b(want|wish|like|ready|here|eager)\s+to\s+fight\b(?!\s+(the|a|an|that|this|him|her|them|with|against|some|every|his|my|your)\b)/, 'guard'],
-  [/\bguard|towns?guard|\bjail[eo]r|\bgaoler|turnkey|dungeon\s*(keeper|master|guard)|carcerier|secondin|\b(flag|standard|banner)\s*bearer|watchman|soldier|\bsol+[ie]+d[ie]*e?r|soilder|\bsolder\b|guardia|soldato|\bg+a+u+r+d|\bgard\b|\bgarde\b|\bgurds?\b|\bscout|police|polizi|sergea?nt|sarg[ea]nt|militi?a\b|\bsentry|sentinel/, 'guard'],
+  [/\bguard|towns?guard|\bjail[eo]r|\bgaoler|turnkey|dungeon\s*(keeper|master|guard)|carcerier|secondin|\b(flag|standard|banner)\s*(bearer|holder)|watchman|soldier|\bsol+[ie]+d[ie]*e?r|soilder|\bsolder\b|guardia|soldato|\bg+a+u+r+d|\bgard\b|\bgarde\b|\bgurds?\b|\bscout|police|polizi|sergea?nt|sarg[ea]nt|militi?a\b|\bsentry|sentinel/, 'guard'],
   // (owner 2026-11-17, from the comments of 2026-11-15/16: "garde", "gurd", "milita" are guards too)
   // owner 2026-11-04: a church named as a place ("nailing a paper on the church doors") asks for nothing
   [/(?<!\b(on|at|to|into|near|outside|inside|of|for)\s+(the\s+|a\s+|our\s+|my\s+|your\s+)?)(chapel|church|cathedral|cappella|chiesa)/, 'stonemason'],
@@ -85,7 +85,8 @@ const KEYWORDS = [
   [/\btanner|leather\s*worker|tannery|concia|cuoio/, 'tanner'],
   // no noble titles as jobs (owner): a lord or a landlord collects the taxes. "My lord", "my noble lord" and "signore" alone
   // are how people speak to the king, not a request (2026-10-29: "Hello my Lord, may I be a guard" made a tax collector)
-  [/tax\s*collector|\btax(man|es)?\b|esattore|gabellier|\btasse\b|\b(a|an|be|become)\s+(lord|noble(man|woman)?)\b|\bnoble(man|woman)\b|landlord|\bduke|\bbaron|\b(un|essere|diventare)\s+(nobile|signore)\b/, 'taxcollector'],
+  // (owner 2026-12-22: one's own taxes, or taxes paid and raised, are no request: a guard who said he pays his was made a tax collector)
+  [/tax\s*collector|\btaxman\b|(?<!\b(my|pay|pays|paid|paying|for\s+the|raise|raises|raised|raising|lower|lowers|lowering|owe|owes|dodge|evade)\s+((my|the|our|your|his|her|their|all|more|some|any)\s+){0,2})\btax(es)?\b|esattore|gabellier|\btasse\b|\b(a|an|be|become)\s+(lord|noble(man|woman)?)\b|\bnoble(man|woman)\b|landlord|\bduke|\bbaron|\b(un|essere|diventare)\s+(nobile|signore)\b/, 'taxcollector'],
   [/tailor|seamstress|dressmaker|\bsew|sarto|sarta|\bcucir/, 'tailor'],
   [/\bpotter|pottery|\bclay\b|vasaio|ceramic|argilla/, 'potter'],
   [/cobbler|shoe\s*maker|\bshoes?\b|calzolai|scarpe/, 'cobbler'],
@@ -179,7 +180,18 @@ const NOT_ASKED = new RegExp([
   // owner 2026-12-16, from the comments on day 61 (paraphrased): food brought to others ("I'd like to take the miners some fresh
   // loaves and bring them bread" made a farmer a baker)
   /\b(bring|brings|bringing|brought|deliver|delivering|share|sharing|eat|eating)\s+((the\s+|our\s+|your\s+|my\s+)?\w+\s+(?=some|more|fresh|warm|hot))?((them|some|the|a|an|my|our|more|fresh|warm|hot|good)\s+){0,3}$/.source,
+  // owner 2026-12-22, from the comments on days 66-67 (paraphrased): comparing oneself with someone ("I have more than the tax
+  // collector"), giving someone something ("hands gold to the tax collector"), wondering who will be the best ("who will be the
+  // finest craftsman"), one's fellows, and others counted ("a quarrel between the next two citizens")
+  /\b(than|(more|less|better|richer)\s+(\w+\s+)?then)\s+(the|our|your|any|some)\s+(\w+\s+)?$/.source,
+  /\b(give|gives|gave|giving|pay|pays|paid|paying|donate|donates|donated|donating|hand|hands|handed|handing)\s+[^.!?]*\bto\s+(the|our|your|a)\s+(\w+\s+)?$/.source,
+  /\bwho\s*('ll|\s+will|\s+is|\s+shall|\s+would)\s+(be|become|win)\s+[^.!?]*$/.source,
+  /\b(my|our)\s+fellow\s+$/.source,
+  /\b(between|among|amongst)\s+(the\s+|our\s+)?((next|first|last|other|two|three|new)\s+){1,3}(\w+\s+)?$/.source,
 ].join('|'));
+// owner 2026-12-22, the same comments: a job the writer says they do not have ("I will only watch, I'm not a craftsman" made a
+// prisoner a carpenter); "I'm not a guard yet" and "why am I not a guard" still ask for it
+const NOT_ONE = /(?<!\bwhy\s)\b(i'?m|i\s+am)\s+not\s+(really\s+)?(a|an|the)\s+$/, NOT_YET = /^[\w-]*\s*(yet\b|any\s*more\b|\?)/;
 // owner 2026-11-17: nor are the people one leads ("I will lead the peasants' militia" made a merchant a peasant: the militia is
 // the request); leading guards still asks for a guard
 const LED = /\b(lead|leading|command|commanding|rally|rallying|gather)\s+(the\s+|my\s+|our\s+|your\s+|all\s+the\s+)?$/;
@@ -262,6 +274,7 @@ export function wantsFromText(text) {
       if (WISH.test(t.slice(Math.max(0, m.index - 60), m.index)) || ARRIVES.test(t.slice(m.index))) continue;
       if (NOW_BEFORE.test(t.slice(Math.max(0, m.index - 20), m.index)) && NOW_AFTER.test(t.slice(m.index))) continue;
       if (NOT_ASKED.test(t.slice(Math.max(0, m.index - 50), m.index)) && !JOB_AFTER.test(t.slice(m.index))) continue;
+      if (NOT_ONE.test(t.slice(Math.max(0, m.index - 30), m.index)) && !NOT_YET.test(t.slice(m.index + m[0].length))) continue;
       if (YOUR_SERVICES.test(t) && CALLED.test(t.slice(m.index)) && /(^|[.!?]\s*)((hey|hello|oh|dear|you|the|my)\s+)*$/.test(t.slice(0, m.index))) continue;
       if (job !== 'guard' && LED.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
       if (NOT_MINE.test(t.slice(m.index + m[0].length)) || TAKEN.test(t.slice(m.index + m[0].length)) || (job === 'prisoner' && OTHERS.test(t.slice(m.index)) && !ONE_OF.test(t.slice(Math.max(0, m.index - 30), m.index)))) continue;
@@ -369,6 +382,8 @@ const COMPLAINT_RE = new RegExp([
   /\bhow\s+(do|can|could|would)\s+i\s+(see|find|know|tell|check)\s+(who|where|which|what|if)\b/, /\bwho\s+am\s+i\b/, /\bwhich\s+(one|villager)\s+(am\s+i|is\s+(me|mine))\b/,
   /\bw[ha]{1,3}t\s+ab[ou]{1,2}t\s+me+\b/, /\bnever (got|had|received) (my|a) (job|villager|name|role)\b/, /\bstill wait(ing)? for (an? |my )?(employment|job|work|position|role|villager)\b/,
   /\bhave i (become|been made|been given|got|gotten)\b/, /\b(unsure|not sure|wondering)\s+(if|whether)\s+i\s+(have|am|got|was|'?m)\b/,
+  // (owner 2026-12-22: a misspelt "where am I", never having shown up, a drawn-out "me please")
+  /\bwere\s+am\s+i\b(?=[^.!?]{0,3}($|[.!?]|\bi'?m\b))/, /\b(don'?t think|haven'?t|have not|never)\s+(i'?ve\s+|i\s+have\s+|i\s+)?(ever\s+)?(shown|showed)\s+up\b/, /^\W*me+\W+(pl+[sz]+|please)\W*$/,
   /\bwhere\s+(am i|is my|'?s my|are my)\b/, /\bwhere'?s my\b/, /\bwhere('?s| is| was) (me|i)\b/,
   /\bi'?m not (in|there|on)\b/, /\bi (wasn'?t|was not|am not) (in|shown|on)\b/, /\bnot (in )?(the|this) (video|short)\b/,
   // (owner 2026-12-08, from the comments of day 52: "I wasn't there" said of the story's event is no complaint; alone, or "in
@@ -409,6 +424,8 @@ const REBEL_RE = new RegExp([
   // WHO WILL JOIN ME" was 300 characters long)
   String.raw`\b(rebel|rebels|rebellion|revolution|revolt|uprising)\b[\s\S]{0,1000}\bwho\s+(will|shall|wants\s+to|is\s+going\s+to)\s+join\s+(me|us)\b`,
   String.raw`\b(lay|lays|laid|lain|laying|put|set)\s+siege\s+(to|on)\s+${KING}\b`,
+  // (owner 2026-12-22: the rebel's speech that never says the word: freedom from the kingdom's chains, victory over it)
+  String.raw`\bvictory over ${KING}\b`, String.raw`\bfree(d|dom)?\s+from\s+the\s+(shackles|chains|tyranny|rule|grip|clutches)\s+of\s+${KING}\b`,
   /\b(uccidere|uccido|ammazzare|ammazzo|rovesciare|rovescio|detronizzare|spodestare|tradire)\s+(il |del )?re\b/.source,
   /\babbasso (il )?re\b/.source, /\b(rivoluzione|ribellione|rivolta|ribelle|ribelli|colpo di stato|tradimento|traditore)\b/.source,
 ].join('|'), 'i');
@@ -417,7 +434,9 @@ const REBEL_RE = new RegExp([
 // for the games at the Tournament Ground (simulate.js, stories.js); a plain "join" ("can I join the army") does not.
 // Owner 2026-11-23: "join!" counts too (the voice said "type join!", and many wrote the mark after the word)
 // Owner 2026-11-24: "! join" with a space counts too, but not a sentence ending in "!" before it ("Great video! Join the rebels")
-const JOIN_RE = /!join\b|(?<![\p{L}\p{N}])! join\b|\bjoin ?!/iu;
+// Owner 2026-12-22: the mark alone, or the mark, a space and other words ("!", "! I want to win") counts too: the caption of the contest's
+// call (2026-12-20) showed "exclamation mark" and four people wrote just that; never another command or a vote ("! give", "! A")
+const JOIN_RE = /!join\b|(?<![\p{L}\p{N}])! join\b|\bjoin ?!|^\s*!\s*$|^\s*!\s+(?!\s|join|(?:vote|give|buy|upgrade|answer|trade|fight|north|east|south|west|[ab12])(?![\p{L}\p{N}]))/iu;
 
 // owner 2026-12-01, the coin shop: "!give" gives gold to the Treasury (owner 2026-12-02: 1 gold, whatever number follows:
 // people start with 100 and could fund a building in a day; nothing of the comment is kept), "!buy sign" buys a sign with

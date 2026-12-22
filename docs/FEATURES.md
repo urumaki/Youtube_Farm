@@ -1258,6 +1258,14 @@ Add new owner decisions here.
   (`visit.js`: the sheaf went through the guest's head). Tests: "villagers introduced today" (`tests/sim.test.js`), "the
   worn pieces go on the rig" (`tests/levels.test.js`); `npm run render -- --real --subs N --gallery
   "farmer:hoe+tailor:visit,miller+farmer:grain,guard@1:walls" --gallery-times 1.5,2.1,2.6` and `--stills 23`.
+- From a look at the comments on days 65-67 (owner 2026-12-22): five villagers had been given a job they never asked for, set right by
+  hand (state/, both files): The_Knight_Of_Dice and Clunkiesttunic0 guards again, DiesAlotol a hunter, 12etsgfs a prisoner, MrHappyYeti
+  with no job of their own choosing. No longer a request (`requests.js`): one's own taxes, or taxes paid and raised; someone one compares
+  oneself with ("more than the..."); someone one gives something to; "who will be the..."; "my fellow..."; "the next two...";
+  "I'm not a..." (but "not a guard yet" and "why am I not a guard" still ask). A banner holder is a guard. The mark alone ("!", or the
+  mark, a space and other words) enters an open event as "!join" does: on 2026-12-20 the caption showed "exclamation mark" and four
+  people wrote just that. A rebel's speech that never says "rebel" is one; a misspelt "where am I" is a complaint. Checked against the
+  channel's 3,778 comments, old parser and new. Test: `requests: taxes paid` in `tests/sim.test.js`.
 - From a look at day 61's video and its comments (owner 2026-12-16):
   - The hunt: two viewers asked how the hunter could miss from there. The arrow hits and stays in the animal, which goes down
     (`work.js`, `case 'stag'`); the cycle no longer starts again inside the shot; the camera stands over the hunter's shoulder

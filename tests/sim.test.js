@@ -2631,3 +2631,23 @@ test('requests: bread for others, a trade called out to, a cleric, an arsonist (
   assert.deepEqual(wantsFromText('I want to be a cleric or maybe an outlaw'), ['priest', 'prisoner']);
   assert.deepEqual(wantsFromText('may I be an arsonist'), ['prisoner']);
 });
+
+test('requests: taxes paid, someone else compared, given to or wondered about, a job one does not have; the mark alone enters (owner 2026-12-22, comments of days 66-67 paraphrased)', async () => {
+  const { wantsFromText, joinFromText, voteFromText, giveFromText, complainsFromText, rebelFromText } = await import('../src/sim/requests.js');
+  for (const t of ["I am glad, I have more gold than the tax collector, and I always pay my taxes", 'I am so happy, I own more then the tax collector', 'hands 20 gold to the tax collector, please take it for the taxes',
+    "I will only watch, since I'm not a craftsman", 'I shall look on. Who will be the finest craftsman of the realm?', 'I will start a quarrel between the next two citizens who arrive',
+    'I would thank my fellow craftsmen']) assert.deepEqual(wantsFromText(t), [], t);
+  assert.deepEqual(wantsFromText('can I collect the taxes'), ['taxcollector']);
+  assert.deepEqual(wantsFromText('I want to be a tax collector'), ['taxcollector']);
+  assert.deepEqual(wantsFromText("I'm not a guard, I want to be a baker"), ['baker']);
+  assert.deepEqual(wantsFromText('why am I not a guard'), ['guard']);
+  assert.deepEqual(wantsFromText("I'm not a guard yet"), ['guard']);
+  assert.deepEqual(wantsFromText('make me the banner holder'), ['guard']);
+  for (const t of ['!', ' ! ', '! I want to win']) assert.ok(joinFromText(t), t);
+  for (const t of ['! give', '! upgrade', '! vote A', '! A', '! north', 'Great video!', 'Wow! nice', '!!!', '!give']) assert.ok(!joinFromText(t), t);
+  assert.equal(voteFromText('! A'), 'a');
+  assert.equal(giveFromText('! give'), 1);
+  assert.ok(complainsFromText('meee plsss') && complainsFromText('were am i') && complainsFromText("I don't think I've shown up"));
+  assert.ok(!complainsFromText('were am I to go, I would sail'));
+  assert.ok(rebelFromText('free from the shackles of the kingdom, join me') && rebelFromText('we shall have victory over the kingdom'));
+});
