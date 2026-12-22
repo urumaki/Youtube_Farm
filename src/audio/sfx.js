@@ -479,6 +479,7 @@ export const SCENES = {
   ev_bell_raise: [['creak', 0.5], ['chatter', 0.4], ['cheer', 0.3]],
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
+  ev_payday: [['chatter', 0.45], ['cheer', 0.3]], // owner 2026-12-22 (the coins are synced hits)
   ev_news: [['fanfare', 0.35], ['chatter', 0.35], ['water', 0.25]], // owner 2026-12-08: news from the kingdom
   ev_seastorm: [['rain', 0.7], ['thunder', 0.5], ['bell', 0.3]], ev_lastvoyage: [['water', 0.4], ['oars', 0.4], ['birds', 0.2]], // owner 2026-12-14
   ev_sleepyguard: [['fire', 0.25], ['water', 0.5]], ev_siege: [['hooves', 0.3], ['thud', 0.6], ['chatter', 0.4]], // owner 2026-12-14
@@ -765,6 +766,11 @@ function hit(kind, r) {
     noiseBurst(o, 0, 0.22, 0.9, r, [new Biquad('bp', 900, 0.5)]);
     noiseBurst(o, Math.round(0.12 * RATE), 0.22, 0.35, r, [new Biquad('bp', 2400, 0.8)]);
     modes(o, 0, [[r.float(80, 110), 0.5, 0.07]], 0.5, r);
+  } else if (kind === 'coins') { // coins falling on coins (owner 2026-12-22): a few small bright rings, one after the other
+    for (let k = 0, at = 0; k < 4; k++, at += r.float(0.02, 0.055)) {
+      const f = r.float(3300, 5200);
+      modes(o, Math.round(at * RATE), [[f, 0.4, 0.07], [f * 1.51, 0.25, 0.045], [f * 2.3, 0.12, 0.02]], 0.45, r);
+    }
   } else if (kind === 'chisel') {
     modes(o, 0, [[r.float(2100, 2600), 0.4, 0.03], [r.float(5200, 6000), 0.2, 0.015]], 0.5, r);
     noiseBurst(o, 0, 0.015, 0.4, r, [new Biquad('hp', 2500)]);

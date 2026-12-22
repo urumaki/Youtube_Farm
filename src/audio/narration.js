@@ -190,6 +190,10 @@ const L = {
     bell_raise: ['Heave! The new bell is hauled up into the bell tower.', 'Everyone on the rope: up goes the new bell!'],
     fogboat: ['A fisherman is lost in the fog! The villagers light a beacon on the pier.', 'Thick fog on the river: a fire and a bell guide the fisherman home!'],
     census: [(e) => `The census! The clerk counts every villager: ${(e.count || 0).toLocaleString('en-US')} in all.`, (e) => `Line up for the census! The kingdom counts ${(e.count || 0).toLocaleString('en-US')} villagers.`],
+    // owner 2026-12-22: payday, the richest five
+    payday: ['Payday! Ten gold for every video you comment on. And the richest of us all? Look at that pile!',
+      'The purses are out! Every comment made you richer, and this sack just keeps pouring!',
+      'Gold for everyone who comments! Five sacks, five fortunes, and one of them will not stop!'],
     // owner 2026-11-17: the brawl in the tavern (11 s shot)
     brawl: ['A brawl in the tavern! Fists swing, tankards fly, a stool smashes... until the guards burst in. Now they fix it all, and the innkeeper is furious!',
       'Chaos in the tavern! Swings, misses, flying tankards... then the guards walk in. Time to mend the table, while the innkeeper fumes!'],

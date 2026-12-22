@@ -1258,6 +1258,15 @@ Add new owner decisions here.
   (`visit.js`: the sheaf went through the guest's head). Tests: "villagers introduced today" (`tests/sim.test.js`), "the
   worn pieces go on the rig" (`tests/levels.test.js`); `npm run render -- --real --subs N --gallery
   "farmer:hoe+tailor:visit,miller+farmer:grain,guard@1:walls" --gallery-times 1.5,2.1,2.6` and `--stills 23`.
+- Payday (owner 2026-12-22: "fai 3", the third of the scenes proposed from the comments, which ask every day for "my gold" and how much
+  they have; story `payday`, `stories/payday.js`, `draft` until the owner approves it). In front of the Counting House a named tax
+  collector hands purses over a table to the five villagers who wrote last; the third one's is so heavy that it pulls them down, and they
+  drag it off on a rope. Then the five with the most gold (`richest` in `stories.js`, from `state.coins`) empty a sack each, the fifth
+  first; the richest one's does not stop and the heap lifts them over everybody, while the others hold their heads. The gold shown is
+  what each has: nobody is paid for being in it. In two parts (`split.js`): the pay opens the video ("Who is the richest of us all?"),
+  the five come near 20 s. From 250 subscribers, with the Counting House and five commenters, at most every 21 days. The coins are synced
+  hits (`coins` in `sfx.js`). Test: `npm run render -- --real --subs N --story payday --stills 2.9,3.6,17,20.6`; "payday" in
+  `tests/split.test.js`.
 - From a look at the comments on days 65-67 (owner 2026-12-22): five villagers had been given a job they never asked for, set right by
   hand (state/, both files): The_Knight_Of_Dice and Clunkiesttunic0 guards again, DiesAlotol a hunter, 12etsgfs a prisoner, MrHappyYeti
   with no job of their own choosing. No longer a request (`requests.js`): one's own taxes, or taxes paid and raised; someone one compares

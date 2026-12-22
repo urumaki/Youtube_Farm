@@ -33,6 +33,7 @@ import { buildShip } from './ship.js';
 import { buildBell } from './bell.js';
 import { buildFogBoat } from './fogboat.js';
 import { buildCensus } from './census.js';
+import { buildPayday } from './payday.js';
 import { buildNews } from './news.js';
 import { buildPies } from './pies.js';
 import { buildRegatta } from './regatta.js';
@@ -70,7 +71,7 @@ const BUILDERS = {
   fire: buildFire, rebuild: buildRebuild, wolves: buildWolves, storm: buildStorm, royal: buildRoyal, pig: buildPig, archery: buildArchery, flood: buildFlood, newyear: buildNewYear,
   tourney: buildTourney, martinmas: buildMartinmas, christmas: buildChristmas, proclaim: buildProclaim, bigfish: buildBigFish,
   chicken: buildChicken, windmill: buildWindmill, tugofwar: buildTugOfWar, haycart: buildHayCart, snowballs: buildSnowballs,
-  rebel: buildRebel, race: buildJoust, joust: buildJoust, ship: buildShip, bell: buildBell, fogboat: buildFogBoat, census: buildCensus, pies: buildPies, regatta: buildRegatta,
+  rebel: buildRebel, race: buildJoust, joust: buildJoust, ship: buildShip, bell: buildBell, fogboat: buildFogBoat, census: buildCensus, payday: buildPayday, pies: buildPies, regatta: buildRegatta,
   decree: buildDecree, treasury: buildTreasuryDecree, raid: buildRaid, // the raid: one scene per shot (story.shot, raid.js)
   dayinlife: buildDayInLife, // a villager's day: one scene per shot too (dayinlife.js)
   escape: buildEscape, eclipse: buildEclipse,

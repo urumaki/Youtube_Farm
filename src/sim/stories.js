@@ -13,7 +13,7 @@ import { wallLayout, insideWall2 } from './wall.js';
 import { RIDDLES, RIDDLE } from './riddles.js';
 import { VOTES, VOTE, voteWinner } from './votes.js';
 import { timelapseDay } from './featured.js';
-import { grant } from './coins.js';
+import { grant, goldOf } from './coins.js';
 import { ZONES, MILES_PER_ZONE, discover, openDirections, withExplore } from './explore.js';
 import { HAPPENING, CAMP_STRENGTH, LOOT, beginHappening, dueHappening, endHappening } from './happenings.js';
 
@@ -164,6 +164,10 @@ export const STORIES = {
   // (first the commenters who asked for one in the last 14 days, `brawlDay`) argue, then fight in slow motion while named
   // drinkers throw a tankard and a stool; the guards burst in, everyone freezes, and the two mend the broken table and sweep
   // up while the innkeeper fumes. Comic: every swing misses, nobody gets hurt. Much likelier while someone has asked
+  // owner 2026-12-22, payday at the Counting House (stories/payday.js): the villagers whose commenters wrote last are handed their
+  // purses, then the five with the most gold (coins.js) empty their sacks, the richest last. Nothing is paid for it: the gold
+  // shown is what each has. `draft` until the owner approves it
+  payday: { minPop: 250, cooldown: 21, weight: 3, draft: true, needs: (s) => built(s, 'counting_house') && richest(s, 5).length === 5 },
   brawl: { minPop: 50, cooldown: 12, weight: (s) => (brawlersWaiting(s).length ? 8 : 2), needs: (s) => built(s, 'tavern') && namedVillagers(s).length >= 2 },
   // a pie eating contest in the tavern: three named villagers, stacks of pies, one winner. Owner 2026-12-14: two days, as
   // mob football: the crier calls for eaters ('announce', anyone named enters with "!join", `state.eventEntrants`), then
@@ -437,6 +441,12 @@ function namedVillagers(state) {
     .sort((a, b) => active(b) - active(a) || (active(a) && (cast(a) - cast(b) || seen(b) - seen(a))) || b.day - a.day || a.id - b.id);
 }
 
+/** The `n` named villagers with the most gold, the richest first (the one named earlier when they have the same). */
+function richest(state, n) {
+  return namedVillagers(state).filter((v) => state.names[v.id].author).map((v) => ({ ...v, gold: goldOf(state, state.names[v.id].author) }))
+    .sort((a, b) => b.gold - a.gold || a.day - b.day || a.id - b.id).slice(0, n);
+}
+
 /** Remember who was in today's story (every named villager in it, its crowds and roles), for the casts of the next days. */
 export function markCast(state, story) {
   if (!story) return;
@@ -708,6 +718,15 @@ const BUILD = {
     const clerk = roleCast(state, r, ['taxcollector', 'reeve', 'teacher', 'philosopher'], 1)[0] || null;
     const queue = roleCast(state, r, Object.keys(JOB_COUNT(state)), 5, clerk ? [clerk] : []);
     return { clerk, count: state.subscriberCount, cast: [...(clerk ? [clerk] : []), ...queue] };
+  },
+  payday(state, r) {
+    // the five richest, who are not in the queue; the collector (a named tax collector when there is one), five in the queue
+    const rich = richest(state, 5);
+    if (!rich.length) return null;
+    const collector = roleCast(state, r, ['taxcollector', 'reeve'], 1, rich)[0] || null;
+    const taken = [...rich, ...(collector ? [collector] : [])];
+    const queue = namedVillagers(state).filter((v) => !taken.some((x) => x.id === v.id)).slice(0, 5);
+    return { collector, queue, rich, cast: [...taken, ...queue] };
   },
   brawl(state, r) {
     // the two who fight: the commenters who asked first (the newest request first), then named villagers drawn among the

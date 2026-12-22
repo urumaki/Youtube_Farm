@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { makePlan } from '../src/render/scene/timeline.js';
 import { SPLIT, splitOf, partU, sceneClock, partTimes } from '../src/render/scene/split.js';
-import { STORIES } from '../src/sim/stories.js';
+import { STORIES, storyFor } from '../src/sim/stories.js';
 import { setProblem, paceOn, PACE_FROM } from '../src/sim/problem.js';
 import { buildScript, sentenceAnchors, spokenLength, STORY_CUES } from '../src/audio/narration.js';
 import { captionPhrases } from '../src/audio/tts/index.js';
@@ -130,4 +130,24 @@ test('the caption shows what to type', () => {
   assert.equal(say('A mark on the wall.'), 'A mark on the wall.');
   const { state, diff, cues } = day({ story: { id: 'race', step: 'announce', nth: 0, cast: [] } });
   assert.ok(!/in front/.test(buildScript(state, diff, { shots: cues }).text));
+});
+
+test('payday (owner 2026-12-22): the five with the most gold, never paid for it, nobody twice; told in two parts', () => {
+  const jobs = ['taxcollector', 'guard', 'farmer', 'baker', 'hunter', 'judge', 'merchant', 'miller', 'sailor', 'priest', 'bard', 'cook'];
+  const s = {
+    seed: 'pay', date: '2026-12-23', day: 69, subscriberCount: 3270, weather: 'clear', storyLog: {}, houses: [], buildings: [{ id: 'counting_house', status: 'done' }],
+    villagers: jobs.map((job, id) => ({ id, job })), names: Object.fromEntries(jobs.map((_, id) => [id, { name: `V${id}`, author: `a${id}`, day: 1 + id, seenDay: 60 + (id % 5) }])),
+    coins: Object.fromEntries([[1, 300], [2, 90], [3, 500], [4, 210], [5, 210], [6, 340]].map(([id, gold]) => [`a${id}`, { gold, videos: [] }])),
+  };
+  const coins = JSON.stringify(s.coins), story = storyFor(s, 'payday');
+  assert.deepEqual(story.rich.map((c) => [c.id, c.gold]), [[3, 500], [6, 340], [1, 300], [4, 210], [5, 210]], 'the richest first; the same gold: the one named earlier');
+  assert.equal(JSON.stringify(s.coins), coins, 'no gold is given');
+  assert.equal(story.collector.job, 'taxcollector');
+  assert.equal(new Set(story.cast.map((c) => c.id)).size, story.cast.length);
+  assert.equal(story.queue.length, 5);
+  assert.ok(STORIES.payday.needs(s) && !STORIES.payday.needs({ ...s, buildings: [] }));
+  assert.ok(!STORIES.payday.needs({ ...s, names: Object.fromEntries(Object.entries(s.names).slice(0, 4)) }), 'five with gold, or no payday');
+  const { targets } = day({ story });
+  assert.deepEqual(targets.filter((t) => t.kind === 'event').map((t) => t.part), ['a', 'b']);
+  full(targets);
 });

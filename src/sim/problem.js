@@ -57,6 +57,7 @@ export const STORY_PROBLEMS = {
   'bell:pour': 'One mistake, and the bell is ruined!', 'bell:cool': 'Will the new bell even ring?', 'bell:raise': 'Do not let go of that rope!',
   fogboat: 'A fisherman is lost in the fog!',
   census: 'How many of us are there?',
+  payday: 'Who is the richest of us all?', // owner 2026-12-22
   brawl: 'A fight in the tavern!',
   'pies:announce': 'Who is hungry enough for this?', 'pies:contest': 'Who can finish all these pies?',
   regatta: 'Three boats. Only one can win.',

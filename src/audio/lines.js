@@ -295,6 +295,7 @@ export const PAYOFF = {
   bell_raise: ['Listen: the new bell rings out!', 'Everyone will hear it now!'],
   fogboat: ['And the fisherman? Home and dry.', 'Home, by the light of a fire.'],
   census: ['And the clerk? Still counting.', 'Everybody counted. Probably.'],
+  payday: ['Comment tomorrow, and your pile grows.', 'Ten gold a video. It adds up!', 'Next time, that pile could be yours.'], // owner 2026-12-22
   news: ['More news soon, from every corner of the kingdom.', 'And the news? Spreading round the tavern already.'],
   brawl: ['And the innkeeper? Still furious.', 'The table? Good as new. Almost.'],
   appletheft: ['Who took it? Nobody knows.', 'The thief is still out there.'],
