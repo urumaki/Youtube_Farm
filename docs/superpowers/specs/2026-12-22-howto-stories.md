@@ -1,10 +1,10 @@
-# "How it works" Shorts: ten texts waiting for the owner
+# "How it works" Shorts: ten texts, approved by the owner on 2026-12-22
 
 Owner 2026-12-22: the arrows episode must be the fletcher going through the different kinds of arrows; look things up online first, above all
 the history; at least ten stories, with a report of what each explains and its length before any render; after a render a subagent watches
 it for mistakes (movement, shapes) and scores how interesting it is from 1.00 to 10.00.
 Owner 2026-12-22, later: only what people commonly did, never something that happened once; best of all, habits of the past that make us
-wonder today why they did it. So the bakers' trial of 1327 and the arrow in the prince's face are out; leeches and bread plates are in.
+wonder today why they did it. So the bakers' trial of 1327 and the arrow in the prince's face are out; leeches and the two sleeps are in (bread plates were turned down too).
 
 With fake coins (41 s) and the owl (47 s), already in `src/sim/howto.js`, they are twelve. "arrows" replaces the episode of the same id.
 Lengths are estimates: words timed as in `src/howto.js`, corrected by the real voice of the first three (+8%). END follows each one.
@@ -34,17 +34,18 @@ Sources: Broadhead for large game, bodkin against mail, plate mostly holds: [arr
 
 Sources: Carbon from charcoal, quench judged by colour: [Tricks of Smiths](https://www.tf.uni-kiel.de/matwis/amat/iss/kap_b/illustr/sb_1_1.html), [How were swords made](https://thearma.org/essays/How_Were_Swords_Made.htm). Straw, purple, blue: [Tempering colours](https://www.westyorkssteel.com/technical-information/steel-heat-treatment/tempering-temperatures/).
 
-## plate (baker, about 41 s): Why did people use old bread as a plate?
-- `ask` (0.5) Why did people use old bread as a plate?
-- `teller` (0.4) You wash your plate. We could eat ours. Let me show you.
-- `old` (0.6) First, the bread must be old. Four days is perfect.
-- `fresh` (0.8) Fresh bread goes soft, and the sauce lands on your knees. Old bread stays firm, and drinks the sauce.
-- `cut` (0.7) So I cut it thick and flat, and the meat goes right on top. We call it a trencher.
-- `gate` (0.7) And after a feast? They say the plates, full of sauce, went to the poor at the gate. Or to the dogs.
-- `wood` (0.6) Later came plates of wood and metal. Stronger, yes. But try to eat one.
-- `joke` (1.4) No dishes to wash. And you call us strange?
+## sleep (crier, about 48 s): Why did people sleep twice every night?
+- `ask` (0.5) Why did people sleep twice every night?
+- `teller` (0.4) I walk these streets at night. And at midnight, I see candles in the windows.
+- `first` (0.6) Soon after dark, people went to bed. They called it the first sleep.
+- `wake` (0.7) Then, in the middle of the night, many of them woke up. And no, it was not my bell!
+- `busy` (0.8) They prayed, they talked, they fed the fire. Some even went to see the neighbours.
+- `second` (0.7) After a while, back to bed, for a second sleep, until the morning.
+- `debate` (0.6) Did everybody do it? Historians still argue. But the first sleep turns up in hundreds of old texts.
+- `lamps` (0.7) Then came better lamps, and later evenings. And slowly, two sleeps became one.
+- `joke` (1.5) So if you wake up at three in the morning, do not worry. You are just medieval.
 
-Sources: Stale bread as a plate, four days old, ordered from the baker (Menagier de Paris, 14th century): [Medieval Cookery](https://www.medievalcookery.com/notes/trenchers.html), [Trencher](https://en.wikipedia.org/wiki/Trencher_(tableware)). To the poor and the dogs: commonly told, thinly documented, so "they say". Wood and metal later: [London Museum](https://www.londonmuseum.org.uk/collections/v/object-30172/dish/).
+Sources: Roger Ekirch, more than 500 references to a first sleep, what people did between the two, lamps and the end of the habit: [Medievalists](https://www.medievalists.net/2023/11/sleep-middle-ages/), [review](https://pmc.ncbi.nlm.nih.gov/articles/PMC4763365). How common it was is disputed ([Boyce and Ekirch, Medical History](https://www.cambridge.org/core/product/B70D0BFF8E77CFB81A839E9B72240CF2/core-reader)): the text says so.
 
 ## arch (stonemason, about 44 s): Why does a stone arch not fall down?
 - `ask` (0.5) Why does a stone arch not fall down?

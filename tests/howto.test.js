@@ -12,10 +12,12 @@ import { JOBS } from '../src/sim/tiers.js';
 import { metadata } from '../src/publish/index.js';
 import { schedule } from '../src/audio/tts/index.js';
 
-const JOB_LIST = ['merchant', 'fletcher', 'hunter', 'merchant', 'baker'];
+const JOB_LIST = ['merchant', 'fletcher', 'hunter', 'merchant', 'baker', 'blacksmith', 'crier', 'stonemason', 'physician', 'miner', 'scholar', 'miller', 'guard'];
 const state = (o = {}) => ({ seed: 7, day: 100, date: '2027-01-31', villagers: JOB_LIST.map((job, id) => ({ id, job })), names: {
   0: { name: 'Old Merchant', author: 'a', day: 3, seenDay: 40 }, 1: { name: 'Fletch', author: 'b', day: 5, seenDay: 9 },
   2: { name: 'Woods', author: 'c', day: 5, seenDay: 9 }, 3: { name: 'New Merchant', author: 'd', day: 8, seenDay: 90 } }, ...o });
+// the synced sounds that exist (hit() in sfx.js): any other name would be silent
+const HIT_KINDS = new Set([...fs.readFileSync('src/audio/sfx.js', 'utf8').matchAll(/kind === '(\w+)'\) \{/g)].map((m) => m[1]));
 const READY = EPISODES.map((e) => ({ ...e, draft: false }));
 const many = Array.from({ length: 60 }, (_, i) => ({ ...READY[0], id: `x${i}` }));
 const plus = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
@@ -107,8 +109,10 @@ test('the voice sets the shots: each starts with its first word, after the pause
 test('the sets: every shot is there, plays to the end, and its camera and notes are real points', async () => {
   const { fakeMaterials } = await import('./helpers/scene.js');
   const { buildShots, play } = await import('../src/render/scene/howto/index.js');
+  const everyTrade = state({ names: Object.fromEntries(JOB_LIST.map((job, i) => [i, { name: `The ${job}`, author: `u${i}`, day: 1 }])) });
   for (const ep of EPISODES) {
-    const lines = voiceLines(ep), teller = tellerOf(state(), ep);
+    const lines = voiceLines(ep), teller = tellerOf(everyTrade, ep);
+    assert.ok(teller, ep.id);
     const shots = buildShots({ id: ep.id, teller, shots: planShots(ep, lines, estimatedTimes(lines)) }, { M: fakeMaterials(), seed: 7 });
     assert.equal(shots.length, ep.shots.length + 1);
     const ok = (v) => [v.x, v.y, v.z].every(Number.isFinite);
@@ -119,7 +123,7 @@ test('the sets: every shot is there, plays to the end, and its camera and notes 
       s.group.updateMatrixWorld(true);
       s.group.traverse((o) => { if (o.visible) assert.ok(o.matrixWorld.elements.every(Number.isFinite), `${ep.id} ${s.id} at ${u}`); });
     }
-    for (const s of shots) for (const [u] of s.hits?.(s.line, s.t1 - s.t0) || []) assert.ok(u >= 0 && u <= 1, `${ep.id} ${s.id}`);
+    for (const s of shots) for (const [u, kind] of s.hits?.(s.line, s.t1 - s.t0) || []) assert.ok(u >= 0 && u <= 1 && HIT_KINDS.has(kind), `${ep.id} ${s.id} ${u} ${kind}`);
     assert.ok(shots[0].id === 'ask' && shots.at(-1).id === 'end' && shots.some((s) => s.name), 'the teller has a name tag');
   }
 });

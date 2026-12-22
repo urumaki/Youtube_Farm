@@ -10,7 +10,7 @@ import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, woo
  * A bird flying toward +z, its body's middle at the origin, about 2 long and 5 across. Returns { g, head, pose(flap, fold, spread) }: flap the
  * angle of the wings (rad, up > 0), fold 0 open .. 1 shut against the body.
  */
-function bird(parent, { back, belly, wing, tipCol, dots = null, headR = 0.5, inner = 1.05, chord = 1.15, outer = 1.6, round = 1 }) {
+export function bird(parent, { back, belly, wing, tipCol, dots = null, headR = 0.5, inner = 1.05, chord = 1.15, outer = 1.6, round = 1 }) {
   const g = group(parent), m = (c, o) => std(c, { roughness: 0.95, side: THREE.DoubleSide, ...o });
   const Mb = m(back), Mu = m(belly), Mw = m(wing), Mt = m(tipCol), Md = dots && m(dots);
   mesh(new THREE.SphereGeometry(1, 28, 20).scale(0.44, 0.42, 0.95), Mb, g);
@@ -77,7 +77,7 @@ function owl(parent) {
   return { ...B, face };
 }
 
-function pigeon(parent) {
+export function pigeon(parent) {
   const B = bird(parent, { back: '#a39f9a', belly: '#c4bfb8', wing: '#8d8a88', tipCol: '#5f5d5e', headR: 0.27, inner: 0.85, chord: 0.85, outer: 1.5, round: 0 });
   B.head.position.set(0, 0.42, 1.12);
   mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.27, 0.3, 0.42), std('#4f7f78', { roughness: 0.35, metalness: 0.3 }), B.g, 0, 0.22, 0.85).rotation.x = -0.6; // the shining neck

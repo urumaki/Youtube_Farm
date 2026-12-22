@@ -7,8 +7,17 @@ import { createHowtoOverlay } from './overlay.js';
 import { buildCoins } from './coins.js';
 import { buildArrows } from './arrows.js';
 import { buildOwl } from './owl.js';
+import { buildSword } from './sword.js';
+import { buildArch } from './arch.js';
+import { buildLeech } from './leech.js';
+import { buildRock } from './rock.js';
+import { buildInk } from './ink.js';
+import { buildMill } from './mill.js';
+import { buildFalcon } from './falcon.js';
+import { buildStairs } from './stairs.js';
+import { buildSleep } from './sleep.js';
 
-export const BUILD = { coins: buildCoins, arrows: buildArrows, owl: buildOwl };
+export const BUILD = { coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep };
 const FPS = 30;
 
 /**

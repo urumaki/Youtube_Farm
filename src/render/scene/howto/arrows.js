@@ -1,10 +1,9 @@
-// "Why did archers carry different arrows?" (src/sim/howto.js, episode 'arrows'): the heads as tall as a man, a shirt of mail and a breastplate
-// in slow motion, two arrows followed in flight, and the goose who gave the feathers.
+// "Why did archers carry so many kinds of arrows?" (src/sim/howto.js, episode 'arrows'): the heads as tall as a man, a shirt of mail and a
+// breastplate in slow motion, a bowstring cut, the arrow that screams, the one that burns, and the one that cannot be shot back.
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
-import { goose } from '../levels4.js';
 import { rand01 } from '../../../sim/prng.js';
-import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, workshop, bigTable, wood, streams, burst, makeTeller, talk, note } from './kit.js';
+import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, workshop, bigTable, wood, streams, burst, blaze, puffs, rod, makeTeller, talk, note } from './kit.js';
 
 /** A broadhead, point up, its socket's foot at the origin: a flat blade with two barbs. About 2.6 tall. */
 function broadhead(steel, edge, parent) {
@@ -23,6 +22,51 @@ function bodkin(steel, edge, parent) {
 }
 /** The shaft under a head: down from the origin, `l` long. */
 const shaft = (M, parent, l = 6) => mesh(cylGeo(0.15, 0.15, l, 14).translate(0, -l / 2, 0), M.wood, parent);
+/** The heavy head of the horsemen: a fan as wide as a hand, its edge in front. About 1.9 tall. */
+function fanhead(steel, edge, parent) {
+  const g = group(parent), s = new THREE.Shape();
+  s.moveTo(-0.14, 0.7); s.quadraticCurveTo(-0.3, 1.3, -0.98, 1.72); s.quadraticCurveTo(0, 2.08, 0.98, 1.72); s.quadraticCurveTo(0.3, 1.3, 0.14, 0.7);
+  mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.05, bevelSegments: 1, curveSegments: 14 }).translate(0, 0, -0.015), steel, g);
+  mesh(cylGeo(0.12, 0.19, 0.95, 14).translate(0, 0.47, 0), edge, g);
+  return g;
+}
+/** The whistle: a hollow ball of bone with holes behind a small point. */
+function whistlehead(steel, bone, parent) {
+  const g = group(parent), hole = new THREE.MeshBasicMaterial({ color: '#120c07' });
+  mesh(new THREE.LatheGeometry([[0.17, 0], [0.24, 0.12], [0.5, 0.55], [0.55, 0.85], [0.42, 1.25], [0.2, 1.5], [0, 1.52]].map(([x, y]) => new THREE.Vector2(x, y)), 28), bone, g);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.6, h = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 18).rotateX(Math.PI / 2), hole, g, 0.485 * Math.sin(a), 1.07, 0.485 * Math.cos(a)); h.rotation.set(-0.32, a, 0, 'YXZ'); h.castShadow = false; }
+  mesh(new THREE.ConeGeometry(0.16, 0.8, 4).translate(0, 1.85, 0), steel, g);
+  return g;
+}
+/** The fire arrow: a long point, a bag of powder tied behind it, a fuse out of the bag. */
+function firehead(steel, M, parent) {
+  const g = group(parent), linen = std('#8f7d58', { roughness: 1 }), cord = std('#5a452c', { roughness: 1 });
+  mesh(new THREE.ConeGeometry(0.17, 1.3, 4).translate(0, 2.35, 0), steel, g);
+  mesh(cylGeo(0.09, 0.12, 0.5, 10).translate(0, 1.6, 0), steel, g);
+  mesh(new THREE.LatheGeometry([[0.12, 0], [0.2, 0.08], [0.46, 0.45], [0.5, 0.8], [0.36, 1.2], [0.15, 1.42], [0.2, 1.52]].map(([x, y]) => new THREE.Vector2(x, y)), 24), linen, g);
+  for (const y of [0.08, 1.4]) mesh(new THREE.TorusGeometry(y > 1 ? 0.17 : 0.2, 0.035, 6, 20).rotateX(Math.PI / 2), cord, g, 0, y, 0);
+  const path = new THREE.CatmullRomCurve3([V(0.4, 0.95, 0.2), V(0.72, 0.75, 0.3), V(0.62, 0.3, 0.34), V(0.78, -0.1, 0.3), V(0.62, -0.5, 0.3)]);
+  const wick = mesh(new THREE.TubeGeometry(path, 30, 0.035, 6), cord, g);
+  return { g, fuse: (k) => { wick.geometry.setDrawRange(0, Math.ceil((1 - clamp01(k)) * 30) * 36); return path.getPointAt(Math.ceil((1 - clamp01(k)) * 30) / 30); } };
+}
+/** A bow standing up, its string to the right, the middle at the origin: pose(bend, x, y): the string's middle pulled to x, or cut when `cut` > 0. */
+function bow(M, parent, H = 2.5) {
+  const g = group(parent), N = 26, limbs = Array.from({ length: N }, () => rod(g, M.wood, 0.1, 10)), tips = [1, -1].map(() => mesh(new THREE.SphereGeometry(0.1, 10, 8), M.gear, g));
+  const grip = mesh(cylGeo(0.14, 0.14, 0.7, 14), M.clothRed, g), str = std('#e9dfc6', { roughness: 0.9 }), S = [rod(g, str, 0.028), rod(g, str, 0.028)], tails = [0, 1].map(() => Array.from({ length: 10 }, () => rod(g, str, 0.028)));
+  return { g, pose(bend, x = 0, y = 0, cut = 0, t = 0) {
+    const h = H * (1.06 - 0.09 * bend), at = (k) => V(-1.15 * bend * (1 - (2 * k - 1) ** 2) - 0.0, lerp(-h, h, k), -0.27 * Math.sin(Math.PI * k));
+    for (let i = 0; i < N; i++) limbs[i].set(at(i / N), at((i + 1) / N));
+    tips[0].position.copy(at(1)); tips[1].position.copy(at(0)); grip.position.copy(at(0.5));
+    const top = V(0, h, 0), low = V(0, -h, 0), mid = V(x, y, 0);
+    S[0].m.visible = S[1].m.visible = !cut;
+    if (!cut) { S[0].set(top, mid); S[1].set(low, mid); }
+    tails.forEach((tl, j) => { // each half whips and then hangs from its end of the bow
+      const l = (h - (j ? -y : y)) / 10, from = (j ? low : top).clone(), die = Math.exp(-cut * 1.6);
+      let a = 0;
+      tl.forEach((r, i) => { r.m.visible = cut > 0; if (!cut) return; a = (i + 1) * 0.16 * Math.sin(cut * 13 - i * 0.55) * die; const down = j ? lerp(1, -1, ease(cut * 1.3)) : -1; const d = V(Math.sin(a) + (j ? 0.7 * (1 - Math.abs(down)) : 0), down * Math.cos(a), 0.1 * (j ? 1 : 0)).normalize(), to = from.clone().addScaledVector(d, l); if (to.y < -2.94) to.copy(from).add(V(l * 0.8, 0, l * 0.6)).setY(-2.94); r.set(from, to); from.copy(to); });
+    });
+  } };
+}
 
 /** An arrow of real proportions lying along +x, its middle at the origin: 3.6 long. */
 function arrow(M, steel, parent, { feathers = true } = {}) {
@@ -46,14 +90,10 @@ export function buildArrows({ M, teller }) {
   const set = (name) => (props[name] = group(table.g));
 
   // ---- the heads upright, turning under the lamp
-  const askS = set('ask'), a1 = group(askS, -1.15, 1.5, 0), a2 = group(askS, 1.15, 1.5, 0);
-  broadhead(steel, dark, a1); bodkin(steel, dark, a2); shaft(M, a1); shaft(M, a2);
+  const bone = std('#dccfae', { roughness: 0.7 }), askS = set('ask');
+  const row = [broadhead, bodkin, fanhead, (s, d, p) => whistlehead(s, bone, p), (s, d, p) => firehead(s, M, p).g].map((make, i) => { const g = group(askS, (i - 2) * 1.06, 1.5 + 0.5 * (i % 2), -0.35 * (i % 2)); make(steel, dark, g); shaft(M, g); g.scale.setScalar(0.72); return g; });
   const br = set('broad'), b1 = group(br, 0, 1.6, 0);
   broadhead(steel, dark, b1); shaft(M, b1);
-  const bo = set('bodkin'), k1 = group(bo, 0, 1.4, 0);
-  bodkin(steel, dark, k1); shaft(M, k1);
-  const glint = mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), bo);
-  glint.castShadow = false;
 
   // ---- the mail: rings linked row by row, a padded coat behind; the arrow comes from our side
   const flight = (parent) => { const g = group(parent), h = bodkin(steel, dark, g); shaft(M, h, 9); g.rotation.x = -Math.PI / 2; return g; }; // point toward -z, the socket's foot at the origin
@@ -101,15 +141,42 @@ export function buildArrows({ M, teller }) {
   scratch.rotation.set(0, 0.55, 0.14);
   scratch.castShadow = false;
 
-  // ---- in flight: we ride beside two arrows, the wood runs past
+  // ---- the string: an enemy's bow, and the wide head that comes past its wood
+  const sg = set('string'), BW = bow(M, group(sg, 0.55, 3.0, 0)), fan = group(sg), fh = fanhead(steel, dark, fan);
+  shaft(M, fh, 5);
+  fh.rotation.set(0, 1.0, -Math.PI / 2, 'ZYX'); // along +x, the blade across the string
+  fh.scale.setScalar(0.62);
+
+  // ---- the fire arrow in a roof of thatch
+  const fr = set('fire'), roof = group(fr, -0.1, 1.9, -0.4);
+  roof.rotation.z = -0.62;
+  for (let i = 0; i < 5; i++) mesh(boxGeo(1.25, 0.5, 5.2, 2), i % 2 ? M.thatch : M.hay, roof, -2.5 + i * 1.12, 0.1 - 0.05 * i + 0.02 * (i % 2), 0).rotation.z = 0.06;
+  for (let i = 0; i < 90; i++) { const s = mesh(cylGeo(0.018, 0.018, 0.9, 5).rotateZ(Math.PI / 2), M.hay, roof, -2.9 + 5.4 * rand01('thatch', i), 0.36, -2.4 + 4.8 * rand01('thatch', i, 'z')); s.rotation.y = 0.5 * (rand01('thatch', i, 'r') - 0.5); }
+  const fa = group(fr), FH = firehead(steel, M, fa);
+  shaft(M, FH.g, 4.5);
+  FH.g.rotation.z = 2.3; // point down to the left, square to the roof
+  FH.g.scale.setScalar(0.85);
+  const spark = mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff0b0' }), fr), spl = new THREE.PointLight('#ffb347', 0, 0, 2);
+  spark.castShadow = false; fr.add(spl);
+  const FIRE = V(0.25, 2.3, 0.2), burn = blaze(group(fr, FIRE.x, FIRE.y, FIRE.z), { spots: [[0, 0, 1.0], [0.55, 0.2, 0.75], [-0.5, -0.2, 0.8], [0.2, -0.6, 0.9], [0.9, -0.3, 0.6]], power: 90, light: V(0, 1.6, 1.4), key: 'thatchfire' });
+  const smoke = puffs(fr, { at: FIRE.clone().add(V(0, 1.4, -0.3)), n: 14, r: 0.5, size: 0.55, rise: 3.4, color: '#6d655c', opacity: 0.35, key: 'thatchsmoke' });
+
+  // ---- no nock: a ring on the string holds the pointed tail
+  const nk = set('nock'), NB = bow(M, group(nk, -0.45, 3.0, 0)), ring = mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 24).rotateY(Math.PI / 2), std('#c79a3a', { roughness: 0.35, metalness: 0.6, emissive: '#c79a3a', emissiveIntensity: 0.1 }), nk);
+  const na = group(nk), nb = group(na, -1.7, 0, 0); // the arrow lies along -x, its tail at the origin
+  mesh(cylGeo(0.075, 0.075, 3.1, 14).rotateZ(Math.PI / 2), M.wood, nb, -0.1, 0, 0);
+  mesh(new THREE.ConeGeometry(0.075, 0.4, 14).rotateZ(-Math.PI / 2), M.wood, nb, 1.63, 0, 0);
+  mesh(new THREE.ConeGeometry(0.13, 0.75, 4).rotateZ(Math.PI / 2), steel, nb, -1.95, 0, 0);
+  for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(1.2, 0.06); s.lineTo(1.3, 0.36); s.quadraticCurveTo(0.7, 0.36, 0.2, 0.06); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }), k ? M.clothIvory : M.clothRed, nb).rotation.x = (k * 2 * Math.PI) / 3; }
+
+  // ---- in flight: we ride beside the whistle, the wood runs past
   const air = new THREE.Group(), belt = [0, 1].map(() => { const g = wood(M, { r: 30, tufts: 0, key: 'belt', trees: Array.from({ length: 34 }, (_, i) => [i * 4.7 - 80 + 3 * rand01('belt', i), -20 - 26 * rand01('belt', i, 'z'), 7 + 5 * rand01('belt', i, 'h'), i % 3 ? 'oak' : 'fir']) }); air.add(g); return g; });
   belt[1].children[0].visible = false; // one ground is enough
-  const bare = arrow(M, steel, air, { feathers: false }), good = arrow(M, steel, air);
-  const AY = [7.7, 5.3], flow = streams(air, { lanes: 7, n: 5, len: 0.12, width: 0.05, color: '#ffffff', opacity: 0.75, path: (k, l) => {
-    const x = 4.2 - 8.4 * k, d = l - 3, near = Math.exp(-Math.pow((x + 1.3) / 0.75, 2)); // the air parts round the feathers and swirls behind them
-    const wake = clamp01((-1.6 - x) / 0.8);
-    return [x, AY[1] + d * 0.17 + Math.sign(d || 1) * 0.2 * near * (Math.abs(d) < 3 ? 1 : 0.4) + wake * 0.09 * Math.sin(x * 9 + l * 2), 0.32];
-  } });
+  const wh = group(air), wa = whistlehead(steel, bone, wh);
+  shaft(M, wa, 4.6); wa.rotation.z = -Math.PI / 2;
+  for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(-4.4, 0.1); s.lineTo(-4.55, 0.62); s.quadraticCurveTo(-3.6, 0.62, -2.9, 0.1); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }), k ? M.clothIvory : M.clothRed, wh).rotation.x = (k * 2 * Math.PI) / 3; }
+  const AY = 6.6, wind = streams(air, { lanes: 9, n: 4, len: 0.14, width: 0.055, color: '#ffffff', opacity: 0.8, path: (k, l) => { const x = 4 - 8 * k, d = l - 4, near = Math.exp(-(((x - 0.75) / 0.7) ** 2)), wake = clamp01((0.1 - x) / 0.8); return [x, AY + d * 0.16 + Math.sign(d || 1) * 0.42 * near * (Math.abs(d) < 3 ? 1 : 0.4) + wake * 0.1 * Math.sin(x * 11 + l * 2.2), 0.62]; } });
+  const cry = Array.from({ length: 6 }, () => { const m = mesh(new THREE.TorusGeometry(1, 0.035, 8, 44), new THREE.MeshBasicMaterial({ color: '#ffd35a', transparent: true, depthWrite: false }), air); m.castShadow = false; return m; });
 
   // ---- the fletcher's shop: arrows in barrels and on the wall, a goose who has not forgiven
   const shop = workshop(M, { dress(b, Z) {
@@ -124,41 +191,28 @@ export function buildArrows({ M, teller }) {
   for (let i = 0; i < 4; i++) { const a = mini(true); a.position.set(-0.45, shop.counter + 0.02, 0.62 + i * 0.05); a.rotation.y = 0.06 * (i - 1.5); }
   const plume = group(shop.g, 0.55, shop.counter + 0.01, 0.72);
   for (let i = 0; i < 6; i++) { const f = mesh(new THREE.SphereGeometry(0.1, 10, 6).scale(1, 0.08, 0.24), M.clothIvory, plume, 0.05 * (i % 3), 0.012 * i, 0.04 * (i % 2)); f.rotation.y = i * 1.3; }
-  const GO = goose(M);
-  GO.g.scale.setScalar(1.05);
-  shop.g.add(GO.g);
   const tag = () => shop.g.localToWorld(V(-0.05, 2.12, 0));
   const hold = (a, side, tilt = 0) => { P.root.updateWorldMatrix(true, true); shop.g.worldToLocal(P[side].hand.getWorldPosition(a.position)); a.position.z += 0.05; a.rotation.set(0, 0, Math.PI / 2 + tilt); };
   const near = move(V(0.35, 1.55, 4.3), V(0, 1.12, 0), V(0.12, 1.5, 3.75), V(0, 1.12, 0), 40);
 
   return {
     ask: {
-      group: table.g, phase: 0.2, radius: 9, cam: move(V(0.6, 3.4, 13.5), V(0, 2.2, 0), V(-0.3, 3.0, 11.6), V(0, 2.3, 0)),
-      update(t) { show('ask', t); a1.rotation.y = 0.35 + 0.9 * t; a2.rotation.y = -0.2 - 0.9 * t; },
+      group: table.g, phase: 0.2, radius: 9, cam: move(V(0.6, 3.6, 15.2), V(0, 2.3, 0), V(-0.3, 3.2, 13.4), V(0, 2.4, 0)),
+      update(t) { show('ask', t); row.forEach((g, i) => { g.rotation.y = 0.3 + (i % 2 ? -0.8 : 0.8) * t + i; }); },
     },
     teller: {
       group: shop.g, radius: 4, name: tag, cam: near,
       update(t, u) {
         const a = ramp(u, 0.02, 0.2), b = ramp(u, 0.35, 0.55);
         talk(P, t, { r: V(lerp(0.34, 0.42, a), lerp(1.0, 1.3, a), 0.46), l: V(-lerp(0.34, 0.42, b), lerp(1.0, 1.3, b), 0.46) });
-        GO.g.visible = false; hA.visible = hB.visible = true;
+        hA.visible = hB.visible = true;
         hold(hA, 'r', -0.1); hold(hB, 'l', 0.1);
       },
     },
     broad: {
       group: table.g, radius: 8, cam: move(V(1.6, 4.0, 9.6), V(0, 2.7, 0), V(0.2, 3.4, 7.6), V(0, 2.75, 0)),
       update(t, u) { show('broad', t); b1.rotation.y = 0.5 * Math.sin(t * 1.1) - 0.1; },
-      notes: [note('Two sharp edges', V(0.75, 3.1, 0.1), 0.3, 0.66), note('Wide cut', V(0, 2.1, 0.1), 0.68, 1, { down: true })],
-    },
-    bodkin: {
-      group: table.g, radius: 8, cam: move(V(-1.6, 3.8, 9.6), V(0, 2.5, 0), V(-0.2, 4.0, 7.0), V(0, 2.95, 0)),
-      update(t, u) {
-        show('bodkin', t);
-        k1.rotation.y = 0.8 * t;
-        const f = during(u, 0.62, 0.98, 0.1);
-        glint.visible = f > 0; glint.position.set(0, 4.31, 0); glint.scale.setScalar(f * (1.3 + 0.5 * Math.sin(t * 11)));
-      },
-      notes: [note('One tiny point', V(0, 4.35, 0), 0.62, 1)],
+      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.24, 0.52), note('Barbs hold it in', V(0.8, 2.15, 0.1), 0.56, 1, { down: true, kind: 'bad' })],
     },
     mail: {
       group: table.g, radius: 8, cam: move(V(3.6, 4.2, 8.6), V(-0.1, 2.6, 0.4), V(2.7, 3.5, 6.1), V(0, 2.6, 0)),
@@ -204,34 +258,79 @@ export function buildArrows({ M, teller }) {
       notes: [note('It slides off', V(0.7, 3.7, 0.6), 0.52, 1)],
       hits: () => [[0.4, 'anvil']],
     },
-    feathers: {
-      group: air, indoor: 0, phase: 0.12, radius: 14, cam: move(V(1.2, 6.2, 12.8), V(0, 5.6, 0), V(-0.6, 5.8, 11.4), V(-0.1, 5.5, 0), 44),
+    string: {
+      group: table.g, radius: 8, cam: move(V(1.4, 3.8, 12.4), V(0.1, 2.9, 0), V(0.5, 3.4, 10.4), V(0.2, 2.95, 0)),
+      update(t, u, line, d) {
+        show('string', t);
+        const at = 0.62, HIT = 0.55, len = 1.9 * 0.62, k = span(u, 0.18, at), x = u < at ? lerp(-7, HIT - len, k) : HIT - len + 5.5 * span(u, at, at + 0.3);
+        fan.position.set(x, 3.25, 0.56);
+        const cut = Math.max(0, (u - at) * d);
+        BW.pose(cut ? 1 - 0.62 * ease(Math.min(1, cut * 5)) + 0.1 * Math.sin(cut * 22) * Math.exp(-cut * 4) : 1, 0, 0.25, cut, t);
+      },
+      notes: [note('Wide and heavy', () => fan.position.clone().add(V(0.6, 0.1, 0)), 0.36, 0.58), note('No string, no bow', V(0.55, 5.6, 0), 0.7, 1, { kind: 'good', free: true })],
+      hits: () => [[0.62, 'axe']],
+    },
+    whistle: {
+      group: air, indoor: 0, phase: 0.12, radius: 14, cam: move(V(2.6, 7.4, 12.0), V(-0.4, 6.7, 0), V(1.2, 7.0, 10.4), V(-0.3, 6.7, 0), 44),
       update(t, u) {
         const L = 160, x = (t * 26) % L;
         belt[0].position.x = 80 - x; belt[1].position.x = 80 - x - (x > 80 ? -L : L) * 1;
-        const w = ramp(u, 0.1, 0.32), spin = Math.max(0, t - 0.6);
-        bare.position.set(0.1 - 0.5 * u + 0.2 * Math.sin(t * 2), AY[0] + 0.25 * Math.sin(t * 3.3) * w, 0);
-        bare.rotation.set(0, 0.5 * w * Math.sin(t * 3.1), w * (0.35 * Math.sin(spin * 4) - 2.1 * spin * ramp(u, 0.2, 0.45)));
-        good.position.set(0.15 + 0.08 * Math.sin(t * 1.4), AY[1] + 0.05 * Math.sin(t * 2.2), 0);
-        good.rotation.set(0, 0, 0.012 * Math.sin(t * 9));
-        flow.at(t, 0.9, ramp(u, 0.42, 0.55));
+        wh.position.set(0.1 + 0.06 * Math.sin(t * 1.4), AY + 0.05 * Math.sin(t * 2.2), 0); wh.rotation.set(t * 2.2, 0, 0.012 * Math.sin(t * 9));
+        wind.at(t, 0.8, 1);
+        const on = ramp(u, 0.26, 0.4);
+        cry.forEach((m, i) => { const k = (i / 6 + t * 0.6) % 1; m.visible = on > 0; m.position.set(0.9, AY, 0); m.scale.setScalar(0.5 + 2.4 * k); m.material.opacity = on * 0.85 * Math.min(1, k * 6) * (1 - k); });
       },
-      notes: [note('No feathers', () => V(0, AY[0] + 1.75, 0), 0.12, 1, { kind: 'bad', free: true }), note('Goose feathers', () => V(-0.3, AY[1] - 0.7, 0), 0.42, 1, { kind: 'good', down: true })],
+      notes: [note('Holes', () => V(1.1, AY + 0.5, 0.3), 0.08, 0.4), note('Attack!', () => V(0.6, AY + 2.4, 0), 0.68, 1, { kind: 'bad', free: true })],
     },
-    goose: {
-      group: shop.g, radius: 4, name: tag, cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.35, 1.5, 3.5), V(0.1, 1.14, 0), 40),
+    fire: {
+      group: table.g, radius: 8, cam: move(V(0.2, 5.4, 12.0), V(0.2, 2.4, 0), V(-0.2, 4.4, 9.6), V(0.2, 2.5, 0)),
       update(t, u) {
-        const inn = ramp(u, 0.28, 0.42), peck = u > 0.55 ? Math.pow(Math.max(0, Math.sin((u - 0.55) * 34)), 3) : 0, jump = ramp(u, 0.56, 0.62);
-        // the goose comes up at the end of the counter and goes for the hand with the feather
-        GO.g.visible = inn > 0;
-        GO.g.position.set(lerp(1.4, 0.72, inn), shop.counter - 0.02 + 0.35 * Math.sin(Math.PI * inn), 0.62);
-        GO.g.rotation.y = -Math.PI / 2;
-        GO.neck.rotation.set(0.1 + 1.0 * peck, 0.12 * Math.sin(t * 6), 0);
-        talk(P, t, { r: V(lerp(0.34, 0.1, jump), lerp(1.12, 1.5, jump), lerp(0.46, 0.4, jump)), l: V(-lerp(0.34, 0.2, jump), lerp(1.0, 1.45, jump), 0.4), on: 1 - jump, turn: 0.35 * jump, lean: -0.14 * jump });
-        P.root.position.set(-0.2 * jump, 0, -0.12 * jump);
-        hA.visible = true; hB.visible = false;
-        hold(hA, 'r', -0.1);
+        show('fire', t);
+        const at = 0.3, k = span(u, 0.04, at), dir = V(-Math.sin(2.3), Math.cos(2.3), 0), rest = V(0.1, 2.25, 0.2).addScaledVector(dir, -2.1);
+        const shake = u > at ? 0.04 * Math.exp(-(u - at) * 40) * Math.sin((u - at) * 300) : 0;
+        fa.position.copy(rest).addScaledVector(dir, -9 * (1 - k)); fa.rotation.z = shake;
+        const f = span(u, 0.06, 0.74), lit = u < 0.76;
+        fa.updateWorldMatrix(true, true);
+        spark.visible = lit; spark.position.copy(table.g.worldToLocal(FH.g.localToWorld(FH.fuse(f)))); spark.scale.setScalar(1 + 0.5 * Math.sin(t * 31));
+        spl.position.copy(spark.position).add(V(0, 0.2, 0.4)); spl.intensity = lit ? 1.4 + 0.5 * Math.sin(t * 27) : 0;
+        const b = ramp(u, 0.75, 0.86);
+        burn.at(t, b); smoke.at(t, b);
       },
+      notes: [note('Bag of powder', () => fa.position.clone().add(V(-0.75, 0.35, 0.3)), 0.34, 0.6), note('Slow fuse', () => spark.position.clone(), 0.61, 0.74, { down: true })],
+      hits: () => [[0.3, 'thud'], [0.76, 'splash']],
+    },
+    nock: {
+      group: table.g, radius: 8, cam: move(V(1.0, 3.7, 12.0), V(-0.1, 3.0, 0), V(0.3, 3.4, 10.6), V(0, 3.0, 0)),
+      update(t, u, line) {
+        show('nock', t);
+        const b = line(1), mine = u < b, w = span(u, 0, b), X = -0.45;
+        if (mine) { // the pointed tail goes into the ring; drawn, and gone
+          const inn = ramp(w, 0.18, 0.4), draw = ramp(w, 0.58, 0.8), shot = span(w, 0.88, 0.97), px = X + 1.15 * draw * (1 - (shot > 0 ? 1 : 0)) + (shot > 0 ? 0.12 * Math.sin(w * 160) * (1 - shot) : 0);
+          NB.pose(1 + 0.22 * draw * (shot > 0 ? 0 : 1), px - X, 0);
+          ring.visible = true; ring.position.set(px, 3, 0);
+          na.visible = shot < 1; na.position.set(px + 0.17 - 1.6 * (1 - inn) - 9 * shot, 3, 0); na.rotation.z = 0;
+        } else { // on their string there is no ring: the tail slips off it, and the arrow falls
+          const s = span(u, b, 1), inn = ramp(s, 0.02, 0.26), slip = ramp(s, 0.34, 0.5), fall = span(s, 0.46, 0.68);
+          NB.pose(1, 0.08 * inn * (1 - slip), 0);
+          ring.visible = false; na.visible = true;
+          na.position.set(X + 0.02 - 1.1 * (1 - inn) + 0.5 * slip, lerp(3, 0.12, fall * fall), 0.24 * slip + 0.5 * fall); na.rotation.z = -0.35 * slip * (1 - ease(fall * fall));
+        }
+      },
+      notes: [note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), 0.24, (l) => l(1) - 0.02), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l(1) + (1 - l(1)) * 0.36, 1, { kind: 'bad' })],
+      hits: (line) => [[line(1) * 0.88, 'axe'], [line(1) + (1 - line(1)) * 0.68, 'thud']],
+    },
+    joke: {
+      group: shop.g, radius: 4, name: tag, cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.3, 1.5, 3.6), V(0.05, 1.14, 0), 40),
+      update(t, u) {
+        // thrown by hand it goes nowhere; the goose looks after it
+        const wind = ramp(u, 0.06, 0.24), go = ramp(u, 0.26, 0.34), k = span(u, 0.31, 0.5), shrug = ramp(u, 0.56, 0.7);
+        P.root.position.set(0, 0, 0);
+        talk(P, t, { r: V(lerp(0.36, 0.42, wind), lerp(lerp(1.1, 1.62, wind), 1.3, go), lerp(lerp(0.44, 0.02, wind), 0.52, go) - 0.06 * shrug), l: V(-0.4 - 0.08 * shrug, lerp(1.0, 1.28, shrug), 0.42), turn: 0.25 * (wind - go) });
+        hA.visible = true; hB.visible = false;
+        if (k <= 0) { hold(hA, 'r', 0); hA.rotation.set(0, -Math.PI / 2, 0.1); }
+        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.2 * Math.sin(Math.PI * k), lerp(0.55, 0.74, k)); hA.rotation.set(0, lerp(-Math.PI / 2, -0.35, k), 0.1 - 0.7 * Math.sin(Math.PI * k)); }
+      },
+      hits: () => [[0.5, 'chisel']],
     },
     end: {
       group: shop.g, radius: 4, name: null, cam: near,
@@ -239,7 +338,6 @@ export function buildArrows({ M, teller }) {
         P.root.position.set(0, 0, 0);
         talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22) });
         hA.visible = hB.visible = false;
-        GO.g.visible = true; GO.g.position.set(0.5, shop.counter - 0.02, 0.68); GO.g.rotation.y = 0.2; GO.neck.rotation.set(0.12, 0.3 * Math.sin(t * 2), 0);
       },
     },
   };

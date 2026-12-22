@@ -1814,10 +1814,13 @@ Add new owner decisions here.
   `BUILD` (`howto/index.js`).
   The voice comes first and sets the length (`src/howto.js`: `planShots`): a shot begins with its first word. Without a voice the run
   fails: it is made again. The sets are small and without the town (`howto/kit.js`: workshop, big table, wood, air streaks).
-  The first three, drafts: `coins` (merchant: weight, clipped edges, copper under the gold, touchstone), `arrows` (fletcher: broadhead,
-  bodkin, mail, plate, feathers), `owl` (hunter: face and ears, a pigeon's noise, comb, velvet and fringe).
+  The twelve (2026-12-22), all drafts until the owner has seen them: `coins` (merchant: weight, clipped edges, copper under the gold, touchstone),
+  `owl` (hunter: face and ears, a pigeon's noise, comb, velvet and fringe), `arrows` (fletcher: seven kinds of arrows), `sword` (blacksmith: carbon,
+  quench, temper colours), `sleep` (crier: the first and the second sleep), `arch` (stonemason), `leech` (physician: the four humours), `rock` (miner:
+  fire-setting), `ink` (scholar: oak galls), `mill` (miller: the post mill), `falcon` (hunter or falconer: the stoop), `stairs` (guard: the clockwise myth).
   Owner 2026-12-22: facts, above all the historical ones, are looked up online before a text is written; the owner reads what each one explains
-  and its length before any render; a subagent then watches the render for mistakes and scores it from 1.00 to 10.00. Texts and sources of
+  and its length before any render; as soon as a render ends, the next one starts and a subagent watches the finished one for mistakes and scores it
+  from 1.00 to 10.00. Texts and sources of
   the next ten (arrows told again as the kinds of arrows): `docs/superpowers/specs/2026-12-22-howto-stories.md`.
   Only what people commonly did, never something that happened once; best of all, habits that make us wonder today why they did it
   (owner 2026-12-22).

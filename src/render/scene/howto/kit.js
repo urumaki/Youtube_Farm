@@ -156,10 +156,10 @@ export function streams(parent, { path, lanes, n = 6, len = 0.09, width = 0.03, 
 }
 
 /** A few bright specks thrown from `at` after `t0` (sparks, crumbs): call at(t). */
-export function burst(parent, { at, n = 24, color = '#ffd27a', size = 0.05, speed = 3, dir = V(0, 1, 0), spread = 1, g = 6, life = 0.7, key = 'burst' }) {
+export function burst(parent, { at, n = 24, color = '#ffd27a', size = 0.05, speed = 3, dir = V(0, 1, 0), spread = 1, g = 6, life = 0.7, key = 'burst', geo = null }) {
   const ms = Array.from({ length: n }, (_, i) => {
     const r = (k) => rand01(key, i, k) * 2 - 1;
-    const m = mesh(new THREE.TetrahedronGeometry(size * (0.6 + 0.8 * rand01(key, i, 's'))), new THREE.MeshBasicMaterial({ color }), parent);
+    const m = mesh(geo || new THREE.TetrahedronGeometry(size * (0.6 + 0.8 * rand01(key, i, 's'))), new THREE.MeshBasicMaterial({ color, side: geo ? THREE.DoubleSide : THREE.FrontSide }), parent);
     m.castShadow = false;
     m.userData.v = dir.clone().add(V(r('x'), r('y'), r('z')).multiplyScalar(spread)).normalize().multiplyScalar(speed * (0.4 + 0.6 * rand01(key, i, 'v')));
     return m;
@@ -200,4 +200,83 @@ export function featherGeo(l, w, { lead = 0.3, tip = 0.5, seg = 10, thick = 0.01
   for (let i = 0; i <= seg; i++) s.lineTo((l * i) / seg, w * lead * prof(i / seg));
   for (let i = seg; i >= 0; i--) s.lineTo((l * i) / seg, -w * (1 - lead) * prof(i / seg));
   return new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }).rotateX(-Math.PI / 2);
+}
+
+/** A thin rod that can be laid between two points: rod(...).set(a, b). */
+export function rod(parent, mat, r = 0.03, seg = 8) {
+  const m = mesh(cylGeo(r, r, 1, seg), mat, parent), d = V();
+  return { m, set(a, b) { d.copy(b).sub(a); const l = Math.max(1e-4, d.length()); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, l, 1); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.multiplyScalar(1 / l)); return m; } };
+}
+
+/** The teller in their workshop: its shots (`shot`), the last one (`end`: a wave), where a hand is (`hand`), the counter's top (`top`). */
+export function tellerSet(M, teller, { dress = null, tagY = 2.12 } = {}) {
+  const shop = workshop(M, { dress }), P = makeTeller(M, teller);
+  shop.g.add(P.root);
+  const near = move(V(0.35, 1.55, 4.3), V(0, 1.12, 0), V(0.12, 1.5, 3.75), V(0, 1.12, 0), 40), tag = () => V(-0.05, tagY, 0);
+  return {
+    g: shop.g, P, near, tag, top: shop.counter, back: shop.back,
+    hand(side, off = V()) { P.root.updateWorldMatrix(true, true); return shop.g.worldToLocal(P[side].hand.getWorldPosition(V())).add(off); },
+    shot: (o) => ({ group: shop.g, radius: 4, name: tag, cam: near, ...o }),
+    end: (extra = null) => ({ group: shop.g, radius: 4, name: null, cam: near, update(t) { P.root.position.set(0, 0, 0); P.root.rotation.set(0, 0, 0); talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22) }); extra?.(t); } }),
+  };
+}
+
+/** The big table with the things of each shot shown in turn: set(name) makes a group, show(name, t) shows that one only. */
+export function tableSet(M, o = {}) {
+  const table = bigTable(M, o), props = {};
+  return { g: table.g, lights: table.lights, set: (name) => (props[name] = group(table.g)), show(name, t) { for (const [k, p] of Object.entries(props)) p.visible = k === name; table.update(t); } };
+}
+
+const flameGeo = () => new THREE.LatheGeometry([[0, 0], [0.55, 0.12], [0.8, 0.4], [0.7, 0.85], [0.4, 1.4], [0.14, 1.85], [0, 2.1]].map(([x, y]) => new THREE.Vector2(x, y)), 12);
+/** Fire: `spots` [[x, z, size], ...] at height y; at(t, k): k 0 out .. 1 burning. */
+export function blaze(parent, { spots, y = 0, power = 40, light = V(0, 2, 1), key = 'blaze' }) {
+  const g = group(parent, 0, y, 0), geo = flameGeo(), mats = ['#ff6a14', '#ffa733', '#ffe39a'].map((color) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const fl = spots.map(([x, z, s], i) => mats.map((m, j) => { const f = mesh(geo, m, g, x, 0, z + 0.02 * j); f.castShadow = f.receiveShadow = false; return { f, s: s * [1, 0.68, 0.38][j], p: rand01(key, i, j) * 9 }; }));
+  const l = new THREE.PointLight('#ff8b3a', 0, 0, 2);
+  l.position.copy(light);
+  g.add(l);
+  return { g, at(t, k = 1) {
+    g.visible = k > 0.01;
+    for (const f of fl) for (const { f: m, s, p } of f) { const w = 1 + 0.16 * Math.sin(t * 11 + p * 3) + 0.12 * Math.sin(t * 19 + p); m.scale.set(s * 0.62 * (0.4 + 0.6 * k), s * k * w, s * 0.62 * (0.4 + 0.6 * k)); m.rotation.z = 0.12 * Math.sin(t * 6 + p); }
+    l.intensity = power * k * (1 + 0.1 * Math.sin(t * 17) + 0.07 * Math.sin(t * 31));
+  } };
+}
+
+/** A soft cloud, brighter on its upper left; blank under Node. */
+let cloud = null;
+function cloudTex() {
+  if (cloud || typeof document === 'undefined') return cloud;
+  const c = document.createElement('canvas'), k = c.getContext('2d');
+  c.width = c.height = 128;
+  for (let i = 0; i < 26; i++) { // many small soft balls make one uneven cloud
+    const a = rand01('cloud', i) * 6.28, d = 30 * Math.sqrt(rand01('cloud', i, 'd')), x = 64 + d * Math.cos(a), y = 64 + d * Math.sin(a), r = 16 + 16 * rand01('cloud', i, 'r'), v = Math.round(215 - 0.9 * (y - 44) - 0.4 * (x - 64)), g = k.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${v},${v},${v},0.34)`); g.addColorStop(1, `rgba(${v},${v},${v},0)`);
+    k.fillStyle = g; k.fillRect(0, 0, 128, 128);
+  }
+  cloud = new THREE.CanvasTexture(c);
+  cloud.colorSpace = THREE.SRGBColorSpace;
+  return cloud;
+}
+/** Steam or smoke: soft clouds that rise from round `at`, grow, turn and fade; at(t, k) with k how much of it there is. */
+export function puffs(parent, { at = V(), n = 16, r = 0.5, size = 0.5, rise = 3, color = '#e9eef2', opacity = 0.3, speed = 0.45, drift = 0.5, key = 'puffs' }) {
+  const g = group(parent);
+  const ms = Array.from({ length: n }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(), color, transparent: true, depthWrite: false })); g.add(m); return { m, a: rand01(key, i) * 6.28, d: Math.sqrt(rand01(key, i, 'd')) * r, o: i / n, s: 0.6 + 0.8 * rand01(key, i, 's'), w: rand01(key, i, 'w') - 0.5 }; });
+  return { g, at(t, k = 1) {
+    g.visible = k > 0.01;
+    for (const { m, a, d, o, s, w } of ms) { const f = (o + t * speed) % 1; m.position.set(at.x + Math.cos(a) * d * (1 + f) + drift * f * f * Math.sin(a * 3), at.y + rise * f, at.z + Math.sin(a) * d * (1 + f)); m.scale.setScalar(2.9 * size * s * (0.35 + 1.1 * f)); m.material.rotation = a + w * t * 1.2; m.material.opacity = Math.min(1, 1.9 * opacity) * k * Math.min(1, f * 6) * (1 - f); }
+  } };
+}
+
+/** A sheet with something drawn on it: draw(ctx, w, h); under Node (the tests) it stays blank. */
+export function sheet(w, h, draw, o = {}) {
+  const mat = std('#ffffff', { roughness: 0.95, side: THREE.DoubleSide, ...o });
+  if (typeof document === 'undefined') return { mat, redraw() {} };
+  const c = document.createElement('canvas'), k = c.getContext('2d');
+  c.width = w; c.height = h;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  mat.map = tex;
+  const redraw = (...a) => { k.save(); draw(k, w, h, ...a); k.restore(); tex.needsUpdate = true; };
+  redraw();
+  return { mat, redraw };
 }

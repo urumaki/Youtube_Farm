@@ -480,7 +480,13 @@ export const SCENES = {
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
   // owner 2026-12-22, the "how it works" Shorts (howto/): quiet, the voice explains; the strikes are synced hits, the pigeon's air is heard and the owl's is not
-  ev_howto: [], ev_howto_owl_pigeon: [['breeze', 0.9]], ev_howto_arrows_feathers: [['breeze', 0.7]],
+  ev_howto: [], ev_howto_owl_pigeon: [['breeze', 0.9]],
+  ev_howto_arrows_whistle: [['breeze', 0.6]], ev_howto_arrows_fire: [['fire', 0.5]],
+  ev_howto_sword_ask: [['fire', 0.45]], ev_howto_sword_teller: [['fire', 0.3]], ev_howto_sword_carbon: [['fire', 0.4]], ev_howto_sword_colour: [['fire', 0.5]], ev_howto_sword_temper: [['fire', 0.35]],
+  ev_howto_rock_fire: [['fire', 0.7]], ev_howto_rock_heat: [['fire', 0.8]], ev_howto_rock_wood: [['fire', 0.6]], ev_howto_rock_joke: [['fire', 0.45]], ev_howto_rock_end: [['fire', 0.45]],
+  ev_howto_mill_ask: [['breeze', 0.7]], ev_howto_mill_teller: [['breeze', 0.5]], ev_howto_mill_post: [['breeze', 0.5]], ev_howto_mill_pole: [['breeze', 0.5], ['creak', 0.45]], ev_howto_mill_gears: [['creak', 0.4]], ev_howto_mill_stones: [['stone', 0.35]], ev_howto_mill_joke: [['breeze', 0.7]], ev_howto_mill_end: [['breeze', 0.6]],
+  ev_howto_falcon_ask: [['breeze', 0.6]], ev_howto_falcon_teller: [['birds', 0.4], ['breeze', 0.2]], ev_howto_falcon_fold: [['breeze', 0.8]], ev_howto_falcon_speed: [['breeze', 1]], ev_howto_falcon_eye: [['breeze', 0.9]], ev_howto_falcon_turn: [['breeze', 0.7]], ev_howto_falcon_hood: [['birds', 0.4]], ev_howto_falcon_joke: [['birds', 0.4]], ev_howto_falcon_end: [['birds', 0.4]],
+  ev_howto_sleep_wake: [['bell', 0.35]], ev_howto_sleep_first: [['fire', 0.2]], ev_howto_sleep_busy: [['fire', 0.25]], ev_howto_sleep_second: [['fire', 0.2]],
   ev_payday: [['chatter', 0.45], ['cheer', 0.3]], // owner 2026-12-22 (the coins are synced hits)
   ev_news: [['fanfare', 0.35], ['chatter', 0.35], ['water', 0.25]], // owner 2026-12-08: news from the kingdom
   ev_seastorm: [['rain', 0.7], ['thunder', 0.5], ['bell', 0.3]], ev_lastvoyage: [['water', 0.4], ['oars', 0.4], ['birds', 0.2]], // owner 2026-12-14
@@ -775,6 +781,9 @@ function hit(kind, r) {
       const f = r.float(3300, 5200);
       modes(o, Math.round(at * RATE), [[f, 0.4, 0.07], [f * 1.51, 0.25, 0.045], [f * 2.3, 0.12, 0.02]], 0.45, r);
     }
+  } else if (kind === 'thud') { // something heavy set down on wood or earth (owner 2026-12-22, the "how it works" Shorts)
+    modes(o, 0, [[r.float(75, 95), 0.9, 0.12], [r.float(150, 190), 0.5, 0.06]], 0.8, r);
+    noiseBurst(o, 0, 0.05, 0.5, r, [new Biquad('lp', 800)]);
   } else if (kind === 'chisel') {
     modes(o, 0, [[r.float(2100, 2600), 0.4, 0.03], [r.float(5200, 6000), 0.2, 0.015]], 0.5, r);
     noiseBurst(o, 0, 0.015, 0.4, r, [new Biquad('hp', 2500)]);
