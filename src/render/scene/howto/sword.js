@@ -24,12 +24,14 @@ function blade(parent, mats, { hilt = null, n = mats.length } = {}) {
   return { g, parts };
 }
 /** The colour of hot steel, k 0 cold .. 1 bright orange, on a material. */
-const COLD = new THREE.Color('#8d959e'), HOT = [[0, '#2a0703'], [0.35, '#8f1406'], [0.65, '#e8410c'], [1, '#ff9a2e']].map(([k, c]) => [k, new THREE.Color(c)]);
+const COLD = new THREE.Color('#8d959e'), HOT = [[0, '#2a0703'], [0.35, '#8f1406'], [0.65, '#e8410c'], [1, '#ff6a12']].map(([k, c]) => [k, new THREE.Color(c)]);
 function heat(m, k) {
   const i = Math.max(1, HOT.findIndex(([x]) => x >= k)), [a, ca] = HOT[i - 1], [b, cb] = HOT[i];
   m.emissive.copy(ca).lerp(cb, clamp01((k - a) / (b - a)));
-  m.emissiveIntensity = 1.5 * Math.min(1, k * 4);
-  m.color.copy(COLD).multiplyScalar(1 - 0.7 * k);
+  m.emissiveIntensity = lerp(1.1, 1.45, k) * Math.min(1, k * 4);
+  // hot steel gives its own light: it does not mirror the room, or the dark red looks white
+  const q = Math.min(1, k * 4);
+  m.color.copy(COLD).multiplyScalar(1 - 0.97 * q); m.envMapIntensity = 3 * (1 - 0.95 * q); m.roughness = lerp(0.32, 0.95, q); m.metalness = 0.6 * (1 - q);
 }
 
 export function buildSword({ M, teller }) {
@@ -56,7 +58,7 @@ export function buildSword({ M, teller }) {
     return (t, y, since) => {
       S.g.position.set(0, y, 0);
       let hot = 0;
-      mats.forEach((m, i) => { const h = y - ((i + 0.5) / mats.length) * LEN, wet = h < B.top; const k = wet ? clamp01(1 - Math.max(0, since) * 1.4 + 0.02 * i) : 1; heat(m, 0.92 * k); hot += h > B.top ? k : 0; });
+      mats.forEach((m, i) => { const h = y - ((i + 0.5) / mats.length) * LEN, wet = h < B.top; const k = wet ? clamp01(1 - Math.max(0, since) * 1.4 + 0.02 * i) : clamp01(1 - Math.max(0, since - 0.6) * 0.26); /* what stays out of the water loses its light more slowly */ heat(m, 0.92 * k); hot += h > B.top ? k : 0; });
       glow.position.set(0, Math.max(3.4, y - 1.6), 1.2); glow.intensity = 5 * hot;
       const on = since > 0 ? Math.min(1, since * 5) * (0.35 + 0.65 * Math.exp(-Math.max(0, since - 1.2) * 0.8)) : 0;
       st.at(t, on); drops.at(since); B.ripple(t, on);
@@ -146,7 +148,7 @@ export function buildSword({ M, teller }) {
       group: T.g, radius: 8, cam: move(V(1.6, 4.8, 11.4), V(0, 1.7, 0), V(0.7, 4.0, 9.6), V(0, 1.6, 0)),
       update(t, u, line, d) {
         T.show('brittle', t);
-        const at = 0.56, up = ramp(u, 0.14, 0.4), k = Math.pow(span(u, at - 0.05, at), 2), s = Math.max(0, (u - at) * d), broke = u >= at;
+        const at = 0.56, up = 0.55 + 0.45 * ramp(u, 0.14, 0.4), k = Math.pow(span(u, at - 0.05, at), 2), s = Math.max(0, (u - at) * d), broke = u >= at;
         ham.position.set(0, lerp(2.5, 4.3, up) - (lerp(2.5, 4.3, up) - 1.66) * k + 0.8 * ramp(u, at + 0.05, at + 0.2), 0.25); ham.rotation.x = -0.5 * up * (1 - k);
         BB.g.position.set(-LEN / 2, 1.6, 0); BB.g.rotation.set(0, 0, -Math.PI / 2);
         // broken in four: the pieces drop between the blocks and bounce apart
