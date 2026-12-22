@@ -26,7 +26,7 @@ Sources: Broadhead for large game, bodkin against mail, plate mostly holds: [arr
 - `ask` (0.5) Why did smiths plunge a red-hot sword into water?
 - `teller` (0.4) Because that one second decides if the sword is good, or broken.
 - `carbon` (0.6) Pure iron is soft. Bake it for hours in charcoal, and its skin drinks in carbon. Now it is steel.
-- `colour` (0.6) I have no thermometer, so I read the colour. Dark red, wait. Bright orange, now!
+- `colour` (0.6) I have no thermometer, so I read the colour. Dark red, wait. Bright red, now! ("Bright orange" until the check of the first render: too hot for hardening, about 800 °C)
 - `quench` (0.8) Into the water. The steel cools so fast that it locks into its hardest form.
 - `brittle` (0.8) But now it is hard like glass. And it breaks like glass.
 - `temper` (0.7) So I warm it again, gently, and watch the colours come. Straw, then purple, then blue. At blue, it bends and springs back.

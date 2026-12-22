@@ -6,7 +6,7 @@ import { JOBS } from '../../../sim/tiers.js';
 
 const W = 1080, H = 1920, SW = W - SAFE.left - SAFE.right;
 const OWN = `
-#ov .ask{position:absolute;left:0;right:0;top:70px;text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:78px;line-height:1.1;color:#ffd35a;text-shadow:0 5px 0 #4a3208,0 0 26px rgba(0,0,0,.9),0 10px 30px rgba(0,0,0,.8)}
+#ov .ask{position:absolute;left:-110px;right:-110px;top:-110px;padding:180px 110px 170px;background:radial-gradient(closest-side,rgba(10,6,3,.74),rgba(10,6,3,.62) 55%,rgba(10,6,3,0));text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:78px;line-height:1.1;color:#ffd35a;text-shadow:0 5px 0 #4a3208,0 0 26px rgba(0,0,0,.9),0 10px 30px rgba(0,0,0,.8)}
 #ov .cta{top:660px}
 #ov .note{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:'Cinzel',serif;font-weight:700;font-size:46px;color:#fff4d6;padding:6px 20px 9px;border-radius:14px;background:rgba(18,12,6,.72);border:2px solid rgba(227,178,60,.85)}
 #ov .note.bad{color:#ffb3a1;border-color:#d2563c}

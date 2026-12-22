@@ -57,7 +57,7 @@ export const EPISODES = [
       { id: 'ask', say: ['Why did smiths plunge a red-hot sword into water?'], hold: 0.5 },
       { id: 'teller', say: ['Because that one second decides if the sword is good, or broken.'], hold: 0.4 },
       { id: 'carbon', say: ['Pure iron is soft. Bake it for hours in charcoal, and its skin drinks in carbon. Now it is steel.'], hold: 0.6 },
-      { id: 'colour', say: ['I have no thermometer, so I read the colour. Dark red, wait. Bright orange, now!'], hold: 0.6 },
+      { id: 'colour', say: ['I have no thermometer, so I read the colour. Dark red, wait. Bright red, now!'], hold: 0.6 },
       { id: 'quench', say: ['Into the water. The steel cools so fast that it locks into its hardest form.'], hold: 0.8 },
       { id: 'brittle', say: ['But now it is hard like glass. And it breaks like glass.'], hold: 0.8 },
       { id: 'temper', say: ['So I warm it again, gently, and watch the colours come. Straw, then purple, then blue. At blue, it bends and springs back.'], hold: 0.7 },

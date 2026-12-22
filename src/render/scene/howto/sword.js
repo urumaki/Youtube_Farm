@@ -21,10 +21,19 @@ function blade(parent, mats, { hilt = null, n = mats.length } = {}) {
   }
   if (hilt) { mesh(boxGeo(1.5, 0.16, 0.24), hilt.metal, g, 0, -0.08, 0); mesh(cylGeo(0.12, 0.11, 1.0, 12), hilt.grip, g, 0, -0.66, 0); mesh(new THREE.SphereGeometry(0.2, 16, 12), hilt.metal, g, 0, -1.3, 0); }
   else mesh(boxGeo(0.2, 0.95, 0.09), mats[0], g, 0, -0.45, 0); // the bare tang
-  return { g, parts };
+  const flat = parts.map((m, i) => m.geometry.attributes.position.array.map((x, j) => (j % 3 === 1 ? x + (i / n) * LEN : x)));
+  return { g, parts, bend(a) { // the whole blade in one smooth arc that turns by `a` from the guard to the point
+    const c = Math.abs(a) < 1e-4 ? 1e-4 : a / LEN;
+    parts.forEach((m, i) => {
+      const p = m.geometry.attributes.position;
+      m.position.set(0, 0, 0);
+      for (let j = 0; j < p.count; j++) { const x = flat[i][j * 3], th = c * flat[i][j * 3 + 1]; p.setXY(j, (Math.cos(th) - 1) / c + x * Math.cos(th), Math.sin(th) / c + x * Math.sin(th)); }
+      p.needsUpdate = true; m.geometry.computeVertexNormals();
+    });
+  } };
 }
-/** The colour of hot steel, k 0 cold .. 1 bright orange, on a material. */
-const COLD = new THREE.Color('#8d959e'), HOT = [[0, '#2a0703'], [0.35, '#8f1406'], [0.65, '#e8410c'], [1, '#ff6a12']].map(([k, c]) => [k, new THREE.Color(c)]);
+/** The colour of hot steel, k 0 cold .. 1 bright red, on a material. */
+const COLD = new THREE.Color('#8d959e'), HOT = [[0, '#2a0703'], [0.35, '#8f1406'], [0.65, '#d92a08'], [1, '#ff420c']].map(([k, c]) => [k, new THREE.Color(c)]);
 function heat(m, k) {
   const i = Math.max(1, HOT.findIndex(([x]) => x >= k)), [a, ca] = HOT[i - 1], [b, cb] = HOT[i];
   m.emissive.copy(ca).lerp(cb, clamp01((k - a) / (b - a)));
@@ -54,11 +63,11 @@ export function buildSword({ M, teller }) {
     const st = puffs(s, { at: V(0, 2.9, 0), n: 26, r: 0.8, size: 0.75, rise: 4.6, opacity: 0.42, speed: 0.6, key }), glow = new THREE.PointLight('#ff7a2e', 0, 0, 2);
     s.add(glow);
     const drops = burst(s, { at: V(0, 2.95, 0), n: 40, color: '#dff2fa', size: 0.07, speed: 5, dir: V(0, 1, 0.2), spread: 0.7, g: 9, life: 1.0, key });
-    // y: the height of the guard; the part under water is cold after `sunk` seconds
-    return (t, y, since) => {
+    // y: the height of the guard, low: the lowest it has been; what has been under water is cold in half a second
+    return (t, y, since, low = y) => {
       S.g.position.set(0, y, 0);
       let hot = 0;
-      mats.forEach((m, i) => { const h = y - ((i + 0.5) / mats.length) * LEN, wet = h < B.top; const k = wet ? clamp01(1 - Math.max(0, since) * 1.4 + 0.02 * i) : clamp01(1 - Math.max(0, since - 0.6) * 0.26); /* what stays out of the water loses its light more slowly */ heat(m, 0.92 * k); hot += h > B.top ? k : 0; });
+      mats.forEach((m, i) => { const h = y - ((i + 0.5) / mats.length) * LEN, wet = low - ((i + 0.5) / mats.length) * LEN < B.top; const k = wet ? clamp01(1 - Math.max(0, since) * 2.2 + 0.02 * i) : clamp01(1 - Math.max(0, since - 0.6) * 0.26); /* what stays out of the water loses its light more slowly */ heat(m, 0.92 * k); hot += h > B.top ? k : 0; });
       glow.position.set(0, Math.max(3.4, y - 1.6), 1.2); glow.intensity = 5 * hot;
       const on = since > 0 ? Math.min(1, since * 5) * (0.35 + 0.65 * Math.exp(-Math.max(0, since - 1.2) * 0.8)) : 0;
       st.at(t, on); drops.at(since); B.ripple(t, on);
@@ -78,24 +87,26 @@ export function buildSword({ M, teller }) {
   const cfire = blaze(cb, { spots: [[-2.2, -1.6, 0.9], [2.0, -1.9, 1.0], [0.2, -2.4, 1.1]], y: 0.5, power: 60, light: V(0, 1.6, 2.6), key: 'carbonfire' });
 
   // ---- the blade over the coals, its colour read by eye
-  const co = T.set('colour'), hotMats = row(12), HB = blade(group(co, 0, 1.75, 0.2), hotMats);
-  HB.g.rotation.set(0, 0, 0.12); HB.g.position.set(0.25, 0.2, 0);
-  for (let i = 0; i < 60; i++) { const r = (k) => rand01('coal2', i, k), m = mesh(coalGeo, i % 3 === 1 ? emberM : coalM, co, (r('x') * 2 - 1) * 2.6, 0.12 + 0.5 * r('y'), -1.4 + 2.6 * r('z')); m.scale.setScalar(0.6 + 0.6 * r('s')); m.rotation.set(i, i * 2, 0); }
-  const cofire = blaze(co, { spots: [[-1.4, -0.9, 0.9], [1.5, -1.0, 0.8], [0.1, -1.2, 1.0]], y: 0.45, power: 40, light: V(0, 1.4, 2.4), key: 'colourfire' }), coGlow = new THREE.PointLight('#ff7a2e', 0, 0, 2);
+  const co = T.set('colour'), hotMats = row(12), HB = blade(co, hotMats, { hilt: { metal: brass, grip: M.clothRed } });
+  HB.g.rotation.set(-Math.PI / 2, -0.47, 0, 'YXZ'); HB.g.position.set(-0.95, 1.04, 1.9); // flat in the coals, the grip toward us
+  for (let i = 0; i < 60; i++) { const r = (k) => rand01('coal2', i, k), m = mesh(coalGeo, i % 3 === 1 ? emberM : coalM, co, (r('x') * 2 - 1) * 2.6, 0.12 + 0.5 * r('y'), -2.7 + 4.1 * r('z')); m.scale.setScalar(0.6 + 0.6 * r('s')); m.rotation.set(i, i * 2, 0); }
+  const cofire = blaze(co, { spots: [[-1.7, -1.0, 0.8], [2.0, -0.6, 0.6], [-0.6, -2.7, 0.9], [2.2, -2.4, 0.7]], y: 0.45, power: 40, light: V(0, 1.4, 2.4), key: 'colourfire' }), coGlow = new THREE.PointLight('#ff7a2e', 0, 0, 2);
   coGlow.position.set(0, 4, 2); co.add(coGlow);
 
   // ---- hard as glass: the hammer comes down on the blade laid across two blocks
   const bt = T.set('brittle'), bmats = row(16), BB = blade(bt, bmats), ham = group(bt);
   for (const x of [-1.75, 1.75]) mesh(boxGeo(0.75, 1.5, 1.6), M.stone, bt, x, 0.75, 0);
   mesh(boxGeo(0.95, 0.75, 0.75), M.iron, ham, 0, 0.37, 0); mesh(cylGeo(0.13, 0.15, 4.2, 12).rotateX(Math.PI / 2), M.wood, ham, 0, 0.4, 2.2);
+  const FLAT = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)));
   const shards = burst(bt, { at: V(0, 1.7, 0.1), n: 46, color: '#dfe6ee', size: 0.11, speed: 5.5, dir: V(0, 1, 0.5), spread: 1.1, g: 7, life: 1.3, key: 'shards' });
 
   // ---- warmed again: straw, purple, blue run along it; then it bends and springs back
-  const tm = T.set('temper'), tmats = row(26), TB = blade(tm, tmats, { hilt: { metal: brass, grip: M.clothRed } }), TC = ['#8d959e', '#d8b25c', '#5c1f86', '#2f62c4'].map((c) => new THREE.Color(c));
+  const tm = T.set('temper'), tmats = row(26), TB = blade(tm, tmats, { hilt: { metal: brass, grip: M.clothRed } }), TC = ['#8d959e', '#b98a2e', '#5c1f86', '#2f62c4'].map((c) => new THREE.Color(c));
   tmats.forEach((m) => { m.emissive.set('#000000'); });
   const tcol = (k, out) => { const x = clamp01(k) * 3, i = Math.min(2, Math.floor(x)); return out.copy(TC[i]).lerp(TC[i + 1], ease(x - i)); };
-  mesh(boxGeo(1.9, 0.9, 1.1), M.stoneDark, tm, 0, 0.45, 0);
-  const tfire = blaze(tm, { spots: [[-1.6, -0.4, 0.55], [1.6, -0.4, 0.55], [-1.2, 0.5, 0.4], [1.25, 0.5, 0.4]], y: 0.05, power: 26, light: V(0, 1.2, 2.4), key: 'temperfire' });
+  mesh(boxGeo(1.9, 1.3, 1.1), M.stoneDark, tm, 0, 0.65, 0); mesh(new THREE.TorusGeometry(0.24, 0.07, 8, 24).rotateX(Math.PI / 2), M.iron, tm, 0, 1.33, 0); // the grip stands in a hole of the stone
+  for (let i = 0; i < 44; i++) { const r = (k) => rand01('coal3', i, k), a = r('a') * 6.28, d = 1.25 + 0.95 * r('d'), m = mesh(coalGeo, i % 3 === 1 ? emberM : coalM, tm, d * Math.cos(a), 0.15 + 0.25 * r('y'), 0.8 * d * Math.sin(a)); m.scale.setScalar(0.5 + 0.5 * r('s')); m.rotation.set(i, i * 2, 0); }
+  const tfire = blaze(tm, { spots: [[-1.6, -0.4, 0.55], [1.6, -0.4, 0.55], [-1.2, 0.5, 0.4], [1.25, 0.5, 0.4]], y: 0.3, power: 26, light: V(0, 1.2, 2.4), key: 'temperfire' });
 
   // ---- the smithy
   const S = tellerSet(M, teller, { dress(b, Z) {
@@ -111,14 +122,14 @@ export function buildSword({ M, teller }) {
   return {
     ask: {
       group: T.g, phase: 0.2, radius: 9, cam: move(V(0.7, 5.6, 15.4), V(0, 3.8, 0), V(-0.3, 5.0, 13.6), V(0, 3.6, 0)),
-      update(t, u) { T.show('ask', t); const at = 0.42, k = Math.pow(span(u, 0.08, at + 0.2), 1.5); ask(t, lerp(8.6, 4.5, k), Math.max(0, t - (at + 0.02) * 3.1)); },
+      update(t, u) { T.show('ask', t); const at = 0.42, k = Math.pow(span(u, 0.08, at + 0.2), 1.5); ask(t, lerp(8.6, 3.4, k), Math.max(0, t - (at + 0.02) * 3.1)); },
       hits: () => [[0.44, 'splash']],
     },
     teller: S.shot({
       update(t, u) {
         const up = ramp(u, 0.05, 0.25);
         forge.at(t); thumb.visible = false; soot.at(t, 0);
-        talk(S.P, t, { r: V(lerp(0.34, 0.22, up), lerp(1.0, 1.26, up), 0.5), l: V(-lerp(0.34, 0.3, up), lerp(1.0, 1.16, up), 0.46) });
+        talk(S.P, t, { r: V(lerp(0.3, 0.22, up), lerp(1.24, 1.32, up), 0.5), l: V(-lerp(0.34, 0.3, up), lerp(1.0, 1.16, up), 0.46) });
         small.g.position.copy(S.hand('r', V(0, 0, 0.05))); small.g.rotation.set(0, 0, 0.95 - 0.1 * Math.sin(t * 1.3)); // held by the grip, the blade across the chest
         small.g.position.add(V(-0.09, 0.07, 0.03));
       },
@@ -131,61 +142,64 @@ export function buildSword({ M, teller }) {
         rims.forEach(({ x, y, m }) => { m.visible = k > 0.01; m.scale.set(x ? w : 2.6, y ? w : 1.7, 1); m.position.set(x * (1.3 - w / 2), y * (0.85 - w / 2), 0.012 + (x ? 0.002 : 0)); });
         specks.forEach(({ m, a, b, i }) => { const f = clamp01((u - 0.26 - 0.5 * rand01('speck', i, 't')) / 0.14); m.visible = f > 0; m.position.copy(a).lerp(b, ease(f)); m.scale.setScalar(Math.min(1, f * 5)); });
       },
-      notes: [note('Soft iron', V(0, 2.4, 0.5), 0.06, 0.32), note('Carbon goes in', V(-0.95, 2.85, 0.4), 0.4, 0.7, { kind: 'bad' }), note('Steel', V(0.95, 2.9, 0.2), 0.74, 1, { kind: 'good' })],
+      notes: [note('Soft iron', V(0, 2.4, 0.5), 0.06, 0.32), note('Carbon goes in', V(-0.95, 2.85, 0.4), 0.4, 0.7, { kind: 'bad' }), note('Steel', V(0.82, 2.72, 0.85), 0.74, 1, { kind: 'good' })],
     },
     colour: {
-      group: T.g, radius: 8, cam: move(V(1.4, 4.6, 12.4), V(0, 3.0, 0), V(-0.4, 4.2, 10.4), V(0, 3.2, 0)),
-      update(t, u) { T.show('colour', t); cofire.at(t, 1); const k = lerp(0.2, 0.4, ramp(u, 0.1, 0.55)) + 0.58 * ramp(u, 0.6, 0.82); hotMats.forEach((m, i) => heat(m, clamp01(k * (i < 1 ? 0.55 : 1) + 0.03 * Math.sin(t * 5 + i)))); coGlow.intensity = 60 * k * k; },
-      notes: [note('Dark red: wait', V(0.5, 4.2, 0.2), 0.4, 0.66, { kind: 'bad' }), note('Bright orange: now!', V(0.3, 4.6, 0.2), 0.76, 1, { kind: 'good' })],
+      group: T.g, radius: 8, cam: move(V(1.2, 7.4, 8.6), V(0, 1.0, -0.2), V(0.4, 7.0, 7.0), V(0, 1.1, -0.3)),
+      update(t, u, line) { T.show('colour', t); cofire.at(t, 1); const now = line.word('bright'), k = lerp(0.27, 0.4, ramp(u, 0.05, now - 0.05)) + 0.58 * ramp(u, now - 0.03, now + 0.12); hotMats.forEach((m, i) => heat(m, clamp01(k * lerp(0.75, 1, Math.min(1, i / 3)) + 0.012 * Math.sin(t * 5 + i * 0.4)))); coGlow.intensity = 30 * k * k; },
+      notes: [note('Dark red: wait', V(0.1, 1.2, -0.2), (l) => l.word('dark'), (l) => l.word('bright') - 0.02, { kind: 'bad' }), note('Bright red: now!', V(0.1, 1.2, -0.2), (l) => l.word('bright') + 0.03, 1, { kind: 'good' })],
     },
     quench: {
       group: T.g, radius: 9, cam: move(V(-0.9, 5.4, 14.6), V(0, 3.6, 0), V(0.4, 4.6, 11.8), V(0, 3.4, 0)),
-      update(t, u, line, d) { T.show('quench', t); const at = 0.1; dip(t, lerp(7.7, 4.5, Math.pow(span(u, 0, at + 0.08), 1.4)) + 0.1 * Math.sin(t * 2.4) * ramp(u, 0.3, 0.4), Math.max(0, (u - at) * d)); },
-      notes: [note('Locked hard', V(0, 5.1, 0.3), 0.66, 1, { kind: 'good' })],
-      hits: () => [[0.1, 'splash']],
+      update(t, u, line, d) {
+        T.show('quench', t); // orange to the guard into the water; it comes out grey on "cools so fast"
+        const at = line.word('water') - 0.04, low = lerp(7.7, 2.86, Math.pow(span(u, 0, at + 0.05), 1.4)), up = ramp(u, line.word('cools') - 0.02, line.word('fast') + 0.04);
+        dip(t, low + 3.0 * up + 0.07 * Math.sin(t * 2.4) * up, Math.max(0, (u - at) * d), low);
+      },
+      notes: [note('Locked hard', V(0, 4.7, 0.3), (l) => l.word('locks'), 1, { kind: 'good' })],
+      hits: (l) => [[l.word('water') - 0.04, 'splash'], [l.word('cools') + 0.04, 'splash']],
     },
     brittle: {
-      group: T.g, radius: 8, cam: move(V(1.6, 4.8, 11.4), V(0, 1.7, 0), V(0.7, 4.0, 9.6), V(0, 1.6, 0)),
+      group: T.g, radius: 8, cam: move(V(1.6, 6.6, 10.6), V(0, 1.5, 0), V(0.7, 5.8, 8.8), V(0, 1.4, 0)),
       update(t, u, line, d) {
         T.show('brittle', t);
         const at = 0.56, up = 0.55 + 0.45 * ramp(u, 0.14, 0.4), k = Math.pow(span(u, at - 0.05, at), 2), s = Math.max(0, (u - at) * d), broke = u >= at;
-        ham.position.set(0, lerp(2.5, 4.3, up) - (lerp(2.5, 4.3, up) - 1.66) * k + 0.8 * ramp(u, at + 0.05, at + 0.2), 0.25); ham.rotation.x = -0.5 * up * (1 - k);
-        BB.g.position.set(-LEN / 2, 1.6, 0); BB.g.rotation.set(0, 0, -Math.PI / 2);
-        // broken in four: the pieces drop between the blocks and bounce apart
+        ham.position.set(0, lerp(2.5, 4.3, up) - (lerp(2.5, 4.3, up) - 1.66) * k + 3.4 * ramp(u, at + 0.05, at + 0.24), 0.25); ham.rotation.x = -0.5 * up * (1 - k);
+        BB.g.position.set(-LEN / 2, 1.59, 0); BB.g.quaternion.copy(FLAT); // its own x is toward us, y to the right, z up
+        // broken in four: the ends hop and stay on their blocks, the two in the middle fall between them, turn over once and lie on the table
         BB.parts.forEach((m, i) => {
           const y0 = (i / 16) * LEN, p = i < 5 ? 0 : i < 8 ? 1 : i < 11 ? 2 : 3, c = [0, 6.5, 9.5, 13][p] / 16 * LEN;
           m.position.set(0, y0, 0); m.rotation.set(0, 0, 0);
           if (!broke) return;
-          const f = Math.min(1, s * 2.2), mid = p === 1 || p === 2, side = p < 2 ? -1 : 1, an = side * (mid ? 1.15 : 0.32) * ease(f), dx = mid ? 1.36 * f * f : 0.25 * f * f; // the blade lies along +x: its own -x is down
-          const rel = y0 - c, back = mid ? 0 : side * 0.28 * f;
-          m.position.set(dx + Math.sin(an) * rel * -1, c + back + Math.cos(an) * rel, (mid ? 0.35 : 0.1) * side * f); m.rotation.z = an;
+          const mid = p === 1 || p === 2, side = p < 2 ? -1 : 1, T1 = mid ? 0.58 : 0.34, f = Math.min(1, s / T1), hop = mid ? 0.28 * Math.sin(Math.PI * span(s, T1, T1 + 0.3)) : 0.3 * Math.sin(Math.PI * f);
+          m.quaternion.setFromEuler(new THREE.Euler(mid ? side * Math.PI * f : side * 0.35 * Math.sin(Math.PI * f), 0, side * (mid ? 0.6 : 0.12) * ease(f)));
+          m.position.set((mid ? 0.55 * (p === 1 ? 1 : 0.4) : 0.06) * f, c + (mid ? 0.1 : 0.16) * side * f, (mid ? -1.5 * f * f : 0) + hop).add(V(0, y0 - c, 0).applyQuaternion(m.quaternion));
         });
         bmats.forEach((m) => { m.emissiveIntensity = 0; });
         shards.at(s);
       },
-      notes: [note('Hard...', V(0, 1.9, 0.2), 0.12, 0.46), note('...and brittle', V(0, 2.9, 0.2), 0.64, 1, { kind: 'bad', free: true })],
+      notes: [note('Hard...', V(0, 1.9, 0.2), 0.12, 0.46), note('...and brittle', V(0, 2.7, 0.2), 0.64, 1, { kind: 'bad', free: true })],
       hits: () => [[0.56, 'anvil'], [0.575, 'coins']],
     },
     temper: {
       group: T.g, radius: 8, cam: move(V(1.0, 5.0, 14.4), V(0, 3.4, 0), V(-0.3, 4.6, 12.6), V(0, 3.5, 0)),
-      update(t, u) {
+      update(t, u, line) {
         T.show('temper', t);
-        const k = ramp(u, 0.3, 0.42) + ramp(u, 0.45, 0.55) + ramp(u, 0.58, 0.68), bend = 0.95 * (ramp(u, 0.74, 0.84) - ramp(u, 0.88, 0.9)) + (u > 0.9 ? 0.16 * Math.exp(-(u - 0.9) * 28) * Math.sin((u - 0.9) * 190) : 0);
+        const c = ['straw', 'purple', 'blue'].map((w) => line.word(w)), b0 = line.word('bends'), b1 = line.word('springs') + 0.01, k = c.reduce((a, x) => a + ramp(u, x - 0.05, x + 0.02), 0), off = u - b1 - 0.02, bend = 0.95 * (ramp(u, b0 - 0.01, b1 - 0.01) - ramp(u, b1, b1 + 0.02)) + (off > 0 ? 0.16 * Math.exp(-off * 28) * Math.sin(off * 190) : 0);
         tfire.at(t, 1 - 0.6 * ramp(u, 0.68, 0.74));
-        TB.g.position.set(0, 2.35, 0);
-        let x = 0, y = 0;
-        TB.parts.forEach((m, i) => { const a = -bend * 1.25 * Math.pow(i / 26, 1.0), l = LEN / 26; m.position.set(x, y, 0); m.rotation.z = a; x += -Math.sin(a) * l; y += Math.cos(a) * l; tcol((k - 0.2 * Math.abs(i / 26 - 0.3) * (k < 2.9 ? 1 : 0)) / 3, tmats[i].color); });
+        TB.g.position.set(0, 1.95, 0); TB.bend(-bend * 1.25);
+        TB.parts.forEach((m, i) => { tcol((k - 0.2 * Math.abs(i / 26 - 0.3) * (k < 2.9 ? 1 : 0)) / 3, tmats[i].color); });
       },
-      notes: [note('Straw', V(0.4, 5.0, 0.2), 0.34, 0.45), note('Purple', V(0.4, 5.0, 0.2), 0.47, 0.57), note('Blue', V(0.4, 5.0, 0.2), 0.6, 0.73, { kind: 'good' }), note('It springs back', V(0.5, 6.6, 0), 0.88, 1, { kind: 'good', free: true })],
-      hits: () => [[0.89, 'chisel']],
+      notes: [...[['Straw', 'straw', 'purple'], ['Purple', 'purple', 'blue'], ['Blue', 'blue', 'bends', { kind: 'good' }]].map(([text, a, b, o]) => note(text, V(0.3, 4.6, 0.2), (l) => l.word(a), (l) => l.word(b) - 0.04, o)), note('It springs back', V(0.5, 6.4, 0), (l) => l.word('springs') + 0.03, 1, { kind: 'good', free: true })],
+      hits: (l) => [[l.word('springs') + 0.02, 'chisel']],
     },
     joke: S.shot({
       cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.25, 1.56, 3.0), V(0.05, 1.22, 0), 40),
-      update(t, u) {
-        const up = ramp(u, 0.5, 0.64);
+      update(t, u, line) { // the hand stays behind the counter until "And black?"
+        const black = line.word('black'), up = ramp(u, black - 0.03, black + 0.1);
         forge.at(t); lay();
-        talk(S.P, t, { r: V(lerp(0.34, 0.4, up), lerp(1.02, 1.62, up), lerp(0.46, 0.34, up)), turn: -0.1 * up, lean: -0.05 * up });
-        thumb.visible = true; thumb.position.copy(S.hand('r', V(-0.035, 0.07, 0.03))); thumb.rotation.set(0, 0, 0.25);
+        talk(S.P, t, { r: V(lerp(0.32, 0.4, up), lerp(0.78, 1.62, up), lerp(0.14, 0.34, up)), turn: -0.1 * up, lean: -0.05 * up });
+        thumb.visible = up > 0.1; thumb.position.copy(S.hand('r', V(-0.035, 0.07, 0.03))); thumb.rotation.set(0, 0, 0.25);
         soot.g.position.copy(thumb.position); soot.at(t, up);
       },
     }),
