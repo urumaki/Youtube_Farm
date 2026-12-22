@@ -35,19 +35,24 @@ function page(parent) {
     c.fillStyle = '#e9d9b4'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(150,110,60,${0.03 + 0.05 * rand01('skin', i)})`; c.beginPath(); c.arc(w * rand01('skin', i, 'x'), h * rand01('skin', i, 'y'), 3 + 26 * rand01('skin', i, 'r'), 0, 7); c.fill(); }
     c.strokeStyle = 'rgba(150,90,50,0.35)'; c.lineWidth = 2; for (let y = 210; y < h - 60; y += 150) { c.beginPath(); c.moveTo(70, y); c.lineTo(w - 70, y); c.stroke(); }
-    words.forEach(([text, x, y, size, color], i) => { const k = shares[i] ?? 0; if (k <= 0) return; c.save(); c.font = `700 ${size}px ${FONT}`; const tw = c.measureText(text).width; c.beginPath(); c.rect(x - 10, y - size * 1.2, 10 + tw * k + (k >= 1 ? 20 : 0), size * 1.7); c.clip(); c.fillStyle = color || INK; c.fillText(text, x, y); c.restore(); });
-    if (gone && gone[4] > 0) { const [x0, x1, y0, y1, k] = gone; c.fillStyle = 'rgba(240,227,194,1)'; for (let i = 0; i < 60; i++) { if (i / 60 > k) break; const y = lerp(y0, y1, (i * 0.618) % 1); c.fillRect(x0 + 6 * rand01('scr', i), y, x1 - x0 - 8 * rand01('scr', i, 'b'), 13); } }
+    const write = ([text, x, y, size, color], i) => { const k = shares[i] ?? 0; if (k <= 0) return; c.save(); c.font = `700 ${size}px ${FONT}`; const tw = c.measureText(text).width; c.beginPath(); c.rect(x - 10, y - size * 1.2, 10 + tw * k + (k >= 1 ? 20 : 0), size * 1.7); c.clip(); c.fillStyle = color || INK; c.fillText(text, x, y); c.restore(); };
+    if (words.length) write(words[0], 0);
+    if (gone && gone[4] > 0) { const [x0, x1, y0, y1, k] = gone; c.fillStyle = 'rgba(240,227,194,1)'; for (let i = 0; i < 60; i++) { if (i / 60 > k) break; const y = lerp(y0, y1, (i * 0.618) % 1); c.fillRect(x0 - 1 + 3 * rand01('scr', i), y, x1 - x0 - 1 - 3 * rand01('scr', i, 'b'), 13); } }
+    words.slice(1).forEach((w, i) => write(w, i + 1)); // written after the scraping
   }, { color: '#8a8076' });
   const m = mesh(new THREE.PlaneGeometry(PW, PH), S.mat, g); m.castShadow = true;
   mesh(boxGeo(PW + 0.5, PH + 0.5, 0.3, 3), std('#6b4526', { roughness: 0.8 }), g, 0, 0, -0.18);
   let last = '';
   return { g, set(w, s, gn = null) { const key = JSON.stringify([w, s.map((x) => x.toFixed(3)), gn && gn.map((x) => x.toFixed(3))]); if (key === last) return; last = key; words = w; shares = s; gone = gn; S.redraw(); }, at: (px, py, z = 0) => V((px / 1320 - 0.5) * PW, (0.5 - py / 1000) * PH, z) };
 }
+/** The width of a text on the page, in its pixels. */
+let pen = null;
+const wide = (text, size) => { if (typeof document === 'undefined') return text.length * size * 0.6; pen ||= document.createElement('canvas').getContext('2d'); pen.font = `700 ${size}px ${FONT}`; return pen.measureText(text).width; };
 /** A goose quill, its tip at the origin, leaning up to the right and toward us. */
 function quill(parent) {
   const g = group(parent), q = group(g), horn = std('#e4d7b6', { roughness: 0.4 });
   mesh(cylGeo(0.075, 0.06, 2.0, 12).translate(0, 1.25, 0), horn, q); mesh(new THREE.ConeGeometry(0.06, 0.3, 12).rotateX(Math.PI).translate(0, 0.13, 0), std('#1a120d', { roughness: 0.4 }), q);
-  const f = mesh(featherGeo(3.2, 0.95, { lead: 0.32, tip: 0.45, seg: 22, thick: 0.03 }).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), std('#f4efe4', { roughness: 0.9, side: THREE.DoubleSide }), q, 0, 1.7, 0); f.rotation.y = 0.3;
+  const f = mesh(featherGeo(3.2, 0.95, { lead: 0.32, tip: 0.45, seg: 22, thick: 0.03 }).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), std('#b3ac9c', { roughness: 0.95, side: THREE.DoubleSide }), q, 0, 1.7, 0); f.rotation.y = 0.3;
   mesh(cylGeo(0.02, 0.06, 3.0, 8).translate(0, 3.2, 0), horn, q);
   q.rotation.set(0.62, 0, -0.62, 'XYZ');
   return g;
@@ -181,16 +186,16 @@ export function buildInk({ M, teller }) {
       update(t, u, line, d) {
         T.show('knife', t);
         // "wosp": the o is scraped off the skin, and an a goes in its place
-        const X0 = 790, X1 = 905, w = span(u, 0.02, 0.26), sc = span(u, 0.5, 0.8), fix = span(u, 0.88, 0.96);
-        PG2.set([BAD, [FIX[0], X0 + 6, FIX[2], FIX[3]]], [w, sc >= 1 ? fix : 0], [X0, X1, 268, 408, sc]);
-        const rub = Math.sin(t * 15), on = during(u, 0.42, 0.86, 0.06);
-        kn.visible = on > 0; kn.position.copy(PG2.at(lerp(X0 + 20, X1 - 20, 0.5 + 0.35 * Math.sin(t * 5)), 338 + (sc > 0 && sc < 1 ? 50 * rub : 0), 0.05 + 2.6 * (1 - on))); kn.rotation.set(0.85, 0, 0.75);
+        const X0 = BAD[1] + wide('A wise w', 150), X1 = BAD[1] + wide('A wise wo', 150), aw = wide('a', 150), AX = (X0 + X1 - aw) / 2, w = span(u, 0.02, 0.26), sc = span(u, 0.46, 0.7), fix = span(u, 0.79, 0.9);
+        PG2.set([BAD, [FIX[0], AX, FIX[2], FIX[3]]], [w, sc >= 1 ? fix : 0], [X0, X1, 268, 408, sc]);
+        const rub = Math.sin(t * 15), on = during(u, 0.39, 0.76, 0.06);
+        kn.visible = on > 0; kn.position.copy(PG2.at(lerp(X0 + 15, X1 - 15, 0.5 + 0.35 * Math.sin(t * 5)), 338 + (sc > 0 && sc < 1 ? 50 * rub : 0), 0.05 + 2.6 * (1 - on))); kn.rotation.set(0.85, 0, 0.75);
         flecks.forEach(({ m, a, b, c }) => { const f = (t * 0.9 + c) % 1; m.visible = sc > 0 && sc < 1; m.position.copy(PG2.at(lerp(X0, X1, a), 380, 0.1)).add(V((a - 0.5) * 1.4 * f, 0.5 * f - 2.4 * f * f, 0.5 * b * f + 0.1)); m.rotation.set(f * 9, f * 5, 0); });
-        if (fix > 0) penAt(PG2, Q2, [0, X0 + 6, FIX[2], FIX[3]], 100, fix, t * (fix < 1 ? 1 : 0)); else penAt(PG2, Q2, BAD, 1030, w, t * (w < 1 ? 1 : 0));
-        Q2.visible = u < 0.4 || u > 0.8; Q2.position.z += 2.6 * Math.max(ramp(u, 0.3, 0.4) * (u < 0.6 ? 1 : 0), u > 0.6 ? 1 - ramp(u, 0.82, 0.88) : 0);
+        if (fix > 0) penAt(PG2, Q2, [0, AX, FIX[2], FIX[3]], aw, fix, t * (fix < 1 ? 1 : 0)); else penAt(PG2, Q2, BAD, 1030, w, t * (w < 1 ? 1 : 0));
+        Q2.visible = u < 0.4 || u > 0.71; Q2.position.z += 2.6 * Math.max(ramp(u, 0.3, 0.4) * (u < 0.6 ? 1 : 0), u > 0.6 ? 1 - ramp(u, 0.72, 0.79) + 0.35 * ramp(u, 0.92, 1) : 0);
       },
-      notes: [note('Oops', () => PG2.g.localToWorld(PG2.at(848, 250, 0.1)), 0.3, 0.48, { kind: 'bad' }), note('Scraped off the skin', () => PG2.g.localToWorld(PG2.at(848, 440, 0.1)), 0.62, 0.86, { kind: 'good', down: true })],
-      hits: () => [0.52, 0.58, 0.64, 0.7, 0.76].map((x) => [x, 'chisel']),
+      notes: [note('Oops', () => PG2.g.localToWorld(PG2.at(848, 250, 0.1)), 0.3, 0.48, { kind: 'bad' }), note('Scraped off the skin', () => PG2.g.localToWorld(PG2.at(848, 440, 0.1)), 0.54, 0.8, { kind: 'good', down: true })],
+      hits: () => [0.47, 0.52, 0.57, 0.62, 0.67].map((x) => [x, 'chisel']),
     },
     joke: {
       group: T.g, radius: 8, name: null, cam: desk,
