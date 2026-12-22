@@ -95,7 +95,7 @@ export function buildArch({ M, teller }) {
         // from both feet up, a pair at a time; the place in the middle stays empty
         a2.stones.forEach((m, i) => { const o = Math.min(i, N - 1 - i); if (i === MID) { m.visible = false; return; } lay(m, i, clamp01((u - 0.05 - o * 0.115 - (i > MID ? 0.04 : 0)) / 0.12)); });
       },
-      notes: [note('Wider at the top', V((RO + 0.05) * Math.cos(mid(3)), FOOT + (RO + 0.05) * Math.sin(mid(3)), 0.4), 0.5, 0.74), note('Held by its neighbours', V((RO + 0.05) * Math.cos(mid(7)), FOOT + (RO + 0.05) * Math.sin(mid(7)), 0.4), 0.76, 1, { kind: 'good' })],
+      notes: [note('Wider at the top', V((RO + 0.05) * Math.cos(mid(1)), FOOT + (RO + 0.05) * Math.sin(mid(1)), 0.4), (l) => l.word('wider') + 0.05, (l) => l.word('drop')), note('Held by its neighbours', V((RO + 0.05) * Math.cos(mid(7)), FOOT + (RO + 0.05) * Math.sin(mid(7)), 0.4), (l) => l.word('neighbours'), 1, { kind: 'good' })],
       hits: () => [0, 1, 2, 3, 4].map((o) => [0.05 + o * 0.115 + 0.12, 'chisel']),
     },
     key: {

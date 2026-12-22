@@ -160,12 +160,12 @@ export function buildLeech({ M, teller }) {
       group: T.g, radius: 8, phase: 0.2, cam: move(V(1.6, 4.0, 11.2), V(0, 2.5, 0), V(0.4, 4.0, 9.0), V(-0.1, 2.8, 0)),
       update(t, u) {
         T.show('today', t);
-        const k = ramp(u, 0.36, 0.52);
+        const k = ramp(u, 0.02, 0.15);
         l3.m.visible = k > 0;
-        l3.pose((q) => V(0.1 + 1.0 * (1 - q) + 1.4 * (1 - k), 1.35 + 0.42 * Math.sin((1 - q) * 2.4) + 1.2 * (1 - k) + 0.03 * Math.sin(t * 3 + q * 4), 0.24), 0.35 * ramp(u, 0.6, 0.95), 0.1);
-        pulse.forEach((m, i) => { const f = (i / 5 + t * 0.4) % 1, on = ramp(u, 0.56, 0.64); m.visible = on > 0; m.position.copy(V(-0.05, 0.6, 0.3)).lerp(V(-0.34, 4.0, 0.25), f); m.scale.setScalar(on * Math.min(1, f * 6, (1 - f) * 6)); });
+        l3.pose((q) => V(0.1 + 1.0 * (1 - q) + 1.4 * (1 - k), 1.35 + 0.42 * Math.sin((1 - q) * 2.4) + 1.2 * (1 - k) + 0.03 * Math.sin(t * 3 + q * 4), 0.24), 0.35 * ramp(u, 0.3, 0.9), 0.1);
+        pulse.forEach((m, i) => { const f = (i / 5 + t * 0.4) % 1, on = ramp(u, 0.18, 0.27); m.visible = on > 0; m.position.copy(V(-0.05, 0.6, 0.3)).lerp(V(-0.34, 4.0, 0.25), f); m.scale.setScalar(on * Math.min(1, f * 6, (1 - f) * 6)); });
       },
-      notes: [note('Sewn back on', V(-0.34, 4.35, 0.3), 0.08, 0.34), note('Blood keeps flowing', V(-0.2, 1.2, 0.5), 0.62, 1, { kind: 'good', down: true })],
+      notes: [note('Sewn back on', V(-0.34, 4.35, 0.3), (l) => l.word('sewn') - 0.03, 1), note('Blood keeps flowing', V(-0.2, 1.2, 0.5), (l) => l.word('blood'), (l) => l.word('help'), { kind: 'good', down: true })],
     },
     joke: S.shot({
       update(t, u) {

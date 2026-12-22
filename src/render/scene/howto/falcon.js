@@ -136,7 +136,7 @@ export function buildFalcon({ M, teller }) {
         plume.at(-1); if (hit) { plume.at(s); }
         cloudsAt(t, [V(-10, HI + 1 + 0 * t, -34 + 6 * t), V(10, HI - 4, -40 + 6 * t), V(2, HI + 9, -44 + 6 * t)]);
       },
-      notes: [note('It dodges', () => PG.g.position.clone().add(V(0, 0.6, 0)), 0.42, 0.66), note('It follows', () => F.g.position.clone().add(V(0, 0.6, 0)), 0.68, 0.92, { kind: 'good' })],
+      notes: [note('It dodges', () => PG.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('pigeon'), (l) => l.word('falcon') - 0.02), note('It follows', () => F.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('falcon'), 0.96, { kind: 'good' })],
       hits: () => [[0.93, 'thud']],
     },
     hood: {
