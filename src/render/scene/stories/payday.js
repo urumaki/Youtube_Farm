@@ -181,7 +181,7 @@ export function buildPayday({ story, M, buildings, yFn, seed }) {
       P.r.hand.getWorldPosition(pa).applyMatrix4(toLocal);
       P.l.hand.getWorldPosition(pb).applyMatrix4(toLocal);
       pa.lerp(pb, 0.5);
-      pb.copy(load.position).add(new THREE.Vector3(0, 0.25, 0));
+      load.localToWorld(pb.set(0, 0.18, 0.25)).applyMatrix4(toLocal); // (the sack hangs off its handle: work.js toolGeo)
       rope.position.copy(pa);
       rope.scale.set(1, 1, pa.distanceTo(pb));
       rope.lookAt(pb.applyMatrix4(group.matrix));
