@@ -69,6 +69,7 @@ export const STORY_PROBLEMS = {
   noble: 'The King has sent for one of us!',
   news: (e) => `What is going on in the ${(e.places?.length === 1 && NEWS_PLACE[e.places[0].id]) || 'kingdom'}?`,
   pardon: 'The informant lied to the King!',
+  island: 'Is this the whole world?', // owner 2026-12-22
   explore: (e) => ZONES.find((z) => z.id === e.zone)?.line ?? 'What is out there?', // owner 2026-12-19: the zone the Explorers found
   // owner 2026-12-19, the timed events (happenings.js)
   passing: 'Who is on our road?', traders: 'What are they selling?',

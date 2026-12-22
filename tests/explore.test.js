@@ -471,3 +471,100 @@ test('an Explorer buys levels as every trade; no gold for a trade with no pieces
   assert.equal(s.coins.a.gold, 500);
   assert.equal(buyLevel(s, 1, 'b'), 1);
 });
+
+// ---- the island (owner 2026-12-22) -------------------------------------------------------------------------------------------
+const wholeMap = () => ZONES.map((z, i) => ({ id: z.id, day: 60 + i }));
+test('the island: once, on the first free day after the last zone; never before, never again', () => {
+  const eleven = kingdom({}, { miles: 0, found: wholeMap().slice(0, 11) });
+  assert.notEqual(pickStory(eleven)?.id, 'island');
+  assert.equal(eleven.explore.island, undefined);
+  const s = kingdom({}, { miles: 40, found: wholeMap() }), st = pickStory(s);
+  assert.equal(st.id, 'island');
+  assert.equal(s.explore.island, 80);
+  assert.equal(st.explorers.length, 4);
+  assert.notEqual(pickStory(Object.assign(s, { day: 81, date: '2027-02-11' }))?.id, 'island');
+  // the owner's days and the calendar come first, and it waits
+  const xmas = kingdom({ date: '2026-12-24' }, { miles: 0, found: wholeMap() });
+  assert.equal(pickStory(xmas).id, 'christmas');
+  assert.equal(xmas.explore.island, undefined);
+  const noble = kingdom({ ennoble: [{ day: 80, id: 2 }] }, { miles: 0, found: wholeMap() });
+  assert.equal(pickStory(noble).id, 'noble');
+  assert.equal(noble.explore.island, undefined);
+  // a kingdom that has found nothing, or has no map at all
+  for (const e of [fresh(), null]) { const k = kingdom(); k.explore = e; assert.notEqual(pickStory(k)?.id, 'island'); }
+});
+
+test('the first map whole: no cloud is left anywhere', () => {
+  for (const z of ZONES) {
+    const before = ZONES.filter((o) => o.id !== z.id).map((o) => o.id);
+    for (let x = 0; x <= 1; x += 0.1) for (let y = 0; y <= 1; y += 0.1) assert.equal(fogAt(x, y, { before, zone: z.id, reveal: 1 }), 0, `${z.id}: ${x}, ${y}`);
+    assert.equal(fogAt(0.5, 0.95, { before, zone: z.id, reveal: 0 }), 1);
+    assert.equal(fogAt(0.5, 0.95, { before: before.slice(1), zone: z.id, reveal: 1 }), 1);
+  }
+});
+
+test('the island: our kingdom small, in the south-west, off the sea; every kingdom on land and apart; the names in the safe area', async () => {
+  const { ISLAND_HOME, COAST, LAND_SPOTS, landOf, drawIsland, riverOnIsland } = await import('../src/render/scene/mapArt.js');
+  const { LANDS } = await import('../src/sim/explore.js');
+  const { fakeCanvases } = await import('./helpers/scene.js');
+  const { world } = await import('../src/sim/world.js');
+  const { SAFE } = await import('../src/render/scene/overlay.js');
+  const { writes, canvas } = fakeCanvases();
+  const inside = ([x, y]) => COAST.reduce((on, [ax, ay], i) => { const [bx, by] = COAST[(i || COAST.length) - 1]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !on : on; }, false);
+  const mid = [0, 1].map((k) => (Math.min(...COAST.map((q) => q[k])) + Math.max(...COAST.map((q) => q[k]))) / 2);
+  assert.ok(ISLAND_HOME[0] < mid[0] && ISLAND_HOME[1] > mid[1], 'south-west');
+  const off = (at, r) => Array.from({ length: 32 }, (_, i) => [at[0] + r * Math.cos((i * Math.PI) / 16), at[1] + r * Math.sin((i * Math.PI) / 16)]).every(inside);
+  assert.ok(off(ISLAND_HOME, landOf(3270) * 1.12 + 100), 'land all round it');
+  assert.deepEqual(Object.keys(LAND_SPOTS).sort(), LANDS.map((l) => l.id).sort());
+  const all = [...Object.values(LAND_SPOTS).map((l) => ({ at: l.at, r: 98 + 20 * (l.big - 1) })), { at: ISLAND_HOME, r: landOf(3270) }];
+  all.forEach((a, i) => { assert.ok(inside(a.at)); for (const b of all.slice(i + 1)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > 1.12 * (a.r + b.r)); });
+  for (const l of Object.values(LAND_SPOTS)) assert.ok(landOf(3270) < 98 + 20 * (l.big - 1), 'the smallest is ours');
+  assert.ok(landOf(6000) > landOf(3270) && landOf(1e6) === landOf(1e7));
+  const w = world(saved.seed), river = riverOnIsland(w.riverPts, saved.seed);
+  assert.ok(river.at(-1)[1] > 1700 && river[0][1] < 700);
+  assert.ok(river.some(([x, y]) => x < ISLAND_HOME[0] && Math.abs(y - ISLAND_HOME[1]) < 20), 'the river passes west of the town');
+  for (let i = 1; i < river.length; i++) assert.ok(Math.hypot(river[i][0] - river[i - 1][0], river[i][1] - river[i - 1][1]) < 90, `the river is broken at ${river[i]}`);
+  drawIsland(canvas().getContext('2d'), { w: 1080, h: 1920, seed: saved.seed, wall: saved.wall2?.pts, river: w.riverPts, subs: 3270 });
+  const said = writes.map((x) => x.text).join(' ');
+  for (const l of LANDS) assert.ok(said.includes(l.name), l.name);
+  for (const x of writes.filter((q) => q.text.length > 1)) assert.ok(x.size >= 34 && x.y > SAFE.top && (x.y - 960) * CROP + 960 <= 1920 - SAFE.bottom - 100, `"${x.text}" at y ${x.y}`); // (clear of the spoken captions)
+});
+
+test('the island\'s shot: nobody in anybody or in the table, the camera in nobody; the sheet covers the old map and ends as the whole frame', async () => {
+  const THREE = await import('three');
+  const { fakeMaterials, fakeCanvases } = await import('./helpers/scene.js');
+  const { buildStory } = await import('../src/render/scene/stories/index.js');
+  const { world } = await import('../src/sim/world.js');
+  fakeCanvases();
+  for (const n of [0, 2, 4]) {
+    const st = buildStory({ state: saved, w: world(saved.seed), seed: saved.seed, M: fakeMaterials(), story: { id: 'island', explorers: [1, 2, 3, 4].slice(0, n).map((id) => ({ id, name: `V${id}`, job: 'explorer' })) } });
+    assert.equal(st.labels.filter((l) => /^V\d/.test(l.title)).length, n);
+    const people = st.people, sheet = st.group.getObjectByName('map'), old = st.group.getObjectByName('old');
+    let last = null;
+    for (let k = 0; k <= 110; k++) {
+      const u = k / 110;
+      st.update(10 + 11 * u, 10, 21);
+      st.group.updateMatrixWorld(true);
+      st.group.traverse((o) => { for (const v of o.matrixWorld.elements) assert.ok(Number.isFinite(v), `${o.name} at ${u}`); });
+      const c = st.cam(u), eye = st.group.worldToLocal(c.pos.clone());
+      assert.ok([...c.pos, ...c.look, ...c.up].every(Number.isFinite));
+      if (last) assert.ok(c.pos.distanceTo(last) < 0.55, `the camera jumps at ${u}`);
+      last = c.pos.clone();
+      people.forEach((P, i) => {
+        const p = P.root.position;
+        for (const Q of people.slice(i + 1)) assert.ok(Math.hypot(p.x - Q.root.position.x, p.z - Q.root.position.z) > 0.65, `two in one place at ${u}`);
+        assert.ok(Math.abs(p.x) > 0.92 + 0.25 || Math.abs(p.z + 4.2) > 1.66 + 0.25, `someone in the table at ${u}`);
+        assert.ok(eye.distanceTo(new THREE.Vector3(p.x, Math.min(2.1, Math.max(0, eye.y)), p.z)) > 0.6, `the camera in someone at ${u}`);
+      });
+      if (u > 0.45) assert.ok(!old.visible && sheet.visible);
+      if (u < 0.9) continue;
+      const cam = new THREE.PerspectiveCamera(c.fov, 9 / 16, c.near, 100);
+      cam.position.copy(c.pos); cam.up.copy(c.up); cam.lookAt(c.look); cam.updateMatrixWorld(true);
+      const pos = sheet.geometry.attributes.position, at = (i) => sheet.localToWorld(new THREE.Vector3().fromBufferAttribute(pos, i)).project(cam);
+      const a = at(0), b = at(pos.count - 1); // the north-west and the south-east corner
+      assert.ok(a.x <= -1 && a.x > -1.06 && a.y >= 1 && a.y < 1.06 && b.x >= 1 && b.x < 1.06 && b.y <= -1 && b.y > -1.06, `the sheet is not the frame: ${a.toArray()} ${b.toArray()}`);
+      assert.ok(st.labels.every((l) => l.hidden));
+    }
+    assert.equal(st.banner, 'An island!');
+  }
+});

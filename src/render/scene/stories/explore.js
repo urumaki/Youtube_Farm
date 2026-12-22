@@ -21,7 +21,7 @@ const FOV = 62;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const span = (u, [a, b]) => clamp01((u - a) / (b - a));
 const lerp = THREE.MathUtils.lerp;
-const TORCHLIT = new THREE.Color().setRGB(0.6, 0.5, 0.36), FULL = new THREE.Color().setRGB(1.04, 0.97, 0.8); // the sheet in the hall's light; filling the frame (warm, as the tone curve greys it, and under the bloom)
+export const TORCHLIT = new THREE.Color().setRGB(0.6, 0.5, 0.36), FULL = new THREE.Color().setRGB(1.04, 0.97, 0.8); // the sheet in the hall's light; filling the frame (warm, as the tone curve greys it, and under the bloom)
 
 // the sheet, 9:16 as the frame; open, it lies before the King, tipped toward his face (NORMAL), the map's north away from him
 const SW = 0.36, SH = 0.64, TILT = THREE.MathUtils.degToRad(60);
@@ -39,7 +39,7 @@ export function buildExplore(args) {
 }
 
 /** The cast: the named Explorers first, nameless ones in the empty places. */
-const castOf = (story, M, n = 4) => Array.from({ length: n }, (_, i) => { const c = story.explorers?.[i] ?? null; return { c, P: castPerson(M, JOBS.explorer.color, c) }; });
+export const castOf = (story, M, n = 4) => Array.from({ length: n }, (_, i) => { const c = story.explorers?.[i] ?? null; return { c, P: castPerson(M, JOBS.explorer.color, c) }; });
 
 // ------------------------------------------------------------------ at the zone
 // where each stands round the walk: across it and behind its end; when each arrives, as a share of the shot

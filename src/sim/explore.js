@@ -22,6 +22,15 @@ export const ZONES = [
   { id: 'fallenfort', dir: 'west', name: 'The Fallen Fort', line: 'Who lost this battle?' },
 ];
 
+/** The other kingdoms of the island (owner 2026-12-22, docs/superpowers/specs/2026-12-22-island-design.md): places the merchants and the ships already came from (PLACES in stories.js). */
+export const LANDS = [
+  { id: 'marches', name: 'The Northern Marches' }, { id: 'ravenscar', name: 'Ravenscar' }, { id: 'dunmoor', name: 'Dunmoor' },
+  { id: 'ambervale', name: 'The Amber Vale' }, { id: 'saltcoast', name: 'The Salt Coast' },
+];
+
+/** The first map is whole and nobody has seen the larger one yet: the island is due, on the first free day. */
+export const islandDue = (e) => !!e && e.found.length > 0 && openDirections(e.found).length === 0 && e.island === undefined;
+
 /** EXPLORE=1 or EXPLORE=0 in the environment turns it on or off for a test render. */
 export function exploreOn(date, env = globalThis.process?.env?.EXPLORE) {
   if (env === '1') return true;

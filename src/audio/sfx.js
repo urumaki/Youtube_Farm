@@ -580,6 +580,8 @@ export const SCENES = {
   // the Explorers' discovery (owner 2026-12-19): the wind and the steps at the zone, then the fanfare and the cheers at the map
   ev_explore: [['breeze', 0.5], ['thud', 0.2]],
   ev_explore_map: [['fanfare', 0.45], ['cheer', 0.55]],
+  // the larger map (owner 2026-12-22): the murmur of the hall, then cheers over the island
+  ev_island: [['chatter', 0.35], ['cheer', 0.5]],
   // the timed events (owner 2026-12-19): talk round the caravan and the goods; the wind at the bandits' camp, then the raid
   ev_passing: [['chatter', 0.45], ['breeze', 0.3]],
   ev_traders: [['chatter', 0.55]],

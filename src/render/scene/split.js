@@ -21,6 +21,7 @@ export const SPLIT = {
   pies_contest: { len: 8, a: 0.5, b: 0.45 },
   census: { len: 8.5, a: 0.46, b: 0.42 },
   payday: { len: 10.5, a: 0.4, b: 0.4 }, // (its own hard cut: the pay, then the richest five; payday.js)
+  island: { len: 11, a: 0.44, b: 0.38 }, // (the roll laid over the old map, then the camera into it and back out)
   newyear: { len: 10, a: 0.31, b: 0.3 },
   proclaim: { len: 9.5, a: 0.36, b: 0.34 }, vote_result: { len: 9.5, a: 0.4, b: 0.36 }, riddle_answer: { len: 9.5, a: 0.4, b: 0.36 },
   trial_verdict: { len: 12, a: 0.34, b: 0.32 },

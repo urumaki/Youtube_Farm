@@ -152,6 +152,9 @@ const L = {
       'Someone stole the Golden Apple right from under the King\'s nose! The guards turn the castle upside down, and find nothing.'],
     // owner 2026-12-19: the Explorers' discovery: what they found (no direction, no name), then the King's map
     explore: [(s) => EXPLORE_FIND[s.zone] || 'The Explorers are back, with news of a new place!'],
+    // owner 2026-12-22: the larger map, told once; `_end` over the second part, the camera drawing back from our kingdom
+    island: ['A map ten times larger! Sea on every side: we live on an island!'],
+    island_end: ['Look how small we are! Five kingdoms around us, and the sea on every side. We live on an island!'],
     explore_map: [(s) => (s.left?.length ? 'A new piece of the map! Where should they go next?' : 'The whole map is ours!'),
       (s) => (s.left?.length ? 'The King unrolls the map, and it has grown! Which way now?' : 'There is nothing left to find: the map is whole!')],
     // owner 2026-12-19: the timed events (src/sim/happenings.js): what is there, the command and the days; then the end of the camp

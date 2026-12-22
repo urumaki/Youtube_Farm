@@ -14,7 +14,7 @@ import { RIDDLES, RIDDLE } from './riddles.js';
 import { VOTES, VOTE, voteWinner } from './votes.js';
 import { timelapseDay } from './featured.js';
 import { grant, goldOf } from './coins.js';
-import { ZONES, MILES_PER_ZONE, discover, openDirections, withExplore } from './explore.js';
+import { ZONES, MILES_PER_ZONE, discover, openDirections, withExplore, islandDue } from './explore.js';
 import { HAPPENING, CAMP_STRENGTH, LOOT, beginHappening, dueHappening, endHappening } from './happenings.js';
 
 export const PARDON_GOLD = 100; // owner 2026-12-14
@@ -226,6 +226,9 @@ export const STORIES = {
   // owner 2026-12-19: the Explorers' miles (src/sim/explore.js): every MILES_PER_ZONE miles a zone is found, never by chance: on the
   // first free day (after the decrees read once, before the rebel), its set, then the King's map (stories/explore.js, step 'map')
   explore: { manual: true, minPop: 1 },
+  // owner 2026-12-22: the first map is whole (explore.js islandDue): on the first free day after it, once, the Explorers unroll a much
+  // larger one before the King, and the kingdom turns out to lie on an island (stories/island.js)
+  island: { manual: true, minPop: 1 },
   // owner 2026-12-19, the timed events (src/sim/happenings.js, stories/happening.js): the shot that opens one; the bandits' camp has an
   // end too, the first free day from its last ('raid': taken, or found empty)
   passing: { manual: true, minPop: 1 },
@@ -1101,6 +1104,7 @@ const BUILD = {
     const since = state.explore?.since, found = discover(state, r); // (discover moves `since` to today)
     return found && exploreStory(state, found, since);
   },
+  island: (state) => exploreStory(withExplore(state), {}),
   passing: (state) => happeningStory(state, 'passing'),
   traders: (state) => happeningStory(state, 'traders'),
   banditcamp(state, r, arc) {
@@ -1561,6 +1565,12 @@ function drawStory(state, { unlocked = [], buildingShots = 0 } = {}) {
   if (!id && !ownerDay && state.explore?.miles >= MILES_PER_ZONE && openDirections(state.explore.found).length && possible('explore', STORIES.explore)) {
     const story = BUILD.explore(state, r);
     if (story) { state.storyLog.explore = state.day; return { id: 'explore', ...story }; }
+  }
+  // owner 2026-12-22: nothing is left to find on the first map: the larger one
+  if (!id && !ownerDay && islandDue(state.explore) && possible('island', STORIES.island)) {
+    const story = BUILD.island(state, r);
+    state.explore.island = state.storyLog.island = state.day;
+    return { id: 'island', ...story };
   }
   // owner 2026-12-19: a timed event begins (happenings.js), on a day with nothing else of its own
   const event = !id && !ownerDay && !unlocked.length ? dueHappening(state, r) : null;

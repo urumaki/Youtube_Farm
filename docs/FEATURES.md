@@ -1757,6 +1757,19 @@ Add new owner decisions here.
   shows the whole map; 0.5 and 5 are the place, 12 the map); `EXPLORE=1` before the command turns the miles and the job on before their
   day; `node --test tests/explore.test.js`.
 
+- The island (owner 2026-12-22, design `docs/superpowers/specs/2026-12-22-island-design.md`; story `island`, once, on the first free day
+  after the twelfth place, `islandDue` in `src/sim/explore.js`, its day kept in `state.explore.island`). Decided by the owner: when the first
+  map is wholly free of fog an Explorer unrolls a much larger one on the table; we live on an island large enough for later expansions, with
+  several small kingdoms; ours is small for now, in the south-west, not beside the sea, and the river explains why it grew little on
+  that side. With the last place found every cloud leaves the first map (`rest` in `mapArt.js`).
+  The scene (`src/render/scene/stories/island.js`, 11 s in two parts, `split.js`): the King over his old map, the Explorers with a roll 2 m
+  wide, unrolled over the old map up to the King, who lifts his hands; then the camera goes into the sheet, close over our kingdom,
+  and draws back to the whole island ("Is this the whole world?", "An island!").
+  The map (`drawIsland` in `mapArt.js`, painted at three times the frame's size): the first map with its twelve places is a small part of it
+  round the kingdom (`ISLAND_HOME`, `OLD`), with the real river going on to the southern sea; five kingdoms (`LANDS`, `LAND_SPOTS`: the
+  Northern Marches, Ravenscar, Dunmoor, the Amber Vale, the Salt Coast) and the Eastern Isles, names the merchants already came from; clouds
+  over the inland. Our land grows with the subscribers (`landOf`). After it the miles stand still until new places are added.
+  Test: `npm run render -- --real --subs <n> --story island --stills 0.3,3.7,4.7,16.6,19.9`; `node --test tests/explore.test.js`.
 - The timed events (owner 2026-12-19: "events that last some days: a passing caravan, traders, a bandit camp", tied to the map and the
   comments; the rest is our call. Nothing of it before 2027-01-02, nor before a zone is found; `src/sim/happenings.js`, design:
   `docs/superpowers/specs/2026-12-19-timed-events-and-places-design.md`). One at a time, `PAUSE_DAYS` (6) after the last one, the one

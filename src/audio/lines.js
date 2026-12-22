@@ -275,6 +275,7 @@ export const PAYOFF = {
   pardon: ['And the informant? Still running.', 'And the liar? Far away by now.'],
   pardon_gold: ['Spend it well, and trust no informant!', 'All is forgiven, and paid for!'],
   explore: ['And beyond? Nobody knows yet.', 'And past those hills? Who knows.'],
+  island: ['Five neighbours. Who will we meet first?', 'So much land, and so little of it seen.'], // owner 2026-12-22
   explore_map: ['The map grows with every mile.', 'Every mile fills in the map.'],
   passing: ['Three days, then they are gone.', 'Trade while the wagons are here.'],
   traders: ['Strike your bargain before they leave.', 'They came far. Do not let them wait.'],

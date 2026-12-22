@@ -3,7 +3,7 @@
 // its own little drawing and its name, and grey clouds lie over all the rest; over the zone of the day they burn away (`reveal`).
 // Laid out on 1080x1920, north up. Nothing of a zone not found is ever drawn, so nothing can show through the clouds.
 import { rng } from '../../sim/prng.js';
-import { ZONES } from '../../sim/explore.js';
+import { ZONES, LANDS } from '../../sim/explore.js';
 
 const W = 1080, H = 1920;
 /** The camera stops this much closer than the whole sheet, its worn edge just out of the frame (stories/explore.js). */
@@ -34,9 +34,13 @@ const away = (x, y, at) => Math.hypot((x - at[0]) * W * 0.5, (y - at[1]) * H * 0
 const veil = (x, y, at, { r, w }, open = 1) => smooth(0, 1, (away(x, y, at) - (-w + (r + w) * open)) / w);
 const oldFog = (x, y, before, event) => before.reduce((f, id) => (ZONE_SPOTS[id] ? Math.min(f, veil(x, y, ZONE_SPOTS[id], CLEAR.zone)) : f), Math.min(veil(x, y, CLEAR.home.at, CLEAR.home), veil(x, y, CLEAR.sign.at, CLEAR.sign), event ? veil(x, y, event, CLEAR.event) : 1));
 
+/** Owner 2026-12-22: with the last zone found every cloud goes, from that zone outwards (`reveal` as below). */
+const isWhole = (before, zone) => ZONES.every((z) => z.id === zone || before.includes(z.id));
+const rest = (x, y, zone, reveal) => (ZONE_SPOTS[zone] ? veil(x, y, ZONE_SPOTS[zone], { r: 1750, w: 320 }, smooth(0.35, 1, reveal)) : 0);
+
 /** How thick the fog is at a point of the map (shares): 0 none, 1 nothing to be seen; `event`: where a timed event is marked. */
 export function fogAt(x, y, { before = [], zone, reveal = 0, event = null }) {
-  const f = oldFog(x, y, before, event);
+  const f = oldFog(x, y, before, event) * (isWhole(before, zone) ? rest(x, y, zone, reveal) : 1);
   return ZONE_SPOTS[zone] ? Math.min(f, veil(x, y, ZONE_SPOTS[zone], CLEAR.zone, reveal)) : f;
 }
 
@@ -470,8 +474,9 @@ const parchment = (n) => pixels(W / 2, H / 2, (x, y) => {
 const mapNoise = (seed) => noise(rng(seed, 'map-noise'));
 /** The river's points on the map, from off its edge. Away from the town the pen lets it wander a little. */
 export function riverOnMap(river, seed, n = mapNoise(seed)) {
-  const [a, b] = river, off = (k) => [a[0] + (a[0] - b[0]) * k, a[1] + (a[1] - b[1]) * k];
-  return [...Array.from({ length: 12 }, (_, i) => off(120 - i * 10)), ...river].map((q) => place(q)).map(([x, y]) => {
+  // (its first points lie close together: the way it comes from is read 150 m down; 2 km of it reach the border)
+  const a = river[0], b = river.find((q) => Math.hypot(q[0] - a[0], q[1] - a[1]) > 150) ?? river.at(-1), len = Math.hypot(a[0] - b[0], a[1] - b[1]), off = (m) => [a[0] + ((a[0] - b[0]) / len) * m, a[1] + ((a[1] - b[1]) / len) * m];
+  return [...Array.from({ length: 12 }, (_, i) => off(2040 - i * 170)), ...river].map((q) => place(q)).map(([x, y]) => {
     const k = 60 * smooth(170, 420, away(x / W, y / H, HOME));
     return [x + (n(x / 90, y / 90) - 0.5) * k, y + (n(x / 90 + 30, y / 90 + 30) - 0.5) * k];
   });
@@ -519,7 +524,7 @@ function drawTown(ctx, p, r, wall, water) {
   });
 }
 
-function drawKingdom(ctx, r, wall, water) {
+function drawTownOnly(ctx, r, wall, water) {
   const [hx, hy] = [HOME[0] * W, HOME[1] * H];
   ctx.save();
   ctx.translate(hx, hy); ctx.scale(TOWN, TOWN); ctx.translate(-hx, -hy);
@@ -535,6 +540,9 @@ function drawKingdom(ctx, r, wall, water) {
   c.shape([[-7, 0], [-7, -10], [0, -17], [7, -10], [7, 0]], INK, 1.6);
   c.line([[0, -78], [0, -98]], 2.4).shape([[1, -98], [22, -92], [1, -85]], ROOF, 2);
   ctx.restore();
+}
+function drawKingdom(ctx, r, wall, water) {
+  drawTownOnly(ctx, r, wall, water);
   write(ctx, ['The Kingdom'], CLEAR.sign.at[0] * W, CLEAR.sign.at[1] * H + 16, 46, RED);
 }
 
@@ -543,7 +551,7 @@ function drawLand(ctx, r, water, mark) {
   const here = pen(ctx, r), off = pen(layer(1, 1)[1], r), spots = Object.values(ZONE_SPOTS), all = [];
   for (let i = 0; i < 1600; i++) {
     const x = r.float(106, W - 106), y = r.float(120, H - 80);
-    if (spots.some((s) => away(x / W, (y - 10) / H, s) < 150) || away(x / W, y / H, CLEAR.home.at) < 150 || away(x / W, y / H, CLEAR.sign.at) < 130 || toLine(x, y - 14, water) < 42 || all.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.3) < 58)) continue;
+    if (spots.some((s) => away(x / W, (y - 10) / H, s) < 150) || away(x / W, y / H, CLEAR.home.at) < 150 || away(x / W, y / H, CLEAR.sign.at) < 130 || Math.hypot(x - ROSE[0], y - 20 - ROSE[1]) < 135 || toLine(x, y - 14, water) < 42 || all.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.3) < 58)) continue;
     all.push([x, y, r.next()]);
   }
   for (const [x, y, k] of all.sort((a, b) => a[1] - b[1])) {
@@ -617,11 +625,12 @@ const morningFog = (n, before, event) => Float32Array.from({ length: FW * FH }, 
   return oldFog(...bend(n, x, y), before, event) * smooth(52, 92, Math.min(x, y, W - x, H - y) + (n(x / 55 + 9, y / 55, 2) - 0.5) * 46);
 });
 
-function drawFog(ctx, { noise: n, clouds, fog }, zone, reveal) {
+function drawFog(ctx, { noise: n, clouds, fog, whole }, zone, reveal) {
   const spot = ZONE_SPOTS[zone], R = 290;
   const old = (x, y) => (x > 0 && y > 0 && x < W && y < H ? fog[Math.floor(y / Q) * FW + Math.floor(x / Q)] : 0);
   const today = (x, y) => (spot && away(x / W, y / H, spot) < R ? veil(...bend(n, x, y), spot, CLEAR.zone, reveal) : 1);
-  const mask = pixels(FW, FH, (x, y) => [60, 38, 20, old(x, y) * today(x, y)]);
+  if (whole && (!spot || reveal >= 1)) return; // nothing left of it
+  const mask = pixels(FW, FH, (x, y) => [60, 38, 20, old(x, y) * today(x, y) * (whole ? rest(...bend(n, x, y), zone, reveal) : 1)]);
   // their shadow on the parchment, then the clouds
   ctx.globalAlpha = 0.42; ctx.drawImage(mask, 7, 13, W, H); ctx.globalAlpha = 1;
   const [c, g] = layer(W, H);
@@ -642,15 +651,20 @@ function drawFog(ctx, { noise: n, clouds, fog }, zone, reveal) {
 // ------------------------------------------------------------------------------------------------ the map
 const drawn = new WeakMap(); // a canvas's parts that stay the same from frame to frame: only `reveal` may change on it
 
-/** All that lies under and round the fog. */
-function prepare({ seed, wall, river, before, zone, event }) {
-  const [ground, g] = layer(W, H), r = rng(seed, 'map'), n = mapNoise(seed);
-  g.drawImage(parchment(n), 0, 0, W, H);
-  for (let i = 0; i < 700; i++) { // the skin's grain
+/** The skin's grain. */
+function drawGrain(g, r) {
+  for (let i = 0; i < 700; i++) {
     const x = r.float(0, W), y = r.float(0, H), a = r.float(0, Math.PI), l = r.float(6, 26);
     g.strokeStyle = `rgba(110,74,36,${r.float(0.03, 0.1)})`; g.lineWidth = r.float(0.6, 1.5);
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
   }
+}
+
+/** All that lies under and round the fog. */
+function prepare({ seed, wall, river, before, zone, event }) {
+  const [ground, g] = layer(W, H), r = rng(seed, 'map'), n = mapNoise(seed);
+  g.drawImage(parchment(n), 0, 0, W, H);
+  drawGrain(g, r);
   const water = riverOnMap(river, seed, n);
   const mark = event && eventSpot(g, event.near, [...before, zone], seed, water, wall?.length ? wallOnMap(wall) : []);
   drawRiver(g, water);
@@ -659,10 +673,10 @@ function prepare({ seed, wall, river, before, zone, event }) {
   drawBorder(g, r);
   for (const z of ZONES) if (before.includes(z.id)) drawZone(g, z.id, z.name, seed);
   if (mark) drawEvent(g, event.id, seed, mark);
-  // what the years have left of the sheet's edge
-  const worn = pixels(W, H, (x, y) => [0, 0, 0, smooth(0, 2.5, Math.min(x, y, W - x, H - y) - 1 - 26 * Math.max(0, n(x / 34, y / 34, 4) - 0.42))]);
-  return { ground, worn, noise: n, clouds: cloudscape(rng(seed, 'map-clouds')), fog: morningFog(n, before, mark) };
+  return { ground, worn: wornEdge(n), noise: n, clouds: cloudscape(rng(seed, 'map-clouds')), fog: morningFog(n, before, mark), whole: isWhole(before, zone) };
 }
+/** What the years have left of the sheet's edge. */
+const wornEdge = (n) => pixels(W, H, (x, y) => [0, 0, 0, smooth(0, 2.5, Math.min(x, y, W - x, H - y) - 1 - 26 * Math.max(0, n(x / 34, y / 34, 4) - 0.42))]);
 
 /**
  * Draws the map on `ctx` (w x h, of the shape of 1080x1920). `wall` and `river`: the kingdom's own ([x, z] in metres); `before`: the
@@ -686,5 +700,127 @@ export function drawMap(ctx, { w, h, seed, wall, river, before = [], zone, name,
   drawQuestion(ctx, rng(seed, 'map-strip'), left);
   ctx.globalCompositeOperation = 'destination-in';
   ctx.drawImage(parts.worn, 0, 0);
+  ctx.restore();
+}
+
+// ------------------------------------------------------------------------------------------------ the island
+// Owner 2026-12-22 (docs/superpowers/specs/2026-12-22-island-design.md): the larger map, on the same skin and with the same pen. The
+// first map is a small part of it (OLD: its scale here), round the kingdom in the south-west, inland; the kingdom's own river comes
+// down from the northern mountains, bends round the town as in the real one, and goes on to the southern sea.
+const OLD = 0.15;
+export const ISLAND_HOME = [385, 1292];
+export const COAST = [[300, 400], [420, 354], [560, 378], [690, 350], [800, 400], [890, 489], [868, 570], [925, 680], [890, 800], [840, 870], [900, 980], [935, 1120], [880, 1240], [900, 1370], [830, 1500], [740, 1560], [690, 1660], [590, 1700], [500, 1650], [400, 1690], [280, 1650], [180, 1590], [120, 1480], [92, 1370], [120, 1240], [88, 1120], [150, 1010], [128, 900], [190, 800], [150, 690], [200, 593], [180, 504], [235, 446]];
+/** Where each of the other kingdoms has its castle, how large it is, its colour. */
+export const LAND_SPOTS = {
+  marches: { at: [470, 525], big: 1.15, color: [70, 110, 150] }, ravenscar: { at: [760, 655], big: 1.3, color: [60, 60, 70] },
+  dunmoor: { at: [300, 850], big: 1, color: [120, 80, 140] }, ambervale: { at: [600, 1010], big: 1.35, color: [214, 150, 40] },
+  saltcoast: { at: [745, 1333], big: 1.1, color: [60, 140, 130] },
+};
+const ISLES = [[950, 760, 34, 22], [985, 850, 26, 34], [945, 925, 20, 14]];
+/** How far our own land reaches on the map (pixels): it grows with the subscribers. */
+export const landOf = (subs) => 90 * Math.min(1.5, Math.max(0.85, Math.sqrt((subs || 0) / 3300)));
+
+/** A closed line through `pts`, drawn by a hand that trembles by `amp`. */
+function shore(pts, n, k = 26, amp = 34) {
+  const N = pts.length, out = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < 10; j++) {
+    const [a, b, c, d] = [-1, 0, 1, 2].map((o) => pts[(i + o + N) % N]), t = j / 10;
+    const [x, y] = [0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3));
+    out.push([x + (n(x / k, y / k, 3) - 0.5) * amp, y + (n(x / k + 40, y / k + 20, 3) - 0.5) * amp]);
+  }
+  return out;
+}
+const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
+/** The river on the island: from the mountains, as it runs on the first map (`river` in metres) round the town, then to the sea. */
+export function riverOnIsland(river, seed, n = mapNoise(seed)) {
+  const near = riverOnMap(river, seed, n).filter(([x, y]) => y > 260 && x < W * 0.98).map(([x, y]) => [ISLAND_HOME[0] + (x - HOME[0] * W) * OLD, ISLAND_HOME[1] + (y - HOME[1] * H) * OLD]);
+  const wander = (a, b) => Array.from({ length: 12 }, (_, i) => { const f = i / 12, k = 46 * Math.sin(Math.PI * f); const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f; return [x + (n(x / 80, y / 80, 2) - 0.5) * k * 2, y + (n(x / 80 + 9, y / 80 + 9, 2) - 0.5) * k]; });
+  const src = [510, 665], bend1 = [430, 900], out = near.at(-1), turn = [out[0] + 62, out[1] + 34], low = [590, 1520], sea = [586, 1730];
+  return [...wander(src, bend1), ...wander(bend1, near[0]), ...near, ...wander(out, turn).slice(1), ...wander(turn, low), ...wander(low, sea), sea];
+}
+
+/** Draws the island on `ctx` (w x h, of the shape of 1080x1920); `subs`: the kingdom's subscribers. It never changes in a video. */
+export function drawIsland(ctx, { w, h, seed, wall, river, subs }) {
+  const n = mapNoise(seed), r = rng(seed, 'island'), p = pen(ctx, r), [hx, hy] = ISLAND_HOME;
+  const loop = (pts) => [...pts, pts[0]], path = (pts) => { pts.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...q)); ctx.closePath(); };
+  const coast = shore(COAST, n), ring = loop(coast), isles = ISLES.map(([x, y, a, b]) => shore(arc(x, y, a, b, 0, 360, 8).slice(0, -1), n, 14, 12));
+  const water = riverOnIsland(river, seed, n), shores = [ring, ...isles.map(loop)];
+  ctx.save();
+  ctx.scale(w / W, h / H);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(parchment(n), 0, 0, W, H);
+  drawGrain(ctx, r);
+  // the sea, deeper along the shores
+  ctx.save();
+  ctx.beginPath(); ctx.rect(63, 63, W - 126, H - 126); for (const c of [coast, ...isles]) path(c);
+  ctx.clip('evenodd');
+  ctx.fillStyle = 'rgba(96,139,150,.42)'; ctx.fillRect(0, 0, W, H);
+  for (const c of shores) for (const [wide, a] of [[74, 0.1], [50, 0.13], [28, 0.2]]) trace(ctx, c, wide, `rgba(60,104,120,${a})`);
+  for (let i = 0; i < 260; i++) { const x = r.float(80, W - 110), y = r.float(80, H - 80); if (toLine(x + 15, y, ring) > 44) wave(p, x, y, 30); }
+  ctx.restore();
+  for (const c of shores) p.line(c.filter((_, i) => i % 2 === 0), 4);
+  const ashore = () => { ctx.save(); ctx.beginPath(); path(coast); ctx.clip(); };
+  ashore(); ctx.lineCap = 'round';
+  trace(ctx, water, 7, INK); trace(ctx, water, 4.6, '#d9dcc9'); trace(ctx, water, 4.6, BLUE);
+  ctx.restore();
+  // hills, woods, the mountains of the north
+  const spots = Object.values(LAND_SPOTS), items = [];
+  for (let i = 0; i < 5000 && items.length < 150; i++) {
+    const x = r.float(130, 920), y = r.float(300, 1690);
+    if (!within(x, y, coast) || toLine(x, y, ring) < 34 || toLine(x, y, water) < 26 || Math.hypot(hx - x, hy + 24 - y) < 150 || spots.some(({ at }) => Math.hypot(at[0] - x, (at[1] + 20 - y) * 1.05) < 112) || items.some((o) => Math.hypot(o[0] - x, (o[1] - y) * 1.25) < 40)) continue;
+    items.push([x, y, r.next()]);
+  }
+  for (const [x, y, k] of items.sort((a, b) => a[1] - b[1])) {
+    if (y < 720 && x > 330 && k < 0.75) peak(p, x, y, 62 + k * 40, 52 + k * 40);
+    else if (k < 0.4) hill(p, x, y, 44 + k * 40, 16 + k * 16);
+    else if (k < 0.7) { tree(p, x - 8, y - 3, 24); tree(p, x + 9, y + 3, 27); }
+    else { fir(p, x - 8, y - 2, 26); fir(p, x + 8, y + 3, 28); }
+  }
+  // the kingdoms' borders
+  const ours = landOf(subs), RULER = [170, 40, 28];
+  for (const { at, size, color } of [...spots.map((l) => ({ at: [l.at[0], l.at[1] + 4], size: 98 + 20 * (l.big - 1), color: l.color })), { at: [hx, hy + 2], size: ours, color: RULER }]) {
+    const b = shore(arc(...at, size * 1.12, size, 0, 360, 10).slice(0, -1), n, 60, 40 * (size / 100));
+    ashore();
+    ctx.globalCompositeOperation = 'multiply'; p.wash(b, rgba(color, 0.2)); ctx.globalCompositeOperation = 'source-over';
+    ctx.setLineDash([12, 9]); trace(ctx, loop(b), 3.4, rgba(color, 0.88)); ctx.setLineDash([]);
+    ctx.restore();
+  }
+  // clouds over the inland nobody has walked; the first map lies open round the kingdom
+  const mask = pixels(FW, FH, (x, y) => {
+    const [bx, by] = bend(n, x, y).map((v, i) => v * [W, H][i]);
+    let f = within(bx, by, coast) ? smooth(26, 62, toLine(bx, by, ring)) : 0;
+    if (!f) return [0, 0, 0, 0];
+    for (const { at } of spots) f = Math.min(f, smooth(100, 135, Math.hypot(at[0] - bx, at[1] + 14 - by)));
+    return [60, 38, 20, 0.94 * Math.min(f, smooth(142, 176, Math.hypot(hx - bx, hy + 22 - by)))];
+  });
+  ctx.globalAlpha = 0.4; ctx.drawImage(mask, 5, 9, W, H); ctx.globalAlpha = 1;
+  const [c, g] = layer(W, H);
+  g.drawImage(cloudscape(rng(seed, 'map-clouds')), 0, 0);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0, W, H);
+  ctx.drawImage(c, 0, 0);
+  // the castles and their names
+  const castle = (x, y, k, color) => {
+    const q = pen(ctx, r, x, y, k), tower = (tx, a, b) => { q.shape([[tx - a / 2, 0], [tx - a / 2, -b], [tx + a / 2, -b], [tx + a / 2, 0]], STONE, 2.4); q.shape([[tx - a * 0.66, -b], [tx, -b - a * 1.1], [tx + a * 0.66, -b]], color, 2.2); };
+    q.shape([[-34, 0], [-34, -24], [34, -24], [34, 0]], STONE, 2.4); tower(0, 26, 48); tower(-32, 18, 36); tower(32, 18, 36);
+    q.shape([[-7, 0], [-7, -10], [0, -17], [7, -10], [7, 0]], INK, 1.4); q.line([[0, -76], [0, -100]], 2.4).shape([[1, -100], [26, -93], [1, -84]], color, 2);
+  };
+  for (const { id, name } of LANDS) {
+    const { at, big, color } = LAND_SPOTS[id], cut = name.lastIndexOf(' ');
+    castle(...at, big, rgba(color, 0.88));
+    write(ctx, cut < 0 ? [name] : [name.slice(0, cut), name.slice(cut + 1)], at[0], at[1] + 42, 40);
+  }
+  write(ctx, ['Eastern Isles'], 850, 800, 34);
+  // our own: the first map's town and its twelve places, very small, drawn as there
+  ctx.save();
+  ctx.translate(hx, hy); ctx.scale(OLD, OLD); ctx.translate(-HOME[0] * W, -HOME[1] * H);
+  drawTownOnly(ctx, r, wall, riverOnMap(river, seed, n));
+  for (const z of [...ZONES].sort((a, b) => ZONE_SPOTS[a.id][1] - ZONE_SPOTS[b.id][1])) DRAWINGS[z.id](pen(ctx, r, ZONE_SPOTS[z.id][0] * W, ZONE_SPOTS[z.id][1] * H, 0.95), r);
+  ctx.restore();
+  write(ctx, ['The Kingdom'], hx - 4, hy + 124, 42, RED);
+  drawBorder(ctx, r);
+  boat(p, 1000, 1180, 20); p.line([[1000, 1176], [1000, 1140]], 2.4); p.shape([[1000, 1140], [1022, 1168], [1000, 1170]], null, 2);
+  drawRose(ctx, rng(seed, 'map-rose'));
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(wornEdge(n), 0, 0);
   ctx.restore();
 }
