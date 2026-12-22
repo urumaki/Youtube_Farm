@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
-import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, puffs, talk, note } from './kit.js';
+import { legIK } from '../work.js';
+import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, puffs, blaze, makeTeller, talk, note } from './kit.js';
 
 const N = 11, RI = 1.25, RO = 1.95, FOOT = 2.3, DEEP = 1.1; // voussoirs; inner and outer radius; the height it springs from; its depth
 const MID = (N - 1) / 2;
@@ -20,7 +21,9 @@ function wedgeGeo(i, gap = 0.012) {
 const mid = (i) => Math.PI * (1 - (i + 0.5) / N);
 
 export function buildArch({ M, teller }) {
-  const T = tableSet(M, { power: 330 }), stones = ['#a89c86', '#9c907a', '#b0a48e', '#938976'].map((c) => std(c, { roughness: 0.95 })), keyM = std('#d9a441', { roughness: 0.85 });
+  const T = tableSet(M, { power: 330, candles: false }), stones = ['#a89c86', '#9c907a', '#b0a48e', '#938976'].map((c) => std(c, { roughness: 0.95 })), keyM = std('#d9a441', { roughness: 0.85 });
+  // two torches on the far wall: men and arches here are life-size, no giant candles
+  const torches = [-4.2, 4.4].map((x) => { const g = group(T.g, x, 3.6, -12.6); mesh(cylGeo(0.09, 0.06, 1.1, 8), M.woodDark, g, 0, -0.4, 0); mesh(cylGeo(0.2, 0.14, 0.24, 10), M.iron, g, 0, 0.2, 0); const f = blaze(g, { spots: [[0, 0, 0.55], [0.08, 0.03, 0.4]], y: 0.25, power: 85, light: V(0, 0.8, 1.6), key: `torch${x}` }); return f; });
   /** An arch on two piers: { g, stones: [mesh], piers: [group, group], frame }. */
   const arch = (parent, { frame = false } = {}) => {
     const g = group(parent), ring = group(g, 0, FOOT, 0);
@@ -42,15 +45,50 @@ export function buildArch({ M, teller }) {
   };
   const rest = (A) => A.stones.forEach((m) => { m.visible = true; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); });
   // stone i let down from above onto the ring: k 0 high .. 1 in its place, along its own middle line
-  const lay = (m, i, k) => { m.visible = k > 0; const a = mid(i), o = 3.4 * (1 - ease(k)); m.position.set(0.35 * Math.cos(a) * (1 - k), o, 0.5 * (1 - ease(k)) * 0); m.rotation.z = 0; };
+  const lay = (m, i, k) => { m.visible = k > 0; const a = mid(i), o = 2.4 * (1 - ease(k)); m.position.set(0.35 * Math.cos(a) * (1 - k), o, 0.5 * (1 - ease(k)) * 0); m.rotation.z = 0; };
 
-  const a0 = arch(T.set('ask')), a1 = arch(T.set('frame'), { frame: true }), a2 = arch(T.set('wedge'), { frame: true }), a3 = arch(T.set('key'), { frame: true }), a4 = arch(T.set('strike'), { frame: true }), a5 = arch(T.set('push'));
-  const dust = puffs(a4.g, { at: V(0, FOOT + 0.4, 0.3), n: 12, r: 1.2, size: 0.3, rise: 0.9, color: '#cbbfa8', opacity: 0.3, key: 'archdust' });
+  const a0 = arch(T.set('ask'), { frame: true }), a1 = arch(T.set('frame'), { frame: true }), a3 = arch(T.set('key'), { frame: true }), a4 = arch(T.set('strike'), { frame: true }), a5 = arch(T.set('push'));
+  const mkDust = (g, at, key, o = {}) => puffs(g, { at, n: 16, r: 1.3, size: 0.32, rise: -1.3, color: '#cbbfa8', opacity: 0.34, key, ...o });
+  const dust = mkDust(a4.g, V(0, FOOT + 1.3, 0.5), 'archdust'), dust0 = mkDust(a0.g, V(0, FOOT + 1.3, 0.5), 'archdust0'), dust1 = mkDust(a1.g, V(0, 0.2, 0.5), 'archdust1', { rise: 0.9 });
+  // the frame stands on four wedges; knocked out, it comes down by their height, goes back and away behind the left pier
+  const LIFT = 0.13, chocks = (parent) => [-1, 1].flatMap((s) => [-0.42, 0.42].map((z) => { const m = mesh(boxGeo(0.34, LIFT, 0.22), M.wood, parent, s * (RI - 0.18), LIFT / 2, z); m.userData.p = m.position.clone(); return m; })), w0 = chocks(a0.g), w4 = chocks(a4.g);
+  const take = (A, ch, u, { knock, away, gone, sink }) => {
+    const out = span(u, away, gone), d = LIFT * (1 - ramp(u, knock, knock + 0.02));
+    A.frame.position.set(-9 * Math.pow(span(out, 0.4, 1), 1.5), FOOT + d, -2.4 * ramp(out, 0, 0.5)); A.frame.visible = out < 1;
+    ch.forEach((m, i) => { const f = span(u, knock, knock + 0.1), p = m.userData.p; m.position.set(p.x * (1 - 0.35 * f), p.y + 0.5 * Math.sin(Math.PI * f), p.z + (0.9 + 0.35 * (i % 3)) * f); m.rotation.set(0, 1.7 * f * (i % 2 ? 1 : -1), Math.PI * f); });
+    // the joints are open by a finger until the wood is gone; then the crown sinks and they close
+    const s = ramp(u, sink, sink + 0.07), jolt = during(u, sink, sink + 0.14, 0.02);
+    A.stones.forEach((m, i) => { m.visible = true; m.rotation.set(0, 0, 0); m.position.set(0.012 * jolt * Math.sin(u * 420 + i * 2), LIFT * Math.sin(mid(i)) * (1 - s) + 0.008 * jolt * Math.sin(u * 510 + i), 0); });
+  };
+  // the mason in person, under the arch: keys [[u, x, z, yaw], ...]
+  const Mn = makeTeller(M, teller), mallet = group(T.g); T.g.add(Mn.root); Mn.root.scale.setScalar(1.08);
+  mesh(cylGeo(0.022, 0.026, 0.42, 8), M.wood, mallet, 0, 0.1, 0); mesh(cylGeo(0.09, 0.1, 0.22, 12).rotateX(Math.PI / 2), M.wood, mallet, 0, 0.34, 0);
+  const show = (name, t) => { T.show(name, t); torches.forEach((f) => f.at(t, 1)); Mn.root.visible = mallet.visible = false; };
+  const mason = (t, u, keys, { fear = 0, glad = 0, knock = 0, ready = 0, shake = 0, hop = 0, tool = false } = {}) => {
+    let i = keys.findIndex((k) => k[0] > u); if (i < 0) i = keys.length; const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)], k = ramp(u, a[0], Math.max(a[0] + 1e-3, b[0])), d = Math.hypot(b[1] - a[1], b[2] - a[2]), go = d > 0.1 ? 4 * k * (1 - k) : 0;
+    Mn.root.visible = true; mallet.visible = tool; Mn.root.position.set(lerp(a[1], b[1], k) + 0.01 * shake * Math.sin(t * 50), hop, lerp(a[2], b[2], k)); Mn.root.rotation.set(0, lerp(a[3], b[3], k), 0);
+    // arms: resting, the mallet low at the wedge, over the head in fear, up in the air when it stands
+    const arm = (s) => V(s * 0.36, 0.85, 0.16).lerp(V(s * 0.3, s > 0 ? lerp(1.15, 0.42, knock) : 0.75, s > 0 ? lerp(0.35, 0.55, knock) : 0.4), ready).lerp(V(s * 0.17, 1.66, 0.12), fear).lerp(V(s * 0.52, 1.72 + 0.05 * Math.sin(t * 9), 0.1), glad);
+    talk(Mn, t, { r: arm(1), l: arm(-1), lean: 0.55 * ready * (0.6 + 0.4 * knock) + 0.35 * fear, on: 0.4 });
+    Mn.body.position.y = 0.61 - 0.17 * fear - 0.08 * ready; legIK(Mn, [[-0.1, 0.2 * go * Math.sin(k * d * 7)], [0.1, -0.2 * go * Math.sin(k * d * 7)]]);
+    talk(Mn, t, { r: arm(1), l: arm(-1), lean: 0.55 * ready * (0.6 + 0.4 * knock) + 0.35 * fear, on: 0.4 });
+    T.g.updateWorldMatrix(true, true); mallet.position.copy(T.g.worldToLocal(Mn.r.hand.getWorldPosition(V()))); mallet.rotation.set(lerp(0.5, 1.9, knock), Mn.root.rotation.y, 0, 'YXZ');
+  };
+  // one wedge as tall as a man between two neighbours: their sides meet in one point under the table
+  const wd = T.set('wedge'), HW = 1.9, TOP = 1.0, BOT = 0.6, APEX = BOT * HW / (TOP - BOT), TILT = 2 * Math.atan((TOP - BOT) / HW), Y0 = 1.9;
+  const wedge = (parent, mat) => { const sh = new THREE.Shape(); sh.moveTo(-BOT, 0); sh.lineTo(BOT, 0); sh.lineTo(TOP, HW); sh.lineTo(-TOP, HW); sh.closePath(); return mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.04, bevelSegments: 1 }).translate(0, APEX, -0.6), mat, parent); };
+  const big = group(wd); wedge(big, stones[2]).position.y = Y0 - APEX;
+  const nbs = [-1, 1].map((s) => { const g = group(wd), r = group(g, 0, Y0 - APEX, 0); r.rotation.z = -s * (TILT + 0.025); wedge(r, stones[s > 0 ? 1 : 3]); const r2 = group(g, 0, Y0 - APEX, 0); r2.rotation.z = -s * 2 * (TILT + 0.025); wedge(r2, stones[0]); mesh(boxGeo(1.5, 1.34, 1.4), stones[s > 0 ? 0 : 1], g, s * 2.0, 0.67, 0); return g; });
+  const barM = new THREE.MeshBasicMaterial({ color: '#ffd35a' }), bars = group(big); for (const [w, y] of [[TOP, Y0 + HW - 0.12], [BOT, Y0 + 0.12]]) { mesh(boxGeo(2 * w - 0.12, 0.05, 0.03), barM, bars, 0, y, 0.68).castShadow = false; for (const s of [-1, 1]) mesh(boxGeo(0.05, 0.22, 0.03), barM, bars, s * (w - 0.06), y, 0.68).castShadow = false; }
+  const dust2 = mkDust(wd, V(0, 2.0, 0.6), 'wedgedust', { rise: 0.8 });
   // the push: arrows down each side and out at the feet; walls that lean on it
   const arrowM = new THREE.MeshBasicMaterial({ color: '#ff6a3d' }), good = new THREE.MeshBasicMaterial({ color: '#8fd06a' });
   const pointer = (parent, mat, l = 0.9) => { const g = group(parent); mesh(boxGeo(l - 0.32, 0.15, 0.06), mat, g, (l - 0.32) / 2, 0, 0).castShadow = false; mesh(new THREE.ConeGeometry(0.21, 0.36, 4).rotateZ(-Math.PI / 2).scale(1, 1, 0.3), mat, g, l - 0.18, 0, 0).castShadow = false; return g; };
   const runs = Array.from({ length: 8 }, () => pointer(a5.g, arrowM, 0.62)), outs = [-1, 1].map((s) => { const p = pointer(a5.g, arrowM, 1.0); p.rotation.z = s < 0 ? Math.PI : 0; return p; });
-  const walls = [-1, 1].map((s) => { const w = group(a5.g); for (let k = 0; k < 5; k++) mesh(boxGeo(0.92 - 0.1 * k, 0.56, DEEP + 0.2), stones[(k + (s > 0 ? 2 : 0)) % 4], w, -s * 0.05 * k, 0.28 + k * 0.57, 0); return w; });
+  const walls = [-1, 1].map((s) => { const w = group(a5.g); if (s > 0) { // the arm: a tower outside, and a slope of stones from it up to the ring's haunch
+    for (let k = 0; k < 4; k++) mesh(boxGeo(0.7, 0.52, 0.9), stones[(k * 3 + 1) % 4], w, 3.05, 0.26 + k * 0.53, 0);
+    const p = V(2.95, 2.0, 0), q = V(RO - 0.05, 3.05, 0), l = p.distanceTo(q), an = Math.atan2(q.y - p.y, q.x - p.x); for (let k = 0; k < 4; k++) mesh(boxGeo(l / 4 - 0.02, 0.36, 0.6), stones[(k * 3) % 4], w, lerp(p.x, q.x, (k + 0.5) / 4), lerp(p.y, q.y, (k + 0.5) / 4), 0).rotation.z = an;
+    return w; } for (let k = 0; k < 5; k++) mesh(boxGeo(0.92 - 0.1 * k, 0.56, DEEP + 0.2), stones[(k + (s > 0 ? 2 : 0)) % 4], w, -s * 0.05 * k, 0.28 + k * 0.57, 0); return w; });
   const pushBack = [-1, 1].map((s) => { const p = pointer(a5.g, good, 0.8); p.rotation.z = s < 0 ? 0 : Math.PI; return p; });
 
   // ---- the mason's yard: blocks, a mallet, a small arch of wooden wedges on the counter
@@ -58,13 +96,19 @@ export function buildArch({ M, teller }) {
     for (const [x, y, w] of [[-1.7, 0.25, 0.8], [-1.05, 0.22, 0.5], [-1.6, 0.68, 0.6]]) b.add('stone', boxGeo(w, y > 0.5 ? 0.36 : 0.5, 0.5), x, y, Z + 0.45);
     b.add('wood', cylGeo(0.09, 0.09, 0.2, 10), -0.55, 1.0, Z + 0.5); b.add('stoneDark', boxGeo(0.6, 0.9, 0.5), -0.55, 0.45, Z + 0.5);
   } });
-  const toy = arch(S.g); toy.g.scale.setScalar(0.105); toy.g.position.set(-0.44, S.top, 0.78);
+  const toy = arch(S.g); toy.g.scale.setScalar(0.105); toy.g.position.set(-0.36, S.top, 0.78);
 
+  const down = pointer(wd, arrowM, 0.95); down.rotation.z = -Math.PI / 2; const sides = [-1, 1].map((s) => { const p = pointer(wd, good, 0.95); p.rotation.z = s < 0 ? 0 : Math.PI; return p; });
   const wide = move(V(0.9, 4.2, 13.6), V(0, 2.4, 0), V(-0.3, 3.7, 12.2), V(0, 2.45, 0));
   return {
-    ask: {
-      group: T.g, phase: 0.2, radius: 9, cam: move(V(1.6, 4.2, 14.6), V(0, 2.5, 0), V(-0.6, 3.6, 12.6), V(0, 2.5, 0)),
-      update(t, u) { T.show('ask', t); rest(a0); a0.g.rotation.y = 0.35 - 0.3 * ease(u); },
+    ask: { // the wood goes, the stones drop a hand's width, and stay
+      group: T.g, phase: 0.2, radius: 9, cam: move(V(1.5, 3.6, 12.6), V(0, 2.5, 0), V(-0.4, 3.0, 11.0), V(0, 2.45, 0)),
+      update(t, u) {
+        show('ask', t); take(a0, w0, u, { knock: -1, away: 0, gone: 0.5, sink: 0.4 }); dust0.at(t, during(u, 0.36, 0.95, 0.06));
+        const fear = during(u, 0.02, 0.74, 0.1), glad = ramp(u, 0.78, 0.9);
+        mason(t, u, [[0, 0, 0.2, 0]], { fear, glad, shake: during(u, 0.38, 0.6, 0.04) });
+      },
+      hits: () => [[0.4, 'ram']],
     },
     teller: S.shot({
       update(t, u) {
@@ -75,66 +119,79 @@ export function buildArch({ M, teller }) {
     }),
     frame: {
       group: T.g, radius: 9, cam: wide,
-      update(t, u) {
-        T.show('frame', t);
+      update(t, u, line) {
+        show('frame', t);
+        const w = line.word('without'), land = line.word('land'), k = ramp(u, 0.04, w - 0.09), out = span(u, w, w + 0.16);
+        a1.frame.position.set(-9 * Math.pow(span(out, 0.35, 1), 1.5), FOOT + 5.5 * (1 - k), -2.4 * ramp(out, 0, 0.45)); a1.frame.visible = out < 1;
+        // three stones come down where the mason stood, bounce once and lie flat
         a1.stones.forEach((m) => { m.visible = false; });
-        const k = ramp(u, 0.08, 0.4), bad = u > 0.56;
-        a1.frame.position.y = FOOT + 5.5 * (1 - k) + 0.05 * Math.sin(Math.min(1, span(u, 0.4, 0.48)) * Math.PI);
-        // what would happen without it: a ghost of the frame, and three stones tumble
-        const f = span(u, 0.62, 0.96);
-        a1.frame.visible = !bad || u > 0.985 ? !bad : false;
-        [3, 5, 7].forEach((i, j) => { const m = a1.stones[i], q = clamp01(f * 1.25 - 0.09 * j), y = -Math.min(2.55 + FOOT - 1.55 + 0.1 * j, 8.5 * q * q); m.visible = bad; m.position.set(0.25 * (j - 1) * q, y, 0.4 * j * q); m.rotation.z = 0; });
+        [3, 5, 7].forEach((i, j) => {
+          const m = a1.stones[i], at = land + 0.045 * j, f = span(u, at - 0.13, at), al = mid(i), side = j === 1 ? 1 : j ? 1 : -1, r = (RI + RO) / 2, phi = (side > 0 ? 0 : Math.PI) - al + side * Math.PI / (2 * N) * 0.9 + (1 - f) * 1.4 * side, hop = 0.22 * Math.sin(Math.PI * span(u, at, at + 0.07));
+          m.visible = f > 0; const c = V((j - 1) * 0.76, 0.25 + 6.6 * (1 - f * f) + hop, 0.08 * (j - 1));
+          m.position.set(c.x - r * Math.cos(al + phi), c.y - FOOT - r * Math.sin(al + phi), c.z); m.rotation.z = phi;
+        });
+        dust1.at(t, during(u, land, 1.2, 0.05));
+        const go = land - 0.12;
+        mason(t, u, [[0, -1.75, 1.4, 0.7], [w - 0.12, -1.75, 1.4, 0.9], [w - 0.03, -0.2, 1.35, 2.2], [w + 0.07, 0, 0.2, 0.2], [go, 0, 0.2, 0.1], [go + 0.09, -1.75, 1.4, -0.6], [go + 0.17, -1.75, 1.4, 0.9]], { fear: during(u, go - 0.03, land + 0.2, 0.05), hop: 0.35 * Math.sin(Math.PI * span(u, go, go + 0.09)) });
       },
-      notes: [note('A frame of wood', V(0, FOOT + RI + 0.1, 0.4), 0.38, 0.55), note('Without it...', V(0, FOOT + RO + 0.7, 0), 0.6, 1, { kind: 'bad', free: true })],
-      hits: () => [[0.4, 'thud'], [0.86, 'ram']],
+      notes: [note('A frame of wood', V(0, FOOT + RI + 0.1, 0.4), (l) => l.word('without') - 0.12, (l) => l.word('without')), note('Without it...', V(0, FOOT + RO + 0.7, 0), (l) => l.word('without') + 0.05, 1, { kind: 'bad', free: true })],
+      hits: (l) => [[l.word('without') - 0.09, 'thud'], [l.word('land'), 'ram'], [l.word('land') + 0.045, 'thud'], [l.word('land') + 0.09, 'thud']],
     },
-    wedge: {
-      group: T.g, radius: 9, cam: wide,
-      update(t, u) {
-        T.show('wedge', t);
-        // from both feet up, a pair at a time; the place in the middle stays empty
-        a2.stones.forEach((m, i) => { const o = Math.min(i, N - 1 - i); if (i === MID) { m.visible = false; return; } lay(m, i, clamp01((u - 0.05 - o * 0.115 - (i > MID ? 0.04 : 0)) / 0.12)); });
+    wedge: { // one stone, taller than a man: it falls between its neighbours and jams
+      group: T.g, radius: 9, cam: move(V(1.0, 4.4, 12.6), V(0, 2.9, 0), V(-0.3, 3.8, 10.6), V(0, 2.75, 0)),
+      update(t, u, line) {
+        show('wedge', t);
+        const drop = line.word('drop'), f = span(u, drop - 0.03, drop + 0.05), j = drop + 0.05, press = Math.max(0, Math.sin((u - j) * 34)) * ramp(u, j + 0.05, j + 0.1), nb = line.word('neighbours');
+        big.position.set(0, 1.55 * (1 - f * f) + 0.05 * Math.sin(t * 1.8) * (1 - f) + 0.05 * Math.exp(-(u - j) * 40) * (u > j ? 1 : 0), 0); big.rotation.y = 0.35 * Math.sin(t * 1.2) * (1 - ramp(u, drop - 0.12, drop - 0.03));
+        bars.visible = u > line.word('wider') - 0.02 && u < drop - 0.12;
+        down.visible = u > j + 0.04; down.position.set(0, 5.35 - 0.16 * press, 0.2); nbs.forEach((g, i) => { g.position.x = (i ? 1 : -1) * 0.02 * press; });
+        sides.forEach((p, i) => { const s = i ? 1 : -1; p.visible = u > nb; p.position.set(s * (1.75 + 0.07 * Math.sin(t * 5)), 3.05, 1.0); });
+        dust2.at(t, during(u, j - 0.02, j + 0.3, 0.06));
       },
-      notes: [note('Wider at the top', V((RO + 0.05) * Math.cos(mid(1)), FOOT + (RO + 0.05) * Math.sin(mid(1)), 0.4), (l) => l.word('wider') + 0.05, (l) => l.word('drop')), note('Held by its neighbours', V((RO + 0.05) * Math.cos(mid(7)), FOOT + (RO + 0.05) * Math.sin(mid(7)), 0.4), (l) => l.word('neighbours'), 1, { kind: 'good' })],
-      hits: () => [0, 1, 2, 3, 4].map((o) => [0.05 + o * 0.115 + 0.12, 'chisel']),
+      notes: [note('Wide', () => big.position.clone().add(V(0, 3.85, 0.6)), (l) => l.word('wider'), (l) => l.word('drop') - 0.12), note('Narrow', () => big.position.clone().add(V(0, 1.85, 0.6)), (l) => l.word('top'), (l) => l.word('drop') - 0.12, { down: true }), note('Stuck', V(0, 3.0, 0.9), (l) => l.word('neighbours') + 0.02, 1, { kind: 'good', free: true })],
+      hits: (l) => [[l.word('drop') + 0.05, 'ram']],
     },
     key: {
-      group: T.g, radius: 9, cam: move(V(-0.3, 4.6, 11.4), V(0, 3.3, 0), V(0.4, 4.4, 9.4), V(0, 3.5, 0)),
-      update(t, u) {
-        T.show('key', t); rest(a3);
-        const m = a3.stones[MID], k = ramp(u, 0.08, 0.52), tap = u > 0.52 ? 0.05 * Math.exp(-(u - 0.52) * 30) : 0;
-        m.position.set(0, 2.9 * (1 - k) + tap, 0);
+      group: T.g, radius: 9, cam: move(V(-0.3, 4.2, 12.4), V(0, 2.9, 0), V(0.4, 4.4, 9.6), V(0, 3.4, 0)),
+      update(t, u, line) {
+        show('key', t);
+        // the ring from both feet up, a pair at a time; then the one in the middle, on its name
+        const at = line.word('keystone');
+        a3.stones.forEach((m, i) => { const o = Math.min(i, N - 1 - i); if (i !== MID) lay(m, i, clamp01((u - 0.01 - o * (at - 0.24) / 4.2 - (i > MID ? 0.015 : 0)) / 0.1)); });
+        const m = a3.stones[MID], k = ramp(u, at - 0.14, at + 0.02), tap = u > at + 0.02 ? 0.05 * Math.exp(-(u - at - 0.02) * 30) : 0;
+        m.visible = k > 0; m.position.set(0, 2.6 * (1 - k) + tap, 0);
       },
-      notes: [note('The keystone', V(0, FOOT + RO + 0.05, 0.5), 0.5, 1, { kind: 'good' })],
-      hits: () => [[0.52, 'thud'], [0.62, 'chisel'], [0.72, 'chisel']],
+      notes: [note('The keystone', V(0, FOOT + RO + 0.05, 0.5), (l) => l.word('keystone'), 1, { kind: 'good' })],
+      hits: (l) => { const at = l.word('keystone'); return [...[0, 1, 2, 3, 4].map((o) => [0.11 + o * (at - 0.24) / 4.2, 'chisel']), [at + 0.02, 'thud'], [at + 0.12, 'chisel'], [at + 0.2, 'chisel']]; },
     },
-    strike: {
-      group: T.g, radius: 9, cam: move(V(0.8, 4.2, 13.4), V(0, 2.4, 0), V(-0.2, 3.7, 11.8), V(0, 2.5, 0)),
-      update(t, u) {
-        T.show('strike', t); rest(a4);
-        const k = ramp(u, 0.34, 0.6), set = 0.05 * ramp(u, 0.4, 0.46);
-        a4.frame.position.set(0, FOOT - 0.35 * ramp(u, 0.3, 0.38), 6.5 * k); a4.frame.visible = k < 0.98;
-        a4.stones.forEach((m, i) => { const c = 1 - Math.abs(i - MID) / MID; m.position.y = -set * c; m.position.x = 0.012 * Math.sin(t * 60 + i) * during(u, 0.4, 0.5); });
-        dust.at(t, during(u, 0.4, 0.66, 0.08));
+    strike: { // the climax: two knocks, the wood drops and goes, the mason walks under and ducks; the stones sink, the joints close, and it stands
+      group: T.g, radius: 9, cam: move(V(1.3, 3.4, 12.2), V(0, 2.3, 0), V(-0.2, 2.7, 9.9), V(0, 2.1, 0)),
+      update(t, u, line) {
+        show('strike', t);
+        const k1 = line.word('take'), k2 = line.word('wood'), sink = line.word('settles') + 0.03, up = line.word('stands');
+        take(a4, w4, u, { knock: k2, away: k2 + 0.02, gone: k2 + 0.26, sink }); dust.at(t, during(u, sink - 0.03, sink + 0.34, 0.04));
+        const hit = (k) => Math.max(0, 1 - Math.abs(u - k) / 0.035);
+        mason(t, u, [[0, 0.3, 1.25, 1.0], [k1 - 0.1, 0.3, 1.2, 2.2], [k2 + 0.02, 0.3, 1.2, 2.2], [k2 + 0.1, 0, 0.25, 1.2], [k2 + 0.13, 0, 0.25, 0]], { knock: Math.max(hit(k1), hit(k2)), ready: during(u, k1 - 0.1, k2 + 0.05, 0.05), fear: during(u, sink - 0.06, up, 0.05), glad: ramp(u, up, up + 0.1), shake: during(u, sink, sink + 0.12, 0.02), tool: u < k2 + 0.06 });
       },
-      notes: [note('No wood, no glue', V(0, FOOT + 0.55, 0.2), 0.68, 1, { kind: 'good', free: true })],
-      hits: () => [[0.36, 'thud'], [0.42, 'ram']],
+      notes: [note('No wood, no glue', V(0, FOOT + RO + 0.55, 0.2), (l) => l.word('stands') + 0.02, 1, { kind: 'good', free: true })],
+      hits: (l) => [[l.word('take'), 'chisel'], [l.word('wood'), 'thud'], [l.word('settles') + 0.04, 'ram']],
     },
     push: {
       group: T.g, radius: 9, cam: move(V(0.6, 4.4, 14.8), V(0, 2.4, 0), V(-0.2, 4.0, 15.8), V(0, 2.4, 0)),
-      update(t, u) {
-        T.show('push', t); rest(a5);
-        const lean = 0.05 * ramp(u, 0.28, 0.5) * (1 - ramp(u, 0.64, 0.74)), wallIn = ramp(u, 0.52, 0.68), on = during(u, 0.06, 0.98, 0.05);
-        a5.piers.forEach((p, i) => { p.rotation.z = (i ? -1 : 1) * lean; });
-        a5.stones.forEach((m, i) => { const c = (i - MID) / MID; m.position.set(FOOT * lean * c, -0.12 * lean * 20 * 0.09 * (1 - Math.abs(c)), 0); });
+      update(t, u, line) {
+        show('push', t); rest(a5);
+        // the wall comes to the left foot, the arm to the right one, each on its word
+        const inn = [line.word('walls'), line.word('arm')].map((w) => ramp(u, w - 0.1, w + 0.03)), lean = inn.map((k) => 0.05 * ramp(u, 0.26, 0.42) * (1 - ramp(k, 0.8, 1))), on = during(u, 0.06, 0.98, 0.05);
+        a5.piers.forEach((p, i) => { p.rotation.z = (i ? -1 : 1) * lean[i]; });
+        a5.stones.forEach((m, i) => { const c = (i - MID) / MID, l = lean[c > 0 ? 1 : 0]; m.position.set(FOOT * l * c, -0.2 * l * (1 - Math.abs(c)), 0); });
         // the load runs down the ring on both sides
         runs.forEach((g, i) => { const s = i % 2 ? 1 : -1, k = ((i >> 1) / 4 + t * 0.32) % 1, a = Math.PI / 2 - s * k * Math.PI / 2, r = (RI + RO) / 2; g.visible = on > 0.1; g.position.set(r * Math.cos(a), FOOT + r * Math.sin(a), DEEP / 2 + 0.08); g.rotation.z = a - s * Math.PI / 2; g.scale.setScalar(on * Math.min(1, k * 6, (1 - k) * 6)); });
-        outs.forEach((p, i) => { const s = i ? 1 : -1; p.visible = u > 0.24 && wallIn < 0.5; p.position.set(s * (RO + 0.12 + 0.12 * Math.sin(t * 5)), FOOT - 0.1, DEEP / 2); });
-        walls.forEach((w, i) => { const s = i ? 1 : -1; w.position.set(s * lerp(6, RO + 0.5, wallIn), 0, 0); w.visible = wallIn > 0; });
-        pushBack.forEach((p, i) => { const s = i ? 1 : -1; p.visible = u > 0.72; p.position.set(s * (RO + 0.95 + 0.08 * Math.sin(t * 5)), FOOT - 0.4, DEEP / 2 + 0.2); });
+        outs.forEach((p, i) => { const s = i ? 1 : -1; p.visible = u > 0.24 && inn[i] < 0.3; p.position.set(s * (RO + 0.12 + 0.12 * Math.sin(t * 5)), FOOT - 0.1, DEEP / 2); });
+        walls.forEach((w, i) => { const s = i ? 1 : -1; w.position.set(s * lerp(6, i ? 0 : RO + 0.5, inn[i]), 0, 0); w.visible = inn[i] > 0; });
+        pushBack.forEach((p, i) => { const s = i ? 1 : -1; p.visible = inn[i] >= 1; p.position.set(s * (RO + (i ? 1.0 : 0.95) + 0.08 * Math.sin(t * 5)), i ? 3.05 : FOOT - 0.4, DEEP / 2 + 0.2); });
       },
-      notes: [note('It pushes out', V(0, FOOT + 0.35, 0.2), 0.26, 0.54, { kind: 'bad', free: true }), note('Walls push back', V(0, FOOT + 0.35, 0.2), 0.7, 1, { kind: 'good', free: true })],
-      hits: () => [[0.67, 'ram']],
+      notes: [note('It pushes out', V(0, FOOT + 0.35, 0.2), (l) => l.word('out') - 0.03, (l) => l.word('walls') - 0.03, { kind: 'bad', free: true }), note('A thick wall', V(-RO - 0.35, 3.15, 0.5), (l) => l.word('walls') + 0.02, (l) => l.word('push') - 0.02), note('A stone arm', V(RO + 0.75, 3.3, 0.5), (l) => l.word('arm') + 0.02, (l) => l.word('push') - 0.02), note('They push back', V(0, FOOT + 0.35, 0.2), (l) => l.word('push'), 1, { kind: 'good', free: true })],
+      hits: (l) => [[l.word('walls') + 0.03, 'ram'], [l.word('arm') + 0.03, 'ram']],
     },
     joke: S.shot({
       update(t, u) {
