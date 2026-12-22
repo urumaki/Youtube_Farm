@@ -34,20 +34,20 @@ export function voiceLines(ep) {
   return linesOf(ep).map((l, i, all) => ({ ...l, pause: i && all[i - 1].shot !== l.shot ? shots[l.shot - 1].hold : 0 }));
 }
 
-/** When each line is heard, from the voice's timed words (seconds of the video): [[start, end], ...]. */
+/** When each line is heard, from the voice's timed words (seconds of the video): [[start, end, [[word, start], ...]], ...]. */
 export function lineTimes(lines, words) {
   let k = 0;
   return lines.map((l) => {
-    const n = l.text.split(/\s+/).filter(Boolean).length, a = words[k], b = words[k + n - 1];
+    const said = l.text.split(/\s+/).filter(Boolean), n = said.length, a = words[k], b = words[k + n - 1], at = said.map((w, i) => [w, words[k + i].s + VOICE_DELAY]);
     k += n;
-    return [a.s + VOICE_DELAY, b.e + VOICE_DELAY];
+    return [a.s + VOICE_DELAY, b.e + VOICE_DELAY, at];
   });
 }
 
 /** The same without a voice, for stills. */
 export function estimatedTimes(lines) {
   let t = VOICE_DELAY;
-  return lines.map((l) => { const a = t + l.pause, b = a + spokenLength(l.text); t = b + 0.28; return [a, b]; });
+  return lines.map((l) => { const a = t + l.pause, b = a + spokenLength(l.text); t = b + 0.28; let c = 0; const said = l.text.split(/\s+/).filter(Boolean), all = l.text.length + 1; return [a, b, said.map((w) => { const s = a + ((b - a) * c) / all; c += w.length + 1; return [w, s]; })]; });
 }
 
 /** The shots: [{ id, t0, t1, says: [[start, end], ...] }], one after the other from 0; the last ends with its hold. */

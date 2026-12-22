@@ -29,7 +29,10 @@ export function buildShots(howto, args) {
   return howto.shots.map((s) => {
     const shot = made[s.id];
     if (!shot) throw new Error(`episode ${howto.id} has no shot ${s.id}`);
-    return { notes: [], phase: 0.15, indoor: 1, radius: 8, ...shot, ...s, line: (k) => (s.says[k][0] - s.t0) / (s.t1 - s.t0) };
+    const share = (x) => (x - s.t0) / (s.t1 - s.t0), line = (k) => share(s.says[k][0]), plain = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+    // line.word('fuse'): the share at which the voice begins that word (its n-th time in the shot), so that a thing happens on its word
+    line.word = (w, n = 0) => { const hit = s.says.flatMap((x) => x[2]).filter(([x]) => plain(x) === w)[n]; if (!hit) throw new Error(`episode ${howto.id}, shot ${s.id}: the voice never says "${w}"`); return share(hit[1]); };
+    return { notes: [], phase: 0.15, indoor: 1, radius: 8, ...shot, ...s, line };
   });
 }
 

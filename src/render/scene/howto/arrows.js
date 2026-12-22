@@ -43,16 +43,17 @@ function firehead(steel, M, parent) {
   const g = group(parent), linen = std('#8f7d58', { roughness: 1 }), cord = std('#5a452c', { roughness: 1 });
   mesh(new THREE.ConeGeometry(0.17, 1.3, 4).translate(0, 2.35, 0), steel, g);
   mesh(cylGeo(0.09, 0.12, 0.5, 10).translate(0, 1.6, 0), steel, g);
-  mesh(new THREE.LatheGeometry([[0.12, 0], [0.2, 0.08], [0.46, 0.45], [0.5, 0.8], [0.36, 1.2], [0.15, 1.42], [0.2, 1.52]].map(([x, y]) => new THREE.Vector2(x, y)), 24), linen, g);
+  const bag = mesh(new THREE.LatheGeometry([[0.12, 0], [0.2, 0.08], [0.46, 0.45], [0.5, 0.8], [0.36, 1.2], [0.15, 1.42], [0.2, 1.52]].map(([x, y]) => new THREE.Vector2(x, y)), 24), linen, g);
   for (const y of [0.08, 1.4]) mesh(new THREE.TorusGeometry(y > 1 ? 0.17 : 0.2, 0.035, 6, 20).rotateX(Math.PI / 2), cord, g, 0, y, 0);
   const path = new THREE.CatmullRomCurve3([V(0.4, 0.95, 0.2), V(0.72, 0.75, 0.3), V(0.62, 0.3, 0.34), V(0.78, -0.1, 0.3), V(0.62, -0.5, 0.3)]);
-  const wick = mesh(new THREE.TubeGeometry(path, 30, 0.035, 6), cord, g);
-  return { g, fuse: (k) => { wick.geometry.setDrawRange(0, Math.ceil((1 - clamp01(k)) * 30) * 36); return path.getPointAt(Math.ceil((1 - clamp01(k)) * 30) / 30); } };
+  const wick = mesh(new THREE.TubeGeometry(path, 30, 0.045, 6), std('#b39c74', { roughness: 1 }), g);
+  mesh(cylGeo(0.1, 0.12, 1.7, 10).translate(0, 0.8, 0), cord, g); // the shaft goes on inside the bag
+  return { g, bag, fuse: (k) => { wick.geometry.setDrawRange(0, Math.ceil((1 - clamp01(k)) * 30) * 36); return path.getPointAt(Math.ceil((1 - clamp01(k)) * 30) / 30); } };
 }
 /** A bow standing up, its string to the right, the middle at the origin: pose(bend, x, y): the string's middle pulled to x, or cut when `cut` > 0. */
 function bow(M, parent, H = 2.5) {
   const g = group(parent), N = 26, limbs = Array.from({ length: N }, () => rod(g, M.wood, 0.1, 10)), tips = [1, -1].map(() => mesh(new THREE.SphereGeometry(0.1, 10, 8), M.gear, g));
-  const grip = mesh(cylGeo(0.14, 0.14, 0.7, 14), M.clothRed, g), str = std('#e9dfc6', { roughness: 0.9 }), S = [rod(g, str, 0.028), rod(g, str, 0.028)], tails = [0, 1].map(() => Array.from({ length: 10 }, () => rod(g, str, 0.028)));
+  const grip = mesh(cylGeo(0.14, 0.14, 0.7, 14), M.clothRed, g), str = std('#7d725b', { roughness: 1 }), S = [rod(g, str, 0.028), rod(g, str, 0.028)], tails = [0, 1].map(() => Array.from({ length: 10 }, () => rod(g, str, 0.028)));
   return { g, pose(bend, x = 0, y = 0, cut = 0, t = 0) {
     const h = H * (1.06 - 0.09 * bend), at = (k) => V(-1.15 * bend * (1 - (2 * k - 1) ** 2) - 0.0, lerp(-h, h, k), -0.27 * Math.sin(Math.PI * k));
     for (let i = 0; i < N; i++) limbs[i].set(at(i / N), at((i + 1) / N));
@@ -66,6 +67,12 @@ function bow(M, parent, H = 2.5) {
       tl.forEach((r, i) => { r.m.visible = cut > 0; if (!cut) return; a = (i + 1) * 0.16 * Math.sin(cut * 13 - i * 0.55) * die; const down = j ? lerp(1, -1, ease(cut * 1.3)) : -1; const d = V(Math.sin(a) + (j ? 0.7 * (1 - Math.abs(down)) : 0), down * Math.cos(a), 0.1 * (j ? 1 : 0)).normalize(), to = from.clone().addScaledVector(d, l); if (to.y < -2.94) to.copy(from).add(V(l * 0.8, 0, l * 0.6)).setY(-2.94); r.set(from, to); from.copy(to); });
     });
   } };
+}
+
+/** Three feathers on a shaft that runs down from the origin, from `y0` up, `l` long. */
+function fletching(M, parent, y0, l = 1.5) {
+  const pale = std('#9d9482', { roughness: 1 });
+  for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(0.13, y0); s.lineTo(0.6, y0 - 0.12); s.quadraticCurveTo(0.6, y0 + 0.7 * l, 0.13, y0 + l); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }), k ? pale : M.clothRed, parent).rotation.y = (k * 2 * Math.PI) / 3 + 0.4; }
 }
 
 /** An arrow of real proportions lying along +x, its middle at the origin: 3.6 long. */
@@ -90,7 +97,7 @@ export function buildArrows({ M, teller }) {
   const set = (name) => (props[name] = group(table.g));
 
   // ---- the heads upright, turning under the lamp
-  const bone = std('#dccfae', { roughness: 0.7 }), askS = set('ask');
+  const bone = std('#a3987b', { roughness: 0.8 }), askS = set('ask');
   const row = [broadhead, bodkin, fanhead, (s, d, p) => whistlehead(s, bone, p), (s, d, p) => firehead(s, M, p).g].map((make, i) => { const g = group(askS, (i - 2) * 1.06, 1.5 + 0.5 * (i % 2), -0.35 * (i % 2)); make(steel, dark, g); shaft(M, g); g.scale.setScalar(0.72); return g; });
   const br = set('broad'), b1 = group(br, 0, 1.6, 0);
   broadhead(steel, dark, b1); shaft(M, b1);
@@ -140,14 +147,13 @@ export function buildArrows({ M, teller }) {
   mesh(cylGeo(0.12, 0.14, 2.4, 10), M.woodDark, pl, 0, 0.6, -0.6);
   mesh(cylGeo(0.7, 0.8, 0.16, 20), M.woodDark, pl, 0, 0.08, -0.6);
   const pa = flight(pl), P0 = skinAt(0.56, 0.36).add(V(0, 2.75, -0.38)), sparks2 = burst(pl, { at: P0, n: 42, dir: V(1, 0.45, 0.5), spread: 0.55, speed: 5, g: 5, life: 1.0, size: 0.05, key: 'plate' });
-  const scratch = mesh(new THREE.PlaneGeometry(0.62, 0.035), new THREE.MeshBasicMaterial({ color: '#4a5058' }), pl);
-  scratch.position.copy(P0).add(V(0.2, 0.06, -0.02));
-  scratch.rotation.set(0, 0.55, 0.14);
+  // the point runs along the steel from P0 to the side of the chest, and leaves its scratch
+  const skid = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => skinAt(0.56 + 0.05 * (i / 11), 0.36 + 0.5 * (i / 11), 0.012).add(V(0, 2.75, -0.4)))), scratch = mesh(new THREE.TubeGeometry(skid, 40, 0.02, 5), new THREE.MeshBasicMaterial({ color: '#3d434a' }), pl);
   scratch.castShadow = false;
 
   // ---- the string: an enemy's bow, and the wide head that comes past its wood
   const sg = set('string'), BW = bow(M, group(sg, 0.55, 3.0, 0)), fan = group(sg), fh = fanhead(steel, dark, fan);
-  shaft(M, fh, 5);
+  shaft(M, fh, 7); fletching(M, fh, -6.7);
   fh.rotation.set(0, 1.0, -Math.PI / 2, 'ZYX'); // along +x, the blade across the string
   fh.scale.setScalar(0.62);
 
@@ -160,10 +166,14 @@ export function buildArrows({ M, teller }) {
   shaft(M, FH.g, 4.5);
   FH.g.rotation.z = 2.3; // point down to the left, square to the roof
   FH.g.scale.setScalar(0.85);
-  const spark = mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff0b0' }), fr), spl = new THREE.PointLight('#ffb347', 0, 0, 2);
-  spark.castShadow = false; fr.add(spl);
+  fletching(M, FH.g, -4.4);
+  const flash = burst(fr, { at: V(0.1, 2.75, 0.3), n: 46, color: '#ffb347', size: 0.085, speed: 6, dir: V(0.2, 1, 0.4), spread: 1.2, g: 5, life: 1.0, key: 'flash' });
+  const spark = mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff8a1e' }), fr), halo = mesh(new THREE.SphereGeometry(0.15, 12, 10), new THREE.MeshBasicMaterial({ color: '#ff6a10', transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }), spark), spl = new THREE.PointLight('#ffb347', 0, 0, 2);
+  spark.castShadow = halo.castShadow = false; fr.add(spl);
   const FIRE = V(0.25, 2.3, 0.2), burn = blaze(group(fr, FIRE.x, FIRE.y, FIRE.z), { spots: [[0, 0, 1.0], [0.55, 0.2, 0.75], [-0.5, -0.2, 0.8], [0.2, -0.6, 0.9], [0.9, -0.3, 0.6]], power: 90, light: V(0, 1.6, 1.4), key: 'thatchfire' });
   const smoke = puffs(fr, { at: FIRE.clone().add(V(0, 1.4, -0.3)), n: 14, r: 0.5, size: 0.55, rise: 3.4, color: '#6d655c', opacity: 0.35, key: 'thatchsmoke' });
+
+  const onHead = (v) => { fr.updateWorldMatrix(true, true); return fr.worldToLocal(FH.g.localToWorld(v)); };
 
   // ---- no nock: a ring on the string holds the pointed tail
   const nk = set('nock'), NB = bow(M, group(nk, -0.45, 3.0, 0)), ring = mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 24).rotateY(Math.PI / 2), std('#c79a3a', { roughness: 0.35, metalness: 0.6, emissive: '#c79a3a', emissiveIntensity: 0.1 }), nk);
@@ -171,7 +181,8 @@ export function buildArrows({ M, teller }) {
   mesh(cylGeo(0.075, 0.075, 3.1, 14).rotateZ(Math.PI / 2), M.wood, nb, -0.1, 0, 0);
   mesh(new THREE.ConeGeometry(0.075, 0.4, 14).rotateZ(-Math.PI / 2), M.wood, nb, 1.63, 0, 0);
   mesh(new THREE.ConeGeometry(0.13, 0.75, 4).rotateZ(Math.PI / 2), steel, nb, -1.95, 0, 0);
-  for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(1.2, 0.06); s.lineTo(1.3, 0.36); s.quadraticCurveTo(0.7, 0.36, 0.2, 0.06); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }), k ? M.clothIvory : M.clothRed, nb).rotation.x = (k * 2 * Math.PI) / 3; }
+  const pale = std('#9d9482', { roughness: 1 });
+  for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(1.2, 0.06); s.lineTo(1.3, 0.36); s.quadraticCurveTo(0.7, 0.36, 0.2, 0.06); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }), k ? pale : M.clothRed, nb).rotation.x = (k * 2 * Math.PI) / 3; }
 
   // ---- in flight: we ride beside the whistle, the wood runs past
   const air = new THREE.Group(), belt = [0, 1].map(() => { const g = wood(M, { r: 30, tufts: 0, key: 'belt', trees: Array.from({ length: 34 }, (_, i) => [i * 4.7 - 80 + 3 * rand01('belt', i), -20 - 26 * rand01('belt', i, 'z'), 7 + 5 * rand01('belt', i, 'h'), i % 3 ? 'oak' : 'fir']) }); air.add(g); return g; });
@@ -179,19 +190,19 @@ export function buildArrows({ M, teller }) {
   const wh = group(air), wa = whistlehead(steel, bone, wh);
   shaft(M, wa, 4.6); wa.rotation.z = -Math.PI / 2;
   for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(-4.4, 0.1); s.lineTo(-4.55, 0.62); s.quadraticCurveTo(-3.6, 0.62, -2.9, 0.1); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }), k ? M.clothIvory : M.clothRed, wh).rotation.x = (k * 2 * Math.PI) / 3; }
-  const AY = 6.6, wind = streams(air, { lanes: 9, n: 4, len: 0.14, width: 0.055, color: '#ffffff', opacity: 0.8, path: (k, l) => { const x = 4 - 8 * k, d = l - 4, near = Math.exp(-(((x - 0.75) / 0.7) ** 2)), wake = clamp01((0.1 - x) / 0.8); return [x, AY + d * 0.16 + Math.sign(d || 1) * 0.42 * near * (Math.abs(d) < 3 ? 1 : 0.4) + wake * 0.1 * Math.sin(x * 11 + l * 2.2), 0.62]; } });
+  const AY = 6.6, wind = streams(air, { lanes: 9, n: 4, len: 0.14, width: 0.055, color: '#ffffff', opacity: 0.8, path: (k, l) => { const x = 4 - 8 * k, d = l - 4, near = Math.exp(-(((x + 0.1) / 0.7) ** 2)), wake = clamp01((-0.75 - x) / 0.8); return [x, AY + d * 0.16 + Math.sign(d || 1) * 0.42 * near * (Math.abs(d) < 3 ? 1 : 0.4) + wake * 0.09 * Math.sin(x * 4.5 + l * 2.2), 0.62]; } });
   const cry = Array.from({ length: 6 }, () => { const m = mesh(new THREE.TorusGeometry(1, 0.035, 8, 44), new THREE.MeshBasicMaterial({ color: '#ffd35a', transparent: true, depthWrite: false }), air); m.castShadow = false; return m; });
 
   // ---- the fletcher's shop: arrows in barrels and on the wall, a goose who has not forgiven
   const shop = workshop(M, { dress(b, Z) {
     b.add('wood', cylGeo(0.24, 0.2, 0.6, 14), -1.3, 0.3, Z + 0.4);
     for (let i = 0; i < 9; i++) { const x = -1.3 + 0.14 * Math.cos(i * 2.4), z = Z + 0.4 + 0.14 * Math.sin(i * 2.4); b.add('wood', cylGeo(0.012, 0.012, 1.0, 6), x, 0.75, z, 0, 0.04 * Math.sin(i), 0.04 * Math.cos(i)); b.add(i % 2 ? 'clothRed' : 'clothIvory', boxGeo(0.055, 0.17, 0.055), x, 1.17, z, i); }
-    for (let i = 0; i < 4; i++) { b.add('wood', cylGeo(0.013, 0.013, 1.1, 6).rotateZ(Math.PI / 2), -0.75, 1.75 + i * 0.16, Z + 0.06); b.add('iron', boxGeo(0.09, 0.05, 0.02), -0.17, 1.75 + i * 0.16, Z + 0.06); b.add('clothIvory', boxGeo(0.16, 0.06, 0.03), -1.22, 1.75 + i * 0.16, Z + 0.06); }
+    for (let i = 0; i < 4; i++) { b.add('wood', cylGeo(0.013, 0.013, 1.1, 6).rotateZ(Math.PI / 2), -0.75, 1.75 + i * 0.16, Z + 0.06); b.add('iron', boxGeo(0.09, 0.05, 0.02), -0.17, 1.75 + i * 0.16, Z + 0.06); b.add('hay', boxGeo(0.16, 0.06, 0.03), -1.22, 1.75 + i * 0.16, Z + 0.06); }
   } });
   const P = makeTeller(M, teller);
   shop.g.add(P.root);
   const mini = (feathers) => { const g = group(shop.g), a = arrow(M, steel, g, { feathers }); a.scale.setScalar(0.24); return g; };
-  const hA = mini(true), hB = mini(true);
+  const hA = mini(true), hB = mini(true), wide = broadhead(steel, dark, hB); wide.scale.setScalar(0.055); wide.rotation.z = -Math.PI / 2; wide.position.x = 0.37;
   for (let i = 0; i < 4; i++) { const a = mini(true); a.position.set(-0.45, shop.counter + 0.02, 0.62 + i * 0.05); a.rotation.y = 0.06 * (i - 1.5); }
   const plume = group(shop.g, 0.55, shop.counter + 0.01, 0.72);
   for (let i = 0; i < 6; i++) { const f = mesh(new THREE.SphereGeometry(0.1, 10, 6).scale(1, 0.08, 0.24), M.clothIvory, plume, 0.05 * (i % 3), 0.012 * i, 0.04 * (i % 2)); f.rotation.y = i * 1.3; }
@@ -208,7 +219,7 @@ export function buildArrows({ M, teller }) {
       group: shop.g, radius: 4, name: tag, cam: near,
       update(t, u) {
         const a = ramp(u, 0.02, 0.2), b = ramp(u, 0.35, 0.55);
-        talk(P, t, { r: V(lerp(0.34, 0.42, a), lerp(1.0, 1.3, a), 0.46), l: V(-lerp(0.34, 0.42, b), lerp(1.0, 1.3, b), 0.46) });
+        talk(P, t, { r: V(lerp(0.38, 0.42, a), lerp(1.46, 1.54, a), 0.46), l: V(-lerp(0.38, 0.42, b), lerp(1.46, 1.54, b), 0.46) });
         hA.visible = hB.visible = true;
         hold(hA, 'r', -0.1); hold(hB, 'l', 0.1);
       },
@@ -258,13 +269,13 @@ export function buildArrows({ M, teller }) {
         show('plate', t);
         const at = 0.4, off = span(u, at, 1), foot = pa.children[0];
         // straight in until the point touches; then the point runs along the steel and the arrow turns aside
-        const dir = V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -1.32 * ease(Math.min(1, off * 2.4))).add(V(0, 0.35 * ease(off * 2), 0)).normalize();
-        const tip = u < at ? P0.clone().add(V(0, 0, lerp(4.2, 0, span(u, 0, at)))) : P0.clone().add(V(5.2 * off, 1.6 * off - 1.6 * off * off, 0.9 * off));
+        const run = span(off, 0, 0.42), dir = V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -0.1 * ease(run)).add(V(0, 0.05 * ease(run), 0)).normalize();
+        const tip = u < at ? skid.getPointAt(0).add(V(0, 0, lerp(4.2, 0, span(u, 0, at)))) : skid.getPointAt(run).add(V(0.7, 0.12, -0.7).multiplyScalar(8 * Math.max(0, off - 0.42)));
         pa.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
         pa.position.copy(tip).addScaledVector(dir, -2.9);
         foot.rotation.y = t * 2 * off;
         chest.rotation.y = -0.07 * Math.exp(-off * 7) * Math.sin(off * 40) * (u > at ? 1 : 0);
-        scratch.visible = u > at + 0.04;
+        scratch.visible = u > at; scratch.geometry.setDrawRange(0, Math.floor(40 * run) * 30);
         sparks2.at((u - at) * d);
       },
       notes: [note('It slides off', V(0.7, 3.7, 0.6), 0.52, 1)],
@@ -274,42 +285,45 @@ export function buildArrows({ M, teller }) {
       group: table.g, radius: 8, cam: move(V(1.4, 3.8, 12.4), V(0.1, 2.9, 0), V(0.5, 3.4, 10.4), V(0.2, 2.95, 0)),
       update(t, u, line, d) {
         show('string', t);
-        const at = 0.62, HIT = 0.55, len = 1.9 * 0.62, k = span(u, 0.18, at), x = u < at ? lerp(-7, HIT - len, k) : HIT - len + 5.5 * span(u, at, at + 0.3);
+        // the heavy head is shown from the first word, turning; then it comes past the wood and through the string, on the word
+        const at = line.word('cut'), HIT = 0.55, len = 1.9 * 0.62, k = Math.pow(span(u, at - 0.09, at), 1.5), near = ramp(u, 0, 0.12), x = u < at ? lerp(lerp(-3.4, -1.95, near), HIT - len, k) : HIT - len + 9 * span(u, at, at + 0.3);
+        fh.rotation.y = lerp(1.0, 0.25 + 0.5 * Math.sin(t * 1.3), 1 - ramp(u, at - 0.24, at - 0.1));
         fan.position.set(x, 3.25, 0.56);
         const cut = Math.max(0, (u - at) * d);
         BW.pose(cut ? 1 - 0.62 * ease(Math.min(1, cut * 5)) + 0.1 * Math.sin(cut * 22) * Math.exp(-cut * 4) : 1, 0, 0.25, cut, t);
       },
-      notes: [note('Wide and heavy', () => fan.position.clone().add(V(0.6, 0.1, 0)), 0.36, 0.58), note('No string, no bow', V(0.55, 5.6, 0), 0.7, 1, { kind: 'good', free: true })],
-      hits: () => [[0.62, 'axe']],
+      notes: [note('Wide and heavy', () => fan.position.clone().add(V(0.85, 0.5, 0)), (l) => l.word('heavy') - 0.02, (l) => l.word('up')), note('No string, no bow', V(0.55, 5.6, 0), (l) => l.word('cut') + 0.1, 1, { kind: 'good', free: true })],
+      hits: (l) => [[l.word('cut'), 'axe']],
     },
     whistle: {
       group: air, indoor: 0, phase: 0.12, radius: 14, cam: move(V(2.6, 7.4, 12.0), V(-0.4, 6.7, 0), V(1.2, 7.0, 10.4), V(-0.3, 6.7, 0), 44),
       update(t, u) {
         const L = 160, x = (t * 26) % L;
         belt[0].position.x = 80 - x; belt[1].position.x = 80 - x - (x > 80 ? -L : L) * 1;
-        wh.position.set(0.1 + 0.06 * Math.sin(t * 1.4), AY + 0.05 * Math.sin(t * 2.2), 0); wh.rotation.set(t * 2.2, 0, 0.012 * Math.sin(t * 9));
+        wh.position.set(-0.75 + 0.06 * Math.sin(t * 1.4), AY + 0.05 * Math.sin(t * 2.2), 0); wh.rotation.set(t * 2.2, 0, 0.012 * Math.sin(t * 9));
         wind.at(t, 0.8, 1);
         const on = ramp(u, 0.26, 0.4);
-        cry.forEach((m, i) => { const k = (i / 6 + t * 0.6) % 1; m.visible = on > 0; m.position.set(0.9, AY, 0); m.scale.setScalar(0.5 + 2.4 * k); m.material.opacity = on * 0.85 * Math.min(1, k * 6) * (1 - k); });
+        cry.forEach((m, i) => { const k = (i / 6 + t * 0.6) % 1; m.visible = on > 0; m.position.set(0.05, AY, 0); m.scale.setScalar(0.5 + 2.4 * k); m.material.opacity = on * 0.85 * Math.min(1, k * 6) * (1 - k); });
       },
-      notes: [note('Holes', () => V(1.1, AY + 0.5, 0.3), 0.08, 0.4), note('Attack!', () => V(0.6, AY + 2.4, 0), 0.68, 1, { kind: 'bad', free: true })],
+      notes: [note('Holes', () => V(0.25, AY + 0.5, 0.3), 0.08, 0.4), note('Attack!', () => V(0.6, AY + 2.4, 0), 0.68, 1, { kind: 'bad', free: true })],
     },
     fire: {
       group: table.g, radius: 8, cam: move(V(0.2, 5.4, 12.0), V(0.2, 2.4, 0), V(-0.2, 4.4, 9.6), V(0.2, 2.5, 0)),
-      update(t, u) {
+      update(t, u, line, d) { // shown in the air first, its bag and its fuse each on its word; it lands on "lands", the bag goes off on "burns"
         show('fire', t);
-        const at = 0.3, k = span(u, 0.04, at), dir = V(-Math.sin(2.3), Math.cos(2.3), 0), rest = V(0.1, 2.25, 0.2).addScaledVector(dir, -2.1);
+        const at = line.word('lands'), go = line.word('burns'), k = Math.pow(span(u, at - 0.05, at), 1.4), back = ramp(u, at - 0.16, at - 0.06), dir = V(-Math.sin(2.3), Math.cos(2.3), 0), rest = V(0.1, 2.25, 0.2).addScaledVector(dir, -2.1);
         const shake = u > at ? 0.04 * Math.exp(-(u - at) * 40) * Math.sin((u - at) * 300) : 0;
-        fa.position.copy(rest).addScaledVector(dir, -9 * (1 - k)); fa.rotation.z = shake;
-        const f = span(u, 0.06, 0.74), lit = u < 0.76;
+        fa.position.copy(rest).addScaledVector(dir, -(0.85 + 0.07 * Math.sin(t * 1.7) + 0.7 * back) * (1 - k)); fa.rotation.z = shake;
+        const f = span(u, 0.04, go), lit = u < go, puff = span(u, go, go + 0.03);
+        FH.bag.visible = puff < 1; FH.bag.scale.setScalar(1 + 0.5 * puff); flash.at((u - go) * d);
         fa.updateWorldMatrix(true, true);
         spark.visible = lit; spark.position.copy(table.g.worldToLocal(FH.g.localToWorld(FH.fuse(f)))); spark.scale.setScalar(1 + 0.5 * Math.sin(t * 31));
         spl.position.copy(spark.position).add(V(0, 0.2, 0.4)); spl.intensity = lit ? 1.4 + 0.5 * Math.sin(t * 27) : 0;
-        const b = ramp(u, 0.75, 0.86);
+        const b = ramp(u, go, go + 0.12);
         burn.at(t, b); smoke.at(t, b);
       },
-      notes: [note('Bag of powder', () => fa.position.clone().add(V(-0.75, 0.35, 0.3)), 0.34, 0.6), note('Slow fuse', () => spark.position.clone(), 0.61, 0.74, { down: true })],
-      hits: () => [[0.3, 'thud'], [0.76, 'splash']],
+      notes: [note('Bag of powder', () => onHead(V(-0.3, 1.1, 0.3)), (l) => l.word('bag') - 0.01, (l) => l.word('and') - 0.01), note('Slow fuse', () => onHead(V(0.65, 0.3, 0.34)), (l) => l.word('slow') - 0.01, (l) => l.word('lands') - 0.05, { down: true })],
+      hits: (l) => [[l.word('lands'), 'thud'], [l.word('burns'), 'splash']],
     },
     nock: {
       group: table.g, radius: 8, cam: move(V(1.0, 3.7, 12.0), V(-0.1, 3.0, 0), V(0.3, 3.4, 10.6), V(0, 3.0, 0)),
@@ -340,7 +354,7 @@ export function buildArrows({ M, teller }) {
         talk(P, t, { r: V(lerp(0.36, 0.42, wind), lerp(lerp(1.1, 1.62, wind), 1.3, go), lerp(lerp(0.44, 0.02, wind), 0.52, go) - 0.06 * shrug), l: V(-0.4 - 0.08 * shrug, lerp(1.0, 1.28, shrug), 0.42), turn: 0.25 * (wind - go) });
         hA.visible = true; hB.visible = false;
         if (k <= 0) { hold(hA, 'r', 0); hA.rotation.set(0, -Math.PI / 2, 0.1); }
-        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.2 * Math.sin(Math.PI * k), lerp(0.55, 0.74, k)); hA.rotation.set(0, lerp(-Math.PI / 2, -0.35, k), 0.1 - 0.7 * Math.sin(Math.PI * k)); }
+        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.03 * Math.sin(Math.PI * k), lerp(0.6, 0.78, k)); hA.rotation.set(0, lerp(-Math.PI / 2, -0.35, k), 0.1 * (1 - k)); }
       },
       hits: () => [[0.5, 'chisel']],
     },
@@ -349,7 +363,7 @@ export function buildArrows({ M, teller }) {
       update(t) {
         P.root.position.set(0, 0, 0);
         talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22) });
-        hA.visible = hB.visible = false;
+        hA.visible = true; hB.visible = false; hA.position.set(0.3, shop.counter + 0.02, 0.78); hA.rotation.set(0, -0.35, 0); // where it fell
       },
     },
   };
