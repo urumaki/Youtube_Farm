@@ -94,6 +94,10 @@ export function buildArrows({ M, teller }) {
   const row = [broadhead, bodkin, fanhead, (s, d, p) => whistlehead(s, bone, p), (s, d, p) => firehead(s, M, p).g].map((make, i) => { const g = group(askS, (i - 2) * 1.06, 1.5 + 0.5 * (i % 2), -0.35 * (i % 2)); make(steel, dark, g); shaft(M, g); g.scale.setScalar(0.72); return g; });
   const br = set('broad'), b1 = group(br, 0, 1.6, 0);
   broadhead(steel, dark, b1); shaft(M, b1);
+  // a bale of straw it goes into, and which comes up with it
+  const bale = group(br), BH = 2.2; mesh(boxGeo(2.7, BH, 1.9, 2), M.hay, bale, 0, BH / 2, 0); for (const x of [-0.75, 0.75]) mesh(boxGeo(0.07, BH + 0.05, 1.96), M.trunk, bale, x, BH / 2, 0);
+  for (let i = 0; i < 70; i++) { const s = mesh(cylGeo(0.016, 0.016, 0.7, 5).rotateZ(Math.PI / 2), M.hay, bale, 2.3 * (rand01('bale', i) - 0.5), rand01('bale', i, 'f') < 0.5 ? BH + 0.01 : 0.15 + (BH - 0.3) * rand01('bale', i, 'y'), 0.97 - (rand01('bale', i, 'f') < 0.5 ? 1.9 * rand01('bale', i, 'z') : 0)); s.rotation.y = 1.2 * (rand01('bale', i, 'r') - 0.5); s.rotation.z = 0.5 * (rand01('bale', i, 'q') - 0.5); }
+  const chaff = burst(br, { at: V(0, BH, 0.2), n: 26, color: '#d9b45c', size: 0.05, speed: 2.4, g: 5, life: 0.9, key: 'chaff' });
 
   // ---- the mail: rings linked row by row, a padded coat behind; the arrow comes from our side
   const flight = (parent) => { const g = group(parent), h = bodkin(steel, dark, g); shaft(M, h, 9); g.rotation.x = -Math.PI / 2; return g; }; // point toward -z, the socket's foot at the origin
@@ -211,8 +215,16 @@ export function buildArrows({ M, teller }) {
     },
     broad: {
       group: table.g, radius: 8, cam: move(V(1.6, 4.0, 9.6), V(0, 2.7, 0), V(0.2, 3.4, 7.6), V(0, 2.75, 0)),
-      update(t, u) { show('broad', t); b1.rotation.y = 0.5 * Math.sin(t * 1.1) - 0.1; },
-      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.24, 0.52), note('Barbs hold it in', V(0.8, 2.15, 0.1), 0.56, 1, { down: true, kind: 'bad' })],
+      update(t, u, line, d) { // shown, turned over, down into the straw; then three pulls, and the whole bale comes up with it
+        show('broad', t);
+        const over = ramp(u, 0.36, 0.48), down = span(u, 0.52, 0.565), lift = [0.74, 0.82, 0.9].reduce((a, x, i) => a + (0.3 + 0.14 * i) * during(u, x, x + 0.055, 0.025), 0), a = Math.PI * over;
+        const c = V(0, lerp(lerp(2.9, 4.1, over), 1.45, down * down) + lift, 0); // the middle of the head
+        b1.rotation.set(0, (0.5 * Math.sin(t * 1.1) - 0.1) * (1 - over), a); b1.position.copy(c).sub(V(0, 1.3, 0).applyAxisAngle(V(0, 0, 1), a));
+        bale.position.set(5.5 * (1 - ramp(u, 0.34, 0.48)), lift, 0); bale.rotation.z = 0.12 * lift * Math.sin(t * 9);
+        chaff.at((u - 0.56) * d);
+      },
+      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', V(0.9, 2.6, 0.6), 0.72, 1, { kind: 'bad' })],
+      hits: () => [[0.56, 'straw'], [0.8, 'thud'], [0.88, 'thud'], [0.96, 'thud']],
     },
     mail: {
       group: table.g, radius: 8, cam: move(V(3.6, 4.2, 8.6), V(-0.1, 2.6, 0.4), V(2.7, 3.5, 6.1), V(0, 2.6, 0)),
