@@ -17,6 +17,14 @@ export function problemOn(date, env = globalThis.process?.env?.PROBLEM) {
   return String(date) >= PROBLEM_FROM;
 }
 
+// Owner 2026-12-22: from this day the event is told in two parts (src/render/scene/split.js) and a small caravan never comes second
+// (`arrange` in src/render/scene/timeline.js). Kept in the day (diff.pace): the days saved before stay as they were published.
+export const PACE_FROM = '2026-12-22';
+/** PACE=1 or PACE=0 in the environment turns it on or off for a test render. */
+export function paceOn(date, env = globalThis.process?.env?.PACE) {
+  return env === '1' || (env !== '0' && String(date) >= PACE_FROM);
+}
+
 /** 'story' or 'story:step': the line, or a function of the story when the day changes what is true. */
 export const STORY_PROBLEMS = {
   halloween: 'Who are these monsters in the square?',
@@ -144,6 +152,7 @@ function calmProblems(state, diff) {
  */
 export function setProblem(state, diff, { on = problemOn(state.date) } = {}) {
   delete diff.problem;
+  delete diff.pace;
   if (!on || diff.timelapse) return null;
   if (diff.story) {
     const key = storyKey(diff.story), said = (versionOf(diff.story) === 1 && SECOND_PROBLEMS[key]) || STORY_PROBLEMS[key];
@@ -158,5 +167,6 @@ export function setProblem(state, diff, { on = problemOn(state.date) } = {}) {
     diff.problem = p;
   }
   for (const sc of [diff.scenes, state.scenes]) if (sc) sc.opening = diff.problem.opening;
+  if (paceOn(state.date)) diff.pace = true;
   return diff.problem;
 }

@@ -7,6 +7,8 @@ import { tagSub } from '../../sim/requests.js';
 import { pieceName, levelVariant } from './levels.js'; // owner 2026-12-02: the owner's trade title, "Apprentice Judge · at 3,400"
 import { rankOf } from '../../sim/levels.js'; // owner 2026-12-14: a guard's rank
 import { NIGHT_STORIES, storyCue } from './stories/index.js';
+import { splitOf } from './split.js'; // owner 2026-12-22: the event in two parts
+import { leadSeconds } from '../../audio/narration.js';
 import { stepKey, versionOf } from '../../sim/stories.js';
 import { RAID_SHOTS } from './stories/raid.js';
 import { joustShots } from './stories/grandjoust.js';
@@ -374,12 +376,13 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const start = lead.length || targets[0]?.kind === 'caravan' ? 0 : HOOK;
   // some shots have a fixed length (owner: the caravan lasts 4-5 s at most); the rest share the remaining
   // time by weight
-  const fixedLen = (tg) => (targets.length < 2 ? null : tg.kind === 'caravan' ? CARAVAN_SECONDS : tg.kind === 'event' ? tg.seconds ?? STORY_SECONDS : tg.levelUp ? tg.seconds : null);
+  if (diff.pace) arrange(targets, diff, start);
+  const fixedLen = (tg) => (targets.length < 2 ? null : fixedSeconds(tg));
   const fixedTotal = targets.reduce((a, tg) => a + (fixedLen(tg) ?? 0), 0);
   // owner 2026-12-16 (day 61: five shots in 7 s, the narrator a shot behind): when the shots that share the time would get
   // less than MIN_SHARED each, the scene of everyday life (no line of its own) gives its time to the others
   const MIN_SHARED = 1.9, shared = targets.filter((tg) => fixedLen(tg) === null), idle = targets.findIndex((tg, i) => i > 0 && tg.kind === 'ambient');
-  if (idle > 0 && shared.length > 1 && (UPDATE_END - start - fixedTotal) / shared.length < MIN_SHARED) targets.splice(idle, 1);
+  if (!diff.pace && idle > 0 && shared.length > 1 && (UPDATE_END - start - fixedTotal) / shared.length < MIN_SHARED) targets.splice(idle, 1);
   const totalW = targets.reduce((a, tg) => a + (fixedLen(tg) === null ? tg.weight || 1 : 0), 0);
   let tc = start;
   for (const tg of targets) {
@@ -390,6 +393,55 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // overcast days keep more light at the end so the wide shot stays readable
   const dusk = ['fog', 'rain', 'snow', 'cloudy'].includes(diff.weather) ? 0.55 : 0.8;
   return { targets, center, extent, story, dusk, start };
+}
+
+/** The length of a shot that has one of its own (null: it shares the time left with the others). */
+const fixedSeconds = (tg) => tg.paced ?? (tg.kind === 'caravan' ? CARAVAN_SECONDS : tg.kind === 'event' ? tg.seconds ?? STORY_SECONDS : tg.levelUp ? tg.seconds : null);
+
+/**
+ * Owner 2026-12-22 (YouTube Analytics: viewers who are not subscribed leave at 5-8 s, when the event that opens the video is over
+ * and a small caravan follows): the order and the length of the shots, in place.
+ * - The event opens and stops before its ending (split.js); the ending comes near 20 s. An event of two shots (the race and the
+ *   title, the Noble and the manor, the pardon and its gold, the new land and the map) keeps its second one for then. An event
+ *   with no ending of its own (a call, an arrival) is one shot, long enough for the problem and its line (leadSeconds).
+ * - The caravan is not the second shot; with fewer than SMALL_CARAVAN newcomers it passes in SMALL_SECONDS, before the ending.
+ * - One more shot comes after the ending, under the coin card (21.5-24.9 s, overlay.js).
+ */
+const SMALL_CARAVAN = 10, SMALL_SECONDS = 2, TAIL_SECONDS = 3.6, LEAST = 1.9;
+function arrange(targets, diff, start) {
+  const [opener, ...out] = targets, ofDay = (tg) => tg.kind === 'event' && diff.story && tg.story.id === diff.story.id;
+  let ending = null;
+  if (ofDay(opener)) {
+    const next = out.findIndex(ofDay), split = next < 0 ? splitOf(diff.story) : null;
+    if (next >= 0) ending = out.splice(next, 1)[0];
+    if (split) {
+      const story = { ...opener.story, split: true };
+      ending = { ...opener, story, labels: [], part: 'b', split, paced: split.len * (1 - split.b) };
+      Object.assign(opener, { story, part: 'a', split, paced: split.len * split.a });
+    } else opener.paced = Math.max(opener.seconds ?? STORY_SECONDS, leadSeconds(diff));
+  }
+  const at = out.findIndex((tg) => tg.kind === 'caravan'), caravan = at < 0 ? null : out.splice(at, 1)[0];
+  if (caravan) Object.assign(caravan, { cutIn: true, paced: caravan.count < SMALL_CARAVAN ? SMALL_SECONDS : CARAVAN_SECONDS });
+  const loose = () => [opener, ...out].filter((tg) => fixedSeconds(tg) === null);
+  const left = () => UPDATE_END - start - [opener, ...out, caravan, ending].reduce((s, tg) => s + ((tg && fixedSeconds(tg)) ?? 0), 0);
+  // everyday life gives its time to the others when they would get less than LEAST each
+  const idle = out.findIndex((tg) => tg.kind === 'ambient');
+  if (idle >= 0 && loose().length > 1 && left() / loose().length < LEAST) out.splice(idle, 1);
+  // the shot after the ending: the last villager or interior; when it is the only one left it stays before the ending, and the
+  // caravan closes
+  const last = ending || caravan ? out.findLastIndex((tg) => ['villager', 'ambient', 'tavern', 'church'].includes(tg.kind) && !tg.levelUp) : -1;
+  let tail = null;
+  if (last >= 0 && out.length > 1) {
+    const free = left(), n = loose().length - 1;
+    tail = out.splice(last, 1)[0];
+    if (n) tail.paced = Math.max(LEAST, Math.min(TAIL_SECONDS, free - n * LEAST)); // (never so long that the others get less)
+  } else if (ending) tail = caravan;
+  targets.splice(0, targets.length, ...[opener, ...out, tail === caravan ? null : caravan, ending, tail].filter(Boolean));
+  // every length fixed: the time left goes to the last shot that can take it
+  if (!loose().length && fixedSeconds(targets.at(-1)) !== null) {
+    const into = targets.findLast((tg) => !tg.part) || targets.at(-1);
+    into.paced = fixedSeconds(into) + left() - (tail && tail !== caravan ? fixedSeconds(tail) : 0);
+  }
 }
 
 /**

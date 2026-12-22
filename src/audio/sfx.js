@@ -830,7 +830,8 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
     const scene = sceneFor(cue);
     if (!scene) continue;
     const len = cue.t1 - cue.t0 + 0.4;
-    for (const [name, gain] of SCENES[scene]) place(sound(name, len, r, workDir), cue.t0 - 0.2, gain, cue.pan ?? 0);
+    // (no cheers in the first part of an event in two: nothing is won yet, split.js)
+    for (const [name, gain] of SCENES[scene]) if (cue.part !== 'a' || name !== 'cheer') place(sound(name, len, r, workDir), cue.t0 - 0.2, gain, cue.pan ?? 0);
     if (cue.kind === 'house') place(sound('thud', 0.8, r, workDir), cue.t0 + (cue.t1 - cue.t0) * 0.66, 0.35, cue.pan ?? 0, 0.005, 0.3);
   }
   for (const cue of cues.filter((c) => c.kind === 'villager' || (c.kind === 'ambient' && c.strikes?.length))) {

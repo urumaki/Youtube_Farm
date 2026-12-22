@@ -268,12 +268,27 @@ export async function synthesize(sentences, { outDir, provider = process.env.TTS
   return silent(sentences, { outDir, limit: maxDuration });
 }
 
+/**
+ * Owner 2026-12-22: the voice says "comment exclamation mark join", the caption shows what to type, "!join" (2026-12-20 showed
+ * "Comment exclamation mark"): the three words are one, for as long as they are heard.
+ */
+function asWritten(words) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    if (/^exclamation$/i.test(words[i].w) && /^mark$/i.test(words[i + 1]?.w) && words[i + 2]) {
+      out.push({ w: `!${words[i + 2].w}`, s: words[i].s, e: words[i + 2].e });
+      i += 2;
+    } else out.push(words[i]);
+  }
+  return out;
+}
+
 /** Group timed words into short caption phrases (<= 4 words, <= 24 chars, never across a sentence end). */
 export function captionPhrases(words, offset = 0) {
   const out = [];
   let cur = [];
   const flush = () => { if (cur.length) out.push({ text: cur.map((w) => w.w).join(' '), start: cur[0].s, end: cur.at(-1).e, words: cur }); cur = []; };
-  words.forEach((w, i) => {
+  asWritten(words).forEach((w, i) => {
     const ww = { w: w.w, s: w.s + offset, e: w.e + offset };
     const len = cur.reduce((n, x) => n + x.w.length + 1, 0) + ww.w.length;
     const shortTail = /[.!?]$/.test(ww.w) && ww.w.length <= 4 && cur.length < 5; // don't strand "2." on its own

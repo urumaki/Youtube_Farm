@@ -176,6 +176,25 @@ Add new owner decisions here.
   when it fits before the second. `PROBLEM=1` / `PROBLEM=0` force it in a test render. To compare: median views at 48 hours with the 14 daily
   videos before (about 1,150), and "Stayed to watch" (57% on day 35). Test: `tests/problem.test.js`; `PROBLEM=1 npm run render -- --day
   2026-12-18 --stills 0.3,1.5,3`.
+  The event in two parts (owner 2026-12-22, "Sì, falli adesso", without waiting for the end of the 14-day trial). YouTube Analytics on
+  57 Shorts: since the event opens the video (2026-11-11), viewers who are not subscribed are 68% at 8 s (86% before) and 33% at 23 s (45%
+  before), the same at 3 s; the median views went from 2,630 to 1,163. The event was over at 4.5 s and a caravan of 1-3 people followed. So,
+  from the video of 2026-12-22 on (`PACE_FROM` in `src/sim/problem.js`, kept in the day as `diff.pace`; the days saved before stay as they were
+  published), `arrange` in `timeline.js`:
+  - the event opens the video and stops before its ending; the ending comes near 17-21 s. `src/render/scene/split.js` says for each story
+    how long its scene lasts (`len`) and where it is cut (`a`, `b`): one scene on the same people, on its own clock (`sceneClock`), filmed by
+    two shots. The first part has no title, no footer and no cheers (they would tell the ending), only the day's problem; the story's
+    line is said over the second. A new story with an ending goes in that table. The stories of two shots (the race and the joust with the title,
+    the Noble, the pardon, the new land) keep the second one for then. The stories that take the whole video do not change.
+  - a story with no ending of its own (a call, a vote, an arrival) is one shot, as long as the problem and its line take to say
+    (`leadSeconds` in `narration.js`): on 2026-12-20 the voice still spoke of the contest over the caravan.
+  - the caravan never comes second when there is another shot; with fewer than 10 newcomers it lasts 2 s, just before the ending, with a line of
+    its own length (`CARAVAN_SHORT`). A calm day that opens on the caravan does not change.
+  - one more shot (a villager, everyday life, the tavern, the church) comes after the ending, under the coin card.
+  - "comment exclamation mark join" is written "!join" in the captions (`captionPhrases`), and "comment join, with an exclamation mark in front"
+    is said the short way.
+  To judge after 7 videos (from 2026-12-29): the share of not subscribed viewers left at 8 s and at 23 s, against 68% and 33%. `PACE=1` / `PACE=0`
+  force it in a test render. Test: `tests/split.test.js`; `npm run render -- --real --subs <n> --story pig --stills 1,3.5,17.6,19,21`.
   Narration sentences follow the same order (`src/audio/narration.js`).
   Owner 2026-11-22 (the preview of day 38 heard the shepherd 1.3 s and the bishop 1.8 s before their shots): when the
   script is too long for its shots, the voice pulls lines forward so the rest fits in 30 s. `startsEarly` in `narration.js`

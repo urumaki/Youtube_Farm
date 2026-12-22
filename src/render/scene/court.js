@@ -19,6 +19,7 @@ import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod, toolGeo, buildWorkScene } from './work.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 import { chicken, goat } from './stories/quarrel.js';
+import { folded } from './stories/happeningKit.js';
 
 export const COURT_AT = new THREE.Vector3(0, CASTLE.ground - 100, 0); // under the castle, below the throne room
 const HX = 5, Z0 = -5, Z1 = 7, H = 6.2;
@@ -366,7 +367,9 @@ export function buildCourtQuarrel({ story, M }) {
         stride(P, 0, 0);
         P.root.rotation.y = Math.PI + s * (Math.PI / 2) * turn;
         P.root.position.x = s * lerp(0.8, 0.45, turn);
-        if (turn < 1) { P.r.g.rotation.set(-1.2, 0, 0.6); P.l.g.rotation.set(-1.2, 0, -0.6); }
+        [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0));
+        if (turn <= 0) folded(P); // (owner 2026-12-22: the arms pointed outward)
+        else if (turn < 1) { P.r.g.rotation.set(-0.5, 0, -0.1); P.l.g.rotation.set(-0.5, 0, 0.1); }
         else { P.r.g.rotation.set(-1.25 + 0.15 * Math.sin(t * 12), 0, 0.15); P.l.g.rotation.set(-0.2, 0, 0.1); }
       });
       murmur(pub, t, { cheer: span(u, SHAKE + 0.05, SHAKE + 0.15) });

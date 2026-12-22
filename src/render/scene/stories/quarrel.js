@@ -4,8 +4,10 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stage, castTag, castPerson } from './common.js';
+import { folded } from './happeningKit.js';
+import { person, stage, castTag, castPerson, stride, ease, clamp01 } from './common.js';
 
+const APART = 0.56; // (two parts, split.js: the share of the scene before they shake hands)
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'];
 
 export function chicken(M) {
@@ -85,10 +87,22 @@ export function buildQuarrel({ story, M, buildings, seed }) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;
       const u = (t - t0) / (t1 - t0);
-      if (peace) {
+      if (peace && story.split && u < APART) {
+        // owner 2026-12-22, the event in two parts: first they still sulk, arms crossed, backs half turned, then the step together
+        const near = ease(clamp01((u - APART + 0.09) / 0.09));
+        [A, B].forEach((P, k) => {
+          const s = k ? 1 : -1;
+          P.root.position.copy(at(s * (1.15 - 0.7 * near), 0));
+          P.root.rotation.y = s * -Math.PI / 2 + s * 1.15 * (1 - near);
+          P.body.rotation.x = -0.04;
+          if (near > 0) { [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0)); P.r.g.rotation.set(-0.5 * (1 - near), 0, -0.1); P.l.g.rotation.set(-0.5 * (1 - near), 0, 0.1); } else folded(P);
+          stride(P, u * 60, near > 0 && near < 1 ? 0.35 : 0, { arms: false });
+        });
+      } else if (peace) {
+        if (story.split) [A, B].forEach((P, k) => { P.root.position.copy(at(k ? 0.45 : -0.45, 0)); P.root.rotation.y = (k ? -1 : 1) * Math.PI / 2; [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0)); });
         // a long handshake (the hands pumping up and down), then both arms up together
         [A, B].forEach((P, k) => {
-          const shake = u < 0.55;
+          const shake = u < (story.split ? 0.75 : 0.55);
           P.body.rotation.x = shake ? 0.08 : -0.05;
           P.r.g.rotation.set(shake ? -1.15 + 0.18 * Math.sin(t * 12) : -2.7 + 0.2 * Math.sin(t * 8 + k), 0, shake ? 0.32 : -0.2);
           P.l.g.rotation.set(shake ? -0.15 : -2.7 + 0.2 * Math.sin(t * 8 + k + 1), 0, shake ? 0.1 : 0.2);
@@ -113,7 +127,7 @@ export function buildQuarrel({ story, M, buildings, seed }) {
         pet.position.y = story.over === 'chicken' ? 0.05 * Math.abs(Math.sin(t * 18)) : 0;
       }
       crowd.forEach((P, i) => {
-        const cheer = peace ? u > 0.5 || i % 2 === 0 : (i + Math.floor(t * 0.8)) % 3 === 0;
+        const cheer = peace ? (story.split ? u > 0.75 : u > 0.5 || i % 2 === 0) : (i + Math.floor(t * 0.8)) % 3 === 0;
         P.r.g.rotation.x = cheer ? -2.7 + 0.3 * Math.sin(t * 9 + i) : -0.15;
         P.l.g.rotation.x = cheer ? -0.5 : -0.15;
         P.root.position.y = cheer ? 0.06 * Math.abs(Math.sin(t * 9 + i)) : 0;

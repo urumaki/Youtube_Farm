@@ -517,6 +517,8 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     pts.frustumCulled = false;
     group.add(pts);
     updaters.push((t, env) => {
+      pts.visible = !env.inside; // (2026-12-22: it snowed in the cathedral)
+      if (env.inside) return;
       const c = env.camera.position, R = 70, Hh = 60, speed = snow ? 2.2 : 22;
       for (let i = 0; i < N; i++) {
         const sx = seedv[i * 3], sy = seedv[i * 3 + 1], sz = seedv[i * 3 + 2];

@@ -109,6 +109,12 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
           const ph = t * 8 + i * 1.3;
           k.P.legs[0].rotation.x = k.P.legs[1].rotation.x = 0;
           k.P.body.rotation.x = 0;
+          if (story.split && u < 0.55) { // owner 2026-12-22, the event in two parts: first they watch the river, hands to the head
+            k.P.root.rotation.y = frame.rotation.y + (i - 2) * 0.12;
+            k.P.r.g.rotation.set(i % 2 ? -2.5 : -0.3, 0, i % 2 ? -0.5 : -0.1); k.P.l.g.rotation.set(i % 2 ? -2.5 : -1.2, 0, i % 2 ? 0.5 : 0.1);
+            k.P.body.rotation.x = 0.12 + 0.03 * Math.sin(t * 2 + i);
+            return;
+          }
           k.P.r.g.rotation.set(-2.6 + 0.3 * Math.sin(ph), 0, -0.2);
           k.P.l.g.rotation.set(i % 2 ? -2.5 + 0.3 * Math.sin(ph + 1) : -0.2, 0, 0.2);
           k.P.root.position.y += 0.1 * Math.abs(Math.sin(ph * 0.8));

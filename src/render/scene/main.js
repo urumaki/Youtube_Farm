@@ -18,6 +18,7 @@ import { buildCaravan } from './caravan.js';
 import { buildTavernInterior } from './tavern.js';
 import { buildChurchInterior } from './church.js';
 import { buildStory } from './stories/index.js';
+import { partU, sceneClock, partTimes } from './split.js'; // owner 2026-12-22: the event in two parts
 import { outsideGate } from './stories/raid.js';
 import { buildFields, buildWheat } from './ambient.js';
 import { buildWallWatch } from './wallwatch.js';
@@ -544,32 +545,40 @@ async function setup(data) {
       tg.cam = church.cam;
       tg.banner = tg.id === 'cathedral' ? 'The Cathedral' : 'The Chapel';
     } else if (tg.kind === 'event') {
-      const st = buildStory({ story: tg.story, w, state, M, buildings, houses, animated, nature, yFn, seed: state.seed, water });
+      // the event in two parts (split.js): one scene, built with its first shot, that both its shots film
+      const second = tg.part === 'a' ? plan.targets.find((x) => x.part === 'b') : null;
+      const st = tg.part === 'b' ? tg.scene : buildStory({ story: tg.story, w, state, M, buildings, houses, animated, nature, yFn, seed: state.seed, water });
       if (!st) continue;
-      scene.add(st.group);
-      st.setWindow?.(tg.t0, tg.t1);
+      if (tg.part !== 'b') {
+        scene.add(st.group);
+        if (second) st.clock = sceneClock(tg, second);
+        st.setWindow?.(st.clock?.t0 ?? tg.t0, st.clock?.t1 ?? tg.t1);
+        if (second) second.scene = st;
+      }
+      const whole = (f) => (f && tg.part ? (u) => f(partU(tg, u)) : f);
       tg.labels = st.labels;
-      tg.cam = st.cam;
-      tg.banner = st.banner;
+      tg.cam = tg.part ? whole((u) => st.cam(u)) : st.cam;
+      tg.banner = tg.part === 'a' ? '' : st.banner; // (the title tells how it ends: on the second part only)
       tg.call = st.call; // (the large gold caption of the timed events: overlay.js)
       // a banner that changes in the shot (the pie contest's winner, owner 2026-12-14)
-      if (st.liveBanner) Object.defineProperty(tg, 'banner', { get: () => st.banner, configurable: true });
+      if (st.liveBanner && tg.part !== 'a') Object.defineProperty(tg, 'banner', { get: () => st.banner, configurable: true });
       if (st.phase !== undefined) tg.phase = st.phase;
+      else if (tg.part === 'b') tg.phase = 0; // the same moment as the first part: its daylight, not the evening that begins at 16 s
       if (st.interior) tg.interior = true; // inside a building (the hen in the tavern): its own lamps, no ground clamp
       if (st.fog) tg.fog = st.fog; // a thicker fog for this shot
       if (st.deep) tg.deep = st.deep; // the moonlit dark of midnight (the smugglers' harbour), not dusk
-      if (st.work) tg.work = st.work; // arrows hitting the targets
+      if (st.work) tg.work = tg.part ? partWork(st, tg) : st.work; // arrows hitting the targets
       if (st.focus) tg.pos.copy(st.focus);
       // a small line at the bottom; "Subscribe to join..." only once, on the video's last story shot (owner 2026-11-07: not on
       // every shot)
       const lastEvent = Math.max(...plan.targets.filter((x) => x.kind === 'event').map((x) => x.t0));
-      if (st.footer && (!/^Subscribe to join/.test(st.footer) || tg.t0 === lastEvent)) tg.footer = st.footer;
+      if (st.footer && tg.part !== 'a' && (!/^Subscribe to join/.test(st.footer) || tg.t0 === lastEvent)) tg.footer = st.footer;
       // the big name label over one person (a villager's day, dayinlife.js), from a part of the shot on
       if (st.label) Object.assign(tg, { label: st.label, labelPos: st.labelPos, labelFrom: st.labelFrom });
-      if (st.phaseAt) tg.phaseAt = st.phaseAt; // the light changing through the shot
-      if (st.eclipseAt) tg.eclipseAt = st.eclipseAt; // the moon over the sun through the shot (eclipse.js)
+      if (st.phaseAt) tg.phaseAt = whole(st.phaseAt); // the light changing through the shot
+      if (st.eclipseAt) tg.eclipseAt = whole(st.eclipseAt); // the moon over the sun through the shot (eclipse.js)
       if (st.low) tg.low = true; // filmed from eye level and below, like the villagers at work
-      if (st.interiorAt) tg.interiorAt = st.interiorAt; // from inside a building to outside
+      if (st.interiorAt) tg.interiorAt = whole(st.interiorAt); // from inside a building to outside
       stories.push({ st, tg });
     } else if (tg.kind === 'ambient') {
       const st = ambientScene(tg.id, tg.hero);
@@ -661,7 +670,7 @@ async function setup(data) {
     walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`),
     // what each shot shows, for the sound effects track
     cues: plan?.targets.map((t, i) => ({
-      kind: t.kind, id: t.id ?? null, t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
+      kind: t.kind, id: t.id ?? null, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
       hasChapel: state.buildings.some((b) => (b.id === 'chapel' || b.id === 'cathedral') && b.status === 'done'),
       job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
     })) ?? [],
@@ -670,6 +679,12 @@ async function setup(data) {
   if (viewer) startViewer(ctx);
   return ctx.stats;
 }
+
+// the timed sounds of an event in two parts (split.js): each part has those it shows
+const partWork = (st, tg) => {
+  const { clock, work } = st, of = (f) => partTimes(tg, clock, f?.(clock.t0, clock.t1) || []);
+  return { ...work, strikeTimes: () => of(work.strikeTimes), ...(work.hits ? { hits: () => of(work.hits) } : {}) };
+};
 
 // interiors film with a wider lens (bakery.js); the usual lens everywhere else
 function setFov(camera, fov) {
@@ -697,10 +712,13 @@ function applyFrame(ctx, t) {
   let quiet = false; // a guard scene on the castle walls is on: no other guards walking through it
   let empty = false; // the night of the raid: nobody in the streets but its own people
   for (const { st, tg } of ctx.stories || []) {
-    st.update(t, tg.t0, tg.t1);
+    // (an event in two parts plays on its own clock: updated once a frame, with its first shot; split.js)
+    const c = st.clock;
+    if (!c) st.update(t, tg.t0, tg.t1);
+    else if (tg.part === 'a') st.update(c.at(t), c.t0, c.t1);
     if (st.quietCastle && t >= tg.t0 - 0.1 && t <= tg.t1 + 0.1) quiet = true;
     if (st.quietTown && t >= tg.t0 - 0.1 && t <= tg.t1 + 0.1) empty = true;
-    if (st.bannerAt) tg.banner = st.bannerAt(t, tg.t0, tg.t1); // a title that changes (the New Year countdown)
+    if (st.bannerAt && tg.part !== 'a') tg.banner = c ? st.bannerAt(c.at(t), c.t0, c.t1) : st.bannerAt(t, tg.t0, tg.t1); // a title that changes (the New Year countdown)
   }
   const ev = evaluate(plan, t);
   const indoor = ev.active?.interiorAt ? ev.active.interiorAt(ev.activeU) : ev.active?.kind === 'tavern' || ev.active?.kind === 'church' || ev.active?.interior ? 1 : 0;
@@ -739,7 +757,7 @@ function applyFrame(ctx, t) {
     it.setProgress(start + (target - start) * p);
   }
   water.userData.uniforms.time.value = t;
-  life.update(t, { night, camera, wind: [1, 0.35], viewportH: renderer.domElement.height });
+  life.update(t, { night, camera, inside, wind: [1, 0.35], viewportH: renderer.domElement.height });
   life.hideGuards(quiet || empty || !!ctx.galleryQuiet);
   life.hideWalkers(empty);
   // from high up every house in full detail (owner 2026-12-16: in the wide shot whole blocks turned from plain boxes to

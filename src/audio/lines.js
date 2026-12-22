@@ -35,6 +35,9 @@ export const CARAVAN_QUIET = [
   'The road brings us more neighbours, and their chickens.',
 ]
 
+// over a caravan of a few newcomers that passes in 2 s in the middle of the video (owner 2026-12-22, timeline.js `arrange`)
+export const CARAVAN_SHORT = ['New neighbours at the gate!', 'Fresh faces on the road!', 'Make room, newcomers!', 'New villagers, right here!', 'And these ones just moved in!', 'Another cart, more friends!'];
+
 // over the shot of a villager who got the job they asked for today
 const a = (j) => `${/^[aeiou]/i.test(j) ? 'an' : 'a'} ${j}`; // ("an explorer")
 export const WISH = [

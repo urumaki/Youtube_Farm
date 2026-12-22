@@ -1,0 +1,133 @@
+// Owner 2026-12-22: the event in two parts (split.js), a small caravan never second (timeline.js `arrange`), the voice over the
+// shot it speaks of, "!join" in the captions.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { makePlan } from '../src/render/scene/timeline.js';
+import { SPLIT, splitOf, partU, sceneClock, partTimes } from '../src/render/scene/split.js';
+import { STORIES } from '../src/sim/stories.js';
+import { setProblem, paceOn, PACE_FROM } from '../src/sim/problem.js';
+import { buildScript, sentenceAnchors, spokenLength, STORY_CUES } from '../src/audio/narration.js';
+import { captionPhrases } from '../src/audio/tts/index.js';
+
+const at = () => new THREE.Vector3();
+const JOBS = ['guard', 'farmer', 'baker', 'hunter', 'judge', 'merchant'];
+function day(extra = {}, { named = 1, date = '2026-12-22' } = {}) {
+  const state = {
+    seed: 'split', date, day: 67, subscriberCount: 3270, weather: 'clear', buildings: [], houses: [], unlockedTiers: [], pendingConstruction: [],
+    villagers: JOBS.map((job, id) => ({ id, job })), names: Object.fromEntries(JOBS.map((_, id) => [id, { name: `V${id}`, author: `a${id}`, day: 1 }])),
+  };
+  const diff = {
+    date, day: 67, delta: named, added: [], removed: [], events: [], requests: [], weather: 'clear', next: { remaining: 130, goal: 'the Hall of Justice opens' },
+    named: Array.from({ length: named }, (_, i) => ({ id: 100 + i, job: 'peasant' })), buildingsStarted: [], buildingsCompleted: [],
+    ...Object.fromEntries(['housesBuilt', 'housesRebuilt', 'housesRaised', 'housesAbandoned', 'housesRuined', 'housesReoccupied', 'unlocked'].map((k) => [k, []])),
+    featured: [1, 3, 5].map((id) => ({ id, job: JOBS[id] })), scenes: { variants: {}, ambient: 'patrol', tavern: false, church: null }, ...extra,
+  };
+  setProblem(state, diff, { on: true });
+  const plan = makePlan({ state, diff, houses: { shapes: new Map() }, animated: new Map(), buildings: { items: {} }, castle: { keep: at(), signPos: at() } });
+  const cues = plan.targets.map((t) => ({ kind: t.kind, id: t.id, part: t.part, t0: t.t0, t1: t.t1, job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null }));
+  return { state, diff, plan, targets: plan.targets, cues };
+}
+const kinds = (targets) => targets.map((t) => t.kind);
+const full = (targets) => {
+  assert.ok(Math.abs(targets.at(-1).t1 - 25) < 1e-6, `the shots end at ${targets.at(-1).t1}`);
+  targets.forEach((t, i) => { assert.ok(t.t1 - t.t0 > 1.5, `${t.kind} ${t.t1 - t.t0}`); if (i) assert.ok(Math.abs(t.t0 - targets[i - 1].t1) < 1e-6); });
+};
+
+test('the problem opens, the ending comes near 20 s, a small caravan passes before it', () => {
+  const { targets } = day({ story: { id: 'pig', cast: [] } });
+  const [a, b] = targets.filter((t) => t.kind === 'event'), caravan = targets.find((t) => t.kind === 'caravan');
+  assert.equal(targets[0], a);
+  assert.deepEqual([a.part, b.part], ['a', 'b']);
+  assert.ok(a.t1 >= 2.8 && a.t1 <= 4.5, `${a.t1}`);
+  assert.ok(b.t0 >= 15 && b.t1 <= 21.5, `${b.t0} ${b.t1}`);
+  assert.ok(['villager', 'ambient'].includes(targets.at(-1).kind));
+  assert.ok(targets.indexOf(caravan) > 1 && caravan.t1 <= b.t0);
+  assert.ok(Math.abs(caravan.t1 - caravan.t0 - 2) < 1e-6);
+  full(targets);
+});
+
+test('ten newcomers keep the caravan of 4.5 s, still not second; a day with nobody new has none', () => {
+  const many = day({ story: { id: 'pig', cast: [] } }, { named: 10 }).targets, c = many.find((t) => t.kind === 'caravan');
+  assert.ok(Math.abs(c.t1 - c.t0 - 4.5) < 1e-6 && many.indexOf(c) > 1);
+  full(many);
+  const none = day({ story: { id: 'pig', cast: [] } }, { named: 0 }).targets;
+  assert.ok(!kinds(none).includes('caravan'));
+  full(none);
+});
+
+test('few shots or many: the time is always filled, and the caravan is second only when there is nothing else', () => {
+  for (const featured of [[], [1], [1, 3]]) for (const ambient of [null, 'patrol']) for (const story of [{ id: 'pig', cast: [] }, { id: 'race', step: 'announce', cast: [] }]) {
+    const { targets } = day({ story, featured: featured.map((id) => ({ id, job: JOBS[id] })), scenes: { variants: {}, ambient, tavern: false, church: null } });
+    full(targets);
+    if (targets.length > 2) assert.notEqual(targets[1].kind, 'caravan', kinds(targets).join(' '));
+  }
+});
+
+test('an event with two shots keeps the second for the end', () => {
+  const { targets } = day({ story: { id: 'pardon', cast: [], heroes: [] } }), ids = targets.map((t) => t.id);
+  assert.equal(ids[0], 'pardon');
+  assert.ok(ids.indexOf('pardon_gold') > ids.indexOf('caravan'));
+  assert.ok(!targets.some((t) => t.part));
+  full(targets);
+});
+
+test('before 2026-12-22 a day is laid out as it was published', () => {
+  assert.equal(PACE_FROM, '2026-12-22');
+  assert.ok(!paceOn('2026-12-21', undefined) && paceOn('2026-12-22', undefined));
+  const { diff, targets } = day({ story: { id: 'pig', cast: [] } }, { date: '2026-12-21' });
+  assert.equal(diff.pace, undefined);
+  assert.deepEqual(kinds(targets).slice(0, 2), ['event', 'caravan']);
+  assert.equal(targets.filter((t) => t.kind === 'event').length, 1);
+});
+
+test('the table: real stories, the first part ends before the second begins to tell, both long enough', () => {
+  const cues = new Set(STORY_CUES);
+  for (const [key, { len, a, b }] of Object.entries(SPLIT)) {
+    assert.ok(cues.has(key.replace(/@\d$/, '')), key);
+    assert.ok(b <= a && a < 0.6 && b > 0, key);
+    assert.ok(len * a >= 2.8 && len * (1 - b) >= 4, `${key}: ${len * a} ${len * (1 - b)}`);
+  }
+  assert.equal(splitOf({ id: 'race', step: 'announce' }), null);
+  assert.equal(splitOf(null), null);
+});
+
+test('the scene clock: the same scene from start to end, out of sight between its two shots; sounds with the shot that shows them', () => {
+  const split = { len: 8, a: 0.5, b: 0.4 }, A = { part: 'a', split, t0: 0, t1: 4 }, B = { part: 'b', split, t0: 16, t1: 20.8 };
+  const c = sceneClock(A, B);
+  assert.deepEqual([c.t0, c.t1], [0, 8]);
+  for (const [t, tg] of [[1, A], [3.9, A], [16, B], [20.8, B]]) assert.ok(Math.abs(c.at(t) / 8 - partU(tg, (t - tg.t0) / (tg.t1 - tg.t0))) < 1e-9, `${t}`);
+  assert.ok(c.at(4) > 8.2 && c.at(15.9) > 8.2);
+  assert.deepEqual(partTimes(A, c, [[2, 'axe'], [6, 'axe']]), [[2, 'axe']]);
+  assert.deepEqual(partTimes(B, c, [[2, 'axe'], [6, 'axe']]).map(([s, k]) => [Math.round(s * 10) / 10, k]), [[18.8, 'axe']]);
+});
+
+test('the voice: the problem over the first part, the story over the second, a line of a call within its shot', () => {
+  let heard = 0;
+  for (const [id, e] of Object.entries(STORIES)) for (const step of e.steps || [undefined]) for (const nth of [0, 1, 2]) {
+    const story = { id, step, nth, cast: [], count: 3270, over: 'chicken', from: 'the Salt Coast', goods: 'spices', title: 'Town of Iron Bars', places: [], riders: [], tally: { a: 3, b: 5 }, winners: [], likes: {} };
+    let d;
+    try { d = day({ story }); } catch { continue; } // (a story whose own data a bare day has not: its own tests have it)
+    if (d.plan.takeover) continue;
+    let script;
+    try { script = buildScript(d.state, d.diff, { shots: d.cues }); } catch { continue; }
+    const starts = sentenceAnchors(script.sentences, d.cues), i = script.sentences.findIndex((s) => s.role === 'story');
+    if (i < 0) continue;
+    const cue = d.cues.find((c) => c.kind === 'event' && c.part !== 'a');
+    let t = 0.35;
+    script.sentences.slice(0, i).forEach((s, k) => { t = Math.max(t, starts[k] ?? 0) + spokenLength(s.text) + 0.2; });
+    const from = Math.max(t, starts[i]), end = from + spokenLength(script.sentences[i].text);
+    assert.ok(from >= cue.t0 && end <= cue.t1 + 0.6, `${id}:${step} #${nth} "${script.sentences[i].text}" ${from.toFixed(1)}-${end.toFixed(1)} over ${cue.t0.toFixed(1)}-${cue.t1.toFixed(1)}`);
+    heard++;
+  }
+  assert.ok(heard > 100, `${heard}`);
+});
+
+test('the caption shows what to type', () => {
+  const say = (text) => captionPhrases(text.split(' ').map((w, i) => ({ w, s: i, e: i + 0.9 }))).map((p) => p.text).join(' ');
+  assert.equal(say('Craftsmen: comment exclamation mark join!'), 'Craftsmen: comment !join!');
+  assert.equal(say('Comment exclamation mark vote A, or vote B!'), 'Comment !vote A, or vote B!');
+  assert.equal(say('A mark on the wall.'), 'A mark on the wall.');
+  const { state, diff, cues } = day({ story: { id: 'race', step: 'announce', nth: 0, cast: [] } });
+  assert.ok(!/in front/.test(buildScript(state, diff, { shots: cues }).text));
+});

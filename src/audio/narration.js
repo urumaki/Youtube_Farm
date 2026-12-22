@@ -6,12 +6,13 @@ import { RIDDLE } from '../sim/riddles.js';
 import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
 import { NARRATION_FROM, routineRoles, turn } from './rotation.js';
-import { MORE, CARAVAN_QUIET, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
+import { MORE, CARAVAN_QUIET, CARAVAN_SHORT, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
 import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
 import { pieceName } from '../render/scene/levels.js'; // owner 2026-12-02, trade levels
 import { rankOf } from '../sim/levels.js';
+import { splitOf } from '../render/scene/split.js'; // owner 2026-12-22, the event in two parts
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
 const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
@@ -192,6 +193,8 @@ const L = {
     // owner 2026-11-17: the brawl in the tavern (11 s shot)
     brawl: ['A brawl in the tavern! Fists swing, tankards fly, a stool smashes... until the guards burst in. Now they fix it all, and the innkeeper is furious!',
       'Chaos in the tavern! Swings, misses, flying tankards... then the guards walk in. Time to mend the table, while the innkeeper fumes!'],
+    // owner 2026-12-22: the event in two parts (split.js): the line of the second part only, when the usual one tells it all
+    brawl_end: ['The guards burst in! Now they fix it all, and the innkeeper is furious!', 'Enough! The guards are here, and somebody has to mend that table!'],
     // owner 2026-12-14: the call for eaters ("!join"), then the contest
     pies: ['Hear ye! A pie eating contest in the tavern tomorrow! Want a seat at the table? Comment join, with an exclamation mark in front!', 'Pies, pies, pies! Tomorrow three villagers eat for glory. Comment exclamation mark join to take a seat!'],
     pies_contest: ['A pie eating contest in the tavern! Who can finish the stack first?', 'Three hungry villagers, a mountain of pies, and only one winner!'],
@@ -262,7 +265,7 @@ const L = {
 };
 
 // owner 2026-11-25: every story cue has its payoff (src/audio/lines.js PAYOFF); the pools that take turns from 2026-11-26
-export const STORY_CUES = Object.keys(L.story).filter((k) => !k.includes('@')); // (the lines of one version of a story aside)
+export const STORY_CUES = Object.keys(L.story).filter((k) => !k.includes('@') && !k.endsWith('_end')); // (the lines of one version of a story aside)
 export const BASE_POOLS = { open: L.open, comment: L.comment, cta: L.cta, goal: L.goal, tavern: L.tavern, church: L.church, weather: L.weather };
 
 /**
@@ -318,6 +321,26 @@ function openOnProblem(script, line) {
   return { sentences, text: all, words: words(all) };
 }
 
+// owner 2026-12-22: "comment join, with an exclamation mark in front" is said as "comment exclamation mark join": shorter, and the
+// caption shows "!join" (captionPhrases in tts/index.js)
+const shortCall = (text) => text.replace(/\b(comment) (\w+), with an exclamation mark in front/gi, '$1 exclamation mark $2');
+
+// a caravan that does not open the video and lasts a couple of seconds (timeline.js `arrange`, owner 2026-12-22)
+const smallCaravan = (shots) => shots.some((c) => c.kind === 'caravan' && c.t0 > 0 && c.t1 - c.t0 < 3);
+
+/**
+ * Owner 2026-12-22: how long (seconds) the event's shot must last when it opens the video whole: the day's problem, then its line,
+ * both heard over it. Before, a line of 4-6 s after the problem ran over the next shot (2026-12-20: the contest over the caravan).
+ */
+export function leadSeconds(diff) {
+  const cue = storyCue(diff.story), own = VERSIONS[diff.story.id] ? L.story[`${cue}@${versionOf(diff.story)}`] : null;
+  const pool = own || (diff.story.court && L.story[`${cue}_court`]) || L.story[cue] || L.story[diff.story.id];
+  if (!pool || !diff.problem) return 0;
+  const all = diff.story.nth === undefined ? pool : [storyLine(L.story, diff.story)];
+  const line = Math.max(...all.map((f) => spokenLength(shortCall(typeof f === 'function' ? f(diff.story) : f))));
+  return Math.round((FIRST + spokenLength(diff.problem.line) + GAP + line + 0.3) * 10) / 10;
+}
+
 function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const r = rng(seed, 'narration', diff.date, 'en'); // 'en' keeps the draws of the days already published
   const pick = (a) => r.pick(a);
@@ -335,7 +358,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const S = []; // {text, role, priority} lower priority dropped first when too long
   // about: the job it names; building: the building it names (it waits for that building's shot)
   // alts: the other lines that say the same; a shorter one is taken when the line would not fit its shot (fitShots)
-  const add = (text, role, priority, about = null, building = null, alts = null) => text && S.push({ text, role, priority, job: about, building, alts });
+  const add = (text, role, priority, about = null, building = null, alts = null) => text && S.push({ text: diff.pace ? shortCall(text) : text, role, priority, job: about, building, alts });
   const line = (f, args) => (typeof f === 'function' ? f(...args) : f);
   // a line picked from a list of templates, with the others as alts
   const addT = (list, args, role, priority, about = null, building = null, choose = pick) => add(line(choose(list), args), role, priority, about, building, list.map((f) => line(f, args)));
@@ -370,6 +393,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
 
   // villagers named by commenters today are welcomed by job; otherwise up to two newcomers (special jobs first)
   if ((diff.named || []).length && !v2) addT(L.caravan, [diff.named.length], 'caravan', 9);
+  else if (diff.pace && smallCaravan(shots)) addR(CARAVAN_SHORT, [], 'caravan', 9, 4); // (2 s of it: the shortest lines)
   else if ((diff.named || []).length) addR(say.has('newcomers') ? L.caravan : CARAVAN_QUIET, [diff.named.length], 'caravan', 9, 4);
   const granted = (diff.requests || []).filter((q) => q.granted), waiting = (diff.requests || []).filter((q) => !q.granted);
   // the villagers the video shows at work (src/sim/featured.js): the narrator only names jobs on screen
@@ -433,8 +457,8 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
     const shown = [...special, ...diff.added.filter((v) => !special.includes(v))].slice(0, special.length ? 2 : 1);
     shown.forEach((v, i) => add(pick(L.person)({ job: job(v.job) }), 'person', 6 - i, v.job));
   }
-  const storyLines = diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
-  if (storyLines) { const f = diff.story.nth === undefined ? pick(storyLines) : storyLine(L.story, diff.story); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
+  const storyLines = diff.pace && splitOf(diff.story) && L.story[`${storyCue(diff.story)}_end`] || diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
+  if (storyLines) { const f = diff.story.nth === undefined || storyLines === L.story[`${storyCue(diff.story)}_end`] ? pick(storyLines) : storyLine(L.story, diff.story); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
   if (diff.story?.id === 'pardon') add(pick(L.story.pardon_gold), 'story', 9); // over the gold's shot
   if (diff.story?.id === 'explore') add(L.story.explore_map[0](diff.story), 'story', 9); // over the map's shot
@@ -1177,7 +1201,9 @@ function fitShots(S, shots, r, must = MUST) {
 const coldOpen = (shots) => shots[0]?.t0 === 0 && shots[0].kind !== 'caravan';
 const SHOT_OF = {
   caravan: (c) => c.kind === 'caravan' && c.t0 > 0,
-  story: (c) => c.kind === 'event', completed: (c) => c.kind === 'building', unlocked: (c) => c.kind === 'building',
+  // (the first part of an event has only the day's problem, said at 0 s; its line waits for the ending: split.js;
+  // and a sign bought with gold comes before that ending)
+  story: (c) => c.kind === 'event' && c.part !== 'a' && !/^sign_/.test(c.id), completed: (c) => c.kind === 'building', unlocked: (c) => c.kind === 'building',
   // a villager's shot, and the shot of a level bought (timeline.js, `level` on its cue) for the 'level' line only
   requests: (c) => c.kind === 'villager' && !c.level, person: (c) => c.kind === 'villager' && !c.level, work: (c) => c.kind === 'villager' && !c.level, pair: (c) => c.kind === 'villager' && !c.level, level: (c) => c.kind === 'villager' && !!c.level, tavern: (c) => c.kind === 'tavern', church: (c) => c.kind === 'church', comment: (c) => c.kind === 'tavern', ambient: (c) => c.kind === 'ambient',
   houses: (c) => c.kind === 'house' && !c.raised, rebuilt: (c) => c.kind === 'house' && !c.raised, raised: (c) => c.kind === 'house' && c.raised, abandoned: (c) => c.kind === 'loss', ruined: (c) => c.kind === 'loss',
