@@ -149,7 +149,7 @@ export const EPISODES = [
       { id: 'teller', say: ['Because he wanted to be. Look at this helmet. Where are the eyes?'], hold: 0.5 },
       { id: 'slit', say: ['Up here. One thin slit, almost on top. If I sit up straight, I see only the sky.'], hold: 0.8 },
       { id: 'lean', say: ['So I ride leaning forward. Now the slit looks straight ahead, and I can aim.'], hold: 0.8 },
-      { id: 'lift', say: ['Then, one moment before the hit, I sit up. And I see nothing at all.'], hold: 0.3 },
+      { id: 'lift', say: ['Then, one moment before the hit, I sit up. And I see nothing but sky.'], hold: 0.3 },
       { id: 'hit', say: ['The lance breaks into a thousand splinters. And they find no eyes. Only smooth steel.'], hold: 1.3 },
       { id: 'fixed', say: ['The helmet is screwed to my chest. So my head cannot snap back. It cannot turn, either.'], hold: 0.8 },
       { id: 'war', say: ['For war, it was useless. You must see who is behind you. This one was only for the joust.'], hold: 0.7 },

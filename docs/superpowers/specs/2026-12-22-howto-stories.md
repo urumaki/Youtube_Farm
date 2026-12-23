@@ -263,7 +263,7 @@ Sources: [Smithsonian](https://www.smithsonianmag.com/smart-news/woodpecker-skul
 - `teller` Because he wanted to be. Look at this helmet. Where are the eyes?
 - `slit` Up here. One thin slit, almost on top. If I sit up straight, I see only the sky.
 - `lean` So I ride leaning forward. Now the slit looks straight ahead, and I can aim.
-- `lift` Then, one moment before the hit, I sit up. And I see nothing at all.
+- `lift` Then, one moment before the hit, I sit up. And I see nothing but sky.
 - `hit` The lance breaks into a thousand splinters. And they find no eyes. Only smooth steel.
 - `fixed` The helmet is screwed to my chest. So my head cannot snap back. It cannot turn, either.
 - `war` For war, it was useless. You must see who is behind you. This one was only for the game.
