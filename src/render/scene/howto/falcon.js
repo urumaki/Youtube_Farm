@@ -4,48 +4,10 @@ import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
 import { reach } from '../stories/masterpiece.js';
-import { bird, pigeon } from './owl.js';
+import { falcon, falconHead, dove } from './raptor.js';
 import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, wood, streams, puffs, burst, featherGeo, makeTeller, talk, note } from './kit.js';
 
 const STRIKE = 0.87; // the share of the shot `turn` at which the falcon hits
-const SLATE = '#56616e', BUFF = '#e6d8bd', DARK = '#2c333c';
-/** The falcon's head about its own middle (radius r), the beak toward +z: slate cap, pale cheeks, the dark moustache, yellow round the eye; lid(k) draws the third eyelid across. */
-function falconHead(parent, r, fine = 1) {
-  const g = group(parent), cap = std(SLATE, { roughness: 0.9 }), pale = std(BUFF, { roughness: 0.95 }), dark = std(DARK, { roughness: 0.9 }), yel = std('#e7b52c', { roughness: 0.45 }), horn = std('#6f7f8e', { roughness: 0.3 }), S = Math.round(40 * fine);
-  // one ball coloured by where it is: cap above, throat and cheek pale, a dark stripe under the eye
-  const geo = new THREE.SphereGeometry(r, S * 2, S), p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), CAP = new THREE.Color(SLATE), PALE = new THREE.Color(BUFF), DK = new THREE.Color(DARK);
-  for (let i = 0; i < p.count; i++) { const x = Math.abs(p.getX(i)) / r, y = p.getY(i) / r, z = p.getZ(i) / r, wob = 0.05 * Math.sin(z * 9) * Math.sin(x * 11); const st = Math.exp(-(((z - 0.42 + 0.25 * (y + 0.2)) / 0.16) ** 2)) * clamp01((x - 0.25) * 4) * clamp01((y + 0.75) * 4); c.copy(PALE).lerp(CAP, clamp01((y - 0.12 + wob + 0.3 * (z < -0.2 ? 1 : 0)) * 9)); c.lerp(DK, clamp01(st * 1.6) * (y < 0.3 ? 1 : 0)); col.set([c.r, c.g, c.b], i * 3); }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), g);
-  // the beak: short, hooked, yellow at its root with the round nostril
-  mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.27 * r, 0.25 * r, 0.28 * r), yel, g, 0, -0.08 * r, 0.9 * r);
-  const hook = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0, 0.95), V(0, 0.0, 1.2), V(0, -0.14, 1.36), V(0, -0.34, 1.36)].map((v) => v.multiplyScalar(r))), 20, 1, 12), hp = hook.attributes.position;
-  { const cv = new THREE.CatmullRomCurve3([V(0, 0, 0.95), V(0, 0.0, 1.2), V(0, -0.14, 1.36), V(0, -0.34, 1.36)].map((v) => v.multiplyScalar(r))), q = V(); for (let i = 0; i < hp.count; i++) { const k = Math.floor(i / 13) / 20; cv.getPointAt(k, q); const w = r * 0.2 * (1 - 0.9 * k ** 1.3); hp.setXYZ(i, q.x + (hp.getX(i) - q.x) * w, q.y + (hp.getY(i) - q.y) * w, q.z + (hp.getZ(i) - q.z) * w); } hook.computeVertexNormals(); }
-  mesh(hook, horn, g, 0, -0.04 * r, 0);
-  const lids = [];
-  for (const s of [-1, 1]) {
-    mesh(new THREE.SphereGeometry(0.03 * r, 10, 8), dark, g, s * 0.13 * r, 0.02 * r, 1.13 * r);
-    const e = group(g, s * 0.74 * r, 0.2 * r, 0.5 * r); e.rotation.y = s * 0.98; // looks along its own +z
-    mesh(new THREE.TorusGeometry(0.25 * r, 0.055 * r, 10, 32), yel, e, 0, 0, 0.07 * r).castShadow = false;
-    mesh(new THREE.SphereGeometry(0.25 * r, 32, 24), std('#1c0f08', { roughness: 0.04, envMapIntensity: 3 }), e, 0, 0, 0.0).castShadow = false;
-    if (fine > 1) { mesh(new THREE.SphereGeometry(0.2505 * r, 32, 24, 0, Math.PI * 2, 0, 0.78).rotateX(Math.PI / 2), std('#5a3216', { roughness: 0.25 }), e).castShadow = false; mesh(new THREE.SphereGeometry(0.2512 * r, 32, 24, 0, Math.PI * 2, 0, 0.46).rotateX(Math.PI / 2), std('#050302', { roughness: 0.1 }), e).castShadow = false; mesh(new THREE.SphereGeometry(0.022 * r, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), e, 0.07 * r, 0.09 * r, 0.226 * r).castShadow = false; } // near: brown iris, pupil, a glint, all seen through the lid
-    const brow = mesh(new THREE.SphereGeometry(1, 18, 12).scale(0.36 * r, 0.08 * r, 0.16 * r), cap, e, 0, 0.27 * r, 0.05 * r); brow.rotation.z = s * 0.14;
-    // the third eyelid: a thin milky shell that slides from the beak's side backwards
-    const lidM = new THREE.MeshStandardMaterial({ color: '#c9d8e4', transparent: true, opacity: 0.3, roughness: 0.6, envMapIntensity: 0.3, depthWrite: false });
-    const l = mesh(new THREE.SphereGeometry(0.262 * r, 32, 24, 0, Math.PI), lidM, group(e), 0, 0, 0); l.castShadow = false; l.renderOrder = 3; lids.push({ l, s });
-  }
-  return { g, lid(k) { lids.forEach(({ l, s }) => { l.visible = k > 0.01; l.rotation.y = -s * (1 - k) * Math.PI * 0.62; l.material.opacity = 0.2 * Math.min(1, k * 4); }); } };
-}
-/** The falcon, like the kingdom's other birds (owl.js `bird`), with long pointed wings. */
-function falcon(parent) {
-  const B = bird(parent, { back: SLATE, belly: BUFF, wing: '#4a545f', tipCol: '#363e47', dots: null, headR: 0.02, inner: 0.8, chord: 0.72, outer: 1.95, round: 0 });
-  B.head.position.set(0, 0.2, 1.0);
-  const bar = std('#5b5348', { roughness: 1 });
-  for (let r = 0; r < 6; r++) for (let i = -2; i <= 2; i++) { const z = 0.55 - 0.23 * r, x = i * 0.13, k = 1 - (x / 0.41) ** 2 - ((z - 0.04) / 0.9) ** 2; if (k > 0.05) mesh(new THREE.SphereGeometry(1, 6, 4).scale(0.045, 0.02, 0.03), bar, B.g, x, -0.06 - 0.425 * Math.sqrt(k), z).castShadow = false; } // the bars on its chest
-  const H = falconHead(B.head, 0.36); H.lid(0);
-  const yel = std('#e0ad2e', { roughness: 0.5 }), black = std('#15120f', { roughness: 0.4 }), feet = [-1, 1].map((s) => { const l = group(B.legs, s * 0.17, 0, 0); mesh(cylGeo(0.13, 0.07, 0.34, 10), std(BUFF, { roughness: 1 }), l, 0, -0.1, 0); mesh(cylGeo(0.05, 0.05, 0.3, 8), yel, l, 0, -0.36, 0); l.paw = group(l, 0, -0.5, 0); for (let i = -1; i <= 1; i++) { mesh(cylGeo(0.022, 0.035, 0.24, 6).rotateX(Math.PI / 2), yel, l.paw, 0.07 * i, 0, 0.11).rotation.y = 0.45 * i; mesh(new THREE.ConeGeometry(0.02, 0.1, 6).rotateX(Math.PI / 2 + 0.7), black, l.paw, 0.13 * i, -0.03, 0.25); } return l; });
-  return { ...B, H, feet, tuck(k) { feet.forEach((f) => { f.rotation.x = 1.35 * k; f.position.y = 0.1 * k; f.paw.rotation.x = 1.7 * k; }); } }; // the feet trail behind, toes back
-}
 
 export function buildFalcon({ M, teller }) {
   const sky = new THREE.Group();
@@ -55,7 +17,7 @@ export function buildFalcon({ M, teller }) {
   const HI = 60; // where the flights are filmed, high over the meadow
   const field = [['#8fae4a', 40, -70, 60, 34], ['#c2a950', -38, -88, 50, 40], ['#5d7f38', 8, -150, 90, 50], ['#b7bb62', -80, -160, 70, 60], ['#7f9f45', 90, -170, 70, 70]]; // the land from above: strips of field
   field.forEach(([c, x, z, w, d], i) => { const m = mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), std(c, { roughness: 1 }), land, x, 0.1 + 0.16 * i, z); m.rotation.y = 0.3 * i; m.castShadow = false; });
-  const F = falcon(sky), PG = pigeon(sky), P = makeTeller(M, teller); sky.add(P.root);
+  const F = falcon(sky), PG = dove(sky), P = makeTeller(M, teller); sky.add(P.root);
   const clouds = Array.from({ length: 5 }, (_, i) => puffs(sky, { at: V(0, 0, 0), n: 9, r: 2.6, size: 1.9, rise: 0.9, speed: 0.02, color: '#ffffff', opacity: 0.42, key: `cloud${i}` }));
   // the air along the drop: smooth round the body, closing behind
   const drop = group(sky, 0, HI, 0), smooth = streams(drop, { lanes: 12, n: 3, len: 0.24, width: 0.05, color: '#ffffff', opacity: 0.85, path: (k, l) => { const s = l % 2 ? 1 : -1, y = -4.6 + 9.2 * k, b = 0.62 * Math.exp(-(((y + 0.15) / 1.35) ** 2)), o = 0.12 + 0.2 * Math.floor(l / 2); return [s * (o * (1 - 0.25 * Math.exp(-(y * y) / 4)) + b), y, 0.55 - 0.1 * (l % 3)]; } });
@@ -86,6 +48,7 @@ export function buildFalcon({ M, teller }) {
     F.g.updateMatrixWorld(true);
     return sky.worldToLocal(F.head.getWorldPosition(V()));
   };
+  hood.scale.setScalar(0.92);
   const cap = (at) => { hood.position.copy(at).add(V(0, 0.008, 0.002)); hood.rotation.set(0, 0.35, 0); };
   // the way the pigeon goes, and the camera beside it
   const track = (w) => V(1.5 * Math.sin((w - STRIKE - 0.02) * 13) * during(w, 0.44, 1.2, 0.14), HI - 0.25 + 0.35 * Math.sin(w * 5.1), 2.2), chase = move(V(3.2, HI + 5.2, 12.8), V(0, HI + 0.55, 0), V(2.0, HI + 4.0, 11.4), V(0, HI + 0.6, 0), 44);
@@ -127,7 +90,7 @@ export function buildFalcon({ M, teller }) {
       ...out, radius: 12, cam: (u) => { const c = chase(u), x = 0.75 * track(Math.min(u, STRIKE + 0.02)).x; return { pos: c.pos.clone().add(V(x, 0, 0)), look: c.look.clone().add(V(x, 0, 0)), fov: c.fov }; }, // it swings with the pigeon
       update(t, u, line, d) {
         // both fly toward us; the falcon comes down on the pigeon from far behind, takes the same bends, and its feet strike the pigeon's back
-        show(F.g, PG.g, wake); base(F); base(PG);
+        show(F.g, PG.g, wake); base(F); base(PG); PG.tuck(1);
         const path = track, bend = (w) => ((path(w + 0.01).x - path(w - 0.01).x) / 0.02) * 0.05;
         const far = ramp(u, 0, 0.52), last = span(u, STRIKE - 0.1, STRIKE) ** 2, off = V(lerp(-3.4 + 2.6 * Math.sin(u * 11), 0, far), lerp(3.4, 1.65, far), lerp(-15, -2.4, far)).lerp(V(0, 0.93, -0.1), last);
         const s = (u - STRIKE) * d, hit = s > 0, k = Math.min(u, STRIKE), fp = path(lerp(k - 0.03, k, last)).add(off), turn = lerp(2.6 * 11 * Math.cos(u * 11) * 0.03, bend(k - 0.03), far);
