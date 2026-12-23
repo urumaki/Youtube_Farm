@@ -137,3 +137,136 @@ Sources: [Peregrine](https://www.wikipedia.org/wiki/Duck_hawk), speed helps it t
 - `joke` (1.5) And if the enemy is already on my stairs, I have a bigger problem.
 
 Sources: [Newcastle Castle](https://www.newcastlecastle.co.uk/castle-blog/spiral-stairs), [James Wright](https://triskeleheritage.triskelepublishing.com/mediaeval-mythbusting-blog-2-the-man-who-invented-the-spiral-staircase-myth/), stairs the other way are common: [Tastes of History](https://www.tastesofhistory.co.uk/post/dispelling-some-myths-spiral-staircases).
+
+# Ten more, from the list of 2026-12-23 (`docs/howto-ideas.md`)
+
+Drafts: the owner sees the finished videos first. The number is the pause after the line, as above.
+
+## moat (engineer, guard): What was a castle moat really for?
+- `ask` What was a castle moat really for?
+- `teller` You think it is there because soldiers cannot swim. No. Look under the wall.
+- `tunnel` My worst enemy does not climb. He digs. A tunnel, right under my wall, held up with wooden props.
+- `fall` Then he sets fire to the props, and he runs. The tunnel falls in. And my wall comes down with it.
+- `flood` Now, dig the same tunnel under a moat. One crack in the roof, and the water comes in first.
+- `tower` And up here? The ram, the ladder, the big tower on wheels. None of them can roll across water.
+- `dry` Many moats had no water at all. A deep, dry ditch is still a very bad place to stand.
+- `joke` And if it was wet, do not swim in it. Our toilets empty there.
+
+Sources: [Moat](https://en.wikipedia.org/wiki/Moat), [PBS NOVA](https://www.pbs.org/wgbh/nova/lostempires/trebuchet/moat.html), [history.co.uk](https://www.history.co.uk/articles/how-to-defend-a-medieval-castle).
+
+## mail (knight, cavalier, guard): How can a shirt full of holes stop a sword?
+- `ask` How can a shirt full of holes stop a sword?
+- `teller` My shirt is made of thousands of little iron rings. And I trust it with my life.
+- `weave` Each ring goes through four others. Two above, two below. So no ring is ever alone.
+- `cut` A sword cut lands on many rings at once. They share it, and the edge cannot bite.
+- `rivet` But look how a ring is closed. If the ends only touch, a hard blow opens it. So we flatten them, and close them with a tiny rivet.
+- `padding` The rings stop the edge, not the punch. So under them, I wear a thick padded coat.
+- `point` What do I fear? A thin, sharp point. It goes into one single ring, and pushes until it bursts.
+- `joke` It bends like cloth, and it stops a sword. It is also very, very cold in winter.
+
+Sources: [Chain mail](https://en.wikipedia.org/wiki/Chain_mail), [ACOUP](https://acoup.blog/2019/06/21/collections-punching-through-some-armor-myths/).
+
+## trebuchet (engineer, carpenter): How did a trebuchet throw a stone so far?
+- `ask` How did a trebuchet throw a stone so far?
+- `teller` No spring. No twisted rope. Just something heavy, that wants to fall.
+- `box` This box is full of earth and stones. It weighs as much as a small herd of cows.
+- `lever` It hangs on the short arm. The stone is on the long arm. So when the box drops a little, the other end flies a long way.
+- `sling` But here is the real trick. The sling. It swings round like a second arm, and makes the stone much faster.
+- `pin` One end is tied. The other is only a ring, on a hook. At the right moment, it slips off. And the stone is free.
+- `bend` Bend the hook a little, and the ring slips off sooner, or later.
+- `aim` Sooner, and the stone flies high. Later, and it flies low. That is how I aim.
+- `wall` Then we do it again. The same place, all day long. And in the end, the wall gives up.
+- `joke` Always stand at the side. Never behind it. Ask my hat.
+
+Sources: [Trebuchet](https://en.wikipedia.org/wiki/Trebuchet), [NOVA: the sling](https://www.pbs.org/wgbh/nova/lostempires/trebuchet/sling.html), [arXiv](https://arxiv.org/pdf/2502.19442v2).
+
+## oil (cook): Did castles really pour boiling oil on the enemy?
+- `ask` Did castles really pour boiling oil on the enemy?
+- `teller` My good oil? On them? Do you know what oil costs?
+- `price` We cook with it, and we light our lamps with it. And in a siege, nobody can bring us more.
+- `water` So we use what we have. Water. It is free, it boils, and it gets in through every gap.
+- `sand` Even better, hot sand. It slides under the armour, and it stays there. You cannot shake it out.
+- `holes` See these holes in the floor, right above the gate? That is what they are for. That, and big stones.
+- `fire` And cold water, too. When they light a fire against our gate, we put it out from up here.
+- `debate` Did anybody ever use oil? A few old stories say so. But it was rare.
+- `joke` Oil is for onions. For enemies, we have yesterday's soup.
+
+Sources: [English Heritage](https://www.english-heritage.org.uk/visit/inspire-me/10-things-sieges/), [Tastes of History](https://www.tastesofhistory.co.uk/post/dispelling-some-myths-mediæval-murder-holes).
+
+## chest (priest, bishop): Why did this chest need three keys?
+- `ask` Why did this chest need three keys?
+- `teller` Inside is the money of the whole village. And one of my two helpers loves money.
+- `log` First, the chest. We hollowed it out of one big oak, and wrapped it in iron. Good luck carrying it away.
+- `wards` Now look inside a lock. Little iron walls stand in the way. Only a key with the right gaps can turn.
+- `wrong` The wrong key? It hits a wall, and it stops.
+- `three` But a key can be stolen, and a man can be tempted. So, three locks. Three keys. Three different people.
+- `alone` One of us comes back at night, alone. Click. One lock opens. The other two just look at him.
+- `open` It only opens when all three of us stand here together. So everybody watches everybody.
+- `joke` It works very well. Until one of us loses his key.
+
+Sources: [Building Conservation](https://buildingconservation.com/articles/church-chests/church-chests.html), [Parish chest](https://en.wikipedia.org/wiki/Parish_chest), [Warded lock](https://en.wikipedia.org/wiki/Warded_lock).
+
+## honey (beekeeper): How do bees turn flowers into honey?
+- `ask` How do bees turn flowers into honey?
+- `teller` What the flower gives them is not honey. It is sweet water. The bees do the rest.
+- `flower` She drinks it with her long tongue, and carries it home in a second stomach, made only for that.
+- `pass` At home, she gives it to another bee. From mouth to mouth. And something in their spit begins to change the sugar.
+- `fan` Then they spread it in the comb, and they all beat their wings. The wind dries it. Hour after hour.
+- `thick` The flower's juice is mostly water. Honey has very little. So nothing can live in it, and it does not go bad.
+- `cap` When it is thick enough, they close the little room with a lid of wax. Food for the winter.
+- `one` And one bee, in her whole life? She makes about one small drop of it. Less than a spoon.
+- `joke` So I say thank you before I take it. And then I run.
+
+Sources: [NC State](https://news.ncsu.edu/2013/06/how-do-bees-make-honey), [Discover Wildlife](https://www.discoverwildlife.com/wildlife/insects-invertebrates/how-bees-make-honey), one twelfth of a teaspoon: [How It Works](https://www.howitworksdaily.com/how-much-honey-does-a-bee-make-in-its-lifetime/).
+
+## crane (carpenter, stonemason): How did they lift stones to the top of a cathedral?
+- `ask` How did they lift stones to the top of a cathedral?
+- `teller` No engine. No ox could climb up here. So we built a wheel, and we put a man inside.
+- `walk` He just walks. Up, up, up, and he never gets anywhere. But the wheel turns.
+- `axle` The rope winds round this thin axle. The wheel is ten times wider. So he pulls ten times his strength, only slowly.
+- `grip` Iron claws hold the stone. The harder it hangs, the harder they bite.
+- `brake` Most of our cranes had no brake. So he must never trip. If the stone falls, the wheel spins, and he spins with it.
+- `climb` And when the wall grows, the crane goes up with it, floor after floor, until it stands under the roof.
+- `left` Then it is too much work to bring it down. So in a few old churches, the wheel is still up there today.
+- `joke` He walks all day, and at night he is still in the same place. Like my mother says about me.
+
+Sources: [Treadwheel crane](https://en.wikipedia.org/wiki/Treadwheel_crane), [Low-tech Magazine](https://www.lowtechmagazine.com/2010/03/history-of-human-powered-cranes.html), [Salisbury](https://historicengland.org.uk/images-books/photos/item/BB71/02462).
+
+## toilet (jester, beggar): Where did the toilets of a castle go?
+- `ask` Where did the toilets of a castle go?
+- `teller` Down. Just down. Come, I will show you the little box on the wall.
+- `box` It hangs outside, over nothing. A stone seat, with a hole. And under the hole, fresh air.
+- `drop` So everything falls. Into the moat, if you have one. Never walk along that side.
+- `shaft` Better castles hide it inside the wall. A long shaft, down to a pit.
+- `pit` And one day, the pit is full. So a man comes with a shovel, at night, because of the smell. They paid him very well.
+- `clothes` And we hung our best clothes right beside it. Many believed the smell kept the fleas and the moths away.
+- `name` So the toilet and the clothes had one name. The garderobe. It is the same word as your wardrobe.
+- `joke` So yes, my best clothes smell terrible. But look! No holes.
+
+Sources: [Garderobe](https://en.wikipedia.org/wiki/Garderobe), [World History](https://www.worldhistory.org/article/1239/toilets-in-a-medieval-castle), [Gong farmer](https://en.wikipedia.org/wiki/Gong_farmer).
+
+## woodpecker (woodcutter, hunter): Why does a woodpecker never get a headache?
+- `ask` Why does a woodpecker never get a headache?
+- `teller` I hit this tree all day, and my head hurts. He hits it with his face.
+- `fast` Up to twenty times in one second. Watch it slowly. The neck pulls back, and the whole body throws the beak.
+- `cushion` People said there is a cushion in its head. But a cushion makes a bad hammer. The skull is stiff, and it wastes nothing.
+- `brain` The secret is smaller. Its brain weighs almost nothing. A small, light thing can take a much harder stop.
+- `eye` Just before each blow, it shuts its eyes. So no splinters get in.
+- `tongue` And now the strange part. Its tongue is so long that it goes round the back of its skull.
+- `grub` Into the hole, round the corner, and there is the worm. It never knocked on the door. Well, it did.
+- `joke` He eats, and I still have half a tree. I think I need a longer tongue.
+
+Sources: [Smithsonian](https://www.smithsonianmag.com/smart-news/woodpecker-skulls-dont-absorb-shock-like-previously-thought-180980426/), [NPR](https://www.npr.org/2022/07/14/1110581385/a-woodpeckers-brain-takes-a-big-hit-with-every-peck-study), eyelid: [Bay Nature](https://baynature.org/article/natures-safety-goggles), tongue: [ABC](https://abcbirds.org/blog21/woodpecker-tongues/).
+
+## helm (cavalier, knight, guard): Why was this knight blind when the lance hit him?
+- `ask` Why was this knight blind when the lance hit him?
+- `teller` Because he wanted to be. Look at this helmet. Where are the eyes?
+- `slit` Up here. One thin slit, almost on top. If I sit up straight, I see only the sky.
+- `lean` So I ride leaning forward. Now the slit looks straight ahead, and I can aim.
+- `lift` Then, one moment before the hit, I sit up. And I see nothing at all.
+- `hit` The lance breaks into a thousand splinters. And they find no eyes. Only smooth steel.
+- `fixed` The helmet is screwed to my chest. So my head cannot snap back. It cannot turn, either.
+- `war` For war, it was useless. You must see who is behind you. This one was only for the game.
+- `joke` Did I win? I have no idea. I did not see it.
+
+Sources: [Frog-mouth helm](https://en.wikipedia.org/wiki/Frog-mouth_helm), [Met](https://www.metmuseum.org/art/collection/search/23216).
