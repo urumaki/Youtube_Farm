@@ -3,60 +3,22 @@
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
-import { nod } from '../work.js';
+import { mouse } from '../beasts.js';
+import { flier, plumage, talons, dove } from './raptor.js';
 import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, wood, featherGeo, streams, makeTeller, talk, note } from './kit.js';
-
-/**
- * A bird flying toward +z, its body's middle at the origin, about 2 long and 5 across. Returns { g, head, pose(flap, fold, spread) }: flap the
- * angle of the wings (rad, up > 0), fold 0 open .. 1 shut against the body.
- */
-export function bird(parent, { back, belly, wing, tipCol, dots = null, headR = 0.5, inner = 1.05, chord = 1.15, outer = 1.6, round = 1 }) {
-  const g = group(parent), m = (c, o) => std(c, { roughness: 0.95, side: THREE.DoubleSide, ...o });
-  const Mb = m(back), Mu = m(belly), Mw = m(wing), Mt = m(tipCol), Md = dots && m(dots);
-  mesh(new THREE.SphereGeometry(1, 28, 20).scale(0.44, 0.42, 0.95), Mb, g);
-  mesh(new THREE.SphereGeometry(1, 28, 20).scale(0.41, 0.42, 0.9), Mu, g, 0, -0.06, 0.04);
-  for (let i = -3; i <= 3; i++) { const t = mesh(featherGeo(0.85, 0.24, { tip: 0.75 }), i % 2 ? Mw : Mb, g, 0.05 * i, 0.05 - 0.004 * Math.abs(i), -0.7); t.rotation.y = Math.PI / 2 + 0.07 * i; }
-  const legs = group(g, 0, -0.35, -0.05);
-  // the wings shut against the sides: shown in place of the open ones on a perch
-  const shut = [1, -1].map((s) => {
-    const w = group(g, s * 0.36, 0.1, -0.12);
-    w.rotation.set(0.1, s * 0.1, 0);
-    mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.13, 0.33, 0.78), Mb, w, 0, 0, 0.12);
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { // rows of feathers down the side, their vanes upright
-      const f = mesh(featherGeo(0.62 + 0.12 * r, 0.2, { tip: 0.62 }).rotateX(Math.PI / 2), (i + r) % 2 ? Mw : r === 3 ? Mt : Mb, w, s * (0.15 - 0.016 * r - 0.012 * Math.abs(i - 2)), 0.24 - 0.12 * i, 0.55 - 0.32 * r);
-      f.rotation.y = Math.PI / 2;
-      if (Md && r < 3) { const d = mesh(new THREE.SphereGeometry(0.03, 6, 4).scale(0.4, 1, 1), Md, w); d.position.copy(f.position).add(V(s * 0.016, 0, -0.46)); }
-    }
-    return w;
-  });
-  const wings = [1, -1].map((s) => {
-    const sh = group(g, s * 0.3, 0.16, 0.32), flip = group(sh), hand = group(flip, inner, 0, 0);
-    flip.scale.x = s; // the left wing is the right one in a mirror
-    // the arm, then the feathers from the body out: the inner ones point back, the outer ones fan out to the side
-    mesh(new THREE.SphereGeometry(1, 16, 10).scale(inner * 0.62, 0.1, 0.17), Mb, flip, inner * 0.48, 0.01, -0.04);
-    mesh(new THREE.SphereGeometry(1, 16, 10).scale(outer * 0.32, 0.07, 0.12), Mb, hand, outer * 0.24, 0.01, -0.05);
-    for (let i = 0; i < 8; i++) mesh(featherGeo(chord * (1 - 0.02 * i), 0.3, { tip: 0.7 }), i % 2 ? Mw : Mt, flip, (inner * i) / 7, -0.012 * (i % 2), -0.03).rotation.y = Math.PI / 2 - 0.03 * i;
-    for (let i = 0; i < 9; i++) {
-      const k = i / 8, f = mesh(featherGeo(lerp(chord, outer, Math.sin(k * 1.5) ** (round ? 1.2 : 0.8)), 0.29, { tip: round ? 0.72 : 0.35 }), i % 2 ? Mt : Mw, hand, 0.02 * i, -0.012 * (i % 2) - 0.004 * i, -0.03);
-      f.rotation.y = lerp(Math.PI / 2 - 0.2, round ? 0.12 : 0.3, k);
-    }
-    for (const [row, l, w] of [[0, 0.62, 0.24], [1, 0.36, 0.2]]) for (let i = 0; i < 9; i++) { // the coverts lie over the roots
-      const f = mesh(featherGeo(l, w, { tip: 0.6 }), row ? Mb : i % 2 ? Mb : Mw, flip, (inner * (i + 0.5)) / 9, 0.03 + 0.03 * row, -0.02);
-      f.rotation.y = Math.PI / 2;
-      const h = mesh(featherGeo(l * 1.05, w, { tip: 0.6 }), row ? Mb : i % 2 ? Mw : Mb, hand, 0.05 * i, 0.03 + 0.03 * row, -0.02);
-      h.rotation.y = lerp(Math.PI / 2, 0.25, i / 8);
-      if (Md) for (const [par, o] of [[flip, f], [hand, h]]) { const d = mesh(new THREE.SphereGeometry(0.032, 6, 4).scale(1, 0.4, 1), Md, par); d.position.copy(o.position).add(V(l * 0.72, 0.022, 0).applyAxisAngle(V(0, 1, 0), o.rotation.y)); }
-    }
-    return { sh, hand, s };
-  });
-  const head = group(g, 0, 0.3, 0.92);
-  mesh(new THREE.SphereGeometry(headR, 28, 20), Mb, head);
-  return { g, head, legs, headR, /** From open (k 0) to shut (k 1) with no jump: the open wings sweep back and shrink under the shut ones. */ close(flap, k) { shut.forEach((w) => { const a = ramp(k, 0.3, 0.85); w.visible = a > 0.02; w.scale.setScalar(Math.max(0.02, a)); }); for (const w of wings) { w.sh.visible = k < 0.98; w.sh.scale.setScalar(1 - 0.75 * ramp(k, 0.25, 1)); w.sh.rotation.set(0, w.s * 1.35 * ramp(k, 0, 0.8), w.s * lerp(flap, -0.3, ramp(k, 0, 0.7))); w.hand.rotation.set(0, 0.9 * ramp(k, 0, 0.8), flap * 0.55 * (1 - k)); } }, pose(flap, fold = 0) { shut.forEach((w) => { w.visible = fold > 0.5; w.scale.setScalar(1); }); for (const w of wings) { w.sh.scale.setScalar(1); w.sh.visible = fold <= 0.5; w.sh.rotation.set(0, w.s * 0.8 * fold, w.s * flap); w.hand.rotation.set(0, 0.7 * fold, flap * 0.55); } } };
-}
 
 /** The owl: gold above, white below, the round white face with its rim. The face looks along +z of `head`. */
 function owl(parent) {
-  const B = bird(parent, { back: '#b98a4e', belly: '#f2e9d8', wing: '#d3aa6c', tipCol: '#a87c48', dots: '#4a382a', headR: 0.52 });
+  const GOLD = '#c4935a', B = flier(parent, {
+    back: GOLD, secTop: '#cda068', primTop: '#b98850', tailTop: '#cda068', feather: { edge: '#e2c493', under: '#f3ecdf', bar: '#d9c7a6' }, bars: true,
+    rows: [[-0.95, 0.1, 0.08, 0.1, 0.04], [-0.7, 0.26, 0.2, 0.28, 0.02], [-0.2, 0.42, 0.34, 0.42, -0.02], [0.3, 0.46, 0.37, 0.46, -0.02], [0.65, 0.4, 0.34, 0.4, 0.08], [0.95, 0.32, 0.28, 0.32, 0.24]],
+    paint: (c, w, h) => {
+      plumage({ back: GOLD, light: '#ecd2a4', dark: '#8f8a86', belly: '#f7f0e2', mark: null, edge: 0.25 })(c, w, h);
+      for (let n = 0; n < 420; n++) { const x = rand01('fleck', n), y = rand01('fleck', n, 'y'), front = x < 0.25 || x > 0.75; if (front && n % 3) continue; c.fillStyle = front ? '#8a6a48' : n % 2 ? '#4a4540' : '#f4e8cc'; c.beginPath(); c.ellipse(x * w, y * h, front ? 3 : 3.6, front ? 4 : 6.5, 0, 0, 7); c.fill(); } // grey and white flecks, a few on the breast
+    },
+    head: [0, 0.3, 0.92], tail: 0.62, bones: [0.42, 0.52, 0.4], sec: 0.88, prim: 1.34, wide: 1.3, side: 0.44,
+  });
+  mesh(new THREE.SphereGeometry(0.52, 36, 26), std(GOLD, { roughness: 0.95 }), B.head);
   const face = group(B.head, 0, 0, 0.2), white = std('#f7f1e6', { roughness: 1, side: THREE.DoubleSide }), rim = std('#8d5f33', { roughness: 1 }), black = std('#0b0908', { roughness: 0.12 });
   // one heart-shaped dish, hollow, with a ridge down its middle; `edge(a)` is its rim, `at(a, k)` a point k of the way out to it
   const edge = (a) => { const x = Math.cos(a), y = Math.sin(a), top = Math.max(0, y); return 0.5 * (1 + 0.12 * Math.abs(x) * top - 0.24 * Math.exp(-((a - Math.PI / 2) ** 2) * 14) + 0.06 * Math.max(0, -y) * (1 - Math.abs(x))); };
@@ -78,28 +40,16 @@ function owl(parent) {
   }
   const beak = mesh(new THREE.ConeGeometry(0.05, 0.2, 8).rotateX(Math.PI), std('#dcb9a0', { roughness: 0.4 }), face, 0, -0.19, 0.34);
   beak.rotation.x = -0.25;
-  for (const s of [-1, 1]) { const l = group(B.legs, s * 0.16, 0, 0); mesh(cylGeo(0.09, 0.05, 0.5, 10), white, l, 0, -0.2, 0); for (let i = -1; i <= 1; i++) mesh(new THREE.ConeGeometry(0.03, 0.26, 6).rotateX(Math.PI / 2 + 0.35), std('#3a2f28'), l, 0.05 * i, -0.48, 0.1).rotation.y = 0.35 * i; }
-  return { ...B, face };
+  const T = talons(B.legs, { thigh: '#f7f0e2', foot: '#cdb79a', claw: '#2b241f', size: 1.05 });
+  return { ...B, ...T, face };
 }
 
-export function pigeon(parent) {
-  const B = bird(parent, { back: '#a39f9a', belly: '#c4bfb8', wing: '#8d8a88', tipCol: '#5f5d5e', headR: 0.27, inner: 0.85, chord: 0.85, outer: 1.5, round: 0 });
-  B.head.position.set(0, 0.42, 1.12);
-  mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.27, 0.3, 0.42), std('#4f7f78', { roughness: 0.35, metalness: 0.3 }), B.g, 0, 0.22, 0.85).rotation.x = -0.6; // the shining neck
-  mesh(new THREE.ConeGeometry(0.07, 0.26, 10).rotateX(Math.PI / 2), std('#c9b3a6'), B.head, 0, -0.03, 0.34);
-  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.05, 10, 8), std('#d9622b', { roughness: 0.2 }), B.head, s * 0.2, 0.05, 0.14);
-  return B;
-}
-
-function mouse(parent) {
-  const g = group(parent), f = std('#8b7460', { roughness: 1 }), pink = std('#d99a90'), black = std('#0c0a09', { roughness: 0.15 });
-  mesh(new THREE.SphereGeometry(1, 16, 12).scale(0.1, 0.095, 0.15), f, g, 0, 0.1, 0);
-  const head = group(g, 0, 0.15, 0.14);
-  mesh(new THREE.SphereGeometry(1, 14, 10).scale(0.07, 0.068, 0.09), f, head);
-  for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(0.05, 12, 8).scale(1, 1, 0.3), pink, head, s * 0.06, 0.065, -0.03); mesh(new THREE.SphereGeometry(0.014, 8, 6), black, head, s * 0.035, 0.025, 0.066); }
-  mesh(new THREE.SphereGeometry(0.014, 8, 6), pink, head, 0, 0, 0.093);
-  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0.07, -0.13), V(0.05, 0.03, -0.24), V(-0.04, 0.02, -0.34), V(0.03, 0.03, -0.43)]), 16, 0.011, 6), pink, g);
-  return { g, head };
+/** The owl that lives on a perch at y = 0, about 0.45 m high: { g, head }. */
+export function tameOwl() {
+  const g = new THREE.Group(), O = owl(g), s = 0.19;
+  O.g.scale.setScalar(s); O.g.rotation.x = -1; O.pose(-0.35, 1); O.tuck(0); O.legs.rotation.x = 1; O.legs.scale.setScalar(0.78);
+  O.head.position.y -= 0.12; O.head.position.z += 0.16; O.head.rotation.x = 1; O.g.position.y = 0.2;
+  return { g, head: O.head };
 }
 
 /** A lamp that stands for the moon: cold, from the upper left, with shadows. */
@@ -122,7 +72,8 @@ export function buildOwl({ M, teller }) {
   const show = (names) => { for (const [k, p] of Object.entries(props)) p.visible = names.includes(k); W.position.x = 0; };
   const glow = (color, r) => { const m = mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true }), null); m.castShadow = false; m.renderOrder = 5; return m; };
 
-  const O = owl(set('owl')), PG = pigeon(set('pigeon')), MS = mouse(set('mouse'));
+  const O = owl(set('owl')), PG = dove(set('pigeon')), MS = mouse();
+  set('mouse').add(MS.g); PG.tuck(1);
 
   // ---- the branch the owl listens from, the mouse on a stump below
   const br = set('branch'), By = 5;
@@ -199,9 +150,9 @@ export function buildOwl({ M, teller }) {
   const N1 = { group: night, phase: 1, indoor: 0, deep: 1, radius: 10 };
   const tag = () => V(0, 1.98, 0);
   const HEAD = V(0, 0.3, 0.92);
-  const fly = (at, s, ry, rx, flap, fold = 0) => { O.legs.rotation.x = 0; O.legs.scale.setScalar(1); O.head.position.copy(HEAD); O.g.position.copy(at); O.g.scale.setScalar(s); O.g.rotation.order = 'YXZ'; O.g.rotation.set(rx, ry, 0); O.pose(flap, fold); O.head.rotation.set(-rx, 0, 0); };
+  const fly = (at, s, ry, rx, flap, fold = 0) => { O.tuck(1); O.legs.rotation.x = 0; O.legs.scale.setScalar(1); O.head.position.copy(HEAD); O.g.position.copy(at); O.g.scale.setScalar(s); O.g.rotation.order = 'YXZ'; O.g.rotation.set(rx, ry, 0); O.pose(flap, fold); O.head.rotation.set(-rx, 0, 0); };
   // sitting: `up` is how upright; the head comes forward, before the chest, and the legs stay under the body
-  const sit = (up) => { O.head.position.copy(HEAD).add(V(0, -0.12 * up, 0.16 * up)); O.legs.rotation.x = up; O.legs.scale.setScalar(lerp(1, 0.78, up)); };
+  const sit = (up) => { O.tuck(1 - ramp(up, 0.05, 0.4)); O.head.position.copy(HEAD).add(V(0, -0.12 * up, 0.16 * up)); O.legs.rotation.x = up; O.legs.scale.setScalar(lerp(1, 0.78, up)); };
   const perch = (at, s, ry, up = 1.0) => { O.g.position.copy(at); O.g.scale.setScalar(s); O.g.rotation.order = 'YXZ'; O.g.rotation.set(-up, ry, 0); O.pose(-0.35, 1); O.head.rotation.set(up, 0, 0); sit(up); };
   const shade = [1, 0.8, 0.6].map((r) => { const m = mesh(new THREE.CircleGeometry(r, 36).rotateX(-Math.PI / 2).scale(1.25, 1, 0.75), new THREE.MeshBasicMaterial({ color: '#04060a', transparent: true, depthWrite: false }), field, 0, 0.03 + 0.004 * (1 - r), 1.62); m.castShadow = m.receiveShadow = false; return m; }); // the owl's shadow over the mouse
   const glide = (t) => 0.16 + 0.1 * Math.sin(t * 1.6);

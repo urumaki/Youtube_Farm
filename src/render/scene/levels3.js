@@ -4,8 +4,9 @@
 // set (S, frame 'work': laid out as the camera sees a croft shot, `cam(d, l, r)`; the cook's also at a shop front, `shop`).
 // Medieval, nothing magic, nobody hurt: the hunter's yard keeps shed antlers and feathers, the executioner chops pumpkins.
 import * as THREE from 'three';
-import { cylGeo, boxGeo, gableGeo, sheep } from './kit.js';
-import { mat, steel, brass, KINGDOM_BLUE, KINGDOM_GOLD, cam, mesh, group, dog, horse, donkey, quadruped, crate, barrel, posts, onHat, tagged } from './levelKit.js';
+import { cylGeo, boxGeo, gableGeo } from './kit.js';
+import { sheep, goat } from './beasts.js';
+import { mat, steel, brass, KINGDOM_BLUE, KINGDOM_GOLD, cam, mesh, group, dog, horse, donkey, pony, crate, barrel, posts, onHat, tagged } from './levelKit.js';
 
 const table = (M, g, w, d, h = 0.78, top = M.wood) => {
   mesh(boxGeo(w, 0.06, d).translate(0, h, 0), top, g);
@@ -281,7 +282,7 @@ const MINER = [
     return (t) => { l.rotation.z = 0.08 * Math.sin(t * 1.3); };
   } },
   { name: 'a pony pulling a cart', kind: 'S', at: cam(2.9, -2.1, 0.5), build(M, g) {
-    const p = quadruped(M, { coat: '#4a3a2a', len: 1.1, h: 1.0, w: 0.42, headLen: 0.4 });
+    const p = pony(M);
     p.g.position.z = 0.9; g.add(p.g);
     const c = group(g); c.position.z = -0.5; minecart(M, c, M.stone, 4);
     mesh(boxGeo(0.05, 0.05, 0.9).translate(0, 0.55, 0.25), M.woodDark, g);
@@ -684,9 +685,8 @@ const PEASANT = [
     ]) o.userData.level = 2;
   } },
   { name: 'a goat', kind: 'S', at: cam(1.4, 1.2, -0.5), build(M, g) {
-    const q = quadruped(M, { coat: '#e8e2d6', len: 0.75, h: 0.7, w: 0.3, headLen: 0.25, horns: true });
+    const q = goat({ coat: '#e8e2d6' }); q.g.scale.setScalar(0.8);
     g.add(q.g);
-    mesh(boxGeo(0.05, 0.1, 0.03).translate(0, -0.15, 0.22), mat(M, '#e8e2d6'), q.head); // the beard
     return (t) => { q.head.rotation.x = 0.4 * Math.max(0, Math.sin(t * 0.9)); };
   } },
   { name: 'a vegetable patch', kind: 'S', at: cam(2.1, 1.6, 0.5), build(M, g) {

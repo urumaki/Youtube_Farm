@@ -4,36 +4,16 @@ import * as THREE from 'three';
 import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
+import { wolf as wolfModel } from '../beasts.js';
 import { person, stride, torch, flicker, castTag, clamp01, ease, castPerson } from './common.js';
 
 const FOLK = ['#7a5b3a', '#5f6f7a', '#8a6d4f', '#6f7d4a'];
 
 /** A grey wolf facing +z, legs on pivots, eyes that catch the torchlight. */
-function wolf(M, seed, k) {
-  const g = new THREE.Group();
-  const fur = M.people.clone();
-  fur.color.set(['#6d6a66', '#5a5753', '#7c7770', '#4f4c49'][k % 4]);
-  const add = (geo, mat, parent = g) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; parent.add(m); return m; };
-  add(new THREE.BoxGeometry(0.42, 0.42, 1.1).translate(0, 0.72, 0), fur);
-  const head = new THREE.Group();
-  head.position.set(0, 0.92, 0.6);
-  g.add(head);
-  add(new THREE.BoxGeometry(0.34, 0.32, 0.36).translate(0, 0, 0.1), fur, head);
-  add(new THREE.BoxGeometry(0.18, 0.16, 0.3).translate(0, -0.06, 0.4), fur, head);
-  for (const x of [-0.1, 0.1]) add(new THREE.ConeGeometry(0.06, 0.18, 4).translate(x, 0.22, 0.02), fur, head);
-  const eye = new THREE.MeshBasicMaterial({ color: '#ffd84a' });
-  for (const x of [-0.09, 0.09]) add(new THREE.SphereGeometry(0.03, 6, 5).translate(x, 0.05, 0.28), eye, head);
-  const tail = add(new THREE.CylinderGeometry(0.05, 0.09, 0.6, 6).rotateX(-1.0).translate(0, 0.78, -0.75), fur);
-  const legs = [];
-  for (const [x, z] of [[-0.14, 0.4], [0.14, 0.4], [-0.14, -0.4], [0.14, -0.4]]) {
-    const l = new THREE.Group();
-    l.position.set(x, 0.55, z);
-    add(new THREE.BoxGeometry(0.11, 0.55, 0.11).translate(0, -0.27, 0), fur, l);
-    g.add(l);
-    legs.push(l);
-  }
-  g.scale.setScalar(0.95 + rand01(seed, 'wolf', k) * 0.2);
-  return { g, head, tail, legs };
+function wolf(seed, k) {
+  const W = wolfModel({ coat: ['#6d6a66', '#5a5753', '#7c7770', '#4f4c49'][k % 4] });
+  W.g.scale.setScalar(0.95 + rand01(seed, 'wolf', k) * 0.2);
+  return W;
 }
 
 export function buildWolves({ story, w, M, seed, yFn }) {
@@ -43,7 +23,7 @@ export function buildWolves({ story, w, M, seed, yFn }) {
   const group = new THREE.Group();
   group.visible = false;
   const wolves = Array.from({ length: story.wolves || 5 }, (_, k) => {
-    const W = wolf(M, seed, k);
+    const W = wolf(seed, k);
     W.lat = (k / Math.max(1, (story.wolves || 5) - 1) - 0.5) * 5;
     W.lag = rand01(seed, 'wlag', k) * 2.5;
     group.add(W.g);

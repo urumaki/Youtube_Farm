@@ -7,7 +7,9 @@ import { horseModel } from './horse.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
-import { cylGeo, boxGeo, gableGeo, sheep } from './kit.js';
+import { cylGeo, boxGeo, gableGeo } from './kit.js';
+import { sheep, boar, stag, rat, fish } from './beasts.js';
+import { handFalcon } from './howto/raptor.js';
 import { dress } from './outfits.js';
 import { LADDERS, wearLevel, setPieces, setsIn, CAM_DIR } from './levels.js';
 
@@ -711,8 +713,7 @@ export function toolGeo(kind, M) {
   } else if (kind === 'loaf') {
     add(new THREE.SphereGeometry(0.13, 10, 8).scale(1.5, 0.75, 1).translate(0, -0.03, 0.1), M.hay);
   } else if (kind === 'fish') {
-    add(new THREE.SphereGeometry(0.08, 8, 6).scale(3, 0.9, 0.5).rotateZ(Math.PI / 2).translate(0, -0.2, 0.06), M.iron);
-    add(new THREE.ConeGeometry(0.07, 0.12, 4).translate(0, -0.47, 0.06), M.iron);
+    const f = fish().g; f.scale.setScalar(0.24); f.rotation.z = Math.PI / 2; f.position.set(0, -0.24, 0.06); g.add(f); // hung by the head
   } else if (kind === 'cabbage') {
     add(new THREE.SphereGeometry(0.15, 10, 8).translate(0, -0.12, 0.12), M.greens);
   } else if (kind === 'sheaf') {
@@ -1301,16 +1302,10 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       return new THREE.Vector3(0, 0.9, 0.55);
     }
     case 'rats': { // rats running round in front of the rat catcher, never caught
-      const rats = [0, 1, 2].map(() => {
-        const r = new THREE.Group();
-        r.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.8, 1.8), M.stoneDark), { castShadow: true }));
-        r.add(new THREE.Mesh(cylGeo(0.008, 0.004, 0.2, 4).rotateX(Math.PI / 2).translate(0, 0, -0.2), M.stoneDark));
-        holder.add(r);
-        return r;
-      });
+      const rats = [0, 1, 2].map(() => { const r = rat().g; r.scale.setScalar(1.1); holder.add(r); return r; });
       anim.push((t) => rats.forEach((r, i) => {
         const a = t * 2.2 + i * 2.1;
-        r.position.set(Math.cos(a) * 0.7, 0.06, 1.0 + Math.sin(a) * 0.5);
+        r.position.set(Math.cos(a) * 0.7, 0.012 * Math.abs(Math.sin(t * 22 + i)), 1.0 + Math.sin(a) * 0.5);
         r.rotation.y = -a; // running round the circle
       }));
       add(cylGeo(0.3, 0.35, 0.5, 10).translate(1.2, 0.25, 0.4), M.wood); // a barrel they live under
@@ -1326,23 +1321,8 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       // (owner 2026-10-23: always in the picture: a big bird, a small loop at head height, one flight per cycle)
       add(boxGeo(0.1, 1.5, 0.1).translate(-1.0, 0.75, 0.4), M.woodDark);
       add(boxGeo(0.5, 0.06, 0.06).translate(-1.0, 1.5, 0.4), M.woodDark);
-      const bird = new THREE.Group();
+      const F = handFalcon(), bird = F.bird;
       holder.add(bird);
-      const plumage = new THREE.MeshStandardMaterial({ color: '#6b5440', roughness: 0.85 });
-      const part = (geo, m, parent = bird) => parent.add(Object.assign(new THREE.Mesh(geo, m), { castShadow: true }));
-      part(new THREE.SphereGeometry(0.11, 10, 8).scale(0.85, 0.9, 1.7), plumage);
-      part(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 0.07, 0.17), plumage); // the head
-      part(new THREE.ConeGeometry(0.025, 0.06, 5).rotateX(Math.PI / 2).translate(0, 0.06, 0.25), M.gold); // the beak
-      part(new THREE.SphereGeometry(0.08, 8, 6).scale(1, 0.5, 0.8).translate(0, -0.03, 0.03), M.clothIvory); // pale breast
-      part(boxGeo(0.14, 0.02, 0.22).translate(0, 0, -0.25), plumage); // the tail
-      const wings = [-1, 1].map((s) => {
-        const wg = new THREE.Group();
-        wg.position.set(s * 0.06, 0.03, 0.02);
-        part(boxGeo(0.5, 0.02, 0.22).translate(s * 0.25, 0, 0), plumage, wg);
-        part(boxGeo(0.22, 0.021, 0.12).translate(s * 0.5, 0, -0.05), M.woodDark, wg); // dark tips
-        bird.add(wg);
-        return { wg, s };
-      });
       const glove = new THREE.Vector3(-0.3, 1.47, 0.66), C0 = new THREE.Vector3(0.1, 2.4, 1.95), R = 1.25;
       const loop = (a) => new THREE.Vector3(C0.x - Math.sin(a) * R, C0.y + 0.35 * Math.sin(a), C0.z - Math.cos(a) * R);
       const ahead = (a) => Math.atan2(-Math.cos(a), Math.sin(a)); // the way the loop goes, as a yaw
@@ -1354,7 +1334,7 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
         else if (u < 0.8) { const a = ((u - 0.28) / 0.52) * Math.PI * 2; bird.position.copy(loop(a)); bird.rotation.y = ahead(a); glide = Math.sin(a * 2) > 0.3 ? 1 : 0; }
         else { const k = ease((u - 0.8) / 0.2); bird.position.copy(loop(Math.PI * 2)).lerp(glove, k); bird.rotation.y = ahead(0) * (1 - k); glide = 1; }
         bird.rotation.z = u >= 0.28 && u < 0.8 ? 0.35 : 0; // banking into the turn
-        for (const { wg, s } of wings) wg.rotation.z = !flap ? s * -1.2 : glide ? s * 0.08 : s * 0.7 * Math.sin(t * 16); // folded on the glove
+        F.flap(t, glide ? 0 : flap, 1 - ease(Math.min(1, Math.max(0, (u - 0.13) / 0.05))) + ease(Math.min(1, Math.max(0, (u - 0.95) / 0.05)))); // shut and upright on the glove
       });
       return new THREE.Vector3(-0.3, 1.5, 0.66);
     }
@@ -1609,7 +1589,7 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       const H = horseModel(coat, { blaze: true }); // horse.js
       horse.add(H.g);
       anim.push((t) => { H.head.rotation.x = 0.06 * Math.sin(t * 0.8); H.tail.rotation.x = 0.1 * Math.sin(t * 1.3); });
-      add(boxGeo(0.9, 0.45, 0.5).translate(-1.4, 0.22, 1.3), M.hay);
+      add(boxGeo(0.7, 0.4, 0.45).translate(-0.75, 0.2, 1.75), M.hay);
       add(cylGeo(0.18, 0.15, 0.3, 10).translate(1.3, 0.15, 0.3), M.wood);
       return new THREE.Vector3(0, 1.3, 0.5);
     }
@@ -1923,16 +1903,10 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       return new THREE.Vector3(0, 1.4, 0.6);
     }
     case 'alley': { // rats round the rat catcher's feet in a narrow alley, a barrel and a broken crate against the wall
-      const rats = [0, 1, 2].map(() => {
-        const r = new THREE.Group();
-        r.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.8, 1.8), M.stoneDark), { castShadow: true }));
-        r.add(new THREE.Mesh(cylGeo(0.008, 0.004, 0.2, 4).rotateX(Math.PI / 2).translate(0, 0, -0.2), M.stoneDark));
-        holder.add(r);
-        return r;
-      });
+      const rats = [0, 1, 2].map(() => { const r = rat().g; r.scale.setScalar(1.1); holder.add(r); return r; });
       anim.push((t) => rats.forEach((r, i) => {
         const a = t * 2.6 + i * 2.1;
-        r.position.set(Math.cos(a) * 0.45, 0.06, 0.9 + Math.sin(a) * 0.5);
+        r.position.set(Math.cos(a) * 0.45, 0.012 * Math.abs(Math.sin(t * 22 + i)), 0.9 + Math.sin(a) * 0.5);
         r.rotation.y = -a;
       }));
       add(cylGeo(0.3, 0.35, 0.6, 10).translate(-0.55, 0.3, 1.9), M.wood);
@@ -1977,87 +1951,12 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       beast.rotation.order = 'YXZ';
       beast.rotation.y = Math.atan2(d.x, d.z);
       holder.add(beast);
-      const hide = new THREE.MeshStandardMaterial({ color: kind === 'boar' ? '#3b2c22' : '#8a5a34', roughness: 0.9 });
-      const part = (geo, m, parent = beast) => parent.add(Object.assign(new THREE.Mesh(geo, m), { castShadow: true }));
-      const boar = kind === 'boar';
-      let head = null, neck = null, poll = null, legs;
-      if (boar) {
-        const bodyH = 0.55;
-        part(new THREE.SphereGeometry(0.36, 12, 9).scale(1.7, 1.05, 1).translate(0, bodyH, 0), hide);
-        head = new THREE.Group();
-        head.position.set(-0.62, bodyH + 0.02, 0);
-        beast.add(head);
-        part(cylGeo(0.13, 0.22, 0.42, 10).rotateZ(Math.PI / 2).translate(-0.12, -0.02, 0), hide, head);
-        part(cylGeo(0.07, 0.07, 0.04, 10).rotateZ(Math.PI / 2).translate(-0.34, -0.03, 0), M.clay, head); // the snout
-        for (const s of [-1, 1]) {
-          part(new THREE.ConeGeometry(0.02, 0.13, 5).rotateZ(-0.6).translate(-0.28, 0.03, s * 0.08), M.clothIvory, head); // tusks
-          part(new THREE.ConeGeometry(0.05, 0.11, 4).translate(0.02, 0.17, s * 0.09), hide, head); // ears
-        }
-        part(boxGeo(0.95, 0.07, 0.05).translate(0.05, bodyH + 0.36, 0), M.stoneDark); // the bristly ridge
-        legs = [[-0.36, -0.13], [-0.36, 0.13], [0.36, -0.13], [0.36, 0.13]].map(([x, z]) => {
-          const leg = new THREE.Group();
-          leg.position.set(x, bodyH - 0.12, z);
-          beast.add(leg);
-          part(boxGeo(0.07, bodyH - 0.08, 0.07).translate(0, -(bodyH - 0.08) / 2, 0), M.stoneDark, leg);
-          return leg;
-        });
-      } else {
-        // a red stag: a deep chest and round haunches on long thin legs with a hock, a dark shaggy neck, a pale rump,
-        // and branching antlers; the neck and the head bend at two joints so it can graze with its muzzle in the grass
-        const mane = new THREE.MeshStandardMaterial({ color: '#5a3820', roughness: 0.95 });
-        const pale = new THREE.MeshStandardMaterial({ color: '#d8c4a0', roughness: 0.9 });
-        const horn = new THREE.MeshStandardMaterial({ color: '#8b7658', roughness: 0.8 });
-        const dark = new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: 0.7 });
-        const UP = new THREE.Vector3(0, 1, 0);
-        const seg = (p, q, rp, rq, m, parent) => { // a tapered limb from point p (radius rp) to point q (radius rq)
-          const A = new THREE.Vector3(...p), B = new THREE.Vector3(...q), dir = B.clone().sub(A), len = dir.length();
-          const mesh = Object.assign(new THREE.Mesh(cylGeo(rq, rp, len, 7), m), { castShadow: true });
-          mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
-          mesh.position.copy(A).add(B).multiplyScalar(0.5);
-          parent.add(mesh);
-        };
-        part(new THREE.SphereGeometry(0.3, 14, 10).scale(2.0, 1.0, 0.75).translate(0, 1.0, 0), hide); // the barrel
-        part(new THREE.SphereGeometry(0.27, 12, 10).scale(1.1, 1.15, 0.85).translate(-0.42, 1.03, 0), hide); // the chest
-        part(new THREE.SphereGeometry(0.27, 12, 10).scale(1.1, 1.1, 0.9).translate(0.42, 1.04, 0), hide); // the haunches
-        part(new THREE.SphereGeometry(0.26, 12, 8).scale(1.8, 0.45, 0.72).translate(0, 0.8, 0), pale); // the belly
-        part(new THREE.SphereGeometry(0.16, 10, 8).scale(0.45, 1.1, 1.25).translate(0.69, 1.06, 0), pale); // the rump patch
-        part(new THREE.ConeGeometry(0.045, 0.15, 6).rotateZ(-2.6).translate(0.73, 1.14, 0), hide); // the short tail
-        neck = new THREE.Group();
-        neck.position.set(-0.52, 1.15, 0);
-        beast.add(neck);
-        seg([0.02, -0.04, 0], [-0.35, 0.6, 0], 0.16, 0.085, mane, neck); // the neck, held up
-        part(new THREE.SphereGeometry(0.15, 10, 8).scale(1, 1.2, 0.8).translate(-0.08, 0.12, 0), mane, neck); // the shaggy throat
-        poll = new THREE.Group(); // the head, on its own joint at the top of the neck
-        poll.position.set(-0.35, 0.6, 0);
-        neck.add(poll);
-        part(new THREE.SphereGeometry(0.11, 12, 9).scale(1.25, 1, 0.85).translate(-0.05, 0.02, 0), hide, poll); // the skull
-        seg([-0.1, 0, 0], [-0.34, -0.11, 0], 0.085, 0.048, hide, poll); // the muzzle
-        part(new THREE.SphereGeometry(0.045, 8, 6).translate(-0.35, -0.11, 0), dark, poll); // the nose
-        for (const s of [-1, 1]) {
-          part(new THREE.SphereGeometry(0.022, 6, 5).translate(-0.13, 0.05, s * 0.08), dark, poll); // eyes
-          part(new THREE.ConeGeometry(0.05, 0.17, 6).scale(1, 1, 0.5).rotateX(s * 1.0).translate(0.03, 0.1, s * 0.12), hide, poll); // ears
-          // the antlers: a beam that sweeps up and back, with a brow tine, two tines along it and a crown at the top
-          const P = [[0, 0.09, 0.05], [0.05, 0.36, 0.19], [0.12, 0.6, 0.29], [0.08, 0.8, 0.25]].map(([x, y, z]) => [x, y, s * z]);
-          for (let i = 0; i < 3; i++) seg(P[i], P[i + 1], 0.026 - i * 0.004, 0.022 - i * 0.004, horn, poll);
-          for (const [p, q] of [[[0.01, 0.16, 0.09], [-0.17, 0.24, 0.14]], [[0.04, 0.32, 0.18], [-0.14, 0.43, 0.23]],
-            [[0.1, 0.52, 0.27], [-0.05, 0.65, 0.33]], [[0.12, 0.6, 0.29], [0.24, 0.77, 0.36]], [[0.12, 0.6, 0.29], [0.0, 0.78, 0.36]]]) {
-            seg([p[0], p[1], s * p[2]], [q[0], q[1], s * q[2]], 0.016, 0.006, horn, poll);
-          }
-        }
-        legs = [[-0.42, -0.12, 0], [-0.42, 0.12, 0], [0.42, -0.12, 1], [0.42, 0.12, 1]].map(([x, z, hind]) => {
-          const leg = new THREE.Group();
-          leg.position.set(x, 0.95, z);
-          beast.add(leg);
-          const knee = hind ? [0.12, -0.42, 0] : [0.02, -0.45, 0];
-          seg(hind ? [0.02, 0, 0] : [0, 0, 0], knee, hind ? 0.1 : 0.075, hind ? 0.05 : 0.045, hide, leg); // thigh or forearm
-          seg(knee, [0.02, -0.88, 0], 0.034, 0.027, hide, leg); // the shank
-          seg([0.02, -0.87, 0], [0.02, -0.95, 0], 0.033, 0.037, dark, leg); // the hoof
-          return leg;
-        });
-      }
+      const boarish = kind === 'boar', B = boarish ? boar() : stag(), { head, neck, legs } = B;
+      B.g.rotation.y = -Math.PI / 2; // it looks along the beast's -x: side on to the hunter
+      beast.add(B.g);
       // Owner 2026-12-16 (it used to land short and the animal bolted: two viewers asked how he could miss from there): the
       // arrow hits it behind the shoulder and stays there; its legs give way and it rolls on its side, away from the hunter
-      const hit = 0.62, SX = boar ? -0.22 : -0.28, SY = boar ? 0.6 : 1.04, SIDE = boar ? 0.34 : 0.2;
+      const hit = 0.62, SX = boarish ? -0.22 : -0.28, SY = boarish ? 0.6 : 1.04, SIDE = boarish ? 0.24 : 0.2;
       const stuck = arrowGroup(M);
       stuck.rotation.y = Math.PI / 2; // along the shot (+z, away from the hunter)
       stuck.position.set(SX, SY, -SIDE - 0.62);
@@ -2068,14 +1967,14 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
         stuck.visible = u >= hit;
         beast.position.copy(c).addScaledVector(d, 0.12 * buckle);
         beast.rotation.x = 1.45 * roll;
-        beast.position.y = -0.3 * SY * buckle * (1 - roll) + (boar ? 0.3 : 0.2) * roll;
-        if (boar) head.rotation.z = u >= hit ? 0.3 * roll : 0.45 + 0.2 * Math.sin(t * 1.6); // grazing, head down
+        beast.position.y = -0.3 * SY * buckle * (1 - roll) + (boarish ? 0.22 : 0.2) * roll;
+        if (boarish) head.rotation.x = u >= hit ? 0.3 * roll : 0.45 + 0.2 * Math.sin(t * 1.6); // grazing, head down
         else { // the stag grazes muzzle in the grass and throws its head up just before the arrow hits
           const graze = u >= hit ? 0 : Math.min(1, Math.max(0, (hit - 0.04 - u) / 0.1));
-          neck.rotation.z = graze * (2.15 + 0.06 * Math.sin(t * 5)) + 0.5 * roll;
-          poll.rotation.z = -graze * 1.05;
+          neck.rotation.x = graze * (2.15 + 0.06 * Math.sin(t * 5)) + 0.5 * roll;
+          head.rotation.x = -graze * 1.05;
         }
-        legs.forEach((leg, i) => { leg.rotation.z = (i > 1 ? -0.5 : 0.6) * buckle * (1 - 0.6 * roll); });
+        legs.forEach((leg, i) => { leg.rotation.x = (i < 2 ? -0.5 : 0.6) * buckle * (1 - 0.6 * roll); });
       });
       // (the shot's line, from the hunter to the spot behind the shoulder: the animal's own x axis is across it)
       return c.clone().addScaledVector(new THREE.Vector3(d.z, 0, -d.x), SX).addScaledVector(d, -SIDE).setY(SY);

@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo, gableGeo, unfight } from '../kit.js';
+import { crow } from '../howto/raptor.js';
 import { BANDIT, paladinArmor } from '../outfits.js';
 import { nod, legPose } from '../work.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, castPerson, goldenApple } from './common.js';
@@ -396,23 +397,6 @@ function bridgeShot(args) {
 }
 
 // --- the abandoned mausoleum in the storm: lightning, the crows fly off, the Knight pushes the door open ---
-const crowMat = () => new THREE.MeshStandardMaterial({ color: '#111114', roughness: 0.6 });
-function crowRig(mat) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6).scale(1, 0.8, 1.6), mat);
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 5).rotateX(Math.PI / 2), mat);
-  beak.position.set(0, 0.05, 0.25);
-  g.add(body, beak);
-  const wings = [-1, 1].map((s) => {
-    const p = new THREE.Group();
-    const m = new THREE.Mesh(boxGeo(0.34, 0.02, 0.18).translate(s * 0.17, 0, 0), mat);
-    p.add(m);
-    p.position.set(s * 0.08, 0.04, 0);
-    g.add(p);
-    return { p, s };
-  });
-  return { g, wings };
-}
 export function mausoleum(M, seed) {
   const g = new THREE.Group();
   const b = new THREE.Group(); // the building itself (it falls in on day 3); the graves, the tree and the fence stay
@@ -462,8 +446,7 @@ export function mausoleum(M, seed) {
   for (let i = 0; i < 5; i++) out(boxGeo(0.6, 0.9, 0.15), grime, -4.6 - (i % 2) * 1.3, 0.35, 5.5 + i * 1.3, (rand01(seed, 'grave', i) - 0.5) * 0.7, 0, (rand01(seed, 'grave', i, 1) - 0.5) * 0.6);
   for (let i = 0; i < 7; i++) out(boxGeo(0.05, 1.1, 0.05), M.iron, -6.4 + i * 0.32, 0.7, 3.2, 0, 0, i === 3 ? 0.7 : (rand01(seed, 'fence', i) - 0.5) * 0.3);
   // crows on the roof (they fly off at the thunder)
-  const cm = crowMat();
-  const crows = [[-1.5, 2.2], [0.6, 3.4], [2.6, 1.6]].map(([x, z], i) => { const c = crowRig(cm); c.home = new THREE.Vector3(x, 6.3, z); c.g.position.copy(c.home); c.g.rotation.y = i * 1.9; g.add(c.g); return c; });
+  const crows = [[-1.5, 2.2], [0.6, 3.4], [2.6, 1.6]].map(([x, z], i) => { const c = crow(); c.home = new THREE.Vector3(x, 6.3, z); c.g.position.copy(c.home); c.g.rotation.y = i * 1.9; g.add(c.g); return c; });
   return { g, b, leaves, crows };
 }
 /** The mausoleum falling in on itself (k 0..1): the building sinks and slumps, tilting. */
@@ -545,7 +528,7 @@ function mausoleumShot(args) {
       ma.crows.forEach((c, i) => {
         const fly = Math.max(0, (u - FLASHES[0]) * (t1 - t0) - i * 0.08);
         c.g.position.copy(c.home).add(new THREE.Vector3((i - 1) * 2.2 * fly, 2.6 * fly + 0.5 * fly * fly, -1.5 * fly));
-        for (const { p, s } of c.wings) p.rotation.z = fly > 0 ? s * 0.9 * Math.sin(t * 28 + i) : -s * 0.3;
+        c.pose(0.15 + 0.75 * Math.sin(t * 20 + i), fly > 0 ? 0 : 1);
       });
       const h = lerp(STOP + 6, STOP, ease(span(u, 0, 0.45)));
       const open = ease(span(u, 0.58, 0.9));

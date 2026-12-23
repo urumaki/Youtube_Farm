@@ -12,37 +12,13 @@ import { huntSpot } from '../../../sim/wall.js';
 import { CASTLE } from '../../../sim/world.js';
 import { versionOf } from '../../../sim/stories.js';
 import { boxGeo, cylGeo } from '../kit.js';
+import { handFalcon } from '../howto/raptor.js';
 import { thiefShot } from './falconThief.js';
 import { castPerson, castTag, ease, clamp01, stride } from './common.js';
 
 export const FALCONER_SHOTS = [['glove', 0, 4.5], ['climb', 4.5, 8], ['pov', 8, 13], ['over', 13, 17], ['stoop', 17, 20.5], ['return', 20.5, 23.5]];
 const STRETCH = { glove: [0, 0.03], climb: [0.03, 0.24], pov: [0.24, 0.56], over: [0.56, 0.78], stoop: [0.78, 0.985], return: [0.985, 1] };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-
-let plumage = null;
-/** The falcon: a big brown bird, a pale breast, dark wing tips; `hood`: the leather hood on its head. */
-export function falcon(M) {
-  plumage ??= new THREE.MeshStandardMaterial({ color: '#6b5440', roughness: 0.85 });
-  const bird = new THREE.Group();
-  const part = (geo, m, parent = bird) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
-  part(new THREE.SphereGeometry(0.11, 10, 8).scale(0.85, 0.9, 1.7), plumage);
-  part(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 0.07, 0.17), plumage);
-  part(new THREE.ConeGeometry(0.025, 0.06, 5).rotateX(Math.PI / 2).translate(0, 0.06, 0.25), M.gold);
-  part(new THREE.SphereGeometry(0.08, 8, 6).scale(1, 0.5, 0.8).translate(0, -0.03, 0.03), M.clothIvory);
-  part(boxGeo(0.14, 0.02, 0.22).translate(0, 0, -0.25), plumage);
-  const hood = part(new THREE.SphereGeometry(0.085, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6).translate(0, 0.08, 0.17), M.clothRed);
-  part(cylGeo(0.004, 0.004, 0.06, 4).translate(0, 0.18, 0.17), M.gold, hood); // its plume
-  const wings = [-1, 1].map((s) => {
-    const wg = new THREE.Group();
-    wg.position.set(s * 0.06, 0.03, 0.02);
-    part(boxGeo(0.5, 0.02, 0.22).translate(s * 0.25, 0, 0), plumage, wg);
-    part(boxGeo(0.22, 0.021, 0.12).translate(s * 0.5, 0, -0.05), M.woodDark, wg);
-    bird.add(wg);
-    return { wg, s };
-  });
-  // perched: the wings folded along the back (short, tipped down)
-  return { bird, hood, flap(t, k, perched = false) { for (const { wg, s } of wings) { wg.scale.x = perched ? 0.32 : 1; wg.rotation.z = perched ? s * -0.6 : s * (0.15 + k * 0.7 * Math.sin(t * 15)); } } };
-}
 
 /** The clearing, the falconer's stand and the falcon's flight for the day (the same in every shot). */
 export function place(args) {
@@ -87,7 +63,7 @@ function shot(args, kind) {
   const cord = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 1, 0)]), new THREE.LineBasicMaterial({ color: '#3a2a1a' }));
   cord.frustumCulled = false;
   group.add(cord);
-  const F = falcon(M);
+  const F = handFalcon();
   F.bird.scale.setScalar(kind === 'climb' || kind === 'over' ? 1.6 : 1.2);
   group.add(F.bird);
   const tag = { ...castTag(hero), P };

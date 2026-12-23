@@ -4,32 +4,16 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { boxGeo, cylGeo } from '../kit.js';
+import { pig } from '../beasts.js';
 import { person, stride, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
 const CATCH = 0.72; // the share of the shot spent chasing
 
-export function pigModel(M) {
-  const g = new THREE.Group();
-  const pink = M.people.clone();
-  pink.color.set('#e8a5a0');
-  const add = (geo, m, parent = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
-  add(new THREE.SphereGeometry(0.34, 14, 10).scale(0.85, 0.8, 1.35).translate(0, 0.42, 0), pink);
-  add(new THREE.SphereGeometry(0.2, 12, 8).translate(0, 0.5, 0.45), pink);
-  add(cylGeo(0.09, 0.1, 0.1, 10).rotateX(Math.PI / 2).translate(0, 0.46, 0.66), pink); // snout
-  for (const x of [-0.035, 0.035]) add(cylGeo(0.015, 0.015, 0.02, 6).rotateX(Math.PI / 2).translate(x, 0.47, 0.715), M.gear);
-  for (const x of [-0.12, 0.12]) add(new THREE.ConeGeometry(0.07, 0.14, 4).rotateX(0.5).translate(x, 0.68, 0.42), pink); // ears
-  add(new THREE.TorusGeometry(0.05, 0.015, 5, 10, Math.PI * 1.6).translate(0, 0.52, -0.47), pink); // curly tail
-  const legs = [];
-  for (const [x, z] of [[-0.14, -0.25], [0.14, -0.25], [-0.14, 0.25], [0.14, 0.25]]) {
-    const l = new THREE.Group();
-    l.position.set(x, 0.3, z);
-    add(boxGeo(0.09, 0.3, 0.09).translate(0, -0.15, 0), pink, l);
-    g.add(l);
-    legs.push(l);
-  }
-  return { g, legs };
+export function pigModel() {
+  const g = new THREE.Group(), p = pig();
+  p.g.scale.setScalar(1.12); g.add(p.g);
+  return { g, legs: p.legs };
 }
 
 export function buildPig({ story, M, buildings, seed }) {

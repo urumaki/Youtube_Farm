@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
 import { heightAt, RIVER_HALF_WIDTH, WATER_LEVEL } from '../../sim/world.js';
 import { rand01 } from '../../sim/prng.js';
-import { boxGeo, cylGeo, sheep } from './kit.js';
+import { boxGeo, cylGeo } from './kit.js';
+import { sheep } from './beasts.js';
 import { person } from './stories/common.js';
 
 /** A shepherd with a crook watches the flock grazing on the open grass beyond the fields. */

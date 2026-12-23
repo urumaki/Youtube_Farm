@@ -9,7 +9,7 @@ import { rig, nod } from '../work.js';
 import { buildLectureRoom } from '../room.js';
 import { person, castPerson, castTag, ease, clamp01, stride } from './common.js';
 import { bubble } from './lesson.js';
-import { chicken } from './quarrel.js';
+import { goose as gander } from '../fowl.js';
 
 export const GOOSE_SHOTS = [['nap', 0, 4.5], ['goose', 4.5, 9], ['chase', 9, 13], ['walls', 13, 16.5], ['wake', 16.5, 20], ['truth', 20, 23.5]];
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -34,11 +34,7 @@ export function gooseShot(args) {
   B.g.position.set(-0.75, 3.0, 0.55);
   room.add(B.g);
   // the goose: longer in the neck than a hen, orange feet, and as tall as a house
-  const goose = new THREE.Group(), bird = chicken(M);
-  bird.children[2].visible = false; // no comb
-  const neck = new THREE.Mesh(boxGeo(0.09, 0.3, 0.09).translate(0, 0.56, 0.2), M.clothIvory);
-  bird.children[1].position.y = 0.2; bird.children[3].position.y = 0.2; bird.children[3].scale.set(1.5, 1.5, 1.3);
-  bird.add(neck);
+  const goose = new THREE.Group(), bird = gander().g;
   goose.add(bird);
   goose.scale.setScalar(0.5);
   D.g.add(goose);

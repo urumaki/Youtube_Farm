@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { cylGeo, boxGeo, gableGeo } from './kit.js';
 import { plateArmor } from './outfits.js';
-import { CAM_DIR, mat, steel, brass, KINGDOM_BLUE, KINGDOM_GOLD, cam, mesh, group, dog, quadruped, horse, ox, donkey, pig, hen, helper, crate, barrel, posts, haystack, onHat, tagged } from './levelKit.js';
+import { CAM_DIR, mat, steel, brass, KINGDOM_BLUE, KINGDOM_GOLD, cam, mesh, group, dog, horse, ox, donkey, pig, hen, helper, crate, barrel, posts, haystack, onHat, tagged } from './levelKit.js';
 import { WAVE2, SET_SCENES as SET2, PREFER2 } from './levels2.js';
 import { WAVE3, SET_SCENES3, PREFER3 } from './levels3.js';
 import { WAVE4, SET_SCENES4, PREFER4 } from './levels4.js';

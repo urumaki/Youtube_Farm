@@ -3,7 +3,8 @@
 // Each must be known at a glance on a phone, behind the day's line at the top of the frame: one large landmark against the sky,
 // its own colours, its own light. The people who live in them are nameless and friendly; the ruins are old and empty.
 import * as THREE from 'three';
-import { boxGeo, cylGeo, sheep } from '../kit.js';
+import { boxGeo, cylGeo } from '../kit.js';
+import { sheep } from '../beasts.js';
 import { horseModel } from '../horse.js';
 import { rowboat } from '../away.js';
 import { JOBS } from '../../../sim/tiers.js';
@@ -107,7 +108,7 @@ function hillvillage(args) {
     const s = sheep(S.M);
     s.g.position.set(x, S.ground(x, z) - 0.02, z); s.g.rotation.y = ry; s.g.scale.setScalar(1.15);
     S.group.add(s.g);
-    S.onFrame((t) => { s.head.rotation.x = i % 3 ? 0.75 + 0.1 * Math.sin(t * 2 + i) : 0.1 * Math.sin(t + i); s.head.position.y = i % 3 ? 0.6 : 0.72; });
+    S.onFrame((t) => { s.head.rotation.x = i % 3 ? 0.75 + 0.1 * Math.sin(t * 2 + i) : 0.1 * Math.sin(t + i); s.head.position.y = i % 3 ? 0.68 : 0.77; });
   });
   // two shepherds, each with a crook planted beside him
   for (const o of [{ x: 0.7, z: -5.2, wave: 0.02, side: 1 }, { x: 3.1, z: -5.4, wave: 0.2, side: -1 }]) {

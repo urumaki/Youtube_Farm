@@ -4,33 +4,24 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
+import { goat as goatModel } from '../beasts.js';
+import { hen } from '../fowl.js';
 import { folded } from './happeningKit.js';
 import { person, stage, castTag, castPerson, stride, ease, clamp01 } from './common.js';
 
 const APART = 0.56; // (two parts, split.js: the share of the scene before they shake hands)
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'];
 
-export function chicken(M) {
-  const g = new THREE.Group();
-  const white = M.clothIvory;
-  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); };
-  add(new THREE.SphereGeometry(0.2, 10, 8).scale(1, 0.85, 1.3).translate(0, 0.32, 0), white);
-  add(new THREE.SphereGeometry(0.11, 8, 6).translate(0, 0.52, 0.2), white);
-  add(new THREE.BoxGeometry(0.04, 0.08, 0.1).translate(0, 0.64, 0.2), M.clothRed);
-  add(new THREE.ConeGeometry(0.035, 0.09, 5).rotateX(Math.PI / 2).translate(0, 0.51, 0.33), M.gold);
-  for (const x of [-0.06, 0.06]) add(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 4).translate(x, 0.1, 0), M.gold);
+/** The white hen they quarrel over, about 0.65 m high. */
+export function chicken() {
+  const g = new THREE.Group(), h = hen({ color: '#f1ece2' });
+  h.g.scale.setScalar(1.5); g.add(h.g); g.userData.wings = h.wings;
   return g;
 }
 
-export function goat(M) {
-  const g = new THREE.Group();
-  const hide = M.people.clone();
-  hide.color.set('#d8d0c0');
-  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); };
-  add(new THREE.BoxGeometry(0.45, 0.42, 0.9).translate(0, 0.62, 0), hide);
-  add(new THREE.BoxGeometry(0.26, 0.3, 0.36).translate(0, 0.9, 0.52), hide);
-  for (const x of [-0.08, 0.08]) add(new THREE.ConeGeometry(0.03, 0.22, 5).rotateX(-0.5).translate(x, 1.12, 0.45), M.gear);
-  for (const [x, z] of [[-0.16, -0.32], [0.16, -0.32], [-0.16, 0.32], [0.16, 0.32]]) add(new THREE.BoxGeometry(0.09, 0.42, 0.09).translate(x, 0.21, z), hide);
+export function goat() {
+  const { g, legs } = goatModel();
+  g.userData.legs = legs;
   return g;
 }
 
@@ -125,6 +116,8 @@ export function buildQuarrel({ story, M, buildings, seed }) {
         pet.position.copy(at(Math.cos(a) * petR, Math.sin(a) * petR * 0.6));
         pet.rotation.y = -a + Math.PI; // running along the circle
         pet.position.y = story.over === 'chicken' ? 0.05 * Math.abs(Math.sin(t * 18)) : 0;
+        pet.userData.legs?.forEach((l, i) => { l.rotation.x = 0.5 * Math.sin(t * 9 + (i === 0 || i === 3 ? 0 : Math.PI)); });
+        pet.userData.wings?.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (0.25 + 0.25 * Math.sin(t * 20)); });
       }
       crowd.forEach((P, i) => {
         const cheer = peace ? (story.split ? u > 0.75 : u > 0.5 || i % 2 === 0) : (i + Math.floor(t * 0.8)) % 3 === 0;

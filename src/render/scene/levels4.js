@@ -8,6 +8,9 @@
 // hurt: the rat catcher's rat sits unhurt in its cage.
 import * as THREE from 'three';
 import { cylGeo, boxGeo, gableGeo } from './kit.js';
+import { cat as puss, rat as ratty } from './beasts.js';
+import { goose as gander } from './fowl.js';
+import { tameOwl } from './howto/owl.js';
 import { mat, steel, brass, KINGDOM_BLUE, KINGDOM_GOLD, cam, mesh, group, dog, horse, donkey, hen, crate, barrel, posts, onHat, tagged } from './levelKit.js';
 import { table, shelf, book, jar, sack, stripes, flag, worker } from './levels3.js';
 import { signTexture } from './textures.js';
@@ -37,29 +40,9 @@ const signBoard = (M, g, text, w, h, y, z = 0) => {
   mesh(new THREE.PlaneGeometry(w, h).translate(0, y, z), signs.get(text), g);
 };
 /** A cat, sitting (or lying: `lie`), its tail swishing. */
-function cat(M, coat = '#d08a3c', { lie = false } = {}) {
-  const g = new THREE.Group(), c = mat(M, coat);
-  if (lie) mesh(new THREE.SphereGeometry(0.14, 10, 8).scale(1.5, 0.6, 0.9).translate(0, 0.09, 0), c, g);
-  else mesh(new THREE.SphereGeometry(0.12, 10, 8).scale(0.9, 1.3, 1.1).translate(0, 0.15, 0), c, g);
-  const head = group(g); head.position.set(lie ? 0.2 : 0, lie ? 0.12 : 0.33, lie ? 0 : 0.05);
-  mesh(new THREE.SphereGeometry(0.085, 10, 8), c, head);
-  for (const s of [-1, 1]) mesh(new THREE.ConeGeometry(0.03, 0.07, 4).translate(lie ? 0 : s * 0.05, 0.08, lie ? s * 0.05 : 0), c, head);
-  if (!lie) for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.014, 5, 4).translate(s * 0.035, 0.015, 0.075), mat(M, '#2a3a1a'), head);
-  const tail = group(g); tail.position.set(lie ? -0.2 : 0, 0.05, lie ? 0 : -0.12);
-  mesh(cylGeo(0.02, 0.025, 0.26, 5).rotateX(lie ? 0 : -1.2).rotateZ(lie ? 1.3 : 0).translate(lie ? -0.12 : 0, 0.04, lie ? 0 : -0.1), c, tail);
-  return { g, head, tail, update: (t) => { tail.rotation.y = 0.5 * Math.sin(t * 1.7); } };
-}
+const cat = (M, coat = '#d08a3c', { lie = false } = {}) => puss({ coat, lie });
 /** A goose: a white body, a long neck that dips to the grass. */
-function goose(M) {
-  const g = new THREE.Group(), w = mat(M, '#f2efe6');
-  mesh(new THREE.SphereGeometry(0.16, 10, 8).scale(0.9, 0.8, 1.4).translate(0, 0.25, 0), w, g);
-  const neck = group(g); neck.position.set(0, 0.3, 0.18);
-  mesh(cylGeo(0.035, 0.045, 0.3, 6).translate(0, 0.15, 0), w, neck);
-  mesh(new THREE.SphereGeometry(0.055, 8, 6).translate(0, 0.31, 0.03), w, neck);
-  mesh(new THREE.ConeGeometry(0.025, 0.08, 6).rotateX(Math.PI / 2).translate(0, 0.3, 0.1), mat(M, '#e8902a'), neck);
-  for (const x of [-0.05, 0.05]) mesh(cylGeo(0.012, 0.012, 0.13, 4).translate(x, 0.07, 0), mat(M, '#e8902a'), g);
-  return { g, neck };
-}
+const goose = () => gander();
 /** A small helper rig scaled down (a pupil, a choir boy, an apprentice child). */
 const child = (M, g, ctx, color, s = 0.72, opts) => { const P = ctx.rig(M, color, opts); P.root.scale.setScalar(s); g.add(P.root); return P; };
 const stool = (M, g, x = 0, z = 0, h = 0.45) => { mesh(cylGeo(0.2, 0.22, 0.06, 10).translate(x, h, z), M.wood, g); for (let i = 0; i < 3; i++) { const a = i * 2.1; mesh(cylGeo(0.025, 0.03, h, 5).translate(x + 0.13 * Math.cos(a), h / 2, z + 0.13 * Math.sin(a)), M.woodDark, g); } };
@@ -632,13 +615,7 @@ const PHILOSOPHER = [
   { name: 'a tame owl on a perch', kind: 'S', at: cam(2.1, 1.6, 0.5), build(M, g) {
     mesh(cylGeo(0.04, 0.05, 1.5, 6).translate(0, 0.75, 0), M.woodDark, g);
     mesh(cylGeo(0.025, 0.025, 0.4, 5).rotateZ(Math.PI / 2).translate(0, 1.5, 0), M.woodDark, g);
-    const owl = group(g); owl.position.set(0, 1.52, 0);
-    const f = mat(M, '#8a6a4a');
-    mesh(new THREE.SphereGeometry(0.12, 10, 8).scale(1, 1.4, 0.9).translate(0, 0.16, 0), f, owl);
-    const head = group(owl); head.position.y = 0.35;
-    mesh(new THREE.SphereGeometry(0.1, 10, 8), f, head);
-    for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(0.035, 8, 6).translate(s * 0.045, 0.01, 0.08), mat(M, '#e8c53a', { rough: 0.3 }), head); mesh(new THREE.ConeGeometry(0.02, 0.06, 4).translate(s * 0.06, 0.1, 0), f, head); }
-    mesh(new THREE.ConeGeometry(0.015, 0.04, 4).rotateX(Math.PI).translate(0, -0.03, 0.1), mat(M, '#3a2a1a'), head);
+    const { g: owl, head } = tameOwl(); owl.position.set(0, 1.52, 0); g.add(owl);
     return (t) => { head.rotation.y = Math.sin(t * 0.5) > 0.3 ? 1.2 : Math.sin(t * 0.5) < -0.3 ? -1.0 : 0; };
   } },
   { name: 'a pergola with vines', kind: 'S', at: cam(4.5, 0.3), build(M, g) {
@@ -687,16 +664,13 @@ const RATCATCHER = [
     for (let i = 0; i < 7; i++) mesh(cylGeo(0.008, 0.008, 0.35, 3).translate(-0.27 + i * 0.09, 0.68, -0.2), M.iron, g);
     mesh(boxGeo(0.6, 0.03, 0.45).translate(0, 0.86, 0), M.woodDark, g);
     const rat = group(g); rat.position.set(0, 0.5, 0);
-    mesh(new THREE.SphereGeometry(0.06, 8, 6).scale(1.6, 1, 1).translate(0, 0.05, 0), mat(M, '#7a7068'), rat);
-    mesh(new THREE.ConeGeometry(0.035, 0.08, 6).rotateZ(Math.PI / 2).translate(-0.12, 0.06, 0), mat(M, '#7a7068'), rat);
-    mesh(cylGeo(0.006, 0.004, 0.18, 3).rotateZ(1.3).translate(0.17, 0.03, 0), mat(M, '#d9a0a0'), rat);
+    const r = ratty({ coat: '#7a7068' }).g; r.rotation.y = -Math.PI / 2; r.scale.setScalar(0.9); rat.add(r);
     mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 8, 1, false, 0, Math.PI / 2).translate(0.15, 0.02, 0.12), mat(M, '#f0c63a'), g); // its cheese
     return (t) => { rat.position.x = 0.15 * Math.sin(t * 1.3); rat.rotation.y = Math.cos(t * 1.3) > 0 ? Math.PI : 0; };
   } },
   { name: 'a terrier at heel', kind: 'W', crowd: false, wear(P, M) {
     const d = dog(M, '#e8dcc0');
     d.g.scale.setScalar(0.75); d.g.position.set(0.6, 0, -0.3); d.g.userData.level = 5;
-    mesh(boxGeo(0.12, 0.1, 0.1).translate(0, 0.02, 0.06), mat(M, '#6b4a2b'), d.head); // a brown patch
     P.root.add(d.g);
     return d.update;
   } },

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
+import { hen as fowl } from '../fowl.js';
 import { BANDIT } from '../outfits.js';
 import { rig, toolGeo, nod } from '../work.js';
 import { stride, torch, flicker, bonfire, castTag, ease, clamp01, legPose } from './common.js';
@@ -25,17 +26,8 @@ const mid = () => [CLEARING.x, CLEARING.z];
 
 /** The hen that came with the cart: white, a red comb; peck(t, wild) keeps the head and the wings going. */
 function hen() {
-  const g = new THREE.Group(), head = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: '#efe9da', roughness: 0.9 }), red = new THREE.MeshStandardMaterial({ color: '#c8322a' }), beak = new THREE.MeshStandardMaterial({ color: '#e0a030' });
-  const add = (geo, mat, x, y, z, p = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; };
-  add(new THREE.SphereGeometry(0.17, 12, 9).scale(0.85, 0.85, 1.15), white, 0, 0.17, 0);
-  add(new THREE.ConeGeometry(0.1, 0.24, 7).rotateX(-0.9), white, 0, 0.29, -0.19);
-  const wings = [-1, 1].map((s) => add(new THREE.SphereGeometry(0.12, 8, 6).scale(0.3, 0.7, 1.1), white, s * 0.15, 0.19, -0.02));
-  head.position.set(0, 0.28, 0.13);
-  g.add(head);
-  add(new THREE.SphereGeometry(0.08, 10, 8), white, 0, 0.09, 0, head);
-  add(boxGeo(0.02, 0.07, 0.1), red, 0, 0.18, 0, head);
-  add(new THREE.ConeGeometry(0.025, 0.08, 6).rotateX(Math.PI / 2), beak, 0, 0.09, 0.1, head);
+  const { g, head, wings } = fowl({ color: '#efe9da', sits: true });
+  g.scale.setScalar(1.25);
   return { g, peck(t, wild = 0) { head.rotation.set(0.15 * Math.sin(t * 7), 0.6 * Math.sin(t * 2.3), 0); wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * wild * (0.9 + 0.6 * Math.sin(t * 30)); }); } };
 }
 

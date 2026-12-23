@@ -3,33 +3,13 @@
 // chasers left grabbing at the air below. Inside the tavern (tavern.js, its own lamps), seen from high in the door corner.
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
-import { boxGeo, cylGeo } from '../kit.js';
+import { hen } from '../fowl.js';
 import { buildTavernInterior } from '../tavern.js';
 import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const F = 0.3; // the tavern's floor above its lot (tavern.js)
 const FLY = 0.72; // the share of the shot spent running about, then it flies up
 const PERCH = new THREE.Vector3(0.02, 2.66, 0.8); // on the chandelier's ring, between two candles (tavern.js)
-
-function hen(M) {
-  const g = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: '#f1ece2', roughness: 0.8 });
-  const add = (geo, m, parent = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; parent.add(o); return o; };
-  add(new THREE.SphereGeometry(0.17, 12, 10).scale(1, 0.9, 1.25).translate(0, 0.3, 0), white);
-  add(new THREE.SphereGeometry(0.09, 10, 8).translate(0, 0.48, 0.17), white);
-  add(boxGeo(0.03, 0.07, 0.08).translate(0, 0.58, 0.17), M.clothRed); // the comb
-  add(new THREE.ConeGeometry(0.03, 0.07, 4).rotateX(Math.PI / 2).translate(0, 0.47, 0.28), M.gold); // the beak
-  add(new THREE.ConeGeometry(0.1, 0.18, 5).rotateX(-0.9).translate(0, 0.42, -0.2), white); // the tail
-  for (const x of [-0.05, 0.05]) add(cylGeo(0.012, 0.012, 0.16, 4).translate(x, 0.08, 0), M.gold);
-  const wings = [-1, 1].map((s) => {
-    const w = new THREE.Group();
-    w.position.set(s * 0.15, 0.34, 0);
-    add(new THREE.SphereGeometry(0.1, 8, 6).scale(0.3, 0.7, 1.2).translate(s * 0.04, -0.03, 0), white, w);
-    g.add(w);
-    return w;
-  });
-  return { g, wings };
-}
 
 export function buildChicken({ story, M, buildings, seed }) {
   const item = buildings.items.tavern;
@@ -39,8 +19,8 @@ export function buildChicken({ story, M, buildings, seed }) {
   const tav = buildTavernInterior({ item, M, seed });
   const room = tav.group, group = new THREE.Group();
   const toWorld = (v) => v.clone().applyMatrix4(item.group.matrix);
-  const H = hen(M);
-  H.g.scale.setScalar(1.5); // big enough to see from the corner
+  const H = hen({ color: '#f1ece2' });
+  H.g.scale.setScalar(2.1); // big enough to see from the corner
   room.add(H.g);
   // the run: a figure-eight in the aisle between the two rows of tables
   const path = (k) => new THREE.Vector3(-0.4 + Math.sin(k) * 2.5, F, 0.6 + Math.sin(2 * k) * 0.42);
@@ -86,7 +66,7 @@ export function buildChicken({ story, M, buildings, seed }) {
         H.g.rotation.set(f < 1 ? -0.4 : 0, f < 1 ? Math.atan2(PERCH.x - from.x, PERCH.z - from.z) : -2.4, 0);
       }
       const perched = flying && t - tf > (t1 - t0) * 0.22;
-      H.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * (perched ? 0.1 : 0.3 + 0.9 * Math.abs(Math.sin(t * (flying ? 30 : 18)))); });
+      H.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (perched ? 0.1 : 0.3 + 0.9 * Math.abs(Math.sin(t * (flying ? 30 : 18)))); });
       // the chasers behind it on the same path, arms out; at the window they stop and grab at the air
       chasers.forEach(({ P, lag }, i) => {
         const kc = k - lag;

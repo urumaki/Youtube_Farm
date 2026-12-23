@@ -53,12 +53,7 @@ export function buildDonkeyRide(args) {
   const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
   const D = donkey(M);
   D.g.scale.setScalar(1.2);
-  // its long ears, pale muzzle and dark mane, the tuft of the tail in the rebel's hands
-  const hide = std('#7d7468', 0.9), dark = std('#4a433b', 0.95), pale = std('#cfc6b8', 0.9);
-  const ears = [-1, 1].map((s) => { const e = add(new THREE.ConeGeometry(0.055, 0.34, 6).translate(0, 0.17, 0), hide, s * 0.08, 0.13, 0.04, D.head); e.rotation.z = -s * 0.3; return e; });
-  add(new THREE.BoxGeometry(0.2, 0.24, 0.13), pale, 0, -0.03, 0.42, D.head);
-  for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.028, 8, 6), dark, s * 0.12, 0.06, 0.2, D.head);
-  add(new THREE.BoxGeometry(0.06, 0.14, 0.5), dark, 0, 1.04, 0.42, D.g);
+  // (the tuft of the tail is in the rebel's hands)
   add(new THREE.BoxGeometry(0.46, 0.06, 0.55), std('#8a2c22', 0.9), 0, 1.0, -0.08, D.g);
   group.add(D.g);
   // astride, facing the tail
@@ -134,7 +129,6 @@ export function buildDonkeyRide(args) {
       R.body.rotation.set(0.12 + 0.35 * duck, since > 0.5 ? 0.6 * ease((since - 0.5) / 0.4) : 0, going ? 0.09 * Math.sin(w * 0.5) : 0);
       R.legs.forEach((l, i) => { const s = i ? 1 : -1; legPose(R, i, -0.25 + 0.12 * Math.sin(t * 6 + i * 2), 0.55); l.rotation.z = s * 0.62; if (l.userData.knee) l.userData.knee.rotation.z = -s * 0.4; });
       R.r.g.rotation.set(-0.95 - 0.9 * duck, 0, 0.25); R.l.g.rotation.set(-0.95 - 0.9 * duck, 0, -0.25);
-      ears.forEach((e, i) => { e.rotation.x = 0.15 * Math.sin(t * 4 + i * 2) - (since > 0 && since < 0.5 ? 0.5 : 0); });
       // the executioner: walks in front; hit, he stops, turns slowly to us, a hand on the hip, the tomato on his face
       const turn = ease(span(since, 0.25, 0.85));
       E.root.position.set(x + 1.75, 0, C.z);

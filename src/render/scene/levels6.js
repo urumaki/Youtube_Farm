@@ -5,6 +5,7 @@
 // judge's and the bailiff's pieces are a town's offices (a gavel, a ledger, a bench), never a crown's.
 import * as THREE from 'three';
 import { cylGeo, boxGeo } from './kit.js';
+import { handFalcon, perchedPigeon } from './howto/raptor.js';
 import { mat, steel, brass, KINGDOM_BLUE, KINGDOM_GOLD, cam, mesh, group, dog, horse, donkey, crate, barrel, posts, tagged, onHat } from './levelKit.js';
 import { table, shelf, book, jar, sack, stripes, flag } from './levels3.js';
 import { awning, leanTo, signBoard, cat, goose, child, stool, bench, plinth, cloth } from './levels4.js';
@@ -19,18 +20,6 @@ const canopy = (M, g, w, d, h, c, f) => {
   mesh(boxGeo(w + 0.1, 0.06, d + 0.1).translate(0, h, 0), cloth(M, c), g);
   for (const z of [-d / 2 - 0.05, d / 2 + 0.05]) mesh(boxGeo(w + 0.1, 0.18, 0.02).translate(0, h - 0.1, z), cloth(M, f), g);
 };
-/** A bird on a perch-ready group (a falcon, a pigeon): body, head with a beak, folded wings; returns { g, head }. */
-function bird(M, body = '#7a5a3a', breast = '#d9c9a8', s = 1) {
-  const g = new THREE.Group();
-  mesh(new THREE.SphereGeometry(0.09 * s, 10, 8).scale(0.9, 1.3, 1).translate(0, 0.12 * s, 0), mat(M, body), g);
-  mesh(new THREE.SphereGeometry(0.07 * s, 8, 6).scale(0.8, 1.2, 0.6).translate(0, 0.1 * s, 0.04 * s), mat(M, breast), g);
-  mesh(boxGeo(0.05 * s, 0.12 * s, 0.02 * s).rotateX(0.3).translate(0, 0.02 * s, -0.08 * s), mat(M, body), g); // the tail
-  const head = group(g); head.position.set(0, 0.26 * s, 0.01 * s);
-  mesh(new THREE.SphereGeometry(0.055 * s, 8, 6), mat(M, body), head);
-  mesh(new THREE.ConeGeometry(0.018 * s, 0.05 * s, 5).rotateX(Math.PI / 2 + 0.5).translate(0, -0.01 * s, 0.06 * s), mat(M, '#e0b030'), head);
-  for (const x of [-0.035, 0.035]) mesh(new THREE.SphereGeometry(0.012 * s, 5, 4).translate(x * s, 0.015 * s, 0.04 * s), mat(M, '#1a1410'), head);
-  return { g, head };
-}
 
 // ---- the falconer: hood and lure, then the mews ----
 const FALCONER = [
@@ -71,7 +60,7 @@ const FALCONER = [
   { name: 'a second falcon on a perch', kind: 'S', at: cam(2.9, -2.1, 0.5), build(M, g) {
     posts(M, g, [[0, 0]], 1.3);
     mesh(cylGeo(0.03, 0.03, 0.5, 5).rotateZ(Math.PI / 2).translate(0, 1.3, 0), M.wood, g);
-    const b = bird(M, '#5a5a62', '#e8e2d6', 1.4); b.g.position.set(0, 1.32, 0); g.add(b.g);
+    const b = handFalcon({ perched: true }); b.g.position.set(0, 1.32, 0); g.add(b.g);
     return (t) => { b.head.rotation.y = 0.7 * Math.sin(t * 0.7); };
   } },
   { name: 'a spaniel', kind: 'S', at: cam(1.0, 0.5, 1.0), build(M, g) {
@@ -84,7 +73,7 @@ const FALCONER = [
     mesh(cylGeo(0.04, 0.04, 1.0, 8).translate(0, 1.0, 0), gold(M), g);
     mesh(cylGeo(0.035, 0.035, 0.7, 8).rotateZ(Math.PI / 2).translate(0, 1.5, 0), gold(M), g);
     for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.06, 8, 6).translate(s * 0.37, 1.5, 0), gold(M), g);
-    const b = bird(M, '#7a5a3a', '#e8dcc0', 1.6); b.g.position.set(0, 1.53, 0); g.add(b.g);
+    const b = handFalcon({ perched: true, scale: 0.25 }); b.g.position.set(0, 1.53, 0); g.add(b.g);
     return (t) => { b.head.rotation.y = 0.5 * Math.sin(t * 0.5 + 1); };
   } },
 ];
@@ -179,7 +168,7 @@ const MESSENGER = [
     mesh(boxGeo(0.7, 0.5, 0.5).translate(0, 1.65, 0), M.wood, g);
     mesh(new THREE.ConeGeometry(0.55, 0.35, 4).rotateY(Math.PI / 4).translate(0, 2.07, 0), M.roofTile, g);
     for (const x of [-0.18, 0.18]) mesh(cylGeo(0.07, 0.07, 0.01, 10).rotateX(Math.PI / 2).translate(x, 1.65, 0.255), mat(M, '#1a1410'), g);
-    const birds = [-0.2, 0.2].map((x, i) => { const b = bird(M, '#8a8a98', '#b8b8c8', 0.9); b.g.position.set(x, 1.4, 0.3); g.add(b.g); return b; });
+    const birds = [-0.2, 0.2].map((x, i) => { const b = perchedPigeon(0.9); b.g.position.set(x, 1.4, 0.3); g.add(b.g); return b; });
     mesh(boxGeo(0.7, 0.03, 0.15).translate(0, 1.39, 0.3), M.woodDark, g);
     return (t) => birds.forEach((b, i) => { b.head.rotation.x = 0.3 * Math.max(0, Math.sin(t * 3 + i * 2)); });
   } },

@@ -6,23 +6,12 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { cylGeo } from '../kit.js';
+import { fish as fishModel } from '../beasts.js';
 import { toolGeo } from '../work.js';
 import { person, stride, stage, castTag, bonfire, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e'];
 const ARRIVE = 0.55; // the share of the shot the carriers walk in
-
-/** A fish about 2.2 m long along +x, belly down, centred on its middle. */
-function hugeFish(M, roast = false) {
-  const g = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: roast ? '#b07a3a' : '#8fa6b4', roughness: roast ? 0.7 : 0.35, metalness: roast ? 0 : 0.25 });
-  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); return m; };
-  add(new THREE.SphereGeometry(1, 18, 12).scale(0.95, 0.34, 0.24), skin);
-  add(new THREE.ConeGeometry(0.34, 0.5, 4).rotateZ(-Math.PI / 2).scale(1, 1, 0.25).translate(-1.1, 0, 0), skin); // the tail: narrow at the body, wide at the end
-  add(new THREE.ConeGeometry(0.14, 0.3, 3).translate(0.1, 0.38, 0), skin); // the back fin
-  for (const z of [-0.2, 0.2]) add(new THREE.SphereGeometry(0.05, 8, 6).translate(0.72, 0.08, z), M.gear); // eyes
-  return g;
-}
 
 export function buildBigFish({ story, M, buildings, seed }) {
   const st = stage(buildings);
@@ -34,7 +23,7 @@ export function buildBigFish({ story, M, buildings, seed }) {
   const [fisher, ...rest] = story.cast;
   const F = castPerson(M, JOBS[fisher?.job]?.color || JOBS.fisherman.color, fisher);
   group.add(F.root);
-  const fish = hugeFish(M, roast);
+  const fish = fishModel({ roast }).g; // about 2.2 m long along +x, belly down
   group.add(fish);
   const labels = fisher ? [{ ...castTag(fisher), P: F }] : [];
   let carriers = [], guests = [], fire = null, spit = null;

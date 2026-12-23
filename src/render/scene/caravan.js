@@ -6,6 +6,7 @@ import { polyline } from '../../sim/world.js';
 import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
 import { cylGeo, boxGeo } from './kit.js';
+import { ox } from './beasts.js';
 import { roundSleeve } from './life.js';
 
 const SPEED = 1.35; // m/s
@@ -59,22 +60,9 @@ export function wagon(M, seed, k, coverColor = null, { halted = false } = {}) {
   if (halted) { add(boxGeo(0.12, 0.12, 2.2).translate(0, 0, 1.1).rotateX(0.37).translate(0, 0.85, 1.8), M.woodDark); return { g, wheels, legs: [] }; }
   add(boxGeo(0.12, 0.12, 2.2).translate(0, 0.85, 2.9), M.woodDark); // tongue
   // the ox
-  const ox = new THREE.Group();
-  ox.position.set(0, 0, 4.4);
-  g.add(ox);
-  const hide = M.people.clone();
-  hide.color.set(rand01(seed, 'ox', k) < 0.5 ? '#6e4a2e' : '#8a7058');
-  add(boxGeo(0.9, 0.9, 2.0).translate(0, 1.25, 0), hide, ox);
-  add(boxGeo(0.55, 0.55, 0.6).translate(0, 1.4, 1.2), hide, ox);
-  add(merged([new THREE.ConeGeometry(0.06, 0.4, 6).rotateZ(1.2).translate(-0.35, 1.75, 1.15), new THREE.ConeGeometry(0.06, 0.4, 6).rotateZ(-1.2).translate(0.35, 1.75, 1.15)]), M.clothIvory, ox);
-  const legs = [];
-  for (const [x, z] of [[-0.3, -0.7], [0.3, -0.7], [-0.3, 0.7], [0.3, 0.7]]) {
-    const l = new THREE.Group();
-    l.position.set(x, 0.85, z);
-    add(boxGeo(0.18, 0.85, 0.18).translate(0, -0.42, 0), hide, l);
-    ox.add(l);
-    legs.push(l);
-  }
+  const { g: beast, legs } = ox({ coat: rand01(seed, 'ox', k) < 0.5 ? '#6e4a2e' : '#8a7058' });
+  beast.position.set(0, 0, 4.4);
+  g.add(beast);
   return { g, wheels, legs };
 }
 

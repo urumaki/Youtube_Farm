@@ -9,7 +9,8 @@ import { CASTLE } from '../../../sim/world.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { nod } from '../work.js';
 import { person, castPerson, castTag, stage, stride, ease, clamp01 } from './common.js';
-import { falcon, place } from './falconer.js';
+import { handFalcon } from '../howto/raptor.js';
+import { place } from './falconer.js';
 
 export const THIEF_SHOTS = [['order', 0, 4.5], ['snatch', 4.5, 8.5], ['roofs', 8.5, 12.5], ['hat', 12.5, 18], ['head', 18, 23.5]];
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -46,7 +47,7 @@ function falconerOf(M, hero, group) {
 function orderShot(args) {
   const { story, M } = args, { A, town, side, glove, yaw } = place(args), group = new THREE.Group();
   group.visible = false;
-  const hero = story.hero || { name: null, job: 'falconer' }, P = falconerOf(M, hero, group), F = falcon(M), tag = castTag(hero, 'Falconer'), tmp = V(0, 0, 0), OFF = 0.5;
+  const hero = story.hero || { name: null, job: 'falconer' }, P = falconerOf(M, hero, group), F = handFalcon(), tag = castTag(hero, 'Falconer'), tmp = V(0, 0, 0), OFF = 0.5;
   P.root.position.copy(A);
   P.root.rotation.y = yaw;
   F.bird.scale.setScalar(1.25);
@@ -82,7 +83,7 @@ function market(args, n = 8) {
   if (!st) return null;
   const { group } = st;
   group.visible = false;
-  const F = falcon(M), S = sausages();
+  const F = handFalcon(), S = sausages();
   F.bird.scale.setScalar(1.25);
   group.add(F.bird, S.g);
   const folk = Array.from({ length: n }, (_, i) => { const P = person(M, FOLK[i % FOLK.length]); group.add(P.root); return P; });
@@ -138,7 +139,7 @@ function snatchShot(args) {
 
 // ---- over the roofs with them
 function roofsShot(args) {
-  const { M } = args, { curve } = place(args), group = new THREE.Group(), F = falcon(M), S = sausages(6);
+  const { M } = args, { curve } = place(args), group = new THREE.Group(), F = handFalcon(), S = sausages(6);
   group.visible = false;
   F.bird.scale.setScalar(1.6);
   S.g.scale.setScalar(1.7);
