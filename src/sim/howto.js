@@ -107,7 +107,7 @@ export const EPISODES = [
       { id: 'teller', say: ['No engine. No ox could climb up here. So we built a wheel, and we put a man inside.'], hold: 0.4 },
       { id: 'walk', say: ['He just walks. Up, up, up, and he never gets anywhere. But the wheel turns.'], hold: 0.7 },
       { id: 'axle', say: ['The rope winds round this thin axle. The wheel is ten times wider. So he pulls with ten times his strength, but slowly.'], hold: 0.8 },
-      { id: 'grip', say: ['Iron claws hold the stone. The harder it hangs, the harder they bite.'], hold: 0.8 },
+      { id: 'grip', say: ['Iron claws hold the stone. The heavier the stone, the harder they bite.'], hold: 0.8 },
       { id: 'brake', say: ['Most of our cranes had no brake. So he must never trip. If the stone falls, the wheel spins, and he spins with it.'], hold: 1.3 },
       { id: 'climb', say: ['And when the wall grows, the crane goes up with it, floor after floor, until it stands under the roof.'], hold: 0.8 },
       { id: 'left', say: ['Nobody takes it down. One day the roof will need it again. So in a few old churches, the wheel is still up there today.'], hold: 0.8 },
