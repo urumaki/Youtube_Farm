@@ -82,8 +82,8 @@ export function buildInk({ M, teller }) {
   const galls = Array.from({ length: 6 }, (_, i) => mesh(new THREE.SphereGeometry(0.34, 20, 14), gallM, cr, 0.85 * Math.cos(i * 1.05) * (i ? 1 : 0), 0.98 + 0.1 * (i % 2), 0.85 * Math.sin(i * 1.05) * (i ? 1 : 0)));
   const bits = Array.from({ length: 150 }, (_, i) => { const a = rand01('bit', i) * 6.28, r = 1.2 * Math.sqrt(rand01('bit', i, 'r')), m = mesh(new THREE.IcosahedronGeometry(0.05 + 0.06 * rand01('bit', i, 's'), 0), gallM, cr, r * Math.cos(a), 0.68 + 0.26 * r * r * 0.75, r * Math.sin(a)); m.rotation.set(i, i * 2, 0); return m; });
   const WATER = new THREE.Color('#8fa9a4'), JUICE = new THREE.Color('#6b3d14'), juiceM = std('#6b3d14', { roughness: 0.12, transparent: true, opacity: 0.93, envMapIntensity: 2 }), juice = mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), juiceM, cr);
-  const jug = group(cr); mesh(new THREE.LatheGeometry([[0, 0], [0.55, 0.02], [0.75, 0.6], [0.55, 1.3], [0.42, 1.5], [0.5, 1.75]].map(([x, y]) => new THREE.Vector2(x, y)), 28), std('#9b5a3c', { roughness: 0.6, side: THREE.DoubleSide }), jug); mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20, Math.PI).rotateZ(-Math.PI / 2), std('#9b5a3c', { roughness: 0.6 }), jug, 0.6, 0.95, 0);
-  const pour = mesh(cylGeo(0.06, 0.05, 1, 10), std('#a9cbd6', { roughness: 0.1, transparent: true, opacity: 0.8 }), cr);
+  const jug = group(cr); mesh(new THREE.LatheGeometry([[0, 0], [0.55, 0.02], [0.75, 0.6], [0.55, 1.3], [0.42, 1.5], [0.5, 1.75]].map(([x, y]) => new THREE.Vector2(x, y)), 28), std('#9b5a3c', { roughness: 0.6, side: THREE.DoubleSide }), jug); mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20, Math.PI).rotateZ(Math.PI / 2), std('#9b5a3c', { roughness: 0.6 }), jug, -0.6, 0.95, 0);
+  const pour = mesh(cylGeo(0.1, 0.05, 1, 10), std('#a9cbd6', { roughness: 0.1, transparent: true, opacity: 0.8 }), cr);
 
   // ---- a glass bowl: a spoon of green salt, and the black that spreads
   const ir = T.set('iron'), glass = new THREE.MeshStandardMaterial({ color: '#6f8187', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.15, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide });
@@ -125,6 +125,7 @@ export function buildInk({ M, teller }) {
   const S = tellerSet(M, teller, { dress(b, Z) { for (let i = 0; i < 9; i++) b.add(['clothRed', 'clothBlue', 'woodDark', 'clay'][i % 4], boxGeo(0.09, 0.28 + 0.04 * (i % 3), 0.2), 0.34 + i * 0.12, 1.73, Z + 0.18); b.add('woodDark', boxGeo(0.9, 1.5, 0.35), -1.35, 0.75, Z + 0.25); } });
   const leaf = sheet(400, 520, (c, w, h) => { c.fillStyle = '#ead9b2'; c.fillRect(0, 0, w, h); c.fillStyle = '#a02a1c'; c.font = `700 120px ${FONT}`; c.fillText('W', 40, 140); c.fillStyle = INK; for (let y = 60; y < h - 40; y += 34) { const x0 = y < 160 ? 190 : 40; for (let x = x0, i = 0; x < w - 50; i++) { const l = 22 + 40 * rand01('line', y, i); c.fillRect(x, y, Math.min(l, w - 40 - x), 10); x += l + 12; } } }, { color: '#8a8076' });
   const pg = mesh(boxGeo(0.4, 0.52, 0.012), std('#8a7d62', { roughness: 0.95 }), S.g, -0.42, S.top + 0.26, 0.72); pg.rotation.set(-0.35, 0.25, 0); mesh(new THREE.PlaneGeometry(0.4, 0.52), leaf.mat, pg, 0, 0, 0.0065).castShadow = false;
+  const w4 = wasp(pg); w4.g.scale.setScalar(0.085);
   mesh(cylGeo(0.05, 0.06, 0.09, 14), std('#3a2a20', { roughness: 0.4 }), S.g, 0.5, S.top + 0.045, 0.72);
   const mini = quill(S.g); mini.scale.setScalar(0.085); mini.position.set(0.5, S.top + 0.05, 0.72);
 
@@ -134,8 +135,8 @@ export function buildInk({ M, teller }) {
   const penAt = (P, q, [text, x, y, size], w, k, t) => { q.position.copy(P.at(x + w * k, y - size * (0.32 + 0.3 * Math.sin(t * 17)), 0.03)); };
   const LINE1 = ['A wasp made', 110, 360, 150], LINE2 = ['my ink.', 110, 610, 150], BAD = ['A wise wosp', 110, 400, 150], FIX = ['a', 0, 400, 150];
   return {
-    ask: { flash: [{ of: 'joke', at: () => 0.06, before: 0, lasts: 1.2 }, { of: 'iron', at: () => 0.42, before: 0.3 }] }, // the wasp writes; then the black,
-    teller: S.shot({ update(t, u) { const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.17, p), lerp(1.0, 1.36, p), lerp(0.42, 0.62, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
+    ask: { flash: [{ of: 'joke', at: () => 0.06, before: 0, lasts: 1.2 }, { of: 'iron', at: () => 0.42, before: 0.3, tilt: 0.75 }] }, // the wasp writes; then the black,
+    teller: S.shot({ update(t, u, line) { const go = ramp(u, 0.08, 0.9); w4.g.visible = true; w4.g.position.set(lerp(-0.1, 0.09, go), lerp(-0.17, 0.12, go), 0.035); w4.g.rotation.set(Math.PI / 2, 0.95 + 0.25 * Math.sin(t * 3), 0); w4.walk(t * 22); w4.wings(0.1 + 0.3 * Math.abs(Math.sin(t * 40)) * during(u, line.word('gives'), 1.1, 0.04)); /* she walks up the page */ const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.17, p), lerp(1.0, 1.36, p), lerp(0.42, 0.62, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
     gall: {
       group: T.g, radius: 8, cam: move(V(0.4, 4.6, 9.8), V(-0.2, 3.0, 0), V(-0.4, 3.9, 7.6), V(-0.4, 2.9, 0)),
       update(t, u) {
@@ -160,7 +161,7 @@ export function buildInk({ M, teller }) {
         bits.forEach((m, i) => { m.visible = i / bits.length < hit / n; });
         const lv = 0.7 + 0.72 * fill; juice.visible = fill > 0; juice.position.y = lv; juice.scale.setScalar(lerp(0.95, 1.57, clamp01((lv - 0.62) / 0.75))); juiceM.color.copy(WATER).lerp(JUICE, ramp(u, so + 0.16, br));
         const tip = ramp(u, so + 0.02, so + 0.08) * (1 - ramp(u, br + 0.03, br + 0.1)); jug.visible = u > so - 0.07; jug.position.set(lerp(-5.2, -2.45, ramp(u, so - 0.07, so + 0.03)), 3.4, 0); jug.rotation.z = -1.75 * tip; jug.rotation.y = 0;
-        const on = tip > 0.9; pour.visible = on; if (on) { const top = 3.05; pour.position.set(-0.72, (top + lv) / 2, 0); pour.scale.y = top - lv; }
+        const on = tip > 0.9; pour.visible = on; if (on) { const top = 2.62; /* the lowest point of the lip */ pour.position.set(-0.8, (top + lv) / 2, 0); pour.scale.y = top - lv; }
       },
       notes: [note('Brown, bitter juice', V(0.5, 1.5, 0.6), (l) => l.word('brown'), 1)],
       hits: (l) => { const so = l.word('soak'); return [1, 2, 3].map((i) => [0.02 + (i / 3) * (so - 0.07), 'thud']).concat([[so + 0.1, 'splash']]); },
