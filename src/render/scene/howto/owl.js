@@ -1,4 +1,4 @@
-// "How does an owl hunt without a sound?" (src/sim/howto.js, episode 'owl'): a wood by moonlight, the owl's face and ears, a pigeon's noisy
+// "How does an owl hunt without making a sound?" (src/sim/howto.js, episode 'owl'): a wood by moonlight, the owl's face and ears, a pigeon's noisy
 // wing, then the owl's own wing as large as a roof: the comb in front, the velvet above, the fringe behind.
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';

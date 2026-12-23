@@ -167,11 +167,11 @@ export const EPISODES = [
       { id: 'cut', say: ['Look under its skin. A thin coat of gold, and inside, only copper.'], hold: 0.7 },
       { id: 'bite', say: ['Did you guess it? And do not bite them. That mostly tests your teeth.'], hold: 1.3 },
     ] },
-  { id: 'owl', jobs: ['falconer', 'hunter'], draft: true, title: 'How does an owl hunt without a sound?',
+  { id: 'owl', jobs: ['falconer', 'hunter'], draft: true, title: 'How does an owl hunt without making a sound?',
     video: 'Why You Never Hear an Owl Coming', tags: '#owl #birds #nature #naturefacts #shorts',
     answer: 'A comb, a velvet and a fringe on its feathers quiet the air, and its round face gathers every squeak.',
     shots: [
-      { id: 'ask', say: ['How does an owl hunt without a sound?'], hold: 0.6 },
+      { id: 'ask', say: ['How does an owl hunt without making a sound?'], hold: 0.6 },
       { id: 'teller', say: ['I hunt in these woods, and I never hear it coming. Neither does the mouse.'], hold: 0.4 },
       { id: 'face', say: ['First, it listens. That round face is a dish. It gathers every squeak and sends it to the ears.', 'One ear sits higher than the other, so the owl knows exactly where the mouse is.'], hold: 0.5 },
       { id: 'pigeon', say: ['Now, the wings. When a pigeon flies, the air rushes over the feathers and swirls. That is the noise you hear.'], hold: 0.5 },
