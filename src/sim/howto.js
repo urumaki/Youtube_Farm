@@ -200,7 +200,7 @@ export const EPISODES = [
       { id: 'teller', say: ['My shirt is made of thousands of little iron rings. And I trust it with my life.'], hold: 0.4 },
       { id: 'weave', say: ['Each ring goes through four others. Two above, two below. So no ring is ever alone.'], hold: 0.7 },
       { id: 'cut', say: ['A sword cut lands on many rings at once. They share it, and the edge cannot bite.'], hold: 0.9 },
-      { id: 'rivet', say: ['But look how a ring is closed. If the ends only touch, a hard blow opens it. So we flatten them, and close them with a tiny rivet.'], hold: 0.7 },
+      { id: 'rivet', say: ['But look how a ring is closed. If the ends only touch, a hard blow opens it. So we flatten them, and close them with a tiny rivet.'], hold: 1.2 },
       { id: 'padding', say: ['The rings stop the edge, not the punch. So under them, I wear a thick padded coat.'], hold: 0.7 },
       { id: 'point', say: ['What do I fear? A thin, sharp point. It goes into one single ring, and pushes until it bursts.'], hold: 0.9 },
       { id: 'joke', say: ['It bends like cloth, and it stops a sword. It is also very, very cold in winter.'], hold: 1.5 },

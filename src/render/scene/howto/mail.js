@@ -31,7 +31,7 @@ function blade(M, parent, l = 9, w = 0.9) {
   const steel = new THREE.MeshStandardMaterial({ color: '#cfd5da', roughness: 0.22, metalness: 0.9, envMapIntensity: 1.6 });
   mesh(new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.07, bevelSegments: 1 }).translate(0, 0, -0.025), steel, g);
   mesh(boxGeo(0.16, l * 0.75, 0.2), std('#8f979f', { roughness: 0.35, metalness: 0.8 }), g, 0, l * 0.6, 0);
-  mesh(boxGeo(3.4, 0.3, 0.34), M.iron, g, 0, l + 0.12, 0); mesh(cylGeo(0.17, 0.2, 2.1, 12), std('#5a3323', { roughness: 0.8 }), g, 0, l + 1.3, 0); mesh(new THREE.SphereGeometry(0.4, 18, 12), M.gold, g, 0, l + 2.6, 0);
+  mesh(boxGeo(w * 3.2, 0.3, 0.34), M.iron, g, 0, l + 0.12, 0); mesh(cylGeo(0.17, 0.2, 2.1, 12), std('#5a3323', { roughness: 0.8 }), g, 0, l + 1.3, 0); mesh(new THREE.SphereGeometry(0.4, 18, 12), M.gold, g, 0, l + 2.6, 0);
   return g;
 }
 
@@ -43,16 +43,16 @@ export function buildMail({ M, teller }) {
   mesh(cylGeo(0.09, 0.09, 11, 12).rotateZ(Math.PI / 2), M.wood, hang, 0, 8 * DY + 0.42, 0);
   const CI = 3, CJ = 8, near = (i, j) => { const [x, y] = W.at(i, j), [cx, cy] = W.at(CI, CJ), dx = x - cx, dy = y - cy; return Math.abs(Math.abs(dx) - DX / 2) < 0.02 && Math.abs(Math.abs(dy) - DY) < 0.02 ? (dy > 0 ? 1 : 2) : 0; };
   // ---- the cut: the sheet over a hump, the blade across it
-  const ct = T.set('cut'), flat = group(ct, 0, 1.55, 0); flat.rotation.x = -Math.PI / 2; const C = mailSheet(flat, 9, 25), bl = blade(M, ct, 9, 1.0); spot(ct, 3, 7, 6, 40);
+  const ct = T.set('cut'), flat = group(ct, 0, 1.55, 0); flat.rotation.x = -Math.PI / 2; const C = mailSheet(flat, 9, 25), bl = blade(M, ct, 4.4, 0.8); spot(ct, 3, 7, 6, 40);
   mesh(new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2).scale(6.4, 1.32, 4.4), std('#7c2f38', { roughness: 1 }), ct, 0, 0, 0); // a cushion under it
   const hump = (x, y) => { const k = 1 - (x / 6.6) ** 2 - (y / 4.6) ** 2; return k > 0 ? 1.45 * Math.sqrt(k) - 1.3 : -1.3; };
-  const sparks = burst(ct, { at: V(0, 1.75, 0.4), n: 44, speed: 7, dir: V(0, 1, 0.7), spread: 1.3, size: 0.09, g: 9, life: 0.6, key: 'mailspark' });
-  const glow = Array.from({ length: 1 }, () => new THREE.PointLight('#ffb45e', 0, 0, 2)); glow[0].position.set(0, 2.6, 1); ct.add(glow[0]);
+  const sparks = burst(ct, { at: V(-0.7, 1.8, 0.8), n: 44, speed: 7, dir: V(0, 1, 0.7), spread: 1.3, size: 0.09, g: 9, life: 0.6, key: 'mailspark' });
+  const glow = Array.from({ length: 1 }, () => new THREE.PointLight('#ffb45e', 0, 0, 2)); glow[0].position.set(-0.6, 2.8, 1.6); ct.add(glow[0]);
   // ---- one ring, how it is closed: left open ends, right the rivet
   const rv = T.set('rivet'), ringM = new THREE.MeshStandardMaterial({ color: '#a9afb5', roughness: 0.34, metalness: 0.85, envMapIntensity: 1.5 }), hot = std('#e3b23c', { roughness: 0.35, metalness: 0.7 }); spot(rv, 0, 6, 6, 45);
   const openRing = (gap) => new THREE.TorusGeometry(1.15, 0.2, 14, 60, Math.PI * 2 - gap).rotateZ(Math.PI / 2 + gap / 2);
   const bad = group(rv, 0, 2.6, 0), halves = [-1, 1].map((s) => { const h = group(bad, 0, -1.15, 0); mesh(new THREE.TorusGeometry(1.15, 0.2, 14, 40, Math.PI).rotateZ(s > 0 ? -Math.PI / 2 : Math.PI / 2), ringM, h, 0, 1.15, 0); return h; });
-  const good = group(rv, 0, 2.6, 0); mesh(openRing(0.5), ringM, good); for (const s of [-1, 1]) { const f = mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.52, 0.27, 0.1), ringM, good, s * 0.16, 1.15, s * 0.085); f.rotation.z = -s * 0.14; }
+  const good = group(rv, 0, 2.6, 0); mesh(openRing(0.5), ringM, good); const ends = [-1, 1].map((s) => { const f = mesh(new THREE.SphereGeometry(1, 20, 14), ringM, good, s * 0.16, 1.15, s * 0.085); f.rotation.z = -s * 0.14; return { f, s }; });
   const rivet = group(good, 0, 1.15, 0); mesh(cylGeo(0.09, 0.09, 0.5, 14).rotateX(Math.PI / 2), hot, rivet); const head = mesh(new THREE.SphereGeometry(0.15, 16, 10).scale(1, 1, 0.55), hot, rivet, 0, 0, 0.22);
   const hooks = [-1, 1].map((s) => { const h = group(rv); mesh(cylGeo(0.13, 0.13, 4, 12).rotateZ(Math.PI / 2), M.iron, h, s * 2.0, 0, 0); mesh(new THREE.TorusGeometry(0.3, 0.12, 10, 24, Math.PI * 1.5).rotateZ(s > 0 ? Math.PI * 0.25 + Math.PI / 2 : -Math.PI * 0.75 + Math.PI / 2 + Math.PI), M.iron, h, -s * 0.05, 0, 0); return h; });
   const hammer = group(rv); mesh(cylGeo(0.13, 0.15, 3.6, 12), M.wood, hammer, 0, 0, 1.9).rotation.x = Math.PI / 2; mesh(cylGeo(0.4, 0.4, 1.5, 18), M.iron, hammer, 0, 0, 0);
@@ -65,7 +65,7 @@ export function buildMail({ M, teller }) {
   // ---- the point: a long spike in one ring
   const pt = T.set('point'), pg = group(pt, 0, 3.2, 0), PT = mailSheet(pg, 7, 17), spikeM = new THREE.MeshStandardMaterial({ color: '#d5dbe0', roughness: 0.2, metalness: 0.9, envMapIntensity: 1.6 }), spike = group(pt); spot(pt, 2, 6, 6, 50); pg.rotation.y = 0.35;
   mesh(new THREE.ConeGeometry(0.46, 4.6, 4).rotateX(-Math.PI / 2).translate(0, 0, 2.3), spikeM, spike); mesh(cylGeo(0.5, 0.5, 0.3, 20).rotateX(Math.PI / 2), M.gold, spike, 0, 0, 4.7); mesh(cylGeo(0.26, 0.26, 2.4, 14).rotateX(Math.PI / 2), std('#5a3323'), spike, 0, 0, 6);
-  const PI_ = 3, PJ = 8, [PX, PY] = PT.at(PI_, PJ), burstRing = [-1, 1].map((s) => mesh(new THREE.TorusGeometry(R, 0.085, 10, 20, Math.PI * 0.94).rotateZ(s > 0 ? -Math.PI / 2 : Math.PI / 2), ringM, pg)), pSpark = burst(pt, { at: V(0.1, 3.3, 0.5), n: 26, speed: 4, dir: V(0, 0.2, 1), spread: 1, size: 0.07, key: 'pspark', life: 0.5 });
+  const PI_ = 3, PJ = 8, [PX, PY] = PT.at(PI_, PJ), burstRing = [-1, 1].map((s) => mesh(new THREE.TorusGeometry(R, 0.085, 10, 20, Math.PI * 0.94).rotateZ(s > 0 ? -Math.PI / 2 : Math.PI / 2), std('#ff5a3c', { roughness: 0.35, metalness: 0.4 }), pg)), pSpark = burst(pt, { at: V(0.1, 3.3, 0.5), n: 26, speed: 4, dir: V(0, 0.2, 1), spread: 1, size: 0.07, key: 'pspark', life: 0.5 });
 
   // ---- the knight's own room
   const S = tellerSet(M, teller, { dress(b, Z) { b.add('woodDark', boxGeo(0.12, 1.9, 0.12), -1.6, 0.95, Z + 0.6); b.add('woodDark', boxGeo(0.9, 0.1, 0.1), -1.6, 1.5, Z + 0.6); } });
@@ -73,7 +73,7 @@ export function buildMail({ M, teller }) {
   coat.position.y = 1.02;
   const sample = group(S.g), Sa = mailSheet(sample, 7, 17, { seg: 16 }); sample.scale.setScalar(0.05);
   const snow = Array.from({ length: 70 }, (_, i) => { const m = mesh(new THREE.SphereGeometry(0.012 + 0.012 * rand01('sn', i, 's'), 6, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), S.g); m.castShadow = false; return m; }), breath = puffs(S.g, { at: V(0, 1.6, 0.3), n: 8, r: 0.05, size: 0.1, rise: 0.25, opacity: 0.35, drift: 0.2, key: 'breath' }), cold = new THREE.PointLight('#8fb8ff', 0, 0, 2); cold.position.set(-1.6, 2.2, 1.6); S.g.add(cold);
-  const heap = mesh(new THREE.SphereGeometry(0.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.05, 0.5, 1.05), std('#f4f8ff', { roughness: 1 }), S.P.body, 0, 1.36, 0);
+  const heap = mesh(new THREE.ConeGeometry(0.1, 0.16, 18), std('#b9c6da', { roughness: 1 }), S.P.body, 0, 1.46, 0);
   const winter = (t, k) => { snow.forEach((m, i) => { m.visible = k > 0; const y = 3 - ((t * (0.5 + 0.4 * rand01('sn', i, 'v')) + 3 * rand01('sn', i)) % 3); m.position.set(-2.4 + 4.8 * rand01('sn', i, 'x') + 0.1 * Math.sin(t * 2 + i), y, -1.2 + 3.2 * rand01('sn', i, 'z')); }); breath.at(t, k); cold.intensity = 26 * k; heap.visible = k > 0; heap.scale.setScalar(Math.max(0.01, k)); };
   const G = '#ffc93c', B1 = '#ff7a4d', B2 = '#5fb8ff';
   return {
@@ -90,27 +90,27 @@ export function buildMail({ M, teller }) {
       },
       notes: [note('Two above', V(0, 3.6 + DY + 0.45, 0.5), (l) => l.word('above') - 0.04, (l) => l.word('no') - 0.02), note('Two below', V(0, 3.6 - DY - 0.5, 0.5), (l) => l.word('below') - 0.04, (l) => l.word('no') - 0.02, { down: true })],
       hits: (l) => [[l.word('above') - 0.03, 'coins'], [l.word('below') - 0.03, 'coins']] },
-    cut: { group: T.g, radius: 9, cam: move(V(4.6, 7.4, 13.5), V(0, 1.9, 0), V(3.0, 6.4, 11.0), V(0, 1.4, 0)),
+    cut: { group: T.g, radius: 9, cam: move(V(2.6, 6.2, 13.0), V(0.2, 2.5, 0), V(1.6, 5.4, 11.2), V(0.1, 2.1, 0)),
       update(t, u, line, d) {
         T.show('cut', t); const hit = line.word('many') - 0.01, s = (u - hit) * d, down = s < 0 ? ease(clamp01((s + 0.42) / 0.42)) ** 2 : 1, back = s > 0 ? 0.55 * Math.exp(-s * 6) * Math.abs(Math.sin(s * 16)) : 0, press = s > 0 ? 0.34 * Math.exp(-s * 1.2) * (1 - 0.5 * Math.exp(-s * 9)) + 0.16 : 0, lift = ramp(u, line.word('edge') + 0.1, 1);
-        bl.position.set(-5.2, lerp(7.6, 1.98 - press, down) + back + 0.5 * lift, 0.0); bl.rotation.set(0, 0, -Math.PI / 2 + lerp(0.9, 0.0, down) + 0.06 * lift, 'YXZ');
+        bl.position.set(-1.95, lerp(4.6, 1.92 - press, down) + back + 0.5 * lift, 0.5); bl.rotation.set(0, 0, -Math.PI / 2 + lerp(1.15, 0.4, down) + 0.06 * lift, 'YXZ'); // the whole sword in the frame, the hilt up on the right: it lands with the part near its point
         const w = ramp(u, line.word('share') - 0.04, line.word('share') + 0.1);
-        C.set((x, y) => [0, 0, hump(x, y) - press * Math.exp(-(y * y) / (0.5 + 1.6 * w)) * (1 - (x / 7) ** 2)], (i, j) => { const [x, y] = C.at(i, j); return s > 0 && Math.abs(y) < 0.3 + 1.7 * w && Math.abs(x) < 5 ? '#ffc93c' : null; });
-        sparks.at(s); glow[0].intensity = s > 0 ? 110 * Math.exp(-s * 8) : 0;
+        C.set((x, y) => [0, 0, hump(x, y) - press * Math.exp(-((y + 0.5) ** 2) / (0.5 + 1.6 * w) - ((x + 1.1) ** 2) / (1.4 + 2 * w))], (i, j) => { const [x, y] = C.at(i, j); return s > 0 && Math.hypot((x + 1.1) / 1.5, y + 0.5) < 0.7 + 1.5 * w ? '#ffc93c' : null; });
+        sparks.at(s); glow[0].intensity = s > 0 ? 45 * Math.exp(-s * 8) : 0;
       },
-      notes: [note('Many rings share it', V(0, 1.9, 1.4), (l) => l.word('share') - 0.02, 1, { kind: 'good', down: true })],
+      notes: [note('Many rings share it', V(-0.5, 1.7, 2.0), (l) => l.word('share') - 0.02, 1, { kind: 'good', down: true })],
       hits: (l) => [[l.word('many') - 0.01, 'clang']] },
-    rivet: { group: T.g, radius: 9, cam: move(V(0.6, 4.2, 10.5), V(0, 2.7, 0), V(-0.3, 3.9, 9.2), V(0, 2.8, 0)),
+    rivet: { group: T.g, radius: 9, cam: move(V(0.6, 4.2, 10.5), V(0, 2.7, 0), V(-3.8, 4.1, 8.2), V(0.1, 2.8, 0)),
       update(t, u, line, d) {
-        T.show('rivet', t); const sw = line.word('flatten') - 0.05, isBad = u < sw, op = line.word('opens') - 0.02, k = ease(clamp01((u - op) * d / 0.35)), pull = ramp(u, op - 0.12, op);
+        T.show('rivet', t); const sw = line.word('flatten') - 0.012, isBad = u < sw, op = line.word('blow'), k = ease(clamp01((u - op) * d / 0.25)), pull = ramp(u, op - 0.12, op);
         bad.visible = isBad; good.visible = !isBad; const jerk = isBad ? 0.05 * pull * Math.sin(t * 40) * (1 - k) : 0;
         halves.forEach((h, i) => { const s = i ? 1 : -1; h.rotation.z = -s * (0.02 + 0.55 * k); }); bad.position.x = jerk;
         const rv0 = line.word('rivet'), seat = ramp(u, line.word('close') - 0.02, rv0 - 0.04), flat = ramp(u, sw, sw + 0.12), test = ramp(u, rv0 + 0.1, rv0 + 0.16);
         hooks.forEach((h, i) => { const s = i ? 1 : -1; h.position.set(s * (isBad ? lerp(0.93, 0.98, pull) + 0.72 * k : 0.95 + 0.03 * test * Math.sin(t * 38)) , 2.6, 0); h.visible = isBad || u > rv0 + 0.08; });
-        good.scale.setScalar(1); rivet.visible = u > line.word('close') - 0.03; rivet.position.z = lerp(3, 0, seat); head.scale.setScalar(lerp(0.7, 1.25, ramp(u, rv0 - 0.01, rv0 + 0.02))); flat; const h1 = Math.max(0, 1 - Math.abs(u - rv0) * d / 0.16), h2 = 0; hammer.visible = !isBad && u > line.word('tiny') - 0.05 && u < rv0 + 0.08; hammer.position.set(0, 3.75, 1.1 + 1.9 * (1 - Math.max(h1, h2))); hammer.rotation.set(Math.PI / 2, 0, 0); good.position.x = 0.03 * test * Math.sin(t * 38);
+        good.scale.setScalar(1); rivet.visible = u > line.word('close') - 0.03; rivet.position.z = lerp(3, 0, seat); head.scale.setScalar(lerp(0.7, 1.25, ramp(u, rv0 - 0.01, rv0 + 0.02))); ends.forEach(({ f, s }) => { f.scale.set(lerp(0.3, 0.52, flat), lerp(0.2, 0.27, flat), lerp(0.2, 0.1, flat)); f.position.set(s * lerp(0.36, 0.16, flat), lerp(1.1, 1.15, flat), s * 0.085 * flat); }); /* round ends, beaten flat until one lies on the other */ const q = (u - rv0) * d, h1 = q < 0 ? clamp01(q / 0.42 + 1) ** 2 : 1 - ease(clamp01(q / 0.4)); hammer.visible = !isBad && h1 > 0.001; hammer.position.set(lerp(3.4, 0, h1), lerp(5.6, 3.75, h1), lerp(3.4, 1.12, h1)); hammer.rotation.set(Math.PI / 2 + 0.7 * (1 - h1), 0, 2.2, 'ZXY'); good.position.x = 0.03 * test * Math.sin(t * 38);
       },
-      notes: [note('Ends only touch', V(0, 4.0, 0.2), (l) => l.word('ends') - 0.03, (l) => l.word('opens') - 0.02), note('Open!', V(0, 4.0, 0.2), (l) => l.word('opens'), (l) => l.word('flatten') - 0.06, { kind: 'bad', free: true }), note('The rivet', V(0, 4.0, 0.4), (l) => l.word('rivet') + 0.05, 1, { kind: 'good' })],
-      hits: (l) => [[l.word('opens'), 'clang'], [l.word('rivet'), 'chisel']] },
+      notes: [note('Ends only touch', V(0, 4.0, 0.2), (l) => l.word('ends') - 0.03, (l) => l.word('blow') - 0.02), note('Open!', V(0, 4.0, 0.2), (l) => l.word('blow') + 0.02, (l) => l.word('flatten') - 0.02, { kind: 'bad', free: true }), note('The rivet', V(0, 4.0, 0.4), (l) => l.word('rivet') + 0.05, 1, { kind: 'good' })],
+      hits: (l) => [[l.word('blow'), 'clang'], [l.word('flatten') + 0.02, 'chisel'], [l.word('rivet'), 'chisel']] },
     padding: { group: T.g, radius: 9, cam: move(V(0.6, 4.0, 10.5), V(0, 1.7, 0), V(-0.4, 3.4, 9.6), V(0, 1.6, 0)),
       update(t, u, line, d) {
         // first the mail alone on the egg, then the padded coat between them
@@ -134,8 +134,9 @@ export function buildMail({ M, teller }) {
       notes: [note('One single ring', () => V(-0.2, 3.75, 0.3), (l) => l.word('single') - 0.03, (l) => l.word('bursts') - 0.02, { kind: 'bad' })],
       hits: (l) => [[l.word('bursts') - 0.01, 'clang']] },
     joke: S.shot({ update(t, u, line) {
-      const k = ramp(u, line.word('cold') - 0.14, line.word('cold') - 0.02), sh = 0.012 * k * Math.sin(t * 42); winter(t, k); Co.set(); sample.visible = false;
-      talk(S.P, t, { r: V(lerp(0.34, -0.14, k), lerp(1.0, 1.16, k) + sh, lerp(0.42, 0.34, k)), l: V(lerp(-0.34, 0.14, k), lerp(0.99, 1.06, k) - sh, lerp(0.42, 0.4, k)), lean: 0.12 * k }); S.P.root.position.set(sh, -0.04 * k, 0);
+      const k = ramp(u, line.word('cold') - 0.14, line.word('cold') - 0.02), sh = 0.012 * k * Math.sin(t * 42); winter(t, k); Co.set(); sample.visible = k < 0.05; const fold = 0.5 + 0.5 * Math.sin(t * 3.2), hy = 1.3 - 0.1 * fold; /* the piece of mail bends in his hands like cloth */
+      sample.position.set(0, hy - 0.12, 0.62); Sa.set((x, y) => [0, 0, 0.9 * Math.sin(t * 3.2 + y * 0.7) * (1 - (y + 3) / 6) + (0.05 + 0.22 * fold) * x * x * 0.5]);
+      talk(S.P, t, { r: V(lerp(0.2, -0.14, k), lerp(hy, 1.16, k) + sh, lerp(0.56, 0.34, k)), l: V(lerp(-0.2, 0.14, k), lerp(hy, 1.06, k) - sh, lerp(0.56, 0.4, k)), lean: 0.12 * k }); S.P.root.position.set(sh, -0.04 * k, 0);
     } }),
     end: S.end((t) => { winter(t, 0); Co.set(); sample.visible = false; S.P.root.position.set(0, 0, 0); }),
   };
