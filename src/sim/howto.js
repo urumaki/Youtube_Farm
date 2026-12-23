@@ -232,7 +232,7 @@ export const EPISODES = [
       { id: 'teller', say: ['You think it is the mortar. It is not. It is the shape.'], hold: 0.4 },
       { id: 'frame', say: ['First, we build a frame of wood, and we lay the stones on it.'], hold: 0.5 },
       { id: 'wedge', say: ['Each stone is a wedge, wider at the top. It wants to drop, but its neighbours are in the way.'], hold: 0.6 },
-      { id: 'early', say: ['My apprentice was in a hurry. One stone was missing, and he took the wood away.'], hold: 1.3 },
+      { id: 'early', say: ['My apprentice was in a hurry. One stone was missing, and he took the wood away.'], hold: 1.9 },
       { id: 'key', say: ['That stone goes in the middle: the keystone. Now the ring is closed.'], hold: 0.6 },
       { id: 'strike', say: ['Then comes the scary part. We take the wood away. It settles a little, and it stands.'], hold: 1 },
       { id: 'push', say: ['But the weight still pushes, down and out, on both sides. So we need thick walls, or a stone arm outside to push back.'], hold: 0.7 },
