@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
-import { V, lerp, span, ramp, during, mesh, group, std, move, workshop, bigTable, makeTeller, talk, note } from './kit.js';
+import { V, lerp, span, ramp, during, mesh, group, std, move, workshop, bigTable, bigFist, makeTeller, talk, note } from './kit.js';
 
 const R = 1.25, T = 0.2; // a coin on the big table: its radius and thickness
 const BT = 0.4; // the cutting board's top
@@ -91,6 +91,8 @@ export function buildCoins({ M, teller }) {
 
   const sc = set('scales'), S = scales(M, brass, sc), s1 = coin(gold, S.pans[0].g), s2 = coin(fakeGold, S.pans[1].g);
   for (const c of [s1, s2]) c.scale.setScalar(0.72);
+  const grip = group(sc); bigFist(M, '#2f5fa8', grip, V(0, 0, 0), V(2.6, 2.3, -0.9), 1); // the merchant's hand on the end of the beam: it holds the scales level until both coins lie on them
+  grip.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.42); } }); // so near the lamp it would burn out
 
   // a coin whose edge is cut off in four chords; the shears stay on the right and the coin turns to them
   const clip = set('clip'), CH = 0.9, cutCoin = group(clip, -0.35, 1.6, 0), disc = group(cutCoin), slivers = [];
@@ -203,25 +205,25 @@ export function buildCoins({ M, teller }) {
     },
     scales: {
       group: table.g, radius: 9, cam: (u) => { const a = move(V(1.2, 5.6, 18), V(0, 2.5, 0), V(-0.3, 6.4, 15.2), V(0, 2.4, 0))(u); return a; },
-      update(t, u, line, d) { // the left coin pulls its pan down; the right one comes, the beam nearly levels, and goes back up
+      update(t, u, line, d) { // held level while the two coins are put on; the hand lets go, and the right pan goes up
         show('scales', t);
-        const g = line.word('and'), a = ramp(u, 0.02, 0.12), b = ramp(u, g - 0.16, g - 0.04), s = (u - g + 0.04) * d, down = ramp(u, 0.11, 0.2);
-        S.tip(0.4 * down + 0.05 * Math.sin((u - 0.2) * d * 6) * ramp(u, 0.18, 0.21) * Math.exp(-Math.max(0, u - 0.2) * d * 1.6) - (s > 0 ? 0.2 * (1 - Math.exp(-6 * s)) + 0.14 * Math.sin(Math.min(Math.PI * 2, s * 4.6)) * Math.exp(-1.5 * s) * ramp(s, 0, 0.12) : 0));
+        const go = line.word('goes') - 0.02, a = ramp(u, 0.02, 0.14), b = ramp(u, 0.2, 0.34), s = Math.max(0, u - go) * d, away = ramp(u, go - 0.02, go + 0.1);
+        S.tip(0.36 * (1 - Math.exp(-3.2 * s) * Math.cos(3.6 * s))); grip.visible = away < 1; grip.position.set(2.05 + 2.2 * away, 4.42 + 2.4 * away, 0.1 - 0.4 * away);
         // in from the front, between the two front chains, and down onto the pan
         [[s1, a], [s2, b]].forEach(([c, k]) => { const q = 1 - k; c.visible = k > 0; c.position.set(0, -2.12 + 0.3 * Math.min(1, q * 6) + 4.5 * q * q * q, 6.5 * q); });
         s1.rotation.y = 0.3; s2.rotation.y = -0.3;
       },
-      notes: [note('Left', () => pan(0), 0.18, (l) => l.word('right') + 0.06), note('Right', () => pan(1), (l) => l.word('and') - 0.04, (l) => l.word('right') + 0.06), note('Gold', () => pan(0), (l) => l.word('right') + 0.06, 1, { kind: 'good' }), note('Too light: fake!', () => pan(1), (l) => l.word('too'), 1, { kind: 'bad' })],
-      hits: (l) => [[0.12, 'coins'], [l.word('and') - 0.04, 'coins'], [l.word('and') + 0.16, 'chisel']],
+      notes: [note('Left', () => pan(0), 0.16, (l) => l.word('goes') + 0.02), note('Right', () => pan(1), 0.36, (l) => l.word('too') - 0.02), note('Gold', () => pan(0), (l) => l.word('goes') + 0.06, 1, { kind: 'good' }), note('Too light: fake!', () => pan(1), (l) => l.word('too'), 1, { kind: 'bad' })],
+      hits: (l) => [[0.13, 'coins'], [0.33, 'coins'], [l.word('goes') + 0.02, 'chisel']],
     },
     clip: {
-      group: table.g, radius: 7, cam: move(V(1.0, 4.6, 10.0), V(0.1, 0.62, 0.3), V(0.3, 4.3, 9.0), V(0.05, 0.55, 0.4)),
-      update(t, u, line) { // a coin clipped four times; then the two of the riddle roll in, whole
+      group: table.g, radius: 7, cam(u) { const b = this.line.word('but') - 0.03; return u < b ? move(V(1.0, 4.6, 10.0), V(0.1, 0.62, 0.3), V(0.4, 4.35, 9.2), V(0.05, 0.55, 0.4))(u / b) : move(V(-0.8, 2.8, 9.9), V(0, 1.1, 0.2), V(-0.1, 2.6, 9.1), V(0, 1.1, 0.2))((u - b) / (1 - b)); }, // a cut to the two of the riddle
+      update(t, u, line) { // a coin clipped four times; then the two of the riddle, whole, turn to us
         show('clip', t);
-        const but = line.word('but'), two = u >= but - 0.12, gone = ramp(u, but - 0.12, but + 0.02);
-        cutCoin.visible = gone < 1; cutCoin.position.set(-0.35, 1.6 + 5 * gone * gone, -1.5 * gone); // lifted out, its shavings swept off the table toward us
-        rollIn(t, two, 1 - ramp(u, but - 0.12, but + 0.05));
-        if (gone >= 1) { heap.forEach(({ m }) => { m.visible = false; }); return; }
+        const but = line.word('but'), two = u >= but - 0.03;
+        cutCoin.visible = !two;
+        rollIn(t, two, 0.07 * (1 - ramp(u, but - 0.03, but + 0.1)));
+        if (two) { heap.forEach(({ m }) => { m.visible = false; }); return; }
         const k = span(u, 0.1, but - 0.11) * 4, i = Math.min(3, Math.floor(k)), f = k >= 4 ? 1 : k - i; // cut i: close 0..0.35, the sliver falls, then the coin turns
         disc.rotation.y = -(i + (i < 3 ? ramp(f, 0.6, 0.95) : 0)) * (Math.PI / 2);
         const open = u < 0.1 ? 0.42 : 0.42 * (1 - ramp(f, 0.05, 0.3)) + 0.42 * ramp(f, 0.4, 0.7);
@@ -230,7 +232,7 @@ export function buildCoins({ M, teller }) {
         slivers.forEach(({ p }, j) => {
           const fall = k >= 4 || j < i ? 1 : j === i ? span(f, 0.3, 0.62) : 0, { m, to, q } = heap[j];
           p.visible = !fall; m.visible = fall > 0;
-          m.position.lerpVectors(cutAt, to, fall); m.position.z += 0.4 * Math.sin(Math.PI * fall); m.position.y = lerp(cutAt.y, to.y, fall * fall); m.position.z += 7 * gone * gone;
+          m.position.lerpVectors(cutAt, to, fall); m.position.z += 0.4 * Math.sin(Math.PI * fall); m.position.y = lerp(cutAt.y, to.y, fall * fall);
           m.quaternion.slerpQuaternions(cutCoin.quaternion, q, fall);
         });
       },
