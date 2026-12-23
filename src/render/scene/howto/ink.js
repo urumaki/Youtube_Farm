@@ -124,7 +124,7 @@ export function buildInk({ M, teller }) {
   // ---- the writing room: an open book on a stand, the ink, a quill
   const S = tellerSet(M, teller, { dress(b, Z) { for (let i = 0; i < 9; i++) b.add(['clothRed', 'clothBlue', 'woodDark', 'clay'][i % 4], boxGeo(0.09, 0.28 + 0.04 * (i % 3), 0.2), 0.34 + i * 0.12, 1.73, Z + 0.18); b.add('woodDark', boxGeo(0.9, 1.5, 0.35), -1.35, 0.75, Z + 0.25); } });
   const leaf = sheet(400, 520, (c, w, h) => { c.fillStyle = '#ead9b2'; c.fillRect(0, 0, w, h); c.fillStyle = '#a02a1c'; c.font = `700 120px ${FONT}`; c.fillText('W', 40, 140); c.fillStyle = INK; for (let y = 60; y < h - 40; y += 34) { const x0 = y < 160 ? 190 : 40; for (let x = x0, i = 0; x < w - 50; i++) { const l = 22 + 40 * rand01('line', y, i); c.fillRect(x, y, Math.min(l, w - 40 - x), 10); x += l + 12; } } }, { color: '#8a8076' });
-  const pg = mesh(boxGeo(0.4, 0.52, 0.012), std('#8a7d62', { roughness: 0.95 }), S.g, -0.42, S.top + 0.26, 0.72); pg.rotation.set(-0.35, 0.25, 0); mesh(new THREE.PlaneGeometry(0.4, 0.52), leaf.mat, pg, 0, 0, 0.0065).castShadow = false;
+  const pg = mesh(boxGeo(0.4, 0.52, 0.012), std('#8a7d62', { roughness: 0.95 }), S.g, -0.42, S.top + 0.26, 0.72); pg.rotation.set(-0.35, 0.25, 0); mesh(new THREE.PlaneGeometry(0.4, 0.52), leaf.mat, pg, 0, 0, 0.0065).castShadow = false; mesh(boxGeo(0.46, 0.03, 0.07), M.wood, pg, 0, -0.262, 0.012); mesh(boxGeo(0.46, 0.05, 0.012), M.wood, pg, 0, -0.25, 0.042); mesh(boxGeo(0.44, 0.44, 0.016), M.woodDark, pg, 0, -0.04, -0.016); /* its stand */
   const w4 = wasp(pg); w4.g.scale.setScalar(0.085);
   mesh(cylGeo(0.05, 0.06, 0.09, 14), std('#3a2a20', { roughness: 0.4 }), S.g, 0.5, S.top + 0.045, 0.72);
   const mini = quill(S.g); mini.scale.setScalar(0.085); mini.position.set(0.5, S.top + 0.05, 0.72);
@@ -136,7 +136,7 @@ export function buildInk({ M, teller }) {
   const LINE1 = ['A wasp made', 110, 360, 150], LINE2 = ['my ink.', 110, 610, 150], BAD = ['A wise wosp', 110, 400, 150], FIX = ['a', 0, 400, 150];
   return {
     ask: { flash: [{ of: 'joke', at: () => 0.06, before: 0, lasts: 1.2 }, { of: 'iron', at: () => 0.42, before: 0.3, tilt: 0.75 }] }, // the wasp writes; then the black,
-    teller: S.shot({ update(t, u, line) { const go = ramp(u, 0.08, 0.9); w4.g.visible = true; w4.g.position.set(lerp(-0.1, 0.09, go), lerp(-0.17, 0.12, go), 0.035); w4.g.rotation.set(Math.PI / 2, 0.95 + 0.25 * Math.sin(t * 3), 0); w4.walk(t * 22); w4.wings(0.1 + 0.3 * Math.abs(Math.sin(t * 40)) * during(u, line.word('gives'), 1.1, 0.04)); /* she walks up the page */ const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.17, p), lerp(1.0, 1.36, p), lerp(0.42, 0.62, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
+    teller: S.shot({ update(t, u, line) { const go = ramp(u, 0.08, 0.9); w4.g.visible = true; w4.g.position.set(lerp(-0.1, 0.09, go), lerp(-0.17, 0.12, go), 0.035); w4.g.rotation.set(Math.PI / 2, 0.95 + 0.25 * Math.sin(t * 3), 0); w4.walk(t * 22); w4.wings(0.1 + 0.3 * Math.abs(Math.sin(t * 40)) * during(u, line.word('gives'), 1.1, 0.04)); /* she walks up the page */ const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.215, p), lerp(1.0, S.top + 0.35, p), lerp(0.42, 0.63, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
     gall: {
       group: T.g, radius: 8, cam: move(V(0.4, 4.6, 9.8), V(-0.2, 3.0, 0), V(-0.4, 3.9, 7.6), V(-0.4, 2.9, 0)),
       update(t, u) {
@@ -199,16 +199,16 @@ export function buildInk({ M, teller }) {
       update(t, u, line, d) {
         T.show('knife', t);
         // "wosp": the o is scraped off the skin, and an a goes in its place
-        const X0 = BAD[1] + wide('A wise w', 150), X1 = BAD[1] + wide('A wise wo', 150), aw = wide('a', 150), AX = (X0 + X1 - aw) / 2, w = span(u, 0.02, 0.2), sc = span(u, 0.46, 0.7), fix = span(u, 0.79, 0.9);
+        const X0 = BAD[1] + wide('A wise w', 150), X1 = BAD[1] + wide('A wise wo', 150), aw = wide('a', 150), AX = (X0 + X1 - aw) / 2, w = span(u, 0.02, 0.2), s0 = line.word('animal') - 0.02, s1 = line.word('away') + 0.04, sc = span(u, s0, s1), pen = s1 + 0.45 / d, fix = span(u, pen, pen + 0.5 / d);
         PG2.set([BAD, [FIX[0], AX, FIX[2], FIX[3]]], [w, sc >= 1 ? fix : 0], [X0, X1, 268, 408, sc]);
-        const rub = Math.sin(t * 15), on = during(u, line.word('other') - 0.05, 0.76, 0.06);
+        const rub = Math.sin(t * 15), on = during(u, line.word('other') - 0.05, s1 + 0.4 / d, 0.05);
         kn.visible = on > 0; kn.position.copy(PG2.at(lerp(X0 + 15, X1 - 15, 0.5 + 0.35 * Math.sin(t * 5)), 338 + (sc > 0 && sc < 1 ? 50 * rub : 0), 0.05 + 2.6 * (1 - on))); kn.rotation.set(0.85, 0, 0.75);
         flecks.forEach(({ m, a, b, c }) => { const f = (t * 0.9 + c) % 1; m.visible = sc > 0 && sc < 1; m.position.copy(PG2.at(lerp(X0, X1, a), 380, 0.1)).add(V((a - 0.5) * 1.4 * f, 0.5 * f - 2.4 * f * f, 0.5 * b * f + 0.1)); m.rotation.set(f * 9, f * 5, 0); });
         if (fix > 0) penAt(PG2, Q2, [0, AX, FIX[2], FIX[3]], aw, fix, t * (fix < 1 ? 1 : 0)); else penAt(PG2, Q2, BAD, 1030, w, t * (w < 1 ? 1 : 0));
-        Q2.visible = u < 0.31 || u > 0.71; Q2.position.z += 2.6 * Math.max(ramp(u, 0.22, 0.31) * (u < 0.6 ? 1 : 0), u > 0.6 ? 1 - ramp(u, 0.72, 0.79) + 0.35 * ramp(u, 0.92, 1) : 0);
+        Q2.visible = u < 0.31 || u > s1; Q2.position.z += 2.6 * Math.max(ramp(u, 0.22, 0.31) * (u < s0 ? 1 : 0), u > s1 ? 1 - ramp(u, s1 + 0.05 / d, pen) + 0.35 * ramp(u, pen + 0.6 / d, 1) : 0);
       },
-      notes: [note('Oops', () => PG2.g.localToWorld(PG2.at(848, 250, 0.1)), 0.21, 0.46, { kind: 'bad' }), note('Scraped off the skin', () => PG2.g.localToWorld(PG2.at(848, 440, 0.1)), 0.54, 0.8, { kind: 'good', down: true })],
-      hits: () => [0.47, 0.52, 0.57, 0.62, 0.67].map((x) => [x, 'chisel']),
+      notes: [note('Oops', () => PG2.g.localToWorld(PG2.at(848, 250, 0.1)), 0.21, (l) => l.word('animal') - 0.02, { kind: 'bad' }), note('Scraped off the skin', () => PG2.g.localToWorld(PG2.at(848, 440, 0.1)), (l) => l.word('scrape') - 0.02, 1, { kind: 'good', down: true })],
+      hits: (l) => [0.02, 0.22, 0.42, 0.62, 0.82].map((k) => [lerp(l.word('animal') - 0.02, l.word('away') + 0.04, k), 'chisel']),
     },
     joke: {
       group: T.g, radius: 8, name: null, cam: desk,

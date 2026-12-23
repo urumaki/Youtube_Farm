@@ -276,7 +276,7 @@ export const EPISODES = [
       { id: 'crush', say: ['I crush the galls, and soak them in water or wine. The juice is brown and very bitter.'], hold: 0.5 },
       { id: 'iron', say: ['Then I add a pinch of iron salt. Watch. Black!'], hold: 0.9 },
       { id: 'gum', say: ['A little gum from a tree, and it flows from the pen and stays on the page.'], hold: 0.5 },
-      { id: 'knife', say: ['And if I make a mistake? The knife in my other hand. The page is animal skin, so I scrape it away.'], hold: 0.7 },
+      { id: 'knife', say: ['And if I make a mistake? The knife in my other hand. The page is animal skin, so I scrape it away.'], hold: 1.5 },
       { id: 'joke', say: ['So be kind to wasps. They have beautiful handwriting.'], hold: 1.4 },
     ] },
   { id: 'mill', jobs: ['miller'], draft: true, title: 'How did a windmill turn to face the wind?',
