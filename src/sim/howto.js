@@ -134,7 +134,7 @@ export const EPISODES = [
       { id: 'ask', say: ['Why does a woodpecker never get a headache?'], hold: 0.5 },
       { id: 'teller', say: ['I hit this tree all day, and my head hurts. He hits it with his face.'], hold: 0.4 },
       { id: 'fast', say: ['Up to twenty times in one second. Watch it slowly. The neck pulls back, and the whole body throws the beak.'], hold: 0.7 },
-      { id: 'cushion', say: ['People said there is a cushion in its head. But a cushion makes a bad hammer. The skull is stiff, and it wastes nothing.'], hold: 0.7 },
+      { id: 'cushion', say: ['People say there is a cushion in its head. But a cushion makes a bad hammer. The skull is stiff, and it wastes nothing.'], hold: 0.7 },
       { id: 'brain', say: ['The secret is smaller. Its brain weighs almost nothing. A small, light thing can take a much harder stop.'], hold: 0.8 },
       { id: 'eye', say: ['Just before each blow, it shuts its eyes. So no splinters get in.'], hold: 0.7 },
       { id: 'tongue', say: ['And now the strange part. Its tongue is so long that it goes round the back of its skull.'], hold: 0.9 },

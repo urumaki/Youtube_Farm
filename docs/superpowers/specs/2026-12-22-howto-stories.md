@@ -249,7 +249,7 @@ Sources: [Garderobe](https://en.wikipedia.org/wiki/Garderobe), [World History](h
 - `ask` Why does a woodpecker never get a headache?
 - `teller` I hit this tree all day, and my head hurts. He hits it with his face.
 - `fast` Up to twenty times in one second. Watch it slowly. The neck pulls back, and the whole body throws the beak.
-- `cushion` People said there is a cushion in its head. But a cushion makes a bad hammer. The skull is stiff, and it wastes nothing.
+- `cushion` People say there is a cushion in its head. But a cushion makes a bad hammer. The skull is stiff, and it wastes nothing.
 - `brain` The secret is smaller. Its brain weighs almost nothing. A small, light thing can take a much harder stop.
 - `eye` Just before each blow, it shuts its eyes. So no splinters get in.
 - `tongue` And now the strange part. Its tongue is so long that it goes round the back of its skull.
