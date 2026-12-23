@@ -7,7 +7,7 @@ import { reach } from '../stories/masterpiece.js';
 import { falcon, falconHead, dove } from './raptor.js';
 import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, wood, streams, puffs, burst, featherGeo, makeTeller, talk, note } from './kit.js';
 
-const STRIKE = 0.9; // the share of the shot `turn` at which the falcon hits
+const STRIKE = 0.85; // the share of the shot `turn` at which the falcon hits
 
 export function buildFalcon({ M, teller }) {
   const sky = new THREE.Group();
@@ -50,14 +50,14 @@ export function buildFalcon({ M, teller }) {
     F.g.updateMatrixWorld(true);
     return sky.worldToLocal(F.head.getWorldPosition(V()));
   };
-  hood.scale.setScalar(0.92);
+  hood.scale.setScalar(0.89);
   const cap = (at) => { hood.position.copy(at).add(V(0, 0.008, 0.002)); hood.rotation.set(0, 0.35, 0); };
   // the way the pigeon goes, and the camera beside it
-  const track = (w) => V(1.75 * Math.sin((w - STRIKE - 0.02) * 13) * during(w, 0.44, 1.2, 0.14), HI - 0.25 + 0.35 * Math.sin(w * 5.1), 2.2), chase = move(V(3.2, HI + 5.2, 12.8), V(0, HI + 0.55, 0), V(2.0, HI + 4.0, 11.4), V(0, HI + 0.6, 0), 44);
-  const FIST = V(-0.4, 1.02, 0.4), out = { group: sky, indoor: 0, phase: 0.25, radius: 6 }, near = move(V(0.25, 1.6, 4.5), V(-0.05, 1.25, 0), V(0.1, 1.55, 3.95), V(-0.05, 1.27, 0), 40);
-  const tag = () => V(0.05, 2.02, 0), base = (B) => { B.legs.rotation.x = 0; B.head.rotation.set(0, 0, 0); };
+  const track = (w) => V(Math.sin((w - STRIKE - 0.02) * 13) * (0.8 * during(w, 0.04, 1.2, 0.1) + 0.95 * during(w, 0.42, 1.2, 0.14)), HI - 0.25 + 0.35 * Math.sin(w * 5.1), 2.2), chase = move(V(3.2, HI + 5.2, 12.8), V(0, HI + 0.55, 0), V(2.0, HI + 4.0, 11.4), V(0, HI + 0.6, 0), 44);
+  const FIST = V(-0.42, 0.84, 0.42), out = { group: sky, indoor: 0, phase: 0.25, radius: 6 }, near = move(V(0.25, 1.6, 4.5), V(-0.05, 1.25, 0), V(0.1, 1.55, 3.95), V(-0.05, 1.27, 0), 40);
+  const tag = () => V(0.05, 2.02, 0), base = (B) => { B.legs.visible = true; B.legs.rotation.x = 0; B.head.rotation.set(0, 0, 0); };
   // head down in the air, seen from the side `ry`; the wings sweep back and close as `fold` goes from 0 to 1
-  const stoop = (t, fold, ry) => { base(F); F.tuck(1); fly(F, V(0.05 * Math.sin(t * 3), HI + 0.05 * Math.sin(t * 5), 0), 1.25, ry, Math.PI / 2 - 0.35 * (1 - fold), 0.05 * Math.sin(t * 2.2), 0, 0); F.close(0.15 + 0.12 * Math.sin(t * 6) * (1 - fold), fold); };
+  const stoop = (t, fold, ry) => { base(F); F.tuck(1); fly(F, V(0.05 * Math.sin(t * 3), HI + 0.05 * Math.sin(t * 5), 0), 1.25, ry, Math.PI / 2 - 0.35 * (1 - fold), 0.05 * Math.sin(t * 2.2), 0, 0); F.close(lerp(0.15 + 0.12 * Math.sin(t * 6), -0.12, fold), fold); F.legs.visible = fold < 0.4; /* the feet lie hidden in the feathers under the tail */ };
 
   const beside = (u) => { const c = chase(u), x = 0.4 * track(Math.min(u, STRIKE + 0.02)).x; return { pos: c.pos.clone().add(V(x, 0, 0)), look: c.look.clone().add(V(x, -0.5, 0)), fov: c.fov }; };
   return {
@@ -77,7 +77,7 @@ export function buildFalcon({ M, teller }) {
     fold: {
       ...out, radius: 5, cam: move(V(2.6, HI + 1.1, 9.4), V(0, HI - 0.6, 0), V(1.0, HI, 8.0), V(0, HI - 0.6, 0), 42),
       update(t, u) { show(F.g, drop); const f = ramp(u, 0.06, 0.26); land.position.y = -90 + 30 * u; stoop(t, f, 2.45); smooth.at(t, 0.9, ramp(u, 0.36, 0.5)); rush.at(t, 0.8, 0); cloudsAt(t, [V(-7, HI - 14 + 34 * ((t * 0.32) % 1), -16), V(8, HI - 14 + 34 * ((t * 0.32 + 0.5) % 1), -20)]); },
-      notes: [note('Wings shut', V(0.35, HI + 0.35, 0.5), 0.27, 0.6), note('A drop in the air', V(-0.3, HI + 2.7, 0.3), 0.64, 1, { kind: 'good', free: true })],
+      notes: [note('Wings folded', V(0.35, HI + 0.35, 0.5), 0.27, 0.6), note('A drop in the air', V(0, HI + 3.3, 0.3), 0.64, 1, { kind: 'good', free: true })],
     },
     speed: {
       ...out, radius: 5, cam: (u) => { const k = ease(u), j = 0.03; return { pos: V(lerp(-2.4, -1.6, k) + j * Math.sin(u * 190), HI + lerp(6.6, 5.8, k) + j * Math.sin(u * 230), lerp(6.6, 5.6, k)), look: V(0, HI - 0.6, 0), fov: 50 }; }, // from above: the land comes up to meet it
@@ -95,9 +95,9 @@ export function buildFalcon({ M, teller }) {
         // both fly toward us; the falcon comes down on the pigeon from far behind, takes the same bends, and its feet strike the pigeon's back
         show(F.g, PG.g, wake); base(F); base(PG); PG.tuck(1);
         const path = track, bend = (w) => ((path(w + 0.01).x - path(w - 0.01).x) / 0.02) * 0.05;
-        const far = ramp(u, 0, 0.7), last = span(u, STRIKE - 0.17, STRIKE) ** 1.6, off = V(lerp(-2.6 + 2.4 * Math.sin(u * 11), 0, far), lerp(2.0, 1.45, far), lerp(-15, -4.2, u / STRIKE)).lerp(V(0, 1.0, -0.1), last);
+        const far = ramp(u, 0, 0.7), last = span(u, STRIKE - 0.17, STRIKE) ** 1.6, off = V(lerp(-2.6 + 2.4 * Math.sin(u * 11), 0, far), lerp(1.7, 1.35, far), lerp(-9, -3.6, u / STRIKE)).lerp(V(0, 1.22, -0.3), last);
         const s = (u - STRIKE) * d * 0.6, hit = s > 0, k = Math.min(u, STRIKE), fp = path(lerp(k - 0.03, k, last)).add(off), turn = lerp(2.6 * 11 * Math.cos(u * 11) * 0.03, bend(k - 0.03), far);
-        land.position.z = 110 - 170 * u;
+        land.position.z = 190 - 260 * u;
         if (!hit) fly(PG, path(u), 0.72, bend(u) * 0.9, 0.05, -bend(u) * 1.7, lerp(0.15 + 0.62 * Math.sin(t * 13), -0.35, ramp(u, STRIKE - 0.05, STRIKE - 0.01)), 0); // its wings are down when the feet arrive
         else { fly(PG, path(STRIKE).add(V(0.5 * s, -0.8 * s - 2.6 * s * s, 0.6 * s)), 0.72, bend(STRIKE) * 0.9 + 1.5 * s, 0.2 + 2.6 * s, 3.4 * s, lerp(-0.35, 0.95 + 0.12 * Math.sin(t * 9), ramp(s, 0, 0.3)), 0.3 * ramp(s, 0, 0.3)); PG.head.rotation.x = 0.7 * ramp(s, 0, 0.25); } // it tumbles, its wings limp
         const grab = ramp(u, STRIKE - 0.09, STRIKE - 0.02); F.tuck(1 - grab); F.legs.rotation.x = -0.5 * grab;
@@ -107,7 +107,7 @@ export function buildFalcon({ M, teller }) {
         HIT.copy(path(STRIKE)).add(V(0, 0.3, -0.1)); plume.at(hit ? s : -1); down.at(hit ? s : -1);
         cloudsAt(t, [V(-10, HI + 6, -34 - 3 * t), V(10, HI + 4, -40 - 3 * t), V(2, HI + 12, -44 - 3 * t)]);
       },
-      notes: [note('Hard turns', () => F.g.position.clone().add(V(0.4, 0.5, 0)), (l) => l.word('harder') - 0.02, (l) => l.word('pigeon') - 0.03), note('It dodges', () => PG.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('pigeon'), (l) => l.word('falcon') - 0.02), note('It follows', () => F.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('falcon'), STRIKE, { kind: 'good' })],
+      notes: [note('Hard turns', () => F.g.position.clone().add(V(0.4, 0.5, 0)), (l) => l.word('sharper') - 0.02, (l) => l.word('pigeon') - 0.03), note('It dodges', () => PG.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('pigeon'), (l) => l.word('falcon') - 0.02), note('It follows', () => F.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('falcon'), STRIKE, { kind: 'good' })],
       hits: () => [[STRIKE, 'thud']],
     },
     hood: {
@@ -125,12 +125,12 @@ export function buildFalcon({ M, teller }) {
     joke: {
       ...out, name: tag, cam: near,
       update(t, u) {
-        show(F.g, P.root, glove, meat); P.root.position.set(0, 0, 0);
+        show(F.g, P.root, glove, meat, hood); hood.position.set(0.3, 0.78, 0.27); hood.rotation.set(0.3, 0.5, 0); /* the hood hangs at the belt again */ P.root.position.set(0, 0, 0);
         const give = ramp(u, 0.28, 0.44), eat = u > 0.5, back = ramp(u, 0.54, 0.66);
         talk(P, t, { l: FIST, r: V(0.36, 1.0, 0.4) });
         const h = onFist(t, FIST, 0); F.head.rotation.x = 1.05 + 0.35 * during(u, 0.44, 0.54, 0.03) + (eat ? 0.12 * Math.max(0, Math.sin(t * 12)) * (1 - ramp(u, 0.8, 0.9)) : 0);
         const beak = h.clone().add(V(0.046, -0.03, 0.126)), hand = V(0.34, 1.02, 0.46).lerp(beak.clone().add(V(0.115, -0.03, 0.03)), give).lerp(V(0.36, 1.16, 0.44), back), gone = ramp(u, 0.52, 0.82);
-        reach(P, 'r', hand); meat.visible = gone < 0.98; meat.position.copy(hand).add(V(-0.07, 0.018, 0)).lerp(beak, gone > 0 ? 1 : 0); meat.rotation.set(0, Math.PI / 2, 0.2); meat.scale.setScalar(1 - gone);
+        reach(P, 'r', hand); meat.visible = gone < 0.98; meat.position.copy(hand).add(V(-0.07, 0.018, 0)).lerp(beak.clone().add(V(0, -0.035, 0.01)), gone > 0 ? 1 : 0); meat.rotation.set(gone > 0 ? Math.PI / 2 : 0, gone > 0 ? 0 : Math.PI / 2, gone > 0 ? 0 : 0.2); /* it hangs from the beak */ meat.scale.setScalar(1 - gone);
       },
     },
     end: { ...out, name: null, cam: (u) => { const c = near(u); return { ...c, look: c.look.clone().add(V(0, -0.35, 0)) }; }, // the pair above the card

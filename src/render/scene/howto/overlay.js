@@ -7,7 +7,7 @@ import { JOBS } from '../../../sim/tiers.js';
 const W = 1080, H = 1920, SW = W - SAFE.left - SAFE.right;
 const OWN = `
 #ov .ask{position:absolute;left:-200px;right:-200px;top:-400px;padding:470px 200px 210px;background:linear-gradient(rgba(10,6,3,.62),rgba(10,6,3,.5) 62%,rgba(10,6,3,0));paint-order:stroke fill;-webkit-text-stroke:10px #1c0f06;text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:78px;line-height:1.1;color:#ffd35a;text-shadow:0 5px 0 #4a3208,0 0 26px rgba(0,0,0,.9),0 10px 30px rgba(0,0,0,.8)}
-#ov .cta{top:560px;padding:100px 0;background:radial-gradient(closest-side,rgba(10,6,3,.66),rgba(10,6,3,.5) 55%,rgba(10,6,3,0))}
+#ov .cta{top:560px;left:-200px;right:-200px;padding:100px 0;background:linear-gradient(rgba(10,6,3,0),rgba(10,6,3,.5) 26%,rgba(10,6,3,.5) 74%,rgba(10,6,3,0))}
 #ov .note{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:'Cinzel',serif;font-weight:700;font-size:46px;color:#fff4d6;padding:6px 20px 9px;border-radius:14px;background:rgba(18,12,6,.72);border:2px solid rgba(227,178,60,.85)}
 #ov .note.bad{color:#ffb3a1;border-color:#d2563c}
 #ov .note.good{color:#c9f2b0;border-color:#79b851}
