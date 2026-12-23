@@ -257,7 +257,7 @@ export const EPISODES = [
       { id: 'flower', say: ['She drinks it with her long tongue, and carries it home in a second stomach, made only for that.'], hold: 0.7 },
       { id: 'pass', say: ['At home, she gives it to another bee. From mouth to mouth. And something in their spit begins to change the sugar.'], hold: 0.7 },
       { id: 'fan', say: ['Then they spread it in the comb, and they all beat their wings. The wind dries it. Hour after hour.'], hold: 0.8 },
-      { id: 'thick', say: ['The flower\'s juice is mostly water. Honey has very little. So nothing can live in it, and it does not go bad.'], hold: 0.7 },
+      { id: 'thick', say: ['The flower\'s juice is mostly water. Honey has very little. So nothing can grow in it, and it does not go bad.'], hold: 0.7 },
       { id: 'cap', say: ['When it is thick enough, they close the little room with a lid of wax. Food for the winter.'], hold: 0.8 },
       { id: 'one', say: ['And one bee, in her whole life? She makes about one small drop of it. Less than a spoon.'], hold: 0.9 },
       { id: 'joke', say: ['So I say thank you before I take it. And then I run.'], hold: 1.5 },
