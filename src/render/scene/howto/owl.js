@@ -158,7 +158,7 @@ export function buildOwl({ M, teller }) {
   const glide = (t) => 0.16 + 0.1 * Math.sin(t * 1.6);
 
   return {
-    ask: { flash: { of: 'swoop', at: () => 0.66, before: 2.4, tilt: 0.62 } },
+    ask: { flash: { of: 'swoop', at: () => 0.6, before: 2.4, cam: move(V(1.25, 1.3, 5.2), V(0.1, 1.5, 0), V(0.95, 1.2, 4.9), V(0.15, 1.1, 0.5), 48) } },
     teller: {
       ...N1, radius: 5, name: tag, cam: move(V(0.3, 1.55, 4.4), V(0, 1.2, 0), V(0.1, 1.5, 3.9), V(0, 1.22, 0), 40),
       update(t, u) {
@@ -167,11 +167,11 @@ export function buildOwl({ M, teller }) {
         P.root.position.set(0, 0, 0);
         const ear = ramp(u, 0.35, 0.5);
         talk(P, t, { r: V(lerp(0.4, 0.3, ear), lerp(0.75, 1.62, ear), lerp(0.25, 0.1, ear)), l: V(-0.4, 0.78, 0.24), turn: 0.15 * ear });
-        fly(V(lerp(2.3, -2.3, span(u, 0.2, 0.95)), 2.95 - 0.12 * Math.sin(Math.PI * u), -1.5), 0.3, -Math.PI / 2, 0, glide(t));
+        fly(V(lerp(2.3, -2.3, span(u, 0.2, 0.95)), 2.58 - 0.08 * Math.sin(Math.PI * u), -1.5), 0.3, -Math.PI / 2, 0, glide(t));
       },
     },
     face: {
-      ...N1, radius: 7, cam: (u) => { const k = ease(u); return { pos: V(lerp(1.0, 0.5, k), By + lerp(1.3, 1.5, k), lerp(9.4, 7.8, k)), look: V(lerp(0.4, 0.34, k), By + lerp(-0.1, 0.05, k), 0.6), fov: 42 }; },
+      ...N1, radius: 7, cam(u) { const b = this.line(1) - 0.01; if (u > b) return move(V(0.35, By + 1.55, 5.0), V(0.2, By + 1.15, 0.7), V(0.5, By + 1.5, 7.8), V(0.34, By + 0.05, 0.6))(ramp(u, b + 0.45 * (1 - b), 1)); /* near the face for the ears, then back to the mouse */ const k = ease(u); return { pos: V(lerp(1.0, 0.5, k), By + lerp(1.3, 1.5, k), lerp(9.4, 7.8, k)), look: V(lerp(0.4, 0.34, k), By + lerp(-0.1, 0.05, k), 0.6), fov: 42 }; },
       update(t, u, line) {
         show(['owl', 'branch', 'mouse']);
         L.on(V(0, By + 0.8, 0), 11, 1.15);
@@ -219,7 +219,7 @@ export function buildOwl({ M, teller }) {
         return u < 0.17 ? { pos: mix(V(6.2, Wy + 3.8, 6.4), V(3.4, Wy + 2.0, 4.6), A), look: mix(V(0, Wy, 0.3), V(0.1, Wy + 0.1, 1.5), A), fov: 40 } : { pos: mix(V(2.4, Wy + 4.6, 7.6), V(6.4, Wy + 3.0, 6.4), B), look: mix(V(0.4, Wy + 0.4, 0.2), V(2.5, Wy + 0.2, 0.4), B), fov: 40 };
       },
       update(t, u) {
-        if (u < 0.17) { show(['owl']); W.position.x = lerp(-3, 0, u / 0.17); L.on(V(0, Wy, 0), 12, 1.2); fly(V(0, Wy, 0), 1, -Math.PI / 2, 0, 0.12); return; }
+        if (u < 0.17) { show(['owl']); W.position.x = lerp(-3, 0, u / 0.17); L.on(V(0, Wy, 0), 12, 1.2); fly(V(0, Wy, 0), 1, -Math.PI / 2, 0, 0.12); O.head.rotation.y = 1.75 * ramp(u, 0.01, 0.08); /* it looks back at us, as owls can */ return; }
         show(['wing']); L.on(V(1.2, Wy, 0), 13, 1.2); sway(t); thick.at(t, 0.3, 0); fine.at(t, 0.3, 1); },
       notes: [note('Velvet', V(0.6, Wy + 0.7, 1.2), 0.19, 0.46), note('Loose fringe', V(3.3, Wy + 0.2, 1.6), 0.5, 1, { down: true })],
     },
@@ -229,17 +229,17 @@ export function buildOwl({ M, teller }) {
         show(['owl', 'mouse', 'field']);
         L.on(V(0, 0.8, 0.8), 11, 1.15);
         // one long glide out of the open sky, the feet forward at the end; its shadow falls on the mouse, which dives into the hole by a hair
-        const k = span(u, 0, 0.74), run = span(u, 0.635, 0.735), land = span(u, 0.7, 0.86), dark = ramp(u, 0.46, 0.64) * (1 - ramp(u, 0.72, 0.84)), up = lerp(0.5 * ramp(k, 0.78, 1), 0.55, ramp(land, 0, 1));
+        const k = span(u, 0, 0.74), run = span(u, 0.7, 0.775), land = span(u, 0.7, 0.86), dark = ramp(u, 0.56, 0.69) * (1 - ramp(u, 0.72, 0.84)), up = lerp(0.5 * ramp(k, 0.78, 1), 0.55, ramp(land, 0, 1));
         const p = V(-1.0, 0, -5.0).lerp(V(0, 0, 1.3), ease(k)); p.y = lerp(lerp(2.9, 0.6, Math.pow(k, 1.6)), 0.385, ramp(land, 0.1, 0.8));
         const pitch = 0.18 * (1 - ramp(k, 0.7, 0.85)) - up, flap = lerp(glide(t), 0.75, ramp(k, 0.78, 0.96));
         O.g.position.copy(p); O.g.scale.setScalar(0.42); O.g.rotation.order = 'YXZ'; O.g.rotation.set(pitch, 0.2 * (1 - k), 0);
         O.close(flap, land); sit(up); O.legs.scale.setScalar(1);
         const look = lerp(lerp(0.1, 0.5, k), 0.1, ramp(u, 0.86, 0.92)); // at the hole, then at us
         O.head.rotation.set(-pitch + look, lerp(0, 0.75, ramp(u, 0.74, 0.8)) * (1 - ramp(u, 0.86, 0.92)), 0.75 * ramp(u, 0.89, 0.96));
-        shade.forEach((m, i) => { m.visible = dark > 0.01; m.material.opacity = 0.26 * dark; m.scale.setScalar(lerp(0.35, 1.05, ramp(u, 0.46, 0.7)) * (1 + 0.02 * i)); });
-        // the mouse: it nibbles, freezes in the shadow, runs round and into the black opening
+        shade.forEach((m, i) => { m.visible = dark > 0.01; m.material.opacity = 0.26 * dark; m.scale.setScalar(lerp(0.35, 1.05, ramp(u, 0.56, 0.72)) * (1 + 0.02 * i)); });
+        // the mouse: it hears nothing and nibbles until the claws are over it, runs round and into the black opening
         const a = V(0, 0, 1.65), c = V(0.12, 0, 2.12), e = V(0.98, 0, 1.42), at = (q) => a.clone().multiplyScalar((1 - q) ** 2).addScaledVector(c, 2 * q * (1 - q)).addScaledVector(e, q * q), m0 = at(run), m1 = at(Math.min(1, run + 0.05)).sub(at(Math.max(0, run - 0.05)));
-        const scare = ramp(u, 0.56, 0.6);
+        const scare = ramp(u, 0.68, 0.695);
         MS.g.visible = run < 0.92; MS.g.scale.setScalar(1.15 * (1 - 0.45 * ramp(run, 0.72, 0.92))); MS.g.position.copy(m0); MS.g.position.y = 0.05 * Math.abs(Math.sin(run * 14)); MS.g.rotation.set(0, run > 0 ? lerp(0.35, Math.atan2(m1.x, m1.z), ramp(run, 0, 0.15)) : 0.35, 0);
         MS.head.rotation.x = run > 0 ? 0 : lerp(0.35 + 0.2 * Math.sin(t * 14), -0.55, scare);
       },
