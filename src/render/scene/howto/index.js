@@ -26,7 +26,7 @@ const FPS = 30;
  */
 export function buildShots(howto, args) {
   const made = BUILD[howto.id]({ ...args, teller: howto.teller });
-  return howto.shots.map((s) => {
+  const shots = howto.shots.map((s) => {
     const shot = made[s.id];
     if (!shot) throw new Error(`episode ${howto.id} has no shot ${s.id}`);
     const share = (x) => (x - s.t0) / (s.t1 - s.t0), line = (k) => share(s.says[k][0]), plain = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
@@ -34,6 +34,18 @@ export function buildShots(howto, args) {
     line.word = (w, n = 0) => { const hit = s.says.flatMap((x) => x[2]).filter(([x]) => plain(x) === w)[n]; if (!hit) throw new Error(`episode ${howto.id}, shot ${s.id}: the voice never says "${w}"`); return share(hit[1]); };
     return { notes: [], phase: 0.15, indoor: 1, radius: 8, ...shot, ...s, line };
   });
+  return shots.map((s) => (s.flash ? flashOf(s, shots) : s));
+}
+
+/**
+ * An opening that shows the strongest moment of the story (owner 2026-12-23): `flash: { of, at, before }` plays a piece of the shot `of`, at its
+ * own speed, from `before` seconds ahead of its share `at(line)`, without its labels: the question stands over it.
+ */
+function flashOf(s, shots) {
+  const o = shots.find((x) => x.id === s.flash.of), d = o.t1 - o.t0, mine = s.t1 - s.t0, from = Math.max(0, Math.min(d - mine, s.flash.at(o.line) * d - s.flash.before)), share = (t) => Math.max(0, Math.min(1, (from + t) / d));
+  return { ...o, id: s.id, t0: s.t0, t1: s.t1, says: s.says, line: s.line, name: null, notes: [],
+    cam: (u) => o.cam(share(u * mine), from + u * mine), update: (t) => o.update(from + t, share(t), o.line, d),
+    hits: () => (o.hits?.(o.line, d) || []).map(([u, k]) => [(u * d - from) / mine, k]).filter(([u]) => u >= 0 && u < 0.97) };
 }
 
 /** Puts shot `s` in its place for time t of the video. */

@@ -69,8 +69,6 @@ export function buildInk({ M, teller }) {
     return g;
   };
   const SPOT = V(0.05, 2.52, 0.1);
-  const a0 = T.set('ask'); twig(a0); const w0 = wasp(a0), g0 = mesh(new THREE.SphereGeometry(0.4, 24, 18), gallM, a0, -1.35, 2.62, 0.12);
-  g0.castShadow = true;
   const a1 = T.set('gall'); twig(a1); const w1 = wasp(a1), egg = mesh(new THREE.SphereGeometry(1, 14, 10).scale(0.09, 0.055, 0.055), std('#fff6dc', { roughness: 0.3 }), a1), gall = group(a1, SPOT.x - 0.55, SPOT.y - 0.05, 0.12);
   mesh(new THREE.SphereGeometry(0.62, 32, 24), gallM, gall, 0, 0.42, 0);
   for (let i = 0; i < 9; i++) { const a = i * 2.4, y = -0.4 + 0.1 * i; mesh(new THREE.ConeGeometry(0.07, 0.12, 6), gallM, gall, 0.62 * Math.sqrt(1 - y * y) * Math.cos(a), 0.42 + 0.62 * y, 0.62 * Math.sqrt(1 - y * y) * Math.sin(a)).lookAt(gall.position.clone().add(V(0, 0.42, 0))); }
@@ -120,10 +118,7 @@ export function buildInk({ M, teller }) {
   const penAt = (P, q, [text, x, y, size], w, k, t) => { q.position.copy(P.at(x + w * k, y - size * (0.32 + 0.3 * Math.sin(t * 17)), 0.03)); };
   const LINE1 = ['Without a wasp,', 110, 340, 118], LINE2 = ['no books.', 110, 560, 118], BAD = ['A wise wosp', 110, 400, 150], FIX = ['a', 0, 400, 150];
   return {
-    ask: {
-      group: T.g, phase: 0.2, radius: 8, cam: move(V(1.2, 4.2, 10.4), V(0, 2.9, 0), V(0.5, 3.8, 8.6), V(-0.1, 2.9, 0)),
-      update(t, u) { T.show('ask', t); w0.g.position.copy(V(lerp(1.7, 0.25, u), lerp(2.87, 2.56, u), 0.1)); w0.g.rotation.set(0, Math.PI, 0.2 * (1 - u) - 0.0); w0.walk(t * 13); w0.wings(0.12 + 0.1 * Math.max(0, Math.sin(t * 5)) * Math.abs(Math.sin(t * 50))); },
-    },
+    ask: { flash: { of: 'iron', at: () => 0.42, before: 0.9 } },
     teller: S.shot({ update(t, u) { const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.17, p), lerp(1.0, 1.36, p), lerp(0.42, 0.62, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
     gall: {
       group: T.g, radius: 8, cam: move(V(0.4, 4.6, 9.8), V(-0.2, 3.0, 0), V(-0.4, 3.9, 7.6), V(-0.4, 2.9, 0)),

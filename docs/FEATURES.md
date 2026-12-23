@@ -1824,6 +1824,10 @@ Add new owner decisions here.
   the next ten (arrows told again as the kinds of arrows): `docs/superpowers/specs/2026-12-22-howto-stories.md`.
   Only what people commonly did, never something that happened once; best of all, habits that make us wonder today why they did it
   (owner 2026-12-22).
+  Owner 2026-12-23, to make them more gripping: (1) the question stands over the strongest moment of the story, already moving (`ask:
+  { flash: { of, at, before } }` plays a piece of another shot; the arch and the mill have an opening of their own); (2) where it fits, the
+  viewer is asked to guess and the answer comes near the end; (3) somebody tries the obvious way and fails, comic and unhurt: not always an
+  apprentice, also an unnamed rival of the same trade.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 

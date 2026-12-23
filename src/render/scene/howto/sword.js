@@ -73,7 +73,7 @@ export function buildSword({ M, teller }) {
       st.at(t, on); drops.at(since); B.ripple(t, on);
     };
   };
-  const ask = mkQuench('ask', 'qa'), dip = mkQuench('quench', 'qb');
+  const dip = mkQuench('quench', 'qb');
 
   // ---- a bar of iron in the charcoal, cut open: black specks go into its skin
   const cb = T.set('carbon'), coals = [], coalGeo = new THREE.IcosahedronGeometry(0.42, 0), coalM = std('#1b1715', { roughness: 0.95, flatShading: true }), emberM = std('#3a0f06', { roughness: 0.9, emissive: '#ff4a12', emissiveIntensity: 1.1, flatShading: true });
@@ -120,11 +120,7 @@ export function buildSword({ M, teller }) {
   const thumb = mesh(new THREE.SphereGeometry(0.028, 12, 10).scale(1, 1.9, 1), std('#15110f', { roughness: 0.9 }), S.g), soot = puffs(S.g, { at: V(0, 0, 0), n: 7, r: 0.02, size: 0.05, rise: 0.35, color: '#a8a29a', opacity: 0.45, key: 'thumb' });
 
   return {
-    ask: {
-      group: T.g, phase: 0.2, radius: 9, cam: move(V(0.7, 5.6, 15.4), V(0, 3.8, 0), V(-0.3, 5.0, 13.6), V(0, 3.6, 0)),
-      update(t, u) { T.show('ask', t); const at = 0.42, k = Math.pow(span(u, 0.08, at + 0.2), 1.5); ask(t, lerp(8.6, 3.4, k), Math.max(0, t - (at + 0.02) * 3.1)); },
-      hits: () => [[0.44, 'splash']],
-    },
+    ask: { flash: { of: 'quench', at: (l) => l.word('water') - 0.04, before: 0.7 } },
     teller: S.shot({
       update(t, u) {
         const up = ramp(u, 0.05, 0.25);

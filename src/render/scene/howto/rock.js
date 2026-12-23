@@ -121,15 +121,11 @@ export function buildRock({ M, teller }) {
   /** The pick in a row of blows that land at `times` (shares of the shot): 0 raised, 1 on the rock. It stays a moment where it struck, then goes back up. */
   const blows = (u, times, d) => { const x = u * d; let k = 0; times.forEach((q, i) => { const s = x - q * d; if (s >= 0) k = 1 - (i === times.length - 1 ? 0.55 : 1) * ramp(s, 0.12, i === times.length - 1 ? 0.75 : 0.42); else if (s > -0.17) k = Math.max(k, (1 + s / 0.17) ** 2); }); return k; };
   const since = (u, times, d) => { const q = times.filter((x) => x <= u).pop(); return q === undefined ? -1 : (u - q) * d; };
-  const ASK = [0.3, 0.72], WORK = (l) => [l.word('pick'), l.word('wall'), l.word('off')], ALL = () => 9;
+  const WORK = (l) => [l.word('pick'), l.word('wall'), l.word('off')], ALL = () => 9;
   const base = { group: g, indoor: 1, radius: 6 };
 
   return {
-    ask: {
-      ...base, phase: 0.2, cam: move(V(2.0, 1.75, 0.95), V(-0.05, 1.72, -1.5), V(1.95, 1.65, 0.65), V(-0.05, 1.68, -1.5), 54),
-      update(t, u, line, d) { clear(t); P.root.position.set(0.05, 0.05, -1.2); P.root.rotation.y = back; swing(P, blows(u, ASK, d)); const s = since(u, ASK, d); chips.at(s); spark.at(s); },
-      hits: () => ASK.map((x) => [x, 'anvil']),
-    },
+    ask: { flash: { of: 'pick', at: (l) => l.word('off'), before: 0.6 } },
     teller: {
       ...base, name: tag(), cam: near,
       update(t, u) { clear(t); P.root.position.set(0, 0.05, -0.8); const k = ramp(u, 0.6, 0.75); talk(P, t, { r: V(lerp(0.42, 0.36, k), lerp(0.8, 1.28, k), lerp(0.25, 0.44, k)), l: V(-0.42, 0.82, 0.34) }); pick.visible = true; pick.position.set(-0.42, 0.52, -0.46); pick.rotation.set(0, 0.5, 0); }, // the pick stands on the floor, the hand on it

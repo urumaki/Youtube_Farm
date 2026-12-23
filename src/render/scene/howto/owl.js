@@ -207,10 +207,7 @@ export function buildOwl({ M, teller }) {
   const glide = (t) => 0.16 + 0.1 * Math.sin(t * 1.6);
 
   return {
-    ask: {
-      ...N1, cam: move(V(0, 2.3, 6.4), V(0, 3.0, 0), V(0.1, 2.3, 5.8), V(0, 3.05, 0), 46),
-      update(t, u) { show(['owl']); const p = V(-1.5, 4.2, -9).lerp(V(0.25, 2.75, 1.4), ease(u * 0.96)); L.on(p, 12, 1.1); fly(p, 0.52, 0.14 - 0.1 * u, 0.12, 0.2 + 0.32 * Math.sin(t * 2.6)); },
-    },
+    ask: { flash: { of: 'swoop', at: () => 0.74, before: 2.2 } },
     teller: {
       ...N1, radius: 5, name: tag, cam: move(V(0.3, 1.55, 4.4), V(0, 1.2, 0), V(0.1, 1.5, 3.9), V(0, 1.22, 0), 40),
       update(t, u) {

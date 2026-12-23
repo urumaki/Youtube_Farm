@@ -211,10 +211,7 @@ export function buildArrows({ M, teller }) {
   const near = move(V(0.35, 1.55, 4.3), V(0, 1.12, 0), V(0.12, 1.5, 3.75), V(0, 1.12, 0), 40);
 
   return {
-    ask: {
-      group: table.g, phase: 0.2, radius: 9, cam: move(V(0.6, 3.6, 15.2), V(0, 2.3, 0), V(-0.3, 3.2, 13.4), V(0, 2.4, 0)),
-      update(t) { show('ask', t); row.forEach((g, i) => { g.rotation.y = 0.3 + (i % 2 ? -0.8 : 0.8) * t + i; }); },
-    },
+    ask: { flash: { of: 'mail', at: () => 0.42, before: 0.7 } },
     teller: {
       group: shop.g, radius: 4, name: tag, cam: near,
       update(t, u) {

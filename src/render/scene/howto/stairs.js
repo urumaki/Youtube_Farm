@@ -50,17 +50,17 @@ export function buildStairs({ M, teller }) {
   const L = lamps(tower, V(2.2, 6.4, 6.4), V(0, 2.2, 0), { power: 150, fill: 13, angle: 0.8 });
   const P = makeTeller(M, teller), E = rig(M, '#2f3a34'); tower.add(P.root, E.root);
   // the enemy: a plain helmet over the eyes, no name
-  mesh(new THREE.SphereGeometry(0.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.iron, E.hat, 0, 1.0, 0); mesh(cylGeo(0.205, 0.205, 0.05, 20), M.gear, E.hat, 0, 1.0, 0); mesh(boxGeo(0.045, 0.17, 0.03), M.iron, E.hat, 0, 0.93, 0.19);
+  E.hat.clear(); // not the plain cap under it
+  mesh(new THREE.SphereGeometry(0.225, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.15, 1), M.iron, E.hat, 0, 1.09, 0); mesh(cylGeo(0.235, 0.235, 0.06, 24), M.gear, E.hat, 0, 1.09, 0); mesh(boxGeo(0.045, 0.17, 0.03), M.iron, E.hat, 0, 1.0, 0.225);
   const sP = sword(M, tower), sE = sword(M, tower), clang = burst(tower, { at: V(0.24, 1.95, 0.24), n: 16, size: 0.022, speed: 2.4, spread: 1, life: 0.4, key: 'clang' });
-  const helix = Array.from({ length: 26 }, () => { const m = mesh(new THREE.ConeGeometry(0.075, 0.22, 10).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd35a', transparent: true }), tower); m.castShadow = false; return m; });
   // a figure on step k, turned toward `yaw`; the feet on their own steps
   const on = (Q, k, r, yaw, up) => {
     Q.root.position.copy(A.at(k, r)); Q.root.rotation.set(0, yaw, 0); Q.body.position.y = 0.62; Q.body.rotation.set(0, 0, 0);
     legIK(Q, [[-0.09, 0.02], [0.09, -0.02]]);
   };
   const hold = (Q, s, h, dir) => { Q.root.updateMatrixWorld(true); reach(Q, 'r', h); Q.root.updateMatrixWorld(true); s.position.copy(tower.worldToLocal(Q.r.hand.getWorldPosition(V()))); s.quaternion.copy(Q.root.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.clone().normalize())); };
-  const show = (o) => { P.root.visible = !!o.p; E.root.visible = !!o.e; sP.visible = !!o.sp; sE.visible = !!o.se; helix.forEach((m) => { m.visible = !!o.helix; }); clang.at(-1); };
-  const arrows = (t, S2 = A, n = 24, ms = helix, k0 = 1) => ms.forEach((m, i) => { const k = ((i / ms.length + t * 0.05) % 1) * n; m.position.copy(S2.at(0, 1.0)); const a = S2.ang(k); m.position.set(1.05 * Math.cos(a), k * DY + 0.55, 1.05 * Math.sin(a)); m.rotation.set(-0.2, S2.face(k - 0.55), 0, 'YXZ'); m.material.opacity = Math.min(1, k * 0.6, (n - k) * 0.6) * k0; });
+  const show = (o) => { P.root.visible = !!o.p; E.root.visible = !!o.e; sP.visible = !!o.sp; sE.visible = !!o.se; clang.at(-1); };
+  const arrows = (t, S2, n, ms, k0) => ms.forEach((m, i) => { const k = ((i / ms.length + t * 0.05) % 1) * n; m.position.copy(S2.at(0, 1.0)); const a = S2.ang(k); m.position.set(1.05 * Math.cos(a), k * DY + 0.55, 1.05 * Math.sin(a)); m.rotation.set(-0.2, S2.face(k - 0.55), 0, 'YXZ'); m.material.opacity = Math.min(1, k * 0.6, (n - k) * 0.6) * k0; });
   const KP = 3.0; // the guard's step in the near shots: on the open side, facing us
 
   // ---- on the table: empty pages; the book and the foil
@@ -88,10 +88,7 @@ export function buildStairs({ M, teller }) {
   const base = { group: tower, indoor: 1, radius: 7 }, tag = () => P.root.position.clone().add(V(0, 1.98, 0));
   const PK = A.at(KP, 1.1), near = move(V(0.9, 2.35, 5.6), V(0.35, 1.85, 0.6), V(0.7, 2.25, 5.0), V(0.35, 1.85, 0.6), 42), pose = (t, o) => { on(P, KP, 1.1, 0.12); talk(P, t, o); };
   return {
-    ask: {
-      ...base, phase: 0.2, cam: (u) => { const a = lerp(0.35, -0.2, ease(u)); return { pos: V(Math.sin(a) * 9.6, lerp(4.6, 3.8, u), Math.cos(a) * 9.6), look: V(0, 2.5, 0), fov: 44 }; },
-      update(t) { show({ helix: 1 }); arrows(t * 1.6); },
-    },
+    ask: { flash: { of: 'story', at: () => 0.75, before: 2.3 } },
     teller: { ...base, name: tag, cam: near, update(t, u) { show({ p: 1 }); const w = ramp(u, 0.6, 0.72); pose(t, { r: V(lerp(0.4, 0.5, w), lerp(0.85, 1.3 + 0.08 * Math.sin(t * 9), w), lerp(0.25, 0.3, w)), l: V(-0.4, 0.85, 0.25) }); } },
     story: {
       ...base, cam: move(V(0.6, 3.9, 7.0), V(0, 2.2, 0.2), V(0.1, 3.7, 6.2), V(0, 2.2, 0.3), 42),

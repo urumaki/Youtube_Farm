@@ -121,7 +121,7 @@ export function buildSleep({ M, teller }) {
   const tag = () => P.root.position.clone().add(V(0, 2.0, 0)), folk = (v) => { N1.root.visible = N2.root.visible = v; }, dark = (f) => { wins.forEach((_, i) => lit(i, f(i))); const g = f(5) * 1.6, h = f(4) * 1.8; wl[0].intensity = h; wl[1].intensity = g; };
   const near = move(V(0.75, 1.6, 5.4), V(0.45, 1.25, 1), V(0.6, 1.55, 4.95), V(0.45, 1.25, 1), 42), bedCam = move(V(1.5, 2.25, 4.1), V(-1.02, 0.9, -0.5), V(1.1, 2.1, 3.7), V(-1.05, 0.88, -0.5), 48);
   return {
-    ask: { ...S1, radius: 12, cam: move(V(1.6, 2.6, 9.6), V(0.2, 2.6, -2), V(1.0, 2.4, 8.4), V(0.1, 2.6, -2), 46), update(t, u) { in_('street'); folk(false); dark((i) => ramp(u, 0.12 + 0.07 * ((i * 7) % 10), 0.16 + 0.07 * ((i * 7) % 10)) * (i % 5 === 3 ? 0 : 1)); carry(t, lerp(-1.9, 0.4, u), 0.6, Math.PI / 2 - 0.25, { walk: 1 }); } },
+    ask: { flash: { of: 'wake', at: (l) => l.word('no'), before: 1.2 } },
     teller: { ...S1, name: tag, cam: near, update(t, u) { in_('street'); folk(false); dark((i) => (i % 5 === 3 ? 0 : i === 4 ? ramp(u, 0.6, 0.66) : i === 5 ? ramp(u, 0.74, 0.8) : 1)); const k = ramp(u, 0.55, 0.66); carry(t, 0.45, 1.0, 0.1 - 0.35 * k, { l: V(-0.42, lerp(1.05, 1.35, k), 0.38) }); } },
     first: {
       ...R1, cam: bedCam,

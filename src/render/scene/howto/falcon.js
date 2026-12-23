@@ -87,16 +87,7 @@ export function buildFalcon({ M, teller }) {
   const stoop = (t, u, fold) => { base(F); F.tuck(1); fly(F, V(0.05 * Math.sin(t * 3), HI + 0.05 * Math.sin(t * 5), 0), 1.25, 0.5, Math.PI / 2 - 0.12 * (1 - fold), 0.05 * Math.sin(t * 2.2), lerp(0.15, -0.05, fold), fold); };
 
   return {
-    ask: {
-      ...out, radius: 14, cam: move(V(6.5, HI + 2.6, 11.5), V(0.4, HI + 1.4, 0), V(5.6, HI + 1.6, 10.2), V(0.2, HI + 0.6, 0), 46),
-      update(t, u) {
-        show(F.g, PG.g); base(F); F.tuck(1);
-        // the pigeon has not seen it: out of the sky, behind and above, straight at it
-        fly(PG, V(0.5, HI - 0.6 + 0.12 * Math.sin(t * 11), 1.6), 0.85, Math.PI / 2 - 0.3, 0, 0, 0.15 + 0.6 * Math.sin(t * 11), 0);
-        const k = Math.pow(u, 1.5), p = V(-6.5, HI + 12, -7).lerp(V(-0.9, HI + 0.75, 0.7), k); fly(F, p, 0.95, 0.75, 0.95, 0, 0.1, 0.9);
-        cloudsAt(t, [V(-11, HI + 3, -20), V(9, HI - 3, -24), V(3, HI + 10, -30)]);
-      },
-    },
+    ask: { flash: { of: 'turn', at: () => 0.93, before: 2.2 } },
     teller: {
       ...out, name: tag, cam: (u) => { const c = near(u), k = ramp(u, 0.3, 0.62); return { pos: c.pos.clone().add(V(0.3 * k, -0.35 * k, 0.5 * k)), look: c.look.clone().add(V(0.1 * k, 1.0 * k, 0)), fov: lerp(40, 46, k) }; },
       update(t, u) {

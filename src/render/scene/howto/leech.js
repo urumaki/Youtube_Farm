@@ -54,7 +54,6 @@ export function buildLeech({ M, teller }) {
   // the leech along the arm: its tail holds at x a, its mouth at x b, a hump between
   const crawl = (a, b, hump) => (k) => { const x = lerp(a, b, k); return V(x, skin(x) + 0.09 + hump * Math.sin(Math.PI * k), 0); };
 
-  const askS = T.set('ask'); arm(askS); const l0 = leech(askS);
   const ju = T.set('humours'), J = JUICES.map(([, c], i) => { const j = jar(M, ju, c); j.g.position.set((i % 2 ? 0.95 : -0.95), i < 2 ? 2.75 : 0, i < 2 ? -0.7 : 0.5); return j; });
   mesh(boxGeo(4.0, 0.16, 1.4), M.wood, ju, 0, 2.66, -0.7); for (const s of [-1, 1]) mesh(boxGeo(0.16, 2.6, 1.3), M.woodDark, ju, s * 1.85, 1.3, -0.7);
 
@@ -112,10 +111,7 @@ export function buildLeech({ M, teller }) {
 
   const shelf = move(V(0.7, 4.2, 13.2), V(0, 2.35, 0), V(-0.3, 3.8, 12.0), V(0, 2.4, 0)), names = (a) => JUICES.map(([n], i) => note(n, V(i % 2 ? 0.95 : -0.95, (i < 2 ? 2.75 : 0) + 1.95, i < 2 ? -0.1 : 1.1), (l) => a + 0.13 * i, 1, { free: true }));
   return {
-    ask: {
-      group: T.g, phase: 0.2, radius: 8, cam: move(V(1.6, 4.4, 9.4), V(0.1, 1.4, 0), V(0.4, 3.8, 8.0), V(0, 1.4, 0)),
-      update(t, u) { T.show('ask', t); const s = 0.5 + 0.5 * Math.sin(t * 2.6), x = -1.5 + 1.3 * u; l0.pose(crawl(x - 0.2 + 0.5 * s, x + 1.5, 0.55 * s + 0.05), 0.15, 0.2); },
-    },
+    ask: { flash: { of: 'bite', at: () => 0, before: 0 } },
     teller: S.shot({
       update(t, u) { const up = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(-0.34, lerp(1.0, 1.2, up), 0.5), r: V(0.36, 1.0 + 0.16 * ramp(u, 0.5, 0.65), 0.46) }); swim(S.hand('l', V(0, 0.02, 0.1)), t); },
     }),

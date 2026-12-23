@@ -177,15 +177,7 @@ export function buildCoins({ M, teller }) {
   const near = move(V(0.35, 1.6, 4.3), V(0, 1.12, 0), V(0.12, 1.56, 3.75), V(0, 1.14, 0), 40);
 
   return {
-    ask: {
-      group: table.g, phase: 0.2, radius: 9,
-      cam: move(V(0.5, 3.2, 14.5), V(0, 1.7, 0), V(-0.2, 2.6, 12.6), V(0, 1.65, 0)),
-      update(t) {
-        show('ask', t);
-        [a1, a2].forEach((c, i) => { c.position.set(i ? 1.3 : -1.3, R + 0.02, i ? 0.25 : -0.25); c.rotation.set(0, 0, 0); c.rotation.order = 'YXZ'; c.rotation.x = Math.PI / 2; c.rotation.y = 0.5 * (i ? -1 : 1) + (i ? -1 : 1) * 3.2 * t; });
-      },
-      hits: () => [[0.05, 'coins']],
-    },
+    ask: { flash: { of: 'cut', at: () => 0.25, before: 0.7 } },
     teller: {
       group: shop.g, radius: 4, cam: near, name: tag,
       update(t, u) {
