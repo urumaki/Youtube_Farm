@@ -45,7 +45,7 @@ export function buildHelm({ M, teller }) {
     for (let i = 0; i < 24; i++) { b.add('woodDark', boxGeo(0.14, 1.35, 0.14), -34.5 + i * 3, 0.67, -1.35); } b.add('clothIvory', boxGeo(70, 0.75, 0.06), 0, 0.9, -1.35); for (let i = 0; i < 18; i++) b.add(i % 2 ? 'clothRed' : 'clothBlue', boxGeo(1.9, 0.76, 0.08), -33 + i * 4, 0.9, -1.35); b.add('woodDark', boxGeo(70, 0.1, 0.16), 0, 1.34, -1.35); lawn.add(b.build(M)); }
   for (const [x, c] of [[-13, 'clothRed'], [-3, 'clothBlue'], [7, 'clothRed'], [16, 'clothBlue']]) { mesh(cylGeo(2.2, 2.3, 2.4, 18), M.clothIvory, lawn, x, 1.2, -13); mesh(new THREE.ConeGeometry(2.7, 2.2, 18), M[c], lawn, x, 3.5, -13); }
   const rider = (color, coat) => { const m = mount(M, color, coat), piv = group(m.R.body, 0, 0, 0), h = frogHelm(piv, { bolts: true }); m.R.body.children.forEach((c) => { if (c.isMesh && c.geometry.boundingBox === null) c.geometry.computeBoundingBox(); if (c.isMesh && c.geometry.boundingBox.min.y > 1.0 && c !== m.R.head) c.visible = false; }); m.R.head.visible = false; h.scale.setScalar(0.17); h.position.set(0, 1.06, 0.02); lawn.add(m.h.g); return { ...m, helm: h }; };
-  const A = rider('#b0322a', '#6b4226'), B = rider('#2f4f9a', '#9a9590'), eye = sight(lawn), splinters = burst(lawn, { at: V(0, 2.9, 0), n: 60, color: '#e9dcc0', size: 0.1, speed: 6, dir: V(-0.5, 0.7, 0.5), spread: 1.3, g: 6, life: 1.3, key: 'spl', geo: boxGeo(0.05, 0.34, 0.04) }), spark = burst(lawn, { at: V(0, 2.9, 0), n: 24, speed: 5, spread: 1.4, size: 0.05, key: 'spk', life: 0.35 });
+  const A = rider('#b0322a', '#6b4226'), B = rider('#2f4f9a', '#9a9590'), eye = sight(lawn), splinters = burst(lawn, { at: V(0, 2.9, 0), n: 190, color: '#e9dcc0', size: 0.1, speed: 6, dir: V(-0.5, 0.7, 0.5), spread: 1.3, g: 6, life: 1.3, key: 'spl', geo: boxGeo(0.05, 0.34, 0.04) }), spark = burst(lawn, { at: V(0, 2.9, 0), n: 24, speed: 5, spread: 1.4, size: 0.05, key: 'spk', life: 0.35 });
   /** Rider R at x galloping toward dir (+1: to the right), leaning by `lean` radians (negative: thrown back). */
   const ride = (R, t, x, dir, { z = 0, lean = 0, amp = 0.6, lance = 0, ph = null } = {}) => { R.h.g.visible = true; R.h.g.rotation.y = dir * Math.PI / 2; gallop(R.h, ph ?? x * 1.6, amp); R.h.g.position.x = x; R.h.g.position.z = z; R.R.body.rotation.x = lean; R.lance.rotation.x = -lean + lance; R.lance.rotation.y = 0; };
   // where the eyes are, and where they look: 0.62 rad above what the body leans
@@ -62,21 +62,27 @@ export function buildHelm({ M, teller }) {
   // ---- the street where somebody comes from behind
   const Kn = rig(M, '#b0322a'), foe = soldier(M, '#3d6a45'); lawn.add(Kn.root, foe.root); Kn.hat.visible = false; Kn.head.visible = false; const kh = frogHelm(Kn.body, { bolts: true }); kh.scale.setScalar(0.19); kh.position.set(0, 1.07, 0.02); const sword = group(Kn.r.hand); mesh(boxGeo(0.05, 0.02, 0.9), M.iron, sword, 0, 0, 0.5); mesh(boxGeo(0.22, 0.04, 0.05), M.gold, sword, 0, 0, 0.08);
   const stick = group(foe.r.hand); mesh(cylGeo(0.02, 0.025, 1.1, 8).rotateX(Math.PI / 2), M.wood, stick, 0, 0, 0.45);
-  const hideAll = () => { A.h.g.visible = B.h.g.visible = Kn.root.visible = foe.root.visible = eye.g.visible = false; splinters.at(-1); spark.at(-1); };
+  // from inside the helmet: all dark but one slit, and what is in front of it
+  const mask = group(lawn), black = new THREE.MeshBasicMaterial({ color: '#050403', side: THREE.DoubleSide }), rim = new THREE.MeshBasicMaterial({ color: '#2b2a2a', side: THREE.DoubleSide }), SLIT = 0.034;
+  for (const s of [-1, 1]) { mesh(boxGeo(2, 1, 0.002), black, mask, 0, s * (0.5 + SLIT), 0.4).castShadow = false; mesh(boxGeo(2, 0.006, 0.03), rim, mask, 0, s * (SLIT + 0.003), 0.41).castShadow = false; }
+  const POV = { pos: V(), look: V() }, pov = (x, pitch, shake = 0) => { const pos = V(x, 2.95 + shake, 0), look = pos.clone().add(V(10 * Math.cos(pitch), 10 * Math.sin(pitch), -1.0)); return { pos, look, fov: 42 }; };
+  const inside = (c) => { mask.visible = true; mask.position.copy(c.pos); mask.lookAt(lawn.localToWorld(c.look.clone())); POV.pos.copy(c.pos); POV.look.copy(c.look); }, over = (h) => () => { const f = POV.look.clone().sub(POV.pos).normalize(), up = V(-f.y, f.x, 0).normalize(); return POV.pos.clone().addScaledVector(f, 5).addScaledVector(up, h); };
+  const hideAll = () => { mask.visible = false; A.h.g.visible = B.h.g.visible = Kn.root.visible = foe.root.visible = eye.g.visible = false; splinters.at(-1); spark.at(-1); };
   const out = { group: lawn, indoor: 0, phase: 0.3, radius: 12 };
   return {
-    ask: { flash: { of: 'hit', at: (l) => l.word('breaks'), before: 1.1 } },
+    ask: { flash: [{ of: 'lift', at: (l) => l.word('up'), before: 1.35, lasts: 1.9 }, { of: 'hit', at: (l) => l.word('breaks'), before: 0.25 }] }, // through the slit: he comes, then only sky, then the blow
     teller: S.shot({ update(t, u, line) { face(false); const p = ramp(u, 0.3, 0.42), f = ramp(u, line.word('where') - 0.04, line.word('where') + 0.06); onTable.position.set(-0.27, lerp(1.36, 1.42, p), 0.74); onTable.rotation.set(0, lerp(-0.9, 0.45, p) + 0.35 * Math.sin(t * 1.4) * f, 0); talk(S.P, t, { r: V(lerp(0.3, 0.44, f), lerp(1.0, 1.3, f), 0.45), l: V(-0.5, lerp(1.2, 1.26, p), 0.66) }); } }),
     slit: { group: T.g, radius: 9, cam: move(V(-1.6, 3.9, 12.5), V(0.4, 3.4, 0), V(0.4, 4.3, 14.5), V(1.5, 4.5, 0)),
       update(t, u, line) { T.show('slit', t); const up = line.word('sky') - 0.12; big.rotation.y = lerp(0.9, Math.PI / 2 - 0.12, ramp(u, 0.1, up)); beam.g.visible = u > up; beam.mat.opacity = 0.45 * ramp(u, up, up + 0.08); beam.g.position.set(1.9, 2.95 + 0.85, 0.3); beam.g.rotation.set(0, 0, 0.62); },
       notes: [note('The slit', V(1.3, 4.0, 1.4), (l) => l.word('slit') - 0.03, (l) => l.word('sit')), note('Only the sky', V(1.2, 6.9, 0.6), (l) => l.word('sky') - 0.04, 1, { kind: 'bad', free: true })],
       hits: (l) => [[l.word('slit'), 'coins']] },
-    lean: { ...out, cam: move(V(-0.5, 2.9, 14), V(-0.2, 2.5, 0), V(0.6, 2.7, 12.4), V(0.8, 2.3, 0)),
-      update(t, u, line) { hideAll(); const k = ramp(u, line.word('leaning') - 0.12, line.word('leaning') + 0.06), lean = LEAN * k, x = lerp(-1.8, -0.4, u); ride(A, t, x, 1, { lean, ph: t * 8, amp: 0.45, lance: -0.9 * (1 - k) }); look(A, 1, lean, 1); },
-      notes: [note('Now he sees', V(2.4, 3.4, 0.4), (l) => l.word('straight'), 1, { kind: 'good', free: true })] },
-    lift: { ...out, cam: move(V(1.0, 2.8, 15), V(0.8, 2.4, 0), V(0.6, 2.8, 11.5), V(0.4, 2.6, 0)),
-      update(t, u, line, d) { hideAll(); const up = line.word('up'), k = ramp(u, up - 0.06, up + 0.04), lean = LEAN * (1 - k); const x = lerp(-2.6, -0.9, u); ride(A, t, x, 1, { lean, ph: t * 6, amp: 0.45 }); ride(B, t, lerp(9.5, 4.0, u), -1, { z: -2.7, lean: LEAN, ph: t * 6 + 1, amp: 0.45 }); look(A, 1, lean, 1); },
-      notes: [note('Blind', V(0.4, 4.4, 0.4), (l) => l.word('nothing') - 0.03, 1, { kind: 'bad', free: true })] },
+    lean: { ...out, cut() { return this.line.word('now') - 0.02; }, eyes(u) { return pov(-1.5 + 2 * u, 0.02 * Math.sin(u * 40), 0.05 * Math.sin(u * 52)); },
+      cam(u) { return u < this.cut() ? move(V(-0.5, 2.9, 14), V(-0.2, 2.5, 0), V(0.6, 2.7, 12.4), V(0.8, 2.3, 0))(u) : this.eyes(u); },
+      update(t, u, line) { hideAll(); if (u >= this.cut()) { inside(this.eyes(u)); ride(B, t, lerp(46, 27, u), -1, { z: -2.4, lean: 0.45, ph: t * 8 + 1, amp: 0.5 }); return; } const k = ramp(u, line.word('leaning') - 0.12, line.word('leaning') + 0.06), lean = LEAN * k, x = lerp(-1.8, -0.4, u); ride(A, t, x, 1, { lean, ph: t * 8, amp: 0.45, lance: -0.9 * (1 - k) }); look(A, 1, lean, 1); },
+      notes: [note('Now he sees', over(0.75), (l) => l.word('straight'), 1, { kind: 'good', free: true })] },
+    lift: { ...out, eyes(u) { const up = this.line.word('up'), k = ease(ramp(u, up - 0.03, up + 0.07)); return pov(0.5 + 2 * u, 0.78 * k + 0.02 * Math.sin(u * 40), 0.05 * Math.sin(u * 52)); }, cam(u) { return this.eyes(u); },
+      update(t, u, line, d) { hideAll(); inside(this.eyes(u)); ride(B, t, lerp(27, 5.5, ramp(u, 0, line.word('up') + 0.1)), -1, { z: -2.4, lean: 0.45, ph: t * 8 + 1, amp: 0.5 }); },
+      notes: [note('Blind', over(0.75), (l) => l.word('nothing') - 0.03, 1, { kind: 'bad', free: true })] },
     hit: { ...out, cam: move(V(0.4, 3.0, 9.2), V(0.4, 2.6, 0), V(-0.6, 2.9, 7.6), V(-0.1, 2.6, 0)),
       update(t, u, line, d) { // slow motion from the blow on
         hideAll(); const h = line.word('breaks'), s = (u - h) * d, q = s < 0 ? s * 1.0 : s * 0.4, xa = -0.6 + 0.35 * q, back = s > 0 ? -0.42 * Math.sin(Math.min(Math.PI * 0.8, q * 7)) : 0; ride(A, t, xa, 1, { lean: s < 0 ? LEAN * (1 - ramp(s, -0.45, -0.15)) : back, ph: q * 9, amp: 0.5 });
