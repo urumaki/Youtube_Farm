@@ -126,9 +126,9 @@ export function buildMill({ M, teller }) {
   const nearF = move(V(3.2, 1.75, 11.6), V(1.0, 1.75, 5), V(2.7, 1.65, 11.0), V(1.0, 1.7, 5), 42);
   return {
     ask: {
-      ...out, cam: (u) => { const k = ramp(u, 0.3, 0.8); return { pos: V(-0.9, 1.7, -12.4).lerp(V(-4.3, 2.3, -15.6), k), look: V(2.1, 2.1, -5.4).lerp(V(0.5, 4.7, -1.3), k), fov: 50 }; }, // near the one who pushes, then the whole house
+      ...out, cam: move(V(1.6, 2.4, -20.6), V(0.35, 5.0, 0), V(1.0, 2.2, -18.8), V(0.1, 4.9, 0), 50), // the whole house and the one who pushes it; the camera stands, the house swings
       update(t, u, line, d) { // dead sails, a miller at the beam; the house comes round to the wind, and they start
-        from = 0.42; const w = Math.max(0, u - 0.55) * d; setMill(lerp(-0.4, 0.4, u), 0.35 + 0.55 * w * w, { push: true, ph: t * 7 }); soft.intensity = 3.2; air.at(t, 0.22, 0);
+        from = 0.42; const w = Math.max(0, u - 0.55) * d; setMill(lerp(-0.6, 0.4, u), 0.35 + 0.55 * w * w, { push: true, ph: t * 7 }); soft.intensity = 3.2; air.at(t, 0.22, 0);
       },
     },
     teller: {
@@ -142,7 +142,7 @@ export function buildMill({ M, teller }) {
       hits: () => [[0.94, 'ram']],
     },
     pole: {
-      ...out, cam: (u) => { const k = ramp(u, 0.12, 0.6), a = lerp(-0.75, 0.42, u) + Math.PI, c = a + lerp(0.3, 1.12, k), r = lerp(15.5, 21, k), o = lerp(5.0, 2.5, k); return { pos: V(Math.sin(c) * r, lerp(2.6, 3.6, k), Math.cos(c) * r), look: V(Math.sin(a) * o, lerp(3.0, 4.6, k), Math.cos(a) * o), fov: 50 }; },
+      ...out, cam: (u) => { const k = ramp(u, 0.1, 0.36), c = Math.PI + 1.02, r = lerp(17, 23.5, k), o = lerp(3.6, 1.7, k), s = c - Math.PI / 2; return { pos: V(Math.sin(c) * r + Math.sin(s) * o, lerp(2.8, 3.6, k), Math.cos(c) * r + Math.cos(s) * o), look: V(Math.sin(s) * o, lerp(3.4, 4.5, k), Math.cos(s) * o), fov: 50 }; }, // the camera stands still: the house swings across the trees
       update(t, u, line) { from = 0.5; setMill(lerp(-0.75, 0.42, u), t * 0.4 + 2.2 * u * u, { push: true, ph: t * 7.5 }); open(ramp(u, line.word('sails') + 0.02, line.word('stones'))); soft.intensity = 3.2; rs[1].rotation.y = -t * 2; air.at(t, 0.22, 0.8); },
       notes: [note('My lever', () => V(0, 1.75, -4.2).applyAxisAngle(V(0, 1, 0), turn.rotation.y), 0.1, 0.42), note('Everything turns', V(0, 9.4, 0), 0.8, 1, { kind: 'good', free: true })],
       hits: () => [[0.12, 'ram'], [0.5, 'ram']],
