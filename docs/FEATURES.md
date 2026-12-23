@@ -1269,7 +1269,8 @@ Add new owner decisions here.
   hits (`coins` in `sfx.js`). Test: `npm run render -- --real --subs N --story payday --stills 2.9,3.6,17,20.6`; "payday" in
   `tests/split.test.js`.
 - From a look at the comments and the video of day 69 (owner 2026-12-23). Comments: a joker is the jester; one villager who had asked
-  for it was set right by hand (state/, both files). Video: the guards on the Second Wall use only pieces with room between the towers
+  for it was set right by hand (state/, both files), and lorenzo4797 is the Potato Merchant again (a guard since day 55 by a misread
+  comment). Video: the guards on the Second Wall use only pieces with room between the towers
   (`freeWalk` in `wallwatch.js`: the new guard came out of a tower that has no door), and the old guard turns about slowly; a guest
   stops and walks where the host's things leave room (`clearOf` in `visit.js`: a baker stood in the forge); the named prisoner is seen
   from across the corridor, through a hatch in the bars, with the gaoler's torch already near (`dungeon.js`, `HATCH`); steam is one soft
