@@ -49,13 +49,22 @@ export function buildShots(howto, args) {
 
 /**
  * An opening that shows the strongest moment of the story (owner 2026-12-23): `flash: { of, at, before }` plays a piece of the shot `of`, at its
- * own speed, from `before` seconds ahead of its share `at(line)`, without its labels: the question stands over it.
+ * own speed, from `before` seconds ahead of its share `at(line)`, without its labels: the question stands over it. `tilt` raises the look by so
+ * many metres, to bring what matters out from under the question. A list plays one piece after the other, each but the last for its `lasts`
+ * seconds; a piece without `of` is the opening's own cam, update and hits. `part(t)` is the shot on screen: its group and its light.
  */
 function flashOf(s, shots) {
-  const o = shots.find((x) => x.id === s.flash.of), d = o.t1 - o.t0, mine = s.t1 - s.t0, from = Math.max(0, Math.min(d - mine, s.flash.at(o.line) * d - s.flash.before)), share = (t) => Math.max(0, Math.min(1, (from + t) / d));
-  return { ...o, id: s.id, t0: s.t0, t1: s.t1, says: s.says, line: s.line, name: null, notes: [],
-    cam: (u) => o.cam(share(u * mine), from + u * mine), update: (t) => o.update(from + t, share(t), o.line, d),
-    hits: () => (o.hits?.(o.line, d) || []).map(([u, k]) => [(u * d - from) / mine, k]).filter(([u]) => u >= 0 && u < 0.97) };
+  const mine = s.t1 - s.t0, list = [s.flash].flat(); let start = 0;
+  const parts = list.map((f) => {
+    const t0 = start, len = f.lasts ?? mine - t0; start += len;
+    if (!f.of) return { o: s, t0, t1: t0 + len, cam: (t) => s.cam(t / mine, t), update: (t) => s.update(t, t / mine, s.line, mine), hits: () => s.hits?.(s.line, mine) || [] };
+    const o = shots.find((x) => x.id === f.of), d = o.t1 - o.t0, from = Math.max(0, Math.min(d - len, f.at(o.line) * d - f.before)), share = (t) => Math.max(0, Math.min(1, (from + t - t0) / d));
+    return { o, t0, t1: t0 + len, update: (t) => o.update(from + t - t0, share(t), o.line, d), hits: () => (o.hits?.(o.line, d) || []).map(([u, k]) => [(t0 + u * d - from) / mine, k]),
+      cam: (t) => { const c = o.cam(share(t), from + t - t0); return f.tilt ? { ...c, look: c.look.clone().setY(c.look.y + f.tilt) } : c; } };
+  }), at = (t) => parts.find((p) => t < p.t1) || parts.at(-1);
+  return { ...parts.at(-1).o, id: s.id, t0: s.t0, t1: s.t1, says: s.says, line: s.line, name: null, notes: [], part: (t) => at(t).o,
+    cam: (u) => at(u * mine).cam(u * mine), update: (t) => at(t).update(t),
+    hits: () => parts.flatMap((p) => p.hits().filter(([u]) => u >= 0 && u < 0.97 && u * mine >= p.t0 && u * mine < p.t1)) };
 }
 
 /** Puts shot `s` in its place for time t of the video. */
@@ -86,18 +95,18 @@ export async function setupHowto(data) {
   const overlay = createHowtoOverlay(root, data);
 
   const frame = (f) => {
-    const t = f / FPS, s = shots.find((x) => t < x.t1) || shots.at(-1);
-    for (const x of shots) if (x.group !== s.group) x.group.visible = false;
-    s.group.visible = true;
-    env.sun.castShadow = s.indoor < 1; // indoors the sun is out: no shadows to draw for it
+    const t = f / FPS, s = shots.find((x) => t < x.t1) || shots.at(-1), on = s.part ? s.part(t - s.t0) : s;
+    for (const x of shots) if (x.group !== on.group) x.group.visible = false;
+    on.group.visible = true;
     const u = play(s, t), c = s.cam(u, t - s.t0);
+    env.sun.castShadow = on.indoor < 1; // indoors the sun is out: no shadows to draw for it
     camera.fov = c.fov || 42;
     camera.position.copy(c.pos);
     camera.up.set(0, 1, 0);
     camera.lookAt(c.look);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    M.setNight(Math.max(env.set(s.phase, c.look, s.radius, t, s.indoor, s.fog || 0, 0, s.deep || 0), s.indoor));
+    M.setNight(Math.max(env.set(on.phase, c.look, on.radius, t, on.indoor, on.fog || 0, 0, on.deep || 0), on.indoor));
     env.composer.render();
     overlay.update(t, s, u, camera);
     return { section: s.id };

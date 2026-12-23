@@ -200,7 +200,7 @@ export function buildCoins({ M, teller }) {
       notes: [note('Left?', () => handGold.position.clone().add(V(0, 0.12, 0)), (l) => l.word('left'), 1), note('Right?', () => handFake.position.clone().add(V(0, 0.12, 0)), (l) => l.word('right'), 1)],
     },
     scales: {
-      group: table.g, radius: 9, cam: move(V(1.2, 4.0, 18), V(0, 2.5, 0), V(-0.6, 3.6, 16.6), V(0, 2.5, 0)),
+      group: table.g, radius: 9, cam: (u) => { const a = move(V(1.2, 5.6, 18), V(0, 2.5, 0), V(-0.3, 6.4, 15.2), V(0, 2.4, 0))(u); return a; },
       update(t, u, line) { // level, and trembling, until the voice says it
         show('scales', t);
         const g = line.word('and'), a = ramp(u, 0.02, 0.12), b = ramp(u, 0.06, 0.16), w = ramp(u, g, g + 0.1);
@@ -216,9 +216,9 @@ export function buildCoins({ M, teller }) {
       group: table.g, radius: 7, cam: move(V(1.0, 4.6, 10.0), V(0.1, 0.62, 0.3), V(0.3, 4.3, 9.0), V(0.05, 0.55, 0.4)),
       update(t, u, line) { // a coin clipped four times; then the two of the riddle roll in, whole
         show('clip', t);
-        const but = line.word('but'), two = u >= but - 0.07, gone = ramp(u, but - 0.1, but + 0.02);
+        const but = line.word('but'), two = u >= but - 0.12, gone = ramp(u, but - 0.12, but + 0.02);
         cutCoin.visible = gone < 1; cutCoin.position.set(-0.35, 1.6 + 5 * gone * gone, -1.5 * gone); // lifted out, its shavings swept off the table toward us
-        rollIn(t, two, 1 - ramp(u, but - 0.07, but + 0.07));
+        rollIn(t, two, 1 - ramp(u, but - 0.12, but + 0.05));
         if (gone >= 1) { heap.forEach(({ m }) => { m.visible = false; }); return; }
         const k = span(u, 0.1, but - 0.11) * 4, i = Math.min(3, Math.floor(k)), f = k >= 4 ? 1 : k - i; // cut i: close 0..0.35, the sliver falls, then the coin turns
         disc.rotation.y = -(i + (i < 3 ? ramp(f, 0.6, 0.95) : 0)) * (Math.PI / 2);
@@ -228,7 +228,7 @@ export function buildCoins({ M, teller }) {
         slivers.forEach(({ p }, j) => {
           const fall = k >= 4 || j < i ? 1 : j === i ? span(f, 0.3, 0.62) : 0, { m, to, q } = heap[j];
           p.visible = !fall; m.visible = fall > 0;
-          m.position.lerpVectors(cutAt, to, fall); m.position.y = lerp(cutAt.y, to.y, fall * fall); m.position.z += 7 * gone * gone;
+          m.position.lerpVectors(cutAt, to, fall); m.position.z += 1.1 * Math.sin(Math.PI * fall); m.position.y = lerp(cutAt.y, to.y, fall * fall); m.position.z += 7 * gone * gone;
           m.quaternion.slerpQuaternions(cutCoin.quaternion, q, fall);
         });
       },
@@ -236,23 +236,23 @@ export function buildCoins({ M, teller }) {
       hits: (l) => { const b = l.word('but'); return [...[0.06, 0.3, 0.55, 0.8].map((x) => [0.1 + (b - 0.21) * x, 'chisel']), [b + 0.12, 'coins']]; },
     },
     cut: {
-      group: table.g, radius: 6, cam: move(V(0.7, 4.6, 9.6), V(0, 0.7, 0), V(-0.4, 2.1, 5.9), V(-0.05, 0.55, 0.05)),
+      group: table.g, radius: 6, cam: move(V(0.7, 4.6, 9.6), V(0, 0.7, 0), V(-0.4, 2.5, 5.9), V(-0.05, 0.55, 0.05)),
       update(t, u) {
         show('cut', t);
-        const d = ramp(u, 0.06, 0.16), o = ramp(u, 0.19, 0.36), done = u >= 0.16;
+        const d = ramp(u, 0.06, 0.16), o = ramp(u, 0.17, 0.3), done = u >= 0.16;
         whole.visible = !done; h1.visible = h2.visible = done;
         whole.position.set(0, BT + 0.19, 0);
         knife.visible = u < 0.3;
         knife.position.set(0, lerp(2.4, BT, d) + 4 * ramp(u, 0.18, 0.3), 0);
         // the front half slides away on the board: we look at the section of the back one, which stays where it was cut
         h1.position.set(0, BT + 0.19, 0); h1.rotation.set(0, 0, 0); h1.scale.set(1, 1.5, 1);
-        h2.position.set(0.62 * o, BT + 0.19, 1.2 * o); h2.rotation.set(0, 0.75 * o, 0); h2.scale.set(1, 1.5, 1);
+        h2.position.set(0.5 * o, BT + 0.19, 0.35 * ramp(o, 0, 0.3) + 1.15 * o); h2.rotation.set(0, 0.75 * o, 0); h2.scale.set(1, 1.5, 1);
       },
       notes: [note('A thin coat of gold', V(-0.85, BT + 0.36, 0), (l) => l.word('thin'), (l) => l.word('inside') - 0.01), note('Only copper', V(-0.65, BT + 0.12, 0.05), (l) => l.word('only'), 1, { kind: 'bad', down: true })],
       hits: () => [[0.15, 'chop']],
     },
     stone: {
-      group: table.g, radius: 7, cam: move(V(0.6, 8.0, 8.8), V(0, 0.7, 0.1), V(-0.2, 7.4, 7.4), V(0, 0.7, 0.1)),
+      group: table.g, radius: 7, cam(u) { const l = this.line(1), k = ramp(u, l - 0.02, l + 0.12), a = move(V(0.6, 8.0, 8.8), V(0, 0.7, 0.1), V(-0.2, 7.4, 7.4), V(0, 0.7, 0.1))(u); return { ...a, pos: a.pos.clone().lerp(V(0.9, 4.6, 6.2), k), look: a.look.clone().lerp(V(0.15, 0.7, 0.0), k) }; }, // down to the three streaks when they are compared
       update(t, u, line) {
         show('stone', t);
         const r = line.word('rub'), n = line.word('needle'), w = n - r, q = [[r - 0.03, r + w * 0.32], [r + w * 0.42, r + w * 0.8], [n - 0.01, line(1) - 0.02]];
@@ -273,7 +273,7 @@ export function buildCoins({ M, teller }) {
         handFake.visible = false;
         hold(handGold, 'r'); handGold.rotation.x = lerp(Math.PI / 2, 0.12, up); // its edge between the teeth
         const fall = span(u, b + 0.1, b + 0.22), q = fall * fall; // it drops from the teeth onto the counter and lies there
-        if (fall) { handGold.position.set(lerp(0.12, 0.2, fall), lerp(1.59, shop.counter + 0.014, q), lerp(0.42, 0.72, fall)); handGold.rotation.set(0.12 * (1 - fall), 0, 1.2 * Math.sin(fall * Math.PI)); }
+        if (fall) { handGold.position.set(lerp(0.12, 0.2, fall), lerp(1.59, shop.counter + 0.014, q), lerp(0.5, 0.78, Math.sqrt(fall))); handGold.rotation.set(0.12 * (1 - fall), 0, 1.2 * Math.sin(fall * Math.PI)); }
       },
       hits: (l) => [[l.word('bite') + 0.08, 'chisel'], [l.word('bite') + 0.22, 'coins']],
     },

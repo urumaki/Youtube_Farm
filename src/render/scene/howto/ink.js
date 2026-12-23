@@ -70,7 +70,7 @@ export function buildInk({ M, teller }) {
     return g;
   };
   const SPOT = V(0.05, 2.52, 0.1);
-  const a1 = T.set('gall'); twig(a1); const w1 = wasp(a1), egg = mesh(new THREE.SphereGeometry(1, 14, 10).scale(0.09, 0.055, 0.055), std('#fff6dc', { roughness: 0.3 }), a1), gall = group(a1, SPOT.x - 0.55, SPOT.y - 0.05, 0.12);
+  const a1 = T.set('gall'); twig(a1); const w1 = wasp(a1), egg = mesh(new THREE.SphereGeometry(1, 14, 10).scale(0.09, 0.055, 0.055), std('#fff6dc', { roughness: 0.3 }), a1), gall = group(a1, SPOT.x - 0.55, SPOT.y - 0.16, 0.2);
   mesh(new THREE.SphereGeometry(0.62, 32, 24), gallM, gall, 0, 0.42, 0);
   for (let i = 0; i < 9; i++) { const a = i * 2.4, y = -0.4 + 0.1 * i; mesh(new THREE.ConeGeometry(0.07, 0.12, 6), gallM, gall, 0.62 * Math.sqrt(1 - y * y) * Math.cos(a), 0.42 + 0.62 * y, 0.62 * Math.sqrt(1 - y * y) * Math.sin(a)).quaternion.setFromUnitVectors(V(0, 1, 0), V(Math.sqrt(1 - y * y) * Math.cos(a), y, Math.sqrt(1 - y * y) * Math.sin(a))); }
   const slit = mesh(new THREE.SphereGeometry(1, 18, 10).scale(0.2, 0.085, 0.03), std('#1d120a', { roughness: 1 }), a1, SPOT.x - 0.55, SPOT.y - 0.15, 0.225); slit.castShadow = false; // the cut in the bark, the egg inside it
@@ -92,7 +92,7 @@ export function buildInk({ M, teller }) {
   const N = 64, liqG = new THREE.LatheGeometry([[0, 0.1], [0.86, 0.1], [1.44, 0.53], [1.69, 1.3], [1.66, 1.75], [1.2, 1.76], [0.8, 1.76], [0.4, 1.76], [0, 1.76]].map(([x, y]) => new THREE.Vector2(x, y)), N), liqC = new Float32Array(liqG.attributes.position.count * 3);
   liqG.setAttribute('color', new THREE.BufferAttribute(liqC, 3));
   mesh(liqG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, envMapIntensity: 0.6, side: THREE.DoubleSide }), ir);
-  const BROWN = new THREE.Color('#9c5a1c'), BLACK = new THREE.Color('#0d0a10'), cc = new THREE.Color();
+  const BROWN = new THREE.Color('#74431a'), BLACK = new THREE.Color('#0d0a10'), cc = new THREE.Color();
   const blacken = (k) => { const p = liqG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), d = Math.hypot(x, z) * 0.75 + Math.max(0, 1.76 - y) * 0.8 + 0.18 * Math.sin(a * 5) + 0.12 * Math.sin(a * 9 + y * 5); cc.copy(BROWN).lerp(BLACK, clamp01((k * 3.6 - d) / 0.55)); liqC.set([cc.r, cc.g, cc.b], i * 3); } liqG.attributes.color.needsUpdate = true; };
   const spoon = group(ir), pewter = std('#8f8a80', { roughness: 0.35, metalness: 0.5, envMapIntensity: 2.5, side: THREE.DoubleSide }), salt = std('#7fc09a', { roughness: 0.25, flatShading: true });
   mesh(new THREE.SphereGeometry(0.5, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1.2, 0.5, 0.8), pewter, spoon); mesh(cylGeo(0.05, 0.075, 3.0, 10).rotateZ(-Math.PI / 2 + 0.25), pewter, spoon, 2.0, 0.36, 0);
@@ -134,7 +134,7 @@ export function buildInk({ M, teller }) {
   const penAt = (P, q, [text, x, y, size], w, k, t) => { q.position.copy(P.at(x + w * k, y - size * (0.32 + 0.3 * Math.sin(t * 17)), 0.03)); };
   const LINE1 = ['A wasp made', 110, 360, 150], LINE2 = ['my ink.', 110, 610, 150], BAD = ['A wise wosp', 110, 400, 150], FIX = ['a', 0, 400, 150];
   return {
-    ask: { flash: { of: 'iron', at: () => 0.42, before: 0.9 } },
+    ask: { flash: [{ of: 'joke', at: () => 0.06, before: 0, lasts: 1.2 }, { of: 'iron', at: () => 0.42, before: 0.3 }] }, // the wasp writes; then the black,
     teller: S.shot({ update(t, u) { const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.17, p), lerp(1.0, 1.36, p), lerp(0.42, 0.62, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
     gall: {
       group: T.g, radius: 8, cam: move(V(0.4, 4.6, 9.8), V(-0.2, 3.0, 0), V(-0.4, 3.9, 7.6), V(-0.4, 2.9, 0)),
@@ -144,7 +144,7 @@ export function buildInk({ M, teller }) {
         const dip = during(u, 0.1, 0.32, 0.07), fly = ramp(u, 0.36, 0.56);
         w1.g.position.set(SPOT.x + 3.5 * fly, SPOT.y + 0.04 + 0.12 * dip + 3.2 * fly * fly, SPOT.z + 0.8 * fly); w1.g.rotation.set(0, 0, 0.1 + 0.18 * dip + 0.25 * fly); w1.g.visible = fly < 1;
         w1.tail.rotation.z = 0.5 * dip + 0.06 * Math.sin(t * 9) * dip; w1.walk(0, ramp(fly, 0, 0.3)); w1.glass.opacity = fly > 0 ? 0.2 : 0.42; w1.wings(fly > 0 ? beat(t) : 0.1);
-        egg.visible = u > 0.22 && u < 0.62; egg.position.set(SPOT.x - 0.55, SPOT.y - 0.15, 0.235); slit.visible = egg.visible;
+        egg.visible = u > 0.22 && u < 0.53; egg.position.set(SPOT.x - 0.55, SPOT.y - 0.15, 0.235); slit.visible = egg.visible;
         gall.scale.setScalar(Math.max(0.001, ramp(u, 0.46, 0.86))); gall.visible = u > 0.46;
       },
       notes: [note('An egg', () => egg.position.clone(), 0.26, 0.44, { down: true }), note('An oak gall', V(SPOT.x - 0.55, SPOT.y + 1.05, 0.2), 0.8, 1)],
@@ -182,13 +182,13 @@ export function buildInk({ M, teller }) {
       group: T.g, radius: 8, cam: desk,
       update(t, u) {
         T.show('gum', t);
-        const a = span(u, 0.36, 0.68), b = span(u, 0.72, 0.94);
+        const a = span(u, 0.41, 0.69), b = span(u, 0.72, 0.94);
         PG1.set([LINE1, LINE2], [a, b]);
         // a drop of gum the colour of amber, then the pen
         drop.visible = u < 0.34; drop.position.set(-1.05, 4.3 - 0.22 * ramp(u, 0, 0.22) - 3.2 * span(u, 0.24, 0.34) ** 2, 2.94); drop.scale.setScalar(lerp(0.7, 1, ramp(u, 0, 0.22)));
-        bough.position.y = 4.95 + 3.5 * ramp(u, 0.34, 0.46);
-        Q1.visible = u > 0.28; if (b > 0) penAt(PG1, Q1, LINE2, wide(LINE2[0], 150), b, t * (b < 1 ? 1 : 0)); else penAt(PG1, Q1, LINE1, wide(LINE1[0], 150), a, t * (a > 0 && a < 1 ? 1 : 0));
-        Q1.position.z += 2.4 * (1 - ramp(u, 0.28, 0.36)) + 0.5 * during(u, 0.67, 0.73, 0.02);
+        bough.position.y = 4.95 + 3.5 * ramp(u, 0.25, 0.34);
+        Q1.visible = u > 0.33; if (b > 0) penAt(PG1, Q1, LINE2, wide(LINE2[0], 150), b, t * (b < 1 ? 1 : 0)); else penAt(PG1, Q1, LINE1, wide(LINE1[0], 150), a, t * (a > 0 && a < 1 ? 1 : 0));
+        Q1.position.z += 2.4 * (1 - ramp(u, 0.33, 0.41)) + 0.5 * during(u, 0.67, 0.73, 0.02);
       },
       notes: [note('Gum from a tree', V(-1.0, 5.5, 2.7), 0.04, 0.24, { free: true })],
       hits: () => [[0.34, 'splash']],
@@ -200,7 +200,7 @@ export function buildInk({ M, teller }) {
         // "wosp": the o is scraped off the skin, and an a goes in its place
         const X0 = BAD[1] + wide('A wise w', 150), X1 = BAD[1] + wide('A wise wo', 150), aw = wide('a', 150), AX = (X0 + X1 - aw) / 2, w = span(u, 0.02, 0.26), sc = span(u, 0.46, 0.7), fix = span(u, 0.79, 0.9);
         PG2.set([BAD, [FIX[0], AX, FIX[2], FIX[3]]], [w, sc >= 1 ? fix : 0], [X0, X1, 268, 408, sc]);
-        const rub = Math.sin(t * 15), on = during(u, 0.39, 0.76, 0.06);
+        const rub = Math.sin(t * 15), on = during(u, line.word('knife') - 0.05, 0.76, 0.06);
         kn.visible = on > 0; kn.position.copy(PG2.at(lerp(X0 + 15, X1 - 15, 0.5 + 0.35 * Math.sin(t * 5)), 338 + (sc > 0 && sc < 1 ? 50 * rub : 0), 0.05 + 2.6 * (1 - on))); kn.rotation.set(0.85, 0, 0.75);
         flecks.forEach(({ m, a, b, c }) => { const f = (t * 0.9 + c) % 1; m.visible = sc > 0 && sc < 1; m.position.copy(PG2.at(lerp(X0, X1, a), 380, 0.1)).add(V((a - 0.5) * 1.4 * f, 0.5 * f - 2.4 * f * f, 0.5 * b * f + 0.1)); m.rotation.set(f * 9, f * 5, 0); });
         if (fix > 0) penAt(PG2, Q2, [0, AX, FIX[2], FIX[3]], aw, fix, t * (fix < 1 ? 1 : 0)); else penAt(PG2, Q2, BAD, 1030, w, t * (w < 1 ? 1 : 0));
@@ -214,11 +214,11 @@ export function buildInk({ M, teller }) {
       update(t, u) {
         T.show('joke', t);
         // the wasp itself writes: the words come out behind it as it walks
-        const words = [['Be kind', 210, 390, 190], ['to wasps', 90, 690, 145]], W = words.map(([x, , , z]) => wide(x, z)), a = span(u, 0.03, 0.32), b = span(u, 0.56, 0.86);
+        const words = [['Be kind', 170, 390, 160], ['to wasps', 130, 690, 135]], W = words.map(([x, , , z]) => wide(x, z)), a = span(u, 0.03, 0.32), b = span(u, 0.56, 0.86);
         PG3.set(words, [a, b]);
         // along the first line, round and back over the empty skin head first, along the second line, and clear of the last letter
-        const way = new THREE.CatmullRomCurve3([[210 + W[0], 330], [1075, 380], [1060, 480], [860, 505], [420, 505], [120, 520], [30, 585], [90, 640]].map(([x, y]) => V(x, y, 0)));
-        const at = (x) => (x < 0.32 ? V(210 + W[0] * span(x, 0.03, 0.32), 330) : x < 0.56 ? way.getPointAt(span(x, 0.32, 0.56)) : V(90 + W[1] * span(x, 0.56, 0.86) + 225 * ramp(x, 0.86, 0.98), 640));
+        const way = new THREE.CatmullRomCurve3([[170 + W[0], 340], [900, 370], [905, 460], [790, 505], [450, 505], [200, 520], [95, 580], [130, 645]].map(([x, y]) => V(x, y, 0)));
+        const at = (x) => (x < 0.32 ? V(170 + W[0] * span(x, 0.03, 0.32), 340) : x < 0.56 ? way.getPointAt(span(x, 0.32, 0.56)) : V(130 + W[1] * span(x, 0.56, 0.86) + 120 * ramp(x, 0.86, 0.98), 645));
         const q = at(u), m0 = at(Math.max(0, u - 0.006)), m1 = at(Math.min(1, u + 0.006)), go = m1.distanceTo(m0) > 0.5, dir = u > 0.32 && u < 0.56 && go ? Math.atan2(-(m1.y - m0.y), m1.x - m0.x) : 0;
         w3.g.position.copy(PG3.at(q.x, q.y)).add(V(0.35 * Math.cos(dir), 0.35 * Math.sin(dir), 0.02)); w3.g.rotation.set(Math.PI / 2, dir + (dir ? 0 : 0.08 * Math.sin(t * 6) * (go ? 1 : 0)), 0);
         w3.walk(go ? t * 22 : 0); w3.wings(0.1 + (u > 0.97 ? 0.25 * Math.abs(Math.sin(t * 40)) : 0));

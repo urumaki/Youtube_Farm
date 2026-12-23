@@ -99,7 +99,7 @@ export function buildArrows({ M, teller }) {
   // ---- the riddle: six arrows upright, numbered; five end in a notch for the string, the fourth in a point
   const bone = std('#a3987b', { roughness: 0.8 }), gs = set('guess'), ODD = 3;
   const row = [broadhead, (s, d, p) => whistlehead(s, bone, p), bodkin, bodkin, fanhead, (s, d, p) => firehead(s, M, p).g].map((make, i) => {
-    const g = group(gs, (i - 2.5) * 0.9, 3.35, 0); g.scale.setScalar(0.62); make(steel, dark, g); shaft(M, g, 4.3); fletching(M, g, -3.7);
+    const g = group(gs, (i - 2.5) * 0.9 - (i ? 0 : 0.1), 3.35, 0); g.scale.setScalar(0.62); make(steel, dark, g); shaft(M, g, 4.3); fletching(M, g, -3.7);
     if (i === ODD) mesh(new THREE.ConeGeometry(0.15, 0.75, 14).rotateX(Math.PI).translate(0, -4.67, 0), M.wood, g);
     else { mesh(cylGeo(0.17, 0.17, 0.35, 14).translate(0, -4.4, 0), M.clothRed, g); for (const x of [-1, 1]) mesh(boxGeo(0.11, 0.45, 0.24), M.clothRed, g, x * 0.13, -4.75, 0); }
     return g;
@@ -151,9 +151,9 @@ export function buildArrows({ M, teller }) {
   mesh(new THREE.SphereGeometry(0.33, 20, 14).scale(1, 0.5, 1), M.woodDark, chest, 0, 2.08, 0);
   mesh(cylGeo(0.12, 0.14, 2.4, 10), M.woodDark, pl, 0, 0.6, -0.6);
   mesh(cylGeo(0.7, 0.8, 0.16, 20), M.woodDark, pl, 0, 0.08, -0.6);
-  const pa = flight(pl), P0 = skinAt(0.56, 0.36).add(V(0, 2.75, -0.38)), sparks2 = burst(pl, { at: P0, n: 42, dir: V(1, 0.45, 0.5), spread: 0.55, speed: 5, g: 5, life: 1.0, size: 0.05, key: 'plate' });
+  const pa = flight(pl), P0 = skinAt(0.56, 0.14).add(V(0, 2.75, -0.38)), sparks2 = burst(pl, { at: P0, n: 42, dir: V(1, 0.45, 0.5), spread: 0.55, speed: 5, g: 5, life: 1.0, size: 0.05, key: 'plate' });
   // the point runs along the steel from P0 to the side of the chest, and leaves its scratch
-  const skid = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => skinAt(0.56 + 0.05 * (i / 11), 0.36 + 0.5 * (i / 11), 0.012).add(V(0, 2.75, -0.4)))), scratch = mesh(new THREE.TubeGeometry(skid, 40, 0.02, 5), new THREE.MeshBasicMaterial({ color: '#3d434a' }), pl);
+  const skid = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => skinAt(0.56 + 0.05 * (i / 11), 0.14 + 0.72 * (i / 11), 0.012).add(V(0, 2.75, -0.4)))), scratch = mesh(new THREE.TubeGeometry(skid, 40, 0.02, 5), new THREE.MeshBasicMaterial({ color: '#3d434a' }), pl);
   scratch.castShadow = false;
 
   // ---- the string: an enemy's bow, and the wide head that comes past its wood
@@ -181,7 +181,7 @@ export function buildArrows({ M, teller }) {
   const onHead = (v) => { fr.updateWorldMatrix(true, true); return fr.worldToLocal(FH.g.localToWorld(v)); };
 
   // ---- no nock: a ring on the string holds the pointed tail
-  const nk = set('nock'), NB = bow(M, group(nk, -0.45, 3.0, 0)), ring = mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 24).rotateY(Math.PI / 2), std('#c79a3a', { roughness: 0.35, metalness: 0.6, emissive: '#c79a3a', emissiveIntensity: 0.1 }), nk);
+  const nk = set('nock'), NB = bow(M, group(nk, -0.45, 3.0, 0)), EB = bow({ ...M, wood: M.woodDark, clothRed: M.clothBlue }, group(nk, -0.45, 3.0, 0)), /* the enemy's: dark wood, a blue grip */ ring = mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 24).rotateY(Math.PI / 2), std('#c79a3a', { roughness: 0.35, metalness: 0.6, emissive: '#c79a3a', emissiveIntensity: 0.1 }), nk);
   const na = group(nk), nb = group(na, -1.7, 0, 0); // the arrow lies along -x, its tail at the origin
   mesh(cylGeo(0.075, 0.075, 3.1, 14).rotateZ(Math.PI / 2), M.wood, nb, -0.1, 0, 0);
   mesh(new THREE.ConeGeometry(0.075, 0.4, 14).rotateZ(-Math.PI / 2), M.wood, nb, 1.63, 0, 0);
@@ -236,7 +236,7 @@ export function buildArrows({ M, teller }) {
         bale.position.set(5.5 * (1 - ramp(u, 0.34, 0.48)), lift, 0); bale.rotation.z = 0.12 * lift * Math.sin(t * 9);
         chaff.at((u - 0.56) * d);
       },
-      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', V(0.9, 2.6, 0.6), 0.72, 1, { kind: 'bad' })],
+      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', () => V(0.9, 2.6 + bale.position.y, 0.6), 0.72, 1, { kind: 'bad' })],
       hits: () => [[0.56, 'straw'], [0.8, 'thud'], [0.88, 'thud'], [0.96, 'thud']],
     },
     mail: {
@@ -310,7 +310,7 @@ export function buildArrows({ M, teller }) {
       notes: [note('Holes', () => V(0.25, AY + 0.5, 0.3), 0.08, 0.4), note('Attack!', () => V(0.6, AY + 2.4, 0), 0.68, 1, { kind: 'bad', free: true })],
     },
     fire: {
-      group: table.g, radius: 8, cam: move(V(0.2, 5.4, 12.0), V(0.2, 2.4, 0), V(-0.2, 4.4, 9.6), V(0.2, 2.5, 0)),
+      group: table.g, radius: 8, cam: move(V(0.9, 5.4, 12.0), V(0.9, 2.6, 0), V(0.1, 4.4, 9.8), V(0.4, 2.5, 0)),
       update(t, u, line, d) { // shown in the air first, its bag and its fuse each on its word; it lands on "lands", the bag goes off on "burns"
         show('fire', t);
         const at = line.word('lands'), go = line.word('burns'), k = Math.pow(span(u, at - 0.05, at), 1.4), back = ramp(u, at - 0.16, at - 0.06), dir = V(-Math.sin(2.3), Math.cos(2.3), 0), rest = V(0.1, 2.25, 0.2).addScaledVector(dir, -2.1);
@@ -328,9 +328,13 @@ export function buildArrows({ M, teller }) {
       hits: (l) => [[l.word('lands'), 'thud'], [l.word('burns'), 'splash']],
     },
     nock: {
-      group: table.g, radius: 8, cam: move(V(1.0, 3.7, 12.0), V(-0.1, 3.0, 0), V(0.3, 3.4, 10.6), V(0, 3.0, 0)),
+      group: table.g, radius: 8, cam(u) { const l = this.line, h = l.word('has') - 0.02; return u < h ? move(V(0.4, 3.6, 15.0), V(0, 2.9, 0), V(0.4, 3.3, 11.5), V(0.4, 3.0, 0))(u / h) : u < l(1) ? move(V(1.0, 3.5, 9.4), V(0.1, 3.0, 0), V(0.3, 3.4, 10.2), V(0, 3.0, 0))((u - h) / (l(1) - h)) : move(V(-3.4, 3.7, 10.2), V(-0.1, 2.7, 0), V(-2.6, 3.4, 9.6), V(0, 2.5, 0))((u - l(1)) / (1 - l(1))); },
       update(t, u, line) {
-        show('nock', t);
+        if (u < line.word('has') - 0.02) { // the row of the riddle again: number 4 comes out of it
+          show('guess', t); const k = ramp(u, line.word('this') - 0.04, line.word('this') + 0.05); row.forEach((g, i) => { const it = i === ODD; g.rotation.y = 0.35 * Math.sin(t * 1.3 + i * 0.4); g.position.set((i - 2.5) * 0.9 - (i ? 0 : 0.1), 3.35 + (it ? 0.35 : -1.1) * k, it ? 1.4 * k : -0.6 * k); });
+          return;
+        }
+        show('nock', t); NB.g.visible = u < line(1); EB.g.visible = !NB.g.visible;
         const b = line(1), mine = u < b, X = -0.45, ri = line.word('ring'), sl = line.word('slips');
         if (mine) { // the pointed tail goes into the ring; drawn, and gone
           const inn = ramp(u, ri - 0.12, ri), draw = ramp(u, ri + 0.03, b - 0.09), shot = span(u, b - 0.06, b - 0.01), px = X + 1.15 * draw * (1 - (shot > 0 ? 1 : 0)) + (shot > 0 ? 0.12 * Math.sin(u * 260) * (1 - shot) : 0);
@@ -339,17 +343,17 @@ export function buildArrows({ M, teller }) {
           na.visible = shot < 1; const off = 1 - inn; na.position.set(px + 0.17 + 1.55 * off - 1.3 * Math.sin(Math.PI * inn) - 9 * shot, 3 + (0.05 * Math.sin(t * 2) - 0.45) * off, 4.2 * off); na.rotation.z = 0; // its tail first near us, then into the ring
         } else { // on their string there is no ring: the tail slips off it, and the arrow falls
           const inn = ramp(u, b + 0.02, sl - 0.06), slip = ramp(u, sl, sl + 0.05), fall = span(u, sl + 0.04, sl + 0.12);
-          NB.pose(1, 0.08 * inn * (1 - slip), 0);
+          EB.pose(1, 0.08 * inn * (1 - slip), 0);
           ring.visible = false; na.visible = true;
           na.position.set(X + 0.02 - 1.1 * (1 - inn) + 0.5 * slip, lerp(3, 0.12, fall * fall), 0.24 * slip + 0.5 * fall); na.rotation.z = -0.35 * slip * (1 - ease(fall * fall));
         }
       },
-      notes: [note('It was number 4', V(-0.2, 5.9, 0), (l) => l.word('this'), 1, { kind: 'good', free: true }), note('No notch', () => na.position.clone().add(V(-0.1, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.08), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
+      notes: [note('It was number 4', V(0.4, 5.6, 1.4), (l) => l.word('this') + 0.02, (l) => l.word('has') - 0.02, { kind: 'good', free: true }), note('No notch', () => na.position.clone().add(V(-0.1, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.08), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
       hits: (line) => [[line(1) - 0.06, 'axe'], [line.word('slips') + 0.12, 'thud']],
     },
     guess: {
       group: table.g, radius: 9, cam: move(V(0.4, 3.6, 15.6), V(0, 2.75, 0), V(0, 3.0, 14.4), V(0, 2.6, 0)),
-      update(t) { show('guess', t); row.forEach((g, i) => { g.rotation.y = 0.35 * Math.sin(t * 1.3 + i * 0.4); g.position.y = 3.35 + 0.04 * Math.sin(t * 2 + i); }); },
+      update(t) { show('guess', t); row.forEach((g, i) => { g.rotation.y = 0.35 * Math.sin(t * 1.3 + i * 0.4); g.position.set((i - 2.5) * 0.9 - (i ? 0 : 0.1), 3.35 + 0.04 * Math.sin(t * 2 + i), 0); }); },
       notes: row.map((g, i) => note(String(i + 1), V(g.position.x, 5.15, 0), 0.05 + 0.06 * i, 1, { free: true })),
       hits: () => row.map((_, i) => [0.05 + 0.06 * i, 'chisel']),
     },
@@ -357,12 +361,12 @@ export function buildArrows({ M, teller }) {
       group: shop.g, radius: 4, name: tag, cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.3, 1.5, 3.6), V(0.05, 1.14, 0), 40),
       update(t, u) {
         // thrown by hand it goes nowhere; the goose looks after it
-        const wind = ramp(u, 0.06, 0.24), go = ramp(u, 0.26, 0.34), k = span(u, 0.31, 0.5), shrug = ramp(u, 0.56, 0.7);
+        const wind = ramp(u, 0.06, 0.24), go = ramp(u, 0.26, 0.34), k = span(u, 0.31, 0.52), shrug = ramp(u, 0.56, 0.7);
         P.root.position.set(0, 0, 0);
         talk(P, t, { r: V(lerp(0.36, 0.42, wind), lerp(lerp(1.1, 1.62, wind), 1.3, go), lerp(lerp(0.44, 0.02, wind), 0.52, go) - 0.06 * shrug), l: V(-0.4 - 0.08 * shrug, lerp(1.0, 1.28, shrug), 0.42), turn: 0.25 * (wind - go) });
         hA.visible = true; hB.visible = false;
         if (k <= 0) { hold(hA, 'r', 0); hA.rotation.set(0, -Math.PI / 2, 0.1); }
-        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.03 * Math.sin(Math.PI * k), lerp(0.6, 0.78, k)); hA.rotation.set(0, lerp(-Math.PI / 2, -0.35, k), 0.1 * (1 - k)); }
+        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.42 * Math.sin(Math.PI * k), lerp(0.6, 0.78, k) + 0.35 * Math.sin(Math.PI * k)); hA.rotation.set(0, lerp(-Math.PI / 2, -0.35, k), 2 * Math.PI * (1 - k)); /* it turns over in the air */ }
       },
       hits: () => [[0.5, 'chisel']],
     },

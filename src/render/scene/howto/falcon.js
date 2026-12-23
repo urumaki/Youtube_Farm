@@ -7,7 +7,7 @@ import { reach } from '../stories/masterpiece.js';
 import { falcon, falconHead, dove } from './raptor.js';
 import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, wood, streams, puffs, burst, featherGeo, makeTeller, talk, note } from './kit.js';
 
-const STRIKE = 0.87; // the share of the shot `turn` at which the falcon hits
+const STRIKE = 0.9; // the share of the shot `turn` at which the falcon hits
 
 export function buildFalcon({ M, teller }) {
   const sky = new THREE.Group();
@@ -30,7 +30,8 @@ export function buildFalcon({ M, teller }) {
 
   // ---- the glove, the hood with its plume, a bit of meat; a perch in the grass
   const leather = std('#7a4a26', { roughness: 0.75 }), hood = group(sky), glove = group(sky);
-  mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.113, 0.112, 0.105), std('#8e2f22', { roughness: 0.6 }), hood, 0, 0.004, -0.008); for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(1, 18, 12).scale(0.03, 0.056, 0.062), std('#6d2219', { roughness: 0.65 }), hood, s * 0.09, 0.016, 0.03); // the round pieces over the eyes
+  mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.113, 0.112, 0.105), std('#8e2f22', { roughness: 0.6 }), hood, 0, 0.004, -0.008); { const o = mesh(new THREE.TorusGeometry(0.03, 0.011, 8, 22), std('#5a1a14', { roughness: 0.7 }), hood, 0, -0.035, 0.088); o.rotation.x = 0.35; const d = mesh(new THREE.CircleGeometry(0.03, 20), std('#160a08', { roughness: 1 }), hood, 0, -0.034, 0.093); d.rotation.x = 0.35; } // the opening for the beak, bound in leather
+  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(1, 18, 12).scale(0.03, 0.056, 0.062), std('#6d2219', { roughness: 0.65 }), hood, s * 0.09, 0.016, 0.03); // the round pieces over the eyes
   for (let i = -1; i <= 1; i++) mesh(featherGeo(0.13, 0.03, { tip: 0.4 }).rotateZ(1.3), M.clothIvory, hood, 0, 0.09, -0.01).rotation.y = i * 0.9; mesh(cylGeo(0.018, 0.022, 0.03, 8), leather, hood, 0, 0.1, 0);
   mesh(new THREE.SphereGeometry(1, 16, 12).scale(0.085, 0.07, 0.09), leather, glove); mesh(cylGeo(0.07, 0.105, 0.2, 14).rotateX(-Math.PI / 2), leather, glove, 0, -0.01, -0.13);
   const meat = mesh(new THREE.SphereGeometry(1, 12, 9).scale(0.02, 0.018, 0.05), std('#a5342a', { roughness: 0.4 }), sky);
@@ -72,9 +73,9 @@ export function buildFalcon({ M, teller }) {
       },
     },
     fold: {
-      ...out, radius: 5, cam: move(V(2.6, HI + 1.6, 9.4), V(0, HI, 0), V(1.0, HI + 0.5, 8.0), V(0, HI, 0), 42),
+      ...out, radius: 5, cam: move(V(2.6, HI + 1.1, 9.4), V(0, HI - 0.6, 0), V(1.0, HI, 8.0), V(0, HI - 0.6, 0), 42),
       update(t, u) { show(F.g, drop); const f = ramp(u, 0.06, 0.26); land.position.y = -90 + 30 * u; stoop(t, f, 2.45); smooth.at(t, 0.9, ramp(u, 0.36, 0.5)); rush.at(t, 0.8, 0); cloudsAt(t, [V(-7, HI - 14 + 34 * ((t * 0.32) % 1), -16), V(8, HI - 14 + 34 * ((t * 0.32 + 0.5) % 1), -20)]); },
-      notes: [note('Wings shut', V(0.6, HI + 0.9, 0.3), 0.27, 0.6), note('A drop in the air', V(-0.3, HI + 2.7, 0.3), 0.64, 1, { kind: 'good', free: true })],
+      notes: [note('Wings shut', V(0.35, HI + 0.35, 0.5), 0.27, 0.6), note('A drop in the air', V(-0.3, HI + 2.7, 0.3), 0.64, 1, { kind: 'good', free: true })],
     },
     speed: {
       ...out, radius: 5, cam: (u) => { const k = ease(u), j = 0.03; return { pos: V(lerp(-2.4, -1.6, k) + j * Math.sin(u * 190), HI + lerp(6.6, 5.8, k) + j * Math.sin(u * 230), lerp(6.6, 5.6, k)), look: V(0, HI - 0.6, 0), fov: 50 }; }, // from above: the land comes up to meet it
@@ -82,9 +83,9 @@ export function buildFalcon({ M, teller }) {
       notes: [note('100 km/h', V(0, HI + 2.6, 0.3), 0.02, 0.2, { free: true }), note('200 km/h', V(0, HI + 2.6, 0.3), 0.2, 0.38, { free: true }), note('Over 300 km/h!', V(0, HI + 2.6, 0.3), 0.38, 1, { kind: 'good', free: true })],
     },
     eye: {
-      ...out, radius: 6, cam: move(V(0.4, HI + 0.9, 10.6), V(0.3, HI + 0.1, 0), V(0.6, HI + 0.6, 8.6), V(0.35, HI + 0.15, 0), 42),
+      ...out, radius: 6, cam: move(V(0.6, HI + 0.9, 11.4), V(0.55, HI + 0.1, 0), V(0.9, HI + 0.6, 9.6), V(0.65, HI + 0.15, 0), 42),
       update(t, u) { show(EYE, side); EYE.rotation.z = 0.02 * Math.sin(t * 9); const k = Math.max(ramp(u, 0.46, 0.56) * (1 - ramp(u, 0.64, 0.7)), ramp(u, 0.76, 0.84)); big.lid(k); wind.at(t, 1.2, 1); cloudsAt(t, [V(9 - 30 * ((t * 0.5) % 1), HI + 3, -14), V(9 - 30 * ((t * 0.5 + 0.5) % 1), HI - 3, -18)]); },
-      notes: [note('A third eyelid', V(0.25, HI + 1.05, 1.9), 0.52, 1, { kind: 'good' })],
+      notes: [note('A third eyelid', V(0.55, HI + 0.62, 1.9), 0.52, 1, { kind: 'good' })],
     },
     turn: {
       ...out, radius: 12, cam: (u) => { const c = chase(u), x = 0.75 * track(Math.min(u, STRIKE + 0.02)).x; return { pos: c.pos.clone().add(V(x, 0, 0)), look: c.look.clone().add(V(x, 0, 0)), fov: c.fov }; }, // it swings with the pigeon
@@ -92,8 +93,8 @@ export function buildFalcon({ M, teller }) {
         // both fly toward us; the falcon comes down on the pigeon from far behind, takes the same bends, and its feet strike the pigeon's back
         show(F.g, PG.g, wake); base(F); base(PG); PG.tuck(1);
         const path = track, bend = (w) => ((path(w + 0.01).x - path(w - 0.01).x) / 0.02) * 0.05;
-        const far = ramp(u, 0, 0.52), last = span(u, STRIKE - 0.1, STRIKE) ** 2, off = V(lerp(-3.4 + 2.6 * Math.sin(u * 11), 0, far), lerp(3.4, 1.65, far), lerp(-15, -2.4, far)).lerp(V(0, 0.93, -0.1), last);
-        const s = (u - STRIKE) * d, hit = s > 0, k = Math.min(u, STRIKE), fp = path(lerp(k - 0.03, k, last)).add(off), turn = lerp(2.6 * 11 * Math.cos(u * 11) * 0.03, bend(k - 0.03), far);
+        const far = ramp(u, 0, 0.7), last = span(u, STRIKE - 0.17, STRIKE) ** 1.6, off = V(lerp(-2.6 + 2.4 * Math.sin(u * 11), 0, far), lerp(2.6, 1.75, far), lerp(-9.5, -5.2, far)).lerp(V(0, 0.93, -0.1), last);
+        const s = (u - STRIKE) * d * 0.6, hit = s > 0, k = Math.min(u, STRIKE), fp = path(lerp(k - 0.03, k, last)).add(off), turn = lerp(2.6 * 11 * Math.cos(u * 11) * 0.03, bend(k - 0.03), far);
         land.position.z = 110 - 170 * u;
         if (!hit) fly(PG, path(u), 0.72, bend(u) * 0.9, 0.05, -bend(u) * 1.3, 0.15 + 0.62 * Math.sin(t * 13), 0);
         else { fly(PG, path(STRIKE).add(V(0.5 * s, -0.8 * s - 2.6 * s * s, 0.6 * s)), 0.72, bend(STRIKE) * 0.9 + 1.5 * s, 0.2 + 2.6 * s, 3.4 * s, lerp(0.15 + 0.62 * Math.sin((t - s) * 13), 0.95 + 0.12 * Math.sin(t * 9), ramp(s, 0, 0.3)), 0.3 * ramp(s, 0, 0.3)); PG.head.rotation.x = 0.7 * ramp(s, 0, 0.25); } // it tumbles, its wings limp
@@ -104,7 +105,7 @@ export function buildFalcon({ M, teller }) {
         HIT.copy(path(STRIKE)).add(V(0, 0.3, -0.1)); plume.at(hit ? s : -1); down.at(hit ? s : -1);
         cloudsAt(t, [V(-10, HI + 6, -34 - 3 * t), V(10, HI + 4, -40 - 3 * t), V(2, HI + 12, -44 - 3 * t)]);
       },
-      notes: [note('It dodges', () => PG.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('pigeon'), (l) => l.word('falcon') - 0.02), note('It follows', () => F.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('falcon'), STRIKE, { kind: 'good' })],
+      notes: [note('Hard turns', () => F.g.position.clone().add(V(0.4, 0.5, 0)), (l) => l.word('harder') - 0.02, (l) => l.word('pigeon') - 0.03), note('It dodges', () => PG.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('pigeon'), (l) => l.word('falcon') - 0.02), note('It follows', () => F.g.position.clone().add(V(0, 0.6, 0)), (l) => l.word('falcon'), STRIKE, { kind: 'good' })],
       hits: () => [[STRIKE, 'thud']],
     },
     hood: {
@@ -126,7 +127,7 @@ export function buildFalcon({ M, teller }) {
         const give = ramp(u, 0.28, 0.44), eat = u > 0.5, back = ramp(u, 0.54, 0.66);
         talk(P, t, { l: FIST, r: V(0.36, 1.0, 0.4) });
         const h = onFist(t, FIST, 0); F.head.rotation.x = 1.05 + 0.35 * during(u, 0.44, 0.54, 0.03) + (eat ? 0.12 * Math.max(0, Math.sin(t * 12)) * (1 - ramp(u, 0.8, 0.9)) : 0);
-        const beak = h.clone().add(V(0.046, -0.03, 0.126)), hand = V(0.34, 1.02, 0.46).lerp(beak.clone().add(V(0.115, -0.03, 0.03)), give).lerp(V(0.36, 1.16, 0.44), back), gone = ramp(u, 0.5, 0.56);
+        const beak = h.clone().add(V(0.046, -0.03, 0.126)), hand = V(0.34, 1.02, 0.46).lerp(beak.clone().add(V(0.115, -0.03, 0.03)), give).lerp(V(0.36, 1.16, 0.44), back), gone = ramp(u, 0.52, 0.82);
         reach(P, 'r', hand); meat.visible = gone < 0.98; meat.position.copy(hand).add(V(-0.07, 0.018, 0)).lerp(beak, gone > 0 ? 1 : 0); meat.rotation.set(0, Math.PI / 2, 0.2); meat.scale.setScalar(1 - gone);
       },
     },

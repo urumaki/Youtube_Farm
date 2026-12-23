@@ -108,16 +108,16 @@ export function buildMill({ M, teller }) {
   lowS.position.y = 0.5; mesh(cylGeo(3.1, 3.25, 0.5, 40), M.woodDark, sn, 0, 0.25, 0);
   mesh(cylGeo(0.13, 0.13, 3.2, 12), M.iron, sn, 0, 3.4, 0); mesh(boxGeo(1.3, 0.12, 0.28), M.iron, topS, 0, 0.98, 0);
   { const hop = mesh(cylGeo(1.15, 0.3, 1.3, 4, 1, true), std('#8a6238', { roughness: 0.85, side: THREE.DoubleSide }), sn, 0, 5.0, 0); hop.rotation.y = Math.PI / 4; for (const s of [-1, 1]) mesh(boxGeo(0.14, 0.14, 2.4), M.woodDark, sn, s * 0.86, 5.55, 0); mesh(boxGeo(1.55, 0.05, 1.55), std('#c99a45', { roughness: 0.9 }), sn, 0, 5.5, 0); } // the grain waits in a hopper
-  const grain = Array.from({ length: 26 }, (_, i) => mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 1.7, 1), std('#d8a94a', { roughness: 0.6 }), sn)), dust = Array.from({ length: 320 }, (_, i) => mesh(new THREE.SphereGeometry(0.014 + 0.02 * rand01('fd', i), 6, 5), flour, sn));
+  const grain = Array.from({ length: 26 }, (_, i) => mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 1.7, 1), std('#d8a94a', { roughness: 0.6 }), sn)), dust = Array.from({ length: 320 }, (_, i) => mesh(new THREE.SphereGeometry(0.01 + 0.012 * rand01('fd', i), 6, 5), flour, sn));
   const heap = mesh(new THREE.TorusGeometry(2.86, 0.17, 10, 72).rotateX(Math.PI / 2).scale(1, 0.7, 1), flour, sn, 0, 0.5, 0);
 
   // ---- inside: the flour under the thumb, the screw that brings the stones closer
   const S = tellerSet(M, teller, { dress(bb, Z) { for (const [x, y, z, h] of [[-1.6, 0.35, 0.5, 0.7], [-1.05, 0.32, 0.45, 0.62], [-1.4, 0.9, 0.45, 0.45]]) bb.add('clothIvory', cylGeo(0.2, 0.3, h, 12), x, y, Z + z); } });
   // the miller's white clothes, close to the lamp: a greyer cloth, or they burn out
   const cloths = new Map(); S.P.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m?.color) return; const { r, g, b } = m.color; if (Math.min(r, g, b) < 0.45) return; if (!cloths.has(m)) { const c = m.clone(); c.color.multiplyScalar(0.5); cloths.set(m, c); } o.material = cloths.get(m); });
-  const mound = mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.24, 0.11, 0.17), flour, S.g, 0.3, S.top, 0.7), tray = mesh(boxGeo(0.62, 0.03, 0.44), M.woodDark, S.g, 0.3, S.top + 0.012, 0.7);
+  const mound = mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.24, 0.11, 0.17), flour, S.g, 0.4, S.top, 0.7), tray = mesh(boxGeo(0.62, 0.03, 0.44), M.woodDark, S.g, 0.4, S.top + 0.012, 0.7);
   tray.receiveShadow = true; mound.receiveShadow = true;
-  const SX = -0.4, SZ = 0.54, screw = group(S.g, SX, S.top, SZ); mesh(cylGeo(0.035, 0.035, 0.42, 12), M.iron, screw, 0, 0.21, 0); for (let i = 0; i < 9; i++) mesh(new THREE.TorusGeometry(0.037, 0.008, 5, 16).rotateX(Math.PI / 2 + 0.15), M.gear, screw, 0, 0.05 + i * 0.035, 0); mesh(boxGeo(0.34, 0.05, 0.06), M.wood, screw, 0, 0.43, 0); mesh(boxGeo(0.2, 0.1, 0.18), M.woodDark, S.g, SX, S.top + 0.05, SZ);
+  const SX = -0.33, SZ = 0.54, screw = group(S.g, SX, S.top, SZ); mesh(cylGeo(0.035, 0.035, 0.42, 12), M.iron, screw, 0, 0.21, 0); for (let i = 0; i < 9; i++) mesh(new THREE.TorusGeometry(0.037, 0.008, 5, 16).rotateX(Math.PI / 2 + 0.15), M.gear, screw, 0, 0.05 + i * 0.035, 0); mesh(boxGeo(0.34, 0.05, 0.06), M.wood, screw, 0, 0.43, 0); mesh(boxGeo(0.2, 0.1, 0.18), M.woodDark, S.g, SX, S.top + 0.05, SZ);
   const pair = [0, 1].map((i) => { const m = millstone(S.g, 1.5, 0.42, !i); m.scale.setScalar(0.1); m.position.set(-0.1, S.top, 0.8); return m; }), thumb = mesh(new THREE.SphereGeometry(0.026, 12, 10).scale(1, 1.8, 1), M.skin, S.g);
   const pinch = Array.from({ length: 34 }, () => mesh(new THREE.SphereGeometry(0.008, 6, 5), flour, S.g));
 
@@ -126,9 +126,9 @@ export function buildMill({ M, teller }) {
   const nearF = move(V(3.2, 1.75, 11.6), V(1.0, 1.75, 5), V(2.7, 1.65, 11.0), V(1.0, 1.7, 5), 42);
   return {
     ask: {
-      ...out, cam: move(V(-4.7, 2.5, -15.7), V(2.0, 5.0, -2.0), V(-4.3, 2.3, -15.2), V(0.5, 4.9, -1.3), 50),
+      ...out, cam: (u) => { const k = ramp(u, 0.3, 0.8); return { pos: V(-0.9, 1.7, -12.4).lerp(V(-4.3, 2.3, -15.6), k), look: V(2.1, 2.1, -5.4).lerp(V(0.5, 4.7, -1.3), k), fov: 50 }; }, // near the one who pushes, then the whole house
       update(t, u, line, d) { // dead sails, a miller at the beam; the house comes round to the wind, and they start
-        from = 0.42; const w = Math.max(0, u - 0.55) * d; setMill(lerp(-0.4, 0.4, u), 0.35 + 0.55 * w * w, { push: true, ph: t * 7 }); soft.intensity = 3.2; air.at(t, 0.22, 1);
+        from = 0.42; const w = Math.max(0, u - 0.55) * d; setMill(lerp(-0.4, 0.4, u), 0.35 + 0.55 * w * w, { push: true, ph: t * 7 }); soft.intensity = 3.2; air.at(t, 0.22, 0);
       },
     },
     teller: {
@@ -142,7 +142,7 @@ export function buildMill({ M, teller }) {
       hits: () => [[0.94, 'ram']],
     },
     pole: {
-      ...out, cam: (u) => { const k = ramp(u, 0.12, 0.6), a = lerp(-0.75, 0.42, u) + Math.PI, c = a + lerp(0.3, 1.12, k), r = lerp(14.5, 20, k), o = lerp(4.2, 1.75, k); return { pos: V(Math.sin(c) * r, lerp(2.6, 3.6, k), Math.cos(c) * r), look: V(Math.sin(a) * o, lerp(3.9, 5.0, k), Math.cos(a) * o), fov: 50 }; },
+      ...out, cam: (u) => { const k = ramp(u, 0.12, 0.6), a = lerp(-0.75, 0.42, u) + Math.PI, c = a + lerp(0.3, 1.12, k), r = lerp(15.5, 21, k), o = lerp(5.0, 2.5, k); return { pos: V(Math.sin(c) * r, lerp(2.6, 3.6, k), Math.cos(c) * r), look: V(Math.sin(a) * o, lerp(3.0, 4.6, k), Math.cos(a) * o), fov: 50 }; },
       update(t, u, line) { from = 0.5; setMill(lerp(-0.75, 0.42, u), t * 0.4 + 2.2 * u * u, { push: true, ph: t * 7.5 }); open(ramp(u, line.word('sails') + 0.02, line.word('stones'))); soft.intensity = 3.2; rs[1].rotation.y = -t * 2; air.at(t, 0.22, 0.8); },
       notes: [note('My lever', () => V(0, 1.75, -4.2).applyAxisAngle(V(0, 1, 0), turn.rotation.y), 0.1, 0.42), note('Everything turns', V(0, 9.4, 0), 0.8, 1, { kind: 'good', free: true })],
       hits: () => [[0.12, 'ram'], [0.5, 'ram']],
@@ -162,7 +162,7 @@ export function buildMill({ M, teller }) {
       group: T.g, radius: 9, cam: (u) => { const k = ramp(u, 0.3, 0.62); return { pos: V(lerp(2.4, 1.6, k), lerp(6.6, 1.95, k), lerp(12.6, 7.6, k)), look: V(lerp(0, 0.5, k), lerp(1.4, 1.5, k), 0), fov: 42 }; },
       update(t, u) {
         T.show('stones', t);
-        const gap = lerp(0.5, 0.05, ramp(u, 0.34, 0.6)), y = 1.45 + gap + 0.03;
+        const gap = lerp(0.5, 0.028, ramp(u, 0.34, 0.6)), y = 1.45 + gap + 0.03;
         topS.position.y = y; topS.rotation.y = -t * 2.1;
         grain.forEach((m, i) => { const f = (t * 1.1 + i / 26) % 1; m.position.set(0.2 * Math.cos(i * 2.4), lerp(4.4, y + 0.7, f * f), 0.2 * Math.sin(i * 2.4)); m.rotation.set(f * 9, i, 0); });
         dust.forEach((m, i) => { const f = (t * 0.9 + rand01('fd', i, 'o')) % 1, a = 6.28 * rand01('fd', i, 'a') - t * 0.7, r = 2.62 + 0.3 * Math.sqrt(f); m.position.set(r * Math.cos(a), lerp(1.5, 0.62, f * f), r * Math.sin(a)); });
@@ -174,12 +174,12 @@ export function buildMill({ M, teller }) {
       cam: move(V(0.3, 1.6, 3.9), V(0, 1.14, 0), V(0.25, 1.55, 3.4), V(0.02, 1.14, 0), 40),
       update(t, u) {
         const up = ramp(u, 0.1, 0.28), sc = ramp(u, 0.6, 0.72), turnK = ramp(u, 0.73, 0.98), th = 0.5 - 5.6 * turnK, sink = 0.07 * turnK, rub = Math.sin(t * 9) * during(u, 0.26, 0.66, 0.05);
-        talk(S.P, t, { r: V(lerp(0.3, 0.2, up), lerp(1.07, 1.36, up), lerp(0.62, 0.56, up) + 0.012 * rub), l: V(-0.36, 1.05, 0.4).lerp(V(SX + 0.13 * Math.cos(th), S.top + 0.47 - sink, SZ + 0.13 * Math.sin(th)), sc), lean: 0.08 * sc });
+        talk(S.P, t, { r: V(lerp(0.3, 0.2, up), lerp(1.07, 1.36, up), lerp(0.62, 0.56, up) + 0.012 * rub), l: V(-0.36, 1.05, 0.4).lerp(V(SX + 0.13 * Math.cos(th), S.top + 0.5 - sink, SZ + 0.13 * Math.sin(th)), sc), lean: 0.08 * sc });
         screw.rotation.y = -th; screw.position.y = S.top - sink; pair[1].position.y = S.top + 0.042 + lerp(0.05, 0.005, turnK); pair[1].rotation.y = -t * 2; // the hand goes round with the handle, and the gap closes
         thumb.position.copy(S.hand('r', V(-0.045, 0.045, 0.03))); thumb.rotation.set(0, 0, 0.5 + 0.25 * rub);
         const h = S.hand('r'); pinch.forEach((m, i) => { const f = (t * 1.3 + i / 34) % 1; m.visible = up > 0.6 && u < 0.7; m.position.set(h.x + 0.03 * Math.sin(i * 2.4), lerp(h.y - 0.03, S.top + 0.09, f * f), h.z + 0.05 + 0.03 * Math.cos(i * 2.4)); });
       },
-      notes: [note('Too coarse?', V(0.32, S.top + 0.0, 0.92), 0.34, 0.6, { down: true }), note('Closer', () => V(-0.1, pair[1].position.y + 0.05, 0.85), 0.76, 1, { kind: 'good' })],
+      notes: [note('Too coarse?', V(0.38, S.top + 0.0, 0.92), (l) => l.word('coarse') - 0.04, (l) => l.word('bring') + 0.02, { down: true }), note('Closer', () => V(-0.1, pair[1].position.y + 0.05, 0.85), 0.76, 1, { kind: 'good' })],
     }),
     joke: {
       ...out, radius: 9, name: tag, cam: nearF,
@@ -193,6 +193,6 @@ export function buildMill({ M, teller }) {
       },
       notes: [note('New wind', V(-0.6, 4.4, 5), 0.56, 1, { kind: 'bad', free: true })],
     },
-    end: { ...out, radius: 9, name: null, cam: move(V(1.6, 1.6, 10.6), V(1.0, 1.15, 6.4), V(1.4, 1.55, 10.2), V(1.0, 1.15, 6.4), 40), update(t) { from = 2.4; setMill(0.5, 3.1); stand(1.0, 6.4, 0.3); /* the wind has moved: the sails stay still */ talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22), l: V(-0.4, 0.8, 0.24) }); air.at(t, 0.25, 0.8); } },
+    end: { ...out, radius: 9, name: null, cam: move(V(1.6, 1.6, 10.6), V(1.0, 1.15, 6.4), V(1.4, 1.55, 10.2), V(1.0, 1.15, 6.4), 40), update(t) { from = 2.4; setMill(0.5, 3.1 + Math.PI / 4); stand(1.0, 6.4, 0.3); /* the wind has moved: the sails stay still */ talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22), l: V(-0.4, 0.8, 0.24) }); air.at(t, 0.25, 0.8); } },
   };
 }

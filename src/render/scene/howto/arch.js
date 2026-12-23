@@ -45,7 +45,7 @@ export function buildArch({ M, teller }) {
   };
   const rest = (A) => A.stones.forEach((m) => { m.visible = true; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); });
   // stone i let down from above onto the ring: k 0 high .. 1 in its place, along its own middle line
-  const lay = (m, i, k) => { m.visible = k > 0; const a = mid(i), o = 2.4 * (1 - ease(k)); m.position.set(0.35 * Math.cos(a) * (1 - k), o, 0.5 * (1 - ease(k)) * 0); m.rotation.z = 0; };
+  const lay = (m, i, k) => { m.visible = k > 0; const a = mid(i), o = 4.4 * (1 - ease(k)); m.position.set(0.35 * Math.cos(a) * (1 - k), o, 0.5 * (1 - ease(k)) * 0); m.rotation.z = 0; };
 
   const a0 = arch(T.set('ask'), { frame: true }), a1 = arch(T.set('frame'), { frame: true }), a2 = arch(T.set('early'), { frame: true }), a3 = arch(T.set('key'), { frame: true }), a4 = arch(T.set('strike'), { frame: true }), a5 = arch(T.set('push'));
   const mkDust = (g, at, key, o = {}) => puffs(g, { at, n: 16, r: 1.3, size: 0.32, rise: -1.3, color: '#cbbfa8', opacity: 0.34, key, ...o });
@@ -105,14 +105,14 @@ export function buildArch({ M, teller }) {
   const down = pointer(wd, arrowM, 0.95); down.rotation.z = -Math.PI / 2; const sides = [-1, 1].map((s) => { const p = pointer(wd, good, 0.95); p.rotation.z = s < 0 ? 0 : Math.PI; return p; });
   const wide = move(V(0.9, 4.2, 13.6), V(0, 2.4, 0), V(-0.3, 3.7, 12.2), V(0, 2.45, 0));
   return {
-    ask: { // the wood goes, the stones drop a hand's width, and stay
-      group: T.g, phase: 0.2, radius: 9, cam: move(V(1.5, 3.6, 12.6), V(0, 2.5, 0), V(-0.4, 3.0, 11.0), V(0, 2.45, 0)),
+    ask: { // one that fell, for a second; then the wood goes, the stones drop a hand's width, and stay
+      flash: [{ of: 'early', at: (l) => l.word('away'), before: -0.6, lasts: 1.15 }, {}], group: T.g, phase: 0.2, radius: 9, cam: move(V(1.5, 3.6, 12.6), V(0, 2.5, 0), V(-0.4, 3.0, 11.0), V(0, 2.45, 0)),
       update(t, u) {
-        show('ask', t); take(a0, w0, u, { knock: -1, away: 0, gone: 0.5, sink: 0.4 }); dust0.at(t, during(u, 0.36, 0.95, 0.06));
-        const fear = during(u, 0.02, 0.74, 0.1), glad = ramp(u, 0.78, 0.9);
-        mason(t, u, [[0, 0, 0.2, 0]], { fear, glad, shake: during(u, 0.38, 0.6, 0.04) });
+        show('ask', t); take(a0, w0, u, { knock: -1, away: 0, gone: 0.6, sink: 0.62 }); dust0.at(t, during(u, 0.6, 1.2, 0.06));
+        const fear = 1 - ramp(u, 0.76, 0.84), glad = ramp(u, 0.82, 0.92);
+        mason(t, u, [[0, 0, 0.2, 0]], { fear, glad, shake: during(u, 0.6, 0.76, 0.04) });
       },
-      hits: () => [[0.4, 'ram']],
+      hits: () => [[0.62, 'ram']],
     },
     teller: S.shot({
       update(t, u) {
@@ -140,12 +140,12 @@ export function buildArch({ M, teller }) {
         show('wedge', t);
         const drop = line.word('drop'), f = span(u, drop - 0.03, drop + 0.05), j = drop + 0.05, press = Math.max(0, Math.sin((u - j) * 34)) * ramp(u, j + 0.05, j + 0.1), nb = line.word('neighbours');
         big.position.set(0, 1.55 * (1 - f * f) + 0.05 * Math.sin(t * 1.8) * (1 - f) + 0.05 * Math.exp(-(u - j) * 40) * (u > j ? 1 : 0), 0); big.rotation.y = 0.35 * Math.sin(t * 1.2) * (1 - ramp(u, drop - 0.12, drop - 0.03));
-        bars.visible = u > line.word('wider') - 0.02 && u < drop - 0.12;
+        bars.visible = u > line.word('wider') - 0.02 && u < drop - 0.04;
         down.visible = u > j + 0.04; down.position.set(0, 5.35 - 0.16 * press, 0.2); nbs.forEach((g, i) => { g.position.x = (i ? 1 : -1) * 0.02 * press; });
         sides.forEach((p, i) => { const s = i ? 1 : -1; p.visible = u > nb; p.position.set(s * (1.75 + 0.07 * Math.sin(t * 5)), 3.05, 1.0); });
         dust2.at(t, during(u, j - 0.02, j + 0.3, 0.06));
       },
-      notes: [note('Wide', () => big.position.clone().add(V(0, 3.85, 0.6)), (l) => l.word('wider'), (l) => l.word('drop') - 0.12), note('Narrow', () => big.position.clone().add(V(0, 1.85, 0.6)), (l) => l.word('top'), (l) => l.word('drop') - 0.12, { down: true }), note('Stuck', V(0, 3.0, 0.9), (l) => l.word('neighbours') + 0.02, 1, { kind: 'good', free: true })],
+      notes: [note('Wide', () => big.position.clone().add(V(0, 3.85, 0.6)), (l) => l.word('wider'), (l) => l.word('drop') - 0.04), note('Narrow', () => big.position.clone().add(V(0, 1.85, 0.6)), (l) => l.word('wider') + 0.04, (l) => l.word('drop') - 0.04, { down: true }), note('Stuck', V(0, 3.0, 0.9), (l) => l.word('neighbours') + 0.02, 1, { kind: 'good', free: true })],
       hits: (l) => [[l.word('drop') + 0.05, 'ram']],
     },
     early: { // the apprentice cannot wait: the wood goes with the middle still open, and down it all comes
@@ -157,7 +157,7 @@ export function buildArch({ M, teller }) {
         PILE.forEach(([i, x, y], n) => {
           const m = a2.stones[i], al = mid(i), r = (RI + RO) / 2, side = x > 0 ? 1 : -1, f = span((u - fall) * d, 0.07 * n, 0.07 * n + 0.62), hop = 0.1 * Math.sin(Math.PI * span((u - fall) * d, 0.07 * n + 0.62, 0.07 * n + 0.8)), q = f * f;
           const phi = ((side > 0 ? 0 : Math.PI) - al + side * Math.PI / (2 * N) * 0.9 + 0.12 * (rand01('pile', i) - 0.5)) * f, cx = lerp(r * Math.cos(al), x, Math.min(1, f * 1.4)), cy = lerp(FOOT + r * Math.sin(al), 0.25 + 0.47 * y, q) + hop;
-          m.visible = true; m.position.set(cx - r * Math.cos(al + phi), cy - FOOT - r * Math.sin(al + phi), 0.14 * (rand01('pile', i, 'z') - 0.5) * f); m.rotation.z = phi;
+          m.visible = true; m.position.set(cx - r * Math.cos(al + phi), cy - FOOT - r * Math.sin(al + phi), 0.14 * (rand01('pile', i, 'z') - 0.5) * f + (n % 2 ? 0.75 : -0.45) * Math.sin(Math.PI * f)); m.rotation.z = phi; // to the front and to the back by turns, clear of one another
         });
         { const m = a2.stones[MID], r = (RI + RO) / 2; m.visible = true; m.position.set(1.62, 0.36 - FOOT - r, 1.55); m.rotation.z = 0; } // the stone that was forgotten
         dust5.at(t, 1.5 * during(u, fall + 0.25 / d, 1.4, 0.06));
@@ -169,13 +169,13 @@ export function buildArch({ M, teller }) {
       hits: (l, d) => { const f = l.word('away') + 0.35 / d; return [[l.word('took'), 'thud'], [f + 0.62 / d, 'ram'], [f + 0.85 / d, 'thud'], [f + 1.1 / d, 'thud'], [f + 1.3 / d, 'chisel']].map(([x, k]) => [Math.min(0.99, x), k]); },
     },
     key: {
-      group: T.g, radius: 9, cam: move(V(-0.3, 4.2, 12.4), V(0, 2.9, 0), V(0.4, 4.4, 9.6), V(0, 3.4, 0)),
+      group: T.g, radius: 9, cam: move(V(-0.3, 4.2, 12.4), V(0, 2.9, 0), V(0.4, 4.4, 11.0), V(0, 3.1, 0)),
       update(t, u, line) {
         show('key', t);
         // ten stones wait on the wood; the one in the middle comes down on its name
         const at = line.word('keystone');
         a3.stones.forEach((m, i) => { if (i !== MID) { m.visible = true; m.position.set(0, 0, 0); m.rotation.z = 0; } });
-        mason(t, u, [[0, -1.55, 1.6, 0.8], [1, -1.4, 1.6, 0.6]], { glad: ramp(u, at, at + 0.12) });
+        mason(t, u, [[0, -1.25, 1.5, 0.8], [1, -1.15, 1.5, 0.6]], { glad: ramp(u, at, at + 0.12) });
         const m = a3.stones[MID], k = ramp(u, 0.12, at + 0.02), tap = u > at + 0.02 ? 0.05 * Math.exp(-(u - at - 0.02) * 30) : 0;
         m.visible = true; m.position.set(0, 1.7 * (1 - k) + 0.05 * Math.sin(t * 2) * (1 - k) + tap, 0);
       },
@@ -189,13 +189,13 @@ export function buildArch({ M, teller }) {
         const k1 = line.word('take'), k2 = line.word('wood'), sink = line.word('settles') + 0.03, up = line.word('stands');
         take(a4, w4, u, { knock: k2, away: k2 + 0.02, gone: k2 + 0.26, sink }); dust.at(t, during(u, sink - 0.03, sink + 0.34, 0.04));
         const hit = (k) => Math.max(0, 1 - Math.abs(u - k) / 0.035);
-        mason(t, u, [[0, 0.3, 1.25, 1.0], [k1 - 0.1, 0.3, 1.2, 2.2], [k2 + 0.02, 0.3, 1.2, 2.2], [k2 + 0.1, 0, 0.25, 1.2], [k2 + 0.13, 0, 0.25, 0]], { knock: Math.max(hit(k1), hit(k2)), ready: during(u, k1 - 0.1, k2 + 0.05, 0.05), fear: during(u, sink - 0.06, up, 0.05), glad: ramp(u, up, up + 0.1), shake: during(u, sink, sink + 0.12, 0.02), tool: u < k2 + 0.06 });
+        mason(t, u, [[0, -0.2, 1.3, -1.0], [k1 - 0.1, -0.45, 1.15, -2.2], [k2 + 0.02, -0.45, 1.15, -2.2], [k2 + 0.1, 0, 0.25, -1.2], [k2 + 0.13, 0, 0.25, 0]], { knock: Math.max(hit(k1), hit(k2)), ready: during(u, k1 - 0.1, k2 + 0.05, 0.05), fear: during(u, sink - 0.06, up, 0.05), glad: ramp(u, up, up + 0.1), shake: during(u, sink, sink + 0.12, 0.02), tool: u < k2 + 0.06 });
       },
       notes: [note('No wood, no glue', V(0, FOOT + RO + 0.55, 0.2), (l) => l.word('stands') + 0.02, 1, { kind: 'good', free: true })],
       hits: (l) => [[l.word('take'), 'chisel'], [l.word('wood'), 'thud'], [l.word('settles') + 0.04, 'ram']],
     },
     push: {
-      group: T.g, radius: 9, cam: move(V(0.6, 4.4, 14.8), V(0, 2.4, 0), V(-0.2, 4.0, 15.8), V(0, 2.4, 0)),
+      group: T.g, radius: 9, cam: move(V(0.6, 4.4, 15.2), V(0.2, 2.4, 0), V(0.2, 4.0, 17.4), V(0.45, 2.4, 0)),
       update(t, u, line) {
         show('push', t); rest(a5);
         // the wall comes to the left foot, the arm to the right one, each on its word
@@ -208,7 +208,7 @@ export function buildArch({ M, teller }) {
         walls.forEach((w, i) => { const s = i ? 1 : -1; w.position.set(s * lerp(6, i ? 0 : RO + 0.5, inn[i]), 0, 0); w.visible = inn[i] > 0; });
         pushBack.forEach((p, i) => { const s = i ? 1 : -1; p.visible = inn[i] >= 1; p.position.set(s * (RO + (i ? 1.0 : 0.95) + 0.08 * Math.sin(t * 5)), i ? 3.05 : FOOT - 0.4, DEEP / 2 + 0.2); });
       },
-      notes: [note('It pushes out', V(0, FOOT + 0.35, 0.2), (l) => l.word('out') - 0.03, (l) => l.word('walls') - 0.03, { kind: 'bad', free: true }), note('A thick wall', V(-RO - 0.35, 3.15, 0.5), (l) => l.word('walls') + 0.02, (l) => l.word('push') - 0.02), note('A stone arm', V(RO + 0.75, 3.3, 0.5), (l) => l.word('arm') + 0.02, (l) => l.word('push') - 0.02), note('They push back', V(0, FOOT + 0.35, 0.2), (l) => l.word('push'), 1, { kind: 'good', free: true })],
+      notes: [note('It pushes out', V(0, FOOT + 0.35, 0.2), (l) => l.word('out') - 0.03, (l) => l.word('walls') - 0.03, { kind: 'bad', free: true }), note('A thick wall', V(-RO - 0.35, 3.15, 0.5), (l) => l.word('walls') + 0.02, (l) => l.word('push') - 0.02), note('A stone arm', V(RO + 0.85, 3.75, 0.5), (l) => l.word('arm') + 0.02, (l) => l.word('push') - 0.02), note('They push back', V(0, FOOT + 0.35, 0.2), (l) => l.word('push'), 1, { kind: 'good', free: true })],
       hits: (l) => [[l.word('walls') + 0.03, 'ram'], [l.word('arm') + 0.03, 'ram']],
     },
     joke: S.shot({

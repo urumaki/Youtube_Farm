@@ -33,13 +33,13 @@ function blade(parent, mats, { hilt = null, n = mats.length } = {}) {
   } };
 }
 /** The colour of hot steel, k 0 cold .. 1 bright red, on a material. */
-const COLD = new THREE.Color('#8d959e'), HOT = [[0, '#2a0703'], [0.35, '#8f1406'], [0.65, '#d92a08'], [1, '#ff420c']].map(([k, c]) => [k, new THREE.Color(c)]);
+const COLD = new THREE.Color('#8d959e'), HOT = [[0, '#2a0703'], [0.35, '#8f1406'], [0.65, '#d92a08'], [1, '#ff2e0a']].map(([k, c]) => [k, new THREE.Color(c)]);
 function heat(m, k) {
   const i = Math.max(1, HOT.findIndex(([x]) => x >= k)), [a, ca] = HOT[i - 1], [b, cb] = HOT[i];
   m.emissive.copy(ca).lerp(cb, clamp01((k - a) / (b - a)));
   m.emissiveIntensity = lerp(1.1, 1.45, k) * Math.min(1, k * 4);
   // hot steel gives its own light: it does not mirror the room, or the dark red looks white
-  const q = Math.min(1, k * 4);
+  const q = Math.min(1, k * 9);
   m.color.copy(COLD).multiplyScalar(1 - 0.97 * q); m.envMapIntensity = 3 * (1 - 0.95 * q); m.roughness = lerp(0.32, 0.95, q); m.metalness = 0.6 * (1 - q);
 }
 
@@ -78,7 +78,7 @@ export function buildSword({ M, teller }) {
   // ---- a bar of iron in the charcoal, cut open: black specks go into its skin
   const cb = T.set('carbon'), coals = [], coalGeo = new THREE.IcosahedronGeometry(0.42, 0), coalM = std('#1b1715', { roughness: 0.95, flatShading: true }), emberM = std('#3a0f06', { roughness: 0.9, emissive: '#ff4a12', emissiveIntensity: 1.1, flatShading: true });
   for (let i = 0; i < 90; i++) { const r = (k) => rand01('coal', i, k), m = mesh(coalGeo, i % 4 === 1 ? emberM : coalM, cb, (r('x') * 2 - 1) * 3.4, 0.15 + 0.62 * r('y') * (r('z') < 0.62 ? 1 : 0.4), -2.6 + 4.6 * r('z')); m.scale.setScalar(0.7 + 0.7 * r('s')); m.rotation.set(i, i * 2, 0); coals.push(m); }
-  const bar = group(cb, 0, 2.15, 0.25), skinM = std('#8a4a2c', { roughness: 0.5, emissive: '#ff4d14', emissiveIntensity: 0.5 }), coreM = std('#c9764a', { roughness: 0.5, emissive: '#ff6a24', emissiveIntensity: 0.55 });
+  const bar = group(cb, 0, 2.15, 0.25), skinM = std('#8a4a2c', { roughness: 0.5, emissive: '#ff4d14', emissiveIntensity: 0.34 }), coreM = std('#c9764a', { roughness: 0.5, emissive: '#ff6a24', emissiveIntensity: 0.38 });
   bar.rotation.set(0.32, -0.42, 0);
   mesh(boxGeo(2.6, 1.7, 3.4), skinM, bar, 0, 0, -1.7);
   const core = mesh(new THREE.PlaneGeometry(2.6, 1.7), coreM, bar, 0, 0, 0.004), rims = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([x, y]) => ({ x, y, m: mesh(new THREE.PlaneGeometry(1, 1), std('#3b3f45', { roughness: 0.4, metalness: 0.5, envMapIntensity: 2 }), bar, 0, 0, 0.01) }));
@@ -102,8 +102,8 @@ export function buildSword({ M, teller }) {
   road.add(rb.build(M)); const roadL = lamps(road, V(1.5, 2.9, 2.9), V(0, 1.1, 0), { power: 62, fill: 6 });
   const rforge = blaze(group(road, -1.35, 0.8, -0.8), { spots: [[0, 0, 0.24], [0.2, 0.05, 0.17], [-0.2, 0, 0.18]], power: 6, light: V(0.1, 0.6, 0.6), key: 'roadforge' });
   const RV = makeTeller(M, { job: 'blacksmith', level: 0 }), RB = barrel(road), rmats = row(18), RS = blade(road, rmats, { hilt: { metal: brass, grip: M.clothGreen || M.clothRed } }); road.add(RV.root);
-  RV.tunic.color.set('#8a4a26'); RB.g.scale.setScalar(0.28); RB.g.position.set(0.36, 0, 0.78); RS.g.scale.setScalar(0.15);
-  const rsteam = puffs(road, { at: V(0.36, 0.82, 0.78), n: 9, r: 0.1, size: 0.16, rise: 0.6, opacity: 0.3, speed: 0.7, key: 'roadsteam' }), rdrops = burst(road, { at: V(0.36, 0.84, 0.72), n: 18, color: '#dff2fa', size: 0.02, speed: 1.4, dir: V(0, 1, 0.2), spread: 0.7, g: 6, life: 0.6, key: 'roaddrops' });
+  RV.tunic.color.set('#8a4a26'); RB.g.scale.setScalar(0.28); RB.g.position.set(0.36, 0, 0.66); RS.g.scale.setScalar(0.15);
+  const rsteam = puffs(road, { at: V(0.36, 0.82, 0.55), n: 9, r: 0.1, size: 0.16, rise: 0.6, opacity: 0.3, speed: 0.7, key: 'roadsteam' }), rdrops = burst(road, { at: V(0.36, 0.84, 0.55), n: 18, color: '#dff2fa', size: 0.02, speed: 1.4, dir: V(0, 1, 0.2), spread: 0.7, g: 6, life: 0.6, key: 'roaddrops' });
 
   // ---- hard as glass: the hammer comes down on the blade laid across two blocks
   const bt = T.set('brittle'), bmats = row(16), BB = blade(bt, bmats), ham = group(bt);
@@ -114,7 +114,7 @@ export function buildSword({ M, teller }) {
 
   // ---- warmed again: straw, purple, blue run along it; then it bends and springs back
   const tm = T.set('temper'), tmats = row(26), TB = blade(tm, tmats, { hilt: { metal: brass, grip: M.clothRed } }), TC = ['#8d959e', '#b98a2e', '#5c1f86', '#2f62c4'].map((c) => new THREE.Color(c));
-  tmats.forEach((m) => { m.emissive.set('#000000'); });
+  tmats.forEach((m) => { m.emissive.set('#000000'); }); TB.parts.forEach((m) => { m.receiveShadow = false; });
   const tcol = (k, out) => { const x = clamp01(k) * 3, i = Math.min(2, Math.floor(x)); return out.copy(TC[i]).lerp(TC[i + 1], ease(x - i)); };
   mesh(boxGeo(1.9, 1.3, 1.1), M.stoneDark, tm, 0, 0.65, 0); mesh(new THREE.TorusGeometry(0.24, 0.07, 8, 24).rotateX(Math.PI / 2), M.iron, tm, 0, 1.33, 0); // the grip stands in a hole of the stone
   for (let i = 0; i < 44; i++) { const r = (k) => rand01('coal3', i, k), a = r('a') * 6.28, d = 1.25 + 0.95 * r('d'), m = mesh(coalGeo, i % 3 === 1 ? emberM : coalM, tm, d * Math.cos(a), 0.15 + 0.25 * r('y'), 0.8 * d * Math.sin(a)); m.scale.setScalar(0.5 + 0.5 * r('s')); m.rotation.set(i, i * 2, 0); }
@@ -128,15 +128,18 @@ export function buildSword({ M, teller }) {
   const forge = blaze(group(S.g, -1.6, 0.8, S.back + 0.5), { spots: [[0, 0, 0.22], [0.2, 0.05, 0.16], [-0.2, 0, 0.17]], power: 5, light: V(0.1, 0.6, 0.6), key: 'forge' });
   const small = blade(S.g, row(10), { hilt: { metal: brass, grip: M.clothRed } });
   small.g.scale.setScalar(0.17);
-  const lay = () => { small.g.position.set(-0.42, S.top + 0.012, 0.72); small.g.rotation.set(0, 0, -Math.PI / 2); small.g.rotation.x = 0; };
-  const thumb = mesh(new THREE.SphereGeometry(0.028, 12, 10).scale(1, 1.9, 1), std('#15110f', { roughness: 0.9 }), S.g), soot = puffs(S.g, { at: V(0, 0, 0), n: 7, r: 0.02, size: 0.05, rise: 0.35, color: '#a8a29a', opacity: 0.45, key: 'thumb' });
+  const lay = () => { small.g.visible = true; pair.forEach((g) => { g.visible = false; }); small.g.position.set(-0.42, S.top + 0.012, 0.72); small.g.rotation.set(0, 0, -Math.PI / 2); small.g.rotation.x = 0; };
+  // the two blades of the last line, straw and blue, side by side on the counter
+  const pair = ['#c9a040', '#3a6fd0'].map((c, i) => { const m = Array.from({ length: 10 }, () => steelM({ color: c, emissive: c, emissiveIntensity: 0.18 })), b = blade(S.g, m, { hilt: { metal: brass, grip: M.clothRed } }); b.g.scale.setScalar(0.17); b.g.position.set(-0.5, S.top + 0.012, 0.6 + 0.2 * i); b.g.rotation.set(0, 0, -Math.PI / 2); return b.g; });
+  const thumb = group(S.g); mesh(new THREE.SphereGeometry(0.036, 14, 12).scale(1, 1.7, 1), std('#15110f', { roughness: 0.9 }), thumb, 0, 0.03, 0); mesh(cylGeo(0.03, 0.034, 0.07, 12), M.skin, thumb, 0, -0.02, 0);
+  const soot = puffs(S.g, { at: V(0, 0, 0), n: 7, r: 0.02, size: 0.05, rise: 0.35, color: '#a8a29a', opacity: 0.45, key: 'thumb' });
 
   return {
-    ask: { flash: { of: 'quench', at: (l) => l.word('now'), before: 0.7 } },
+    ask: { flash: { of: 'quench', at: (l) => l.word('now'), before: 1.95, tilt: 1.0 } },
     teller: S.shot({
       update(t, u) {
         const up = ramp(u, 0.05, 0.25);
-        forge.at(t); thumb.visible = false; soot.at(t, 0);
+        forge.at(t); lay(); thumb.visible = false; soot.at(t, 0);
         talk(S.P, t, { r: V(lerp(0.3, 0.22, up), lerp(1.24, 1.32, up), 0.5), l: V(-lerp(0.34, 0.3, up), lerp(1.0, 1.16, up), 0.46) });
         small.g.position.copy(S.hand('r', V(0, 0, 0.05))); small.g.rotation.set(0, 0, 0.95 - 0.1 * Math.sin(t * 1.3)); // held by the grip, the blade across the chest
         small.g.position.add(V(-0.09, 0.07, 0.03));
@@ -164,7 +167,7 @@ export function buildSword({ M, teller }) {
         rforge.at(t); RV.root.position.set(0, 0, 0); RV.root.rotation.set(0, 0, 0);
         const h = V(0.42, 1.22, 0.42).lerp(V(0.36, 1.66, 0.4), over).lerp(V(0.36, 0.93, 0.42), down).lerp(V(0.36, 1.68, 0.4), out).lerp(V(0.4, 1.2, 0.46), up);
         talk(RV, t, { r: h, l: V(-0.34, lerp(1.0, 1.25, droop), lerp(0.4, 0.3, droop)), lean: 0.12 * during(u, w - 0.06, an, 0.04), turn: 0.22 * droop, on: 0.5 });
-        RV.head.rotation.z = RV.hat.rotation.z = -0.22 * droop;
+        RV.head.rotation.z = RV.hat.rotation.z = -0.1 * droop;
         // the blade: slanting up at first, over the water point down, then up again; it falls over toward the side
         const a = lerp(2 * Math.PI - 0.5, Math.PI, over) + (Math.PI - 0.12) * up; RV.root.updateWorldMatrix(true, true);
         RS.g.rotation.set(0, 0, a); RS.g.position.copy(road.worldToLocal(RV.r.hand.getWorldPosition(V()))).add(V(-0.1 * Math.sin(a), 0.1 * Math.cos(a), 0.05));
@@ -216,14 +219,14 @@ export function buildSword({ M, teller }) {
         TB.g.position.set(0, 1.95, 0); TB.bend(-bend * 1.25);
         TB.parts.forEach((m, i) => { tcol((k - 0.2 * Math.abs(i / 26 - 0.3) * (k < 2.9 ? 1 : 0)) / 3, tmats[i].color); });
       },
-      notes: [...[['Straw', 'straw', 'purple'], ['Purple', 'purple', 'blue'], ['Blue', 'blue', 'bends', { kind: 'good' }]].map(([text, a, b, o]) => note(text, V(0.3, 4.6, 0.2), (l) => l.word(a), (l) => l.word(b) - 0.04, o)), note('It springs back', V(0.5, 6.4, 0), (l) => l.word('springs') + 0.03, 1, { kind: 'good', free: true })],
+      notes: [...[['Straw', 'straw', 'purple'], ['Purple', 'purple', 'blue'], ['Blue', 'blue', 'bends', { kind: 'good' }]].map(([text, a, b, o]) => note(text, V(0.3, 4.6, 0.2), (l) => l.word(a), (l) => l.word(b) - 0.005, o)), note('It springs back', V(0.5, 6.4, 0), (l) => l.word('springs') + 0.03, 1, { kind: 'good', free: true })],
       hits: (l) => [[l.word('springs') + 0.02, 'chisel']],
     },
     joke: S.shot({
       cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.25, 1.56, 3.0), V(0.05, 1.22, 0), 40),
       update(t, u, line) { // the hand stays behind the counter until "And black?"
         const black = line.word('black'), up = ramp(u, black - 0.03, black + 0.1);
-        forge.at(t); lay();
+        forge.at(t); lay(); small.g.visible = false; pair.forEach((g) => { g.visible = true; });
         talk(S.P, t, { r: V(lerp(0.32, 0.4, up), lerp(0.78, 1.62, up), lerp(0.14, 0.34, up)), turn: -0.1 * up, lean: -0.05 * up });
         thumb.visible = up > 0.1; thumb.position.copy(S.hand('r', V(-0.035, 0.07, 0.03))); thumb.rotation.set(0, 0, 0.25);
         soot.g.position.copy(thumb.position); soot.at(t, up);
