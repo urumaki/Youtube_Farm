@@ -1,9 +1,9 @@
 // "Why did smiths plunge a red-hot sword into water?" (src/sim/howto.js, episode 'sword'): a blade as long as a cart above the coals, in the
 // barrel, broken like glass, and warmed again until the colours come.
 import * as THREE from 'three';
-import { boxGeo, cylGeo } from '../kit.js';
+import { boxGeo, cylGeo, Builder } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
-import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, blaze, puffs, burst, talk, note } from './kit.js';
+import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, blaze, puffs, burst, lamps, makeTeller, talk, note } from './kit.js';
 
 const LEN = 4.6; // the blade, from the guard to the point
 /** The blade along +y, its guard's end at the origin: `n` pieces, so that it can bend, break and glow piece by piece. */
@@ -93,6 +93,18 @@ export function buildSword({ M, teller }) {
   const cofire = blaze(co, { spots: [[-1.7, -1.0, 0.8], [2.0, -0.6, 0.6], [-0.6, -2.7, 0.9], [2.2, -2.4, 0.7]], y: 0.45, power: 40, light: V(0, 1.4, 2.4), key: 'colourfire' }), coGlow = new THREE.PointLight('#ff7a2e', 0, 0, 2);
   coGlow.position.set(0, 4, 2); co.add(coGlow);
 
+  // ---- across the road: the rival, no name, in a hurry; a barrel, and a blade that is only dark red
+  const road = new THREE.Group(), rb = new Builder();
+  rb.add('trunk', boxGeo(9, 0.1, 7), 0, -0.05, 1); rb.add('plaster', boxGeo(8, 4.6, 0.2), 0, 2.3, -1.5);
+  for (const x of [-2.4, -0.9, 0.95, 2.5]) rb.add('woodDark', boxGeo(0.2, 4.6, 0.12), x, 2.3, -1.36);
+  for (const y of [0.12, 2.35]) rb.add('woodDark', boxGeo(8, 0.2, 0.14), 0, y, -1.35);
+  rb.add('stoneDark', boxGeo(1.1, 0.8, 0.8), -1.35, 0.4, -0.85);
+  road.add(rb.build(M)); const roadL = lamps(road, V(1.5, 2.9, 2.9), V(0, 1.1, 0), { power: 62, fill: 6 });
+  const rforge = blaze(group(road, -1.35, 0.8, -0.8), { spots: [[0, 0, 0.24], [0.2, 0.05, 0.17], [-0.2, 0, 0.18]], power: 6, light: V(0.1, 0.6, 0.6), key: 'roadforge' });
+  const RV = makeTeller(M, { job: 'blacksmith', level: 0 }), RB = barrel(road), rmats = row(18), RS = blade(road, rmats, { hilt: { metal: brass, grip: M.clothGreen || M.clothRed } }); road.add(RV.root);
+  RV.tunic.color.set('#8a4a26'); RB.g.scale.setScalar(0.28); RB.g.position.set(0.36, 0, 0.78); RS.g.scale.setScalar(0.15);
+  const rsteam = puffs(road, { at: V(0.36, 0.82, 0.78), n: 9, r: 0.1, size: 0.16, rise: 0.6, opacity: 0.3, speed: 0.7, key: 'roadsteam' }), rdrops = burst(road, { at: V(0.36, 0.84, 0.72), n: 18, color: '#dff2fa', size: 0.02, speed: 1.4, dir: V(0, 1, 0.2), spread: 0.7, g: 6, life: 0.6, key: 'roaddrops' });
+
   // ---- hard as glass: the hammer comes down on the blade laid across two blocks
   const bt = T.set('brittle'), bmats = row(16), BB = blade(bt, bmats), ham = group(bt);
   for (const x of [-1.75, 1.75]) mesh(boxGeo(0.75, 1.5, 1.6), M.stone, bt, x, 0.75, 0);
@@ -120,7 +132,7 @@ export function buildSword({ M, teller }) {
   const thumb = mesh(new THREE.SphereGeometry(0.028, 12, 10).scale(1, 1.9, 1), std('#15110f', { roughness: 0.9 }), S.g), soot = puffs(S.g, { at: V(0, 0, 0), n: 7, r: 0.02, size: 0.05, rise: 0.35, color: '#a8a29a', opacity: 0.45, key: 'thumb' });
 
   return {
-    ask: { flash: { of: 'quench', at: (l) => l.word('water') - 0.04, before: 0.7 } },
+    ask: { flash: { of: 'quench', at: (l) => l.word('now'), before: 0.7 } },
     teller: S.shot({
       update(t, u) {
         const up = ramp(u, 0.05, 0.25);
@@ -142,18 +154,36 @@ export function buildSword({ M, teller }) {
     },
     colour: {
       group: T.g, radius: 8, cam: move(V(1.2, 7.4, 8.6), V(0, 1.0, -0.2), V(0.4, 7.0, 7.0), V(0, 1.1, -0.3)),
-      update(t, u, line) { T.show('colour', t); cofire.at(t, 1); const now = line.word('bright'), k = lerp(0.27, 0.4, ramp(u, 0.05, now - 0.05)) + 0.58 * ramp(u, now - 0.03, now + 0.12); hotMats.forEach((m, i) => heat(m, clamp01(k * lerp(0.75, 1, Math.min(1, i / 3)) + 0.012 * Math.sin(t * 5 + i * 0.4)))); coGlow.intensity = 30 * k * k; },
-      notes: [note('Dark red: wait', V(0.1, 1.2, -0.2), (l) => l.word('dark'), (l) => l.word('bright') - 0.02, { kind: 'bad' }), note('Bright red: now!', V(0.1, 1.2, -0.2), (l) => l.word('bright') + 0.03, 1, { kind: 'good' })],
+      update(t, u, line) { T.show('colour', t); cofire.at(t, 1); const k = lerp(0.2, 0.42, ramp(u, 0.02, line.word('yet'))); hotMats.forEach((m, i) => heat(m, clamp01(k * lerp(0.75, 1, Math.min(1, i / 3)) + 0.012 * Math.sin(t * 5 + i * 0.4)))); coGlow.intensity = 30 * k * k; },
+      notes: [note('Dark red: wait', V(0.1, 1.2, -0.2), (l) => l.word('dark'), 1, { kind: 'bad' })],
+    },
+    rival: { // into the barrel at dark red, out again, held up with pride; then it hangs over like a wet leaf
+      group: road, radius: 4, name: null, cam: move(V(0.9, 1.6, 4.5), V(0.36, 1.15, 0.2), V(0.62, 1.5, 4.0), V(0.42, 1.2, 0.2), 40),
+      update(t, u, line, d) {
+        const w = line.word('water'), an = line.word('and'), so = line.word('soft'), sp = line.word('spoon'), over = ramp(u, line.word('into') - 0.1, w - 0.04), down = Math.pow(span(u, w - 0.05, w + 0.01), 1.5), out = ramp(u, an - 0.05, an + 0.04), up = ramp(u, an + 0.03, an + 0.14), droop = ramp(u, so - 0.03, sp + 0.02), s = (u - w) * d;
+        rforge.at(t); RV.root.position.set(0, 0, 0); RV.root.rotation.set(0, 0, 0);
+        const h = V(0.42, 1.22, 0.42).lerp(V(0.36, 1.66, 0.4), over).lerp(V(0.36, 0.93, 0.42), down).lerp(V(0.36, 1.68, 0.4), out).lerp(V(0.4, 1.2, 0.46), up);
+        talk(RV, t, { r: h, l: V(-0.34, lerp(1.0, 1.25, droop), lerp(0.4, 0.3, droop)), lean: 0.12 * during(u, w - 0.06, an, 0.04), turn: 0.22 * droop, on: 0.5 });
+        RV.head.rotation.z = RV.hat.rotation.z = -0.22 * droop;
+        // the blade: slanting up at first, over the water point down, then up again; it falls over toward the side
+        const a = lerp(2 * Math.PI - 0.5, Math.PI, over) + (Math.PI - 0.12) * up; RV.root.updateWorldMatrix(true, true);
+        RS.g.rotation.set(0, 0, a); RS.g.position.copy(road.worldToLocal(RV.r.hand.getWorldPosition(V()))).add(V(-0.1 * Math.sin(a), 0.1 * Math.cos(a), 0.05));
+        RS.bend(-2.5 * droop - 0.12 * Math.sin(t * 7) * during(u, sp, 1.2, 0.03) - 0.001);
+        const k = 0.33 * (s < 0 ? 1 : clamp01(1 - s * 2.5)); rmats.forEach((m) => heat(m, k));
+        rdrops.at(s); RB.ripple(t, s > 0 ? Math.exp(-s * 0.8) : 0); rsteam.at(t, s > 0 ? 0.7 * Math.exp(-s) : 0);
+      },
+      notes: [note('Dark red', () => RS.g.position.clone().add(V(0.05, 0.1, 0.1)), 0.05, (l) => l.word('water') - 0.03, { kind: 'bad' }), note('Soft as a spoon', V(0.55, 2.2, 0.4), (l) => l.word('soft') + 0.03, 1, { kind: 'bad', free: true })],
+      hits: (l) => [[l.word('water'), 'splash']],
     },
     quench: {
       group: T.g, radius: 9, cam: move(V(-0.9, 5.4, 14.6), V(0, 3.6, 0), V(0.4, 4.6, 11.8), V(0, 3.4, 0)),
       update(t, u, line, d) {
-        T.show('quench', t); // orange to the guard into the water; it comes out grey on "cools so fast"
-        const at = line.word('water') - 0.04, low = lerp(7.7, 2.86, Math.pow(span(u, 0, at + 0.05), 1.4)), up = ramp(u, line.word('cools') - 0.02, line.word('fast') + 0.04);
+        T.show('quench', t); // bright red above the barrel, into the water on "now"; it comes out grey on "cools so fast"
+        const at = line.word('now'), low = lerp(7.75, 2.86, Math.pow(span(u, at - 0.09, at + 0.05), 1.6)) + 0.05 * Math.sin(t * 2.6) * (1 - ramp(u, at - 0.12, at - 0.08)), up = ramp(u, line.word('cools') - 0.02, line.word('fast') + 0.04);
         dip(t, low + 3.0 * up + 0.07 * Math.sin(t * 2.4) * up, Math.max(0, (u - at) * d), low);
       },
-      notes: [note('Locked hard', V(0, 4.7, 0.3), (l) => l.word('locks'), 1, { kind: 'good' })],
-      hits: (l) => [[l.word('water') - 0.04, 'splash'], [l.word('cools') + 0.04, 'splash']],
+      notes: [note('Bright red: now!', V(0, 6.6, 0.3), (l) => l.word('bright'), (l) => l.word('cools') - 0.03, { kind: 'good', free: true }), note('Locked hard', V(0, 4.7, 0.3), (l) => l.word('locks'), 1, { kind: 'good' })],
+      hits: (l) => [[l.word('now'), 'splash'], [l.word('cools') + 0.04, 'splash']],
     },
     brittle: {
       group: T.g, radius: 8, cam: move(V(1.6, 6.6, 10.6), V(0, 1.5, 0), V(0.7, 5.8, 8.8), V(0, 1.4, 0)),

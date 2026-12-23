@@ -11,13 +11,15 @@ Lengths are estimates: words timed as in `src/howto.js`, corrected by the real v
 
 ## arrows (fletcher, about 54 s): Why did archers carry so many kinds of arrows?
 - `ask` (0.5) Why did archers carry so many kinds of arrows?
-- `teller` (0.4) Because every arrow has its own job. Let me open the quiver.
+- `teller` (0.3) Because every arrow has its own job.
+- `guess` (1) And one of mine, the enemy can never shoot back. Guess which.
 - `broad` (0.6) The broadhead, for hunting. Wide and sharp, with two barbs. It goes in easy. It does not come out easy.
-- `bodkin` (0.7) The bodkin, for war. Long and thin, it bursts the rings of chain mail. But on good steel plate, it mostly slides off.
+- `mail` (0.8) The bodkin, for war. Long and thin, it bursts the rings of chain mail.
+- `plate` (0.7) But on good steel plate, it mostly slides off.
 - `string` (0.7) Marco Polo wrote about riders with heavy, wide arrows. Up close, they even cut the string of the enemy's bow.
 - `whistle` (0.7) This one has holes in its head. It screams through the air. That is a signal: attack!
 - `fire` (0.8) The fire arrow. A bag of powder behind the point, and a slow fuse. First it lands. Then it burns.
-- `nock` (0.7) And my favourite. It has no notch at the back. A little ring on my string holds it. / The enemy picks it up, and cannot shoot it back.
+- `nock` (0.7) And the one they cannot shoot back? This one. It has no notch at the back. A little ring on my string holds it. / The enemy picks it up, and it slips right off his string.
 - `joke` (1.4) He can only throw it. Good luck.
 
 Sources: Broadhead for large game, bodkin against mail, plate mostly holds: [arrow trauma study](https://core.ac.uk/download/74204637.pdf), [Bodkin point](https://en.wikipedia.org/wiki/Bodkin_point). Heavy broad arrows that cut the enemy's bowstrings: Marco Polo, book 4, ch. 2 ([Yule's translation](https://www.gutenberg.org/files/12410/12410-h/12410-h.htm)); it is the shot that cuts the string, not a blade that cuts the thief's own: for that no source was found. Whistling arrows as signals: [Selby](https://www.atarn.org/chinese/whistle/whistle.htm). Fire arrow, bag of powder and fuse, does not burn in flight: [Medieval Gunpowder Research Group 2009](https://ahc.leeds.ac.uk/download/downloads/id/84/no-9-firepots-and-fire-arrows-september-2009.pdf). Arrow without a nock, "an enemy ignorant of the art cannot shoot them back": [Arab Archery, ch. XLIV](https://www.archerylibrary.com/books/faris-elmer/arab-archery/docs/xliv.html), Arabic manuscript of about 1500.
@@ -26,8 +28,9 @@ Sources: Broadhead for large game, bodkin against mail, plate mostly holds: [arr
 - `ask` (0.5) Why did smiths plunge a red-hot sword into water?
 - `teller` (0.4) Because that one second decides if the sword is good, or broken.
 - `carbon` (0.6) Pure iron is soft. Bake it for hours in charcoal, and its skin drinks in carbon. Now it is steel.
-- `colour` (0.6) I have no thermometer, so I read the colour. Dark red, wait. Bright red, now! ("Bright orange" until the check of the first render: too hot for hardening, about 800 °C)
-- `quench` (0.8) Into the water. The steel cools so fast that it locks into its hardest form.
+- `colour` (0.4) I have no thermometer, so I read the colour. Dark red? Not yet.
+- `rival` (1) The smith across the road never waits. Into the water, too cold. And his sword stays soft as a spoon.
+- `quench` (0.8) Mine? Bright red, now! The steel cools so fast that it locks into its hardest form. (not "bright orange": too hot for hardening, about 800 °C)
 - `brittle` (0.8) But now it is hard like glass. And it breaks like glass.
 - `temper` (0.7) So I warm it again, gently, and watch the colours come. Straw, then purple, then blue. At blue, it bends and springs back.
 - `joke` (1.4) Straw keeps an edge. Blue takes a blow. And black? That is my thumb.
@@ -50,9 +53,10 @@ Sources: Roger Ekirch, more than 500 references to a first sleep, what people di
 ## arch (stonemason, about 44 s): Why does a stone arch not fall down?
 - `ask` (0.5) Why does a stone arch not fall down?
 - `teller` (0.4) You think it is the mortar. It is not. It is the shape.
-- `frame` (0.6) First, we build a frame of wood. Without it, every stone would land on my head.
+- `frame` (0.5) First, we build a frame of wood, and we lay the stones on it.
 - `wedge` (0.6) Each stone is a wedge, wider at the top. It wants to drop, but its neighbours are in the way.
-- `key` (0.6) The last one goes in the middle: the keystone. Now the ring is closed.
+- `early` (1.3) My apprentice was in a hurry. One stone was missing, and he took the wood away.
+- `key` (0.6) That stone goes in the middle: the keystone. Now the ring is closed.
 - `strike` (1) Then comes the scary part. We take the wood away. It settles a little, and it stands.
 - `push` (0.7) But the weight still pushes, down and out, at both feet. So we need thick walls, or a stone arm outside to push back.
 - `joke` (1.4) Its own weight holds it together. I wish my knees worked like that.
@@ -74,11 +78,12 @@ Sources: Four humours, leeches where other tools did not reach (gums, nose, lips
 
 ## rock (miner, about 42 s): How did miners break solid rock without explosives?
 - `ask` (0.5) How did miners break solid rock without explosives?
-- `teller` (0.4) This rock laughs at my pick. So I do not hit it. I cook it.
-- `fire` (0.6) We pile wood against the wall and light it. Then everybody gets out, because the smoke can kill.
-- `heat` (0.7) The rock gets hot, and it swells. But not every part swells the same. So it cracks.
+- `teller` (0.4) This rock laughs at my pick. And at the pick of my rival.
+- `rival` (1) He hits it all day. One crumb. And now he needs a new pick.
+- `fire` (0.6) Me, I do not hit it. I cook it. We pile wood against the wall and light it. Then everybody gets out, because the smoke can kill.
+- `heat` (1.3) The rock gets hot, and it swells. But not every part swells the same. So it cracks.
 - `water` (0.8) Then some of us throw cold water on it. It shrinks, and it cracks again.
-- `pick` (0.6) And now the pick works. The wall comes off in pieces.
+- `pick` (1.2) And now the pick works. The wall comes off in pieces.
 - `wood` (0.6) It is slow, and it eats mountains of wood. But people opened mines like this for thousands of years.
 - `joke` (1.4) The best part? In winter, nobody is ever late for work.
 

@@ -93,12 +93,17 @@ export function buildArrows({ M, teller }) {
   const metal = (color, o) => std(color, { roughness: 0.35, metalness: 0.6, envMapIntensity: 3, emissive: color, emissiveIntensity: 0.04, side: THREE.DoubleSide, ...o });
   const steel = metal('#aeb6bf'), dark = metal('#6d747c', { roughness: 0.5 }), ringM = metal('#8b929b');
   const table = bigTable(M, { power: 520 }), props = {};
-  const show = (name, t) => { for (const [k, p] of Object.entries(props)) p.visible = k === name; table.update(t); };
+  const show = (name, t) => { for (const [k, p] of Object.entries(props)) p.visible = k === name; table.lights.spot.intensity = name === 'guess' ? 230 : 520; table.update(t); };
   const set = (name) => (props[name] = group(table.g));
 
-  // ---- the heads upright, turning under the lamp
-  const bone = std('#a3987b', { roughness: 0.8 }), askS = set('ask');
-  const row = [broadhead, bodkin, fanhead, (s, d, p) => whistlehead(s, bone, p), (s, d, p) => firehead(s, M, p).g].map((make, i) => { const g = group(askS, (i - 2) * 1.06, 1.5 + 0.5 * (i % 2), -0.35 * (i % 2)); make(steel, dark, g); shaft(M, g); g.scale.setScalar(0.72); return g; });
+  // ---- the riddle: six arrows upright, numbered; five end in a notch for the string, the fourth in a point
+  const bone = std('#a3987b', { roughness: 0.8 }), gs = set('guess'), ODD = 3;
+  const row = [broadhead, (s, d, p) => whistlehead(s, bone, p), bodkin, bodkin, fanhead, (s, d, p) => firehead(s, M, p).g].map((make, i) => {
+    const g = group(gs, (i - 2.5) * 0.9, 3.35, 0); g.scale.setScalar(0.62); make(steel, dark, g); shaft(M, g, 4.3); fletching(M, g, -3.7);
+    if (i === ODD) mesh(new THREE.ConeGeometry(0.15, 0.75, 14).rotateX(Math.PI).translate(0, -4.67, 0), M.wood, g);
+    else { mesh(cylGeo(0.17, 0.17, 0.35, 14).translate(0, -4.4, 0), M.clothRed, g); for (const x of [-1, 1]) mesh(boxGeo(0.11, 0.45, 0.24), M.clothRed, g, x * 0.13, -4.75, 0); }
+    return g;
+  });
   const br = set('broad'), b1 = group(br, 0, 1.6, 0);
   broadhead(steel, dark, b1); shaft(M, b1);
   // a bale of straw it goes into, and which comes up with it
@@ -215,7 +220,7 @@ export function buildArrows({ M, teller }) {
     teller: {
       group: shop.g, radius: 4, name: tag, cam: near,
       update(t, u) {
-        const a = ramp(u, 0.02, 0.2), b = ramp(u, 0.35, 0.55);
+        const a = ramp(u, 0.02, 0.2), b = ramp(u, 0.25, 0.45);
         talk(P, t, { r: V(lerp(0.38, 0.42, a), lerp(1.46, 1.54, a), 0.46), l: V(-lerp(0.38, 0.42, b), lerp(1.46, 1.54, b), 0.46) });
         hA.visible = hB.visible = true;
         hold(hA, 'r', -0.1); hold(hB, 'l', 0.1);
@@ -326,21 +331,27 @@ export function buildArrows({ M, teller }) {
       group: table.g, radius: 8, cam: move(V(1.0, 3.7, 12.0), V(-0.1, 3.0, 0), V(0.3, 3.4, 10.6), V(0, 3.0, 0)),
       update(t, u, line) {
         show('nock', t);
-        const b = line(1), mine = u < b, w = span(u, 0, b), X = -0.45;
+        const b = line(1), mine = u < b, X = -0.45, ri = line.word('ring'), sl = line.word('slips');
         if (mine) { // the pointed tail goes into the ring; drawn, and gone
-          const inn = ramp(w, 0.18, 0.4), draw = ramp(w, 0.58, 0.8), shot = span(w, 0.88, 0.97), px = X + 1.15 * draw * (1 - (shot > 0 ? 1 : 0)) + (shot > 0 ? 0.12 * Math.sin(w * 160) * (1 - shot) : 0);
+          const inn = ramp(u, ri - 0.12, ri), draw = ramp(u, ri + 0.03, b - 0.09), shot = span(u, b - 0.06, b - 0.01), px = X + 1.15 * draw * (1 - (shot > 0 ? 1 : 0)) + (shot > 0 ? 0.12 * Math.sin(u * 260) * (1 - shot) : 0);
           NB.pose(1 + 0.22 * draw * (shot > 0 ? 0 : 1), px - X, 0);
           ring.visible = true; ring.position.set(px, 3, 0);
-          na.visible = shot < 1; na.position.set(px + 0.17 - 1.6 * (1 - inn) - 9 * shot, 3, 0); na.rotation.z = 0;
+          na.visible = shot < 1; const off = 1 - inn; na.position.set(px + 0.17 + 1.55 * off - 1.3 * Math.sin(Math.PI * inn) - 9 * shot, 3 + (0.05 * Math.sin(t * 2) - 0.45) * off, 4.2 * off); na.rotation.z = 0; // its tail first near us, then into the ring
         } else { // on their string there is no ring: the tail slips off it, and the arrow falls
-          const s = span(u, b, 1), inn = ramp(s, 0.02, 0.26), slip = ramp(s, 0.34, 0.5), fall = span(s, 0.46, 0.68);
+          const inn = ramp(u, b + 0.02, sl - 0.06), slip = ramp(u, sl, sl + 0.05), fall = span(u, sl + 0.04, sl + 0.12);
           NB.pose(1, 0.08 * inn * (1 - slip), 0);
           ring.visible = false; na.visible = true;
           na.position.set(X + 0.02 - 1.1 * (1 - inn) + 0.5 * slip, lerp(3, 0.12, fall * fall), 0.24 * slip + 0.5 * fall); na.rotation.z = -0.35 * slip * (1 - ease(fall * fall));
         }
       },
-      notes: [note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), 0.24, (l) => l(1) - 0.02), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l(1) + (1 - l(1)) * 0.36, 1, { kind: 'bad' })],
-      hits: (line) => [[line(1) * 0.88, 'axe'], [line(1) + (1 - line(1)) * 0.68, 'thud']],
+      notes: [note('It was number 4', V(-0.2, 5.9, 0), (l) => l.word('this'), 1, { kind: 'good', free: true }), note('No notch', () => na.position.clone().add(V(-0.1, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.08), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
+      hits: (line) => [[line(1) - 0.06, 'axe'], [line.word('slips') + 0.12, 'thud']],
+    },
+    guess: {
+      group: table.g, radius: 9, cam: move(V(0.4, 3.6, 15.6), V(0, 2.75, 0), V(0, 3.0, 14.4), V(0, 2.6, 0)),
+      update(t) { show('guess', t); row.forEach((g, i) => { g.rotation.y = 0.35 * Math.sin(t * 1.3 + i * 0.4); g.position.y = 3.35 + 0.04 * Math.sin(t * 2 + i); }); },
+      notes: row.map((g, i) => note(String(i + 1), V(g.position.x, 5.15, 0), 0.05 + 0.06 * i, 1, { free: true })),
+      hits: () => row.map((_, i) => [0.05 + 0.06 * i, 'chisel']),
     },
     joke: {
       group: shop.g, radius: 4, name: tag, cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.3, 1.5, 3.6), V(0.05, 1.14, 0), 40),
