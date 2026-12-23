@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
+import { JOBS } from '../../../sim/tiers.js';
 import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, burst, featherGeo, sheet, rod, talk, note } from './kit.js';
 
 /** An oak gall wasp, about 1.5 long, its head toward +x, its feet on y 0: small, brown and hump-backed. walk(ph) moves the legs, wings(a) lifts the wings. */
@@ -18,8 +19,8 @@ function wasp(parent) {
   for (const s of [-1, 1]) { const an = rod(b, black, 0.014, 5), an2 = rod(b, black, 0.012, 5); an.set(V(0.62, 0.1, s * 0.07), V(0.86, 0.3, s * 0.18)); an2.set(V(0.86, 0.3, s * 0.18), V(1.12, 0.22, s * 0.26)); }
   const wings = [-1, 1].map((s) => { const w = group(b, 0.14, 0.34, s * 0.1), f = mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2).scale(0.62, 1, 0.2), glass, w, -0.52, 0, s * 0.12); f.castShadow = false; for (const k of [-0.5, 0.1]) { const v = rod(w, dark, 0.008, 4); v.set(V(0, 0, 0), V(-1.0, 0, s * (0.12 + 0.12 * k))); } return { w, s }; });
   const legs = []; for (const s of [-1, 1]) [0.36, 0.16, -0.02].forEach((x, i) => legs.push({ s, i, x, a: rod(b, dark, 0.026, 6), c: rod(b, dark, 0.018, 6) }));
-  const out = { g, b, tail, wings(a) { wings.forEach(({ w, s }) => { w.rotation.set(-s * a, -s * 0.1, 0.1); }); }, walk(ph) {
-    for (const { s, i, x, a, c } of legs) { const p = ph + (i * 2.1) + (s > 0 ? Math.PI : 0), step = 0.09 * Math.sin(p), up = 0.09 * Math.max(0, Math.cos(p)), foot = V(x + [0.34, 0.02, -0.36][i] + step, -0.5 + up, s * 0.5), knee = V(x + [0.2, 0.02, -0.22][i] + step * 0.5, 0.06 + up * 0.5, s * 0.42); a.set(V(x, -0.02, s * 0.14), knee); c.set(knee, foot); }
+  const out = { g, b, tail, glass, wings(a) { wings.forEach(({ w, s }) => { w.rotation.set(-s * a, -s * 0.1, 0.1); }); }, walk(ph, tuck = 0) { // tuck 1: in the air, the legs drawn up under the body
+    for (const { s, i, x, a, c } of legs) { const p = ph + (i * 2.1) + (s > 0 ? Math.PI : 0), step = 0.09 * Math.sin(p), up = 0.09 * Math.max(0, Math.cos(p)), foot = V(x + [0.34, 0.02, -0.36][i] + step, -0.5 + up, s * 0.5).lerp(V(x - 0.3, -0.42, s * 0.2), tuck), knee = V(x + [0.2, 0.02, -0.22][i] + step * 0.5, 0.06 + up * 0.5, s * 0.42).lerp(V(x + 0.06, -0.3, s * 0.3), tuck); a.set(V(x, -0.02, s * 0.14), knee); c.set(knee, foot); }
   } };
   out.walk(0); out.wings(0.1);
   return out;
@@ -71,7 +72,8 @@ export function buildInk({ M, teller }) {
   const SPOT = V(0.05, 2.52, 0.1);
   const a1 = T.set('gall'); twig(a1); const w1 = wasp(a1), egg = mesh(new THREE.SphereGeometry(1, 14, 10).scale(0.09, 0.055, 0.055), std('#fff6dc', { roughness: 0.3 }), a1), gall = group(a1, SPOT.x - 0.55, SPOT.y - 0.05, 0.12);
   mesh(new THREE.SphereGeometry(0.62, 32, 24), gallM, gall, 0, 0.42, 0);
-  for (let i = 0; i < 9; i++) { const a = i * 2.4, y = -0.4 + 0.1 * i; mesh(new THREE.ConeGeometry(0.07, 0.12, 6), gallM, gall, 0.62 * Math.sqrt(1 - y * y) * Math.cos(a), 0.42 + 0.62 * y, 0.62 * Math.sqrt(1 - y * y) * Math.sin(a)).lookAt(gall.position.clone().add(V(0, 0.42, 0))); }
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, y = -0.4 + 0.1 * i; mesh(new THREE.ConeGeometry(0.07, 0.12, 6), gallM, gall, 0.62 * Math.sqrt(1 - y * y) * Math.cos(a), 0.42 + 0.62 * y, 0.62 * Math.sqrt(1 - y * y) * Math.sin(a)).quaternion.setFromUnitVectors(V(0, 1, 0), V(Math.sqrt(1 - y * y) * Math.cos(a), y, Math.sqrt(1 - y * y) * Math.sin(a))); }
+  const slit = mesh(new THREE.SphereGeometry(1, 18, 10).scale(0.2, 0.085, 0.03), std('#1d120a', { roughness: 1 }), a1, SPOT.x - 0.55, SPOT.y - 0.15, 0.225); slit.castShadow = false; // the cut in the bark, the egg inside it
 
   // ---- the mortar, seen from above
   const cr = T.set('crush'), bowlM = std('#a59a88', { roughness: 0.85, side: THREE.DoubleSide });
@@ -79,13 +81,14 @@ export function buildInk({ M, teller }) {
   const pestle = group(cr); mesh(new THREE.LatheGeometry([[0, 0], [0.34, 0.08], [0.42, 0.35], [0.26, 0.9], [0.2, 2.6], [0.3, 3.1], [0.24, 3.35], [0, 3.4]].map(([x, y]) => new THREE.Vector2(x, y)), 28), bowlM, pestle);
   const galls = Array.from({ length: 6 }, (_, i) => mesh(new THREE.SphereGeometry(0.34, 20, 14), gallM, cr, 0.85 * Math.cos(i * 1.05) * (i ? 1 : 0), 0.98 + 0.1 * (i % 2), 0.85 * Math.sin(i * 1.05) * (i ? 1 : 0)));
   const bits = Array.from({ length: 150 }, (_, i) => { const a = rand01('bit', i) * 6.28, r = 1.2 * Math.sqrt(rand01('bit', i, 'r')), m = mesh(new THREE.IcosahedronGeometry(0.05 + 0.06 * rand01('bit', i, 's'), 0), gallM, cr, r * Math.cos(a), 0.68 + 0.26 * r * r * 0.75, r * Math.sin(a)); m.rotation.set(i, i * 2, 0); return m; });
-  const juiceM = std('#6b3d14', { roughness: 0.12, transparent: true, opacity: 0.93, envMapIntensity: 2 }), juice = mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), juiceM, cr);
+  const WATER = new THREE.Color('#8fa9a4'), JUICE = new THREE.Color('#6b3d14'), juiceM = std('#6b3d14', { roughness: 0.12, transparent: true, opacity: 0.93, envMapIntensity: 2 }), juice = mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), juiceM, cr);
   const jug = group(cr); mesh(new THREE.LatheGeometry([[0, 0], [0.55, 0.02], [0.75, 0.6], [0.55, 1.3], [0.42, 1.5], [0.5, 1.75]].map(([x, y]) => new THREE.Vector2(x, y)), 28), std('#9b5a3c', { roughness: 0.6, side: THREE.DoubleSide }), jug); mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20, Math.PI).rotateZ(-Math.PI / 2), std('#9b5a3c', { roughness: 0.6 }), jug, 0.6, 0.95, 0);
   const pour = mesh(cylGeo(0.06, 0.05, 1, 10), std('#a9cbd6', { roughness: 0.1, transparent: true, opacity: 0.8 }), cr);
 
   // ---- a glass bowl: a spoon of green salt, and the black that spreads
-  const ir = T.set('iron'), glass = new THREE.MeshStandardMaterial({ color: '#dcebef', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.13, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+  const ir = T.set('iron'), glass = new THREE.MeshStandardMaterial({ color: '#6f8187', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.15, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide });
   const vessel = mesh(new THREE.LatheGeometry([[0, 0.05], [0.9, 0.05], [1.5, 0.5], [1.75, 1.3], [1.68, 2.3], [1.8, 2.5]].map(([x, y]) => new THREE.Vector2(x, y)), 48), glass, ir); vessel.castShadow = false; vessel.renderOrder = 4;
+  const lipM = new THREE.MeshStandardMaterial({ color: '#b9cdd2', roughness: 0.1, transparent: true, opacity: 0.55, envMapIntensity: 1.5, depthWrite: false }); for (const [r, y, w] of [[1.8, 2.5, 0.05], [0.92, 0.06, 0.06]]) { const m = mesh(new THREE.TorusGeometry(r, w, 10, 72).rotateX(Math.PI / 2), lipM, ir, 0, y, 0); m.castShadow = false; m.renderOrder = 5; } // the lip and the foot: what tells the eye it is a bowl
   const N = 64, liqG = new THREE.LatheGeometry([[0, 0.1], [0.86, 0.1], [1.44, 0.53], [1.69, 1.3], [1.66, 1.75], [1.2, 1.76], [0.8, 1.76], [0.4, 1.76], [0, 1.76]].map(([x, y]) => new THREE.Vector2(x, y)), N), liqC = new Float32Array(liqG.attributes.position.count * 3);
   liqG.setAttribute('color', new THREE.BufferAttribute(liqC, 3));
   mesh(liqG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, envMapIntensity: 0.6, side: THREE.DoubleSide }), ir);
@@ -97,10 +100,23 @@ export function buildInk({ M, teller }) {
   const rings = Array.from({ length: 3 }, () => { const m = mesh(new THREE.TorusGeometry(1, 0.02, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#d8b98a', transparent: true, depthWrite: false }), ir, 0, 1.78, 0); m.castShadow = false; return m; });
 
   // ---- the pages
-  const p1 = T.set('gum'), PG1 = page(p1), Q1 = quill(PG1.g), drop = mesh(new THREE.SphereGeometry(0.3, 24, 18).scale(1, 1.25, 1), std('#e39a24', { roughness: 0.08, transparent: true, opacity: 0.85, envMapIntensity: 3 }), p1), pot = group(p1, -1.05, 0, 2.7);
+  const p1 = T.set('gum'), PG1 = page(p1), Q1 = quill(PG1.g), amber = std('#c9700f', { roughness: 0.12, envMapIntensity: 2.5, emissive: '#7a3300', emissiveIntensity: 0.35 }), drop = mesh(new THREE.LatheGeometry([[0, 0], [0.12, 0.02], [0.2, 0.12], [0.21, 0.24], [0.13, 0.42], [0.04, 0.6], [0, 0.66]].map(([x, y]) => new THREE.Vector2(x, y)), 24), amber, p1), bough = group(p1, 0, 4.95, 2.7), pot = group(p1, -1.05, 0, 2.7);
   mesh(new THREE.LatheGeometry([[0, 0], [0.55, 0], [0.85, 0.5], [0.75, 1.15], [0.86, 1.3], [0.74, 1.28], [0.7, 1.0], [0, 0.98]].map(([x, y]) => new THREE.Vector2(x, y)), 36), std('#7d4a33', { roughness: 0.6 }), pot); mesh(new THREE.CircleGeometry(0.71, 32).rotateX(-Math.PI / 2), std('#0c090d', { roughness: 0.12 }), pot, 0, 1.06, 0);
+  // the bough: bark in furrows, a wound in it, and the gum that comes out in lumps
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-4.2, 0.5, 0), V(-2.2, 0.1, 0), V(-0.4, 0.1, 0), V(2.0, 0.6, -0.2), V(5, 1.5, -0.6)]), 56, 0.36, 9), std('#5b4028', { roughness: 1, flatShading: true }), bough).castShadow = false;
+  mesh(new THREE.SphereGeometry(1, 20, 12).scale(0.42, 0.16, 0.1), std('#c08a4e', { roughness: 0.9 }), bough, -1.05, 0.0, 0.32);
+  for (const [x, y, z, r2] of [[-1.05, -0.22, 0.24, 0.2], [-0.78, -0.14, 0.32, 0.14], [-1.36, -0.1, 0.34, 0.15], [-1.1, 0.06, 0.42, 0.12]]) mesh(new THREE.SphereGeometry(r2, 16, 12).scale(1, 1.15, 1), amber, bough, x, y, z);
+  // a hand as large as the pen: a mitten of a fist, and a sleeve that goes out of the picture along `to`
+  const fist = (parent, at, to, side) => {
+    const g = group(parent, at.x, at.y, at.z), dir = to.clone().normalize(), up = V(0, 1, 0), skinM = M.skin, sl = std(JOBS[teller.job].color, { roughness: 0.9 });
+    mesh(new THREE.SphereGeometry(0.44, 24, 18).scale(1, 0.85, 1), skinM, g); mesh(new THREE.SphereGeometry(0.17, 14, 10).scale(1, 1.6, 1), skinM, g, side * -0.3, -0.18, 0.2);
+    const c = mesh(cylGeo(0.95, 0.42, 9, 18), sl, g); c.castShadow = false; c.position.copy(dir).multiplyScalar(4.8); c.quaternion.setFromUnitVectors(up, dir); const k = mesh(cylGeo(0.47, 0.47, 0.18, 18), M.clothIvory, g); k.position.copy(dir).multiplyScalar(0.38); k.quaternion.setFromUnitVectors(up, dir);
+    return g;
+  };
+  fist(Q1, V(0.62, 0.95, 0.62), V(0.8, -0.35, 1.1), 1);
   const p2 = T.set('knife'), PG2 = page(p2), Q2 = quill(PG2.g), kn = group(PG2.g), steel = std('#b9c1c8', { roughness: 0.25, metalness: 0.6, envMapIntensity: 3, side: THREE.DoubleSide });
   { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.34, 0.5, 0.28, 1.5); s.lineTo(-0.1, 1.5); s.quadraticCurveTo(-0.12, 0.6, 0, 0); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false }).translate(0, 0, -0.025), steel, kn); mesh(cylGeo(0.17, 0.14, 1.9, 14).translate(0.09, 2.4, 0), std('#4a2c18', { roughness: 0.6 }), kn); }
+  fist(kn, V(0.09, 2.5, 0), V(-0.75, 0.25, 0.75), -1); fist(Q2, V(0.62, 0.95, 0.62), V(0.8, -0.35, 1.1), 1);
   const flecks = Array.from({ length: 26 }, (_, i) => { const m = mesh(new THREE.TetrahedronGeometry(0.035 + 0.035 * rand01('fl', i)), std(i % 3 ? '#d8c69c' : '#2a1d14'), PG2.g); return { m, a: rand01('fl', i, 'a'), b: rand01('fl', i, 'b'), c: i / 26 }; });
   const p3 = T.set('joke'), PG3 = page(p3), w3 = wasp(PG3.g);
   w3.g.rotation.x = Math.PI / 2; // it walks on the page
@@ -108,7 +124,7 @@ export function buildInk({ M, teller }) {
   // ---- the writing room: an open book on a stand, the ink, a quill
   const S = tellerSet(M, teller, { dress(b, Z) { for (let i = 0; i < 9; i++) b.add(['clothRed', 'clothBlue', 'woodDark', 'clay'][i % 4], boxGeo(0.09, 0.28 + 0.04 * (i % 3), 0.2), 0.34 + i * 0.12, 1.73, Z + 0.18); b.add('woodDark', boxGeo(0.9, 1.5, 0.35), -1.35, 0.75, Z + 0.25); } });
   const leaf = sheet(400, 520, (c, w, h) => { c.fillStyle = '#ead9b2'; c.fillRect(0, 0, w, h); c.fillStyle = '#a02a1c'; c.font = `700 120px ${FONT}`; c.fillText('W', 40, 140); c.fillStyle = INK; for (let y = 60; y < h - 40; y += 34) { const x0 = y < 160 ? 190 : 40; for (let x = x0, i = 0; x < w - 50; i++) { const l = 22 + 40 * rand01('line', y, i); c.fillRect(x, y, Math.min(l, w - 40 - x), 10); x += l + 12; } } }, { color: '#8a8076' });
-  const pg = mesh(boxGeo(0.4, 0.52, 0.012), leaf.mat, S.g, -0.42, S.top + 0.26, 0.72); pg.rotation.set(-0.35, 0.25, 0);
+  const pg = mesh(boxGeo(0.4, 0.52, 0.012), std('#8a7d62', { roughness: 0.95 }), S.g, -0.42, S.top + 0.26, 0.72); pg.rotation.set(-0.35, 0.25, 0); mesh(new THREE.PlaneGeometry(0.4, 0.52), leaf.mat, pg, 0, 0, 0.0065).castShadow = false;
   mesh(cylGeo(0.05, 0.06, 0.09, 14), std('#3a2a20', { roughness: 0.4 }), S.g, 0.5, S.top + 0.045, 0.72);
   const mini = quill(S.g); mini.scale.setScalar(0.085); mini.position.set(0.5, S.top + 0.05, 0.72);
 
@@ -116,7 +132,7 @@ export function buildInk({ M, teller }) {
   const beat = (t) => 1.1 + 0.5 * Math.sin(t * 60); // wings too fast to see
   // the quill at share k of a word: it follows the letters up and down
   const penAt = (P, q, [text, x, y, size], w, k, t) => { q.position.copy(P.at(x + w * k, y - size * (0.32 + 0.3 * Math.sin(t * 17)), 0.03)); };
-  const LINE1 = ['Without a wasp,', 110, 340, 118], LINE2 = ['no books.', 110, 560, 118], BAD = ['A wise wosp', 110, 400, 150], FIX = ['a', 0, 400, 150];
+  const LINE1 = ['A wasp made', 110, 360, 150], LINE2 = ['my ink.', 110, 610, 150], BAD = ['A wise wosp', 110, 400, 150], FIX = ['a', 0, 400, 150];
   return {
     ask: { flash: { of: 'iron', at: () => 0.42, before: 0.9 } },
     teller: S.shot({ update(t, u) { const p = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.17, p), lerp(1.0, 1.36, p), lerp(0.42, 0.62, p)), r: V(0.36, 1.0 + 0.14 * ramp(u, 0.55, 0.7), 0.44) }); } }),
@@ -127,27 +143,27 @@ export function buildInk({ M, teller }) {
         // it dips its tail to the twig, lifts it, flies; then the ball grows over the egg
         const dip = during(u, 0.1, 0.32, 0.07), fly = ramp(u, 0.36, 0.56);
         w1.g.position.set(SPOT.x + 3.5 * fly, SPOT.y + 0.04 + 0.12 * dip + 3.2 * fly * fly, SPOT.z + 0.8 * fly); w1.g.rotation.set(0, 0, 0.1 + 0.18 * dip + 0.25 * fly); w1.g.visible = fly < 1;
-        w1.tail.rotation.z = 0.5 * dip + 0.06 * Math.sin(t * 9) * dip; w1.walk(0); w1.wings(fly > 0 ? beat(t) : 0.1);
-        egg.visible = u > 0.22 && u < 0.62; egg.position.set(SPOT.x - 0.55, SPOT.y - 0.02, 0.24);
+        w1.tail.rotation.z = 0.5 * dip + 0.06 * Math.sin(t * 9) * dip; w1.walk(0, ramp(fly, 0, 0.3)); w1.glass.opacity = fly > 0 ? 0.2 : 0.42; w1.wings(fly > 0 ? beat(t) : 0.1);
+        egg.visible = u > 0.22 && u < 0.62; egg.position.set(SPOT.x - 0.55, SPOT.y - 0.15, 0.235); slit.visible = egg.visible;
         gall.scale.setScalar(Math.max(0.001, ramp(u, 0.46, 0.86))); gall.visible = u > 0.46;
       },
       notes: [note('An egg', () => egg.position.clone(), 0.26, 0.44, { down: true }), note('An oak gall', V(SPOT.x - 0.55, SPOT.y + 1.05, 0.2), 0.8, 1)],
     },
     crush: {
       group: T.g, radius: 8, cam: move(V(0.6, 8.2, 8.0), V(0, 1.5, 0), V(-0.3, 7.6, 6.6), V(0, 1.4, 0)),
-      update(t, u) {
+      update(t, u, line) { // three blows, then the water on "soak", brown by "brown"
         T.show('crush', t);
-        const n = 4, k = span(u, 0.04, 0.5) * n, f = k % 1, hit = Math.min(n, Math.floor(k)), a = hit * 1.9, away = ramp(u, 0.5, 0.6), fill = ramp(u, 0.62, 0.92);
-        pestle.position.set(0.45 * Math.cos(a) * (1 - away) + 3.4 * away, 0.72 + (k < n ? 1.5 * Math.sin(Math.PI * Math.min(1, f * 1.0)) : 0) + 2.4 * Math.sin(Math.PI * away) - 0.72 * away, 0.45 * Math.sin(a) * (1 - away) - 0.6 * away); pestle.rotation.set(0.12, 0, lerp(-0.22, -1.45, away));
+        const so = line.word('soak'), br = line.word('brown'), n = 3, k = span(u, 0.02, so - 0.05) * n, f = k % 1, hit = Math.min(n, Math.floor(k)), a = hit * 1.9, away = ramp(u, so - 0.05, so + 0.03), fill = ramp(u, so + 0.1, br + 0.03);
+        pestle.position.set(0.45 * Math.cos(a) * (1 - away) + 3.4 * away, 0.72 + (k < n ? 1.5 * Math.sin(Math.PI * f) : 0) + 2.4 * Math.sin(Math.PI * away) - 0.72 * away, 0.45 * Math.sin(a) * (1 - away) - 0.6 * away); pestle.rotation.set(0.12, 0, lerp(-0.22, -1.45, away));
         if (away > 0.99) pestle.position.y = 0.4;
         galls.forEach((m, i) => { m.visible = i >= Math.round((hit / n) * galls.length); });
         bits.forEach((m, i) => { m.visible = i / bits.length < hit / n; });
-        const lv = 0.7 + 0.72 * fill; juice.visible = fill > 0; juice.position.y = lv; juice.scale.setScalar(lerp(0.95, 1.57, clamp01((lv - 0.62) / 0.75)));
-        const tip = ramp(u, 0.58, 0.66) * (1 - ramp(u, 0.92, 0.99)); jug.visible = u > 0.52; jug.position.set(lerp(-5.2, -2.45, ramp(u, 0.52, 0.62)), 3.4, 0); jug.rotation.z = -1.75 * tip; jug.rotation.y = 0;
+        const lv = 0.7 + 0.72 * fill; juice.visible = fill > 0; juice.position.y = lv; juice.scale.setScalar(lerp(0.95, 1.57, clamp01((lv - 0.62) / 0.75))); juiceM.color.copy(WATER).lerp(JUICE, ramp(u, so + 0.16, br));
+        const tip = ramp(u, so + 0.02, so + 0.08) * (1 - ramp(u, br + 0.03, br + 0.1)); jug.visible = u > so - 0.07; jug.position.set(lerp(-5.2, -2.45, ramp(u, so - 0.07, so + 0.03)), 3.4, 0); jug.rotation.z = -1.75 * tip; jug.rotation.y = 0;
         const on = tip > 0.9; pour.visible = on; if (on) { const top = 3.05; pour.position.set(-0.72, (top + lv) / 2, 0); pour.scale.y = top - lv; }
       },
-      notes: [note('Brown, bitter juice', V(0.5, 1.5, 0.6), 0.84, 1)],
-      hits: () => [0.155, 0.27, 0.385, 0.5].map((x) => [x, 'thud']).concat([[0.66, 'splash']]),
+      notes: [note('Brown, bitter juice', V(0.5, 1.5, 0.6), (l) => l.word('brown'), 1)],
+      hits: (l) => { const so = l.word('soak'); return [1, 2, 3].map((i) => [0.02 + (i / 3) * (so - 0.07), 'thud']).concat([[so + 0.1, 'splash']]); },
     },
     iron: {
       group: T.g, radius: 8, cam: move(V(0.8, 6.4, 9.4), V(0, 1.6, 0), V(-0.2, 5.6, 7.8), V(0, 1.5, 0)),
@@ -155,7 +171,7 @@ export function buildInk({ M, teller }) {
         T.show('iron', t);
         const inn = ramp(u, 0.06, 0.26), tip = ramp(u, 0.3, 0.4), out = ramp(u, 0.52, 0.66), at = 0.42;
         spoon.position.set(lerp(3.6, 0.1, inn) + 4 * out, 3.5 + 0.4 * (1 - inn) + 0.6 * out, 0.1); spoon.rotation.set(1.5 * tip * (1 - out), 0, 0);
-        grains.forEach(({ m, x, y, z, o }) => { const f = span(u, 0.34 + 0.08 * o, 0.42 + 0.09 * o); m.visible = f < 1; m.position.set(spoon.position.x + x, lerp(3.42 + y, 1.7, f * f), 0.1 + z + 0.35 * Math.min(1, f * 3)); m.rotation.set(9 * f, o * 9, 0); });
+        grains.forEach(({ m, x, y, z, o }) => { const f = span(u, 0.34 + 0.08 * o, 0.42 + 0.09 * o); m.visible = f < 1; m.position.set(spoon.position.x + x, lerp(spoon.position.y - 0.06 + y, 1.7, f * f), 0.1 + z + 0.35 * Math.min(1, f * 3)); m.rotation.set(9 * f, o * 9, 0); });
         blacken(Math.pow(span(u, at, 0.86), 0.8));
         rings.forEach((m, i) => { const k = (i / 3 + t * 0.8) % 1, on = during(u, 0.4, 0.8, 0.08); m.visible = on > 0; m.scale.set(0.2 + 1.35 * k, 1, 0.2 + 1.35 * k); m.material.opacity = 0.5 * on * (1 - k); });
       },
@@ -169,11 +185,12 @@ export function buildInk({ M, teller }) {
         const a = span(u, 0.36, 0.68), b = span(u, 0.72, 0.94);
         PG1.set([LINE1, LINE2], [a, b]);
         // a drop of gum the colour of amber, then the pen
-        drop.visible = u < 0.34; drop.position.set(-1.05, 4.6 - 0.3 * ramp(u, 0, 0.2) - 3.7 * span(u, 0.24, 0.34) ** 2, 2.7); drop.scale.set(1, 1 + 0.15 * ramp(u, 0, 0.24), 1);
-        Q1.visible = u > 0.28; if (b > 0) penAt(PG1, Q1, LINE2, 640, b, t * (b < 1 ? 1 : 0)); else penAt(PG1, Q1, LINE1, 1060, a, t * (a > 0 && a < 1 ? 1 : 0));
+        drop.visible = u < 0.34; drop.position.set(-1.05, 4.3 - 0.22 * ramp(u, 0, 0.22) - 3.2 * span(u, 0.24, 0.34) ** 2, 2.94); drop.scale.setScalar(lerp(0.7, 1, ramp(u, 0, 0.22)));
+        bough.position.y = 4.95 + 3.5 * ramp(u, 0.34, 0.46);
+        Q1.visible = u > 0.28; if (b > 0) penAt(PG1, Q1, LINE2, wide(LINE2[0], 150), b, t * (b < 1 ? 1 : 0)); else penAt(PG1, Q1, LINE1, wide(LINE1[0], 150), a, t * (a > 0 && a < 1 ? 1 : 0));
         Q1.position.z += 2.4 * (1 - ramp(u, 0.28, 0.36)) + 0.5 * during(u, 0.67, 0.73, 0.02);
       },
-      notes: [note('Gum from a tree', V(-0.9, 5.2, 2.7), 0.04, 0.24, { free: true })],
+      notes: [note('Gum from a tree', V(-1.0, 5.5, 2.7), 0.04, 0.24, { free: true })],
       hits: () => [[0.34, 'splash']],
     },
     knife: {
@@ -197,11 +214,14 @@ export function buildInk({ M, teller }) {
       update(t, u) {
         T.show('joke', t);
         // the wasp itself writes: the words come out behind it as it walks
-        const words = [['Be kind', 210, 390, 190], ['to wasps', 210, 680, 190]], W = [760, 880], a = span(u, 0.04, 0.4), b = span(u, 0.5, 0.88), turn = ramp(u, 0.4, 0.5);
+        const words = [['Be kind', 210, 390, 190], ['to wasps', 90, 690, 145]], W = words.map(([x, , , z]) => wide(x, z)), a = span(u, 0.03, 0.32), b = span(u, 0.56, 0.86);
         PG3.set(words, [a, b]);
-        const p = u < 0.4 ? PG3.at(210 + W[0] * a, 330) : u < 0.5 ? PG3.at(lerp(210 + W[0], 210, turn), lerp(330, 620, turn)) : PG3.at(210 + W[1] * b, 620);
-        w3.g.position.copy(p).add(V(0.35, 0, 0.02)); w3.g.rotation.set(Math.PI / 2, 0, 0); const mid = u >= 0.4 && u < 0.5;
-        w3.b.position.z = 0; w3.g.rotation.y = mid ? Math.PI * 0.86 : 0.1 * Math.sin(t * 6); w3.walk(u < 0.88 ? t * 20 : 0); w3.wings(0.1 + (u > 0.88 ? 0.25 * Math.abs(Math.sin(t * 40)) : 0));
+        // along the first line, round and back over the empty skin head first, along the second line, and clear of the last letter
+        const way = new THREE.CatmullRomCurve3([[210 + W[0], 330], [1075, 380], [1060, 480], [860, 505], [420, 505], [120, 520], [30, 585], [90, 640]].map(([x, y]) => V(x, y, 0)));
+        const at = (x) => (x < 0.32 ? V(210 + W[0] * span(x, 0.03, 0.32), 330) : x < 0.56 ? way.getPointAt(span(x, 0.32, 0.56)) : V(90 + W[1] * span(x, 0.56, 0.86) + 225 * ramp(x, 0.86, 0.98), 640));
+        const q = at(u), m0 = at(Math.max(0, u - 0.006)), m1 = at(Math.min(1, u + 0.006)), go = m1.distanceTo(m0) > 0.5, dir = u > 0.32 && u < 0.56 && go ? Math.atan2(-(m1.y - m0.y), m1.x - m0.x) : 0;
+        w3.g.position.copy(PG3.at(q.x, q.y)).add(V(0.35 * Math.cos(dir), 0.35 * Math.sin(dir), 0.02)); w3.g.rotation.set(Math.PI / 2, dir + (dir ? 0 : 0.08 * Math.sin(t * 6) * (go ? 1 : 0)), 0);
+        w3.walk(go ? t * 22 : 0); w3.wings(0.1 + (u > 0.97 ? 0.25 * Math.abs(Math.sin(t * 40)) : 0));
       },
     },
     end: S.end(),
