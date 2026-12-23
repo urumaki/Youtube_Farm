@@ -21,7 +21,7 @@ const KEYWORDS = [
   [/warrior|\bfighter|\bsword|\bwarlord|guerrier|combattent|spadaccin/, 'guard'],
   [/\bbeggar|\bbegger|\bdrunk|\bdrink|sit all day|mendicant|ubriac|homeless|senza\s*tetto|vagabond|\btramp\b|\bhobo/, 'beggar'],
   [/weirdo|\bweird\b|\bfool\b|\bdumb\s+(person|guy|man|one|villager)\b|crazy(?!\s+(begg|drunk|hobo|tramp))|lunatic|\bscemo|\bmatto|\bidiot|nitwit/, 'jester'],
-  [/jester|\bclown|juggl|giullare|buffone/, 'jester'],
+  [/jester|\bjoker\b|\bclown|juggl|giullare|buffone/, 'jester'], // (owner 2026-12-23: "a joker inside your castle")
   // owner 2026-11-15: an archer (bowman, crossbowman, arciere) is a guard who always carries a bow (the token 'archer':
   // simulate.js makes a guard and sets names[id].bow); the fletcher makes bows and arrows
   // (owner 2026-12-04: "a sharpshooter", a marksman)

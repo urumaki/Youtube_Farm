@@ -1268,6 +1268,13 @@ Add new owner decisions here.
   the five come near 20 s. From 250 subscribers, with the Counting House and five commenters, at most every 21 days. The coins are synced
   hits (`coins` in `sfx.js`). Test: `npm run render -- --real --subs N --story payday --stills 2.9,3.6,17,20.6`; "payday" in
   `tests/split.test.js`.
+- From a look at the comments and the video of day 69 (owner 2026-12-23). Comments: a joker is the jester; one villager who had asked
+  for it was set right by hand (state/, both files). Video: the guards on the Second Wall use only pieces with room between the towers
+  (`freeWalk` in `wallwatch.js`: the new guard came out of a tower that has no door), and the old guard turns about slowly; a guest
+  stops and walks where the host's things leave room (`clearOf` in `visit.js`: a baker stood in the forge); the named prisoner is seen
+  from across the corridor, through a hatch in the bars, with the gaoler's torch already near (`dungeon.js`, `HATCH`); steam is one soft
+  cloud (`work.js`, `soft`); a second line on the work must end with its shot (`fitShots` in `narration.js`). Tests: `tests/clip.test.js`,
+  `tests/audio.test.js`, `requests: a joker` in `tests/sim.test.js`.
 - From a look at the comments on day 68 (owner 2026-12-23): the job one gives up is no request ("bank owner instead of tax collector",
   "rather than a farmer"; `GIVEN_UP` in `requests.js`); a bank owner or manager is the merchant, as the banker is; a researcher is the
   scholar. Complaints too: a role "never given", "not a ... nor a ...", "please recognize my comment". One name blocked by hand in
@@ -1810,7 +1817,9 @@ Add new owner decisions here.
   with a question, no 31 s limit, no "Day X": the kingdom stands still, nothing is simulated or saved, and the next day has the next
   number and reads the comments of both days. When: `howtoDue` in `src/sim/howto.js`, drawn by date (`CHANCE`), a week apart, never on a
   feast or the day before one, with a story, an ennobling or a pardon due, a timed event on, or before the time-lapse.
-  `state/howto.json` keeps what came out (each once). The teller is the villager of the trade who commented last; the owl is told by a
+  `state/howto.json` keeps what came out and when.
+  The queue (owner 2026-12-23, `queueOf`): the first approved episode of the list with someone to tell it; a new one is written at the TOP of
+  `EPISODES`; once published it goes to the bottom, so it comes back only when all the others have been out. The teller is the villager of the trade who commented last; the owl is told by a
   hunter while no named villager is a falconer. In first person, by the usual voice; the name is only on the tag.
   Episodes: `EPISODES` (question, shots with their lines, `hold` = seconds of picture after the last word). `draft: true` = never comes out
   until the owner approves it. Every claim is checked against a source first. To add one: its texts there, its sets in

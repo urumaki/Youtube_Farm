@@ -1175,7 +1175,9 @@ function fitShots(S, shots, r, must = MUST) {
       s.text = fit.length ? r.pick(fit) : s.alts.reduce((a, b) => (spokenLength(b) < spokenLength(a) ? b : a));
     }
     // past its own shot, or (with no shot of its own) into the time of the next sentence that waits for a shot
-    const over = c ? (c.end ?? Infinity) + 0.6 : (next?.at ?? Infinity) + 0.3;
+    // (owner 2026-12-23: a second line on the work itself, the hiss or the hammer, must end with the shot: day 69's "A red-hot blade hits the water",
+    // after "A blacksmith, as requested!", was heard over the guards on the wall)
+    const over = c ? (c.end ?? Infinity) + (c.second && s.role === 'work' ? 0 : 0.6) : (next?.at ?? Infinity) + 0.3;
     if (start + spokenLength(s.text) > over && !must.has(s.role)) return;
     // a line about a villager or a building whose shot another line took would be heard over some other shot
     if (!c && (s.job || s.building) && !must.has(s.role)) return;
@@ -1265,7 +1267,7 @@ function sentenceCues(sentences, cues = []) {
     // silence, the line about the tax collector buying bread lost
     if (!cue && aboutJob) {
       const again = cues.find((c) => match(c) && (c.job === s.job || c.job2 === s.job));
-      if (again) return { at: again.t0 + 0.25, end: again.t1 };
+      if (again) return { at: again.t0 + 0.25, end: again.t1, second: true };
     }
     if (!cue) return null;
     used.add(cue);

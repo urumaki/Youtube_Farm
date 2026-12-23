@@ -21,6 +21,29 @@ function item(kind, M) {
   return kind === 'sword' ? sword(M) : toolGeo(kind, M);
 }
 
+/**
+ * Whether a person can walk from one spot to another (world) without touching the host's props: every solid thing up to 3 m
+ * wide that stands higher than a doorstep (rugs, puddles and whole rooms are walked on or in).
+ */
+function clearOf(host) {
+  const boxes = [];
+  host.group.updateMatrixWorld(true);
+  host.props?.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    const b = new THREE.Box3().setFromObject(o);
+    const w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), y = host.group.position.y;
+    if (w > 0.05 && w < 3 && b.max.y > y + 0.2 && b.min.y < y + 1.7) boxes.push(b);
+  });
+  const R = 0.38; // half a person's width
+  return (to, from) => {
+    for (let k = 0; k <= 16; k++) {
+      const x = to.x + ((from.x - to.x) * k) / 16, z = to.z + ((from.z - to.z) * k) / 16;
+      if (boxes.some((b) => Math.hypot(x - Math.max(b.min.x, Math.min(b.max.x, x)), z - Math.max(b.min.z, Math.min(b.max.z, z))) < R)) return false;
+    }
+    return true;
+  };
+}
+
 // the parts of the shot, as fractions of its length
 const ARRIVE = 0.33, GIVE = 0.42, PASS = 0.54, BACK = 0.68;
 
@@ -35,9 +58,16 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   const dir = new THREE.Vector3(Math.cos(away), 0, Math.sin(away)); // toward the camera
   const perp = new THREE.Vector3(-Math.sin(away), 0, Math.cos(away));
   const base = host.group.position;
-  const stand = base.clone().addScaledVector(perp, 1.35).addScaledVector(dir, 0.55);
+  // owner 2026-12-23: where the guest stops, and the way there, are clear of the host's things (day 69's baker stood in the
+  // smith's forge): the usual place, else a step nearer the camera, else further aside, else the other side of the host
+  const clear = clearOf(host);
+  const [stand, start] = [[1.35, 0.55], [1.35, 1.1], [1.35, 1.6], [1.8, 1.4], [1.1, 1.9], [2.2, 1.2], [-2.0, 0.3], [-2.0, 0.9], [-1.6, 0.6], [-1.35, 1.1], [-1.35, 1.6]]
+    .map(([s, f]) => {
+      const at = base.clone().addScaledVector(perp, s).addScaledVector(dir, f);
+      return [at, at.clone().addScaledVector(perp, 3.2 * Math.sign(s)).addScaledVector(dir, 0.5)];
+    }).find(([p, q]) => clear(p, q)) ?? [
+    base.clone().addScaledVector(perp, 1.35).addScaledVector(dir, 0.55), base.clone().addScaledVector(perp, 4.55).addScaledVector(dir, 1.05)];
   stand.y = yFn(stand.x, stand.z);
-  const start = stand.clone().addScaledVector(perp, 3.2).addScaledVector(dir, 0.5);
   start.y = yFn(start.x, start.z);
   const G = person(M, JOBS[guest.job]?.color || '#7a6a55');
   gait(G, Number.isInteger(guest.id) ? guest.id : `guest-${guest.job}`); // their own height and walk (stories/common.js)

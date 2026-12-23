@@ -337,23 +337,26 @@ let mineDark = null, rockMat = null; // the miner's mine mouth and rough rock
 let herbPurple = null; // the physician's lavender
 let honeyMaterial = null; // the beekeeper's honey and combs
 const honeyMat = () => (honeyMaterial ??= new THREE.MeshStandardMaterial({ color: '#e3a21a', roughness: 0.3, metalness: 0.05, emissive: '#3a2200' }));
-function roundDot() {
-  if (dotTexture || typeof document === 'undefined') return dotTexture;
+let softTexture = null; // the same, fading from its middle out (steam)
+function roundDot(soft = false) {
+  if (soft ? softTexture : dotTexture) return soft ? softTexture : dotTexture;
+  if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.55, 'rgba(255,255,255,0.9)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(soft ? 0.4 : 0.55, soft ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.9)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 64, 64);
-  dotTexture = new THREE.CanvasTexture(c);
-  return dotTexture;
+  const tex = new THREE.CanvasTexture(c);
+  if (soft) softTexture = tex; else dotTexture = tex;
+  return tex;
 }
 
-export function particles(count, color, size, additive) {
+export function particles(count, color, size, additive, soft = false) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-  const mat = new THREE.PointsMaterial({ color, size, map: roundDot(), sizeAttenuation: true, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, opacity: additive ? 1 : 0.85 });
+  const mat = new THREE.PointsMaterial({ color, size, map: roundDot(soft), sizeAttenuation: true, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, opacity: additive ? 1 : 0.85 });
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
   return pts;
@@ -2137,7 +2140,8 @@ const FX = {
   splash: { n: 20, color: '#cfe6f2', size: 0.07, add: false, speed: [0.5, 1.4], up: [1.5, 2.6], life: 0.7 },
   seeds: { n: 30, color: '#eadc9a', size: 0.05, add: false, speed: [1.2, 2.6], up: [0.3, 1.2], life: 0.75 },
   hay: { n: 24, color: '#d9c27a', size: 0.08, add: false, speed: [1.0, 2.5], up: [0.8, 2.0], life: 0.8 },
-  steam: { n: 22, color: '#e9edf0', size: 0.3, add: false, speed: [0.05, 0.3], up: [0.5, 1.0], life: 1.6, g: -0.2, bias: 0 },
+  // (owner 2026-12-23: wide, thin and soft, one cloud: it was a bunch of white balls)
+  steam: { n: 22, color: '#e9edf0', size: 0.55, add: false, speed: [0.05, 0.3], up: [0.5, 1.0], life: 1.6, g: -0.2, bias: 0, op: 0.3, soft: true },
   flour: { n: 22, color: '#f1ede2', size: 0.09, add: false, speed: [0.3, 1.0], up: [0.4, 1.2], life: 1.0, g: 1.5 },
   sawdust: { n: 20, color: '#e2c48e', size: 0.05, add: false, speed: [0.1, 0.5], up: [-0.2, 0.3], life: 0.7 },
   soot: { n: 26, color: '#2a2a2c', size: 0.12, add: false, speed: [0.3, 1.0], up: [0.8, 1.8], life: 1.1 },
@@ -2295,7 +2299,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   }
   if (cfg.pouch) impact.set(0.45, 1.1, 0.6); // seeds fly from the sower's hand
   let pts = null, fx = null;
-  if (cfg.fx) { fx = FX[cfg.fx]; pts = particles(fx.n * 2, fx.color, fx.size, fx.add); group.add(pts); }
+  if (cfg.fx) { fx = FX[cfg.fx]; pts = particles(fx.n * 2, fx.color, fx.size, fx.add, fx.soft); group.add(pts); }
   // the archer: a bow in the left hand, the string drawn back to the right hand, an arrow that flies
   let archer = null;
   if (cfg.archer) {
@@ -2809,7 +2813,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
           }
         }
         pts.geometry.attributes.position.needsUpdate = true;
-        pts.material.opacity = (fx.add ? 1 : 0.85);
+        pts.material.opacity = fx.op ?? (fx.add ? 1 : 0.85);
       }
       life(t, a, c, cycleU);
     },

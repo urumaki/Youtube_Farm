@@ -20,6 +20,7 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const CW = 1.2, CELL_X = 3.7, CELL = 2.4, CEIL = 2.9, STAIR = { foot: -0.6, rise: 0.2, run: 0.3, steps: 16, hw: 0.9 };
 const CELLS = [0, 1, 2, 3].flatMap((k) => [1, -1].map((side) => ({ side, k, z: k * CELL + CELL / 2 })));
 const Z1 = 4 * CELL + 1.2;
+const HERO_Z = 0.05, HATCH = { hw: 0.36, y0: 1.28, y1: 2.2 }; // where the named prisoner leans on the bars, and the hatch before his face
 export const FOV = 60;
 // the first three cells the camera sees (the left-hand ones from the stairs) get these, the others one of POSES
 const FIRST = ['bars', 'slump', 'cup'], POSES = ['wave', 'slump', 'bench', 'bars', 'cup'];
@@ -65,7 +66,15 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   // the bars of each cell: uprights, three rails, a door with its lock; straw, a bucket, a plank bed, rings in the wall
   for (const c of CELLS) {
     const x = c.side * CW, z0 = c.z - CELL / 2 + 0.15, z1 = c.z + CELL / 2 - 0.15;
-    for (let z = z0 + 0.08; z < z1; z += 0.17) b.add('iron', cylGeo(0.022, 0.022, CEIL - 0.1, 6), x, (CEIL - 0.1) / 2, z);
+    // owner 2026-12-23: a hatch in the bars of the named prisoner's cell, where his head is: his face and what he wears are seen
+    const hatch = variant === 'cell' && c === CELLS[3] ? c.z + HERO_Z : null;
+    for (let z = z0 + 0.08; z < z1; z += 0.17) {
+      if (hatch !== null && Math.abs(z - hatch) < HATCH.hw) {
+        b.add('iron', cylGeo(0.022, 0.022, HATCH.y0, 6), x, HATCH.y0 / 2, z);
+        b.add('iron', cylGeo(0.022, 0.022, CEIL - 0.1 - HATCH.y1, 6), x, (HATCH.y1 + CEIL - 0.1) / 2, z);
+      } else b.add('iron', cylGeo(0.022, 0.022, CEIL - 0.1, 6), x, (CEIL - 0.1) / 2, z);
+    }
+    if (hatch !== null) for (const y of [HATCH.y0, HATCH.y1]) b.add('iron', boxGeo(0.05, 0.06, 2 * HATCH.hw + 0.12), x, y, hatch);
     for (const y of [0.12, 1.15, CEIL - 0.25]) b.add('iron', boxGeo(0.05, 0.07, z1 - z0), x, y, c.z);
     b.add('iron', boxGeo(0.12, 0.16, 0.12), x - c.side * 0.04, 1.05, c.z + 0.55); // the lock
     const key = `${c.side}:${c.k}`;
@@ -97,10 +106,11 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   const lights = [
     { l: new THREE.PointLight('#c9d6e4', 0, 9, 1.4), p: [0, yTop + 0.6, zTop + 1.2], i: 3 }, // daylight down the stairs
     { l: new THREE.PointLight('#ffb05a', 0, 6, 1.6), p: [0.6, 2.0, Z1 - 0.5], i: 1.2 }, // the far sconce
+    ...(variant === 'cell' ? [{ l: new THREE.PointLight('#ffb05a', 0, 5, 1.4), p: [0.9, 2.2, CELLS[3].z + 1.7], i: 4 }] : []), // a lamp by the camera: his face and his cap
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
   // his walk: from two steps up the stairs, along the corridor, at a guard's pace; in a 'cell' shot he stops at the cell
-  const START = STAIR.foot - 2.5 * STAIR.run, PACE = 1.35;
+  let START = STAIR.foot - 2.5 * STAIR.run, PACE = 1.35;
   let stop = Infinity;
   const along = (t) => Math.min(stop, START + PACE * Math.max(0, t - t0));
 
@@ -122,7 +132,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       P.root.position.set(c.side * (CW + 0.5), 0, c.z - CELL / 2 + 0.42);
       P.root.rotation.y = -c.side * 0.2; // turned a little toward the corridor
     } else {
-      P.root.position.set(c.side * (atBars ? CW + 0.42 : CELL_X - 0.35), pose === 'bench' ? -0.03 : 0, c.z + (atBars ? 0.35 * (r(`z${i}`) - 0.5) : 0.1));
+      P.root.position.set(c.side * (atBars ? CW + 0.42 : CELL_X - 0.35), pose === 'bench' ? -0.03 : 0, c.z + (named?.hero ? HERO_Z : atBars ? 0.35 * (r(`z${i}`) - 0.5) : 0.1));
       P.root.rotation.y = -c.side * Math.PI / 2 + (atBars ? 0 : 0.25 * (r(`y${i}`) - 0.5));
     }
     if (pose === 'cup') {
@@ -134,7 +144,9 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
     cast.push({ P, c, pose, i, name: named?.name ?? null, hero: !!named?.hero, head: new THREE.Vector3() });
   });
   const heroCell = hero ? cast.find((p) => p.hero) : null;
-  if (heroCell) stop = heroCell.c.z - 0.9;
+  // (owner 2026-12-23: he is already in the corridor, two steps from the cell: his torch lights the prisoner in the first second,
+  // before he only got there as the shot ended)
+  if (heroCell) { stop = heroCell.c.z - 0.9; START = stop - 1.9; }
   // the comforts he bought with his trade levels (owner 2026-12-03, levels6.js, frame 'cell'): the cell's floor centre, +x
   // toward the bars, the plank bed along the back wall
   let comforts = null;
@@ -158,7 +170,8 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       if (comforts?.group.children.length) {
         return { pos: toWorld(0.95, THREE.MathUtils.lerp(1.65, 1.55, k), c.z + THREE.MathUtils.lerp(1.1, 0.75, k)), look: toWorld(c.side * 2.6, 0.95, c.z - 0.25), fov: FOV };
       }
-      return { pos: toWorld(0.85, THREE.MathUtils.lerp(1.7, 1.6, k), c.z + THREE.MathUtils.lerp(3.2, 2.7, k)), look: toWorld(c.side * 1.9, 1.2, c.z - 0.3), fov: FOV };
+      // owner 2026-12-23: across from him, near: seen along the corridor (day 69's nightcap) the bars closed up and hid him
+      return { pos: toWorld(1.0, THREE.MathUtils.lerp(1.6, 1.5, k), c.z + THREE.MathUtils.lerp(1.3, 0.9, k)), look: toWorld(c.side * 1.35, 1.42, c.z - 0.05), fov: 52 };
     }
     const z = along(t0 + u * (t1 - t0));
     look.set(-0.55, 1.25, z + 0.4);
@@ -209,7 +222,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       }
       P.body.localToWorld(p.head.set(0, 1.04, 0));
     }
-    if (heroCell) labelPos.copy(heroCell.head).add(new THREE.Vector3(0, 0.75, 0));
+    if (heroCell) labelPos.copy(heroCell.head).add(new THREE.Vector3(0, 0.85, 0));
     else labelPos.copy(G.body.localToWorld(headAt.set(0, 1.04, 0))).add(new THREE.Vector3(0, 0.75, 0));
     labels.length = 0;
     for (const p of cast) if (p.name) labels.push({ pos: p.head.clone().add(new THREE.Vector3(0, 0.55, 0)), title: p.name, sub: JOBS.prisoner.label });
