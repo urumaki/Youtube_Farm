@@ -76,7 +76,7 @@ Sources: Four humours, leeches where other tools did not reach (gums, nose, lips
 - `ask` (0.5) How did miners break solid rock without explosives?
 - `teller` (0.4) This rock laughs at my pick. So I do not hit it. I cook it.
 - `fire` (0.6) We pile wood against the wall and light it. Then everybody gets out, because the smoke can kill.
-- `heat` (0.7) The rock gets hot, and it swells. But not every part swells the same. So it cracks from the inside.
+- `heat` (0.7) The rock gets hot, and it swells. But not every part swells the same. So it cracks.
 - `water` (0.8) Then some of us throw cold water on it. It shrinks, and it cracks again.
 - `pick` (0.6) And now the pick works. The wall comes off in pieces.
 - `wood` (0.6) It is slow, and it eats mountains of wood. But people opened mines like this for thousands of years.
