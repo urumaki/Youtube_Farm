@@ -160,10 +160,10 @@ export const EPISODES = [
     answer: 'By its edge, by the mark it leaves on a touchstone, by its weight, and by what is under the gold.',
     shots: [
       { id: 'ask', say: ['How did merchants spot a fake gold coin?'], hold: 0.5 },
-      { id: 'teller', say: ['One of these two is a lie. Left, or right? Guess now.'], hold: 0.6 },
+      { id: 'teller', say: ['One of these two is a fake. Left, or right? Guess now.'], hold: 0.6 },
       { id: 'clip', say: ['First, the edge. Thieves shaved a little gold off, coin after coin. But these two are whole.'], hold: 0.5 },
       { id: 'stone', say: ['Then the touchstone, a smooth black stone. I rub both coins on it, next to a needle of real gold.', 'Same colour. All of them. A thin coat of gold can fool the stone.'], hold: 0.6 },
-      { id: 'scales', say: ['So I weigh them. Gold is twice as heavy as copper. And the right one goes up. Too light!'], hold: 0.9 },
+      { id: 'scales', say: ['So I weigh them. Gold is heavier than almost any metal. And the right one goes up. Too light!'], hold: 0.9 },
       { id: 'cut', say: ['Look under its skin. A thin coat of gold, and inside, only copper.'], hold: 0.7 },
       { id: 'bite', say: ['Did you guess it? And do not bite them. That mostly tests your teeth.'], hold: 1.3 },
     ] },
