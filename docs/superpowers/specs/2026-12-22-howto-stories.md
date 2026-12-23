@@ -132,7 +132,8 @@ Sources: [Peregrine](https://www.wikipedia.org/wiki/Duck_hawk), speed helps it t
 - `doubt` (0.6) Too clever. Nobody has ever found a medieval text that says so.
 - `fencer` (0.7) The idea shows up around 1902, from a writer who loved fencing.
 - `both` (0.8) And many castles have stairs that turn the other way. Same walls. Same enemies.
-- `why` (0.6) So why clockwise? Maybe it was easier to walk. Maybe it was just how the masons did it. Nobody knows for sure.
+- `why` (0.4) So why clockwise? Maybe it was easier to walk.
+- `habit` (0.6) Maybe it was just how the masons did it. Nobody knows for sure.
 - `joke` (1.5) And if the enemy is already on my stairs, I have a bigger problem.
 
 Sources: [Newcastle Castle](https://www.newcastlecastle.co.uk/castle-blog/spiral-stairs), [James Wright](https://triskeleheritage.triskelepublishing.com/mediaeval-mythbusting-blog-2-the-man-who-invented-the-spiral-staircase-myth/), stairs the other way are common: [Tastes of History](https://www.tastesofhistory.co.uk/post/dispelling-some-myths-spiral-staircases).

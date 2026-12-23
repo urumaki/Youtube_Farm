@@ -162,7 +162,8 @@ export const EPISODES = [
       { id: 'doubt', say: ['Too clever. Nobody has ever found a medieval text that says so.'], hold: 0.6 },
       { id: 'fencer', say: ['The idea shows up around 1902, from a writer who loved fencing.'], hold: 0.7 },
       { id: 'both', say: ['And many castles have stairs that turn the other way. Same walls. Same enemies.'], hold: 0.8 },
-      { id: 'why', say: ['So why clockwise? Maybe it was easier to walk. Maybe it was just how the masons did it. Nobody knows for sure.'], hold: 0.6 },
+      { id: 'why', say: ['So why clockwise? Maybe it was easier to walk.'], hold: 0.4 },
+      { id: 'habit', say: ['Maybe it was just how the masons did it. Nobody knows for sure.'], hold: 0.6 },
       { id: 'joke', say: ['And if the enemy is already on my stairs, I have a bigger problem.'], hold: 1.5 },
     ] },
 ];
