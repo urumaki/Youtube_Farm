@@ -159,3 +159,45 @@ test('standing breathes and shifts its weight, turning on the spot steps, a slop
     assert.ok(Array.from({ length: 80 }, (_, id) => castPerson(M, '#777777', { id, job: 'baker' }).gait.stoop).some((s) => s > 0.15), 'some old villagers stoop');
   } finally { setStrideClock(0); }
 });
+
+test('a guest never stands in the host\'s things (owner 2026-12-23: the baker of day 69 stood in the smith\'s forge)', async () => {
+  const { workScene, fakeMaterials } = await import('./helpers/scene.js');
+  const { buildVisit } = await import('../src/render/scene/visit.js');
+  const THREE = await import('three');
+  const ws = workScene('blacksmith', 'quench');
+  // the camera on the side from which the usual place falls on the forge, and all round
+  for (const away of [0, 1, Math.PI / 2, 2, 3, 4, 5, 6]) {
+    const visit = buildVisit({ host: ws, hostJob: 'blacksmith', guest: { job: 'baker', id: 3 }, pair: 'visit', away, M: fakeMaterials(), yFn: () => 0, t0: 0, t1: 3 });
+    ws.group.updateMatrixWorld(true);
+    ws.props.traverse((o) => {
+      if (!o.isMesh) return;
+      const b = new THREE.Box3().setFromObject(o);
+      if (b.max.y < 0.25 || b.max.x - b.min.x > 3) return;
+      const d = Math.hypot(visit.stand.x - THREE.MathUtils.clamp(visit.stand.x, b.min.x, b.max.x), visit.stand.z - THREE.MathUtils.clamp(visit.stand.z, b.min.z, b.max.z));
+      assert.ok(d > 0.35, `away ${away}: ${d.toFixed(2)} m from a prop`);
+    });
+  }
+});
+
+test('the guards on the Second Wall never walk through a tower (owner 2026-12-23: the new guard of day 69 came out of the stone)', async () => {
+  const { fakeMaterials } = await import('./helpers/scene.js');
+  const { buildWallWatch } = await import('../src/render/scene/wallwatch.js');
+  const { wallLayout } = await import('../src/sim/wall.js');
+  const { world } = await import('../src/sim/world.js');
+  const { readFileSync } = await import('node:fs');
+  const THREE = await import('three');
+  const saved = JSON.parse(readFileSync(new URL('../state/history/2026-12-23.json', import.meta.url), 'utf8')).state;
+  const w = world(saved.seed), { towers, gates } = wallLayout(w, saved.wall2.pts);
+  const solid = [...towers.map(([x, z]) => [x, z, 4.4]), ...gates.flatMap((g) => [-1, 1].map((k) => [g.x + Math.cos(g.rot) * k * 7, g.z + Math.sin(g.rot) * k * 7, 2.6]))];
+  const p = new THREE.Vector3();
+  for (let day = 60; day < 100; day++) for (const mode of ['day', 'change']) {
+    const st = buildWallWatch({ where: 'wall2', mode, w, state: { ...saved, day }, M: fakeMaterials(), seed: saved.seed, hero: { id: day, job: 'guard', name: 'Test' }, tag: false });
+    for (let k = 0; k <= 20; k++) {
+      st.update(k / 20 * 3, 0, 3);
+      for (const g of st.guards) for (const [x, z, r] of solid) {
+        g.getWorldPosition(p);
+        assert.ok(Math.hypot(p.x - x, p.z - z) > r + 0.2, `day ${day} ${mode} at ${k / 20}`);
+      }
+    }
+  }
+});

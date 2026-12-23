@@ -2664,3 +2664,9 @@ test('requests: taxes paid, someone else compared, given to or wondered about, a
   assert.ok(!complainsFromText('were am I to go, I would sail'));
   assert.ok(rebelFromText('free from the shackles of the kingdom, join me') && rebelFromText('we shall have victory over the kingdom'));
 });
+
+test('requests: a joker is the jester (owner 2026-12-23, comments of days 68-69 paraphrased)', async () => {
+  const { wantsFromText } = await import('../src/sim/requests.js');
+  assert.deepEqual(wantsFromText('may I be a joker in your castle'), ['jester']);
+  assert.deepEqual(wantsFromText('I am only joking'), []);
+});

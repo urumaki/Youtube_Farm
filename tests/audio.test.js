@@ -278,3 +278,15 @@ test('every story event bed uses sounds that exist (the honey hunt once asked fo
     assert.doesNotThrow(() => makeSfxTrack(f, { cues, seed: 3, date: '2026-01-01', weather: 'clear', duration: 26 }), ids.slice(i, i + 12).join(','));
   }
 });
+
+test('a second line on the work ends with the shot (owner 2026-12-23: the smith\'s hiss was heard over the guards of day 69)', async () => {
+  const fs = await import('node:fs');
+  const { migrate } = await import('../src/sim/state.js');
+  const { state, diff } = JSON.parse(fs.readFileSync(new URL('../state/history/2026-12-23.json', import.meta.url)));
+  const script = (len) => buildScript(migrate(state), diff, { shots: [
+    { kind: 'event', id: 'payday', part: 'a', t0: 0, t1: 4 }, { kind: 'villager', job: 'blacksmith', job2: 'baker', t0: 7.5, t1: 7.5 + len },
+    { kind: 'villager', job: 'guard', t0: 7.5 + len, t1: 10.5 + len }, { kind: 'caravan', id: 'caravan', t0: 10.5 + len, t1: 12.8 + len },
+    { kind: 'event', id: 'payday', part: 'b', t0: 12.8 + len, t1: 21 },
+  ] }).sentences.filter((x) => x.job === 'blacksmith').map((x) => x.role);
+  assert.deepEqual(script(3), ['requests']);
+});

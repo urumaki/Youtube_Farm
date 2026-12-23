@@ -102,6 +102,23 @@ function brazier(M) {
   };
 }
 
+// the scene along the walk: the new guard starts BEHIND before the post, the camera stands AHEAD after it
+const BEHIND = 6.5, AHEAD = 5.5, SCENE = BEHIND + AHEAD + 1;
+
+/** The stretch of a piece of the Second Wall clear of its towers and gate towers: [from, to], metres from its start. */
+export function freeWalk(s, { towers, gates }) {
+  const c = Math.cos(s.rot), sn = Math.sin(s.rot);
+  let from = 0, to = s.hw * 2;
+  const block = (x, z, r) => {
+    const along = (x - s.x) * c + (z - s.z) * sn, across = Math.abs((z - s.z) * c - (x - s.x) * sn);
+    if (across > r + 1.5 || Math.abs(along) > s.hw + r) return;
+    if (along < 0) from = Math.max(from, s.hw + along + r); else to = Math.min(to, s.hw + along - r);
+  };
+  for (const [x, z] of towers) block(x, z, 4.4); // (buildings.js buildWall2)
+  for (const g of gates) for (const k of [-1, 1]) block(g.x + Math.cos(g.rot) * k * 7, g.z + Math.sin(g.rot) * k * 7, 3.5);
+  return [from, to];
+}
+
 /**
  * The stretch of wall walk the scene uses: { a, dir, len, inside } (a at the walking height, dir along the
  * walk, inside: across it toward the town or the courtyard). The castle: one of its three long wall walks;
@@ -109,13 +126,17 @@ function brazier(M) {
  */
 function walkOf({ where, castle, w, state, pick }) {
   if (where === 'wall2') {
-    const pieces = wallLayout(w, state.wall2.pts).pieces.filter((s) => s.hw * 2 >= 12)
-      .sort((p, q) => Math.hypot(p.x - 102, p.z) - Math.hypot(q.x - 102, q.z)).slice(0, 6);
-    const s = pieces[Math.floor(pick * pieces.length)];
+    // owner 2026-12-23: only a piece with room for the whole scene between its towers (they have no door on the wall walk: the new
+    // guard of day 69 came out of the stone); `free` is the clear stretch along the piece
+    const layout = wallLayout(w, state.wall2.pts);
+    const all = layout.pieces.filter((s) => s.hw * 2 >= 12).map((s) => ({ s, free: freeWalk(s, layout) }));
+    const roomy = all.filter((p) => p.free[1] - p.free[0] >= SCENE);
+    const pieces = (roomy.length ? roomy : all).sort((p, q) => Math.hypot(p.s.x - 102, p.s.z) - Math.hypot(q.s.x - 102, q.s.z)).slice(0, 6);
+    const { s, free } = pieces[Math.floor(pick * pieces.length)];
     const c = Math.cos(s.rot), sn = Math.sin(s.rot);
     const y = Math.max(heightAt(w, s.x, s.z), 1.6) + WALL2_H;
     const out = ((s.x - 150) * -sn + s.z * c) > 0 ? 1 : -1; // as the battlements in buildWall2
-    return { a: new THREE.Vector3(s.x - c * s.hw, y, s.z - sn * s.hw), dir: new THREE.Vector3(c, 0, sn), len: s.hw * 2, inside: new THREE.Vector3(sn * out, 0, -c * out), lane: 0.4 };
+    return { a: new THREE.Vector3(s.x - c * s.hw, y, s.z - sn * s.hw), dir: new THREE.Vector3(c, 0, sn), len: s.hw * 2, inside: new THREE.Vector3(sn * out, 0, -c * out), lane: 0.4, free };
   }
   const walk = castle.guardWalks[Math.floor(pick * 3)];
   const a = new THREE.Vector3(...walk.a), b = new THREE.Vector3(...walk.b);
@@ -123,7 +144,7 @@ function walkOf({ where, castle, w, state, pick }) {
   const mid = a.clone().lerp(b, 0.5);
   const inside = new THREE.Vector3(-dir.z, 0, dir.x);
   if (inside.x * -mid.x + inside.z * -mid.z < 0) inside.negate(); // toward the keep
-  return { a, dir, len: a.distanceTo(b), inside, lane: 0.5 };
+  return { a, dir, len: a.distanceTo(b), inside, lane: 0.5, free: [0, a.distanceTo(b)] };
 }
 
 /**
@@ -133,7 +154,7 @@ function walkOf({ where, castle, w, state, pick }) {
  */
 export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, state, M, seed, hero, tag = true }) {
   const pick = rand01(seed, 'wallwatch', state.day, hero?.id ?? -1);
-  const { a, dir, len, inside, lane } = walkOf({ where, castle, w, state, pick });
+  const { a, dir, len, inside, lane, free } = walkOf({ where, castle, w, state, pick });
   const at = (s, side = lane) => a.clone().addScaledVector(dir, s).addScaledVector(inside, side);
   const faceAlong = Math.atan2(dir.x, dir.z), faceBack = Math.atan2(-dir.x, -dir.z), faceOut = Math.atan2(-inside.x, -inside.z);
   const group = new THREE.Group();
@@ -146,7 +167,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const worn = wearHero(H, hero, M); // trade levels (owner 2026-12-02)
   const mid = len / 2;
   // the post: where the guard stops and looks out (by the brazier at night)
-  const post = mid + 0.8;
+  // (kept clear of the towers at both ends of the walk: `free`)
+  const post = Math.max(free[0] + BEHIND + 0.5, Math.min(mid + 0.8, free[1] - AHEAD - 0.5));
   const fire = mode === 'night' ? brazier(M) : null;
   if (fire) {
     fire.group.position.copy(at(post + 1.1, lane - 0.9));
@@ -167,12 +189,13 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const walkS = (u) => post - WALK + WALK * ease(clamp01(u / STOP));
   // the changing of the guard: the new guard marches up (to 35%), both salute (to 60%), the old guard
   // marches off along the wall while the new one steps onto the post and turns to look out
-  const newS = (u) => (u < 0.35 ? lerp(post - 6.5, post - 1.4, u / 0.35) : u < 0.6 ? post - 1.4 : lerp(post - 1.4, post, ease(clamp01((u - 0.6) / 0.2))));
-  const oldS = (u) => (u < 0.62 ? post : post + (u - 0.62) * 9);
+  const newS = (u) => (u < 0.35 ? lerp(post - BEHIND, post - 1.4, u / 0.35) : u < 0.6 ? post - 1.4 : lerp(post - 1.4, post, ease(clamp01((u - 0.6) / 0.2))));
+  const oldS = (u) => (u < 0.68 ? post : post + (u - 0.68) * 10);
   const focus = at(post - 1, 0).setY(a.y + 1.2);
   const tmp = new THREE.Vector3();
   return {
     group,
+    guards: [H.root, old?.root].filter(Boolean), // (tests)
     labels,
     labelPos,
     banner,
@@ -218,10 +241,10 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         else carry(H, s * 3.2);
         // the old guard: looking out, turns to face the new one, salutes, then turns and marches off
         const so = oldS(u);
-        old.root.position.copy(at(so, lerp(lane, -0.5, ease(clamp01((u - 0.62) / 0.1))))); // leaves on the outer side
-        const toNew = ease(clamp01((u - 0.28) / 0.08)), away = ease(clamp01((u - 0.6) / 0.06));
-        old.root.rotation.y = u < 0.6 ? turnTo(faceOut, faceBack, toNew) : faceBack + Math.PI * away; // an about-turn
-        stride(old, so * 3.2, u > 0.64 ? 0.45 : 0, { arms: false });
+        old.root.position.copy(at(so, lerp(lane, -0.5, ease(clamp01((u - 0.66) / 0.1))))); // leaves on the outer side
+        const toNew = ease(clamp01((u - 0.28) / 0.08)), away = ease(clamp01((u - 0.58) / 0.12)); // (an about-turn, not a spin: owner 2026-12-23)
+        old.root.rotation.y = u < 0.58 ? turnTo(faceOut, faceBack, toNew) : faceBack + Math.PI * away; // an about-turn
+        stride(old, so * 3.2, u > 0.68 ? 0.45 : 0, { arms: false });
         if (u < 0.3) lookOut(old, 1, t + 2);
         else if (salute > 0) salute1(old, salute);
         else carry(old, so * 3.2);
