@@ -237,9 +237,9 @@ Sources: [Treadwheel crane](https://en.wikipedia.org/wiki/Treadwheel_crane), [Lo
 - `teller` Down. Just down. Come, I will show you the little box on the wall.
 - `box` It hangs outside, over nothing. A stone seat, with a hole. And under the hole, fresh air.
 - `drop` So everything falls. Into the moat, if you have one. Never walk along that side.
-- `shaft` Better castles hide it inside the wall. A long shaft, down to a pit.
+- `shaft` Other castles hide it inside the wall. A long shaft, down to a pit.
 - `pit` And one day, the pit is full. So a man comes with a shovel, at night, because of the smell. They paid him very well.
-- `clothes` And we hung our best clothes right beside it. Many believed the smell kept the fleas and the moths away.
+- `clothes` And we hung our best clothes right beside it. People said the smell kept the fleas and the moths away.
 - `name` So the toilet and the clothes had one name. The garderobe. It is the same word as your wardrobe.
 - `joke` So yes, my best clothes smell terrible. But look! No holes.
 
