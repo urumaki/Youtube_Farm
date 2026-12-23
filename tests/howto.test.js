@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import * as THREE from 'three';
-import { EPISODES, EPISODE, END, PER_MONTH, GAP_DAYS, howtoDue, linesOf, quietDay, shotsOf, tellerOf } from '../src/sim/howto.js';
+import { EPISODES, EPISODE, END, PER_MONTH, GAP_DAYS, howtoDue, linesOf, queueOf, quietDay, shotsOf, tellerOf } from '../src/sim/howto.js';
 import { estimatedTimes, lineTimes, loadShown, planShots, takeHowto, voiceLines } from '../src/howto.js';
 import { baseStateFor } from '../src/sim/state.js';
 import { JOBS } from '../src/sim/tiers.js';
@@ -37,6 +37,24 @@ test('at most three a month, a week apart, never by a feast, and the same date g
   assert.ok(Math.max(...Object.values(month)) <= PER_MONTH);
   assert.ok(shown.length >= 12, `${shown.length} in a year`);
   assert.equal(new Set(shown.map((s) => s.id)).size, shown.length, 'none twice');
+});
+
+test('the queue: the top of the list first, once out to the bottom, a new one before all the others (owner 2026-12-23)', () => {
+  const eps = ['a', 'b', 'c'].map((id) => ({ ...READY[0], id })), ids = (l) => l.map((e) => e.id).join('');
+  assert.equal(ids(queueOf(eps)), 'abc');
+  assert.equal(ids(queueOf(eps, [{ id: 'a', date: '2027-01-05' }])), 'bca');
+  const out = [{ id: 'a', date: '2027-01-05' }, { id: 'b', date: '2027-01-15' }, { id: 'c', date: '2027-01-25' }];
+  assert.equal(ids(queueOf(eps, out)), 'abc', 'all out: the oldest again');
+  assert.equal(ids(queueOf(eps, [...out, { id: 'a', date: '2027-02-05' }])), 'bca');
+  assert.equal(ids(queueOf([{ ...READY[0], id: 'new' }, ...eps], out)), 'newabc');
+  // through a year, three episodes: they come round in turn; a draft at the top, or one nobody can tell, only waits
+  const shown = [], list = [{ ...eps[0], id: 'draft', draft: true }, { ...eps[0], id: 'nobody', jobs: ['gravedigger'] }, ...eps];
+  for (let i = 0; i < 365; i++) {
+    const date = plus('2027-01-01', i), r = howtoDue(state({ day: 100 + i }), { date, shown, episodes: list });
+    if (r) shown.push({ id: r.ep.id, date });
+  }
+  assert.ok(shown.length >= 12);
+  shown.forEach((s, i) => assert.equal(s.id, 'abc'[i % 3]));
 });
 
 test('a draft never comes out, nor one in the middle of a story, a timed event, or before the time-lapse', () => {

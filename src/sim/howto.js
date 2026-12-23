@@ -9,7 +9,7 @@ import { timelapseDay } from './featured.js';
 export const PER_MONTH = 3, GAP_DAYS = 7, CHANCE = 0.2;
 
 /**
- * The episodes. jobs: who can tell it, the first trade that has a named villager; title: the question, on screen;
+ * The episodes, in the order of the queue: write a new one at the TOP (owner 2026-12-23, queueOf below). jobs: who can tell it, the first trade that has a named villager; title: the question, on screen;
  * video: the title on YouTube, tags: its hashtags, 5 at most (chosen 2026-12-23 from 67 like Shorts with more than a million views, docs/FEATURES.md);
  * answer: one line for the description; draft: waits for the owner's approval; shots: [{ id, say: [lines], hold }], `hold` seconds
  * of picture after the last word. The first line is always a question. The last shot is END, the same for all.
@@ -208,7 +208,16 @@ export function quietDay(state, date) {
 }
 
 /**
- * The episode of the day, or null. state: the kingdom as saved the day before; shown: [{ id, date, villager }] (state/howto.json).
+ * The queue (owner 2026-12-23): the episodes never shown, in the order of the list (a new one is written at its top), then the shown ones,
+ * the one that came out longest ago first: once out, an episode goes to the bottom, and it comes back when all the others have been out.
+ */
+export function queueOf(episodes, shown = []) {
+  const last = (e) => shown.reduce((d, s) => (s.id === e.id && s.date > d ? s.date : d), '');
+  return episodes.map((e, i) => ({ e, i, d: last(e) })).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i)).map((x) => x.e);
+}
+
+/**
+ * The episode of the day, or null: the first of the queue that is approved and has someone to tell it (the others keep their place). state: the kingdom as saved the day before; shown: [{ id, date, villager }] (state/howto.json).
  * The same date always gives the same answer, so a run made again after a failure makes the same video.
  */
 export function howtoDue(state, { date, shown = [], blocked = {}, episodes = EPISODES }) {
@@ -220,6 +229,5 @@ export function howtoDue(state, { date, shown = [], blocked = {}, episodes = EPI
   if (shown.filter((s) => s.date.slice(0, 7) === date.slice(0, 7)).length >= PER_MONTH) return null;
   if (shown.some((s) => Math.abs(Date.parse(date) - Date.parse(s.date)) < GAP_DAYS * 86400000)) return null;
   if (!quietDay(state, date) || rand01(state.seed, 'howto', date) >= CHANCE) return null;
-  const free = episodes.filter((e) => !e.draft && !shown.some((s) => s.id === e.id)).map((ep) => ({ ep, teller: tellerOf(state, ep, blocked) })).filter((x) => x.teller);
-  return free.length ? free[Math.floor(rand01(state.seed, 'howto-which', date) * free.length)] : null;
+  return queueOf(episodes, shown).filter((e) => !e.draft).map((ep) => ({ ep, teller: tellerOf(state, ep, blocked) })).find((x) => x.teller) ?? null;
 }
