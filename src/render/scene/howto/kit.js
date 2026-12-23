@@ -102,6 +102,8 @@ export function makeTeller(M, teller) {
   // seen this near, the feathers of the quiver need their arrows (outfits.js)
   if (['fletcher', 'hunter'].includes(teller.job)) for (const x of [0.17, 0.22, 0.27]) { const s = mesh(cylGeo(0.008, 0.008, 0.3, 5), M.wood, P.body, (x + 0.15) / 2, 0.88, -0.27); s.rotation.z = -Math.atan2(x - 0.15, 0.2); }
   if (teller.level) wearLevel(P, { job: teller.job, level: teller.level }, M, { crowd: true });
+  // white cloth right under the lamp burns out: a shade darker
+  const seen = new Map(); P.root.traverse((o) => { const m = o.material; if (!m?.color || !m.isMeshStandardMaterial || m.metalness > 0.2 || Math.min(m.color.r, m.color.g, m.color.b) < 0.55) return; if (!seen.has(m)) { const q = m.clone(); q.color.multiplyScalar(0.62); seen.set(m, q); } o.material = seen.get(m); });
   return P;
 }
 
