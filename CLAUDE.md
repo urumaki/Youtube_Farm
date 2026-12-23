@@ -70,6 +70,8 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 - Kokoro needs Python < 3.14: a Python 3.12 venv in `tools/venv`, set as `PYTHON` in `.env`. Chatterbox (the narrator
   from 2026-11-26): Python 3.11 venv in `tools/chatterbox-venv` (`npm run setup:chatterbox`).
 - Playwright needs its headless shell: `npx playwright install chromium-headless-shell`.
+- `RENDER_GL=d3d11` in the environment draws the frames on the graphics card (GTX 1660 Super) instead of the processor: about 0.1 s a
+  frame instead of 1.3 s, and the pictures match (measured 2026-12-23 on the mill episode: SSIM 0.997). Without it, as on GitHub: SwiftShader.
 - Versions (2026-12-02): Node 24 (workflows and the PC), Playwright 1.65.2, esbuild 0.28.2. three is pinned at 0.182.0:
   from 0.183 the sun's shadows vanish and the snow turns white in the renders (shadow map and `Sky` changes). Upgrade three
   only with a stills check against the old version (`--stills`, then compare the frames).

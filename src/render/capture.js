@@ -11,7 +11,9 @@ export const FPS = 30;
 export const DURATION = 30;
 export const WIDTH = 1080, HEIGHT = 1920;
 
-const GL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--force-color-profile=srgb'];
+// RENDER_GL=d3d11 draws on the graphics card (the owner's PC); without it the processor does (SwiftShader), as on GitHub.
+const GL_ARGS = [...(process.env.RENDER_GL ? [`--use-angle=${process.env.RENDER_GL}`, '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+  '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--force-color-profile=srgb'];
 
 // The page is bundled once per process: workers opening at the same time would otherwise rewrite dist/render.html
 // while another browser is loading it.
