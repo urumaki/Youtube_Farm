@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { boxGeo, cylGeo, Builder } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
 import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tellerSet, puffs, blaze, burst, makeTeller, talk, note } from './kit.js';
-import { soldier, act, earth, blockWall, castle, pool, splash, dustCloud, hills } from './yard.js';
+import { soldier, act, handIn, earth, blockWall, castle, pool, splash, dustCloud, hills } from './yard.js';
 
 const WX = 4.2, TY = -3.6, TH = 1.95; // where the wall stands; the tunnel's floor when there is no moat, its height
 
@@ -31,7 +31,7 @@ export function buildMoat({ M, teller }) {
   const basket = group(D[1].body, 0, 0.42, 0.42); mesh(cylGeo(0.26, 0.19, 0.26, 14), M.hay, basket); mesh(new THREE.SphereGeometry(0.22, 10, 6).scale(1, 0.6, 1), digger, basket, 0, 0.13, 0);
   const crumbAt = V(0, 0, 0), crumbs = burst(A.g, { at: crumbAt, n: 10, color: '#8a6a4a', size: 0.09, speed: 1.6, dir: V(-1, 0.6, 0.2), key: 'crumb', life: 0.5 });
   const fire = blaze(A.g, { spots: [[1.4, -0.3, 1.0], [2.0, -1.2, 0.8], [3.6, -0.35, 1.15], [4.3, -1.1, 0.9], [5.2, -0.4, 1.0]], y: TY, power: 45, light: V(3.4, 1.0, 1.2), key: 'mine' }), first = blaze(A.g, { spots: [[3.55, -0.7, 0.7], [3.7, -0.3, 0.55]], y: TY, power: 22, light: V(3.5, 0.9, 0.8), key: 'mine1' }), smoke = puffs(A.g, { at: V(2.0, TY + 1.2, -0.6), n: 22, r: 1.6, size: 0.5, rise: 0.6, color: '#4a4541', opacity: 0.4, drift: -2.5, key: 'minesmoke' });
-  const lamp = new THREE.PointLight('#ffb866', 22, 0, 2); A.g.add(lamp); const torch = group(A.g); mesh(cylGeo(0.045, 0.03, 0.62, 8), M.woodDark, torch); const tf = mesh(new THREE.SphereGeometry(0.13, 10, 8).scale(1, 1.8, 1), M.flame, torch, 0, 0.42, 0); tf.castShadow = false;
+  const torchAt = V(2.9, TY + 0.8, -0.9), lamp = new THREE.PointLight('#ffb866', 22, 0, 2); A.g.add(lamp); const torch = group(A.g); mesh(cylGeo(0.045, 0.03, 0.62, 8), M.woodDark, torch); const tf = mesh(new THREE.SphereGeometry(0.13, 10, 8).scale(1, 1.8, 1), M.flame, torch, 0, 0.42, 0); tf.castShadow = false;
   // the ground between the tunnel and the wall, which drops with it
   const plug = mesh(boxGeo(4.6, -TY - TH + 0.02, 1.82), std('#64472f', { roughness: 1 }), A.g, WX, (TY + TH) / 2, -0.88), turf = mesh(boxGeo(4.6, 0.24, 1.86), std('#6f8f42', { roughness: 1 }), A.g, WX, -0.08, -0.88);
   mesh(boxGeo(4.6, -TY - TH, 60), std('#573d29', { roughness: 1 }), A.g, WX, (TY + TH) / 2, -31.8); mesh(boxGeo(4.6, 0.24, 60), turf.material, A.g, WX, -0.1, -31.8); // the ground behind it stays
@@ -66,7 +66,7 @@ export function buildMoat({ M, teller }) {
   const crew = [soldier(M), soldier(M, '#6e4a2c'), soldier(M, '#5a5a3a'), soldier(M), soldier(M, '#7c3b30')]; crew.forEach((P) => B.g.add(P.root)); const mate = soldier(M, '#2f4a7a'); B.g.add(mate.root);
   const ladder = group(B.g); for (const s of [-0.22, 0.22]) mesh(boxGeo(0.07, 4.4, 0.07), M.wood, ladder, s, 2.2, 0); for (let i = 0; i < 9; i++) mesh(boxGeo(0.44, 0.05, 0.05), M.woodDark, ladder, 0, 0.35 + i * 0.46, 0);
   const ram = group(B.g); mesh(cylGeo(0.17, 0.19, 3.0, 12).rotateZ(Math.PI / 2), M.trunk, ram); mesh(new THREE.SphereGeometry(0.24, 14, 10).scale(1.3, 1, 1), M.iron, ram, 1.5, 0, 0);
-  const plop = splash(B.g, V(-1.4, -0.4, -1.6)), plop2 = splash(B.g, V(WX - 3.35, -0.4, -1.3), { high: 6.5, wide: 1.9, key: 'pl2', color: '#c9d9b8' }), plop3 = splash(B.g, V(-2.4, -0.4, -0.4), { high: 5, wide: 1.8, key: 'pl3' });
+  const plop = splash(B.g, V(-1.4, -0.4, -1.6)), plop2 = splash(B.g, V(WX - 4.2, -0.4, -1.3), { high: 5, wide: 1.3, key: 'pl2', color: '#c9d9b8' }), plop3 = splash(B.g, V(-2.4, -0.4, -0.4), { high: 5, wide: 1.8, key: 'pl3' });
   const T2 = makeTeller(M, teller); B.g.add(T2.root);
   const hut = group(B.g, WX - 2.2, 4.1, -1.7), hb = new Builder(); hb.add('stone', boxGeo(3.1, 1.7, 1.3), -0.3, 0, 0); hb.add('slate', boxGeo(3.1, 0.12, 1.5), -0.25, 1.05, 0, 0, 0, 0.09); hb.add('stoneDark', boxGeo(0.9, 0.3, 1.0), -1.15, -0.98, 0); hb.add('void', boxGeo(0.62, 0.04, 0.8), -1.15, -1.13, 0); for (const z of [-0.4, 0.4]) hb.add('stoneDark', boxGeo(0.6, 0.35, 0.22), 0.25, -1.0, z); hut.add(hb.build(M));
   const drip = mesh(new THREE.SphereGeometry(0.24, 12, 10).scale(1, 1.35, 1), std('#5a4027', { roughness: 0.7 }), B.g);
@@ -97,7 +97,7 @@ export function buildMoat({ M, teller }) {
         const runs = line.word('runs'), go = line.word('falls') + 0.02, s = (u - go) * d, lit = ramp(u, line.word('fire') - 0.02, line.word('fire') + 0.08); setA(t, 7, s, { lit, burn: ramp(u, runs + 0.04, runs + 0.16) }); /* one prop first; all of them once the men are gone */ crumbs.at(-1);
         const k = clamp01((u - runs + 0.05) * d / 1.9), a = [2.2, 1.0].map((x, i) => lerp(x - i * 0.6, -15 - i, k * k * 0.4 + k * 0.6));
         D.forEach((P, i) => { const run = u > runs - 0.05; act(P, t, { at: [a[i], TY, -0.85], yaw: run ? -Math.PI / 2 : i ? Math.PI / 2 : Math.PI / 2, ph: a[i] * 4.2, amp: run ? 1.5 : 0, lean: run ? 0.3 : 0.35 * during(u, 0.02, runs - 0.06, 0.06), r: run ? V(0.35, 1.1, 0.3 * Math.sin(a[i] * 4.2)) : i ? null : V(0.2, 0.62, 0.62), l: run ? V(-0.35, 1.1, -0.3 * Math.sin(a[i] * 4.2)) : null }); P.root.visible = a[i] > -12.8; });
-        torch.visible = u < runs - 0.05; torch.position.set(a[0] + 0.78, TY + 0.86, -0.3); torch.rotation.z = torch.visible ? -0.9 : 0; lamp.position.set(1.5, TY + 1.5, 0.1); lamp.intensity = 14 * (1 - lit);
+        torch.visible = true; { const f = clamp01((u - runs + 0.05) * d / 0.35), at = handIn(D[0], 'r', A.g).add(V(0.2, 0.14, 0.06)); if (f <= 0) torchAt.copy(at); torch.position.copy(torchAt).lerp(V(torchAt.x + 0.7, TY + 0.1, torchAt.z + 0.3), f * f); torch.rotation.z = -0.9 - 0.67 * f; } /* in his hand, then thrown down among the props */ lamp.position.set(1.5, TY + 1.5, 0.1); lamp.intensity = 14 * (1 - lit);
       },
       notes: [note('Fire', V(3.4, TY + 1.7, 0.1), (l) => l.word('props') + 0.03, (l) => l.word('falls') - 0.02, { kind: 'bad' })],
       hits: (l, d) => [[l.word('falls') + 0.02, 'crash'], [l.word('falls') + 0.02 + 0.8 / d, 'ram'], [l.word('falls') + 0.02 + 1.2 / d, 'crash']].map(([x, k]) => [Math.min(0.98, x), k]) },
@@ -144,7 +144,7 @@ export function buildMoat({ M, teller }) {
     joke: { ...out, group: B.g, radius: 11, name: () => V(-3.75, 2.35, -1.0), cam: move(V(-1.9, 2.6, 16.4), V(-1.45, 1.35, -1), V(-1.5, 2.2, 15.2), V(-1.15, 1.45, -1)),
       update(t, u, line, d) { // the hole above, the water below: one, and then one more
         hideB(); lake.at(t); T2.root.visible = true; T2.root.position.set(-4.15, 0, -1.0); T2.root.rotation.set(0, 0.35, 0); T2.body.position.y = 0.62;
-        const go = line.word('toilets'), s1 = (u - go) * d, T0 = Math.sqrt(3.25 / 4.9), again = T0 + 0.75, s = s1 > again ? s1 - again : s1, y = 2.85 - 4.9 * s * s, wet = s1 > T0; drip.visible = s > 0 && y > -0.4; drip.position.set(WX - 3.35, y, -1.3); plop2(s - T0);
+        const go = line.word('toilets'), s1 = (u - go) * d, T0 = Math.sqrt(3.25 / 4.9), again = T0 + 0.75, s = s1 > again ? s1 - again : s1, y = 2.85 - 4.9 * s * s, wet = s1 > T0; drip.visible = s > 0 && y > -0.4; drip.position.set(WX - 3.35 - 0.85 * clamp01(s / T0), y, -1.3); plop2(s - T0);
         talk(T2, t, { r: V(0.46, lerp(1.0, 1.25, ramp(u, 0.1, 0.25)), 0.35), l: wet ? V(-0.1, 1.72, 0.24) : null, lean: wet ? -0.12 : 0 });
       },
       hits: (l, d) => [[Math.min(0.94, l.word('toilets') + 0.82 / d), 'splash'], [Math.min(0.98, l.word('toilets') + 2.38 / d), 'splash']] },

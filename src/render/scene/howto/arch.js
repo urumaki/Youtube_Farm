@@ -31,15 +31,16 @@ export function buildArch({ M, teller }) {
     const piers = [-1, 1].map((s) => { const p = group(g, s * (RI + RO) / 2, 0, 0); for (let k = 0; k < 4; k++) mesh(boxGeo(RO - RI + 0.1 * (k === 3) + (k % 2 ? 0.02 : 0), FOOT / 4 - 0.02, DEEP + (k === 3 ? 0.1 : 0)), stones[(k * 3 + s + 1) % 4], p, 0, (k + 0.5) * FOOT / 4, 0); return p; });
     let fr = null;
     if (frame) {
+      const pale = std('#b98048', { roughness: 0.85 }); // light wood: seen against the dark wall
       fr = group(g, 0, FOOT, 0);
       const half = new THREE.Shape(); half.absarc(0, 0, RI - 0.05, 0, Math.PI, false); half.lineTo(-(RI - 0.3), 0); half.absarc(0, 0, RI - 0.3, Math.PI, 0, true); half.closePath();
       for (const z of [-0.42, 0.42]) {
         mesh(new THREE.ExtrudeGeometry(half, { depth: 0.12, bevelEnabled: false, curveSegments: 24 }).translate(0, 0, z - 0.06), M.wood, fr);
-        mesh(boxGeo(2 * RI - 0.12, 0.2, 0.14), M.woodDark, fr, 0, 0.08, z); mesh(boxGeo(0.16, RI - 0.2, 0.12), M.woodDark, fr, 0, RI / 2, z);
-        for (const s of [-1, 1]) mesh(boxGeo(0.13, 1.15, 0.1), M.woodDark, fr, s * 0.42, 0.48, z).rotation.z = s * 0.75;
+        mesh(boxGeo(2 * RI - 0.12, 0.2, 0.14), pale, fr, 0, 0.08, z); mesh(boxGeo(0.16, RI - 0.2, 0.12), pale, fr, 0, RI / 2, z);
+        for (const s of [-1, 1]) mesh(boxGeo(0.13, 1.15, 0.1), pale, fr, s * 0.42, 0.48, z).rotation.z = s * 0.75;
       }
       for (let i = 0; i < 15; i++) { const a = Math.PI * (i + 0.5) / 15, m = mesh(boxGeo(0.24, 0.045, DEEP - 0.04), M.wood, fr, (RI - 0.028) * Math.cos(a), (RI - 0.028) * Math.sin(a), 0); m.rotation.z = a - Math.PI / 2; }
-      for (const s of [-1, 1]) for (const z of [-0.42, 0.42]) mesh(boxGeo(0.16, FOOT, 0.16), M.woodDark, fr, s * (RI - 0.18), -FOOT / 2, z);
+      for (const s of [-1, 1]) for (const z of [-0.42, 0.42]) mesh(boxGeo(0.16, FOOT, 0.16), pale, fr, s * (RI - 0.18), -FOOT / 2, z);
     }
     return { g, ring, stones: vs, piers, frame: fr };
   };
@@ -213,14 +214,14 @@ export function buildArch({ M, teller }) {
       hits: (l) => [[l.word('walls') + 0.03, 'ram'], [l.word('arm') + 0.03, 'ram']],
     },
     joke: S.shot({ // in front of the counter, so that the knees show
-      cam: move(V(1.5, 1.25, 6.2), V(0.1, 0.95, 0.6), V(1.3, 1.2, 5.5), V(0.1, 0.9, 0.6), 40),
+      cam: move(V(1.5, 1.0, 6.2), V(0.1, 0.72, 0.6), V(1.3, 0.95, 5.5), V(0.1, 0.62, 0.6), 40),
       update(t, u) {
         // down to look at the little arch, and the knees do not want to come up again
         const down = ramp(u, 0.12, 0.34), stuck = u > 0.48 ? 0.07 * Math.abs(Math.sin((u - 0.48) * 20)) : 0, y = 0.61 - 0.24 * down + stuck;
         rest(toy);
         S.P.root.position.set(0.15, 0, 1.45); S.P.root.rotation.y = 0.35;
-        const pose = { lean: 0.5 * down, r: V(0.36, 1.0, 0.2).lerp(V(0.17, 0.62 + stuck, 0.36), down), l: V(-0.36, 1.0, 0.2).lerp(V(-0.17, 0.62 + stuck, 0.36), down), turn: 0.12 * Math.sin(t * 9) * (stuck > 0.02 ? 1 : 0) };
-        talk(S.P, t, pose); stand(y); talk(S.P, t, pose);
+        const pose = { lean: 0.3 * down, r: V(0.36, 1.0, 0.2).lerp(V(0.17, 0.62 + stuck, 0.36), down), l: V(-0.36, 1.0, 0.2).lerp(V(-0.17, 0.62 + stuck, 0.36), down), turn: 0.12 * Math.sin(t * 9) * (stuck > 0.02 ? 1 : 0) };
+        talk(S.P, t, pose); stand(y); talk(S.P, t, pose); S.P.head.rotation.x = S.P.hat.rotation.x = -0.42 * down; // the face stays up, toward us
       },
     }),
     end: S.end(() => { rest(toy); stand(); }),

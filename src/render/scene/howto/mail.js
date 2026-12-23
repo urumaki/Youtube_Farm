@@ -77,8 +77,9 @@ export function buildMail({ M, teller }) {
 
   // ---- the knight's own room
   const SX = -0.98; // the shirt's stand, over his shoulder
-  const S = tellerSet(M, teller, { dress(b, Z) { b.add('woodDark', boxGeo(0.12, 1.9, 0.12), SX, 0.95, Z + 0.6); b.add('woodDark', boxGeo(0.9, 0.1, 0.1), SX, 1.5, Z + 0.6); } });
+  const sleeve = new THREE.MeshStandardMaterial({ color: '#6f767d', roughness: 0.55, metalness: 0.65 }), S = tellerSet(M, teller, { dress(b, Z) { b.add('woodDark', boxGeo(0.12, 1.9, 0.12), SX, 0.95, Z + 0.6); b.add('woodDark', boxGeo(0.9, 0.1, 0.1), SX, 1.5, Z + 0.6); } });
   const coat = group(S.g, SX, 0.95, S.back + 0.64), Co = mailSheet(coat, 9, 38, { seg: 14 }); coat.scale.setScalar(0.078); // his shirt on its stand
+  for (const a of [S.P.r, S.P.l]) a.g.traverse((o) => { if (o.isMesh && o.parent !== a.hand) o.material = sleeve; }); // sleeves of mail
   coat.position.y = 1.02;
   const sample = group(S.g), Sa = mailSheet(sample, 7, 17, { seg: 16 }); sample.scale.setScalar(0.05);
   const snow = Array.from({ length: 70 }, (_, i) => { const m = mesh(new THREE.SphereGeometry(0.012 + 0.012 * rand01('sn', i, 's'), 6, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), S.g); m.castShadow = false; return m; }), breath = puffs(S.g, { at: V(0, 1.6, 0.3), n: 8, r: 0.05, size: 0.1, rise: 0.25, opacity: 0.35, drift: 0.2, key: 'breath' }), cold = new THREE.PointLight('#8fb8ff', 0, 0, 2); cold.position.set(-1.6, 2.2, 1.6); S.g.add(cold);
@@ -135,7 +136,7 @@ export function buildMail({ M, teller }) {
     point: { group: T.g, radius: 9, cam: move(V(-5.0, 4.4, 9.4), V(0.2, 3.2, 0.6), V(-3.4, 3.9, 6.6), V(0.1, 3.2, 0.3)),
       update(t, u, line, d) {
         T.show('point', t); const inn = line.word('goes'), b = line.word('bursts') - 0.01, s = (u - b) * d, k = ramp(u, inn - 0.1, inn), push = ramp(u, line.word('pushes') - 0.02, b), thr = s > 0 ? ease(clamp01(s / 0.22)) : 0;
-        const deep = 0.75 * push * (1 - 0.6 * thr), z = lerp(4.2, 0.18, k) - 0.75 * push * 1.0 - 1.6 * thr; pg.updateWorldMatrix(true, false); spike.rotation.y = 0.35; spike.position.copy(pt.worldToLocal(pg.localToWorld(V(PX, PY, z))));
+        const deep = 0.75 * push * (1 - 0.6 * thr), z = lerp(4.2, -0.02, k) - 0.75 * push * 1.0 - 1.6 * thr; pg.updateWorldMatrix(true, false); spike.rotation.y = 0.35; spike.position.copy(pt.worldToLocal(pg.localToWorld(V(PX, PY, z))));
         const tremble = u > inn && s < 0 ? 0.02 * Math.sin(t * 45) * push : 0;
         PT.set((x, y, i, j) => { const r2 = (x - PX) ** 2 + (y - PY) ** 2, open = thr * 0.24 * Math.exp(-r2 / 0.6), l = Math.sqrt(r2) || 1; return [((x - PX) / l) * open, ((y - PY) / l) * open + tremble, -deep * Math.exp(-r2 / 1.5)]; }, (i, j) => (i === PI_ && j === PJ && u > inn - 0.02 ? (push > 0.3 ? '#ff5a3c' : G) : null), (i, j) => s > 0 && i === PI_ && j === PJ);
         burstRing.forEach((m, i) => { const q = i ? 1 : -1; m.visible = s > 0 && s < 1.6; m.position.set(PX + q * (0.1 + 2.2 * Math.max(0, s)), PY + 1.6 * s - 4.5 * s * s, 0.2 + 1.8 * Math.max(0, s)); m.rotation.set(s * 7, s * 5 * q, 0); }); pSpark.at(s);

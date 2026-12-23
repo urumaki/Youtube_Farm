@@ -80,7 +80,7 @@ export function buildOil({ M, teller }) {
   return {
     ask: { ...out, cam: move(V(3.0, 1.5, 12.8), V(0, 3.05, 1.0), V(2.3, 1.5, 11.6), V(0, 2.85, 1.1)),
       update(t, u) { // golden oil on two men at the gate: what everybody has seen in a film
-        rest(); tip(t, 1, '#e0a52e'); oilP.at(t + 0.8, 9); steam.at(t, clamp01(t * 2) * 0.8); foes.slice(0, 2).forEach((P, i) => { const f = clamp01((t - 0.7 - 0.35 * i) / 1.9), q = i ? 1 : -1; act(P, t, { at: [q * (0.27 + 1.0 * f), 0.1 * Math.abs(Math.sin(t * 9 + i)), 1.5 + 0.9 * f], yaw: q * (0.5 + 0.4 * f), ph: t * 11 + i, amp: 0.8, look: -0.3, ...flap(t, i, 1) }); });
+        rest(); tip(t, 1, '#e0a52e'); oilP.at(t + 0.8, 9); steam.at(t, clamp01(t * 2) * 0.8); foes.slice(0, 2).forEach((P, i) => { const f = clamp01((t - 0.7 - 0.35 * i) / 1.9), q = i ? 1 : -1; act(P, t, { at: [q * (0.78 + 0.6 * f), 0.1 * Math.abs(Math.sin(t * 9 + i)), 1.5 + 0.9 * f], yaw: q * (0.5 + 0.4 * f), ph: t * 11 + i, amp: 0.8, look: -0.3, ...flap(t, i, 1) }); });
       },
       hits: (l, d) => [[0.35 / d, 'splash']] },
     teller: S.shot({ update(t, u, line) { bench(t, false); on.position.set(-0.55, S.top + 0.09, 0.62); const k = ramp(u, line.word('them') - 0.1, line.word('them') + 0.05), sway = 0.12 * Math.sin(t * 1.8); myJug.visible = true; myJug.position.set(0.0 + 0.04 * sway, S.top + 0.12 * k, lerp(0.62, 0.42, k)); talk(S.P, t, { r: V(0.17, 1.12 + 0.1 * k, lerp(0.62, 0.5, k)), l: V(-0.17, 1.12 + 0.1 * k, lerp(0.62, 0.5, k)), turn: sway * k }); } }),

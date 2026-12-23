@@ -107,8 +107,8 @@ export function buildArrows({ M, teller }) {
   const br = set('broad'), b1 = group(br, 0, 1.6, 0);
   broadhead(steel, dark, b1); shaft(M, b1);
   // a bale of straw it goes into, and which comes up with it
-  const bale = group(br), BH = 2.2; mesh(boxGeo(2.7, BH, 1.9, 2), M.hay, bale, 0, BH / 2, 0); for (const x of [-0.75, 0.75]) mesh(boxGeo(0.07, BH + 0.05, 1.96), M.trunk, bale, x, BH / 2, 0);
-  for (let i = 0; i < 70; i++) { const s = mesh(cylGeo(0.016, 0.016, 0.7, 5).rotateZ(Math.PI / 2), M.hay, bale, 2.3 * (rand01('bale', i) - 0.5), rand01('bale', i, 'f') < 0.5 ? BH + 0.01 : 0.15 + (BH - 0.3) * rand01('bale', i, 'y'), 0.97 - (rand01('bale', i, 'f') < 0.5 ? 1.9 * rand01('bale', i, 'z') : 0)); s.rotation.y = 1.2 * (rand01('bale', i, 'r') - 0.5); s.rotation.z = 0.5 * (rand01('bale', i, 'q') - 0.5); }
+  const bale = group(br), BH = 2.75; mesh(boxGeo(2.7, BH, 1.9, 2), M.hay, bale, 0, BH / 2, 0); for (const x of [-0.75, 0.75]) mesh(boxGeo(0.07, BH + 0.05, 1.96), M.trunk, bale, x, BH / 2, 0);
+  for (let i = 0; i < 70; i++) { const s = mesh(cylGeo(0.016, 0.016, 0.7, 5).rotateZ(Math.PI / 2), M.hay, bale, 2.3 * (rand01('bale', i) - 0.5), rand01('bale', i, 'f') < 0.5 ? BH + 0.01 : 0.15 + (BH - 0.3) * rand01('bale', i, 'y'), 0.97 - (rand01('bale', i, 'f') < 0.5 ? 1.9 * rand01('bale', i, 'z') : 0)); s.rotation.y = (rand01('bale', i, 'f') < 0.5 ? 1.2 : 0.2) * (rand01('bale', i, 'r') - 0.5); s.rotation.z = 0.5 * (rand01('bale', i, 'q') - 0.5); }
   const chaff = burst(br, { at: V(0, BH, 0.2), n: 26, color: '#d9b45c', size: 0.05, speed: 2.4, g: 5, life: 0.9, key: 'chaff' });
 
   // ---- the mail: rings linked row by row, a padded coat behind; the arrow comes from our side
@@ -236,7 +236,7 @@ export function buildArrows({ M, teller }) {
         bale.position.set(5.5 * (1 - ramp(u, 0.34, 0.48)), lift, 0); bale.rotation.z = 0.12 * lift * Math.sin(t * 9);
         chaff.at((u - 0.56) * d);
       },
-      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', () => V(0.9, 2.6 + bale.position.y, 0.6), 0.72, 1, { kind: 'bad' })],
+      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', () => V(0.9, 3.15 + bale.position.y, 0.6), 0.72, 1, { kind: 'bad' })],
       hits: () => [[0.56, 'straw'], [0.8, 'thud'], [0.88, 'thud'], [0.96, 'thud']],
     },
     mail: {

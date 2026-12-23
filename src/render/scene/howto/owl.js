@@ -105,7 +105,7 @@ export function buildOwl({ M, teller }) {
     mesh(cylGeo(0.012, 0.02, len * 0.8, 5).rotateZ(Math.PI / 2), buff[1], wg, x0 + len * 0.42, topAt(x0 + len * 0.42) + lift + 0.01, z).rotation.z = -0.1;
   }
   // the comb: a row of stiff little hooks on the front edge
-  const hook = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.12, 0.05, 0), V(-0.28, 0.12, 0), V(-0.55, 0.36, 0.03), V(-0.62, 0.7, 0.1)]), 12, 0.03, 6), N = Math.round(44 * WIDE), comb = new THREE.InstancedMesh(hook, std('#f0e3cb', { roughness: 0.7 }), N), m4 = new THREE.Matrix4();
+  const hook = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.12, 0.05, 0), V(-0.28, 0.12, 0), V(-0.55, 0.36, 0.03), V(-0.62, 0.7, 0.1)]), 12, 0.019, 6), N = Math.round(68 * WIDE), comb = new THREE.InstancedMesh(hook, std('#f0e3cb', { roughness: 0.7 }), N), m4 = new THREE.Matrix4();
   for (let i = 0; i < N; i++) comb.setMatrixAt(i, m4.makeTranslation(-2.36, Wy + 0.02, -HALF + ((i + 0.5) * HALF * 2) / N));
   comb.castShadow = true; comb.frustumCulled = false;
   wg.add(comb);
@@ -167,7 +167,7 @@ export function buildOwl({ M, teller }) {
         P.root.position.set(0, 0, 0);
         const ear = ramp(u, 0.35, 0.5);
         talk(P, t, { r: V(lerp(0.4, 0.3, ear), lerp(0.75, 1.62, ear), lerp(0.25, 0.1, ear)), l: V(-0.4, 0.78, 0.24), turn: 0.15 * ear });
-        fly(V(lerp(2.3, -2.3, span(u, 0.2, 0.95)), 2.58 - 0.08 * Math.sin(Math.PI * u), -1.5), 0.3, -Math.PI / 2, 0, glide(t));
+        fly(V(lerp(2.3, -2.3, span(u, 0.2, 0.95)), 2.86 - 0.08 * Math.sin(Math.PI * u), -1.5), 0.3, -Math.PI / 2, 0, glide(t));
       },
     },
     face: {
@@ -243,7 +243,7 @@ export function buildOwl({ M, teller }) {
         MS.g.visible = run < 0.92; MS.g.scale.setScalar(1.15 * (1 - 0.45 * ramp(run, 0.72, 0.92))); MS.g.position.copy(m0); MS.g.position.y = 0.05 * Math.abs(Math.sin(run * 14)); MS.g.rotation.set(0, run > 0 ? lerp(0.35, Math.atan2(m1.x, m1.z), ramp(run, 0, 0.15)) : 0.35, 0);
         MS.head.rotation.x = run > 0 ? 0 : lerp(0.35 + 0.2 * Math.sin(t * 14), -0.55, scare);
       },
-      notes: [note('Not today', V(0.75, 0.62, 1.75), 0.84, 1, { free: true, kind: 'good' })],
+      notes: [note('The shadow!', V(-0.3, -0.22, 2.1), 0.665, 0.8, { down: true }), note('Not today', V(0.75, 0.62, 1.75), 0.84, 1, { free: true, kind: 'good' })],
     },
     end: {
       ...N1, radius: 5, name: null, cam: move(V(0.3, 1.55, 4.4), V(0, 1.2, 0), V(0.1, 1.5, 4.0), V(0, 1.2, 0), 40),

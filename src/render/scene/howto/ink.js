@@ -199,15 +199,15 @@ export function buildInk({ M, teller }) {
       update(t, u, line, d) {
         T.show('knife', t);
         // "wosp": the o is scraped off the skin, and an a goes in its place
-        const X0 = BAD[1] + wide('A wise w', 150), X1 = BAD[1] + wide('A wise wo', 150), aw = wide('a', 150), AX = (X0 + X1 - aw) / 2, w = span(u, 0.02, 0.26), sc = span(u, 0.46, 0.7), fix = span(u, 0.79, 0.9);
+        const X0 = BAD[1] + wide('A wise w', 150), X1 = BAD[1] + wide('A wise wo', 150), aw = wide('a', 150), AX = (X0 + X1 - aw) / 2, w = span(u, 0.02, 0.2), sc = span(u, 0.46, 0.7), fix = span(u, 0.79, 0.9);
         PG2.set([BAD, [FIX[0], AX, FIX[2], FIX[3]]], [w, sc >= 1 ? fix : 0], [X0, X1, 268, 408, sc]);
-        const rub = Math.sin(t * 15), on = during(u, line.word('knife') - 0.05, 0.76, 0.06);
+        const rub = Math.sin(t * 15), on = during(u, line.word('other') - 0.05, 0.76, 0.06);
         kn.visible = on > 0; kn.position.copy(PG2.at(lerp(X0 + 15, X1 - 15, 0.5 + 0.35 * Math.sin(t * 5)), 338 + (sc > 0 && sc < 1 ? 50 * rub : 0), 0.05 + 2.6 * (1 - on))); kn.rotation.set(0.85, 0, 0.75);
         flecks.forEach(({ m, a, b, c }) => { const f = (t * 0.9 + c) % 1; m.visible = sc > 0 && sc < 1; m.position.copy(PG2.at(lerp(X0, X1, a), 380, 0.1)).add(V((a - 0.5) * 1.4 * f, 0.5 * f - 2.4 * f * f, 0.5 * b * f + 0.1)); m.rotation.set(f * 9, f * 5, 0); });
         if (fix > 0) penAt(PG2, Q2, [0, AX, FIX[2], FIX[3]], aw, fix, t * (fix < 1 ? 1 : 0)); else penAt(PG2, Q2, BAD, 1030, w, t * (w < 1 ? 1 : 0));
-        Q2.visible = u < 0.4 || u > 0.71; Q2.position.z += 2.6 * Math.max(ramp(u, 0.3, 0.4) * (u < 0.6 ? 1 : 0), u > 0.6 ? 1 - ramp(u, 0.72, 0.79) + 0.35 * ramp(u, 0.92, 1) : 0);
+        Q2.visible = u < 0.31 || u > 0.71; Q2.position.z += 2.6 * Math.max(ramp(u, 0.22, 0.31) * (u < 0.6 ? 1 : 0), u > 0.6 ? 1 - ramp(u, 0.72, 0.79) + 0.35 * ramp(u, 0.92, 1) : 0);
       },
-      notes: [note('Oops', () => PG2.g.localToWorld(PG2.at(848, 250, 0.1)), 0.3, 0.48, { kind: 'bad' }), note('Scraped off the skin', () => PG2.g.localToWorld(PG2.at(848, 440, 0.1)), 0.54, 0.8, { kind: 'good', down: true })],
+      notes: [note('Oops', () => PG2.g.localToWorld(PG2.at(848, 250, 0.1)), 0.21, 0.46, { kind: 'bad' }), note('Scraped off the skin', () => PG2.g.localToWorld(PG2.at(848, 440, 0.1)), 0.54, 0.8, { kind: 'good', down: true })],
       hits: () => [0.47, 0.52, 0.57, 0.62, 0.67].map((x) => [x, 'chisel']),
     },
     joke: {
