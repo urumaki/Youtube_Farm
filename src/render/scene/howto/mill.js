@@ -149,7 +149,8 @@ export function buildMill({ M, teller }) {
       notes: [note('My lever', () => V(0, 1.75, -4.2).applyAxisAngle(V(0, 1, 0), turn.rotation.y), 0.1, 0.42), note('Everything turns', V(0, 9.4, 0), 0.8, 1, { kind: 'good', free: true })],
       hits: () => [[0.12, 'ram'], [0.5, 'ram']],
     },
-    gears: {
+    gears: { // the sails outside first, in the wind; then the wheel on their shaft
+      flash: [{ of: 'teller', at: () => 0.4, before: 0, lasts: (l) => l.word('big') - 0.03, cam: move(V(10.2, 4.4, 12.2), V(1.1, 4.7, 1.6), V(8.2, 4.8, 10.6), V(1.1, 5.0, 1.6), 46) }, {}],
       group: T.g, radius: 9, cam: (u) => { const k = ramp(u, 0.25, 0.95); return { pos: V(lerp(1.0, 4.6, k), lerp(6.0, 4.6, k), lerp(15.4, 11.4, k)), look: V(0, lerp(4.4, 2.7, k), lerp(0, 0.5, k)), fov: 42 }; },
       update(t, u) {
         T.show('gears', t);
@@ -169,7 +170,7 @@ export function buildMill({ M, teller }) {
         grain.forEach((m, i) => { const f = (t * 1.1 + i / 26) % 1; m.position.set(0.2 * Math.cos(i * 2.4), lerp(4.4, y + 0.7, f * f), 0.2 * Math.sin(i * 2.4)); m.rotation.set(f * 9, i, 0); });
         dust.forEach((m, i) => { const f = (t * 0.9 + rand01('fd', i, 'o')) % 1, a = 6.28 * rand01('fd', i, 'a') - t * 0.7, r = 2.62 + 0.3 * Math.sqrt(f); m.position.set(r * Math.cos(a), lerp(1.5, 0.62, f * f), r * Math.sin(a)); });
         heap.scale.y = 0.6 + 0.5 * u;
-        const pin = ramp(u, 0.52, 0.62), pout = ramp(u, 0.8, 0.86); paper.visible = pin > 0 && pout < 1; paper.position.set(1.0 + 0.4 * pout, 1.44, lerp(5.2, 3.15, pin) + 3 * pout); paper.rotation.set(0.12, 0.12, 0);
+        const pin = ramp(u, 0.52, 0.62), pout = ramp(u, 0.8, 0.9); paper.visible = pin > 0 && pout < 1; paper.position.set(1.0 + 3.6 * pout, 1.44, lerp(5.2, 3.15, pin)); /* drawn out to the side, never at the camera */ paper.rotation.set(0.12, 0.12, 0);
       },
       notes: [note('It turns', () => V(1.2, topS.position.y + 1.0, 1.0), 0.06, 0.22), note('It never moves', V(-0.9, 0.95, 2.5), 0.2, 0.36, { down: true }), note('Thin as paper', V(1.0, 1.2, 3.6), 0.58, 0.8, { down: true }), note('They must not touch!', V(0.6, 1.25, 2.7), 0.87, 1, { kind: 'bad', down: true })],
     },
