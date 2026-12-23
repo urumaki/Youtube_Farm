@@ -273,7 +273,7 @@ export const EPISODES = [
       { id: 'grip', say: ['Iron claws hold the stone. The harder it hangs, the harder they bite.'], hold: 0.8 },
       { id: 'brake', say: ['Most of our cranes had no brake. So he must never trip. If the stone falls, the wheel spins, and he spins with it.'], hold: 1.3 },
       { id: 'climb', say: ['And when the wall grows, the crane goes up with it, floor after floor, until it stands under the roof.'], hold: 0.8 },
-      { id: 'left', say: ['Then it is too much work to bring it down. So in a few old churches, the wheel is still up there today.'], hold: 0.8 },
+      { id: 'left', say: ['Nobody takes it down. One day the roof will need it again. So in a few old churches, the wheel is still up there today.'], hold: 0.8 },
       { id: 'joke', say: ['He walks all day, and at night he is still in the same place. Like my mother says about me.'], hold: 1.5 },
     ] },
   { id: 'toilet', jobs: ['jester', 'beggar'], draft: true, title: 'Where did the toilets of a castle go?',
