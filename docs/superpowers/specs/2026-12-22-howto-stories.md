@@ -240,7 +240,7 @@ Sources: [Treadwheel crane](https://en.wikipedia.org/wiki/Treadwheel_crane), [Lo
 - `shaft` Other castles hide it inside the wall. A long shaft, down to a pit.
 - `pit` And one day, the pit is full. So a man comes with a shovel, at night, because of the smell. They paid him very well.
 - `clothes` And we hung our best clothes right beside it. People said the smell kept the fleas and the moths away.
-- `name` So the toilet and the clothes had one name. The garderobe. It is the same word as your wardrobe.
+- `name` So the toilet and the clothes room had one name. The garderobe. It is the same word as your wardrobe.
 - `joke` So yes, my best clothes smell terrible. But look! No holes.
 
 Sources: [Garderobe](https://en.wikipedia.org/wiki/Garderobe), [World History](https://www.worldhistory.org/article/1239/toilets-in-a-medieval-castle), [Gong farmer](https://en.wikipedia.org/wiki/Gong_farmer).

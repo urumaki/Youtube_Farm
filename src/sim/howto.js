@@ -124,7 +124,7 @@ export const EPISODES = [
       { id: 'shaft', say: ['Other castles hide it inside the wall. A long shaft, down to a pit.'], hold: 0.7 },
       { id: 'pit', say: ['And one day, the pit is full. So a man comes with a shovel, at night, because of the smell. They paid him very well.'], hold: 0.8 },
       { id: 'clothes', say: ['And we hung our best clothes right beside it. People said the smell kept the fleas and the moths away.'], hold: 0.8 },
-      { id: 'name', say: ['So the toilet and the clothes had one name. The garderobe. It is the same word as your wardrobe.'], hold: 0.7 },
+      { id: 'name', say: ['So the toilet and the clothes room had one name. The garderobe. It is the same word as your wardrobe.'], hold: 0.7 },
       { id: 'joke', say: ['So yes, my best clothes smell terrible. But look! No holes.'], hold: 1.5 },
     ] },
   { id: 'woodpecker', jobs: ['woodcutter', 'hunter'], draft: true, title: 'Why does a woodpecker never get a headache?',
