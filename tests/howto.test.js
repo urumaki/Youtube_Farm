@@ -19,7 +19,8 @@ const state = (o = {}) => ({ seed: 7, day: 100, date: '2027-01-31', villagers: J
 // the synced sounds that exist (hit() in sfx.js): any other name would be silent
 const HIT_KINDS = new Set([...fs.readFileSync('src/audio/sfx.js', 'utf8').matchAll(/kind === '(\w+)'\) \{/g)].map((m) => m[1]));
 const READY = EPISODES.map((e) => ({ ...e, draft: false }));
-const many = Array.from({ length: 60 }, (_, i) => ({ ...READY[0], id: `x${i}` }));
+const COINS = READY.find((e) => e.id === 'coins'); // (one the test villagers can tell)
+const many = Array.from({ length: 60 }, (_, i) => ({ ...COINS, id: `x${i}` }));
 const plus = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 
 test('at most three a month, a week apart, never by a feast, and the same date gives the same answer', () => {
@@ -40,13 +41,13 @@ test('at most three a month, a week apart, never by a feast, and the same date g
 });
 
 test('the queue: the top of the list first, once out to the bottom, a new one before all the others (owner 2026-12-23)', () => {
-  const eps = ['a', 'b', 'c'].map((id) => ({ ...READY[0], id })), ids = (l) => l.map((e) => e.id).join('');
+  const eps = ['a', 'b', 'c'].map((id) => ({ ...COINS, id })), ids = (l) => l.map((e) => e.id).join('');
   assert.equal(ids(queueOf(eps)), 'abc');
   assert.equal(ids(queueOf(eps, [{ id: 'a', date: '2027-01-05' }])), 'bca');
   const out = [{ id: 'a', date: '2027-01-05' }, { id: 'b', date: '2027-01-15' }, { id: 'c', date: '2027-01-25' }];
   assert.equal(ids(queueOf(eps, out)), 'abc', 'all out: the oldest again');
   assert.equal(ids(queueOf(eps, [...out, { id: 'a', date: '2027-02-05' }])), 'bca');
-  assert.equal(ids(queueOf([{ ...READY[0], id: 'new' }, ...eps], out)), 'newabc');
+  assert.equal(ids(queueOf([{ ...COINS, id: 'new' }, ...eps], out)), 'newabc');
   // through a year, three episodes: they come round in turn; a draft at the top, or one nobody can tell, only waits
   const shown = [], list = [{ ...eps[0], id: 'draft', draft: true }, { ...eps[0], id: 'nobody', jobs: ['gravedigger'] }, ...eps];
   for (let i = 0; i < 365; i++) {
