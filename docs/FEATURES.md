@@ -1268,6 +1268,10 @@ Add new owner decisions here.
   the five come near 20 s. From 250 subscribers, with the Counting House and five commenters, at most every 21 days. The coins are synced
   hits (`coins` in `sfx.js`). Test: `npm run render -- --real --subs N --story payday --stills 2.9,3.6,17,20.6`; "payday" in
   `tests/split.test.js`.
+- From a look at the comments on day 68 (owner 2026-12-23): the job one gives up is no request ("bank owner instead of tax collector",
+  "rather than a farmer"; `GIVEN_UP` in `requests.js`); a bank owner or manager is the merchant, as the banker is; a researcher is the
+  scholar. Complaints too: a role "never given", "not a ... nor a ...", "please recognize my comment". One name blocked by hand in
+  `state/blocked.json`. Test: `requests: the job given up` in `tests/sim.test.js`.
 - From a look at the comments on days 65-67 (owner 2026-12-22): five villagers had been given a job they never asked for, set right by
   hand (state/, both files): The_Knight_Of_Dice and Clunkiesttunic0 guards again, DiesAlotol a hunter, 12etsgfs a prisoner, MrHappyYeti
   with no job of their own choosing. No longer a request (`requests.js`): one's own taxes, or taxes paid and raised; someone one compares

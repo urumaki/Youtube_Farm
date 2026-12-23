@@ -57,13 +57,15 @@ const KEYWORDS = [
   [/(?<!\b(my|our|his|her|their)\s)\bfarm(?!ing tools?)|(?<!\b(my|our|his|her|their)\s)\bcrops?\b|contadin|agricolt/, 'farmer'],
   [/\bpeasant|bracciant|\bcitizen|cittadin|commoner|gardener|grounds?\s*keeper|groudnskeeper|giardinier|labou?rer/, 'peasant'],
   // the banker is a money changer until the Bank (2026-10-29)
-  [/merchant|\bbanker|banchier|money\s*(changer|lender)|\btrader|\bshop|mercante|negozi|head of trade|(?<!ministry of )\btrade\b(?!\s+(and|deals?|relations?|routes?|agreements?|alliances?|partners?))|(?<!news\s?paper\s)\bseller|\bvendor|venditor|grocer|store\s*man+a?ger|shop\s*keeper/, 'merchant'],
+  // (owner 2026-12-23: "bank owner", "owner of the bank" too)
+  [/merchant|\bbanker|banchier|\bbank\s*(owner|keeper|manager|teller)|\bowner\s+of\s+(the|a)\s+(\w+\s+)?bank\b|money\s*(changer|lender)|\btrader|\bshop|mercante|negozi|head of trade|(?<!ministry of )\btrade\b(?!\s+(and|deals?|relations?|routes?|agreements?|alliances?|partners?))|(?<!news\s?paper\s)\bseller|\bvendor|venditor|grocer|store\s*man+a?ger|shop\s*keeper/, 'merchant'],
   // owner 2026-11-01: the sailor is a job of its own (before, a fisherman)
   [/\bsailor|\bseaman|\bseamen|\bdeck\s*hand|\bpirate|captain of (a|the) (\w+ )?(ship|boat|vessel)|\b(sea|boat|ship)\s*captain|ship'?s captain|marinaio|pirata/, 'sailor'],
   [/\bbard\b|\bsing(s|er|ers|ing)?\b|\bmusic|\blute|bardo|cantante/, 'bard'],
   // owner 2026-11-15: the kingdom's one Physicist (tiers.js `only`; anyone else asking for it gets no job from it)
   [/physicist|\bphysics\b/, 'physicist'],
-  [/scholar|\bscribe|studioso|scientist|academic|scienziat|inventor|professor|professore/, 'scholar'],
+  // (owner 2026-12-23: a researcher)
+  [/scholar|\bresearcher|ricercat(ore|rice)|\bscribe|studioso|scientist|academic|scienziat|inventor|professor|professore/, 'scholar'],
   // owner 2026-10-30: the librarian is a job of its own (before, a scholar)
   [/librar|bibliotecari|keeper of (the )?books/, 'librarian'],
   [/doctor|healer|physician|medico|guaritore|\bmedic\b|pediatric|clinic/, 'physician'],
@@ -192,6 +194,9 @@ const NOT_ASKED = new RegExp([
 // owner 2026-12-22, the same comments: a job the writer says they do not have ("I will only watch, I'm not a craftsman" made a
 // prisoner a carpenter); "I'm not a guard yet" and "why am I not a guard" still ask for it
 const NOT_ONE = /(?<!\bwhy\s)\b(i'?m|i\s+am)\s+not\s+(really\s+)?(a|an|the)\s+$/, NOT_YET = /^[\w-]*\s*(yet\b|any\s*more\b|\?)/;
+// owner 2026-12-23, from the comments on day 68 (paraphrased): the job one gives up ("bank owner instead of tax collector" made a priest
+// a tax collector), also with "job" after it ("instead of the baker job")
+const GIVEN_UP = /\b(inste?a?d\s+of|rather\s+than)\s+(being\s+|(working\s+)?as\s+|my\s+(job|role|work)\s+(as|of)\s+)?((just\s+)?(a|an|the|my|this)\s+)?(\w+\s+)?$/;
 // owner 2026-11-17: nor are the people one leads ("I will lead the peasants' militia" made a merchant a peasant: the militia is
 // the request); leading guards still asks for a guard
 const LED = /\b(lead|leading|command|commanding|rally|rallying|gather)\s+(the\s+|my\s+|our\s+|your\s+|all\s+the\s+)?$/;
@@ -274,6 +279,7 @@ export function wantsFromText(text) {
       if (WISH.test(t.slice(Math.max(0, m.index - 60), m.index)) || ARRIVES.test(t.slice(m.index))) continue;
       if (NOW_BEFORE.test(t.slice(Math.max(0, m.index - 20), m.index)) && NOW_AFTER.test(t.slice(m.index))) continue;
       if (NOT_ASKED.test(t.slice(Math.max(0, m.index - 50), m.index)) && !JOB_AFTER.test(t.slice(m.index))) continue;
+      if (GIVEN_UP.test(t.slice(Math.max(0, m.index - 50), m.index))) continue;
       if (NOT_ONE.test(t.slice(Math.max(0, m.index - 30), m.index)) && !NOT_YET.test(t.slice(m.index + m[0].length))) continue;
       if (YOUR_SERVICES.test(t) && CALLED.test(t.slice(m.index)) && /(^|[.!?]\s*)((hey|hello|oh|dear|you|the|my)\s+)*$/.test(t.slice(0, m.index))) continue;
       if (job !== 'guard' && LED.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
@@ -384,6 +390,9 @@ const COMPLAINT_RE = new RegExp([
   /\bhave i (become|been made|been given|got|gotten)\b/, /\b(unsure|not sure|wondering)\s+(if|whether)\s+i\s+(have|am|got|was|'?m)\b/,
   // (owner 2026-12-22: a misspelt "where am I", never having shown up, a drawn-out "me please")
   /\bwere\s+am\s+i\b(?=[^.!?]{0,3}($|[.!?]|\bi'?m\b))/, /\b(don'?t think|haven'?t|have not|never)\s+(i'?ve\s+|i\s+have\s+|i\s+)?(ever\s+)?(shown|showed)\s+up\b/, /^\W*me+\W+(pl+[sz]+|please)\W*$/,
+  // (owner 2026-12-23, day 68: a role never given, neither this nor that, "please recognize my comment")
+  /\b(haven'?t|have not|hasn'?t|has not|never|wasn'?t|was not)\s+(yet\s+)?((been\s+)?(given|granted|assigned)|got|gotten|received)\s+(the|a|an|my|any)\s+([\w-]+\s+){0,3}(job|role|position)\b/,
+  /\bi(\s+a|')?m\s+(still\s+)?(not|neither)\s+(a|an)\s+([\w-]+\s+){1,2}nor\s+(a|an)\b/, /\brecogni[sz]e\s+(me|my\s+(comment|request|message)s?)\b/, /\b(notice|pl+[sz]+\s+read|please\s+read)\s+my\s+(comment|request|message)s?\b/,
   /\bwhere\s+(am i|is my|'?s my|are my)\b/, /\bwhere'?s my\b/, /\bwhere('?s| is| was) (me|i)\b/,
   /\bi'?m not (in|there|on)\b/, /\bi (wasn'?t|was not|am not) (in|shown|on)\b/, /\bnot (in )?(the|this) (video|short)\b/,
   // (owner 2026-12-08, from the comments of day 52: "I wasn't there" said of the story's event is no complaint; alone, or "in

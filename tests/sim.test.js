@@ -2632,6 +2632,19 @@ test('requests: bread for others, a trade called out to, a cleric, an arsonist (
   assert.deepEqual(wantsFromText('may I be an arsonist'), ['prisoner']);
 });
 
+test('requests: the job given up, a bank owner, a researcher, a role never given (owner 2026-12-23, comments of day 68 paraphrased)', async () => {
+  const { wantsFromText, complainsFromText } = await import('../src/sim/requests.js');
+  assert.deepEqual(wantsFromText('make me the bank owner instad of tax collector'), ['merchant']);
+  assert.deepEqual(wantsFromText('I would like to be a priest instead of a tax collector'), ['priest']);
+  assert.deepEqual(wantsFromText('instead of the baker job, I want to be a guard'), ['guard']);
+  assert.deepEqual(wantsFromText('a miner rather than a farmer please'), ['miner']);
+  assert.deepEqual(wantsFromText('can I be a guard instead'), ['guard']);
+  assert.deepEqual(wantsFromText('I will sit on the river bank'), []);
+  assert.deepEqual(wantsFromText('could I be a researcher'), ['scholar']);
+  for (const t of ["I still haven't been given the miller role", 'I have not got a job', "I'm not a baker nor a miller", 'please recognize my comment', 'pls read my comment']) assert.ok(complainsFromText(t), t);
+  for (const t of ["I'm not a craftsman", 'I got the baker job, thank you', 'thanks for reading my comment', 'I would never give up my job', 'I was given a role, great']) assert.ok(!complainsFromText(t), t);
+});
+
 test('requests: taxes paid, someone else compared, given to or wondered about, a job one does not have; the mark alone enters (owner 2026-12-22, comments of days 66-67 paraphrased)', async () => {
   const { wantsFromText, joinFromText, voteFromText, giveFromText, complainsFromText, rebelFromText } = await import('../src/sim/requests.js');
   for (const t of ["I am glad, I have more gold than the tax collector, and I always pay my taxes", 'I am so happy, I own more then the tax collector', 'hands 20 gold to the tax collector, please take it for the taxes',
