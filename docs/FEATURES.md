@@ -1818,6 +1818,8 @@ Add new owner decisions here.
   `BUILD` (`howto/index.js`).
   The voice comes first and sets the length (`src/howto.js`: `planShots`): a shot begins with its first word. Without a voice the run
   fails: it is made again. The sets are small and without the town (`howto/kit.js`: workshop, big table, wood, air streaks).
+  Birds seen near (owner 2026-12-23: a better falcon) are made in `howto/raptor.js`: `flier()` gives one body with its plumage painted on and
+  wings with shoulder, elbow and wrist (`close(flap, k)`: spread at 0, shut at 1); `falcon` and `dove` are two sets of its numbers.
   The twelve (2026-12-22), all drafts until the owner has seen them: `coins` (merchant: weight, clipped edges, copper under the gold, touchstone),
   `owl` (hunter: face and ears, a pigeon's noise, comb, velvet and fringe), `arrows` (fletcher: seven kinds of arrows), `sword` (blacksmith: carbon,
   quench, temper colours), `sleep` (crier: the first and the second sleep), `arch` (stonemason), `leech` (physician: the four humours), `rock` (miner:
