@@ -43,6 +43,7 @@ const secondTitle = (e) => ({
 
 export function metadata(args) {
   const m = withHashtags(args);
+  if (args.diff.howto) return m; // (their hashtags are chosen one by one, owner 2026-12-23)
   return { ...m, title: hashtags(m.title), description: hashtags(m.description) };
 }
 
@@ -54,11 +55,12 @@ function withHashtags({ state, diff }) {
       description: `${INTRO}\n\nThirty days of the town growing, in thirty seconds.\n\n${JOIN}\n${DESCRIPTION_TAGS} #timelapse`,
       tags: ['subscriber kingdom', 'medieval', 'kingdom builder', 'castle', 'timelapse', 'shorts'] };
   }
-  // owner 2026-12-22: a "how it works" day (src/sim/howto.js): the question is the title, no day number and no count
+  // owner 2026-12-22: a "how it works" day (src/sim/howto.js): a title of its own, no day number and no count;
+  // owner 2026-12-23: a title that makes one curious and hashtags on the subject, 5 at most
   if (diff.howto) {
-    const { title, answer } = diff.howto;
-    return { title: `${title} #shorts`, description: `${answer}\n\n${INTRO} Today a villager explains how something works; tomorrow the kingdom goes on.\n\n${JOIN}\n${DESCRIPTION_TAGS}`,
-      tags: ['how it works', 'middle ages', 'medieval history', 'subscriber kingdom', 'medieval', 'shorts'] };
+    const { title, video = title, tags, answer } = diff.howto;
+    return { title: video, description: `${answer}\n\n${INTRO} Today a villager explains how something works; tomorrow the kingdom goes on.\n\n${JOIN}\n\n${tags}`,
+      tags: [...tags.replace(/#/g, '').split(' ').filter((t) => !['shorts', 'medieval'].includes(t)), 'how it works', 'middle ages', 'medieval history', 'subscriber kingdom', 'medieval', 'shorts'] };
   }
   const event = diff.happening ? `\n${EVENT_LINE[diff.happening.id]} (${diff.happening.left === 1 ? 'last day' : `${diff.happening.left} days left`})` : '';
   const description = `${INTRO}\n\n${JOIN}\n\n${COINS_LINE}${event}\n${DESCRIPTION_TAGS}`;

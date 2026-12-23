@@ -79,7 +79,7 @@ test('the kingdom stands still: only howto.json is written, and the next day goe
   fs.rmSync(dir, { recursive: true });
 });
 
-test('every episode opens with its question, on screen and in the title, and never says a name', () => {
+test('every episode opens with its question on screen, has a title and hashtags of its own, and never says a name', () => {
   for (const ep of EPISODES) {
     assert.ok(ep.title.endsWith('?'), ep.id);
     assert.equal(ep.shots[0].say[0], ep.title);
@@ -87,9 +87,10 @@ test('every episode opens with its question, on screen and in the title, and nev
     assert.equal(shotsOf(ep).at(-1), END);
     assert.ok(linesOf(ep).every((l) => !/[{}<>]/.test(l.text)));
     const m = metadata({ state: { ...state(), subscriberCount: 3000 }, diff: { howto: ep } });
-    assert.ok(m.title.startsWith(ep.title) && !/Day \d/.test(m.title + m.description), m.title);
-    assert.ok(m.title.length <= 100);
-    assert.ok((`${m.title} ${m.description}`.match(/#\w+/g) || []).length <= 5);
+    assert.ok(m.title === ep.video && !/Day \d|#/.test(m.title) && !/Day \d/.test(m.description), m.title);
+    assert.ok(m.title.length <= 50, `${m.title}: too long to be read whole on a phone`);
+    const tags = m.description.match(/#\w+/g) || [];
+    assert.ok(tags.length > 0 && tags.length <= 5 && new Set(tags).size === tags.length, `${ep.id} ${tags}`); // owner: never more than 5
   }
 });
 

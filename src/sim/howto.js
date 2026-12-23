@@ -9,13 +9,15 @@ import { timelapseDay } from './featured.js';
 export const PER_MONTH = 3, GAP_DAYS = 7, CHANCE = 0.2;
 
 /**
- * The episodes. jobs: who can tell it, the first trade that has a named villager; title: the question, on screen and in the title of the video;
+ * The episodes. jobs: who can tell it, the first trade that has a named villager; title: the question, on screen;
+ * video: the title on YouTube, tags: its hashtags, 5 at most (chosen 2026-12-23 from 67 like Shorts with more than a million views, docs/FEATURES.md);
  * answer: one line for the description; draft: waits for the owner's approval; shots: [{ id, say: [lines], hold }], `hold` seconds
  * of picture after the last word. The first line is always a question. The last shot is END, the same for all.
  */
 export const END = { id: 'end', say: ['Subscribe to move in. Tomorrow, the kingdom goes on.'], hold: 1.6 };
 export const EPISODES = [
   { id: 'coins', jobs: ['merchant'], draft: true, title: 'How did merchants spot a fake gold coin?',
+    video: 'One of These Gold Coins Is Fake. Can You Tell?', tags: '#history #medieval #coins #gold #shorts',
     answer: 'By its edge, by the mark it leaves on a touchstone, by its weight, and by what is under the gold.',
     shots: [
       { id: 'ask', say: ['How did merchants spot a fake gold coin?'], hold: 0.5 },
@@ -27,6 +29,7 @@ export const EPISODES = [
       { id: 'bite', say: ['Did you guess it? And do not bite them. That mostly tests your teeth.'], hold: 1.3 },
     ] },
   { id: 'owl', jobs: ['falconer', 'hunter'], draft: true, title: 'How does an owl hunt without a sound?',
+    video: 'Why You Never Hear an Owl Coming', tags: '#owl #birds #nature #naturefacts #shorts',
     answer: 'A comb, a velvet and a fringe on its feathers quiet the air, and its round face gathers every squeak.',
     shots: [
       { id: 'ask', say: ['How does an owl hunt without a sound?'], hold: 0.6 },
@@ -38,6 +41,7 @@ export const EPISODES = [
       { id: 'swoop', say: ['Big wings, light body, slow flight. And the mouse hears nothing at all.'], hold: 2.8 },
     ] },
   { id: 'arrows', jobs: ['fletcher'], draft: true, title: 'Why did archers carry so many kinds of arrows?',
+    video: "The Arrow Your Enemy Can't Shoot Back", tags: '#archery #medieval #history #weapons #shorts',
     answer: 'Broad barbs to hunt, a thin point against mail, a whistle for signals, a bag of powder for fire, and one the enemy cannot shoot back.',
     shots: [
       { id: 'ask', say: ['Why did archers carry so many kinds of arrows?'], hold: 0.5 },
@@ -53,6 +57,7 @@ export const EPISODES = [
       { id: 'joke', say: ['He can only throw it. Good luck.'], hold: 1.4 },
     ] },
   { id: 'sword', jobs: ['blacksmith'], draft: true, title: 'Why did smiths plunge a red-hot sword into water?',
+    video: 'The One Second That Makes or Breaks a Sword', tags: '#sword #blacksmith #medieval #history #shorts',
     answer: 'The sudden cold locks the steel into its hardest form; a gentle second heat makes it tough again.',
     shots: [
       { id: 'ask', say: ['Why did smiths plunge a red-hot sword into water?'], hold: 0.5 },
@@ -66,6 +71,7 @@ export const EPISODES = [
       { id: 'joke', say: ['Straw keeps an edge. Blue takes a blow. And black? That is my thumb.'], hold: 1.4 },
     ] },
   { id: 'sleep', jobs: ['crier'], draft: true, title: 'Why did people sleep twice every night?',
+    video: 'Why Medieval People Slept Twice a Night', tags: '#history #medieval #sleep #didyouknow #shorts',
     answer: 'Many went to bed at dusk, woke for a while in the middle of the night, and slept again until morning.',
     shots: [
       { id: 'ask', say: ['Why did people sleep twice every night?'], hold: 0.5 },
@@ -79,6 +85,7 @@ export const EPISODES = [
       { id: 'joke', say: ['So if you wake up at three in the morning, do not worry. You are just medieval.'], hold: 1.5 },
     ] },
   { id: 'arch', jobs: ['stonemason'], draft: true, title: 'Why does a stone arch not fall down?',
+    video: 'Take Out One Stone and the Whole Arch Falls', tags: '#engineering #architecture #history #medieval #shorts',
     answer: 'Every stone is a wedge held by its neighbours: its own weight keeps it closed, as long as something holds its feet.',
     shots: [
       { id: 'ask', say: ['Why does a stone arch not fall down?'], hold: 0.5 },
@@ -92,6 +99,7 @@ export const EPISODES = [
       { id: 'joke', say: ['Its own weight holds it together. I wish my knees worked like that.'], hold: 1.4 },
     ] },
   { id: 'leech', jobs: ['physician'], draft: true, title: 'Why did doctors put leeches on sick people?',
+    video: 'Why Surgeons Still Use Leeches Today', tags: '#history #medicine #medieval #didyouknow #shorts',
     answer: 'They believed illness came from too much blood. For most it did not help, yet surgeons still use leeches today.',
     shots: [
       { id: 'ask', say: ['Why did doctors put leeches on sick people?'], hold: 0.5 },
@@ -105,6 +113,7 @@ export const EPISODES = [
       { id: 'joke', say: ['So, who is mad now? Next patient, please!'], hold: 1.4 },
     ] },
   { id: 'rock', jobs: ['miner'], draft: true, title: 'How did miners break solid rock without explosives?',
+    video: 'How Miners Broke Solid Rock With Fire', tags: '#history #mining #medieval #engineering #shorts',
     answer: 'They lit a fire against the rock, let the heat crack it, threw on cold water, and picked off the pieces.',
     shots: [
       { id: 'ask', say: ['How did miners break solid rock without explosives?'], hold: 0.5 },
@@ -118,6 +127,7 @@ export const EPISODES = [
       { id: 'joke', say: ['The best part? In winter, nobody is ever late for work.'], hold: 1.4 },
     ] },
   { id: 'ink', jobs: ['scholar', 'librarian'], draft: true, title: 'How did a wasp help write medieval books?',
+    video: 'The Wasp That Helped Write Medieval Books', tags: '#history #medieval #books #calligraphy #shorts',
     answer: 'She lays her egg in an oak twig, the tree grows a gall around it, and the gall gives the ink.',
     shots: [
       { id: 'ask', say: ['How did a wasp help write medieval books?'], hold: 0.5 },
@@ -130,6 +140,7 @@ export const EPISODES = [
       { id: 'joke', say: ['So be kind to wasps. They have beautiful handwriting.'], hold: 1.4 },
     ] },
   { id: 'mill', jobs: ['miller'], draft: true, title: 'How did a windmill turn to face the wind?',
+    video: 'Why Millers Had to Push the Whole Windmill', tags: '#windmill #engineering #history #medieval #shorts',
     answer: 'The whole house stood on one post, and the miller pushed it round with a long beam.',
     shots: [
       { id: 'ask', say: ['How did a windmill turn to face the wind?'], hold: 0.5 },
@@ -142,6 +153,7 @@ export const EPISODES = [
       { id: 'joke', say: ['Perfect. And now the wind has changed.'], hold: 1.5 },
     ] },
   { id: 'falcon', jobs: ['falconer', 'hunter'], draft: true, title: 'How does a falcon strike before its prey can escape?',
+    video: 'How a Falcon Strikes at 300 km/h', tags: '#falcon #peregrinefalcon #birdsofprey #nature #shorts',
     answer: 'It climbs high, folds its wings and falls at more than three hundred kilometres an hour.',
     shots: [
       { id: 'ask', say: ['How does a falcon strike before its prey can escape?'], hold: 0.5 },
@@ -154,6 +166,7 @@ export const EPISODES = [
       { id: 'joke', say: ['It always comes back. For the meat, not for me.'], hold: 1.4 },
     ] },
   { id: 'stairs', jobs: ['guard'], draft: true, title: 'Why do castle stairs turn clockwise?',
+    video: 'The Castle Stairs Myth Everybody Believes', tags: '#castle #medieval #history #didyouknow #shorts',
     answer: 'Not for sword fights, as far as anybody can prove: that story appears around 1902, and many stairs turn the other way.',
     shots: [
       { id: 'ask', say: ['Why do castle stairs turn clockwise?'], hold: 0.5 },

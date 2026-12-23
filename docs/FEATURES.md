@@ -1818,6 +1818,12 @@ Add new owner decisions here.
   `BUILD` (`howto/index.js`).
   The voice comes first and sets the length (`src/howto.js`: `planShots`): a shot begins with its first word. Without a voice the run
   fails: it is made again. The sets are small and without the town (`howto/kit.js`: workshop, big table, wood, air streaks).
+  Title and hashtags on YouTube (owner 2026-12-23: a title that makes one curious, hashtags that fit, never more than 5): `video` and `tags` of
+  each episode. Chosen from 67 Shorts on the same subjects with more than a million views each: their titles are short (4 to 9 words), about one
+  concrete thing with something odd in it ("Owls Make No Sound When They Fly", 203 million; "The Sword That Couldn't Cut an Apple"), a third
+  have no hashtag at all and most of the rest 1 to 5; the common ones are #history (18), #medieval (17), #shorts (13), then the subject
+  (#archery, #falcon, #sword, #owl, #nature). So: no hashtag in the title, two or three on the subject, #history and #medieval where they fit,
+  #shorts. The question stays on screen and in the voice. The daily videos keep `HASHTAGS = false`.
   Birds seen near (owner 2026-12-23: a better falcon) are made in `howto/raptor.js`: `flier()` gives one body with its plumage painted on and
   wings with shoulder, elbow and wrist (`close(flap, k)`: spread at 0, shut at 1); `falcon` and `dove` are two sets of its numbers.
   The twelve (2026-12-22), all drafts until the owner has seen them: `coins` (merchant: weight, clipped edges, copper under the gold, touchstone),
