@@ -50,8 +50,8 @@ Sources: Carbon from charcoal, quench judged by colour: [Tricks of Smiths](https
 
 Sources: Roger Ekirch, more than 500 references to a first sleep, what people did between the two, lamps and the end of the habit: [Medievalists](https://www.medievalists.net/2023/11/sleep-middle-ages/), [review](https://pmc.ncbi.nlm.nih.gov/articles/PMC4763365). How common it was is disputed ([Boyce and Ekirch, Medical History](https://www.cambridge.org/core/product/B70D0BFF8E77CFB81A839E9B72240CF2/core-reader)): the text says so.
 
-## arch (stonemason, about 44 s): Why does a stone arch not fall down?
-- `ask` (0.5) Why does a stone arch not fall down?
+## arch (stonemason, about 44 s): Why doesn't a stone arch fall down?
+- `ask` (0.5) Why doesn't a stone arch fall down?
 - `teller` (0.4) You think it is the mortar. It is not. It is the shape.
 - `frame` (0.5) First, we build a frame of wood, and we lay the stones on it.
 - `wedge` (0.6) Each stone is a wedge, wider at the top. It wants to drop, but its neighbours are in the way.
@@ -232,8 +232,8 @@ Sources: [NC State](https://news.ncsu.edu/2013/06/how-do-bees-make-honey), [Disc
 
 Sources: [Treadwheel crane](https://en.wikipedia.org/wiki/Treadwheel_crane), [Low-tech Magazine](https://www.lowtechmagazine.com/2010/03/history-of-human-powered-cranes.html), [Salisbury](https://historicengland.org.uk/images-books/photos/item/BB71/02462).
 
-## toilet (jester, beggar): Where did the toilets of a castle go?
-- `ask` Where did the toilets of a castle go?
+## toilet (jester, beggar): Where did castle toilets empty?
+- `ask` Where did castle toilets empty?
 - `teller` Down. Just down. Come, I will show you the little box on the wall.
 - `box` It hangs outside, over nothing. A stone seat, with a hole. And under the hole, fresh air.
 - `drop` So everything falls. Into the moat, if you have one. Never walk along that side.

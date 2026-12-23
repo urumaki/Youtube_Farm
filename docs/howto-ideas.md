@@ -18,7 +18,7 @@ what people commonly did is told, never something that happened once.
 | 5 | Why did this chest need three keys? | priest | [three-key lock](https://www.youtube.com/shorts/kO8G2Rhoua8) | 123 |
 | 6 | How do bees turn flowers into honey? | beekeeper | [honey](https://www.youtube.com/shorts/UC4rnVYYZn8) | 58 |
 | 7 | How did they lift stones to the top of a cathedral? | carpenter | [ancient engineering](https://www.youtube.com/shorts/_leh4uy9yPU) | 32 |
-| 8 | Where did the toilets of a castle go? | jester | [medieval toilet](https://www.youtube.com/shorts/RXNsZbueHYk) | 11 |
+| 8 | Where did castle toilets empty? | jester | [medieval toilet](https://www.youtube.com/shorts/RXNsZbueHYk) | 11 |
 | 9 | Why does a woodpecker never get a headache? | woodcutter | [woodpecker's tongue](https://www.youtube.com/shorts/jYzSSAxW35c) | 7.7 |
 | 10 | Why was this knight blind when the lance hit him? | knight | [strongest helmet](https://www.youtube.com/shorts/ZAIdkkZllRs) | 76 |
 
