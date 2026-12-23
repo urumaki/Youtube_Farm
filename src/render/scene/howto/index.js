@@ -60,7 +60,7 @@ function flashOf(s, shots) {
     if (!f.of) return { o: s, t0, t1: t0 + len, cam: (t) => s.cam(t / mine, t), update: (t) => s.update(t, t / mine, s.line, mine), hits: () => s.hits?.(s.line, mine) || [] };
     const o = shots.find((x) => x.id === f.of), d = o.t1 - o.t0, from = Math.max(0, Math.min(d - len, f.at(o.line) * d - f.before)), share = (t) => Math.max(0, Math.min(1, (from + t - t0) / d));
     return { o, t0, t1: t0 + len, update: (t) => o.update(from + t - t0, share(t), o.line, d), hits: () => (o.hits?.(o.line, d) || []).map(([u, k]) => [(t0 + u * d - from) / mine, k]),
-      cam: (t) => { const c = o.cam(share(t), from + t - t0); return f.tilt ? { ...c, look: c.look.clone().setY(c.look.y + f.tilt) } : c; } };
+      cam: (t) => { const c = f.cam ? f.cam(share(t)) : o.cam(share(t), from + t - t0); return f.tilt ? { ...c, look: c.look.clone().setY(c.look.y + f.tilt) } : c; } };
   }), at = (t) => parts.find((p) => t < p.t1) || parts.at(-1);
   return { ...parts.at(-1).o, id: s.id, t0: s.t0, t1: s.t1, says: s.says, line: s.line, name: null, notes: [], part: (t) => at(t).o,
     cam: (u) => at(u * mine).cam(u * mine), update: (t) => at(t).update(t),
