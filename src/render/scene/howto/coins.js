@@ -201,16 +201,16 @@ export function buildCoins({ M, teller }) {
     },
     scales: {
       group: table.g, radius: 9, cam: (u) => { const a = move(V(1.2, 5.6, 18), V(0, 2.5, 0), V(-0.3, 6.4, 15.2), V(0, 2.4, 0))(u); return a; },
-      update(t, u, line) { // level, and trembling, until the voice says it
+      update(t, u, line, d) { // the left coin pulls its pan down; the right one comes, the beam nearly levels, and goes back up
         show('scales', t);
-        const g = line.word('and'), a = ramp(u, 0.02, 0.12), b = ramp(u, 0.06, 0.16), w = ramp(u, g, g + 0.1);
-        S.tip(0.025 * Math.sin(t * 6) * ramp(u, 0.12, 0.18) * (1 - w) + w * (0.3 + 0.05 * Math.sin(t * 5) * (1 - ramp(u, g + 0.1, 1))));
+        const g = line.word('and'), a = ramp(u, 0.02, 0.12), b = ramp(u, g - 0.16, g - 0.04), s = (u - g + 0.04) * d, down = ramp(u, 0.11, 0.2);
+        S.tip(0.4 * down + 0.05 * Math.sin((u - 0.2) * d * 6) * ramp(u, 0.18, 0.21) * Math.exp(-Math.max(0, u - 0.2) * d * 1.6) - (s > 0 ? 0.13 * (1 - Math.exp(-6 * s)) + 0.42 * Math.sin(Math.min(Math.PI * 2, s * 4.6)) * Math.exp(-1.5 * s) * ramp(s, 0, 0.12) : 0));
         // in from the front, between the two front chains, and down onto the pan
         [[s1, a], [s2, b]].forEach(([c, k]) => { const q = 1 - k; c.visible = k > 0; c.position.set(0, -2.12 + 0.3 * Math.min(1, q * 6) + 4.5 * q * q * q, 6.5 * q); });
         s1.rotation.y = 0.3; s2.rotation.y = -0.3;
       },
-      notes: [note('Left', () => pan(0), 0.18, (l) => l.word('right') + 0.06), note('Right', () => pan(1), 0.18, (l) => l.word('right') + 0.06), note('Gold', () => pan(0), (l) => l.word('right') + 0.06, 1, { kind: 'good' }), note('Too light: fake!', () => pan(1), (l) => l.word('too'), 1, { kind: 'bad' })],
-      hits: (l) => [[0.12, 'coins'], [0.16, 'coins'], [l.word('and') + 0.08, 'chisel']],
+      notes: [note('Left', () => pan(0), 0.18, (l) => l.word('right') + 0.06), note('Right', () => pan(1), (l) => l.word('and') - 0.04, (l) => l.word('right') + 0.06), note('Gold', () => pan(0), (l) => l.word('right') + 0.06, 1, { kind: 'good' }), note('Too light: fake!', () => pan(1), (l) => l.word('too'), 1, { kind: 'bad' })],
+      hits: (l) => [[0.12, 'coins'], [l.word('and') - 0.04, 'coins'], [l.word('and') + 0.16, 'chisel']],
     },
     clip: {
       group: table.g, radius: 7, cam: move(V(1.0, 4.6, 10.0), V(0.1, 0.62, 0.3), V(0.3, 4.3, 9.0), V(0.05, 0.55, 0.4)),
@@ -236,19 +236,19 @@ export function buildCoins({ M, teller }) {
       hits: (l) => { const b = l.word('but'); return [...[0.06, 0.3, 0.55, 0.8].map((x) => [0.1 + (b - 0.21) * x, 'chisel']), [b + 0.12, 'coins']]; },
     },
     cut: {
-      group: table.g, radius: 6, cam: move(V(0.7, 4.6, 9.6), V(0, 0.7, 0), V(-0.4, 2.5, 5.9), V(-0.05, 0.55, 0.05)),
+      group: table.g, radius: 6, cam: move(V(0.7, 4.6, 9.6), V(0, 0.7, 0), V(-0.25, 3.0, 6.1), V(0, 0.95, 0.05)),
       update(t, u) {
         show('cut', t);
         const d = ramp(u, 0.06, 0.16), o = ramp(u, 0.17, 0.3), done = u >= 0.16;
         whole.visible = !done; h1.visible = h2.visible = done;
-        whole.position.set(0, BT + 0.19, 0);
+        whole.position.set(0, BT + 0.25, 0); whole.scale.set(1, 2, 1);
         knife.visible = u < 0.3;
         knife.position.set(0, lerp(2.4, BT, d) + 4 * ramp(u, 0.18, 0.3), 0);
         // the front half slides away on the board: we look at the section of the back one, which stays where it was cut
-        h1.position.set(0, BT + 0.19, 0); h1.rotation.set(0, 0, 0); h1.scale.set(1, 1.5, 1);
-        h2.position.set(0.5 * o, BT + 0.19, 0.35 * ramp(o, 0, 0.3) + 1.15 * o); h2.rotation.set(0, 0.75 * o, 0); h2.scale.set(1, 1.5, 1);
+        const show1 = ramp(u, 0.3, 0.44); h1.position.set(0, BT + 0.25 + 0.75 * show1, 0.25 * show1); h1.rotation.set(0.3 * show1, 0.12 * show1 * Math.sin(t * 1.2), 0); h1.scale.set(1, 2, 1); // lifted on its edge: its face and its section both seen
+        const off = ramp(u, 0.26, 0.4); h2.position.set(0.5 * o + 6 * off, BT + 0.25, 0.35 * ramp(o, 0, 0.3) + 1.15 * o + 0.8 * off); h2.rotation.set(0, 0.75 * o + 0.6 * off, 0); h2.scale.set(1, 2, 1); h2.visible = done && off < 1; // and off to the side
       },
-      notes: [note('A thin coat of gold', V(-0.85, BT + 0.36, 0), (l) => l.word('thin'), (l) => l.word('inside') - 0.01), note('Only copper', V(-0.65, BT + 0.12, 0.05), (l) => l.word('only'), 1, { kind: 'bad', down: true })],
+      notes: [note('A thin coat of gold', V(0, BT + 1.75, 0), (l) => l.word('thin'), (l) => l.word('inside') - 0.01), note('Only copper', V(0, BT + 0.72, 0.4), (l) => l.word('only'), 1, { kind: 'bad', down: true })],
       hits: () => [[0.15, 'chop']],
     },
     stone: {
