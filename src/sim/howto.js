@@ -172,7 +172,7 @@ export const EPISODES = [
     shots: [
       { id: 'ask', say: ['Why do castle stairs turn clockwise?'], hold: 0.5 },
       { id: 'teller', say: ['You know the story. Everybody tells it. Come, I will show you.'], hold: 0.4 },
-      { id: 'story', say: ['The enemy climbs, and the wall blocks his sword arm. I stand above, and mine is free. Clever, right?'], hold: 0.8 },
+      { id: 'story', say: ['The enemy climbs, and the middle post blocks his sword arm. I stand above, and mine is free. Clever, right?'], hold: 0.8 },
       { id: 'doubt', say: ['Too clever. Nobody has ever found a medieval text that says so.'], hold: 0.6 },
       { id: 'fencer', say: ['The idea shows up around 1902, from a writer who loved fencing.'], hold: 0.7 },
       { id: 'both', say: ['And many castles have stairs that turn the other way. Same walls. Same enemies.'], hold: 0.8 },

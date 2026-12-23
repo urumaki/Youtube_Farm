@@ -62,7 +62,13 @@ export function buildStairs({ M, teller }) {
   // the sword in the figure's own right hand: the rig's 'l' arm, at -x for one who looks along +z (the story turns on which hand it is)
   const free = (Q, h) => reach(Q, 'r', h), hold = (Q, s, h, dir) => { Q.root.updateMatrixWorld(true); reach(Q, 'l', h); Q.root.updateMatrixWorld(true); s.position.copy(tower.worldToLocal(Q.l.hand.getWorldPosition(V()))); s.quaternion.copy(Q.root.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.clone().normalize())); };
   const show = (o) => { P.root.visible = !!o.p; E.root.visible = !!o.e; sP.visible = !!o.sp; sE.visible = !!o.se; clang.at(-1); };
-  const arrows = (t, S2, n, ms, k0) => ms.forEach((m, i) => { const k = ((i / ms.length + t * 0.05) % 1) * n; m.position.copy(S2.at(0, 1.0)); const a = S2.ang(k); m.position.set(1.05 * Math.cos(a), k * DY + 0.55, 1.05 * Math.sin(a)); m.rotation.set(-0.2, S2.face(k - 0.55), 0, 'YXZ'); m.material.opacity = Math.min(1, k * 0.6, (n - k) * 0.6) * k0; });
+  /** One long arrow that runs up a stair, over the treads: the way it turns. k: how far its point has come, in steps. */
+  const way = (S2, parent, color, n) => {
+    const at = (k, r = 1.62) => { const a = S2.ang(k); return V(r * Math.cos(a), k * DY + 0.3, r * Math.sin(a)); }, N = n * 6, mat = new THREE.MeshBasicMaterial({ color });
+    const tube = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: n * 2 + 1 }, (_, i) => at(i / 2))), N, 0.095, 8), mat, parent), head = mesh(new THREE.ConeGeometry(0.34, 0.72, 16).translate(0, 0.2, 0), mat, parent);
+    tube.castShadow = head.castShadow = false; tube.frustumCulled = false;
+    return (k) => { tube.visible = head.visible = k > 0.3; tube.geometry.setDrawRange(Math.max(0, Math.floor((k - 9) / n * N)) * 48, Math.floor(Math.min(9, k) / n * N) * 48); head.position.copy(at(k)); head.quaternion.setFromUnitVectors(V(0, 1, 0), at(k + 0.1).sub(at(k - 0.1)).normalize()); };
+  };
   const KP = 3.0; // the guard's step in the near shots: on the open side, facing us
 
   // ---- on the table: empty pages; the book and the foil
@@ -82,7 +88,7 @@ export function buildStairs({ M, teller }) {
   // ---- two towers side by side, one the mirror of the other
   const two = new THREE.Group(); dark(two); lamps(two, V(3, 13, 12), V(0, 4.8, 0), { power: 800, fill: 60, angle: 0.8 });
   const TL = group(two, -2.25, 0, 0), TR = group(two, 2.25, 0, 0), B1 = stair(M, TL, { n: 46, a0: -0.6, top: 1.0 }), B2 = stair(M, TR, { n: 46, a0: Math.PI + 0.6, dir: -1, top: 1.0 });
-  const mk = (p, c) => Array.from({ length: 11 }, () => { const m = mesh(new THREE.ConeGeometry(0.3, 0.85, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true }), p); m.castShadow = false; return m; }), h1 = mk(TL, '#ffd35a'), h2 = mk(TR, '#8fd0ff'), twins = [enemy(TL), enemy(TR)];
+  const w1 = way(B1, TL, '#ffd35a', 46), w2 = way(B2, TR, '#8fd0ff', 46), twins = [enemy(TL), enemy(TR)];
 
   // ---- a tower half built in a field, in daylight: a servant goes up its stair, the mason lays the next steps
   const yard = new THREE.Group(); yard.add(wood(M, { trees: [[-7, -9, 6, 'oak'], [6, -11, 7, 'fir'], [-3, -15, 7, 'oak'], [10, -14, 6, 'oak'], [-13, -13, 7, 'fir'], [2, -19, 8, 'oak']], r: 12, tufts: 260, key: 'stairyard', ground: '#6f8f42', clear: (x, z) => Math.hypot(x, z) > 2.6 }));
@@ -145,7 +151,7 @@ export function buildStairs({ M, teller }) {
     both: {
       group: two, indoor: 1, radius: 9, cam: move(V(0, 8.0, 21.5), V(0, 4.9, 0), V(0, 7.2, 20.8), V(0, 4.9, 0), 44),
       update(t, u, line) { // and the same enemy goes up both
-        arrows(t * 1.2, B1, 46, h1, 1); arrows(t * 1.2, B2, 46, h2, ramp(u, 0.3, 0.42)); const w = line.word('same');
+        w1(lerp(6, 44, u)); w2(u < 0.12 ? 0 : lerp(6, 44, u)); const w = line.word('same');
         twins.forEach((Q, i) => { const S2 = i ? B2 : B1, k = 16 + 7 * (u - w), ph = k * Math.PI; Q.root.visible = true; Q.root.position.copy(S2.climb(k, 1.1)); Q.root.scale.setScalar(1.25); Q.root.rotation.set(0, S2.face(k), 0); Q.body.position.y = 0.6; Q.body.rotation.set(0.12, 0, 0); legIK(Q, [[-0.09, 0.12 * Math.sin(ph)], [0.09, -0.12 * Math.sin(ph)]]); reach(Q, 'l', V(-0.34, 1.0, 0.3 + 0.1 * Math.sin(ph))); reach(Q, 'r', V(0.34, 1.0, 0.3 - 0.1 * Math.sin(ph))); });
       },
       notes: [note('Clockwise', V(-2.25, 11.2, 0), 0.08, 1, { free: true }), note('The other way', V(2.25, 11.2, 0), 0.32, 1, { free: true, kind: 'good' })],

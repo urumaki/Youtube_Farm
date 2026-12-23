@@ -128,7 +128,7 @@ Sources: [Peregrine](https://www.wikipedia.org/wiki/Duck_hawk), speed helps it t
 ## stairs (guard, about 44 s): Why do castle stairs turn clockwise?
 - `ask` (0.5) Why do castle stairs turn clockwise?
 - `teller` (0.4) You know the story. Everybody tells it. Come, I will show you.
-- `story` (0.8) The enemy climbs, and the wall blocks his sword arm. I stand above, and mine is free. Clever, right?
+- `story` (0.8) The enemy climbs, and the middle post blocks his sword arm. I stand above, and mine is free. Clever, right?
 - `doubt` (0.6) Too clever. Nobody has ever found a medieval text that says so.
 - `fencer` (0.7) The idea shows up around 1902, from a writer who loved fencing.
 - `both` (0.8) And many castles have stairs that turn the other way. Same walls. Same enemies.
