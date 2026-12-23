@@ -55,13 +55,14 @@ export function buildSleep({ M, teller }) {
   // the neighbours' door, in the middle house: a leaf that opens on a lit hall, with somebody in it
   const N1 = rig(M, '#7a5a34'), N2 = rig(M, '#5b6d82'), DX = -3.4 * 0.22; street.add(N1.root, N2.root);
   const hall = group(street, DX, 0, FZ), hallM = new THREE.MeshBasicMaterial({ color: '#e09a48' }), leaf = group(street, DX - 0.4, 0, FZ + 0.12), hallL = new THREE.PointLight('#ffb35a', 0, 0, 2);
-  mesh(new THREE.PlaneGeometry(0.8, 1.82), hallM, hall, 0, 0.93, 0.112).castShadow = false; hallL.position.set(0.55, 1.9, 1.15); hall.add(hallL);
+  mesh(new THREE.PlaneGeometry(0.8, 1.82), hallM, hall, 0, 0.93, 0.112).castShadow = false; hallL.position.set(0.1, 2.15, 0.95); hall.add(hallL);
   mesh(boxGeo(0.8, 1.82, 0.06), M.wood, leaf, 0.4, 0.93, 0.04); for (const y of [0.45, 1.4]) mesh(boxGeo(0.7, 0.06, 0.02), M.iron, leaf, 0.38, y, 0.08); mesh(new THREE.TorusGeometry(0.05, 0.011, 6, 16), M.iron, leaf, 0.7, 0.95, 0.085);
 
   // ---- the bedroom: a wide bed, a hearth, one window whose sky goes from dusk to dawn
   const room = new THREE.Group(), rb = new Builder(), BX = -0.55, BZ = -0.55, CX = -1.0, CZ = 0.56; // the bed's middle; its head to the left wall; the candle's table
   rb.add('woodDark', boxGeo(6, 0.06, 5.4, 2), 0, -0.03, 0.4); rb.add('plaster', boxGeo(6, 3.2, 0.2), 0, 1.6, -2.3); rb.add('plaster', boxGeo(0.2, 3.2, 5.4), -3.0, 1.6, 0.4); rb.add('plaster', boxGeo(0.2, 3.2, 5.4), 3.0, 1.6, 0.4); rb.add('plaster', boxGeo(6, 0.1, 5.4), 0, 3.25, 0.4);
   for (const x of [-2.85, -0.95, 0.95, 2.85]) rb.add('woodDark', boxGeo(0.17, 3.2, 0.1), x, 1.6, -2.17); for (const z of [-1.4, 0, 1.4]) rb.add('woodDark', boxGeo(6, 0.18, 0.18), 0, 3.1, z); rb.add('woodDark', boxGeo(6, 0.16, 0.1), 0, 2.35, -2.17);
+  for (const z of [-1.5, -0.1, 1.3, 2.7]) rb.add('woodDark', boxGeo(0.1, 3.2, 0.17), -2.87, 1.6, z); rb.add('woodDark', boxGeo(0.1, 0.16, 5.4), -2.87, 2.35, 0.4); rb.add('clothRed', boxGeo(0.05, 1.5, 1.05), -2.86, 1.45, 2.0); rb.add('wood', boxGeo(0.45, 0.75, 1.0), -2.6, 0.37, 2.0); // the left wall: its timbers, a hanging, a chest
   // the bed: posts, boards, a straw mattress, pillows at the left
   for (const [x, z, h] of [[-1.15, -0.8, 1.15], [-1.15, 0.8, 1.15], [1.15, -0.8, 0.8], [1.15, 0.8, 0.8]]) rb.add('woodDark', cylGeo(0.06, 0.07, h, 10), BX + x, h / 2, BZ + z);
   rb.add('wood', boxGeo(0.07, 0.75, 1.55), BX - 1.15, 0.72, BZ); rb.add('wood', boxGeo(0.07, 0.4, 1.55), BX + 1.15, 0.5, BZ); for (const s of [-1, 1]) rb.add('wood', boxGeo(2.3, 0.2, 0.07), BX, 0.42, BZ + s * 0.78); rb.add('hay', boxGeo(2.22, 0.2, 1.5), BX, 0.52, BZ);
@@ -69,7 +70,7 @@ export function buildSleep({ M, teller }) {
   rb.add('stone', boxGeo(1.5, 0.2, 0.7), 1.95, 0.1, -1.85); for (const s of [-1, 1]) rb.add('stone', boxGeo(0.26, 1.3, 0.55), 1.95 + s * 0.62, 0.8, -1.92); rb.add('stone', boxGeo(1.6, 0.3, 0.6), 1.95, 1.55, -1.9); rb.add('stoneDark', boxGeo(1.0, 1.2, 0.06), 1.95, 0.8, -2.15); rb.add('stone', boxGeo(1.1, 1.6, 0.4), 1.95, 2.45, -2.0);
   rb.add('wood', cylGeo(0.17, 0.17, 0.05, 14), CX, 0.62, CZ); rb.add('woodDark', cylGeo(0.05, 0.08, 0.6, 8), CX, 0.3, CZ);
   for (let i = 0; i < 5; i++) rb.add('trunk', cylGeo(0.055, 0.06, 0.55, 8).rotateX(Math.PI / 2), 2.72 - 0.13 * (i % 3) - (i > 2 ? 0.06 : 0), 0.06 + (i > 2 ? 0.11 : 0), -1.2);
-  room.add(rb.build(M));
+  room.add(rb.build(M)); mesh(new THREE.PlaneGeometry(6, 3.2).rotateY(Math.PI), std('#5c5344', { roughness: 1 }), room, 0, 1.6, 3.1).castShadow = false; // the fourth wall: seen from inside only
   for (const z of [-0.36, 0.36]) mesh(new THREE.SphereGeometry(1, 18, 12).scale(0.22, 0.1, 0.32), M.clothIvory, room, BX - 0.86, 0.68, BZ + z);
   const WX = -1.88, wGlass = mesh(new THREE.PlaneGeometry(0.95, 1.0), new THREE.MeshBasicMaterial({ color: '#223' }), room, WX, 1.72, -2.13), frame = new Builder(); wGlass.castShadow = false;
   for (const s of [-1, 1]) { frame.add('woodDark', boxGeo(0.09, 1.14, 0.12), WX + s * 0.51, 1.72, -2.11); frame.add('woodDark', boxGeo(1.1, 0.09, 0.12), WX, 1.72 + s * 0.53, -2.11); } frame.add('woodDark', boxGeo(0.045, 1.0, 0.05), WX, 1.72, -2.09); frame.add('woodDark', boxGeo(0.95, 0.045, 0.05), WX, 1.72, -2.09); room.add(frame.build(M));
@@ -129,15 +130,19 @@ export function buildSleep({ M, teller }) {
     first: {
       ...R1, cam(u) { const w = this.line.word('went'); return between({ pos: V(1.4, 2.25, 4.0), look: V(-1.04, 1.0, -0.5) }, PILLOWS, ramp(u, w, w + 0.3)); },
       update(t, u, line) { in_('room'); // under the cover at dusk; the one by the candle pinches it out, then lies down too
-        const o = line.word('dark'), w = line.word('went'), s = 1 - ramp(u, w, w + 0.17), out = ramp(u, o - 0.02, o + 0.02); disc.position.set(WX - 0.25, 1.9, -2.125); light(t, { a: 'dusk', to: 'night', k: ramp(u, 0.15, 0.7), cand: 1 - out, fire: 0.4 }); setCover(t, 0, 0);
+        const o = line.word('dark'), w = line.word('went'), s = 1 - ramp(u, w, w + 0.17), out = ramp(u, o - 0.02, o + 0.02); disc.position.set(WX - 0.25, 1.9, -2.125); light(t, { a: 'dusk', to: 'night', k: ramp(u, 0.02, 0.42), cand: 1 - out, fire: 0.4 }); setCover(t, 0, 0);
         inBed(A, 0.36, s, t); inBed(B, -0.36, 1 - ramp(u, o - 0.12, o + 0.06), t);
         toCandle(s, during(u, o - 0.12, w + 0.02, 0.08)); hlogs.forEach((m) => { m.visible = true; });
       },
       notes: [note('First sleep', V(BX - 0.75, 1.42, BZ - 0.2), (l) => l.word('first'), 1, { free: true, kind: 'good' })],
     },
     wake: {
-      ...R1, cam(u) { const w = this.line.word('many'), c = between(PILLOWS, SITTING, ramp(u, w - 0.03, w + 0.07)); c.pos.z -= 0.25 * span(u, 0, w); return c; },
+      ...R1, cam(u) { const w = this.line.word('many'), no = this.line.word('and') - 0.02; if (u >= no) return near((u - no) / (1 - no)); const c = between(PILLOWS, SITTING, ramp(u, w - 0.03, w + 0.07)); c.pos.z -= 0.25 * span(u, 0, w); return c; },
       update(t, u, line) { // the moon goes across the window; then they wake, one after the other, and light the candle
+        const no = line.word('and') - 0.02, bellToo = u >= no; this.indoor = bellToo ? 0 : 1; this.deep = bellToo ? 1 : 0;
+        if (bellToo) { // the crier: his bell hangs still in his hand, and he shakes his head
+          in_('street'); folk(false); dark((i) => (i === 4 || i === 5 ? 1 : i % 3 ? 0 : 1)); const w = ramp(u, no, no + 0.06), sh = 0.35 * Math.sin(t * 9) * during(u, no + 0.03, 0.97, 0.03); carry(t, 0.45, 1.0, 0.1, { r: V(0.4, lerp(0.95, 1.25, w), 0.42), l: V(-0.42, 1.05, 0.38) }); P.head.rotation.y = P.hat.rotation.y = sh; return;
+        }
         in_('room'); const w = line.word('many'), k = line.word('woke'), s = ramp(u, w - 0.02, w + 0.055);
         disc.position.x = WX + lerp(-0.25, 0.24, ramp(u, 0, w)); disc.position.y = 1.9 + 0.12 * Math.sin(Math.PI * span(u, 0, w)); light(t, { cand: ramp(u, k, k + 0.03), fire: 0.25 }); setCover(t, 0, 0);
         inBed(A, 0.36, s, t, { look: 0.5 * during(u, w + 0.11, k - 0.05, 0.04) }); toCandle(s, during(u, k - 0.09, k + 0.13, 0.06)); inBed(B, -0.36, ramp(u, w + 0.05, w + 0.18), t, { look: -0.4 * during(u, k, 1.2, 0.06) });
@@ -146,14 +151,14 @@ export function buildSleep({ M, teller }) {
     },
     busy: { // the four things they did, one after the other; for the neighbours we go out into the street
       ...R1,
-      cam(u) { const [talked, fed, out] = cuts(this.line); return u < talked ? { pos: V(1.95, 1.3, -0.75), look: V(0.02, 0.86, 0.45), fov: 50 } : u < fed ? { pos: V(1.4, 1.75, 2.3), look: V(-0.7, 0.95, -0.6), fov: 44 } : u < out ? { pos: V(2.35, 1.45, 1.35), look: V(1.55, 0.78, -1.6), fov: 48 } : { pos: V(-0.1, 1.8, 4.3), look: V(-0.45, 1.3, -2), fov: 46 }; },
+      cam(u) { const [talked, fed, out] = cuts(this.line); return u < talked ? { pos: V(1.75, 1.45, -1.2), look: V(-0.1, 0.84, 0.35), fov: 50 } : u < fed ? { pos: V(1.4, 1.75, 2.3), look: V(-0.7, 0.95, -0.6), fov: 44 } : u < out ? { pos: V(2.35, 1.45, 1.35), look: V(1.55, 0.78, -1.6), fov: 48 } : { pos: V(-0.1, 1.8, 4.3), look: V(-0.45, 1.3, -2), fov: 46 }; },
       update(t, u, line) {
         const [talked, fed, CUT] = cuts(line), out = u >= CUT;
         this.indoor = out ? 0 : 1; this.deep = out ? 1 : 0;
         if (out) { // a knock, the door opens, a friend stands in the light
           in_('street'); P.root.visible = lan.visible = bl.visible = false; ll.intensity = 0;
           dark((i) => (i === 4 || i === 5 ? 1 : i % 3 ? 0 : 1));
-          const op = ramp(u, CUT + 0.12, CUT + 0.2), kn = u < CUT + 0.1 ? 0.05 * Math.max(0, Math.sin(t * 20)) : 0, hi = ramp(u, CUT + 0.22, CUT + 0.29), aside = ramp(u, CUT + 0.1, CUT + 0.2);
+          const op = ramp(u, CUT + 0.14, CUT + 0.22), kn = u < CUT + 0.085 ? 0.05 * Math.max(0, Math.sin(t * 20)) : 0, hi = ramp(u, CUT + 0.22, CUT + 0.29), aside = ramp(u, CUT + 0.085, CUT + 0.145); /* out of the way before the door swings */
           leaf.visible = true; leaf.rotation.y = -1.9 * op; hall.visible = true; hallL.intensity = 0.65 * op;
           // the friend steps to the right of the door, so that both are seen
           up(N1, DX + lerp(0.3, 0.98, aside), FZ + lerp(0.85, 1.15, aside), Math.PI + 0.85 * aside, { r: V(lerp(0.12, 0.36, op), lerp(1.3, 0.82, op), lerp(0.5 + kn, 0.15, op)), l: V(-0.4, lerp(0.8, 1.5 + 0.06 * Math.sin(t * 9), hi), 0.2) }); up(N2, DX, FZ + lerp(0.28, 0.36, ramp(op, 0.5, 1)), 0.45 * hi, { r: V(0.36, 0.85, 0.2), l: V(-0.4, lerp(0.85, 1.5 + 0.06 * Math.sin(t * 9 + 1), hi), 0.25) }); N2.root.visible = op > 0.5; // already inside, uncovered by the leaf
@@ -181,11 +186,11 @@ export function buildSleep({ M, teller }) {
       group: T.g, radius: 8, cam: move(V(0.8, 5.0, 11.8), V(0, 2.5, 0), V(-0.2, 4.4, 10.6), V(0, 2.7, 0)),
       update(t, u) {
         T.show('debate', t);
-        books.forEach(({ g, x, r }, i) => { const f = span(u, 0.02 + 0.045 * i, 0.1 + 0.045 * i); g.visible = f > 0; g.position.set(x, 0.41 * i + 4 * (1 - f) ** 2 * 1.0, -0.8); g.rotation.y = r; });
+        books.forEach(({ g, x, r }, i) => { const f = span(u, 0.045 * i - 0.06, 0.02 + 0.045 * i); g.visible = f > 0; g.position.set(x, 0.41 * i + 4 * (1 - f) ** 2 * 1.0, -0.8); g.rotation.y = r; });
         // the pages come out one after the other with the same two words
-        pages.forEach((m, j) => { const f = ramp(u, 0.46 + 0.07 * j, 0.54 + 0.07 * j), side = j % 2 ? 1 : -1; m.visible = f > 0; m.position.set(lerp(0, side * 0.98, f), lerp(1.8, 1.0 + 1.14 * Math.floor(j / 2) + 0.12 * (j % 2), f), lerp(-0.4, 1.1 - 0.18 * Math.floor(j / 2), f)); m.rotation.set(-0.12, -side * 0.12, side * -0.05); m.scale.setScalar(Math.max(0.01, f * 0.82)); });
+        pages.forEach((m, j) => { const f = ramp(u, 0.46 + 0.07 * j, 0.54 + 0.07 * j), side = j % 2 ? 1 : -1; m.visible = f > 0; m.position.set(lerp(0, side * 0.98, f), lerp(1.8, 1.85 + 1.06 * Math.floor(j / 2) + 0.12 * (j % 2), f), lerp(-0.4, 1.1 - 0.18 * Math.floor(j / 2), f)); m.rotation.set(-0.12, -side * 0.12, side * -0.05); m.scale.setScalar(Math.max(0.01, f * 0.82)); });
       },
-      hits: () => books.map((_, i) => [0.1 + 0.045 * i, 'thud']),
+      hits: () => books.map((_, i) => [0.02 + 0.045 * i, 'thud']),
     },
     lamps: {
       group: T.g, radius: 8, cam: move(V(0.6, 4.0, 12.8), V(0, 2.3, 0), V(-0.2, 3.7, 12.0), V(0, 2.35, 0)),
