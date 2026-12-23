@@ -93,26 +93,31 @@ export function buildArrows({ M, teller }) {
   const metal = (color, o) => std(color, { roughness: 0.35, metalness: 0.6, envMapIntensity: 3, emissive: color, emissiveIntensity: 0.04, side: THREE.DoubleSide, ...o });
   const steel = metal('#aeb6bf'), dark = metal('#6d747c', { roughness: 0.5 }), ringM = metal('#8b929b');
   const table = bigTable(M, { power: 520 }), props = {};
-  const show = (name, t) => { for (const [k, p] of Object.entries(props)) p.visible = k === name; table.lights.spot.intensity = name === 'guess' ? 230 : 520; table.update(t); };
+  const show = (name, t) => { for (const [k, p] of Object.entries(props)) p.visible = k === name; table.lights.spot.intensity = name === 'guess' ? 230 : name === 'plate' ? 300 : 520; table.update(t); };
   const set = (name) => (props[name] = group(table.g));
 
-  // ---- the riddle: six arrows upright, numbered; five end in a notch for the string, the fourth in a point
+  // ---- the riddle: six arrows upright, numbered; five end in a notch for the string, the fourth is plain and round
   const bone = std('#a3987b', { roughness: 0.8 }), gs = set('guess'), ODD = 3;
   const row = [broadhead, (s, d, p) => whistlehead(s, bone, p), bodkin, bodkin, fanhead, (s, d, p) => firehead(s, M, p).g].map((make, i) => {
     const g = group(gs, (i - 2.5) * 0.9 - (i ? 0 : 0.1), 3.35, 0); g.scale.setScalar(0.62); make(steel, dark, g); shaft(M, g, 4.3); fletching(M, g, -3.7);
-    if (i === ODD) mesh(new THREE.ConeGeometry(0.15, 0.75, 14).rotateX(Math.PI).translate(0, -4.67, 0), M.wood, g);
+    if (i === ODD) { mesh(cylGeo(0.15, 0.11, 0.4, 14).translate(0, -4.5, 0), M.wood, g); mesh(new THREE.SphereGeometry(0.11, 14, 10), M.wood, g, 0, -4.7, 0); }
     else { mesh(cylGeo(0.17, 0.17, 0.35, 14).translate(0, -4.4, 0), M.clothRed, g); for (const x of [-1, 1]) mesh(boxGeo(0.11, 0.45, 0.24), M.clothRed, g, x * 0.13, -4.75, 0); }
     return g;
   });
   const br = set('broad'), b1 = group(br, 0, 1.6, 0);
   broadhead(steel, dark, b1); shaft(M, b1);
   // a bale of straw it goes into, and which comes up with it
-  const bale = group(br), BH = 2.75; mesh(boxGeo(2.7, BH, 1.9, 2), M.hay, bale, 0, BH / 2, 0); for (const x of [-0.75, 0.75]) mesh(boxGeo(0.07, BH + 0.05, 1.96), M.trunk, bale, x, BH / 2, 0);
-  for (let i = 0; i < 70; i++) { const s = mesh(cylGeo(0.016, 0.016, 0.7, 5).rotateZ(Math.PI / 2), M.hay, bale, 2.3 * (rand01('bale', i) - 0.5), rand01('bale', i, 'f') < 0.5 ? BH + 0.01 : 0.15 + (BH - 0.3) * rand01('bale', i, 'y'), 0.97 - (rand01('bale', i, 'f') < 0.5 ? 1.9 * rand01('bale', i, 'z') : 0)); s.rotation.y = (rand01('bale', i, 'f') < 0.5 ? 1.2 : 0.2) * (rand01('bale', i, 'r') - 0.5); s.rotation.z = 0.5 * (rand01('bale', i, 'q') - 0.5); }
+  const bale = group(br), BH = 2.75, WX = 1.1, W0 = 0.16, W1 = 2.4; // cut open in front (WX, W0..W1), so that the barbs are seen inside
+  mesh(boxGeo(3, BH, 0.8, 2), M.hay, bale, 0, BH / 2, -0.55); for (const x of [-1, 1]) mesh(boxGeo(1.5 - WX, BH, 0.4), M.hay, bale, x * (1.5 + WX) / 2, BH / 2, 0.05);
+  mesh(boxGeo(2 * WX, W0, 0.4), M.hay, bale, 0, W0 / 2, 0.05); mesh(boxGeo(2 * WX, BH - W1, 0.4), M.hay, bale, 0, (BH + W1) / 2, 0.05);
+  mesh(boxGeo(2 * WX, W1 - W0, 0.02), std('#b08436', { roughness: 1 }), bale, 0, (W0 + W1) / 2, -0.13);
+  for (const x of [-1.3, 1.3]) mesh(boxGeo(0.07, BH + 0.05, 1.28), M.trunk, bale, x, BH / 2, -0.35);
+  for (let i = 0; i < 150; i++) { const s = mesh(cylGeo(0.016, 0.016, 0.6, 5).rotateZ(Math.PI / 2), M.hay, bale, 1.55 * (rand01('inside', i) - 0.5), W0 + 0.05 + (W1 - W0 - 0.1) * rand01('inside', i, 'y'), -0.1); s.rotation.z = 1.2 * (rand01('inside', i, 'q') - 0.5); }
+  for (let i = 0; i < 70; i++) { if (rand01('bale', i, 'f') >= 0.5) continue; /* none across the opening */ const s = mesh(cylGeo(0.016, 0.016, 0.7, 5).rotateZ(Math.PI / 2), M.hay, bale, 2.3 * (rand01('bale', i) - 0.5), rand01('bale', i, 'f') < 0.5 ? BH + 0.01 : 0.15 + (BH - 0.3) * rand01('bale', i, 'y'), 0.25 - 1.15 * rand01('bale', i, 'z')); s.rotation.y = (rand01('bale', i, 'f') < 0.5 ? 1.2 : 0.2) * (rand01('bale', i, 'r') - 0.5); s.rotation.z = 0.5 * (rand01('bale', i, 'q') - 0.5); }
   const chaff = burst(br, { at: V(0, BH, 0.2), n: 26, color: '#d9b45c', size: 0.05, speed: 2.4, g: 5, life: 0.9, key: 'chaff' });
 
   // ---- the mail: rings linked row by row, a padded coat behind; the arrow comes from our side
-  const flight = (parent) => { const g = group(parent), h = bodkin(steel, dark, g); shaft(M, h, 9); g.rotation.x = -Math.PI / 2; return g; }; // point toward -z, the socket's foot at the origin
+  const flight = (parent, l = 9) => { const g = group(parent), h = bodkin(steel, dark, g), f = group(shaft(M, h, l)); f.scale.set(0.6, 1, 0.6); fletching(M, f, 0.2 - l); g.rotation.x = -Math.PI / 2; return g; }; // point toward -z, the socket's foot at the origin
   const ml = set('mail'), RX = 0.46, RY = 0.4, C = 11, ROWS = 15, rings = [], hit = [5, 7];
   const ringGeo = new THREE.TorusGeometry(0.34, 0.055, 8, 22), im = new THREE.InstancedMesh(ringGeo, ringM, C * ROWS);
   im.castShadow = im.receiveShadow = true;
@@ -151,9 +156,9 @@ export function buildArrows({ M, teller }) {
   mesh(new THREE.SphereGeometry(0.33, 20, 14).scale(1, 0.5, 1), M.woodDark, chest, 0, 2.08, 0);
   mesh(cylGeo(0.12, 0.14, 2.4, 10), M.woodDark, pl, 0, 0.6, -0.6);
   mesh(cylGeo(0.7, 0.8, 0.16, 20), M.woodDark, pl, 0, 0.08, -0.6);
-  const pa = flight(pl), P0 = skinAt(0.56, 0.14).add(V(0, 2.75, -0.38)), sparks2 = burst(pl, { at: P0, n: 42, dir: V(1, 0.45, 0.5), spread: 0.55, speed: 5, g: 5, life: 1.0, size: 0.05, key: 'plate' });
+  const pa = flight(pl, 5), GO = V(0.86, 0, -0.5), P0 = skinAt(0.56, 0.14).add(V(0, 2.75, -0.38)), sparks2 = burst(pl, { at: P0, n: 42, dir: V(1, 0.45, 0.5), spread: 0.55, speed: 5, g: 5, life: 1.0, size: 0.05, key: 'plate' });
   // the point runs along the steel from P0 to the side of the chest, and leaves its scratch
-  const skid = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => skinAt(0.56 + 0.05 * (i / 11), 0.14 + 0.72 * (i / 11), 0.012).add(V(0, 2.75, -0.4)))), scratch = mesh(new THREE.TubeGeometry(skid, 40, 0.02, 5), new THREE.MeshBasicMaterial({ color: '#3d434a' }), pl);
+  const skid = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => skinAt(0.56 + 0.03 * (i / 11), 0.14 + 0.5 * (i / 11), 0.02).add(V(0, 2.75, -0.4)))), scratch = mesh(new THREE.TubeGeometry(skid, 40, 0.02, 5), new THREE.MeshBasicMaterial({ color: '#3d434a' }), pl);
   scratch.castShadow = false;
 
   // ---- the string: an enemy's bow, and the wide head that comes past its wood
@@ -183,11 +188,14 @@ export function buildArrows({ M, teller }) {
   // ---- no nock: a ring on the string holds the pointed tail
   const nk = set('nock'), NB = bow(M, group(nk, -0.45, 3.0, 0)), EB = bow({ ...M, wood: M.woodDark, clothRed: M.clothBlue }, group(nk, -0.45, 3.0, 0)), /* the enemy's: dark wood, a blue grip */ ring = mesh(new THREE.TorusGeometry(0.15, 0.04, 10, 24).rotateY(Math.PI / 2), std('#c79a3a', { roughness: 0.35, metalness: 0.6, emissive: '#c79a3a', emissiveIntensity: 0.1 }), nk);
   const na = group(nk), nb = group(na, -1.7, 0, 0); // the arrow lies along -x, its tail at the origin
-  mesh(cylGeo(0.075, 0.075, 3.1, 14).rotateZ(Math.PI / 2), M.wood, nb, -0.1, 0, 0);
-  mesh(new THREE.ConeGeometry(0.075, 0.4, 14).rotateZ(-Math.PI / 2), M.wood, nb, 1.63, 0, 0);
+  mesh(cylGeo(0.075, 0.075, 3.25, 14).rotateZ(Math.PI / 2), M.wood, nb, -0.02, 0, 0);
+  mesh(cylGeo(0.055, 0.075, 0.18, 14).rotateZ(-Math.PI / 2), M.wood, nb, 1.69, 0, 0); mesh(new THREE.SphereGeometry(0.055, 12, 8), M.wood, nb, 1.78, 0, 0); // a plain round end
   mesh(new THREE.ConeGeometry(0.13, 0.75, 4).rotateZ(Math.PI / 2), steel, nb, -1.95, 0, 0);
   const pale = std('#9d9482', { roughness: 1 });
   for (let k = 0; k < 3; k++) { const s = new THREE.Shape(); s.moveTo(1.2, 0.06); s.lineTo(1.3, 0.36); s.quadraticCurveTo(0.7, 0.36, 0.2, 0.06); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }), k ? pale : M.clothRed, nb).rotation.x = (k * 2 * Math.PI) / 3; }
+  // a common arrow beside it, to compare: the same feathers, a red fork for the string
+  const nn = group(nk), nf = nb.clone(); nf.children[1].visible = nf.children[2].visible = false; nn.add(nf);
+  mesh(cylGeo(0.09, 0.09, 0.12, 14).rotateZ(Math.PI / 2), M.clothRed, nn, -0.07, 0, 0); for (const y of [-1, 1]) mesh(boxGeo(0.24, 0.05, 0.13), M.clothRed, nn, 0.1, y * 0.065, 0);
 
   // ---- in flight: we ride beside the whistle, the wood runs past
   const air = new THREE.Group(), belt = [0, 1].map(() => { const g = wood(M, { r: 30, tufts: 0, key: 'belt', trees: Array.from({ length: 34 }, (_, i) => [i * 4.7 - 80 + 3 * rand01('belt', i), -20 - 26 * rand01('belt', i, 'z'), 7 + 5 * rand01('belt', i, 'h'), i % 3 ? 'oak' : 'fir']) }); air.add(g); return g; });
@@ -227,16 +235,16 @@ export function buildArrows({ M, teller }) {
       },
     },
     broad: {
-      group: table.g, radius: 8, cam: move(V(1.6, 4.0, 9.6), V(0, 2.7, 0), V(0.2, 3.4, 7.6), V(0, 2.75, 0)),
-      update(t, u, line, d) { // shown, turned over, down into the straw; then three pulls, and the whole bale comes up with it
+      group: table.g, radius: 8, cam: move(V(1.6, 4.0, 9.6), V(0, 2.7, 0), V(0.5, 3.0, 8.3), V(0, 2.45, 0)),
+      update(t, u, line, d) { // shown, turned over, down into the straw; then three pulls: the barbs catch under the straw, and the whole bale comes up with them
         show('broad', t);
-        const over = ramp(u, 0.36, 0.48), down = span(u, 0.52, 0.565), lift = [0.74, 0.82, 0.9].reduce((a, x, i) => a + (0.3 + 0.14 * i) * during(u, x, x + 0.055, 0.025), 0), a = Math.PI * over;
-        const c = V(0, lerp(lerp(2.9, 4.1, over), 1.45, down * down) + lift, 0); // the middle of the head
+        const over = ramp(u, 0.36, 0.48), down = span(u, 0.52, 0.565), pull = [0.74, 0.82, 0.9].reduce((a, x, i) => a + (0.36 + 0.14 * i) * during(u, x, x + 0.055, 0.025), 0), lift = Math.max(0, pull - 0.1), a = Math.PI * over;
+        const c = V(0, lerp(lerp(2.9, 4.1, over), 1.5, down * down) + pull, 0); // the middle of the head
         b1.rotation.set(0, (0.5 * Math.sin(t * 1.1) - 0.1) * (1 - over), a); b1.position.copy(c).sub(V(0, 1.3, 0).applyAxisAngle(V(0, 0, 1), a));
         bale.position.set(5.5 * (1 - ramp(u, 0.34, 0.48)), lift, 0); bale.rotation.z = 0.12 * lift * Math.sin(t * 9);
         chaff.at((u - 0.56) * d);
       },
-      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', () => V(0.9, 3.15 + bale.position.y, 0.6), 0.72, 1, { kind: 'bad' })],
+      notes: [note('Sharp edges', V(0.55, 3.5, 0.1), 0.18, 0.36), note('Barbs hold it in', () => V(0.85, 2.3 + b1.position.y - 2.8, 0.1), 0.7, 1, { kind: 'bad' })],
       hits: () => [[0.56, 'straw'], [0.8, 'thud'], [0.88, 'thud'], [0.96, 'thud']],
     },
     mail: {
@@ -266,13 +274,13 @@ export function buildArrows({ M, teller }) {
       hits: () => [[0.44, 'chisel']],
     },
     plate: {
-      group: table.g, radius: 8, cam: move(V(-3.0, 3.9, 9.4), V(0.2, 2.6, 0), V(-2.2, 3.5, 8.0), V(0.4, 2.6, 0)),
+      group: table.g, radius: 8, cam: move(V(0.6, 3.9, 10.2), V(0.1, 2.6, 0), V(1.0, 3.6, 9.2), V(0.35, 2.65, 0)),
       update(t, u, line, d) {
         show('plate', t);
         const at = 0.4, off = span(u, at, 1), foot = pa.children[0];
-        // straight in until the point touches; then the point runs along the steel and the arrow turns aside
-        const run = span(off, 0, 0.42), along = skid.getTangentAt(run), dir = V(0, 0, -1).lerp(along, 0.32 * ramp(run, 0, 0.35)).normalize(); /* the point follows the steel round, the shaft turns after it */
-        const tip = u < at ? skid.getPointAt(0).add(V(0, 0, lerp(4.2, 0, span(u, 0, at)))) : skid.getPointAt(run).addScaledVector(dir, 15 * Math.max(0, off - 0.42)).add(V(0.7 * ramp(off, 0.36, 0.5), 0, 0));
+        // from the left, aslant, until the point touches; then it runs on along the steel, past the side, and flies on the way it came
+        const run = span(off, 0, 0.32), dir = GO.clone().add(V(0, 0.12 * ramp(off, 0.05, 0.5), 0)).normalize();
+        const tip = u < at ? skid.getPointAt(0).addScaledVector(dir, -6 * (1 - span(u, 0, at))) : skid.getPointAt(run).addScaledVector(dir, 16 * Math.pow(Math.max(0, off - 0.32), 1.15)).add(V(0, 0, 0.7 * ramp(off, 0.2, 0.5))); /* thrown a little off the steel */
         pa.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
         pa.position.copy(tip).addScaledVector(dir, -2.9);
         foot.rotation.y = t * 2 * off;
@@ -324,7 +332,7 @@ export function buildArrows({ M, teller }) {
         const b = ramp(u, go, go + 0.12);
         burn.at(t, b); smoke.at(t, b);
       },
-      notes: [note('Bag of powder', () => onHead(V(-0.3, 1.1, 0.3)), (l) => l.word('bag') - 0.01, (l) => l.word('and') - 0.01), note('Slow fuse', () => onHead(V(0.65, 0.3, 0.34)), (l) => l.word('slow') - 0.01, (l) => l.word('lands') - 0.05, { down: true })],
+      notes: [note('Bag of powder', () => onHead(V(-0.3, 1.1, 0.3)), (l) => l.word('bag') - 0.01, (l) => l.word('and') - 0.01), note('Slow fuse', () => spark.position.clone().add(V(-0.05, 0.22, 0)), (l) => l.word('slow') - 0.01, (l) => l.word('lands') - 0.05)],
       hits: (l) => [[l.word('lands'), 'thud'], [l.word('burns'), 'splash']],
     },
     reveal: { // the row of the riddle again, with its numbers: number 4 comes out of it, and stays
@@ -343,14 +351,15 @@ export function buildArrows({ M, teller }) {
           NB.pose(1 + 0.22 * draw * (shot > 0 ? 0 : 1), px - X, 0);
           ring.visible = true; ring.position.set(px, 3, 0);
           na.visible = shot < 1; const off = 1 - inn; na.position.set(px + 0.17 + 1.55 * off - 1.3 * Math.sin(Math.PI * inn) - 9 * shot, 3 + (0.05 * Math.sin(t * 2) - 0.45) * off, 4.2 * off); na.rotation.z = 0; // its tail first near us, then into the ring
+          nn.visible = off > 0.02; nn.position.set(px + 1.72 - 6 * ramp(u, ri - 0.14, ri - 0.03), 3.5 + 0.05 * Math.sin(t * 2 + 1), 4.2);
         } else { // on their string there is no ring: the tail slips off it, and the arrow falls
           const inn = ramp(u, b + 0.02, sl - 0.06), slip = ramp(u, sl, sl + 0.05), fall = span(u, sl + 0.04, sl + 0.12);
           EB.pose(1, 0.08 * inn * (1 - slip), 0);
-          ring.visible = false; na.visible = true;
+          ring.visible = nn.visible = false; na.visible = true;
           na.position.set(X + 0.02 - 1.1 * (1 - inn) + 0.5 * slip, lerp(3, 0.12, fall * fall), 0.24 * slip + 0.5 * fall); na.rotation.z = -0.35 * slip * (1 - ease(fall * fall));
         }
       },
-      notes: [note('No notch', () => na.position.clone().add(V(-0.1, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.08), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
+      notes: [note('Other arrows: a notch', () => nn.position.clone().add(V(0.05, 0.12, 0.1)), 0.02, (l) => l.word('ring') - 0.14), note('No notch', () => na.position.clone().add(V(0.05, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.12), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
       hits: (line) => [[line(1) - 0.06, 'axe'], [line.word('slips') + 0.12, 'thud']],
     },
     guess: {
@@ -363,21 +372,21 @@ export function buildArrows({ M, teller }) {
       group: shop.g, radius: 4, name: tag, cam: move(V(0.25, 1.55, 4.1), V(0, 1.12, 0), V(0.3, 1.5, 3.6), V(0.05, 1.14, 0), 40),
       update(t, u) {
         // thrown by hand it goes nowhere; the goose looks after it
-        const wind = ramp(u, 0.06, 0.24), go = ramp(u, 0.26, 0.34), k = span(u, 0.31, 0.52), shrug = ramp(u, 0.56, 0.7);
+        const wind = ramp(u, 0.06, 0.24), go = ramp(u, 0.26, 0.34), k = span(u, 0.31, 0.47), hop = span(u, 0.47, 0.57), shrug = ramp(u, 0.56, 0.7);
         P.root.position.set(0, 0, 0);
         talk(P, t, { r: V(lerp(0.36, 0.42, wind), lerp(lerp(1.1, 1.62, wind), 1.3, go), lerp(lerp(0.44, 0.02, wind), 0.52, go) - 0.06 * shrug), l: V(-0.4 - 0.08 * shrug, lerp(1.0, 1.28, shrug), 0.42), turn: 0.25 * (wind - go) });
         hA.visible = true; hB.visible = false;
         if (k <= 0) { hold(hA, 'r', 0); hA.rotation.set(0, -0.55, 0.22); }
-        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.42 * Math.sin(Math.PI * k), lerp(0.6, 0.78, k) + 0.35 * Math.sin(Math.PI * k)); hA.rotation.set(0, lerp(-0.55, -0.35, k), -2 * Math.PI * k + 0.22 * (1 - k)); /* it turns over in the air */ }
+        else { hA.position.set(lerp(0.42, 0.46, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.16 * Math.sin(Math.PI * k) + 0.05 * Math.sin(Math.PI * hop), lerp(0.6, 0.82, k)); hA.rotation.set(0, lerp(-0.55, -0.35, k), lerp(0.22, 0, k) - 0.55 * Math.sin(Math.PI * k) * k + 0.08 * Math.sin(Math.PI * hop)); /* its nose drops at once, it flops on the table and hops */ }
       },
-      hits: () => [[0.5, 'chisel']],
+      hits: () => [[0.47, 'chisel']],
     },
     end: {
       group: shop.g, radius: 4, name: null, cam: near,
       update(t) {
         P.root.position.set(0, 0, 0);
         talk(P, t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22) });
-        hA.visible = true; hB.visible = false; hA.position.set(0.3, shop.counter + 0.02, 0.78); hA.rotation.set(0, -0.35, 0); // where it fell
+        hA.visible = true; hB.visible = false; hA.position.set(0.46, shop.counter + 0.02, 0.82); hA.rotation.set(0, -0.35, 0); // where it fell
       },
     },
   };
