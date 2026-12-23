@@ -16,8 +16,18 @@ import { buildMill } from './mill.js';
 import { buildFalcon } from './falcon.js';
 import { buildStairs } from './stairs.js';
 import { buildSleep } from './sleep.js';
+import { buildToilet } from './toilet.js';
+import { buildWoodpecker } from './woodpecker.js';
+import { buildHoney } from './honey.js';
+import { buildCrane } from './crane.js';
+import { buildChest } from './chest.js';
+import { buildOil } from './oil.js';
+import { buildHelm } from './helm.js';
+import { buildTrebuchet } from './trebuchet.js';
+import { buildMail } from './mail.js';
+import { buildMoat } from './moat.js';
 
-export const BUILD = { coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep };
+export const BUILD = { coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep, moat: buildMoat, mail: buildMail, trebuchet: buildTrebuchet, helm: buildHelm, oil: buildOil, chest: buildChest, honey: buildHoney, crane: buildCrane, toilet: buildToilet, woodpecker: buildWoodpecker };
 const FPS = 30;
 
 /**
