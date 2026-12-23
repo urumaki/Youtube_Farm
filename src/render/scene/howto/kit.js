@@ -158,7 +158,7 @@ export function streams(parent, { path, lanes, n = 6, len = 0.09, width = 0.03, 
 }
 
 /** A few bright specks thrown from `at` after `t0` (sparks, crumbs): call at(t). */
-export function burst(parent, { at, n = 24, color = '#ffd27a', size = 0.05, speed = 3, dir = V(0, 1, 0), spread = 1, g = 6, life = 0.7, key = 'burst', geo = null }) {
+export function burst(parent, { at, n = 24, color = '#ffd27a', size = 0.05, speed = 3, dir = V(0, 1, 0), spread = 1, g = 6, life = 0.7, key = 'burst', geo = null, loose = false }) { // loose: thrown out, soon slowed by the air, each turning its own way (feathers)
   const ms = Array.from({ length: n }, (_, i) => {
     const r = (k) => rand01(key, i, k) * 2 - 1;
     const m = mesh(geo || new THREE.TetrahedronGeometry(size * (0.6 + 0.8 * rand01(key, i, 's'))), new THREE.MeshBasicMaterial({ color, side: geo ? THREE.DoubleSide : THREE.FrontSide }), parent);
@@ -166,7 +166,8 @@ export function burst(parent, { at, n = 24, color = '#ffd27a', size = 0.05, spee
     m.userData.v = dir.clone().add(V(r('x'), r('y'), r('z')).multiplyScalar(spread)).normalize().multiplyScalar(speed * (0.4 + 0.6 * rand01(key, i, 'v')));
     return m;
   });
-  return { at(t) { ms.forEach((m) => { m.visible = t > 0 && t < life; if (!m.visible) return; m.position.copy(at).addScaledVector(m.userData.v, t).add(V(0, -g * t * t / 2, 0)); m.scale.setScalar(1 - t / life); m.rotation.set(t * 9, t * 7, 0); }); } };
+  return { at(t) { ms.forEach((m) => { m.visible = t > 0 && t < life; if (!m.visible) return; if (loose) { const i = ms.indexOf(m), q = (k) => rand01(key, i, k) * 6.28; m.position.copy(at).addScaledVector(m.userData.v, (1 - Math.exp(-3.5 * t)) / 1.6).add(V(0.12 * Math.sin(t * 5 + q('p')), -g * t * t / 2, 0)); m.scale.setScalar(Math.min(1, 2 * (1 - t / life)) * (0.6 + 0.6 * rand01(key, i, 's'))); m.rotation.set(q('a') + 3 * Math.sin(t * 4 + q('p')), q('b') + t * 4, q('c') + 2 * t); return; }
+    m.position.copy(at).addScaledVector(m.userData.v, t).add(V(0, -g * t * t / 2, 0)); m.scale.setScalar(1 - t / life); m.rotation.set(t * 9, t * 7, 0); }); } };
 }
 
 /** Trees, bushes and grass on level ground, out to the haze. trees: [[x, z, height, 'fir' | 'oak'], ...]; tufts scattered round the origin within `r`. */
