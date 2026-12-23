@@ -125,7 +125,7 @@ export function buildSleep({ M, teller }) {
   const PILLOWS = { pos: V(0.55, 2.2, 2.35), look: V(-1.4, 1.02, -0.75) }, SITTING = { pos: V(1.2, 2.2, 3.7), look: V(-1.1, 1.22, -0.5) }; // near the two faces; and far enough for two who sit up
   const between = (p, q, k) => ({ pos: p.pos.clone().lerp(q.pos, k), look: p.look.clone().lerp(q.look, k), fov: 48 });
   return {
-    ask: { flash: { of: 'wake', at: (l) => l.word('woke'), before: 0.1 } },
+    ask: { flash: { of: 'wake', at: (l) => l.word('woke'), before: 1.25 } },
     teller: { ...S1, name: tag, cam: near, update(t, u) { in_('street'); folk(false); dark((i) => (i % 5 === 3 ? 0 : i === 4 ? ramp(u, 0.6, 0.66) : i === 5 ? ramp(u, 0.74, 0.8) : 1)); const k = ramp(u, 0.55, 0.66); const go = span(u, 0, 0.5); /* he comes up the street, stops, and the lantern shows the windows */ carry(t, lerp(-0.25, 0.45, go), lerp(-0.75, 1.0, go), lerp(0.38, 0.1, ramp(u, 0.42, 0.52)) - 0.35 * k, { walk: 1 - ramp(u, 0.44, 0.52), l: V(-0.42, lerp(1.05, 1.35, k), 0.38) }); } },
     first: {
       ...R1, cam(u) { const w = this.line.word('went'); return between({ pos: V(1.4, 2.25, 4.0), look: V(-1.04, 1.0, -0.5) }, PILLOWS, ramp(u, w, w + 0.3)); },
@@ -157,9 +157,9 @@ export function buildSleep({ M, teller }) {
         this.indoor = out ? 0 : 1; this.deep = out ? 1 : 0;
         if (out) { // a knock, the door opens, a friend stands in the light
           in_('street'); P.root.visible = lan.visible = bl.visible = false; ll.intensity = 0;
-          dark((i) => (i === 4 || i === 5 ? 1 : i % 3 ? 0 : 1));
+          dark((i) => (i === 4 || i === 5 ? 1 : i % 3 ? 0 : 1)); wl[0].intensity = 0.15; /* the friend stands right at this window's lamp */
           const op = ramp(u, CUT + 0.14, CUT + 0.22), kn = u < CUT + 0.085 ? 0.05 * Math.max(0, Math.sin(t * 20)) : 0, hi = ramp(u, CUT + 0.22, CUT + 0.29), aside = ramp(u, CUT + 0.085, CUT + 0.145); /* out of the way before the door swings */
-          leaf.visible = true; leaf.rotation.y = -1.9 * op; hall.visible = true; hallL.intensity = 0.65 * op;
+          leaf.visible = true; leaf.rotation.y = -1.9 * op; hall.visible = true; hallL.intensity = 0.55 * op;
           // the friend steps to the right of the door, so that both are seen
           up(N1, DX + lerp(0.3, 0.98, aside), FZ + lerp(0.85, 1.15, aside), Math.PI + 0.85 * aside, { r: V(lerp(0.12, 0.36, op), lerp(1.3, 0.82, op), lerp(0.5 + kn, 0.15, op)), l: V(-0.4, lerp(0.8, 1.5 + 0.06 * Math.sin(t * 9), hi), 0.2) }); up(N2, DX, FZ + lerp(0.28, 0.36, ramp(op, 0.5, 1)), 0.45 * hi, { r: V(0.36, 0.85, 0.2), l: V(-0.4, lerp(0.85, 1.5 + 0.06 * Math.sin(t * 9 + 1), hi), 0.25) }); N2.root.visible = op > 0.5; // already inside, uncovered by the leaf
           return;
@@ -178,9 +178,9 @@ export function buildSleep({ M, teller }) {
       hits: (l) => { const [, fed, out] = cuts(l); return [[out + 0.03, 'chisel'], [out + 0.07, 'chisel'], [fed + 0.42 * (out - fed), 'thud']]; },
     },
     second: {
-      ...R1, cam: bedCam,
+      ...R1, cam: (u) => between(bedCam(u), PILLOWS, ramp(u, 0.3, 0.58)), // near the two faces as they lie down
       update(t, u) { in_('room'); const s = 1 - ramp(u, 0.32, 0.5), out = ramp(u, 0.19, 0.24); light(t, { a: 'night', to: 'dawn', k: ramp(u, 0.6, 0.95), cand: 1 - out, fire: 0.5 * (1 - ramp(u, 0.5, 0.8)) }); setCover(t, 0, 0); inBed(A, 0.36, s, t); toCandle(s, during(u, 0.08, 0.32, 0.08)); inBed(B, -0.36, 1 - ramp(u, 0.06, 0.26), t); },
-      notes: [note('Second sleep', V(BX - 0.5, 1.12, BZ + 0.5), 0.4, 0.98, { free: true, kind: 'good' })],
+      notes: [note('Second sleep', V(BX - 0.75, 1.42, BZ - 0.2), 0.46, 0.98, { free: true, kind: 'good' })],
     },
     debate: {
       group: T.g, radius: 8, cam: move(V(0.8, 5.0, 11.8), V(0, 2.5, 0), V(-0.2, 4.4, 10.6), V(0, 2.7, 0)),
