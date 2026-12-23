@@ -210,6 +210,14 @@ export function rod(parent, mat, r = 0.03, seg = 8) {
   return { m, set(a, b) { d.copy(b).sub(a); const l = Math.max(1e-4, d.length()); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, l, 1); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.multiplyScalar(1 / l)); return m; } };
 }
 
+/** A hand as large as the thing it holds: a mitten of a fist, and a sleeve that goes out of the picture along `to`. */
+export function bigFist(M, color, parent, at, to, side = 1) {
+  const g = group(parent, at.x, at.y, at.z), dir = to.clone().normalize(), up = V(0, 1, 0), skinM = M.skin, sl = std(color, { roughness: 0.9 });
+  mesh(new THREE.SphereGeometry(0.44, 24, 18).scale(1, 0.85, 1), skinM, g); mesh(new THREE.SphereGeometry(0.17, 14, 10).scale(1, 1.6, 1), skinM, g, side * -0.3, -0.18, 0.2);
+  const c = mesh(cylGeo(0.95, 0.42, 9, 18), sl, g); c.castShadow = false; c.position.copy(dir).multiplyScalar(4.8); c.quaternion.setFromUnitVectors(up, dir); const k = mesh(cylGeo(0.47, 0.47, 0.18, 18), M.clothIvory, g); k.position.copy(dir).multiplyScalar(0.38); k.quaternion.setFromUnitVectors(up, dir);
+  return g;
+}
+
 /** The teller in their workshop: its shots (`shot`), the last one (`end`: a wave), where a hand is (`hand`), the counter's top (`top`). */
 export function tellerSet(M, teller, { dress = null, tagY = 2.12 } = {}) {
   const shop = workshop(M, { dress }), P = makeTeller(M, teller);

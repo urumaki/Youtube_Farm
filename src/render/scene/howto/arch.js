@@ -54,10 +54,10 @@ export function buildArch({ M, teller }) {
   // where the ten stones end when the middle is open: [stone, x, layer], in the order they fall
   const PILE = [[4, -0.76, 0], [6, 0.76, 0], [3, -0.02, 0], [7, 0.72, 1], [2, -0.72, 1], [8, 0.02, 1], [1, -0.4, 2], [9, 0.4, 2], [0, -0.42, 3], [10, 0.38, 3]];
   // the frame stands on four wedges; knocked out, it comes down by their height, goes back and away behind the left pier
-  const LIFT = 0.13, chocks = (parent) => [-1, 1].flatMap((s) => [-0.42, 0.42].map((z) => { const m = mesh(boxGeo(0.34, LIFT, 0.22), M.wood, parent, s * (RI - 0.18), LIFT / 2, z); m.userData.p = m.position.clone(); return m; })), w0 = chocks(a0.g), w4 = chocks(a4.g);
+  const LIFT = 0.24, chocks = (parent) => [-1, 1].flatMap((s) => [-0.42, 0.42].map((z) => { const m = mesh(boxGeo(0.34, LIFT, 0.22), M.wood, parent, s * (RI - 0.18), LIFT / 2, z); m.userData.p = m.position.clone(); return m; })), w0 = chocks(a0.g), w4 = chocks(a4.g);
   const take = (A, ch, u, { knock, away, gone, sink }) => {
     const out = span(u, away, gone), d = LIFT * (1 - ramp(u, knock, knock + 0.02));
-    A.frame.position.set(-9 * Math.pow(span(out, 0.4, 1), 1.5), FOOT + d, -2.4 * ramp(out, 0, 0.5)); A.frame.visible = out < 1;
+    A.frame.position.set(-9 * Math.pow(span(out, 0.55, 1), 1.5), FOOT + d, -2.4 * ramp(out, 0, 0.7)); A.frame.visible = out < 1;
     ch.forEach((m, i) => { const f = span(u, knock, knock + 0.1), p = m.userData.p; m.position.set(p.x * (1 - 0.35 * f), p.y + 0.5 * Math.sin(Math.PI * f), p.z + (0.9 + 0.35 * (i % 3)) * f); m.rotation.set(0, 1.7 * f * (i % 2 ? 1 : -1), Math.PI * f); });
     // the joints are open by a finger until the wood is gone; then the crown sinks and they close
     const s = ramp(u, sink, sink + 0.07), jolt = during(u, sink, sink + 0.14, 0.02);
@@ -68,11 +68,11 @@ export function buildArch({ M, teller }) {
   const Ap = makeTeller(M, { job: 'apprentice', level: 0 }), apC = Ap.tunic.color.clone(), DUST = new THREE.Color('#b5a98f'); T.g.add(Ap.root); { const cap = std('#5e4128', { roughness: 0.95 }); Ap.hat.traverse((o) => { if (o.isMesh) o.material = cap; }); }
   mesh(cylGeo(0.022, 0.026, 0.42, 8), M.wood, mallet, 0, 0.1, 0); mesh(cylGeo(0.09, 0.1, 0.22, 12).rotateX(Math.PI / 2), M.wood, mallet, 0, 0.34, 0);
   const show = (name, t) => { T.show(name, t); torches.forEach((f) => f.at(t, 1)); Mn.root.visible = Ap.root.visible = mallet.visible = false; };
-  const mason = (t, u, keys, { fear = 0, glad = 0, knock = 0, ready = 0, shake = 0, hop = 0, tool = false, who: W = Mn } = {}) => {
+  const mason = (t, u, keys, { fear = 0, glad = 0, knock = 0, ready = 0, shake = 0, hop = 0, tool = false, push = 0, who: W = Mn } = {}) => {
     let i = keys.findIndex((k) => k[0] > u); if (i < 0) i = keys.length; const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)], k = ramp(u, a[0], Math.max(a[0] + 1e-3, b[0])), d = Math.hypot(b[1] - a[1], b[2] - a[2]), go = d > 0.1 ? 4 * k * (1 - k) : 0;
     W.root.visible = true; mallet.visible = tool; W.root.position.set(lerp(a[1], b[1], k) + 0.01 * shake * Math.sin(t * 50), hop, lerp(a[2], b[2], k)); W.root.rotation.set(0, lerp(a[3], b[3], k), 0);
     // arms: resting, the mallet low at the wedge, over the head in fear, up in the air when it stands
-    const arm = (s) => V(s * 0.36, 0.85, 0.16).lerp(V(s * 0.3, s > 0 ? lerp(1.15, 0.42, knock) : 0.75, s > 0 ? lerp(0.35, 0.55, knock) : 0.4), ready).lerp(V(s * 0.17, 1.66, 0.12), fear).lerp(V(s * 0.52, 1.72 + 0.05 * Math.sin(t * 9), 0.1), glad);
+    const arm = (s) => V(s * 0.36, 0.85, 0.16).lerp(V(s * 0.3, s > 0 ? lerp(1.15, 0.42, knock) : 0.75, s > 0 ? lerp(0.35, 0.55, knock) : 0.4), ready).lerp(V(s * 0.3, 1.2, 0.56), push).lerp(V(s * 0.17, 1.66, 0.12), fear).lerp(V(s * 0.52, 1.72 + 0.05 * Math.sin(t * 9), 0.1), glad);
     talk(W, t, { r: arm(1), l: arm(-1), lean: 0.55 * ready * (0.6 + 0.4 * knock) + 0.35 * fear, on: 0.4 });
     W.body.position.y = 0.61 - 0.17 * fear - 0.08 * ready; legIK(W, [[-0.1, 0.2 * go * Math.sin(k * d * 7)], [0.1, -0.2 * go * Math.sin(k * d * 7)]]);
     talk(W, t, { r: arm(1), l: arm(-1), lean: 0.55 * ready * (0.6 + 0.4 * knock) + 0.35 * fear, on: 0.4 });
@@ -100,7 +100,7 @@ export function buildArch({ M, teller }) {
     for (const [x, y, w] of [[-1.7, 0.25, 0.8], [-1.05, 0.22, 0.5], [-1.6, 0.68, 0.6]]) b.add('stone', boxGeo(w, y > 0.5 ? 0.36 : 0.5, 0.5), x, y, Z + 0.45);
     b.add('wood', cylGeo(0.09, 0.09, 0.2, 10), -0.55, 1.0, Z + 0.5); b.add('stoneDark', boxGeo(0.6, 0.9, 0.5), -0.55, 0.45, Z + 0.5);
   } });
-  const toy = arch(S.g); toy.g.scale.setScalar(0.105); toy.g.position.set(-0.36, S.top, 0.78);
+  const toy = arch(S.g); toy.g.scale.setScalar(0.13); toy.g.position.set(-0.37, S.top, 0.76); const stand = (y = 0.61) => { S.P.body.position.y = y; legIK(S.P, [[-0.1, 0], [0.1, 0]]); };
 
   const down = pointer(wd, arrowM, 0.95); down.rotation.z = -Math.PI / 2; const sides = [-1, 1].map((s) => { const p = pointer(wd, good, 0.95); p.rotation.z = s < 0 ? 0 : Math.PI; return p; });
   const wide = move(V(0.9, 4.2, 13.6), V(0, 2.4, 0), V(-0.3, 3.7, 12.2), V(0, 2.45, 0));
@@ -116,9 +116,10 @@ export function buildArch({ M, teller }) {
     },
     teller: S.shot({
       update(t, u) {
-        const p = ramp(u, 0.15, 0.32);
-        rest(toy);
-        talk(S.P, t, { r: V(lerp(0.36, 0.3, p), lerp(1.0, 1.24, p) + 0.02 * Math.sin(t * 6) * p, lerp(0.42, 0.58, p)) });
+        // a hand goes round the little arch, from one foot over the top to the other
+        const p = ramp(u, 0.1, 0.24), a = Math.PI * (0.9 - 0.75 * ramp(u, 0.45, 0.85) + 0.03 * Math.sin(t * 5));
+        rest(toy); S.P.root.position.set(0, 0, 0); stand();
+        talk(S.P, t, { r: V(0.36, 1.0, 0.42), l: V(-0.36, 1.0, 0.42).lerp(V(-0.37 + 0.29 * Math.cos(a), S.top + 0.3 + 0.32 * Math.sin(a), 0.66), p), turn: -0.2 * p });
       },
     }),
     frame: { // the wood comes down between the piers, then the stones from both feet up; the middle stays open
@@ -153,7 +154,7 @@ export function buildArch({ M, teller }) {
       update(t, u, line, d) {
         show('early', t);
         const go = line.word('took'), off = line.word('away'), fall = off + 0.35 / d, last = fall + 1.25 / d;
-        const out = span(u, go, off + 0.02); a2.frame.position.set(-9 * Math.pow(span(out, 0.3, 1), 1.5), FOOT, -2.4 * ramp(out, 0, 0.45)); a2.frame.visible = out < 1;
+        const out = span(u, go, off + 0.02), fz = -2.4 * ramp(out, 0, 0.75), held = Math.max(0.2, 1.08 + fz); a2.frame.position.set(-9 * Math.pow(span(out, 0.6, 1), 1.5), FOOT, fz); a2.frame.visible = out < 1;
         PILE.forEach(([i, x, y], n) => {
           const m = a2.stones[i], al = mid(i), r = (RI + RO) / 2, side = x > 0 ? 1 : -1, f = span((u - fall) * d, 0.07 * n, 0.07 * n + 0.62), hop = 0.1 * Math.sin(Math.PI * span((u - fall) * d, 0.07 * n + 0.62, 0.07 * n + 0.8)), q = f * f;
           const phi = ((side > 0 ? 0 : Math.PI) - al + side * Math.PI / (2 * N) * 0.9 + 0.12 * (rand01('pile', i) - 0.5)) * f, cx = lerp(r * Math.cos(al), x, Math.min(1, f * 1.4)), cy = lerp(FOOT + r * Math.sin(al), 0.25 + 0.47 * y, q) + hop;
@@ -163,7 +164,7 @@ export function buildArch({ M, teller }) {
         dust5.at(t, 1.5 * during(u, fall + 0.25 / d, 1.4, 0.06));
         const boom = ramp(u, fall + 0.3 / d, fall + 0.5 / d);
         Ap.tunic.color.copy(apC).lerp(DUST, 0.8 * ramp(u, fall + 0.5 / d, last));
-        mason(t, u, [[0, 0.9, 1.3, -0.2], [go - 0.12, 0.9, 1.3, -0.5], [go, 0, 1.25, -1.1], [off, -0.1, 1.3, 0.1], [1, -0.1, 1.3, 0.1]], { who: Ap, glad: during(u, off - 0.03, fall + 0.3 / d, 0.05), fear: boom, hop: 0.07 * Math.abs(Math.sin(t * 8)) * (1 - ramp(u, go - 0.15, go)) + 0.22 * Math.sin(Math.PI * span(u, fall + 0.3 / d, fall + 0.62 / d)), shake: during(u, fall + 0.3 / d, 1.2, 0.05) });
+        mason(t, u, [[0, 0.9, 1.3, -0.2], [go - 0.14, 0.9, 1.3, -0.5], [go - 0.02, 0, 1.08, -Math.PI], ...(u > go - 0.02 && held > 0.2 ? [[u, 0, held, -Math.PI], [1, 0, held, -Math.PI]] : [[go + 0.6 * (off + 0.02 - go), 0, 0.2, -Math.PI], [off + 0.04, -0.1, 1.3, 0], [1, -0.1, 1.3, 0.1]])], { who: Ap, push: during(u, go - 0.05, go + 0.62 * (off + 0.02 - go), 0.03), glad: during(u, off - 0.03, fall + 0.3 / d, 0.05), fear: boom, hop: 0.07 * Math.abs(Math.sin(t * 8)) * (1 - ramp(u, go - 0.15, go)) + 0.22 * Math.sin(Math.PI * span(u, fall + 0.3 / d, fall + 0.62 / d)), shake: during(u, fall + 0.3 / d, 1.2, 0.05) });
       },
       notes: [note('One is missing', V(0, FOOT + RO + 0.05, 0.4), (l) => l.word('missing') - 0.06, (l) => l.word('took'), { kind: 'bad' })],
       hits: (l, d) => { const f = l.word('away') + 0.35 / d; return [[l.word('took'), 'thud'], [f + 0.62 / d, 'ram'], [f + 0.85 / d, 'thud'], [f + 1.1 / d, 'thud'], [f + 1.3 / d, 'chisel']].map(([x, k]) => [Math.min(0.99, x), k]); },
@@ -187,9 +188,9 @@ export function buildArch({ M, teller }) {
       update(t, u, line) {
         show('strike', t);
         const k1 = line.word('take'), k2 = line.word('wood'), sink = line.word('settles') + 0.03, up = line.word('stands');
-        take(a4, w4, u, { knock: k2, away: k2 + 0.02, gone: k2 + 0.26, sink }); dust.at(t, during(u, sink - 0.03, sink + 0.34, 0.04));
+        const s0 = k2 + 0.06, s1 = Math.max(s0 + 0.08, sink - 0.05), held = Math.max(0.2, 1.08 - 2.4 * ramp(span(u, s0, s1), 0, 0.7)); take(a4, w4, u, { knock: k2, away: s0, gone: s1, sink }); dust.at(t, during(u, sink - 0.03, sink + 0.34, 0.04));
         const hit = (k) => Math.max(0, 1 - Math.abs(u - k) / 0.035);
-        mason(t, u, [[0, -0.2, 1.3, -1.0], [k1 - 0.1, -0.45, 1.15, -2.2], [k2 + 0.02, -0.45, 1.15, -2.2], [k2 + 0.1, 0, 0.25, -1.2], [k2 + 0.13, 0, 0.25, 0]], { knock: Math.max(hit(k1), hit(k2)), ready: during(u, k1 - 0.1, k2 + 0.05, 0.05), fear: during(u, sink - 0.06, up, 0.05), glad: ramp(u, up, up + 0.1), shake: during(u, sink, sink + 0.12, 0.02), tool: u < k2 + 0.06 });
+        mason(t, u, [[0, -0.2, 1.3, -1.0], [k1 - 0.1, -0.45, 1.15, -2.2], [k2 + 0.02, -0.45, 1.15, -2.2], [s0, 0, 1.08, -Math.PI], ...(u > s0 && held > 0.2 ? [[u, 0, held, -Math.PI], [1, 0, held, -Math.PI]] : [[s0 + 0.55 * (s1 - s0), 0, 0.2, -Math.PI], [s1, 0, 0.25, 0]])], { push: during(u, s0 - 0.02, s0 + 0.6 * (s1 - s0), 0.02), knock: Math.max(hit(k1), hit(k2)), ready: during(u, k1 - 0.1, k2 + 0.05, 0.05), fear: during(u, sink - 0.06, up, 0.05), glad: ramp(u, up, up + 0.1), shake: during(u, sink, sink + 0.12, 0.02), tool: u < k2 + 0.06 });
       },
       notes: [note('No wood, no glue', V(0, FOOT + RO + 0.55, 0.2), (l) => l.word('stands') + 0.02, 1, { kind: 'good', free: true })],
       hits: (l) => [[l.word('take'), 'chisel'], [l.word('wood'), 'thud'], [l.word('settles') + 0.04, 'ram']],
@@ -211,15 +212,17 @@ export function buildArch({ M, teller }) {
       notes: [note('It pushes out', V(0, FOOT + 0.35, 0.2), (l) => l.word('out') - 0.03, (l) => l.word('walls') - 0.03, { kind: 'bad', free: true }), note('A thick wall', V(-RO - 0.35, 3.15, 0.5), (l) => l.word('walls') + 0.02, (l) => l.word('push') - 0.02), note('A stone arm', V(RO + 0.85, 3.75, 0.5), (l) => l.word('arm') + 0.02, (l) => l.word('push') - 0.02), note('They push back', V(0, FOOT + 0.35, 0.2), (l) => l.word('push'), 1, { kind: 'good', free: true })],
       hits: (l) => [[l.word('walls') + 0.03, 'ram'], [l.word('arm') + 0.03, 'ram']],
     },
-    joke: S.shot({
+    joke: S.shot({ // in front of the counter, so that the knees show
+      cam: move(V(1.5, 1.25, 6.2), V(0.1, 0.95, 0.6), V(1.3, 1.2, 5.5), V(0.1, 0.9, 0.6), 40),
       update(t, u) {
         // down to look at the little arch, and the knees do not want to come up again
-        const down = ramp(u, 0.2, 0.42), stuck = u > 0.5 ? 0.05 * Math.abs(Math.sin((u - 0.5) * 26)) * (1 - ramp(u, 0.86, 1)) : 0;
+        const down = ramp(u, 0.12, 0.34), stuck = u > 0.48 ? 0.07 * Math.abs(Math.sin((u - 0.48) * 20)) : 0, y = 0.61 - 0.24 * down + stuck;
         rest(toy);
-        S.P.root.position.set(0, -0.3 * down + stuck, 0);
-        talk(S.P, t, { lean: 0.22 * down, r: V(0.42, 1.27 - 0.03 * stuck, 0.44).add(V(0, 0.02, 0)), l: V(-lerp(0.34, 0.3, down), lerp(0.99, 0.98 + 0.3, down), lerp(0.42, -0.12, down)) });
+        S.P.root.position.set(0.15, 0, 1.45); S.P.root.rotation.y = 0.35;
+        const pose = { lean: 0.5 * down, r: V(0.36, 1.0, 0.2).lerp(V(0.17, 0.62 + stuck, 0.36), down), l: V(-0.36, 1.0, 0.2).lerp(V(-0.17, 0.62 + stuck, 0.36), down), turn: 0.12 * Math.sin(t * 9) * (stuck > 0.02 ? 1 : 0) };
+        talk(S.P, t, pose); stand(y); talk(S.P, t, pose);
       },
     }),
-    end: S.end(() => rest(toy)),
+    end: S.end(() => { rest(toy); stand(); }),
   };
 }

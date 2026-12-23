@@ -271,8 +271,8 @@ export function buildArrows({ M, teller }) {
         show('plate', t);
         const at = 0.4, off = span(u, at, 1), foot = pa.children[0];
         // straight in until the point touches; then the point runs along the steel and the arrow turns aside
-        const run = span(off, 0, 0.42), dir = V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -0.1 * ease(run)).add(V(0, 0.05 * ease(run), 0)).normalize();
-        const tip = u < at ? skid.getPointAt(0).add(V(0, 0, lerp(4.2, 0, span(u, 0, at)))) : skid.getPointAt(run).add(V(0.7, 0.12, -0.7).multiplyScalar(8 * Math.max(0, off - 0.42)));
+        const run = span(off, 0, 0.42), along = skid.getTangentAt(run), dir = V(0, 0, -1).lerp(along, 0.32 * ramp(run, 0, 0.35)).normalize(); /* the point follows the steel round, the shaft turns after it */
+        const tip = u < at ? skid.getPointAt(0).add(V(0, 0, lerp(4.2, 0, span(u, 0, at)))) : skid.getPointAt(run).addScaledVector(dir, 15 * Math.max(0, off - 0.42)).add(V(0.7 * ramp(off, 0.36, 0.5), 0, 0));
         pa.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
         pa.position.copy(tip).addScaledVector(dir, -2.9);
         foot.rotation.y = t * 2 * off;
@@ -310,12 +310,12 @@ export function buildArrows({ M, teller }) {
       notes: [note('Holes', () => V(0.25, AY + 0.5, 0.3), 0.08, 0.4), note('Attack!', () => V(0.6, AY + 2.4, 0), 0.68, 1, { kind: 'bad', free: true })],
     },
     fire: {
-      group: table.g, radius: 8, cam: move(V(0.9, 5.4, 12.0), V(0.9, 2.6, 0), V(0.1, 4.4, 9.8), V(0.4, 2.5, 0)),
+      group: table.g, radius: 8, cam: move(V(1.5, 5.4, 12.6), V(1.2, 3.1, 0), V(0.1, 4.4, 9.8), V(0.4, 2.5, 0)),
       update(t, u, line, d) { // shown in the air first, its bag and its fuse each on its word; it lands on "lands", the bag goes off on "burns"
         show('fire', t);
         const at = line.word('lands'), go = line.word('burns'), k = Math.pow(span(u, at - 0.05, at), 1.4), back = ramp(u, at - 0.16, at - 0.06), dir = V(-Math.sin(2.3), Math.cos(2.3), 0), rest = V(0.1, 2.25, 0.2).addScaledVector(dir, -2.1);
         const shake = u > at ? 0.04 * Math.exp(-(u - at) * 40) * Math.sin((u - at) * 300) : 0;
-        fa.position.copy(rest).addScaledVector(dir, -(0.85 + 0.07 * Math.sin(t * 1.7) + 0.7 * back) * (1 - k)); fa.rotation.z = shake;
+        fa.position.copy(rest).addScaledVector(dir, -(1.65 + 0.07 * Math.sin(t * 1.7) + 0.15 * back) * (1 - k)); fa.rotation.z = shake;
         const f = span(u, 0.04, go), lit = u < go, puff = span(u, go, go + 0.03);
         FH.bag.visible = puff < 1; FH.bag.scale.setScalar(1 + 0.5 * puff); flash.at((u - go) * d);
         fa.updateWorldMatrix(true, true);
@@ -327,13 +327,15 @@ export function buildArrows({ M, teller }) {
       notes: [note('Bag of powder', () => onHead(V(-0.3, 1.1, 0.3)), (l) => l.word('bag') - 0.01, (l) => l.word('and') - 0.01), note('Slow fuse', () => onHead(V(0.65, 0.3, 0.34)), (l) => l.word('slow') - 0.01, (l) => l.word('lands') - 0.05, { down: true })],
       hits: (l) => [[l.word('lands'), 'thud'], [l.word('burns'), 'splash']],
     },
+    reveal: { // the row of the riddle again, with its numbers: number 4 comes out of it, and stays
+      group: table.g, radius: 9, cam: move(V(0.4, 3.6, 15.6), V(0, 2.75, 0), V(0.4, 3.3, 12.0), V(0.3, 2.9, 0)),
+      update(t, u, line) { show('guess', t); const k = ramp(u, line.word('this') - 0.04, line.word('this') + 0.07); row.forEach((g, i) => { const it = i === ODD; g.rotation.y = 0.35 * Math.sin(t * 1.3 + i * 0.4) * (it ? 1 - k : 1) + (it ? 2 * Math.PI * k : 0); g.position.set((i - 2.5) * 0.9 - (i ? 0 : 0.1), 3.35 + (it ? 0.35 : -1.1) * k, it ? 1.4 * k : -0.6 * k); }); },
+      notes: [...row.map((g, i) => note(String(i + 1), V((i - 2.5) * 0.9 - (i ? 0 : 0.1), 5.15, 0), 0, (l) => l.word('this') - 0.04, { free: true })), note('It was number 4', V(0.4, 5.7, 1.4), (l) => l.word('this') + 0.02, 1, { kind: 'good', free: true })],
+      hits: (l) => [[l.word('this'), 'chisel']],
+    },
     nock: {
-      group: table.g, radius: 8, cam(u) { const l = this.line, h = l.word('has') - 0.02; return u < h ? move(V(0.4, 3.6, 15.0), V(0, 2.9, 0), V(0.4, 3.3, 11.5), V(0.4, 3.0, 0))(u / h) : u < l(1) ? move(V(1.0, 3.5, 9.4), V(0.1, 3.0, 0), V(0.3, 3.4, 10.2), V(0, 3.0, 0))((u - h) / (l(1) - h)) : move(V(-3.4, 3.7, 10.2), V(-0.1, 2.7, 0), V(-2.6, 3.4, 9.6), V(0, 2.5, 0))((u - l(1)) / (1 - l(1))); },
+      group: table.g, radius: 8, cam(u) { const l = this.line; return u < l(1) ? move(V(1.0, 3.5, 9.4), V(0.1, 3.0, 0), V(0.3, 3.4, 10.2), V(0, 3.0, 0))(u / l(1)) : move(V(-3.4, 3.7, 10.2), V(-0.1, 2.7, 0), V(-2.6, 3.4, 9.6), V(0, 2.5, 0))((u - l(1)) / (1 - l(1))); },
       update(t, u, line) {
-        if (u < line.word('has') - 0.02) { // the row of the riddle again: number 4 comes out of it
-          show('guess', t); const k = ramp(u, line.word('this') - 0.04, line.word('this') + 0.05); row.forEach((g, i) => { const it = i === ODD; g.rotation.y = 0.35 * Math.sin(t * 1.3 + i * 0.4); g.position.set((i - 2.5) * 0.9 - (i ? 0 : 0.1), 3.35 + (it ? 0.35 : -1.1) * k, it ? 1.4 * k : -0.6 * k); });
-          return;
-        }
         show('nock', t); NB.g.visible = u < line(1); EB.g.visible = !NB.g.visible;
         const b = line(1), mine = u < b, X = -0.45, ri = line.word('ring'), sl = line.word('slips');
         if (mine) { // the pointed tail goes into the ring; drawn, and gone
@@ -348,7 +350,7 @@ export function buildArrows({ M, teller }) {
           na.position.set(X + 0.02 - 1.1 * (1 - inn) + 0.5 * slip, lerp(3, 0.12, fall * fall), 0.24 * slip + 0.5 * fall); na.rotation.z = -0.35 * slip * (1 - ease(fall * fall));
         }
       },
-      notes: [note('It was number 4', V(0.4, 5.6, 1.4), (l) => l.word('this') + 0.02, (l) => l.word('has') - 0.02, { kind: 'good', free: true }), note('No notch', () => na.position.clone().add(V(-0.1, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.08), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
+      notes: [note('No notch', () => na.position.clone().add(V(-0.1, 0.12, 0.1)), (l) => l.word('no'), (l) => l.word('ring') - 0.08), note('A ring on my string', () => ring.position.clone().add(V(0, 0.15, 0.1)), (l) => l.word('ring') - 0.02, (l) => l(1) - 0.05), note('Their string: no ring', V(-0.4, 3.4, 0.1), (l) => l.word('slips'), 1, { kind: 'bad' })],
       hits: (line) => [[line(1) - 0.06, 'axe'], [line.word('slips') + 0.12, 'thud']],
     },
     guess: {
@@ -365,8 +367,8 @@ export function buildArrows({ M, teller }) {
         P.root.position.set(0, 0, 0);
         talk(P, t, { r: V(lerp(0.36, 0.42, wind), lerp(lerp(1.1, 1.62, wind), 1.3, go), lerp(lerp(0.44, 0.02, wind), 0.52, go) - 0.06 * shrug), l: V(-0.4 - 0.08 * shrug, lerp(1.0, 1.28, shrug), 0.42), turn: 0.25 * (wind - go) });
         hA.visible = true; hB.visible = false;
-        if (k <= 0) { hold(hA, 'r', 0); hA.rotation.set(0, -Math.PI / 2, 0.1); }
-        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.42 * Math.sin(Math.PI * k), lerp(0.6, 0.78, k) + 0.35 * Math.sin(Math.PI * k)); hA.rotation.set(0, lerp(-Math.PI / 2, -0.35, k), 2 * Math.PI * (1 - k)); /* it turns over in the air */ }
+        if (k <= 0) { hold(hA, 'r', 0); hA.rotation.set(0, -0.55, 0.22); }
+        else { hA.position.set(lerp(0.42, 0.3, k), lerp(1.36, shop.counter + 0.02, k * k) + 0.42 * Math.sin(Math.PI * k), lerp(0.6, 0.78, k) + 0.35 * Math.sin(Math.PI * k)); hA.rotation.set(0, lerp(-0.55, -0.35, k), -2 * Math.PI * k + 0.22 * (1 - k)); /* it turns over in the air */ }
       },
       hits: () => [[0.5, 'chisel']],
     },

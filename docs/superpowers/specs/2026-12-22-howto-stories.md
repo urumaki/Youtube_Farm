@@ -58,7 +58,7 @@ Sources: Roger Ekirch, more than 500 references to a first sleep, what people di
 - `early` (1.3) My apprentice was in a hurry. One stone was missing, and he took the wood away.
 - `key` (0.6) That stone goes in the middle: the keystone. Now the ring is closed.
 - `strike` (1) Then comes the scary part. We take the wood away. It settles a little, and it stands.
-- `push` (0.7) But the weight still pushes, down and out, at both feet. So we need thick walls, or a stone arm outside to push back.
+- `push` (0.7) But the weight still pushes, down and out, on both sides. So we need thick walls, or a stone arm outside to push back.
 - `joke` (1.4) Its own weight holds it together. I wish my knees worked like that.
 
 Sources: [Arch](https://www.wikipedia.org/wiki/Arch), [Flying buttress](https://www.wikipedia.org/wiki/Arc-boutant), [Construction techniques](https://www.encyclopedia.com/humanities/culture-magazines/construction-techniques).

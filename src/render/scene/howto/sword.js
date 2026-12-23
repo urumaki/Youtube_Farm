@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { boxGeo, cylGeo, Builder } from '../kit.js';
 import { rand01 } from '../../../sim/prng.js';
-import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, blaze, puffs, burst, lamps, makeTeller, talk, note } from './kit.js';
+import { V, lerp, clamp01, ease, span, ramp, during, mesh, group, std, move, tableSet, tellerSet, blaze, puffs, burst, lamps, makeTeller, talk, note, bigFist } from './kit.js';
+import { JOBS } from '../../../sim/tiers.js';
 
 const LEN = 4.6; // the blade, from the guard to the point
 /** The blade along +y, its guard's end at the origin: `n` pieces, so that it can bend, break and glow piece by piece. */
@@ -46,6 +47,7 @@ function heat(m, k) {
 export function buildSword({ M, teller }) {
   const steelM = (o) => std('#8d959e', { roughness: 0.32, metalness: 0.6, envMapIntensity: 3, side: THREE.DoubleSide, flatShading: true, ...o });
   const T = tableSet(M, { power: 420 }), brass = steelM({ color: '#b98a3a' });
+  const sleeve = JOBS[teller.job].color;
   const row = (n) => Array.from({ length: n }, () => steelM());
 
   // ---- the barrel of water; the sword comes down into it, point first
@@ -60,6 +62,7 @@ export function buildSword({ M, teller }) {
   const mkQuench = (name, key) => {
     const s = T.set(name), B = barrel(s), mats = row(14), S = blade(s, mats, { hilt: { metal: brass, grip: M.clothRed } });
     S.g.rotation.x = Math.PI; // point down
+    bigFist(M, sleeve, S.g, V(0, -0.68, 0), V(0.9, -0.6, 0.35), 1);
     const st = puffs(s, { at: V(0, 2.9, 0), n: 26, r: 0.8, size: 0.75, rise: 4.6, opacity: 0.42, speed: 0.6, key }), glow = new THREE.PointLight('#ff7a2e', 0, 0, 2);
     s.add(glow);
     const drops = burst(s, { at: V(0, 2.95, 0), n: 40, color: '#dff2fa', size: 0.07, speed: 5, dir: V(0, 1, 0.2), spread: 0.7, g: 9, life: 1.0, key });
@@ -78,9 +81,9 @@ export function buildSword({ M, teller }) {
   // ---- a bar of iron in the charcoal, cut open: black specks go into its skin
   const cb = T.set('carbon'), coals = [], coalGeo = new THREE.IcosahedronGeometry(0.42, 0), coalM = std('#1b1715', { roughness: 0.95, flatShading: true }), emberM = std('#3a0f06', { roughness: 0.9, emissive: '#ff4a12', emissiveIntensity: 1.1, flatShading: true });
   for (let i = 0; i < 90; i++) { const r = (k) => rand01('coal', i, k), m = mesh(coalGeo, i % 4 === 1 ? emberM : coalM, cb, (r('x') * 2 - 1) * 3.4, 0.15 + 0.62 * r('y') * (r('z') < 0.62 ? 1 : 0.4), -2.6 + 4.6 * r('z')); m.scale.setScalar(0.7 + 0.7 * r('s')); m.rotation.set(i, i * 2, 0); coals.push(m); }
-  const bar = group(cb, 0, 2.15, 0.25), skinM = std('#8a4a2c', { roughness: 0.5, emissive: '#ff4d14', emissiveIntensity: 0.34 }), coreM = std('#c9764a', { roughness: 0.5, emissive: '#ff6a24', emissiveIntensity: 0.38 });
-  bar.rotation.set(0.32, -0.42, 0);
-  mesh(boxGeo(2.6, 1.7, 3.4), skinM, bar, 0, 0, -1.7);
+  const bar = group(cb, 0, 2.15, 0.25), skinM = std('#5a3427', { roughness: 0.6, emissive: '#ff3a0c', emissiveIntensity: 0.26 }), coreM = std('#8a5a48', { roughness: 0.6, emissive: '#ff4a14', emissiveIntensity: 0.22 });
+  bar.rotation.set(0.12, -0.62, 0);
+  mesh(boxGeo(2.6, 1.7, 9), skinM, bar, 0, 0, -4.5);
   const core = mesh(new THREE.PlaneGeometry(2.6, 1.7), coreM, bar, 0, 0, 0.004), rims = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([x, y]) => ({ x, y, m: mesh(new THREE.PlaneGeometry(1, 1), std('#3b3f45', { roughness: 0.4, metalness: 0.5, envMapIntensity: 2 }), bar, 0, 0, 0.01) }));
   core.receiveShadow = false;
   const specks = Array.from({ length: 70 }, (_, i) => { const m = mesh(new THREE.IcosahedronGeometry(0.055, 0), new THREE.MeshBasicMaterial({ color: '#0d0b0a' }), bar); m.castShadow = false; const side = i % 4, f = rand01('speck', i) * 2 - 1; return { m, i, a: side < 2 ? V(f * 1.25, side ? -1.6 : 1.6, 0.08) : V(side === 2 ? 2.0 : -2.0, f * 0.8, 0.08), b: side < 2 ? V(f * 1.2, (side ? -1 : 1) * (0.6 + 0.2 * rand01('speck', i, 'd')), 0.05) : V((side === 2 ? 1 : -1) * (1.05 + 0.2 * rand01('speck', i, 'd')), f * 0.75, 0.05) }; });
@@ -108,7 +111,7 @@ export function buildSword({ M, teller }) {
   // ---- hard as glass: the hammer comes down on the blade laid across two blocks
   const bt = T.set('brittle'), bmats = row(16), BB = blade(bt, bmats), ham = group(bt);
   for (const x of [-1.75, 1.75]) mesh(boxGeo(0.75, 1.5, 1.6), M.stone, bt, x, 0.75, 0);
-  mesh(boxGeo(0.95, 0.75, 0.75), M.iron, ham, 0, 0.37, 0); mesh(cylGeo(0.13, 0.15, 4.2, 12).rotateX(Math.PI / 2), M.wood, ham, 0, 0.4, 2.2);
+  mesh(boxGeo(0.95, 0.75, 0.75), M.iron, ham, 0, 0.37, 0); mesh(cylGeo(0.13, 0.15, 4.2, 12).rotateX(Math.PI / 2), M.wood, ham, 0, 0.4, 2.2); bigFist(M, sleeve, ham, V(0, 0.4, 3.1), V(0.75, 0.25, 1), 1);
   const FLAT = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)));
   const shards = burst(bt, { at: V(0, 1.7, 0.1), n: 46, color: '#dfe6ee', size: 0.11, speed: 5.5, dir: V(0, 1, 0.5), spread: 1.1, g: 7, life: 1.3, key: 'shards' });
 
@@ -141,8 +144,8 @@ export function buildSword({ M, teller }) {
         const up = ramp(u, 0.05, 0.25);
         forge.at(t); lay(); thumb.visible = false; soot.at(t, 0);
         talk(S.P, t, { r: V(lerp(0.3, 0.22, up), lerp(1.24, 1.32, up), 0.5), l: V(-lerp(0.34, 0.3, up), lerp(1.0, 1.16, up), 0.46) });
-        small.g.position.copy(S.hand('r', V(0, 0, 0.05))); small.g.rotation.set(0, 0, 0.95 - 0.1 * Math.sin(t * 1.3)); // held by the grip, the blade across the chest
-        small.g.position.add(V(-0.09, 0.07, 0.03));
+        small.g.position.copy(S.hand('r', V(0, 0, 0.05))); small.g.rotation.set(0, 0, -0.42 - 0.06 * Math.sin(t * 1.3)); // held by the grip, the blade up beside the head
+        small.g.position.add(V(0.045, 0.1, 0.02));
       },
     }),
     carbon: {

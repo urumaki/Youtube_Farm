@@ -39,7 +39,7 @@ export function buildRock({ M, teller }) {
   const blocks = Array.from({ length: 20 }, (_, id) => {
     const mine = tris.filter((x) => x.id === id), n = mine.length * 3, cx = mine.reduce((q, x) => q + x.v[0][0] + x.v[1][0] + x.v[2][0], 0) / n, cy = mine.reduce((q, x) => q + x.v[0][1] + x.v[1][1] + x.v[2][1], 0) / n, pos = [], tone = [];
     for (const { v, tone: k } of mine) for (const q of v) { pos.push(q[0] - cx, q[1] - cy, q[2]); tone.push([k, 0, heart(q[0], q[1])]); }
-    for (const e of sides.values()) { const my = e.filter((x) => x.id === id); if (my.length !== 1) continue; const { a, b: c } = my[0], A = [a[0] - cx, a[1] - cy], C = [c[0] - cx, c[1] - cy], B = 0.82; for (const q of [[...A, a[2]], [C[0] * B, C[1] * B, -DEEP], [...C, c[2]], [...A, a[2]], [A[0] * B, A[1] * B, -DEEP], [C[0] * B, C[1] * B, -DEEP]]) { pos.push(...q); tone.push([0.9 + 0.2 * rand01('fs', pos.length), 1, heart(a[0], a[1])]); } }
+    for (const e of sides.values()) { const my = e.filter((x) => x.id === id); if (my.length !== 1) continue; const { a, b: c } = my[0], A = [a[0] - cx, a[1] - cy], C = [c[0] - cx, c[1] - cy], B = 0.82; const mid = (o, P) => { const j = (k) => rand01('side', id, Math.round(o[0] * 500), Math.round(o[1] * 500), k), q = 0.8 + 0.34 * j('r'); return [P[0] * q, P[1] * q, lerp(o[2], -DEEP, 0.3 + 0.4 * j('z'))]; }, F0 = [...A, a[2]], G0 = [...C, c[2]], F1 = mid(a, A), G1 = mid(c, C), F2 = [A[0] * B, A[1] * B, -DEEP], G2 = [C[0] * B, C[1] * B, -DEEP]; for (const q of [F0, G1, G0, F0, F1, G1, F1, G2, G1, F1, F2, G2]) { pos.push(...q); tone.push([0.9 + 0.2 * rand01('fs', pos.length), 1, heart(a[0], a[1])]); } }
     for (const { v } of mine) for (const q of [v[0], v[2], v[1]]) { pos.push((q[0] - cx) * 0.82, (q[1] - cy) * 0.82, -DEEP); tone.push([1, 1, 0]); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3)); geo.computeVertexNormals();
     const o = mesh(geo, stone, face, cx, cy, 0); o.frustumCulled = false;
@@ -56,10 +56,10 @@ export function buildRock({ M, teller }) {
   const REST = { 0: [0.55, 0.27, 0.98, [1.5, 0.05, 0.12], 0.66], 1: [-0.12, 0.3, 0.62, [1.1, 0.4, -0.5], 0.5], 2: [-0.32, 0.34, 1.0, [1.9, -0.5, 0.4], 0.6], 3: [1.4, 0.32, 0.66, [1.3, -0.4, 0.5], 0.52], 4: [0.95, 0.78, 0.86, [1.8, 0.6, 0.3], 0.62] };
   /** run: how far the cracks have run (0..1); open: how wide; swell: the hot middle comes forward; glow: the cracks' own; soot, wet: darker; fall: piece -> seconds since it came loose. */
   const setFace = (t, { run = 0, open = 0, swell = 0, glow = 0, soot = 0, wet = 0, fall = null, tidy = false }) => {
-    const col = new THREE.Color(), s = blocks.map((_, i) => (fall && REST[i] ? fall(i) : -1));
+    const col = new THREE.Color(), s = blocks.map((_, i) => (fall && REST[i] ? fall(i) : -1)), part = (i) => swell * (0.35 + 1.3 * (blocks[i]?.r ?? 0.5)); // each part swells its own way
     blocks.forEach((k, i) => {
       const P0 = k.geo.attributes.position, C = k.geo.attributes.color, e = open * k.near;
-      k.tone.forEach(([tn, in_, h], q) => { P0.array[q * 3 + 2] = k.z0[q] + swell * h; col.copy(in_ ? FRESH : TONE).multiplyScalar(tn * (in_ ? 1 : (1 - 0.6 * soot * Math.min(1, h * 1.3)) * (1 - 0.25 * wet * h))); C.array[q * 3] = col.r; C.array[q * 3 + 1] = col.g; C.array[q * 3 + 2] = col.b; });
+      k.tone.forEach(([tn, in_, h], q) => { P0.array[q * 3 + 2] = k.z0[q] + part(i) * h; col.copy(in_ ? FRESH : TONE).multiplyScalar(tn * (in_ ? 1 : (1 - 0.6 * soot * Math.min(1, h * 1.3)) * (1 - 0.25 * wet * h))); C.array[q * 3] = col.r; C.array[q * 3 + 1] = col.g; C.array[q * 3 + 2] = col.b; });
       P0.needsUpdate = C.needsUpdate = true;
       k.o.visible = true; k.o.position.set(k.c[0] * (1 + 0.012 * e), k.c[1], 0.12 * e * k.r); k.o.scale.set(1 - 0.08 * e, 1 - 0.08 * e, 1); k.o.rotation.set(0.05 * e * (k.r - 0.5), 0.06 * e * (0.5 - k.r), 0);
       if (s[i] > 0) { const [x, y, z, w, T] = REST[i], f = Math.min(1, s[i] / T), q = f * f; k.o.visible = !(tidy && f >= 1); k.o.position.set(lerp(k.c[0], x, f), lerp(k.c[1], y, q), z * Math.pow(f, 0.7)); k.o.rotation.set(w[0] * q, w[1] * q, w[2] * q); k.o.scale.setScalar(0.92); }
@@ -67,7 +67,7 @@ export function buildRock({ M, teller }) {
     const n = Math.round(joints.length * run), W = 0.012 + 0.014 * run;
     crack.visible = n > 0; crack.geometry.setDrawRange(0, n * 6);
     joints.forEach(({ a, c, ids }, i) => {
-      const off = i >= n || s[ids[0]] > 0 || s[ids[1]] > 0, dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1, w = W * (1 - 0.55 * (i / joints.length)), nx = (-dy / l) * w, ny = (dx / l) * w, ex = (dx / l) * w * 0.7, ey = (dy / l) * w * 0.7, za = a[2] + 0.02 + swell * heart(a[0], a[1]), zc = c[2] + 0.02 + swell * heart(c[0], c[1]);
+      const off = i >= n || s[ids[0]] > 0 || s[ids[1]] > 0, dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1, w = W * (1 - 0.55 * (i / joints.length)), nx = (-dy / l) * w, ny = (dx / l) * w, ex = (dx / l) * w * 0.7, ey = (dy / l) * w * 0.7, sw = Math.max(part(ids[0]), part(ids[1])), za = a[2] + 0.02 + sw * heart(a[0], a[1]), zc = c[2] + 0.02 + sw * heart(c[0], c[1]);
       cp.set(off ? new Array(18).fill(0) : [a[0] - ex + nx, a[1] - ey + ny, za, a[0] - ex - nx, a[1] - ey - ny, za, c[0] + ex - nx, c[1] + ey - ny, zc, a[0] - ex + nx, a[1] - ey + ny, za, c[0] + ex - nx, c[1] + ey - ny, zc, c[0] + ex + nx, c[1] + ey + ny, zc], i * 18);
     });
     crack.geometry.attributes.position.needsUpdate = true;
@@ -96,14 +96,14 @@ export function buildRock({ M, teller }) {
   const { k: pick } = makePick(), { k: pick2, head: head2 } = makePick(), loose = mesh(headGeo, M.iron, g), crumb = mesh(new THREE.DodecahedronGeometry(0.075, 0), std('#a39a90', { roughness: 0.95, flatShading: true }), g);
   const bucket = group(g); mesh(cylGeo(0.17, 0.13, 0.28, 16, 4, true), M.wood, bucket).material = std('#8a6238', { side: THREE.DoubleSide }); mesh(new THREE.TorusGeometry(0.165, 0.014, 6, 24).rotateX(Math.PI / 2), M.iron, bucket, 0, 0.08, 0); mesh(cylGeo(0.13, 0.13, 0.02, 16), M.woodDark, bucket, 0, -0.13, 0);
   const water = Array.from({ length: 170 }, (_, i) => { const m = mesh(new THREE.SphereGeometry(0.011 + 0.018 * rand01('wat', i, 's') ** 2, 8, 6), std('#7fb4c9', { roughness: 0.08, transparent: true, opacity: 0.55, envMapIntensity: 3, emissive: '#6fa9bf', emissiveIntensity: 0.3 }), g); m.castShadow = false; return { m, a: rand01('wat', i) - 0.5, b: rand01('wat', i, 'b'), c: rand01('wat', i, 'c') }; });
-  const chipAt = V(0.1, 1.45, -2.0), chips = burst(g, { at: chipAt, n: 16, color: '#a39a90', size: 0.035, speed: 2.4, dir: V(0, 0.4, 1), spread: 0.9, g: 7, life: 0.7, key: 'chips' }), spark = burst(g, { at: V(0.1, 1.45, -1.95), n: 12, size: 0.018, speed: 3, dir: V(0, 0.5, 1), spread: 0.8, life: 0.4, key: 'pickspark' });
+  const chipAt = V(0.1, 1.45, -2.0), chips = burst(g, { at: chipAt, n: 16, color: '#a39a90', size: 0.035, speed: 2.4, dir: V(0, 0.4, 1), spread: 0.9, g: 7, life: 0.7, key: 'chips' }), sparkAt = V(0.1, 1.45, -1.95), spark = burst(g, { at: sparkAt, n: 12, size: 0.018, speed: 3, dir: V(0, 0.5, 1), spread: 0.8, life: 0.4, key: 'pickspark' });
   const L = lamps(g, V(1.1, 3.0, 2.6), V(0, 1.1, -1.8), { power: 62, fill: 7, angle: 0.9 });
   const lan = group(g, -1.75, 0, 0.1); mesh(cylGeo(0.2, 0.24, 0.6, 12), M.trunk, lan, 0, 0.3, 0); mesh(cylGeo(0.06, 0.07, 0.14, 10), M.iron, lan, 0, 0.67, 0); mesh(new THREE.SphereGeometry(0.035, 10, 8).scale(1, 1.8, 1), M.flame, lan, 0, 0.8, 0).castShadow = false;
   const ll = new THREE.PointLight('#ffb869', 5, 0, 2); ll.position.set(-1.4, 1.2, 0.5); g.add(ll);
 
   const HIPS = [P, ...Q, R].map((p) => p.body.position.y);
   /** Everything put away; each shot brings back what it needs. */
-  const clear = (t) => { for (const o of [R.root, pick2, loose, crumb, pile, pick, bucket, embers, torch, stack, ...carried, ...Q.map((q) => q.root)]) o.visible = false; head2.visible = true; [P, ...Q, R].forEach((p, i) => { p.body.position.y = HIPS[i]; p.body.rotation.set(0, 0, 0); walkLegs(p, 0, 0); }); face.position.z = -2.4; face.scale.set(1, 1, 1); pile.position.z = -1.45; smokeAt.z = -1.4; logs.forEach((m) => { m.visible = true; }); chipAt.set(0.1, 1.45, -2.0); black.at(t, 0); dust.at(t, 0); TF.at(t, 0); P.root.visible = true; P.root.rotation.set(0, 0, 0); F.at(t, 0); smoke.at(t, 0); steam.at(t, 0); chips.at(-1); spark.at(-1); water.forEach(({ m }) => { m.visible = false; }); setFace(t, {}); L.spot.intensity = 62; };
+  const clear = (t) => { for (const o of [R.root, pick2, loose, crumb, pile, pick, bucket, embers, torch, stack, ...carried, ...Q.map((q) => q.root)]) o.visible = false; head2.visible = true; [P, ...Q, R].forEach((p, i) => { p.body.position.y = HIPS[i]; p.body.rotation.set(0, 0, 0); walkLegs(p, 0, 0); }); face.position.z = -2.4; face.scale.set(1, 1, 1); pile.position.z = -1.45; smokeAt.z = -1.4; logs.forEach((m) => { m.visible = true; }); chipAt.set(0.1, 1.45, -2.0); sparkAt.set(0.1, 1.45, -1.95); black.at(t, 0); dust.at(t, 0); TF.at(t, 0); P.root.visible = true; P.root.rotation.set(0, 0, 0); F.at(t, 0); smoke.at(t, 0); steam.at(t, 0); chips.at(-1); spark.at(-1); water.forEach(({ m }) => { m.visible = false; }); setFace(t, {}); L.spot.intensity = 62; };
   // the pick swung by hands at `at` against the face behind: k 0 back .. 1 on the rock
   const swing = (p, k, tool = pick) => {
     p.body.rotation.set(lerp(-0.16, 0.3, k), 0.1, 0);
@@ -140,20 +140,20 @@ export function buildRock({ M, teller }) {
       hits: (l, d) => Array.from({ length: 5 }, (_, i) => [(0.35 + 0.85 * i) / d, 'anvil']).filter(([u]) => u < 0.97),
     },
     rival: { // blow after blow; one crumb falls; then the head flies off the handle
-      ...base, name: null, cam: move(V(1.6, 1.75, 1.5), V(0.05, 1.3, -1.5), V(1.5, 1.75, 1.35), V(0.22, 0.98, -1.3), 56),
+      ...base, name: null, cam: move(V(1.75, 1.7, -0.1), V(-0.75, 1.3, -1.75), V(1.7, 1.65, 0.0), V(-0.6, 1.12, -1.55), 54),
       update(t, u, line, d) {
         clear(t); P.root.visible = false; L.spot.intensity = 90;
         const c = line.word('crumb'), last = line.word('now'), B = RIVAL(line, d), s = since(u, B, d), off = (u - last) * d, look = ramp(off, 0.5, 0.95);
-        R.root.visible = true; R.root.position.set(0.05, 0.05, -1.2); R.root.rotation.y = back; chips.at(-1); spark.at(s);
+        R.root.visible = true; R.root.position.set(-0.8, 0.05, -1.2); sparkAt.set(-0.75, 1.45, -1.95); R.root.rotation.y = back; chips.at(-1); spark.at(s);
         swing(R, off > 0 ? 1 - ramp(off, 0.1, 0.5) * 0.75 : blows(u, B, d), pick2);
-        const f = (u - c) * d; crumb.visible = f > 0; { const q = Math.min(1, f / 0.55); crumb.position.set(0.1 + 0.22 * q, lerp(1.45, 0.08, q * q), -2.0 + 0.75 * q); crumb.rotation.set(q * 7, q * 4, 0); }
+        const f = (u - c) * d; crumb.visible = f > 0; { const q = Math.min(1, f / 0.55); crumb.position.set(-0.7 + 0.45 * q, lerp(1.45, 0.08, q * q), -2.0 + 0.75 * q); crumb.rotation.set(q * 7, q * 4, 0); }
         if (off <= 0) return;
         // the head turns over in the air, rings on the floor and lies there; the miner looks at a stick
         head2.visible = false; loose.visible = true;
-        const q = Math.min(1, off / 0.75), hop = 0.12 * Math.sin(Math.PI * span(off, 0.75, 0.98)); loose.position.set(0.1 + 0.6 * q, lerp(1.5, 0.07, q * q) + 1.5 * q * (1 - q) + hop, -1.95 + 1.0 * q); loose.rotation.set(lerp(0, Math.PI * 3.5, Math.min(1, off / 0.98)), 0.6 * q, 3.4 * q);
-        if (look > 0) { R.body.rotation.set(lerp(R.body.rotation.x, 0.05, look), lerp(0.1, 0, look), 0); R.root.rotation.y = back - 0.9 * look; const lo = V(0.16, 1.05, 0.42), hi = V(0.05, 1.25, 0.46); talkArms(R, V(0.1, lerp(1.28, 1.05, look), lerp(0.24, 0.42, look)), V(0.1, lerp(1.5, 1.27, look), lerp(0.1, 0.45, look))); R.head.rotation.x = R.hat.rotation.x = 0.22 * look; R.root.updateMatrixWorld(true); const a = g.worldToLocal(R.r.hand.getWorldPosition(V())), b3 = g.worldToLocal(R.l.hand.getWorldPosition(V())), dr = b3.clone().sub(a).normalize(); pick2.position.copy(a).add(b3).multiplyScalar(0.5).addScaledVector(dr, 0.1); pick2.quaternion.setFromUnitVectors(V(0, 1, 0), dr); }
+        const q = Math.min(1, off / 0.75), hop = 0.12 * Math.sin(Math.PI * span(off, 0.75, 0.98)); loose.position.set(-0.75 + 0.75 * q, lerp(1.5, 0.07, q * q) + 1.5 * q * (1 - q) + hop, -1.95 + 0.35 * q); loose.rotation.set(lerp(0, Math.PI * 3.5, Math.min(1, off / 0.98)), 0.6 * q, 3.4 * q);
+        if (look > 0) { R.body.rotation.set(lerp(R.body.rotation.x, 0.05, look), lerp(0.1, 0, look), 0); R.root.rotation.y = back - 1.55 * look; const lo = V(0.16, 1.05, 0.42), hi = V(0.05, 1.25, 0.46); talkArms(R, V(0.1, lerp(1.28, 1.05, look), lerp(0.24, 0.42, look)), V(0.1, lerp(1.5, 1.27, look), lerp(0.1, 0.45, look))); R.head.rotation.x = R.hat.rotation.x = 0.22 * look; R.root.updateMatrixWorld(true); const a = g.worldToLocal(R.r.hand.getWorldPosition(V())), b3 = g.worldToLocal(R.l.hand.getWorldPosition(V())), dr = b3.clone().sub(a).normalize(); pick2.position.copy(a).add(b3).multiplyScalar(0.5).addScaledVector(dr, 0.1); pick2.quaternion.setFromUnitVectors(V(0, 1, 0), dr); }
       },
-      notes: [note('All day', V(0, 2.7, -1.9), 0.04, (l) => l.word('one') - 0.02, { free: true }), note('One crumb', () => crumb.position.clone().add(V(0, 0.12, 0)), (l) => l.word('crumb') + 0.02, (l) => l.word('now') + 0.06)],
+      notes: [note('All day', V(-0.8, 2.35, -1.7), 0.04, (l) => l.word('one') - 0.02, { free: true }), note('One crumb', () => crumb.position.clone().add(V(0, 0.12, 0)), (l) => l.word('crumb') + 0.02, (l) => l.word('now') - 0.02)],
       hits: (l, d) => [...RIVAL(l, d).map((x) => [x, 'anvil']), [Math.min(0.98, l.word('now') + 0.75 / d), 'clang']],
     },
     fire: {
@@ -182,7 +182,7 @@ export function buildRock({ M, teller }) {
         clear(t); P.root.visible = false; L.spot.intensity = 80;
         const c = line.word('cracks'), n = clamp01((u - c) / (1 - c) / 0.75);
         pile.visible = true; F.at(t, 0.5); smoke.at(t, 0.3);
-        setFace(t, { soot: ramp(u, 0, 0.4), swell: 0.5 * ramp(u, line.word('swells') - 0.04, line.word('swells') + 0.2), run: 0.62 * Math.min(1, (Math.floor(n * 5) + ease(((n * 5) % 1) * 2)) / 5), glow: 0.75 });
+        setFace(t, { soot: ramp(u, 0, 0.4), swell: 0.5 * ramp(u, line.word('swells') - 0.04, line.word('swells') + 0.2), run: 0.62 * Math.min(1, (Math.floor(n * 5) + ease(((n * 5) % 1) * 2)) / 5), glow: 0.22 });
         chipAt.set(0.25, 1.6, -1.85); chips.at((u - c) * d);
       },
       notes: [note('It swells', V(0, 2.55, -2.0), (l) => l.word('swells') - 0.02, (l) => l.word('part')), note('It cracks', V(0.2, 2.65, -2.1), (l) => l.word('cracks'), 1, { kind: 'good' })],
@@ -203,7 +203,7 @@ export function buildRock({ M, teller }) {
         water.forEach(({ m, a, b: q, c: w }) => { const f = s * 1.5 - 0.18 * w; m.visible = f > 0 && f < 0.62 + 0.1 * q; if (!m.visible) return; const v = f / 0.65; m.position.set(from.x + 0.25 * v + a * (0.2 + 1.9 * v), from.y + (0.9 + 1.4 * q) * v - 1.1 * v * v, lerp(from.z - 0.2, -2.2, v)); m.scale.set(1, 1, 7); m.rotation.x = Math.atan2(0.9 + 1.4 * q - 2.2 * v, from.z + 2) * 1; });
         const cool = ramp(u, at + 0.04, at + 0.2), more = ramp(u, ag, ag + 0.16);
         glowM.emissiveIntensity = lerp(0.34, 0.05, cool) + 0.04 * Math.sin(t * 7) * (1 - cool); // the embers go out
-        setFace(t, { soot: 1, swell: 0.5 * (1 - ramp(u, at + 0.05, line.word('shrinks') + 0.15)), glow: 0.75 * (1 - cool), wet: cool, run: 0.62 + 0.38 * more, open: 0.9 * more }); steam.at(t, during(u, at + 0.03, 1.3, 0.08) * (1 - 0.75 * ramp(u, ag - 0.12, ag + 0.05)));
+        setFace(t, { soot: 1, swell: 0.5 * (1 - ramp(u, at + 0.05, line.word('shrinks') + 0.15)), glow: 0.22 * (1 - cool), wet: cool, run: 0.62 + 0.38 * more, open: 0.9 * more }); steam.at(t, during(u, at + 0.03, 1.3, 0.08) * (1 - 0.75 * ramp(u, ag - 0.12, ag + 0.05)));
         chipAt.set(0.35, 1.6, -2.0); chips.at((u - ag) * d);
       },
       notes: [note('Cracks again', V(0.1, 2.8, -2.1), (l) => l.word('cracks'), 1, { kind: 'good', free: true })],
@@ -227,12 +227,12 @@ export function buildRock({ M, teller }) {
       update(t, u, line, d) {
         clear(t); P.root.visible = false;
         // fire after fire: the wall stands further back each time, and the stack of wood goes down
-        const k = Math.min(2.999, u * 3), i = Math.floor(k), f = k - i, off = [1.3, 0.65, 0][i], T3 = d / 3;
+        const k = Math.min(2.999, u * 3), i = Math.floor(k), f = k - i, off = [0.8, 0.4, 0][i], T3 = d / 3;
         face.position.z = -2.4 + off; face.scale.set(1 + 0.1 * off, 1 + 0.1 * off, 1); /* no gap at the roof */ pile.position.z = -1.45 + off; smokeAt.z = -1.4 + off;
         pile.visible = true; logs.forEach((m, j) => { m.visible = j / logs.length < 1 - 0.85 * ramp(f, 0.3, 0.62); });
         stack.visible = true; stack.children.forEach((m, j) => { m.visible = j < 24 - 7 * i - Math.floor(6 * ramp(f, 0, 0.25)); });
         F.at(t, 0.85 * during(f, 0.08, 0.66, 0.1)); smoke.at(t, 0.5);
-        setFace(t, { soot: 1, run: ramp(f, 0.2, 0.5), glow: 0.6 * during(f, 0.2, 0.7, 0.1), open: 0.7 * ramp(f, 0.45, 0.6), fall: (q) => (f - 0.6 - 0.035 * q) * T3 });
+        setFace(t, { soot: 1, run: ramp(f, 0.2, 0.5), glow: 0.2 * during(f, 0.2, 0.7, 0.1), open: 0.7 * ramp(f, 0.45, 0.6), fall: (q) => (f - 0.6 - 0.035 * q) * T3 });
         dustAt.set(0.2, 0.3, -1.4 + off); dust.at(t, Math.max(during(f, 0.82, 1.2, 0.06), i ? 1 - ramp(f, 0, 0.15) : 0) * 1.6);
       },
       notes: [note('Fire after fire', V(0, 2.75, -1.6), 0.06, 1, { free: true })],
