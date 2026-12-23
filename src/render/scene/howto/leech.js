@@ -52,7 +52,7 @@ export function buildLeech({ M, teller }) {
     return g;
   };
   // the leech along the arm: its tail holds at x a, its mouth at x b, a hump between
-  const crawl = (a, b, hump) => (k) => { const x = lerp(a, b, k); return V(x, skin(x) + 0.09 + hump * Math.sin(Math.PI * k), 0); };
+  const crawl = (a, b, hump) => (k) => { const x = lerp(a, b, k); return V(x, skin(x) + 0.09 - 0.06 * k ** 4 + hump * Math.sin(Math.PI * k), 0); };
 
   const ju = T.set('humours'), J = JUICES.map(([, c], i) => { const j = jar(M, ju, c); j.g.position.set((i % 2 ? 0.95 : -0.95), i < 2 ? 2.75 : 0, i < 2 ? -0.7 : 0.5); return j; });
   mesh(boxGeo(4.0, 0.16, 1.4), M.wood, ju, 0, 2.66, -0.7); for (const s of [-1, 1]) mesh(boxGeo(0.16, 2.6, 1.3), M.woodDark, ju, s * 1.85, 1.3, -0.7);
@@ -82,6 +82,7 @@ export function buildLeech({ M, teller }) {
   const sm = T.set('small'), HD = headOf(sm), l1 = leech(HD.g), lancet = group(sm); // the knife is too big for a mouth
   { const s = new THREE.Shape(); s.moveTo(-0.3, 0); s.lineTo(-0.42, 0.9); s.quadraticCurveTo(-0.4, 1.35, -0.1, 1.6); s.quadraticCurveTo(0.42, 1.2, 0.36, 0); s.closePath(); mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.015, bevelSegments: 1 }), std('#a9b2bb', { roughness: 0.3, metalness: 0.6, envMapIntensity: 3, side: THREE.DoubleSide }), lancet); }
   mesh(cylGeo(0.1, 0.12, 0.9, 12).translate(0, -0.42, 0), M.woodDark, lancet); mesh(new THREE.SphereGeometry(0.27, 18, 14).scale(1, 1.15, 1), std('#d9a883', { roughness: 0.8 }), lancet, 0, -0.55, 0.03); { const sl = mesh(cylGeo(0.4, 0.26, 2.4, 18), std('#4a5a68', { roughness: 0.95 }), lancet, 0, -1.85, 0); sl.rotation.z = 0; }
+  const pinc = group(HD.g), OUT = V(0.8, 0.5, 0.35).normalize(); pinc.quaternion.setFromUnitVectors(V(0, 1, 0), OUT); for (const s of [-1, 1]) { const b = mesh(boxGeo(0.035, 1.15, 0.07), brass, pinc, s * 0.09, 0.5, 0); b.rotation.z = -s * 0.1; } mesh(new THREE.SphereGeometry(0.27, 18, 14).scale(1, 1.15, 1), std('#d9a883', { roughness: 0.8 }), pinc, 0, 1.15, 0.03); mesh(cylGeo(0.26, 0.4, 2.4, 18), std('#4a5a68', { roughness: 0.95 }), pinc, 0, 2.45, 0);
   // the way of the leech: down the cheek, over the lip, to the gum
   const WAY = new THREE.CatmullRomCurve3([[0.97, 2.72, 0.24], [0.87, 2.34, 0.55], [0.72, 2.06, 0.72], [0.52, 1.93, 0.94], [0.3, 1.99, 1.13], [0.05, 2.12, 1.12]].map((p) => V(...p)));
 
@@ -104,19 +105,19 @@ export function buildLeech({ M, teller }) {
   const thumb = group(H, 0.95, 1.5, 0.1); thumb.rotation.z = -0.85; for (let j = 0; j < 2; j++) mesh(new THREE.CapsuleGeometry(0.22, 0.42, 8, 16), wood, thumb, 0, 0.25 + 0.6 * j, 0);
   const thread = std('#1f2733', { roughness: 0.9 }); mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 28).rotateX(Math.PI / 2), std('#9a3a2a', { roughness: 0.8 }), tips[1], 0, 0.5, 0); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, st = mesh(new THREE.CapsuleGeometry(0.019, 0.15, 4, 8), thread, tips[1], 0.212 * Math.sin(a), 0.5, 0.212 * Math.cos(a)); st.rotation.set(0, a, 0.35, 'YXZ'); } // the seam and its stitches
   const TIP = new THREE.CatmullRomCurve3([V(0.12, 0.66, 0.32), V(0.08, 0.92, 0.38), V(0.02, 1.2, 0.33), V(-0.02, 1.36, 0.08)]); // up the finger, the mouth over its tip
-  const tipM = std('#d9d2c4', { roughness: 0.55 }), tipRed = new THREE.Color('#d98a66'); tips[1].children[2].material = tipM; const l3 = leech(tips[1]); l3.m.material.transparent = true; l3.m.renderOrder = 7; const pulse = Array.from({ length: 9 }, () => { const m = mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: '#e2452f', depthTest: false, transparent: true, opacity: 0.85 }), H); m.castShadow = false; m.renderOrder = 6; return m; });
+  const tipM = std('#5c4a86', { roughness: 0.55 }), tipRed = new THREE.Color('#d98a66'); tips[1].children[2].material = tipM; const l3 = leech(tips[1]); l3.m.material.transparent = true; l3.m.renderOrder = 7; const pulse = Array.from({ length: 6 }, () => { const m = mesh(new THREE.SphereGeometry(0.036, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff5a40', depthTest: false, transparent: true, opacity: 0.95 }), tips[1]); m.castShadow = false; m.renderOrder = 8; return m; });
 
   // ---- the physician's room: jars on the counter
   const S = tellerSet(M, teller, { dress(b, Z) { for (let i = 0; i < 4; i++) b.add(['clay', 'clothRed', 'clothBlue', 'clothIvory'][i], cylGeo(0.07, 0.09, 0.2, 12), 0.5 + i * 0.36, 1.68, Z + 0.18); b.add('woodDark', boxGeo(0.7, 1.7, 0.4), -1.3, 0.85, Z + 0.25); } });
   const pot = jar(M, S.g, '#5d8a94', { h: 0.36, r: 0.11 }), wee = leech(S.g);
-  pot.level(0.75); pot.inn.material.transparent = true; pot.inn.material.opacity = 0.3; pot.inn.material.color.set('#3f7f94'); pot.inn.material.emissiveIntensity = 0.1; pot.shell.material.opacity = 0.09; wee.m.material.color.set('#5a5a48'); wee.m.renderOrder = 5; wee.m.material.transparent = true; wee.m.material.envMapIntensity = 0.6; /* seen through the glass */ pot.inn.material.depthWrite = false; pot.inn.castShadow = false;
+  pot.level(0.75); pot.inn.material.transparent = true; pot.inn.material.opacity = 0.42; pot.inn.material.color.set('#3f7f94'); pot.inn.material.emissiveIntensity = 0.1; pot.shell.material.color.set('#6fa596'); pot.shell.material.opacity = 0.3; for (const [y, q, w] of [[0.02, 0.112, 0.009], [0.26, 0.11, 0.004], [0.35, 0.076, 0.008]]) mesh(new THREE.TorusGeometry(q, w, 8, 32).rotateX(Math.PI / 2), std('#4f8576', { roughness: 0.2, envMapIntensity: 2 }), pot.g, 0, y, 0).castShadow = false; wee.m.material.color.set('#5a5a48'); wee.m.renderOrder = 5; wee.m.material.transparent = true; wee.m.material.envMapIntensity = 0.6; /* seen through the glass */ pot.inn.material.depthWrite = false; pot.inn.castShadow = false;
   const swim = (at, t) => { pot.g.position.copy(at); wee.pose((k) => V(at.x + 0.045 * Math.sin(k * 5 + t * 3), at.y + 0.06 + 0.17 * k, at.z + 0.03 * Math.cos(k * 4 + t * 2)), 0.1, 0.027); };
 
   const shelf = move(V(0.7, 4.2, 13.2), V(0, 1.85, 0), V(-0.3, 3.8, 12.0), V(0, 1.9, 0)), names = (a) => JUICES.map(([n], i) => note(n, V(i % 2 ? 0.95 : -0.95, (i < 2 ? 2.75 : 0) + 1.95, i < 2 ? -0.1 : 1.1), (l) => a + 0.13 * i, 1, { free: true }));
   return {
     ask: { flash: [{ of: 'small', at: (l) => l.word('little'), before: -0.5, lasts: 1.3 }, { of: 'bite', at: () => 0, before: 0 }] },
     teller: S.shot({
-      update(t, u) { const up = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(-0.34, lerp(1.0, 1.2, up), 0.5), r: V(0.36, 1.0 + 0.16 * ramp(u, 0.5, 0.65), 0.46) }); swim(S.hand('l', V(0, 0.02, 0.1)), t); },
+      update(t, u) { const up = ramp(u, 0.1, 0.3); talk(S.P, t, { l: V(lerp(-0.34, -0.41, up), lerp(1.0, 1.16, up), 0.54), r: V(0.36, 1.0 + 0.16 * ramp(u, 0.5, 0.65), 0.46) }); swim(S.hand('l', V(0, 0.02, 0.1)), t); },
     }),
     humours: { group: T.g, radius: 9, cam: shelf, update(t, u) { T.show('humours', t); J.forEach((j, i) => { j.level(ramp(u, 0.36 + 0.13 * i, 0.5 + 0.13 * i) + 0.02 * Math.sin(t * 3 + i)); }); }, notes: names(0.4), hits: () => [0.4, 0.53, 0.66, 0.79].map((x) => [x, 'chisel']) },
     balance: {
@@ -136,12 +137,13 @@ export function buildLeech({ M, teller }) {
     },
     small: {
       group: T.g, radius: 8, cam: move(V(2.4, 3.0, 9.2), V(0.25, 2.35, 0.2), V(2.0, 2.4, 6.6), V(0.3, 2.2, 0.4)),
-      update(t, u, line) { // the blade comes to the lips and stops, the head says no; the leech, which has waited on the cheek, crawls in to the gum
-        T.show('small', t); l1.m.visible = u > line.word('little') - 0.05;
-        const no = line.word('nose'), lit = line.word('little'), k = ramp(u, 0.03, line.word('gums') - 0.06) * (1 - ramp(u, no + 0.04, lit)), inn = ramp(u, lit - 0.02, line.word('knife', 1)), poke = Math.max(0, Math.sin(t * 7)) * k; HD.g.rotation.y = 0.3 + 0.05 * Math.sin(t * 26) * k; HD.g.rotation.x = -0.05 * k;
-        lancet.position.set(lerp(5.2, 2.28, k) - 0.06 * poke, 1.86 + 0.62 * ramp(u, no - 0.07, no + 0.01), 1.75); lancet.rotation.set(0, 0.25, 1.48); lancet.visible = k > 0.01;
-        const step = 0.5 + 0.5 * Math.sin(inn * 26), s1 = lerp(0.56, 1, inn), hump = 0.13 * step * during(inn, 0.02, 0.98, 0.05);
-        l1.pose((q) => { const p = WAY.getPoint(clamp01(s1 - (0.42 - 0.09 * step * during(inn, 0.02, 0.98, 0.05)) * (1 - q))), n = p.clone().sub(V(0, p.y, 0)).normalize(); return p.addScaledVector(n, 0.05 + hump * Math.sin(Math.PI * q) + 0.015 * Math.sin(t * 3 + q * 5)); }, 0.1 + 0.25 * ramp(u, line.word('knife', 1), 1), 0.085);
+      update(t, u, line) { // the blade comes to the lips and stops, the head says no; then the leech is brought in pincers and crawls in to the gum
+        T.show('small', t);
+        const no = line.word('nose'), lit = line.word('little'), k = ramp(u, -0.04, line.word('gums') - 0.06) * (1 - ramp(u, no + 0.02, no + 0.1)), come = ramp(u, lit - 0.06, lit + 0.07), free = ramp(u, line.word('reaches') - 0.02, line.word('reaches') + 0.08), inn = ramp(u, line.word('reaches') - 0.03, line.word('knife', 1)), far = OUT.clone().multiplyScalar(3.2 * (1 - come)), poke = Math.max(0, Math.sin(t * 7)) * k; HD.g.rotation.y = 0.3 + 0.05 * Math.sin(t * 26) * k; HD.g.rotation.x = -0.05 * k;
+        lancet.position.set(lerp(4.4, 2.28, k) - 0.06 * poke, 1.86 + 0.62 * ramp(u, no - 0.07, no + 0.01), 1.75); lancet.rotation.set(0, 0.25, 1.48); lancet.visible = k > 0.01; l1.m.visible = come > 0; pinc.visible = come > 0 && free < 1;
+        const step = 0.5 + 0.5 * Math.sin(inn * 26), s1 = lerp(0.84, 1, inn), hump = 0.13 * step * during(inn, 0.02, 0.98, 0.05);
+        l1.pose((q) => { const p = WAY.getPoint(clamp01(s1 - (0.42 - 0.09 * step * during(inn, 0.02, 0.98, 0.05)) * (1 - q))), n = p.clone().sub(V(0, p.y, 0)).normalize(); return p.addScaledVector(n, 0.05 + hump * Math.sin(Math.PI * q) + 0.015 * Math.sin(t * 3 + q * 5)).add(far); }, 0.1 + 0.25 * ramp(u, line.word('knife', 1), 1), 0.085);
+        pinc.position.copy(WAY.getPoint(0.84 - 0.42)).add(far).addScaledVector(OUT, -0.08 + 3 * free);
       },
       notes: [note('Too big', () => lancet.position.clone().add(V(-0.75, 0.25, 0)), (l) => l.word('gums') - 0.06, (l) => l.word('nose') + 0.05, { kind: 'bad' }), note('Just right', V(0.35, 1.45, 1.2), (l) => l.word('knife', 1), 1, { kind: 'good', down: true })],
     },
@@ -151,8 +153,8 @@ export function buildLeech({ M, teller }) {
         T.show('bite', t);
         const c = this.cut(); mouthS.visible = u < c; l2.m.visible = !mouthS.visible; mouthS.position.y = 4.7 - 0.5 * ramp(u, line.word('spit') - 0.05, c); /* down toward the arm; then the same bite, seen small */
         jaws.forEach((b, i) => { b.rotation.x = 0; b.position.x = 0.42 + 0.09 * Math.sin(t * 7 + i * 0.4); });
-        const fat = ramp(u, c + 0.03, 0.82), off = span(u, line.word('lets'), line.word('lets') + 0.13);
-        l2.pose((k) => { const p = crawl(-1.3, 0.55, 0.5 * (1 - 0.7 * fat))(k); p.y += 0.1 * fat; const q = V(lerp(-1.0, 0.55, k), 0.3 + 0.12 * Math.sin(Math.PI * k) * (1 - off), 1.75 + 0.25 * Math.sin(Math.PI * k)); return V(lerp(p.x, q.x, off), lerp(p.y, q.y, off * off), lerp(p.z, q.z, Math.sin(off * Math.PI / 2))); }, fat, 0.19); // full, it rolls over the side and drops
+        const fat = ramp(u, c - 0.03, 0.8) + 0.07 * Math.sin(t * 9) * during(u, c, 0.8, 0.04), off = span(u, line.word('lets'), line.word('lets') + 0.13);
+        l2.pose((k) => { const p = crawl(-1.15, 0.5, 0.14 + 0.04 * Math.sin(t * 9))(k); p.y += 0.1 * fat; const q = V(lerp(-1.0, 0.55, k), 0.3 + 0.12 * Math.sin(Math.PI * k) * (1 - off), 1.75 + 0.25 * Math.sin(Math.PI * k)); return V(lerp(p.x, q.x, off), lerp(p.y, q.y, off * off), lerp(p.z, q.z, Math.sin(off * Math.PI / 2))); }, fat, 0.19); // full, it rolls over the side and drops
       },
       notes: [note('Three tiny jaws', V(-0.2, 6.05, 0.2), 0.05, (l) => l.word('spit') - 0.04), note('Full: it lets go', V(-0.4, 2.2, 0.3), 0.82, 1, { kind: 'good', free: true })],
     },
@@ -166,8 +168,8 @@ export function buildLeech({ M, teller }) {
       update(t, u) {
         T.show('today', t);
         // it lies along the finger, its mouth over the tip, and grows
-        const fat = 0.4 * ramp(u, 0.1, 0.95); tipM.color.set('#d9d2c4').lerp(tipRed, ramp(u, 0.3, 0.85)); /* the sewn end: pale, then the blood comes back */ l3.pose((q) => TIP.getPoint(q).add(V(0.35 * (1 - q) ** 2 * (0.3 + 0.12 * Math.sin(t * 2.4)), 0, 0.09 * fat * Math.sin(Math.PI * q))), fat, 0.105);
-        pulse.forEach((m, i) => { const f = (i / 9 + t * 0.47) % 1, on = ramp(u, 0.18, 0.27); m.visible = on > 0; m.position.copy(V(-0.05, 0.6, 0.3)).lerp(V(-0.34, 4.0, 0.25), f); m.scale.setScalar(on * Math.min(1, f * 6, (1 - f) * 6)); });
+        const fat = 0.85 * ramp(u, 0.2, 0.95), well = ramp(u, 0.34, 0.85); tipM.color.set('#5c4a86').lerp(tipRed, well); tips[1].children[2].scale.set(lerp(1.24, 1, well), 1.03, lerp(1.24, 1, well)); /* the sewn end: dark and swollen with the blood that cannot get out, then pink again */ l3.pose((q) => TIP.getPoint(q).add(V(0.35 * (1 - q) ** 2 * (0.3 + 0.12 * Math.sin(t * 2.4)), 0, 0.09 * fat * Math.sin(Math.PI * q))), fat, 0.105);
+        pulse.forEach((m, i) => { const f = (i / 6 + t * 0.3) % 1, on = ramp(u, 0.18, 0.27); m.visible = on > 0; const a = span(f, 0, 0.45), b = span(f, 0.45, 1); m.position.set(lerp(-0.12, -0.04, a), lerp(0.6, 1.36, a), 0.2); if (b > 0) m.position.copy(TIP.getPoint(1 - 0.75 * b)).add(V(0, 0, 0.12)); /* up the finger, over the tip, down inside the leech */ m.scale.setScalar(on * Math.min(1, f * 6, (1 - f) * 6)); });
       },
       notes: [note('Sewn back on', V(-0.35, 3.4, 0.3), (l) => l.word('sewn') - 0.03, 1, { down: true }), note('Blood keeps flowing', V(-0.1, 5.0, 0.2), (l) => l.word('blood'), (l) => l.word('help'), { kind: 'good', free: true })],
     },
@@ -175,7 +177,7 @@ export function buildLeech({ M, teller }) {
       update(t, u) {
         // the jar held out over the counter, toward whoever is next
         const out = ramp(u, 0.42, 0.62);
-        talk(S.P, t, { l: V(lerp(-0.36, -0.24, out), lerp(1.06, 1.04, out), lerp(0.46, 0.62, out)), r: V(lerp(0.36, 0.5, out), lerp(1.0, 1.4, out), 0.4), lean: 0.08 * out });
+        talk(S.P, t, { l: V(lerp(-0.42, -0.36, out), lerp(1.06, 1.04, out), lerp(0.56, 0.68, out)), r: V(lerp(0.36, 0.5, out), lerp(1.0, 1.4, out), 0.4), lean: 0.08 * out });
         swim(S.hand('l', V(0, 0.02, 0.1)), t * (1 + out));
       },
     }),
