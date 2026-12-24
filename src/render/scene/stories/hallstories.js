@@ -80,7 +80,7 @@ export function buildOath(args) {
     S.group.add(P.root);
     const sword = toolGeo('sword', M);
     P.r.hand.add(sword);
-    return { P, tag: { ...castTag(c, 'Recruit'), P } };
+    P.sword = sword; return { P, tag: { ...castTag(c, 'Recruit'), P } };
   });
   // candles on tall stands either side of the row
   const flames = [];
@@ -89,7 +89,7 @@ export function buildOath(args) {
     const c = new THREE.Mesh(cylGeo(0.05, 0.05, 0.25, 8).translate(0, 1.62, 0), M.clothIvory); c.position.set(x, 0, -5.3); S.group.add(c);
     const l = new THREE.PointLight('#ffb066', 6, 6, 1.6); l.position.set(x, 1.9, -5.3); S.group.add(l); flames.push(l);
   }
-  // (2026-12-24, the critic: backs that stay still) seen from the side: they fight sleep, one lets himself down on his neighbour; at dawn the King
+  // (2026-12-24, the critic: backs that stay still) seen from the side (the King walks away from the camera along the row: toward it he filled the picture): they fight sleep, one lets himself down on his neighbour; at dawn the King
   // comes along the row and lays the sword on each one's shoulders; the sleeper's helmet he knocks on; then all the swords up together
   const labels = [], DAWN = 0.3, RISE = 0.76, SLEEPER = Math.min(1, n - 1), each = (RISE - 0.06 - DAWN - 0.04) / n;
   const steel = new THREE.MeshStandardMaterial({ color: '#d5dbe2', metalness: 0.6, roughness: 0.25 }), blade = new THREE.Group(), put = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; blade.add(o); };
@@ -99,15 +99,15 @@ export function buildOath(args) {
     group: S.group, labels, interior: true, banner: null,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < DAWN ? 'The night of the vigil' : 'Sworn to the kingdom!'),
     focus: S.toWorld(V(0, 1.2, -6.6)), work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + knock * (t1 - t0), 'clang'], [t0 + RISE * (t1 - t0), 'clang']] },
-    cam: (u) => (u < DAWN ? { pos: S.toWorld(V(3.3 - 0.3 * u, 1.65, -7.7)), look: S.toWorld(V(-0.3, 0.95, -6.3)), fov: 52 } : { pos: S.toWorld(V(3.9 - 0.3 * span(u, DAWN, 1), 1.85, -7.0 - 0.9 * ease(span(u, RISE - 0.08, RISE)))), look: S.toWorld(V(-0.4, 1.15 + 0.2 * span(u, RISE - 0.05, RISE), -6.75)), fov: 54 }),
+    cam: (u) => (u < DAWN ? { pos: S.toWorld(V(3.3 - 0.3 * u, 1.65, -7.7)), look: S.toWorld(V(-0.3, 0.95, -6.3)), fov: 52 } : u < RISE - 0.03 ? { pos: S.toWorld(V(-5.0, 2.05, -6.95)), look: S.toWorld(V(0.2, 1.15, -6.68)), fov: 50 } : { pos: S.toWorld(V(0.3 - 0.3 * span(u, RISE - 0.03, 1), 1.75, -10.5)), look: S.toWorld(V(0, 1.6, -6.2)), fov: 68 }),
     update(t, t0, t1) {
       const u = clamp01((t - t0) / (t1 - t0)), T = t1 - t0;
       if (!S.on(t, t0, t1, u < DAWN)) return;
       labels.length = 0;
-      for (const l of flames) l.intensity = 6 * (1 + 0.12 * Math.sin(t * 13 + l.position.x));
+      for (const l of flames) l.intensity = (u >= DAWN && l.position.x < 0 ? 1.5 : 6) * (1 + 0.12 * Math.sin(t * 13 + l.position.x));
       // the King, along the row from the far end
-      const q = (u - DAWN - 0.04) / each, k = Math.min(n - 1, Math.max(0, Math.floor(q))), f = clamp01(q - k), X = (i) => (i - (n - 1) / 2) * 1.05, done = u > RISE - 0.05, from = k ? X(k - 1) : X(0) - 1.6, kx = u < DAWN ? -6 : lerp(from, X(k), ease(Math.min(1, f / 0.25))), K = S.K;
-      K.root.position.set(done ? lerp(X(n - 1), -0.9, ease(span(u, RISE - 0.05, RISE + 0.05))) : kx, 0, done ? -7.45 : -7.3); K.root.rotation.y = done || f > 0.22 ? 0 : 1.1; K.root.visible = u >= DAWN; K.body.rotation.set(0.08, 0, 0);
+      const q = (u - DAWN - 0.04) / each, k = Math.min(n - 1, Math.max(0, Math.floor(q))), f = clamp01(q - k), X = (i) => (i - (n - 1) / 2) * 1.05, done = u > RISE - 0.05, from = k ? X(k - 1) : X(0) - 0.05, kx = u < DAWN ? -6 : lerp(from, X(k), ease(Math.min(1, f / 0.25))), K = S.K;
+      K.root.position.set(done ? lerp(X(n - 1), -0.9, ease(span(u, RISE - 0.05, RISE + 0.05))) : kx, 0, done ? -7.45 : -7.3); K.root.rotation.y = done || f > 0.22 ? 0 : 1.1; K.root.visible = u >= DAWN && u < RISE - 0.03; /* (then we see them as he does) */ K.body.rotation.set(0.08, 0, 0);
       const tap = f < 0.35 ? 0 : f < 0.6 ? 1 : f < 0.7 ? 0.5 : 0, bump = k === SLEEPER, side = f < 0.62 ? 1 : -1, lift = Math.abs(Math.sin(Math.PI * clamp01((f - 0.25) / 0.7) * 2)), tipAt = V(X(k) + (bump && f < 0.62 ? 0 : 0.27 * side), (bump && f < 0.62 ? 1.32 : 1.02) + 0.35 * (1 - lift), -6.35), h = done ? V(0.35, 1.95, 0.1) : V(0.12 + 0.1 * side, 1.35 + 0.18 * (1 - lift), 0.36);
       hands(K, h, V(-0.35, 1.05, 0.2)); const hw = S.group.worldToLocal(K.root.localToWorld(h.clone())); blade.position.copy(hw); blade.quaternion.setFromUnitVectors(up1, done || f < 0.25 ? V(0, 1, 0.12).normalize() : tipAt.sub(hw).normalize()); blade.visible = K.root.visible;
       const rise = ease(span(u, RISE - 0.03, RISE + 0.02)), wake = (u - knock) * T;
@@ -115,7 +115,7 @@ export function buildOath(args) {
         const kneel = 1 - rise, me = i === SLEEPER, drowsy = u < DAWN + 0.03 ? 1 : 0, asleep = me && wake < 0 ? ease(span(u, 0.06, 0.2)) : 0, hop = me && wake > 0 ? Math.sin(Math.PI * Math.min(1, wake / 0.4)) : 0, dip = drowsy * Math.max(0, Math.sin(t * 2.1 + i * 1.9)) ** 3; P.root.position.y = -0.45 * kneel + 0.3 * hop + 0.09 * rise * Math.abs(Math.sin(t * 7 + 0.4 * i)); stride(P, 0, 0);
         legPose(P, 0, -1.9 * kneel, 1.9 * kneel); legPose(P, 1, 1.05 * kneel, 0.52 * kneel); P.body.rotation.set(lerp(0.12 + 0.35 * dip, 0, rise), 0, 0); if (asleep) P.body.rotation.set(0.2 + 0.04 * Math.sin(t * 2.4), 0, 0.42 * asleep); // (on the neighbour's shoulder)
         if (i === SLEEPER - 1 && asleep > 0.5 && u < DAWN) P.body.rotation.z = 0.12 + 0.05 * Math.sin(t * 9);
-        if (rise > 0.3) hands(P, V(0.28, 2.0 + 0.04 * Math.sin(t * 7), 0.08), V(-0.3, 1.0, 0.15)); else hands(P, V(0.1, 1.08, 0.42), V(-0.06, 1.0, 0.42));
+        if (rise > 0.3) hands(P, V(0.28, 2.0 + 0.04 * Math.sin(t * 7), 0.08), V(-0.3, 1.0, 0.15)); P.sword.quaternion.identity(); if (rise > 0.3) { P.root.updateWorldMatrix(true, true); P.sword.quaternion.copy(P.r.hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(P.root.getWorldQuaternion(new THREE.Quaternion()))); } else hands(P, V(0.1, 1.08, 0.42), V(-0.06, 1.0, 0.42));
       });
       S.crowdDo(t, null);
       if (K.root.visible) labels.push(S.kTag); labels.push(...row.map((r) => r.tag));

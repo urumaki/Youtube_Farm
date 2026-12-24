@@ -331,3 +331,9 @@ Scored again (21:00): pardon 6.70, trial 7.00, verdict 6.20, smugglers_chase 6.4
 flood_rise 7.10, flood_recede 6.30, census 7.70, merchants 7.20. Corrected after it: the verdict (the gavel falls twice before "GUILTY!", the knees
 give way under the buckets), the chase (no light that burns hands and helmets, a brown rope, two cheeses with a slice cut), the flood's end (all
 push at the wall from its end, then jump in two rows, no bow across a face), explore (their faces, one who jumps), ship:unload (a closer camera).
+
+Made again next (2026-12-24, 21:15-21:50), to be scored: bell_pour (the founder on our side of the channel, who drives the bronze along), bell_cool
+(the mallet stops at the bell; it swings back and knocks him down), bell_raise (the rope over a second wheel, never through the bell; those who pull
+and the bell in one picture), quarrel (both pull at the goat until it goes off with the rope), quarrel_peace (no light that burns the helmet, arms off
+the faces), passing (closer, three oranges in the air), raid_rescue (the rope pulled tight round tree, chief and mate), oath (the King walks away from
+the camera along the row; at the end the swords from the front).

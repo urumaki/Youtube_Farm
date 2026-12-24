@@ -90,19 +90,19 @@ function pourScene({ group, add, gy, bell, founder, crew, M, seed }) {
   const fill = new THREE.PointLight('#ffe2bd', 9, 14, 1.3); fill.position.set(C.x + 1.6, g0 + 3.4, C.z + 2.6); group.add(fill);
   const sparks = Array.from({ length: 70 }, () => { const m = add(new THREE.SphereGeometry(0.028, 6, 5), new THREE.MeshBasicMaterial({ color: '#ffd98a' }), 0, 0, 0); m.castShadow = false; return m; }), smoke = softCloud(group, 26, '#cfc6bb', 0.32);
   const rod = new THREE.Group(); add(cylGeo(0.028, 0.028, 1.75, 8).rotateX(Math.PI / 2).translate(0, 0, 0.875), M.iron, 0, 0, 0, rod); founder.root.add(rod);
-  const tap = V(F.x, 0, F.z).addScaledVector(dir, 1.2), stand = tap.clone().addScaledVector(dir, 1.35).addScaledVector(back, 0.95);
+  const tap = V(F.x, 0, F.z).addScaledVector(dir, 1.2), stand = tap.clone().addScaledVector(dir, 0.55).addScaledVector(back, -1.5); // (on our side of the channel: behind it only a head was seen)
   founder.root.position.set(stand.x, gy(stand.x, stand.z), stand.z); const aim = Math.atan2(tap.x - stand.x, tap.z - stand.z);
   const spots = [[-0.35, 1.75], [0.75, 1.55], [1.75, 0.75]].map(([d, r]) => V(C.x, 0, C.z).addScaledVector(dir, d).addScaledVector(back, r)); spots.forEach((p, i) => { crew[i].root.position.set(p.x, gy(p.x, p.z), p.z); });
   const p = V(0, 0, 0);
   return {
     light, focus: V(C.x - 0.8, g0 + 1.2, C.z), hits: [[KNOCKS[0], 'anvil'], [KNOCKS[1], 'anvil'], [0.8, 'whoosh']],
-    cam(u) { const k = ease(u); return [V(C.x + 1.5 - 0.8 * k, g0 + 2.7 - 0.4 * k, C.z + 5.2 - 0.9 * k), V(C.x - 1.0 + 0.8 * k, g0 + 1.3 - 0.15 * k, C.z - 0.5 + 0.3 * k)]; },
+    cam(u) { const k = ease(span(u, 0.2, 1)); return [V(C.x + 0.4 + 0.2 * k, g0 + 3.9 - 0.7 * k, C.z + 7.4 - 1.4 * k), V(C.x - 1.35 + 0.12 * k, g0 + 1.45 - 0.2 * k, C.z - 0.5), 52 - 3 * k]; },
     update(t, u, T) {
       const run = ease(span(u, POP, POP + 0.12)), up = span(u, POP + 0.1, 0.78), full = u > 0.78, s = (u - POP) * T, over = clamp01((u - 0.78) / 0.05);
       // two thrusts of the rod; the plug flies out, and the founder leaps back from the bronze
-      let push = 0; for (const k of KNOCKS) push = Math.max(push, Math.exp(-((((u - k) * T) / 0.09) ** 2))); const away = ease(clamp01((s - 0.05) / 0.35));
-      founder.root.rotation.y = aim + 0.75 * away; founder.root.position.set(stand.x + back.x * 0.35 * away, gy(stand.x, stand.z) + 0.18 * Math.sin(Math.PI * clamp01((s - 0.05) / 0.35)), stand.z + back.z * 0.35 * away); founder.body.rotation.set(0.28 * push - 0.12 * away, 0, 0);
-      rod.position.set(0.04, 1.34, -0.28 + 0.4 * push - 0.1 * away); rod.rotation.set(-0.12 - 0.5 * away, 0, 0); if (over > 0.5) { reach(founder, 'l', V(-0.3, 1.95, 0.1)); reach(founder, 'r', V(0.14, 1.5, 0.12)); } else onPole(founder, 1.34, 0.0 + 0.35 * push);
+      let push = 0; for (const k of KNOCKS) push = Math.max(push, Math.exp(-((((u - k) * T) / 0.09) ** 2))); const leap = ease(clamp01((s - 0.05) / 0.35)), stir = ease(span(u, 0.27, 0.33)) * (1 - ease(span(u, 0.76, 0.8))), away = leap * (1 - stir), sway = Math.sin(t * 4.4);
+      founder.root.rotation.y = aim - 0.75 * away + stir * (0.16 * sway - 0.2); founder.root.position.set(stand.x - back.x * 0.35 * away, gy(stand.x, stand.z) + 0.18 * Math.sin(Math.PI * clamp01((s - 0.05) / 0.35)), stand.z - back.z * 0.35 * away); founder.body.rotation.set(0.28 * push - 0.12 * away + stir * (0.2 + 0.14 * Math.cos(t * 4.4)), 0, 0); // (then he drives the bronze along with the rod, big strokes)
+      rod.position.set(0.04, 1.34, -0.28 + 0.4 * push - 0.1 * away + 0.16 * stir * Math.cos(t * 4.4)); rod.rotation.set(-0.12 - 0.5 * away + 0.16 * stir, 0, 0); if (over > 0.5) { reach(founder, 'l', V(-0.3, 1.95, 0.1)); reach(founder, 'r', V(0.14, 1.5, 0.12)); } else onPole(founder, 1.34, 0.0 + 0.35 * push + 0.12 * stir * Math.cos(t * 4.4));
       plug.visible = s < 1.2; if (s > 0) { plug.position.set(0.5 * s, 1.62 + 1.6 * s - 4 * s * s, 1.16 + 2.4 * s); plug.rotation.x = s * 9; } else { plug.position.set(0, 1.62, 1.16 - 0.03 * push); }
       mouth.scale.setScalar(s > 0 ? 1.15 : 0.9); metal.visible = run > 0.01 && u < 0.86; metal.scale.z = Math.max(0.01, L * run); lumps.forEach((m, i) => { const q = (t * 0.75 + i / 9) % 1; m.visible = metal.visible && q < run; m.position.set(0.08 * Math.sin(i * 5), 0.08, q * L); });
       strips.forEach(({ m, at }, i) => { m.visible = at < up; m.material.color.setHSL(0.045 + 0.025 * (0.5 + 0.5 * Math.sin(t * 4 + at * 7)), 1, at > up - 0.05 && !full ? 0.8 : 0.54); }); neck.visible = cup.visible = run > 0.95; cup.scale.setScalar(1 + 0.06 * Math.sin(t * 15));
@@ -128,12 +128,12 @@ function coolScene({ group, add, gy, bell, founder, crew, M, seed }) {
   const dust = softCloud(group, 24, '#c9a07a', 0.6), lamp = new THREE.PointLight('#ffdcae', 14, 14, 1.2); lamp.position.set(C.x - 0.6, g0 + 3.2, C.z + 3.4); group.add(lamp);
   const birds = Array.from({ length: 7 }, () => { const b = new THREE.Group(), w = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.13).translate(s * 0.15, 0, 0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f4f0e6', side: THREE.DoubleSide })); b.add(m); return m; }); add(new THREE.SphereGeometry(0.07, 8, 6).scale(0.8, 0.8, 2), w[0].material, 0, 0, 0, b); group.add(b); return { b, w }; });
   const mallet = new THREE.Group(); add(cylGeo(0.035, 0.035, 1.25, 8).translate(0, 0.4, 0), M.woodDark, 0, 0, 0, mallet); add(cylGeo(0.17, 0.17, 0.44, 18).rotateX(Math.PI / 2), M.wood, 0, 1.0, 0, mallet); founder.root.add(mallet);
-  const home = V(C.x + 1.05, 0, C.z + 1.55), face = Math.atan2(C.x - home.x, C.z - home.z), hgy = gy(home.x, home.z), spots = [[-2.3, 0.9], [-2.0, -0.75], [2.5, -0.5]], p = V(0, 0, 0), all = [...BREAKS, ...STRIKES];
+  const home = V(C.x + 1.45, 0, C.z + 2.1), face = Math.atan2(C.x - home.x, C.z - home.z), hgy = gy(home.x, home.z), spots = [[-2.3, 0.9], [-2.0, -0.75], [2.5, -0.5]], p = V(0, 0, 0), all = [...BREAKS, ...STRIKES];
   spots.forEach(([x, z], i) => crew[i].root.position.set(C.x + x, gy(C.x + x, C.z + z), C.z + z));
   const BUMP = 0.625;
   return {
     light: null, focus: V(C.x, g0 + 1.6, C.z), hits: [...BREAKS.map((u) => [u, 'thud']), ...STRIKES.map((u) => [u, 'bell']), [BUMP + 0.035, 'thud']],
-    cam(u) { const k = ease(u); return [V(C.x - 1.7 + 1.1 * k, g0 + 2.2 - 0.1 * k, C.z + 6.9 + 0.5 * k), V(C.x + 0.2 + 0.95 * ease(span(u, 0.4, 0.62)), g0 + 1.45, C.z)]; },
+    cam(u) { const k = ease(u); return [V(C.x - 1.7 + 1.1 * k, g0 + 2.4 - 0.1 * k, C.z + 7.9 + 0.5 * k), V(C.x + 0.55 + 0.95 * ease(span(u, 0.4, 0.62)), g0 + 1.45, C.z)]; },
     update(t, u, T) {
       // the mallet: raised high before each blow, then round
       let wind = 0, hit = 0; for (const s of all) { const d = (u - s) * T; if (d > -0.5 && d < 0) { wind = Math.max(wind, d < -0.12 ? ease((d + 0.5) / 0.38) : 1 - (d + 0.12) / 0.12); hit = Math.max(hit, d > -0.12 ? (d + 0.12) / 0.12 : 0); } else if (d >= 0 && d < 0.3) hit = Math.max(hit, 1 - ease(d / 0.3)); }
@@ -146,7 +146,7 @@ function coolScene({ group, add, gy, bell, founder, crew, M, seed }) {
       const cs = (u - BREAKS[2]) * T; cap.visible = cs < 0.6; cap.position.set(C.x - 1.6 * Math.max(0, cs), g0 + HUNG + 1.7 + (cs > 0 ? 1.5 * cs - 5 * cs * cs : 0), C.z + 0.6 * Math.max(0, cs)); cap.rotation.z = Math.max(0, cs) * 3;
       let near = -1; for (const s of BREAKS) if (u >= s) near = (u - s) * T; for (let i = 0; i < 24; i++) { const a = i * 2.4, q = clamp01(near / 0.9); p.set(C.x + Math.cos(a) * (0.9 + 0.8 * q), g0 + 0.7 + 1.3 * rand01(seed, 'dust', i) + 0.3 * q, C.z + 0.4 + Math.sin(a) * (0.7 + 0.5 * q)); dust.put(i, p, 0.15 + 0.35 * q, near >= 0 && u < STRIKES[0] ? 1 - q : 0); } dust.end();
       // it swings away from the blow and back: the second time it meets the founder
-      let sw = 0; for (const [i, s] of STRIKES.entries()) { const d = (u - s) * T; if (d > 0) sw += (i ? 0.42 : 0.26) * Math.exp(-d * 0.45) * Math.sin(d * 4.2); } const dirX = C.x - home.x, dirZ = C.z - home.z, L = Math.hypot(dirX, dirZ); hang.rotation.set(-(dirZ / L) * sw * -1 * -1, 0, (dirX / L) * -sw * -1);
+      let sw = 0; for (const [i, s] of STRIKES.entries()) { const d = (u - s) * T; if (d > 0) sw += (i ? 0.6 : 0.26) * Math.exp(-d * 0.45) * Math.sin(d * 4.2); } const dirX = C.x - home.x, dirZ = C.z - home.z, L = Math.hypot(dirX, dirZ); hang.rotation.set(-(dirZ / L) * sw * -1 * -1, 0, (dirX / L) * -sw * -1);
       rings.forEach((m, i) => { const s = STRIKES[i > 2 ? 1 : 0], d = (u - s) * T - (i % 3) * 0.16; m.visible = d > 0 && d < 0.9; m.position.set(C.x, g0 + HUNG + 0.75, C.z + 0.2); m.scale.setScalar(1.05 + 2.6 * Math.max(0, d)); m.material.opacity = Math.max(0, 0.75 * (1 - d / 0.9)); });
       birds.forEach(({ b, w }, i) => { const d = (u - STRIKES[0]) * T - i * 0.05; b.visible = d < 3.5; const x = C.x - 1.4 + i * 0.46; if (d < 0) { b.position.set(x, g0 + TOP + 0.31, C.z); w.forEach((m, k) => { m.rotation.z = (k ? -1 : 1) * 1.3; }); b.rotation.y = i; } else { const a = -1.2 + 0.4 * i; b.position.set(x + Math.sin(a) * 1.5 * d, g0 + TOP + 0.3 + 1.7 * d, C.z + Math.cos(a) * 1.1 * d); b.rotation.y = a; w.forEach((m, k) => { m.rotation.z = (k ? 1 : -1) * 0.9 * Math.sin(t * 24 + i); }); } });
       const ring = u > STRIKES[0] && u < 0.8, ears = ring ? ease(clamp01(((u - STRIKES[0]) * T) / 0.2)) : 0, joy = up;
@@ -158,34 +158,37 @@ function coolScene({ group, add, gy, bell, founder, crew, M, seed }) {
 function raiseScene({ group, add, gy, bell, founder, crew, M, seed, tower }) {
   // the tower's face, where the bell goes up, and the beam out of the belfry with its pulley
   const B = tower === 'cathedral' ? { x: 5.5, face: 21.3, top: 26.2, beam: 30 } : { x: 0, face: 12.1, top: 9.4, beam: 12.6 }, zb = B.face + 2.1, g0 = Math.max(gy(B.x, zb), 0), Zh = B.face + 6.2;
-  add(boxGeo(0.3, 0.3, 2.6), M.woodDark, B.x, B.beam, B.face + 1.1); const wheel = add(cylGeo(0.26, 0.26, 0.16, 18).rotateZ(Math.PI / 2), M.wood, B.x, B.beam - 0.28, zb), end = V(B.x, B.beam - 0.28, zb);
-  const cordM = new THREE.MeshStandardMaterial({ color: '#d8b878', roughness: 0.9 }), ropes = [0, 1, 2].map(() => { const m = new THREE.Mesh(cylGeo(0.05, 0.05, 1, 7).translate(0, 0.5, 0), cordM); m.castShadow = true; group.add(m); return m; });
+  // (the rope to the crew runs over a second wheel beside the bell: it went through it)
+  const SIDE = 1.95; add(boxGeo(SIDE + 0.9, 0.24, 0.24), M.woodDark, B.x - SIDE / 2, B.beam + 0.02, zb); add(cylGeo(0.26, 0.26, 0.16, 18).rotateZ(Math.PI / 2), M.wood, B.x - SIDE, B.beam - 0.28, zb);
+  add(boxGeo(0.3, 0.3, 2.6), M.woodDark, B.x, B.beam, B.face + 1.1); const wheel = add(cylGeo(0.26, 0.26, 0.16, 18).rotateZ(Math.PI / 2), M.wood, B.x, B.beam - 0.28, zb), end = V(B.x, B.beam - 0.28, zb), end2 = V(B.x - SIDE, B.beam - 0.28, zb);
+  const cordM = new THREE.MeshStandardMaterial({ color: '#d8b878', roughness: 0.9 }), ropes = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(cylGeo(0.05, 0.05, 1, 7).translate(0, 0.5, 0), cordM); m.castShadow = true; group.add(m); return m; });
   const d = V(0, 0, 0), stretch = (m, a, b) => { d.copy(b).sub(a); m.position.copy(a); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(UP, d.normalize()); }, from = V(0, 0, 0), to = V(0, 0, 0), p = V(0, 0, 0);
   const dust = softCloud(group, 20, '#cbb796', 0.55), lamp = new THREE.PointLight('#ffdcae', 14, 13, 1.2); group.add(lamp);
   const birds = Array.from({ length: 8 }, () => { const b = new THREE.Group(), w = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.15).translate(s * 0.17, 0, 0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f4f0e6', side: THREE.DoubleSide })); b.add(m); return m; }); add(new THREE.SphereGeometry(0.08, 8, 6).scale(0.8, 0.8, 2), w[0].material, 0, 0, 0, b); group.add(b); return { b, w }; });
-  const H = B.top - 0.4 - g0, high = (u) => { const c = [[0, 0.02], [0.2, 0.16], [SLIP, 0.46], [SLIP + 0.07, 0.24], [0.56, 0.22], [0.8, 1], [1, 1]]; for (let i = 1; i < c.length; i++) if (u <= c[i][0]) return lerp(c[i - 1][1], c[i][1], ease(span(u, c[i - 1][0], c[i][0]))); return 1; };
+  const H = B.top - 0.4 - g0, high = (u, w = 1) => { const c = [[0, 0.1, 0], [0.2, 1.9, 0.5], [SLIP, 5.2, 1.4], [SLIP + 0.07, 2.4, 0.7], [0.56, 2.3, 0.7], [0.8, H, 2.3], [1, H, 2.3]]; for (let i = 1; i < c.length; i++) if (u <= c[i][0]) return lerp(c[i - 1][w], c[i][w], ease(span(u, c[i - 1][0], c[i][0]))); return c[6][w]; }; // (w 1: metres the bell is up; 2: metres the crew walked)
   const HAUL = 0.5, CREW = 0.76; // (cuts: close on the crew; from below on the bell; the crew; the belfry)
   founder.root.position.set(B.x - 1.9, gy(B.x - 1.9, Zh + 1.2), Zh + 1.2);
   return {
     light: null, focus: V(B.x, g0 + 3, B.face + 5), hits: [[SLIP, 'rope'], [SLIP + 0.07, 'thud'], [0.84, 'bell'], [0.93, 'bell']],
     cam(u) {
       if (u < 0.24) { const k = u / 0.24; return [V(B.x + 3.9 - 0.3 * k, g0 + 1.7, Zh - 3.4 + 0.3 * k), V(B.x + 0.1, g0 + 1.2, Zh + 1.2 + 0.4 * k)]; }
-      if (u < HAUL - 0.01) { const y = g0 + H * high(u); return [V(B.x + 3.4, g0 + 0.9, B.face + 9.2), V(B.x + 0.2, Math.max(g0 + 2.4, y * 0.72 + 0.6), zb)]; }
+      if (u < HAUL - 0.01) { const k = span(u, 0.24, HAUL); return [V(B.x + 5.4 - 0.4 * k, g0 + 0.9, Zh + 8.6), V(B.x - 0.9, g0 + 3.1 + 0.5 * k, zb + 1.6), 60]; } // (from low down: those who pull and the bell that goes up, together)
       if (u < CREW) { const k = span(u, HAUL, CREW); return [V(B.x + 3.9, g0 + 1.6 + 0.2 * k, Zh - 3.2 + 0.8 * k), V(B.x + 0.1, g0 + 1.1, Zh + 1.0 + 1.2 * k)]; }
       const k = ease(span(u, CREW, 1)); return [V(B.x + 3.6 - 0.9 * k, g0 + H + 0.2 + 0.5 * k, zb + 5.6 - 0.4 * k), V(B.x, g0 + H + 1.25, zb - 0.3)];
     },
     update(t, u, T) {
-      const k = high(u), y = g0 + 0.05 + H * k, slip = u > SLIP && u < 0.56, since = (u - SLIP) * T, rung = u > 0.82 ? Math.min(1, (u - 0.82) * 14) : 0, walk = 3.0 * (k > 0.46 ? 0.46 + (k - 0.46) * 0.35 : k);
-      bell.position.set(B.x, y, zb); bell.rotation.set(0, 0, rung ? 0.3 * rung * Math.sin((u - 0.82) * T * 5) : 0.06 * Math.sin(t * 2.4) + (slip ? 0.16 * Math.sin(since * 11) : 0)); wheel.rotation.x = k * 60;
+      const heave = u < CREW && !(u > SLIP && u < 0.56) ? 0.11 * Math.sin(t * 5) : 0, y = g0 + 0.05 + Math.max(0, high(u) + heave * span(u, 0, 0.1)), k = high(u) / H, slip = u > SLIP && u < 0.56, since = (u - SLIP) * T, rung = u > 0.82 ? Math.min(1, (u - 0.82) * 14) : 0, walk = high(u, 2);
+      const lean = rung ? 0.3 * rung * Math.sin((u - 0.82) * T * 5) : 0.06 * Math.sin(t * 2.4) + (slip ? 0.16 * Math.sin(since * 11) : 0), eye = y + 2.24; // (it swings from its crown, where the rope holds it)
+      bell.position.set(B.x + 2.24 * Math.sin(lean), eye - 2.24 * Math.cos(lean), zb); bell.rotation.set(0, 0, lean); wheel.rotation.x = k * 60;
       const slide = slip ? ease(clamp01(since / 0.5)) * (1 - ease(span(u, 0.54, 0.56))) : 0; let first = null, last = null;
       crew.forEach((P, i) => {
         // each on the other side of the rope, leaning back; when it slips they are dragged on their heels, the first onto his seat
         const s = i % 2 ? 1 : -1, z = Zh + i * 0.92 + walk + (slip ? 0 : 0), x = B.x + s * 0.4, fall = i === 0 ? slide : 0, pull = Math.sin(t * 5 + i * 0.5), done = u > CREW; P.root.rotation.y = Math.PI; P.root.position.set(x, gy(x, z) - 0.4 * fall, z);
-        if (k > 0.02 && !slip && !done) stride(P, -t * 5 + i, 0.32, { arms: false }); else { legPose(P, 0, -0.75 - 0.7 * fall, 0.1); legPose(P, 1, -0.45 - 1.0 * fall, 0.15); }
+        if (u > 0.02 && !slip && !done) stride(P, -t * 5 + i, 0.32, { arms: false }); else { legPose(P, 0, -0.75 - 0.7 * fall, 0.1); legPose(P, 1, -0.45 - 1.0 * fall, 0.15); }
         P.body.rotation.set(-0.3 - 0.06 * pull - 0.2 * slide, 0, 0); P.root.updateMatrix(); const ry = 1.18 - 0.35 * fall + 0.02 * i; reach(P, 'r', V(0.4 * -s * -1, ry, 0.36)); reach(P, 'l', V(0.4 * -s * -1 - 0.02, ry, 0.62)); 
         if (i === 0) first = from.set(B.x, P.root.position.y + ry, z - 0.66).clone(); last = to.set(B.x, P.root.position.y + ry, z + 0.3).clone();
       });
-      stretch(ropes[0], end, p.set(B.x, y + 2.25, zb)); stretch(ropes[1], end, first); stretch(ropes[2], first, last);
+      stretch(ropes[0], end, p.set(B.x, eye, zb)); stretch(ropes[3], end2, end); stretch(ropes[1], end2, first); stretch(ropes[2], first, last);
       for (let i = 0; i < 20; i++) { const q = clamp01(since / 0.9), z = Zh + walk + (i % 5) * 0.92 - 0.4; p.set(B.x + (i % 2 ? 0.4 : -0.4) + 0.4 * q * Math.sin(i * 2.4), g0 + 0.12 + 0.35 * q, z - 0.3 * q); dust.put(i, p, 0.12 + 0.35 * q, slip ? 1 - q : 0); } dust.end();
       const F = founder, shout = u < CREW; F.root.rotation.y = Math.PI / 2 + 0.3 + (slip ? 0.5 * Math.sin(t * 8) : 0); F.body.rotation.set(slip ? 0.1 : -0.12, 0, 0); if (slip) { reach(F, 'r', V(0.2, 1.88, 0.14)); reach(F, 'l', V(-0.2, 1.88, 0.14)); } else { const w = Math.max(0, Math.sin(t * 5)); reach(F, 'r', V(0.4, 1.35 + 0.6 * w, 0.3)); reach(F, 'l', V(-0.38, shout ? 0.95 : 1.9, 0.12)); }
       if (u > CREW) lamp.position.set(B.x + 1.2, g0 + H + 2.5, zb + 3.4); else lamp.position.set(B.x + 1.8, g0 + 2.9, Zh - 0.4);

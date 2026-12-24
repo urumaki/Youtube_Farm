@@ -51,6 +51,10 @@ export function buildQuarrel({ story, M, buildings, seed }) {
     group.add(cab);
   }
   if (pet) group.add(pet);
+  // the goat: both hold its rope, one on each side, and pull (the critic, 2026-12-24: two who wave their arms, a goat that has nothing to do with it)
+  const tug = story.over === 'goat' && story.step !== 'peace', ropeM = new THREE.MeshStandardMaterial({ color: '#b08d57', roughness: 1 }), cords = tug ? [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 7).translate(0, 0.5, 0), ropeM); m.castShadow = true; group.add(m); return m; }) : [];
+  const UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), stretch = (m, a, b) => { dir.copy(b).sub(a); m.position.copy(a); m.scale.set(1, dir.length(), 1); m.quaternion.setFromUnitVectors(UP, dir.normalize()); };
+  const LOOSE = 0.7; // (the share of the shot when the goat has had enough)
   // the crowd on the far side (the camera looks from -z)
   const crowd = CROWD.map((c, i) => {
     const P = person(M, c);
@@ -74,6 +78,7 @@ export function buildQuarrel({ story, M, buildings, seed }) {
     cam(u) {
       const a = -Math.PI / 2 + 0.5 - 0.8 * u;
       if (peace) return { pos: st.toWorld(C.x + Math.cos(a * 0.6 - 0.63) * 5.0, 1.9, C.z + Math.sin(a * 0.6 - 0.63) * 5.0), look: st.toWorld(C.x, 1.05, C.z + 0.2) };
+      if (tug) { const b = -Math.PI / 2 + 0.22 - 0.3 * u; return { pos: st.toWorld(C.x + Math.cos(b) * 7.4, 2.1, C.z + Math.sin(b) * 7.4), look: st.toWorld(C.x, 1.12, C.z) }; }
       return { pos: st.toWorld(C.x + Math.cos(a) * 6.3, 2.2, C.z + Math.sin(a) * 6.3), look: st.toWorld(C.x, 1.15, C.z) };
     },
     update(t, t0, t1) {
@@ -113,7 +118,26 @@ export function buildQuarrel({ story, M, buildings, seed }) {
       }
       // they take turns: the one speaking leans in and waves both arms, the other shakes a fist
       const turn = Math.floor((t - t0) / 1.05) % 2;
-      if (!peace) [A, B].forEach((P, k) => {
+      if (tug) {
+        const s2 = t - t0, T = t1 - t0, off = s2 - LOOSE * T, pull = Math.sin(s2 * 3.1), gx = off < 0 ? 0.3 * pull : 0.3 * Math.sin(LOOSE * T * 3.1) * Math.max(0, 1 - off * 2), run = Math.max(0, off - 0.12);
+        [A, B].forEach((P, k) => {
+          const s = k ? 1 : -1, mine = Math.max(0, s * pull), seat = ease(clamp01(off / 0.3)), x = s * (1.12 + 0.12 * mine) + gx * 0.6 * (1 - seat) + s * 0.35 * seat;
+          P.root.position.copy(at(x, 0)); P.root.position.y = -0.42 * seat + 0.3 * Math.sin(Math.PI * clamp01(off / 0.3)); P.root.rotation.y = -s * Math.PI / 2 - s * 0.35 * seat;
+          P.body.rotation.set(off < 0 ? -0.2 - 0.22 * mine + 0.24 * Math.max(0, -s * pull) : -0.3 * seat, 0, off < 0 ? 0.05 * Math.sin(t * 17) * mine : 0);
+          if (seat > 0.3) { legPose(P, 0, -1.35, 0.2); legPose(P, 1, -1.5, 0.35); } else { legPose(P, 0, -0.6 - 0.2 * mine, 0.1); legPose(P, 1, 0.25, 0.25); }
+          if (off < 0) { P.root.updateWorldMatrix(true, true); reach(P, 'r', new THREE.Vector3(0.1, 1.02, 0.4 - 0.08 * mine)); reach(P, 'l', new THREE.Vector3(-0.08, 1.0, 0.62 - 0.08 * mine)); }
+          else if (off > 0.9) { P.root.updateWorldMatrix(true, true); reach(P, k ? 'l' : 'r', new THREE.Vector3(k ? -0.1 : 0.1, 1.35 + 0.08 * Math.sin(t * 14), 0.72)); reach(P, k ? 'r' : 'l', new THREE.Vector3(k ? 0.4 : -0.4, 0.5, -0.1)); } // each points at the other
+          else { P.r.elbow?.rotation.set(0, 0, 0); P.l.elbow?.rotation.set(0, 0, 0); P.r.g.rotation.set(-2.2, 0, 0.5); P.l.g.rotation.set(-2.2, 0, -0.5); }
+        });
+        // it faces us, dragged to and fro on stiff legs; then up on its hind legs, and off between them toward us and away to the right
+        const rear = off > -0.35 && off < 0.2 ? Math.sin(Math.PI * clamp01((off + 0.35) / 0.55)) : 0;
+        pet.scale.setScalar(1.2); pet.position.copy(at(gx - 1.0 * run * run, -0.1 - 2.4 * Math.min(run, 1.1))); pet.position.y = 0.16 * rear + (run > 0 ? 0.14 * Math.abs(Math.sin(t * 11)) : 0);
+        pet.rotation.set(-0.55 * rear, Math.PI + 0.35 * pull * (off < 0 ? 1 : 0) + 0.7 * clamp01(run), off < 0 ? -0.1 * pull : 0);
+        pet.userData.legs?.forEach((l, i) => { l.rotation.x = run > 0 ? 0.7 * Math.sin(t * 16 + (i === 0 || i === 3 ? 0 : Math.PI)) : (i < 2 ? 0.35 + 0.2 * Math.sin(t * 19 + i) : -0.25); });
+        pet.updateWorldMatrix(true, false); const neck = group.worldToLocal(pet.localToWorld(new THREE.Vector3(0, 0.88, 0.34)));
+        [A, B].forEach((P, k) => { if (off < 0) { P.root.updateWorldMatrix(true, true); stretch(cords[k], neck, group.worldToLocal(P.r.hand.getWorldPosition(new THREE.Vector3()))); } else { const e = neck.clone().add(new THREE.Vector3((k ? 0.5 : -0.5) + 0.2 * Math.sin(t * 9 + k), -0.35 + 0.15 * Math.sin(t * 13 + k), 0.75)); stretch(cords[k], neck, e); } });
+      }
+      if (!peace && !tug) [A, B].forEach((P, k) => {
         const talking = k === turn, ph = t * 7.5 + k;
         P.body.rotation.x = talking ? 0.2 + 0.05 * Math.sin(ph) : -0.06;
         P.r.g.rotation.set(talking ? -1.3 - 0.7 * Math.sin(ph) : -2.5 + 0.25 * Math.sin(t * 11), 0, talking ? -0.2 : 0);
@@ -121,7 +145,7 @@ export function buildQuarrel({ story, M, buildings, seed }) {
         P.root.position.y = talking ? 0.04 * Math.abs(Math.sin(ph)) : 0;
         P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
       });
-      if (pet) {
+      if (pet && !tug) {
         const a = (t - t0) * petSpeed * (peace ? 0.25 : 1); // calm again
         pet.position.copy(at(Math.cos(a) * petR, Math.sin(a) * petR * 0.6));
         pet.rotation.y = -a + Math.PI; // running along the circle

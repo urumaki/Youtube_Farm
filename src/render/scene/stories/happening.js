@@ -88,7 +88,6 @@ function passing(args) {
   for (const a of [-0.85, 0.85]) for (const s of [-1, 1]) H('woodDark', boxGeo(0.07, 0.92, 0.07), a, 0.42, s * 0.2, 0, s * -0.22);
   for (const [x, z, s, c] of [[-0.85, 0.05, 0.1, '#2f64a8'], [-0.58, -0.1, 0.12, '#d98e2b'], [0.55, 0.05, 0.1, '#3f8a5a'], [0.85, -0.08, 0.13, '#b8452c']]) jar(S, S.tone(c, { roughness: 0.35 }), tx + x, tz + z, s, 0.91);
   H(S.tone('#d9c089'), boxGeo(0.34, 0.16, 0.24), -0.1, 1.0, -0.12, 0.2); H('gold', cylGeo(0.12, 0.07, 0.1, 14), 0.22, 0.97, 0.05);
-  chest(S, -0.75, 4.75, 0.35, { s: 0.8 }); bale(S, 0.22, 4.95, -0.2, '#7d97b0', [0.85, 0.5, 0.55]); bale(S, 1.42, 4.8, 0.3, '#b98a4a', [0.9, 0.55, 0.6]); // (the front of the picture)
   // the fire on the verge, the mules at the grass
   campfire(S, -4.3, -4.4, { pot: 'hung', power: 5 });
   plume(S, V(-4.3, S.ground(-4.3, -4.4) + 1.2, -4.4), { h: 6, size: 1.0, wind: 2.4, a: 0.4 });
@@ -104,17 +103,21 @@ function passing(args) {
   const pack = held(S.mesh(new THREE.CapsuleGeometry(0.24, 0.42, 5, 12).rotateZ(Math.PI / 2), S.tone('#c9b07a')));
   // the roll of silk, let fall over the trestle's back for all to see; dust behind the wheels
   const silk = new THREE.PlaneGeometry(1.9, 1, 24, 20), sq = silk.attributes.position, sp = sq.array.slice(), cloth = S.mesh(silk, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, side: THREE.DoubleSide, map: typeof document === 'undefined' ? null : silkTexture(['#c0265a', '#8a1540', '#ffd35a', '#fff0c0']) })); held(cloth);
-  const dust = softCloud(S.group, 30, '#cdb58c', 0.5), CUT = PASS_CUT;
+  const dust = softCloud(S.group, 30, '#cdb58c', 0.5), CUT = PASS_CUT, at3 = V(0, 0, 0);
+  const fruit = [0, 1, 2].map(() => held(S.mesh(new THREE.SphereGeometry(0.11, 16, 12), S.tone('#e8871e'))));
   S.onFrame((t, u) => {
     const left = 11 * (1 - smooth(0, 1, Math.min(1, u / (CUT * 1.04)))) , v2 = Math.max(0, (u - CUT) / (1 - CUT)); roll(left, t);
     for (let i = 0; i < 30; i++) { const W = wagons[i % 3], w = (t * 0.9 + i / 30) % 1, side = i % 2 ? 1 : -1; dust.put(i, V(side * 0.9, 0.15 + 0.7 * w, -1.4 - 1.6 * w).applyQuaternion(W.g.quaternion).add(W.g.position), 0.25 + 0.6 * w, Math.min(1, left / 2) * (1 - w)); } dust.end();
     bargain(S, people[0], seller, deal, coin, thing, 0.12 + 0.88 * v2);
     const [, a, b, c] = people;
     stand(S, a, -1.45, 2.15, 1.15, { bend: 0.1 + 0.04 * Math.sin(t * 1.3) }); folded(a); nod(a, 0.1);
-    stand(S, b, 1.25, 2.15, -0.95); // points at the jars on the trestle
-    hand(b, 'l', -0.1, 1.28, 0.62, smooth(0.12, 0.2, u)); hand(b, 'r', 0.36, 0.82, 0.08); nod(b, 0.14);
-    stand(S, c, 1.95, 3.1, -1.75, { bend: 0.05 }); hand(c, 'r', 0.3, 1.0, 0.3, bump(0.5, 0.9, u)); nod(c, -0.04);
-    if (people[4]) stand(S, people[4], 2.2, 3.9, -2.2);
+    // one tries the oranges: three in the air, eyes on them; the fourth looks on from the wagon (the critic, 2026-12-24: a huddle that never changes)
+    const jug3 = smooth(0.5, 0.56, v2), w9 = Math.sin(t * 11); stand(S, b, 1.5, 2.3, lerp(-0.95, -0.1, jug3), { bend: -0.06 * jug3 });
+    if (jug3 > 0.5) { hand(b, 'r', 0.3, 1.1 + 0.09 * w9, 0.42); hand(b, 'l', -0.3, 1.1 - 0.09 * w9, 0.42); nod(b, -0.28); } else { hand(b, 'l', -0.1, 1.28, 0.62, smooth(0.12, 0.2, u)); hand(b, 'r', 0.36, 0.82, 0.08); nod(b, 0.14); }
+    b.root.updateWorldMatrix(true, false); fruit.forEach((m, i) => { m.visible = jug3 > 0.5; const q = (t * 0.95 + i / 3) % 1, up = q < 0.8, k = up ? q / 0.8 : (q - 0.8) / 0.2; at3.set(up ? lerp(0.3, -0.3, k) : lerp(-0.3, 0.3, k), up ? 1.2 + 3.4 * k * (1 - k) : 1.2, 0.46); m.position.copy(S.group.worldToLocal(b.root.localToWorld(at3))); });
+    stand(S, c, 0.95, 0.35, -0.5, { bend: 0.05 }); hand(c, 'r', 0.4, 1.8 + 0.1 * Math.sin(t * 8), 0.2, v2 > 0.3 ? 1 : 0); nod(c, -0.04);
+    if (people[4]) stand(S, people[4], -2.6, 0.9, 0.7);
+    for (const P of [a, b, c]) P.root.visible = u >= CUT; // (on the road first only the merchant, not a customer cut by the edge)
     kneel(S, cook, -3.5, -3.7, -2.3); hand(cook, 'r', 0.12 + 0.06 * Math.sin(t * 3), 1.02, 0.5 + 0.05 * Math.cos(t * 3)); // stirs
     pack.visible = cloth.visible = u >= CUT;
     if (u < CUT) { // he walks by the first ox and hails the viewer
@@ -129,7 +132,7 @@ function passing(args) {
     }
   });
   const walkIn = route(S, [[-1.2, -4.4], [2.2, -2.6], [6.2, -1.0]], 9 * PASS_CUT * 1.04);
-  const roadside = view(S, [8.6, 1.9, 2.6], [7.4, 1.8, 2.0], [-1.0, 1.9, -5.5], [0.6, 1.8, -4.2], 54), deals = view(S, [1.75, 2.25, 11.1], [1.4, 2.2, 10.7], [-0.1, 1.95, -1], [-0.1, 1.95, -1], 54);
+  const roadside = view(S, [8.6, 1.9, 2.6], [7.4, 1.8, 2.0], [-1.0, 1.9, -5.5], [0.6, 1.8, -4.2], 54), deals = view(S, [1.1, 2.2, 9.1], [0.7, 2.1, 8.6], [-0.05, 1.7, -1], [0.0, 1.7, -1], 54);
   return shot(S, S.done(), { cast: people, labels, extras: [seller, cook, porter], banner: CALL, focus: [0, 2, -2], cuts: [PASS_CUT], cam: (u) => (u < PASS_CUT ? roadside(u / PASS_CUT) : deals((u - PASS_CUT) / (1 - PASS_CUT))) });
 }
 

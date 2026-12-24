@@ -922,7 +922,18 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
   const guards = Array.from({ length: 5 }, (_, i) => { const c = story.guards?.[i] || null, P = guardRig(M, c, i > 2); P.c = c; group.add(P.root); return P; }), [G0, G1] = guards;
   const captive = story.trap ? null : castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing); if (captive) group.add(captive.root);
   // the rope: round and round the tree, a piece at a time
-  const hemp = new THREE.MeshStandardMaterial({ color: '#d0b478', roughness: 0.9 }), SEG = 30, RR = captive ? 1.02 : 1.1, coil = Array.from({ length: SEG * LAPS }, (_, i) => { const a = (i / SEG) * TAU, m = part(cylGeo(0.035, 0.035, (RR * TAU) / SEG + 0.03, 7).rotateX(Math.PI / 2), hemp, Math.cos(a) * RR, 0.62 + 0.17 * (i / SEG), Math.sin(a) * RR); m.rotation.y = -a; return m; });
+  const hemp = new THREE.MeshStandardMaterial({ color: '#d0b478', roughness: 0.9 }), SEG = 30, RR = captive ? 1.02 : 1.1, coil = story.trap ? wound([[0, 0, 0.37], [-0.74, 0.1, 0.44]], [[0, 0, 0.37], [-0.74, 0.1, 0.44], [0.42, 0.62, 0.4]]) : Array.from({ length: SEG * LAPS }, (_, i) => { const a = (i / SEG) * TAU, m = part(cylGeo(0.035, 0.035, (RR * TAU) / SEG + 0.03, 7).rotateX(Math.PI / 2), hemp, Math.cos(a) * RR, 0.62 + 0.17 * (i / SEG), Math.sin(a) * RR); m.rotation.y = -a; return m; });
+  /** The rope pulled tight: two turns round the tree and the chief, the third round the mate too ([x, z, r] each; the shortest way round them all). */
+  function wound(two, three) {
+    const out = [], start = Math.atan2(-1.35, -1.3);
+    for (let lap = 0; lap < LAPS; lap++) {
+      const pts = []; for (let k = 0; k <= 180; k++) { const a = start + (k / 180) * TAU, nx = Math.cos(a), nz = Math.sin(a); let best = null, far = -9; for (const c of lap < 2 ? two : three) { const s = c[0] * nx + c[1] * nz + c[2]; if (s > far) { far = s; best = c; } } pts.push([best[0] + best[2] * nx, best[1] + best[2] * nz]); }
+      const L = [0]; for (let k = 1; k < pts.length; k++) L.push(L[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+      const at2 = (d) => { let k = 1; while (k < L.length - 1 && L[k] < d) k++; const f = (d - L[k - 1]) / Math.max(1e-6, L[k] - L[k - 1]); return [lerp(pts[k - 1][0], pts[k][0], f), lerp(pts[k - 1][1], pts[k][1], f)]; }, all = L[L.length - 1];
+      for (let i = 0; i < SEG; i++) { const p = at2((i / SEG) * all), n = at2(((i + 1) / SEG) * all), y = 0.5 + 0.13 * (lap + i / SEG), m = part(cylGeo(0.035, 0.035, Math.hypot(n[0] - p[0], n[1] - p[1]) + 0.04, 7).rotateX(Math.PI / 2), hemp, (p[0] + n[0]) / 2, y, (p[1] + n[1]) / 2); m.rotation.y = Math.atan2(n[0] - p[0], n[1] - p[1]); out.push(m); }
+    }
+    return out;
+  }
   const tight = new THREE.Mesh(cylGeo(0.03, 0.03, 1, 7), hemp), up = V(0, 1, 0), v = V(0, 0, 0), q = V(0, 0, 0); group.add(tight);
   nightLights(group, 0.6); const sun = new THREE.PointLight('#fff0d4', 0, 16, 1.3); sun.position.set(X - 2.5, g0 + 3.6, Z + 3.5); group.add(sun);
   const labels = [...guards.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) })), ...(story.missing && captive ? [{ P: captive, ...castTag(story.missing, 'Free!') }] : [])];
@@ -960,7 +971,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
         if (!cut) { hands(captive, V(0.24, 0.88, 0.2), V(-0.24, 0.88, 0.2)); captive.body.rotation.z = after > 0 ? 0.1 * Math.sin(t * 15) : 0.06 * Math.sin(t * 5); } else { const w = 0.12 * Math.sin(t * 12); hands(captive, V(0.42, 1.95 + w, 0.1), V(-0.42, 1.95 - w, 0.1)); for (const j of [0, 1]) legPose(captive, j, -0.5 * hop, 0.9 * hop); }
         if (u > CUT) { const w = span(u, CUT, 0.62); at(G1, lerp(-2.9, 1.25, w > 0 ? 1 : 0), 1.55, -1.1, -0.75); const saw = u < 0.7 ? Math.sin(t * 22) : 0; if (u < 0.74) hands(G1, V(0.05, 1.02, 0.55 + 0.1 * saw), V(-0.2, 1.05, 0.5)); else { hands(G1, V(0.4, 1.9 + 0.1 * Math.sin(t * 10), 0.1), V(-0.4, 1.8, 0.15)); } }
       } else if (u > CUT) { // round the tree with the rope; the third turn catches the mate as well
-        const e = span(u, CUT + 0.02, 0.86), A0 = Math.atan2(-1.35, -1.3), turn = e * LAPS * TAU, a = A0 + turn, r = 1.85, caught = ease(span(e, 0.6, 0.72)); shown = Math.max(0, (turn / TAU) * SEG);
+        const e = span(u, CUT + 0.02, 0.86), A0 = Math.atan2(-1.35, -1.3), turn = e * LAPS * TAU, a = A0 + turn, r = 1.6, caught = ease(span(e, 0.6, 0.72)); shown = Math.max(0, (turn / TAU) * SEG);
         at(G0, Math.cos(a) * r, Math.sin(a) * r, e < 1 ? -Math.sin(a) : 1.3, e < 1 ? Math.cos(a) : 1.6); if (e < 1) stride(G0, sec * 15, 0.85, { arms: true }); if (e < 1) hands(G0, V(0.05, 1.05, 0.35), V(-0.25, 1.05, 0.4)); else { G0.body.rotation.y = 0.5; hands(G0, V(0.12, 1.72, 0.22), V(-0.36, 1.0, 0.15)); } // a hand to his head: oh
         at(G1, lerp(0.95, 0.42, caught), lerp(1.35, 0.62, caught), -0.35, 1); if (!caught) { hands(G1, V(0.2, 1.45, 0.62), V(-0.13, 0.98, 0.34)); G1.body.rotation.x = 0.14 * Math.abs(Math.sin(t * 9)); } else { hands(G1, V(0.26, 0.86, 0.12), V(-0.26, 0.86, 0.12)); G1.body.rotation.z = 0.16 * Math.sin(t * 14) * caught; G1.body.rotation.y = 0.25 * Math.sin(t * 9); for (const j of [0, 1]) legPose(G1, j, 0.35 * Math.sin(t * 14 + j * Math.PI), 0.4 * Math.max(0, Math.sin(t * 14 + j * Math.PI))); }
         if (e < 1) { G0.root.updateWorldMatrix(true, true); const i = Math.min(coil.length - 1, Math.floor(shown)), from = coil[i].position.clone().add(tree.position), to = G0.root.position.clone().add(V(0, 1.05, 0)); q.subVectors(to, from); tight.scale.y = q.length(); tight.position.lerpVectors(from, to, 0.5); tight.quaternion.setFromUnitVectors(up, q.normalize()); tight.visible = true; }
@@ -1007,7 +1018,7 @@ function returnShot({ story, w, M, seed, yFn }) {
       });
       star.body.rotation.set(0, 0, 0); tilt(star, 0, 0); let knock = 0;
       if (story.trap) { // hangs his head; each cabbage knocks him
-        put(F, star, 0, z, 0, 1); stride(star, step, 0.45, { arms: false }); hands(star, V(0.14, 0.86, -0.24), V(-0.14, 0.86, -0.24)); star.body.rotation.x = 0.16;
+        put(F, star, 0, z, 0, 1); stride(star, step, 0.45, { arms: false }); hands(star, V(0.14, 0.86, -0.24), V(-0.14, 0.86, -0.24)); star.body.rotation.x = 0.16 + 0.3 * Math.max(0, Math.sin(step * 0.5)) ** 6; star.root.position.y -= 0.1 * Math.max(0, Math.sin(step * 0.5)) ** 6; // (he trips over his own boots)
         HITS.forEach(([h, side], i) => {
           const s = (u - h) * (t1 - t0), g = heads[i], last = i === HITS.length - 1, zh = head(h); g.visible = s > -0.55 && (last || s < 1.6);
           if (s < 0) { const f = clamp01(1 + s / 0.55); g.position.set(lerp(side * 3, last ? 0 : side * 0.18, f), F.ground(0, zh) + lerp(1.8, last ? 2.02 : 1.72, f) + 1.6 * f * (1 - f) * (last ? 2 : 1), lerp(zh + 1.6, zh + 0.12, f)); g.rotation.set(t * 11, 0, t * 9); }
