@@ -101,10 +101,11 @@ export function buildProclaim({ story, M, buildings, seed }) {
       // low over the crowd's heads, looking up at the crier, drifting in
       const k = ease(u);
       if (story.flags) return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.7, C.z - 6.7 + 0.6 * k), look: st.toWorld(C.x, 1.8, C.z + 0.6) }; // (wider: the two signs and who stands under each)
-      if (show && story.id === 'pies') return { pos: st.toWorld(C.x - 1.0 + 0.3 * k, 2.1, C.z - 4.9 + 0.7 * k), look: st.toWorld(C.x - 0.42, 1.38, C.z + 0.3) }; // (near the one who eats)
+      if (show && story.id === 'pies') return { pos: st.toWorld(C.x - 1.0 + 0.3 * k, 2.15, C.z - 5.5 + 0.7 * k), look: st.toWorld(C.x - 0.42, 1.38, C.z + 0.3) }; // (near the one who eats)
       if (gag >= 0) { const z = ease(clamp01((u - 0.7) / 0.14)); return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85 - 0.55 * z, C.z - 6.1 + 0.7 * k + 1.0 * z), look: st.toWorld(C.x, 1.42 - 0.2 * z, C.z + 0.6 - 0.4 * z) }; } // (nearer when the cloth is off)
       if (story.id === 'treasury' || (story.id === 'riddle' && story.step === 'answer')) return { pos: st.toWorld(C.x - 0.55 + 0.6 * k, 2.8, C.z - 6.9 + 0.4 * k), look: st.toWorld(C.x - 0.1, 1.45, C.z + 0.6) };
-      if (['race', 'joust'].includes(story.id)) return { pos: st.toWorld(C.x - 0.3 + 0.6 * k, 2.3, C.z - 6.6), look: st.toWorld(C.x, 1.55, C.z + 0.6) };
+      if (['race', 'joust'].includes(story.id)) return { pos: st.toWorld(C.x - 0.3 + 0.6 * k, 2.3, C.z - 8.1), look: st.toWorld(C.x, 1.5, C.z + 0.6) }; // (far enough for the whole rider)
+      if (story.id === 'crusade' && story.step === 'announce' && u < 0.17) { const q = u / 0.17; return { pos: st.toWorld(C.x - 0.5 + 0.2 * q, 2.0, C.z - 2.9 + 0.2 * q), look: st.toWorld(C.x, 1.15, C.z), fov: 48 }; } // (first the empty cushion, very near)
       if (story.id === 'football') return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.6, C.z - 7.1 + 0.4 * k), look: st.toWorld(C.x, 1.6, C.z + 0.6) };
       return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + (story.id === 'guild' ? 0.35 : 0.7) * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
     },
