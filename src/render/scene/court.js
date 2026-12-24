@@ -284,7 +284,7 @@ export function buildTrial({ story, M }) {
   const load = act ? A.root.children[A.root.children.length - 1] : null;
   // (2026-12-24, the critic: one still picture from behind a hat) pictures: the accuser shouts over the rail, the Judge bangs for order, the
   // accused seen from the bench; the verdict: the accused bites his nails, the Judge gets up and strikes, then down the aisle with the sentence
-  const bees = !verdict && /bee/i.test(story.charge || '') ? Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8).scale(1, 0.85, 1.4), i % 2 ? M.gold : M.iron); R.group.add(m); return m; }) : [];
+  const bees = !verdict && /bee/i.test(story.charge || '') ? Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8).scale(1, 0.85, 1.4), M.gold); for (const z of [-0.012, 0.018]) m.add(new THREE.Mesh(new THREE.TorusGeometry(0.0275, 0.006, 6, 16), new THREE.MeshBasicMaterial({ color: '#1c1410' })).translateZ(z)); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 6).scale(1.1, 0.12, 0.6).translate(s * 0.036, 0.03, 0), new THREE.MeshStandardMaterial({ color: '#eef6fa', transparent: true, opacity: 0.75 })); w.userData.s = s; m.add(w); } m.scale.setScalar(1.25); R.group.add(m); return m; }) : [];
   const front = (k) => ({ pos: R.toWorld(lerp(1.0, 0.75, k), 2.0, lerp(-2.25, -1.85, k)), look: R.toWorld(-0.05, 1.42, 0.7), fov: 50 }), judge = (k) => ({ pos: R.toWorld(0.75 - 0.2 * k, 2.15, lerp(-0.75, -1.05, k)), look: R.toWorld(0.02, lerp(1.95, 2.1, k), -3.7), fov: 50 });
   const BANGS = [0.35, 0.415, 0.48], CUTS = [0.3, 0.54], DUCK = 0.17, WALK = 0.6;
   if (verdict) for (const P of pub) if (Math.abs(P.root.position.x) < 1) P.root.position.x = 1.25 * Math.sign(P.root.position.x); // (room in the aisle for the buckets)
@@ -301,6 +301,7 @@ export function buildTrial({ story, M }) {
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => (verdict ? [0.25, 0.31, REVEAL] : BANGS).map((b) => [t0 + b * (t1 - t0), 'chop']) },
     cam(u) {
       if (!verdict) {
+        if (Wt && there && u >= 0.8) { const k = span(u, 0.8, 1); return { pos: R.toWorld(1.05 + 0.15 * k, 2.0, -0.05), look: R.toWorld(2.95, 1.95, -1.5), fov: 54 }; } /* (and the accuser again: whom do you believe?) */
         if (u >= CUTS[1]) return there ? front(ease(span(u, CUTS[1], 1))) : judge(1);
         if (u >= CUTS[0]) return judge(span(u, CUTS[0], CUTS[1]));
         if (u >= DUCK && there) return front(span(u, DUCK, CUTS[0]));
@@ -323,14 +324,14 @@ export function buildTrial({ story, M }) {
       J.root.position.y = JUDGE[1]; const shake = 0.02 * Math.sin(t * 41);
       if (!verdict) {
         // the accuser shouts over the rail, jumps and points; at the gavel he is quiet, then mutters on
-        if (Wt) { const mad = u < CUTS[0] + 0.03 ? 1 : 0, b = Math.sin(t * 12), near = V(-2.2, 1.5, 1.6); Wt.root.position.y = WITNESS[1] + 0.13 * Math.max(0, b) * mad; Wt.root.rotation.y = -0.95; Wt.body.rotation.x = mad ? 0.24 + 0.08 * b : 0; hands(Wt, mad ? V(0.22, 1.28 + 0.07 * b, 0.66) : V(0.1, 1.05, 0.36), mad ? V(-0.56, 1.78 + 0.16 * b, 0.12) : V(-0.1, 1.05, 0.36)); }
+        if (Wt) { const mad = u < CUTS[0] + 0.03 || u >= 0.79 ? 1 : 0, b = Math.sin(t * 12), near = V(-2.2, 1.5, 1.6); Wt.root.position.y = WITNESS[1] + 0.13 * Math.max(0, b) * mad; Wt.root.rotation.y = -0.95; Wt.body.rotation.x = mad ? 0.24 + 0.08 * b : 0; hands(Wt, mad ? V(0.22, 1.28 + 0.07 * b, 0.66) : V(0.1, 1.05, 0.36), mad ? V(-0.56, 1.78 + 0.16 * b, 0.12) : V(-0.1, 1.05, 0.36)); }
         const strike = blow(sec, BANGS.map((b) => b * T)); gv.pose(u < CUTS[0] - 0.05 ? 0.75 : strike); J.root.position.y += 0.06 * strike; hands(J, null, u < CUTS[1] ? V(-0.45, 1.5 + 0.06 * Math.sin(t * 9), 0.4) : V(-0.3, 1.05, 0.45));
         // the accused: starts back; then, seen from the bench: "me? never!", points back at the accuser, wipes the brow
         const v = span(u, CUTS[1], 1), one = v < 0.36, two = v >= 0.36 && v < 0.66; A.root.rotation.y = u < CUTS[1] ? Math.PI - 0.75 : Math.PI + (two ? 0.65 : 0) + 0.12 * Math.sin(t * 9) * (one ? 1 : 0); A.root.position.x = DOCK[0] + shake * (v > 0.66 ? 1 : 0);
         A.root.position.y = DOCK[1]; for (const j of [0, 1]) legPose(A, j, 0, 0);
         if (u < CUTS[0]) { const q = Math.max(0, Math.sin((u - DUCK) / (CUTS[0] - DUCK) * Math.PI * 4)); A.root.position.y -= 0.26 * q; for (const j of [0, 1]) legPose(A, j, -0.6 * q, 1.2 * q); A.body.rotation.x = 0.1 * q; hands(A, V(0.4, 1.45 + 0.35 * q, 0.2), V(-0.4, 1.45 + 0.35 * q, 0.2)); } // (each word ducked, the hands by the hat)
         else if (one) { const w = Math.sin(t * 11); hands(A, V(0.42 + 0.1 * w, 1.35, 0.45), V(-0.42 + 0.1 * w, 1.35, 0.45)); A.body.rotation.y = 0.18 * w; } else if (two) { hands(A, V(0.2, 1.42 + 0.05 * Math.sin(t * 14), 0.7), V(-0.3, 0.95, 0.2)); A.body.rotation.x = 0.14; } else hands(A, V(0.52, 1.78 + 0.03 * Math.sin(t * 8), 0.14), V(-0.02, 1.16, 0.34)); /* I swear it: a hand up, the other on the heart */
-        bees.forEach((m, i) => { const a = t * (3.2 + 0.4 * (i % 4)) + i * 2.4, r = 0.36 + 0.12 * Math.sin(t * 5 + i); m.position.set(DOCK[0] + Math.cos(a) * r, 1.72 + 0.28 * Math.sin(t * 4 + i * 1.7), DOCK[2] + Math.sin(a) * r); m.rotation.y = -a; });
+        bees.forEach((m, i) => { const a = t * (3.2 + 0.4 * (i % 4)) + i * 2.4, r = 0.36 + 0.12 * Math.sin(t * 5 + i); m.position.set(DOCK[0] + Math.cos(a) * r, 1.72 + 0.28 * Math.sin(t * 4 + i * 1.7), DOCK[2] + Math.sin(a) * r); m.rotation.y = -a; for (const w of m.children) if (w.userData.s) w.rotation.z = w.userData.s * (0.35 + 0.5 * Math.sin(t * 60 + i)); });
         murmur(pub, t); if (v > 0) pub.forEach((P) => { P.body.rotation.x = P.i % 2 ? 0.14 * Math.abs(Math.sin(t * 9 + P.i)) : 0.05; if (P.i % 3 === 0) hands(P, V(0.1, 1.05, 0.6), null); });
       } else {
         const after = span(u, REVEAL, REVEAL + 0.04), rise = ease(span(u, 0.24, 0.34)); J.root.position.y += 0.16 * rise * (1 - span(u, 0.6, 0.66)); gv.pose(u > REVEAL && u < WALK ? 1 : blow(sec, [0.25 * T, 0.31 * T, REVEAL * T])); hands(J, null, after ? V(-0.2, 1.4, 0.62) : V(-0.3, 1.05, 0.45)); if (Wt) { const w = Math.sin(t * 10); if (after && guilty) hands(Wt, V(0.35, 1.9 + 0.08 * w, 0.1), V(-0.35, 1.9 - 0.08 * w, 0.1)); else if (after) hands(Wt, V(0.14, 1.7, 0.2), V(-0.14, 1.7, 0.2)); else hands(Wt, V(0.1, 1.3, 0.4), V(-0.1, 1.3, 0.4)); }

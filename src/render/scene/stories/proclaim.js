@@ -100,7 +100,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
     cam(u) {
       // low over the crowd's heads, looking up at the crier, drifting in
       const k = ease(u);
-      if (story.flags) return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.7, C.z - 7.0 + 0.6 * k), look: st.toWorld(C.x, 1.75, C.z + 0.6) }; // (wider: the two signs and who stands under each)
+      if (story.flags) return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.7, C.z - 6.7 + 0.6 * k), look: st.toWorld(C.x, 1.8, C.z + 0.6) }; // (wider: the two signs and who stands under each)
       if (show && story.id === 'pies') return { pos: st.toWorld(C.x - 1.0 + 0.3 * k, 2.1, C.z - 4.9 + 0.7 * k), look: st.toWorld(C.x - 0.42, 1.38, C.z + 0.3) }; // (near the one who eats)
       if (gag >= 0) { const z = ease(clamp01((u - 0.7) / 0.14)); return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85 - 0.55 * z, C.z - 6.1 + 0.7 * k + 1.0 * z), look: st.toWorld(C.x, 1.42 - 0.2 * z, C.z + 0.6 - 0.4 * z) }; } // (nearer when the cloth is off)
       if (story.id === 'treasury' || (story.id === 'riddle' && story.step === 'answer')) return { pos: st.toWorld(C.x - 0.55 + 0.6 * k, 2.8, C.z - 6.9 + 0.4 * k), look: st.toWorld(C.x - 0.1, 1.45, C.z + 0.6) };
@@ -120,6 +120,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
         const p = m.geometry.attributes.position, up = story.flags.count ? ease(clamp01((u - 0.28) / 0.34)) : 0.62 + 0.03 * Math.sin(t * 2);
         const lost = story.flags.count && story.flags[k] < 1 ? ease(clamp01((u - DONE) / 0.05)) : 0;
         m.position.y = lerp(1.75 + 1.95 * (story.flags.count ? story.flags[k] * up : up), 1.25, lost); m.rotation.z = 0.5 * lost * (k === 'a' ? 1 : -1); // (the one that lost comes down with a thump)
+        if (!story.flags.count) { const a = k === 'a' ? 0.26 : 0.5, w = ease(clamp01((u - a) / 0.06)) * (1 - ease(clamp01((u - a - 0.18) / 0.06))); m.scale.setScalar(1 + 0.6 * w); m.position.set(x - 0.12 * side * w, m.position.y - 0.12 * w, z - 0.12 - 0.4 * w); m.rotation.z += 0.07 * w * Math.sin(t * 9); } // (first the one, then the other is held out to us)
         if (story.flags.count) { // ...and falls over with its pole; the one that won is lifted by those who asked for it
           const f = Math.min(1, Math.max(0, (u - DONE - 0.04) * (t1 - t0) / 0.7)) ** 2, a = story.flags[k] < 1 ? 1.42 * f : 0, h = m.position.y; pole.rotation.x = a; m.position.set(x, h * Math.cos(a), z + h * Math.sin(a)).add(new THREE.Vector3(0, 0.12 * Math.sin(a), -0.12 * Math.cos(a))); m.rotation.x = a;
           if (story.flags[k] >= 1) { const w = ease(clamp01((u - DONE - 0.02) / 0.07)); m.position.lerp(new THREE.Vector3(C.x + side * 1.3, 2.42 + 0.3 * Math.abs(Math.sin(t * 8)), C.z - 0.35), w); m.rotation.z = 0.06 * w * Math.sin(t * 8); m.scale.setScalar(1 + 0.15 * w); }

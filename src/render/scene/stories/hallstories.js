@@ -77,7 +77,7 @@ export function buildOath(args) {
     const P = castPerson(M, JOBS.guard.color, c);
     P.root.position.set((i - (n - 1) / 2) * 1.05, 0, -6.2);
     P.root.rotation.y = Math.PI;
-    S.group.add(P.root);
+    S.group.add(P.root); for (const g of P.body.children) if (g.isGroup && g.position.z < -0.2) g.visible = false; // (no spear or shield on the back of one who swears: it crossed the King)
     const sword = toolGeo('sword', M);
     P.r.hand.add(sword);
     P.sword = sword; return { P, tag: { ...castTag(c, 'Recruit'), P } };
@@ -114,7 +114,7 @@ export function buildOath(args) {
       hands(K, h, V(-0.35, 1.05, 0.2)); const hw = S.group.worldToLocal(K.root.localToWorld(h.clone())); blade.position.copy(hw); blade.quaternion.setFromUnitVectors(up1, done || f < 0.25 ? V(0, 1, 0.12).normalize() : tipAt.sub(hw).normalize()); blade.visible = K.root.visible;
       const rise = ease(span(u, RISE - 0.03, RISE + 0.02)), wake = (u - knock) * T;
       row.forEach(({ P }, i) => {
-        const kneel = 1 - rise, me = i === SLEEPER, drowsy = u < DAWN + 0.03 ? 1 : 0, asleep = me && wake < 0 ? ease(span(u, 0.06, 0.2)) : 0, hop = me && wake > 0 ? Math.sin(Math.PI * Math.min(1, wake / 0.4)) : 0, dip = drowsy * Math.max(0, Math.sin(t * 2.1 + i * 1.9)) ** 3; P.root.position.y = -0.45 * kneel + 0.3 * hop + 0.09 * rise * Math.abs(Math.sin(t * 7 + 0.4 * i)); stride(P, 0, 0);
+        const own = u >= DAWN && u < RISE - 0.03 ? ease(clamp01((q - i - 0.86) / 0.4)) : 0, kneel = 1 - Math.max(rise, own), me = i === SLEEPER, drowsy = u < DAWN + 0.03 ? 1 : 0, asleep = me && wake < 0 ? ease(span(u, 0.06, 0.2)) : 0, hop = me && wake > 0 ? Math.sin(Math.PI * Math.min(1, wake / 0.4)) : 0, dip = drowsy * Math.max(0, Math.sin(t * 2.1 + i * 1.9)) ** 3; P.root.position.y = -0.45 * kneel + 0.3 * hop + 0.09 * rise * Math.abs(Math.sin(t * 7 + 0.4 * i)); stride(P, 0, 0);
         legPose(P, 0, -1.9 * kneel, 1.9 * kneel); legPose(P, 1, 1.05 * kneel, 0.52 * kneel); P.body.rotation.set(lerp(0.12 + 0.35 * dip, 0, rise), 0, 0); if (asleep) P.body.rotation.set(0.2 + 0.04 * Math.sin(t * 2.4), 0, 0.42 * asleep); // (on the neighbour's shoulder)
         if (i === SLEEPER - 1 && asleep > 0.5 && u < DAWN) P.body.rotation.z = 0.12 + 0.05 * Math.sin(t * 9);
         if (rise > 0.3) hands(P, V(0.28, 2.0 + 0.04 * Math.sin(t * 7), 0.08), V(-0.3, 1.0, 0.15)); P.sword.quaternion.identity(); if (rise > 0.3) { P.root.updateWorldMatrix(true, true); P.sword.quaternion.copy(P.r.hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(P.root.getWorldQuaternion(new THREE.Quaternion()))); } else hands(P, V(0.1, 1.08, 0.42), V(-0.06, 1.0, 0.42));
