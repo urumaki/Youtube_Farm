@@ -199,3 +199,6 @@ arrowout 6.90: the hooks lay outside the reeds under "Covered", the label of the
 crossbow 6.70: the string never seen on the hook, a dark still lock, a beard over the face, the crossbows "behind the back" seen from behind; reworked after it.
 shield 6.40: no blow ever landed on the shield, the bowl missed the nose, the axe beside the board that split, its handle across the shield's face, ticks like a clock; reworked after it.
 halberd 6.40: the rider went up instead of back when pulled, no apple was ever hooked, the blade was through the log before it split, the hat gone before "my hat", farmers in a clump; reworked after it.
+
+## Ninth round (2026-12-24): the draft stories as finished videos, the second time
+siege 6.40 (6.20 before): the ram's head behind its carrier, the guards still at each blow, the ram like a cannon; reworked after it.
