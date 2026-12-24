@@ -197,3 +197,4 @@ greatsword 6.40: the man seemed to walk backwards into the door, teller and frie
 gatetrap 6.90: the gates cut through the guards, stones came out of the throwers' chests, bows seen as sticks, nothing behind the slits; reworked after it.
 arrowout 6.90: the hooks lay outside the reeds under "Covered", the label of the point on the barrel, no man at "The man is fine", honey in corks; reworked after it.
 crossbow 6.70: the string never seen on the hook, a dark still lock, a beard over the face, the crossbows "behind the back" seen from behind; reworked after it.
+shield 6.40: no blow ever landed on the shield, the bowl missed the nose, the axe beside the board that split, its handle across the shield's face, ticks like a clock; reworked after it.
