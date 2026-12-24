@@ -31,7 +31,7 @@ const X0 = 7000, Z0 = 0; // the set's place in the world
 const JX = 6, JEND = -10; // the jetty: its x, how far out it goes
 const SHED = new THREE.Vector3(-6, 0, 6.5); // the shed's door
 const HIDE = new THREE.Vector3(-12, 0, 3); // the barrels the guards hide behind
-const WATER = -1.3, DAWN_SEA = new THREE.Color('#5b87a0');
+const WATER = -1.3, DAWN_SEA = new THREE.Color('#5b87a0'), DAWN_WOOD = new THREE.Color('#6e4a2c');
 const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 
@@ -178,7 +178,7 @@ function shot(args, def) {
       if (!on) return; // (the set is shared: a shot that is off must not put out the lights of the one that is on; until 2026-12-24 it did)
       for (const { f, l } of B.S.lamps) { l.visible = true; l.intensity = (def.phase ?? NIGHT) >= 0.9 ? 9 : 1.5; /* (by day the lamps burnt the faces white) */ flicker(f, t, l.position.x); }
       B.S.moon.visible = (def.phase ?? NIGHT) > 0.5; B.S.rim.visible = (def.phase ?? NIGHT) >= 0.9; B.S.moon.children[0].visible = (def.phase ?? NIGHT) >= 0.9; // (no pale disc in the morning mist)
-      const day = clamp01((0.9 - (def.phase ?? NIGHT)) / 0.15); B.S.dawn.visible = day > 0; B.S.dawn.intensity = 1.9 * day; B.S.water.material.color.set('#16293a').lerp(DAWN_SEA, 0.42 * day);
+      const day = clamp01((0.9 - (def.phase ?? NIGHT)) / 0.15); B.S.dawn.visible = day > 0; B.S.dawn.intensity = 1.9 * day; B.S.boat.children[0].material.color.set('#1a1512').lerp(DAWN_WOOD, day); B.S.water.material.color.set('#16293a').lerp(DAWN_SEA, 0.42 * day);
       const u = clamp01((t - t0) / (t1 - t0));
       for (const P of [...B.guards, ...B.smugglers]) pose0(P);
       splashAt(B.S, seed, 0, 0, -1);

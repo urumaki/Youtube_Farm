@@ -99,14 +99,14 @@ export function buildOath(args) {
     group: S.group, labels, interior: true, banner: null,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < DAWN ? 'The night of the vigil' : 'Sworn to the kingdom!'),
     focus: S.toWorld(V(0, 1.2, -6.6)), work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + knock * (t1 - t0), 'clang'], [t0 + RISE * (t1 - t0), 'clang']] },
-    cam: (u) => (u < DAWN ? { pos: S.toWorld(V(3.3 - 0.3 * u, 1.65, -7.7)), look: S.toWorld(V(-0.3, 0.95, -6.3)), fov: 52 } : u < RISE - 0.03 ? { pos: S.toWorld(V(-5.0, 2.05, -6.95)), look: S.toWorld(V(0.2, 1.15, -6.68)), fov: 50 } : { pos: S.toWorld(V(0.3 - 0.3 * span(u, RISE - 0.03, 1), 1.75, -10.5)), look: S.toWorld(V(0, 1.6, -6.2)), fov: 68 }),
+    cam: (u) => (u < DAWN ? { pos: S.toWorld(V(3.3 - 0.3 * u, 1.65, -7.7)), look: S.toWorld(V(-0.3, 0.95, -6.3)), fov: 52 } : u < RISE - 0.03 ? ((x) => ({ pos: S.toWorld(V(x + 1.0, 2.25, -4.2)), look: S.toWorld(V(x + 0.15, 1.3, -7.0)), fov: 50 }))(lerp(-(n - 1) / 2 * 1.05, (n - 1) / 2 * 1.05, span(u, DAWN + 0.06, RISE - 0.08))) /* (over their shoulders, along with the King: his face, the blade on each shoulder) */ : { pos: S.toWorld(V(0.3 - 0.3 * span(u, RISE - 0.03, 1), 1.75, -10.5)), look: S.toWorld(V(0, 1.8, -6.2)), fov: 70 }),
     update(t, t0, t1) {
       const u = clamp01((t - t0) / (t1 - t0)), T = t1 - t0;
       if (!S.on(t, t0, t1, u < DAWN)) return;
       if (!torches.length) S.group.traverse((o) => { if (o.isPointLight && !flames.includes(o) && o.position.x < -1.5) torches.push(o); });
-      if (u >= DAWN) for (const l of torches) l.intensity *= 0.35; // (the King passes right under them: he was a white blaze)
+      if (u >= DAWN && u < RISE - 0.03) for (const l of torches) l.intensity *= 0.35; // (the King passes right under them: he was a white blaze)
       labels.length = 0;
-      for (const l of flames) l.intensity = (u >= DAWN ? (l.position.x < 0 ? 0.5 : 2.5) : 4.5) * (1 + 0.12 * Math.sin(t * 13 + l.position.x));
+      for (const l of flames) l.intensity = (u >= RISE - 0.03 ? 9 : u >= DAWN ? (l.position.x < 0 ? 0.5 : 2.5) : 4.5) * (1 + 0.12 * Math.sin(t * 13 + l.position.x));
       // the King, along the row from the far end
       const q = (u - DAWN - 0.04) / each, k = Math.min(n - 1, Math.max(0, Math.floor(q))), f = clamp01(q - k), X = (i) => (i - (n - 1) / 2) * 1.05, done = u > RISE - 0.05, from = k ? X(k - 1) : X(0) - 0.05, kx = u < DAWN ? -6 : lerp(from, X(k), ease(Math.min(1, f / 0.25))), K = S.K;
       K.root.position.set(done ? lerp(X(n - 1), -0.9, ease(span(u, RISE - 0.05, RISE + 0.05))) : kx, 0, done ? -7.45 : -7.3); K.root.rotation.y = done || f > 0.22 ? 0 : 1.1; K.root.visible = u >= DAWN && u < RISE - 0.03; /* (then we see them as he does) */ K.body.rotation.set(0.08, 0, 0);

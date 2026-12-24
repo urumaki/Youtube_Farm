@@ -121,7 +121,7 @@ if (leave) { // behind the last wagon, going with it until he jumps; then the ca
       }
       if (u >= 0.5) { // then before the ox: the wagon comes on, those who run along it jump for the oranges
         // (the camera stands still at the roadside and the ox and the wagon go by, seen from three quarters: going with them they seemed not to move)
-        const sm = headS(T0 + 0.5 * (T1 - T0), T0); place(null, sm - back * 0.4, 2.3); const at = P.clone().add(V(0, 2.05, 0)); place(null, s + back * lerp(5.0, 6.0, span(u, 0.5, 1)), 0.15); return { pos: at, look: P.clone().add(V(0, 1.2, 0)), fov: 56 };
+        const sm = headS(T0 + 0.5 * (T1 - T0), T0); place(null, sm - back * 3.6, 2.5); const at = P.clone().add(V(0, 2.2, 0)); place(null, s + back * 4.9, 0.1); return { pos: at, look: P.clone().add(V(0, 1.25, 0)), fov: 54 };
       }
       place(null, s - back * (4.9 - 0.7 * u), 2.5 - 0.7 * u);
       const pos = P.clone().add(V(0, 1.75, 0));

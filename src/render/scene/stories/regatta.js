@@ -109,7 +109,7 @@ const c = pack(Math.min(u, FINISH));
       // the one who goes over, close; the winner rows off behind him
       if (u < CUT2) { const s = along({ k: 1 }, u, 1); return { pos: at(7.5, s + 4.0, WATER_LEVEL + 2.0), look: at(5.3, s - 0.4, WATER_LEVEL + 0.75), fov: 50 }; }
       // the line, the rope, the pier
-      const k = ease(span(u, CUT2, 1)); return { pos: at(6.4 - 1.1 * k, 5.6 - 1.5 * k, WATER_LEVEL + 2.0), look: at(2.2 + 0.9 * k, -0.4, WATER_LEVEL + 1.6), fov: 58 };
+      const k = ease(span(u, CUT2, 1)); return { pos: at(6.4 - 1.5 * k, 5.6 - 2.3 * k, WATER_LEVEL + 2.0), look: at(2.2 + 0.9 * k, -0.4, WATER_LEVEL + 1.6), fov: 58 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;

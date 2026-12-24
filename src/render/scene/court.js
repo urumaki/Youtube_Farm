@@ -238,7 +238,7 @@ const blow = (t, times) => Math.max(0, ...times.map((b) => (t < b ? span(t, b - 
 function penance(M, A, sentence) {
   const g = new THREE.Group(), add = (geo, mat, x, y, z, p = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; }; A.root.add(g);
   if (sentence === 'water') {
-    const blue = new THREE.MeshStandardMaterial({ color: '#7fb6d6', roughness: 0.2 }), drops = Array.from({ length: 16 }, () => add(new THREE.SphereGeometry(0.035, 10, 8), blue, 0, -5, 0)), pails = [-1, 1].map((q) => { const p = new THREE.Group(); p.scale.setScalar(1.3); p.position.set(q * 0.6, 1.44, 0); g.add(p); add(cylGeo(0.012, 0.012, 0.5, 6), M.iron, 0, -0.25, 0, p); add(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 18, 1, true), M.wood, 0, -0.66, 0, p).material = Object.assign(M.wood.clone(), { side: THREE.DoubleSide }); add(cylGeo(0.185, 0.185, 0.02, 18), blue, 0, -0.52, 0, p); for (const y of [-0.55, -0.76]) add(new THREE.TorusGeometry(y > -0.6 ? 0.195 : 0.17, 0.014, 6, 22).rotateX(Math.PI / 2), M.iron, 0, y, 0, p); return p; });
+    const blue = new THREE.MeshStandardMaterial({ color: '#7fb6d6', roughness: 0.2 }), drops = Array.from({ length: 16 }, () => add(new THREE.SphereGeometry(0.035, 10, 8), blue, 0, -5, 0)), pails = [-1, 1].map((q) => { const p = new THREE.Group(); p.scale.setScalar(1.3); p.position.set(q * 0.6, 1.44, 0); g.add(p); add(cylGeo(0.012, 0.012, 0.5, 6), M.iron, 0, -0.25, 0, p); add(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 18, 1, true), M.wood, 0, -0.66, 0, p).material = Object.assign(new THREE.MeshStandardMaterial({ color: '#b98d58', roughness: 0.8 }), { side: THREE.DoubleSide }); add(cylGeo(0.185, 0.185, 0.02, 18), blue, 0, -0.52, 0, p); for (const y of [-0.55, -0.76]) add(new THREE.TorusGeometry(y > -0.6 ? 0.195 : 0.17, 0.014, 6, 22).rotateX(Math.PI / 2), M.iron, 0, y, 0, p); return p; });
     add(cylGeo(0.055, 0.055, 1.5, 12).rotateZ(Math.PI / 2), M.wood, 0, 1.46, 0.06); // (the yoke: light wood, thick, seen before the shoulders)
     return (t, w) => { g.rotation.z = 0.09 * Math.sin(w * 0.5); pails.forEach((p, i) => { p.rotation.set(0.3 * Math.sin(w + i), 0, 0.36 * Math.sin(w * 0.5 + i) - g.rotation.z); }); drops.forEach((d, i) => { const q = (t * 1.6 + i * 0.37) % 1, z = i % 2 ? 1 : -1; d.position.set(z * (0.6 + 0.32 * q * (1 + (i % 3))/2), 0.95 + 0.9 * q - 2.0 * q * q, 0.2 * Math.sin(i * 2.4)); }); hands(A, V(0.42, 1.5, 0.06), V(-0.42, 1.5, 0.06)); A.body.rotation.x = 0.14; };
   }
@@ -310,7 +310,7 @@ export function buildTrial({ story, M }) {
       if (u < 0.2) return front(u / 0.2);
       if (u < REVEAL + 0.045) return judge(span(u, 0.2, REVEAL));
       if (u < WALK) return front(0.4 + 0.6 * span(u, REVEAL, WALK));
-      const z = A.root.position.z; return { pos: R.toWorld(0.3 - 0.3 * span(u, WALK, 1), 1.95, z + 2.75), look: R.toWorld(0, 1.12, z), fov: 56 };
+      const z = A.root.position.z; return { pos: R.toWorld(0.5 - 0.4 * span(u, WALK, 1), 1.95, z + 3.5), look: R.toWorld(0, 0.82, z), fov: 56 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

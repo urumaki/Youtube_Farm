@@ -93,7 +93,7 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
     mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fade; varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = fade;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vFade;'); };
     const m = new THREE.InstancedMesh(g, mat, n); m.userData.fade = fade; m.frustumCulled = false; group.add(m); return m;
   };
-  const NS = 14, NJ = 150, fumes = cloud(NS * burning.length, '#2a2522', 0.8), steam = cloud(30, '#f2f5f6', 0.8);
+  const NS = 14, NJ = 150, fumes = cloud(NS * burning.length, '#2a2522', 0.8), steam = cloud(30, '#f2f5f6', 0.42);
   const jet = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#b9def0', roughness: 0.08, emissive: '#4f8cab', emissiveIntensity: 0.4, transparent: true, opacity: 0.62 }), NJ * 2); jet.frustumCulled = false; group.add(jet);
   const im = new THREE.Matrix4(), iq = new THREE.Quaternion(), iv = new THREE.Vector3(), ip = new THREE.Vector3(), idir = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), put = (mesh, i, x, y, z, k, a) => { mesh.setMatrixAt(i, im.compose(ip.set(x, y, z), face, iv.set(k, k, k))); mesh.userData.fade.setX(i, a); };
   const glow = new THREE.PointLight('#ff7a2a', 90, 26, 2);

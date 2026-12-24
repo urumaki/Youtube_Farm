@@ -347,7 +347,7 @@ function arrowShot({ story, M, houses, animated, seed }) {
     shotGroup.add(P.root);
     return P;
   });
-  nightLights(shotGroup, 0.9);
+  nightLights(shotGroup, 2.0);
   group.add(shotGroup);
   const p = new THREE.Vector3(), dir = to.clone().sub(from).normalize(), fwd = new THREE.Vector3(0, 0, 1);
   return {
@@ -435,7 +435,7 @@ function woodsShot({ story, w, state, M, seed, yFn, nature }) {
     return P;
   });
   const lights = [-1, 1].map(() => { const l = new THREE.PointLight('#ff9a4a', 220, 45, 2); group.add(l); return l; });
-  nightLights(group, 1.0);
+  nightLights(group, 1.9);
   const labels = runners.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) }));
   const tmp = new THREE.Vector3();
   return {
@@ -495,7 +495,7 @@ function guardShot({ story, w, M, seed, yFn }) {
   const lamp = new THREE.PointLight('#ffb070', 60, 18, 2);
   lamp.position.set(-3.5, 4, 5);
   group.add(lamp);
-  nightLights(group, 0.9);
+  nightLights(group, 1.9);
   const labels = story.guard ? [{ ...castTag(story.guard, 'First to the gate') }] : [];
   const ARRIVE = 0.55;
   let hx = -0.6, hz = 26;
@@ -589,7 +589,7 @@ function fightShot({ story, w, state, M, seed, yFn, nature }) {
   const light = new THREE.PointLight('#ff9a4a', 260, 40, 2);
   light.position.set(0, 4, -10);
   group.add(light);
-  nightLights(group, 1.0);
+  nightLights(group, 1.9);
   const labels = top.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c, P.c === story.guard ? 'First to the gate' : undefined) }));
   const hitAt = (t0, t1) => { const out = []; for (let s = t0 + FIRST; s < t1 - 0.1; s += PERIOD) out.push(s); return out; };
   const landAt = (t0, t1) => top.flatMap((P) => P.shots.map((s) => t0 + s.at + FLY)).filter((s) => s < t1).map((s) => [s, 'chop']);
@@ -680,7 +680,7 @@ function breachShot({ story, w, M, seed, yFn }) {
   group.add(dust);
   const light = new THREE.PointLight('#ff9a4a', 240, 30, 2);
   group.add(light);
-  nightLights(group, 0.9);
+  nightLights(group, 1.9);
   const DUEL = 0.9; // seconds after the burst when the fights begin
   const clashes = (t0, t1) => { const b = t0 + BURST * (t1 - t0) + DUEL, out = []; for (let s = b; s < t1 - 0.1; s += 0.45) out.push([s, 'clang']); return out; };
   return {

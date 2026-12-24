@@ -127,7 +127,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
     cam(u) {
       // from inland, to one side, looking over the carriers at the wall and the river
       // (from the end of the wall: the people who push on one side, on the other the river that sinks and the wet sacks)
-      if (recede) { const k = u, e = ease(clamp01((u - 0.5) / 0.2)); return { pos: local(5.9 - 0.5 * k, 0.9 - 0.1 * e).setY(origin.y + 1.95 + 0.75 * e), look: local(0.4, -0.55 + 0.35 * e).setY(origin.y + 0.95 - 0.25 * e), fov: 50 + 4 * e }; } // (at the end the river too, low in its bed)
+      if (recede) { const k = u, e = ease(clamp01((u - 0.5) / 0.2)); return { pos: local(5.9 - 0.5 * k, 0.9 - 0.1 * e).setY(origin.y + 1.95 + 0.75 * e), look: local(0.4, -0.55 + 0.35 * e).setY(origin.y + 0.95 - 0.25 * e), fov: 50 + 8 * e }; } // (at the end the river too, low in its bed)
       return { pos: local(3.4 - 1.5 * u, -6.9 + 0.6 * u).setY(origin.y + 2.15), look: local(-0.95 + 0.35 * u, -0.7).setY(origin.y + 0.72), fov: 45 };
     },
     update(t, t0, t1) {
@@ -139,7 +139,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
       if (!on) return;
       const T = t - t0;
       // (level: metres over the foot of the wall)
-      const high = recede ? 0.56 + 0.05 * Math.sin(t * 3.4) * (1 - clamp01((u - 0.55) * 9)) - 0.95 * ease(clamp01((u - (story.split ? 0.6 : 0.3)) / 0.32)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
+      const high = recede ? 0.56 + 0.05 * Math.sin(t * 3.4) * (1 - clamp01((u - 0.55) * 9)) - 0.95 * ease(clamp01((u - (story.split ? 0.54 : 0.3)) / 0.26)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
       sheetAt(high, t);
       sheet.visible = high > -0.4;
       const plug = (i) => recede && story.split && u > LEAKS[i].at + 0.1;
