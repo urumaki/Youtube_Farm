@@ -130,9 +130,9 @@ export const WORK = {
   bard: ['The bard plays a merry tune.', 'A song for the whole street.'],
   'bard:square': ['The bard plays in the square.', 'A merry tune for passers-by.'],
   'bard:inn': ['The bard sings in the tavern.', 'A song, and the tavern joins in.'],
-  taxcollector: ['The tax collector counts the coins.', 'Every coin is counted twice.'],
+  taxcollector: ['The banker counts the coins.', 'Every coin is counted twice.'],
   'taxcollector:counting': ['Coins go into neat little piles.', 'Counting, and counting again.'],
-  'taxcollector:rounds': ['The tax collector knocks on doors.', 'Time to pay, neighbours!'],
+  'taxcollector:rounds': ['The banker knocks on doors.', 'A purse for the vault, neighbours!'],
   tailor: ['The tailor sews a new tunic.', 'Needle, thread and patience.'],
   potter: ['The potter shapes a jug.', 'Clay spins on the wheel.'],
   cobbler: ['The cobbler mends a boot.', 'Tap, tap: new soles.'],
@@ -305,8 +305,7 @@ export const PAYOFF = {
   lesson: ['Class dismissed!', 'And now you know.'],
   seastorm: ['Every boat came home.', 'All home, and soaked.'], lastvoyage: ['Fair winds, old friend.', 'The river will miss him.'], // owner 2026-12-14
   sleepyguard: ['He will not sleep tonight.', 'Wide awake now!'], siege: ['The gate still stands.', 'They will think twice next time.'], // owner 2026-12-14
-  duel: ['Honour, at a price.', 'They shake hands in the end.'], armsschool: ['Tomorrow, more push-ups.', 'Sore arms, proud faces.'], // owner 2026-12-14
-  challenge: ['Tomorrow, the champions.', 'One champion each. Tomorrow.'], challenge_champions: ['The challenge is won!', 'Our champion stands!'], // owner 2026-12-14
+  armsschool: ['Tomorrow, more push-ups.', 'Sore arms, proud faces.'], // owner 2026-12-14
   dream: ['Back to sleep, Your Majesty.', 'Only a dream. Probably.'], oath: ['New guards on the walls tonight.', 'Sworn, and ready.'], // owner 2026-12-14
   pies: ['Tomorrow: three seats, a mountain of pies.', 'Tomorrow, nobody leaves hungry.'], // the call (owner 2026-12-14)
   pies_contest: ['And the winner? Never eating pie again.', 'Somebody call for a wheelbarrow.'],

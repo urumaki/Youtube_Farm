@@ -4,7 +4,7 @@
 // `state.sceneLog` maps a scene key ('tavern', 'carpenter:saw', 'ambient:pasture') to the last day shown.
 import { rand01 } from './prng.js';
 import { tavernScene, churchScene } from './tiers.js';
-import { featuredPeople } from './featured.js';
+import { featuredPeople, shotCount } from './featured.js';
 
 export const SCENE_GAP = 3;
 
@@ -158,6 +158,12 @@ export function novelJob(state, job) {
   return fresh.every((v) => v && (AWAY_VARIANTS.has(v) || SOLO_VARIANTS.has(v))) ? 2 : 1;
 }
 
+/**
+ * Owner 2026-12-24: two days in three the everyday shot (the walls, washing day...) leaves its place to a turn of the trades: one
+ * more villager at work, of the trade out of sight the longest (featured.js `rota`), when there is room for an everyday shot.
+ */
+export const rotaToday = (state, buildingShots = 0) => state.day % 3 !== 0 && buildingShots <= 1;
+
 /** The tavern closes the video when it stands, but not again within SCENE_GAP days. */
 export function tavernToday(state) {
   return tavernScene(state) && !recentScene(state, 'tavern');
@@ -212,7 +218,7 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
   const named = Object.keys(state.names || {}).length > 0;
   const variants = {};
   const used = new Set();
-  const shots = featured.slice(0, inside ? 2 : 3);
+  const shots = featured.slice(0, shotCount(featured, inside));
   for (const f of shots) {
     const n = state.names[f.id];
     const job = f.job === 'apprentice' && n?.wants ? n.wants : f.job;
@@ -224,8 +230,9 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
   // an everyday shot when there is room: guards on the walls, sparring or changing the guard (odd days), else farmers in the
   // field, a shepherd with the flock or washing day at the river; never a job already seen yesterday or
   // today, never a scene shown in the last days
+  // (owner 2026-12-24: not on the days with a turn of the trades, which takes its place: `rotaToday`)
   let ambient = null;
-  if (named && buildingShots + shots.length <= (inside ? 3 : 4)) {
+  if (named && !shots.some((f) => f.rota) && buildingShots + shots.length <= (inside ? 3 : 4)) {
     const month = Number(state.date.slice(5, 7)), winter = month === 12 || month <= 2;
     const seen = new Set([...avoidJobs, ...featuredPeople(shots).map((p) => p.job), ...shots.map((f) => state.names[f.id]?.wants).filter(Boolean)]);
     const fresh = (id) => !recentScene(state, ambientKey(id));

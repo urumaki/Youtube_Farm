@@ -1859,6 +1859,22 @@ Add new owner decisions here.
   mouse, rat, fish, fowl) are approved the same day.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
+- Owner 2026-12-24 ("ci sono scene che non vedo da molto tempo negli shorts"), what comes out and how often:
+  - Found: in the 30 days before, 41 of the 47 villager shots went to newcomers and granted requests (about 5 requests a day for 2-3
+    shots). Trades nobody asks for were not seen for 40 days (baker, carpenter, stonemason, woodcutter) or never (18 trades with
+    named villagers, 40 scenes).
+  - A turn of the trades (`featured.js` `rota`, `scenes.js` `rotaToday`): two days in three, when there is room for an everyday shot,
+    one more villager at work in its place, of the trade out of sight the longest. Newcomers and requests keep their shots.
+    In a simulation of the next 34 days: 49 trades and 63 scenes instead of 33 and 44.
+  - Stories (`stories.js` `waited`): a story's weight grows with the time since it was last told, up to three times; one never told
+    counts as three.
+  - Stories that cannot come out: `falconer` until a named villager is a falconer; `crusade` until the Golden Apple is stolen
+    (`appletheft`, still a `draft`).
+  - `duel` and `challenge` (with the champions) are removed; `lesson` is approved: no longer a `draft`.
+  - The tax collector is now the Banker ("mi sembra più adeguato"). Only the label and the words change: the id `taxcollector` stays, as
+    the saved villagers carry it. Those who ask for "banker", "bank owner" or "money lender" get it (before, a merchant); "tax
+    collector", mayor, reeve and landlord still do.
+  - Tests: `tests/sim.test.js` ("a turn of the trades", "a bank owner").
 
 ## Open ideas the owner mentioned
 - Done 2026-11-25: a less robotic free voice (Chatterbox with am_adam's timbre from 2026-11-26, see `src/audio/`).
@@ -1906,13 +1922,9 @@ Add new owner decisions here.
     - Test any of them with `npm run render -- --real --subs 3250 --story <id> --stills 3.5,6.5,9.5`.
     - The stories, by place:
       - Throne room (stories/hall.js `hallStage`, stories/hallstories.js):
-        - `challenge`: two days. Day 1 (`challenge:letter`): a rival kingdom's letter; the King accepts. Day 2 (`challenge:champions`,
-          stories/forest.js `buildChampions`): our named champion beats the rival's champion in the clearing, before the King. Owner
-          2026-12-14: the letter alone made no sense without the challenge the next day. The pig's trial was dropped the same day.
         - `dream`: the King dreams in a thought bubble, then wakes up. Approved by the owner 2026-12-15.
         - `oath`: the newest named guards swear their oath at night. Approved by the owner 2026-12-15.
       - Forest clearing (stories/forest.js):
-        - `duel`: a duel at dawn, one knight wounded on the arm; the winner helps him to his feet.
         - `armsschool`: the school of arms; a knight drills four recruits, sends them apart, then orders push-ups.
       - Second Wall gate (stories/gate.js, the raid's `gateFrame`):
         - `sleepyguard`: a guard asleep on watch gets the sergeant's bucket of water.
@@ -1923,7 +1935,6 @@ Add new owner decisions here.
   - Owner 2026-12-14, after the first approval renders:
     - The falconer's day is approved: no longer `draft`.
     - The pig's trial is removed.
-    - The challenge now has the champions' duel the next day (see above).
     - The apple theft changes:
       - At night the hall is dark; only a black glove takes the apple and its glow goes out, so the thief is never seen.
       - Then four guards search the hall: a lantern under the throne, a spear at the banners, under the carpet, in a chest.
@@ -1935,9 +1946,6 @@ Add new owner decisions here.
     - `dream` and `oath` are approved: no longer `draft`.
     - Removed: `banquet` (not liked), `deserter` ("un subscriber non può mai essere un cattivo nel regno": no story makes a
       villager of the kingdom a villain, named or not), the knight errant's `bridge`, the plague doctor (`plague`).
-    - `duel` (and the champions' duel, which shares it): the swords were held badly, the blade along the forearm. Now the
-      blade comes out of the fist (forward and up on guard). After the strike the winner steps in, reaches out his hand, and
-      pulls the loser to his feet.
     - `armsschool`: always a knight giving the orders, a named knight if there is one, else nobody's knight in plate as
       master-at-arms. Before the push-ups he points the recruits apart ("Spread out!"): two rows of two, each lying along
       the row, so nobody lies inside his neighbour.

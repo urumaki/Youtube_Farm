@@ -44,7 +44,7 @@ export const TRIAL_CHARGES = {
   bishop: [['eating their share of the feast', ['cook']]], scholar: [['borrowing their book and writing all over it', ['librarian', 'teacher', 'philosopher']]],
   mayor: [['promising them a new well and forgetting all about it', []]], weaver: [['weaving their cloak two sizes too small', ['tailor']]],
   physician: [['telling them to cure the hiccups by standing on one leg for a day', []]], apothecary: [['selling them a hair tonic that turned their hair green', ['barber']]],
-  bard: [['singing a song about their snoring in the tavern', []]], taxcollector: [['taxing their chickens twice', ['farmer', 'peasant']]],
+  bard: [['singing a song about their snoring in the tavern', []]], taxcollector: [['asking for two chickens back after lending them one', ['farmer', 'peasant']]],
   tailor: [['sewing their sleeves shut', ['weaver']]], potter: [['selling them a jug with a hole in the bottom', ['innkeeper', 'brewer']]],
   cobbler: [['making them two left boots', []]], cooper: [['selling them a barrel that let all the ale run out', ['brewer', 'innkeeper']]],
   beekeeper: [['letting the bees move into their chimney', ['chimneysweep']]], bellfounder: [['ringing the new bell under their window at dawn', ['priest']]],
@@ -251,20 +251,15 @@ export const STORIES = {
   // owner 2026-12-14: the Founder's lesson takes the whole video (stories/lesson.js): a named scholar teaches six named
   // villagers how the kingdom began, the story in a thought bubble (the meadow and the Founder's flag, the first hut, the
   // houses, the castle); one pupil falls asleep and gets the ruler, another doodles and gets it on the knuckles. Any weather
-  lesson: { minPop: 500, cooldown: 30, weight: 3, takeover: true, draft: true,
+  lesson: { minPop: 500, cooldown: 30, weight: 3, takeover: true, // (approved by the owner 2026-12-24)
     needs: (s, o = {}) => namedVillagers(s).length >= 7 && !o.buildingShots },
-  // owner 2026-12-14, more stories in the throne room (stories/hallstories.js), all `draft` until approved: a rival kingdom's
-  // challenge; the King's nightmare; the newest named guards' night vigil and oath. (The pig's trial was dropped by the owner
+  // owner 2026-12-14, more stories in the throne room (stories/hallstories.js): the King's nightmare; the newest named guards' night vigil and oath. (The pig's trial was dropped by the owner
   // the same day; the banquet and the deserter on 2026-12-15: "un subscriber non può mai essere un cattivo nel regno".)
-  // The challenge has two days (owner 2026-12-14: "non ha senso se poi non si vede la challenge il giorno dopo"): the
-  // letter in the throne room, then the champions' duel in the clearing (stories/forest.js buildChampions), won by ours.
-  challenge: { minPop: 300, cooldown: 30, weight: 2, draft: true, steps: ['letter', 'champions'], needs: (s) => namedVillagers(s).length >= 4 && teamOf(s, ['knight', 'guard', 'cavalier']).length >= 1 && !['rain', 'snow'].includes(s.weather) },
+  // (The rival kingdom's challenge and the duel at dawn were dropped by the owner 2026-12-24.)
   dream: { minPop: 300, cooldown: 30, weight: 2 }, // approved by the owner 2026-12-15
   oath: { minPop: 300, cooldown: 30, weight: 2, needs: (s) => teamOf(s, ['guard']).length >= 2 }, // approved by the owner 2026-12-15
-  // owner 2026-12-14, three in the forest's clearing (stories/forest.js), `draft`: a duel at dawn between two named knights
-  // (one wounded on the arm); the school of arms (a named sergeant, four named recruits, push-ups). (The knight errant's
+  // owner 2026-12-14, in the forest's clearing (stories/forest.js), `draft`: the school of arms (a named sergeant, four named recruits, push-ups). (The knight errant's
   // bridge was dropped by the owner 2026-12-15.)
-  duel: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => teamOf(s, ['knight', 'guard', 'cavalier']).length >= 2 && !['rain', 'snow'].includes(s.weather) },
   // owner 2026-12-15: the school of arms always has a knight giving the orders (a named knight, else nobody's knight), and he
   // sends the recruits apart before the push-ups
   armsschool: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => namedVillagers(s).length >= 5 && !['rain', 'snow'].includes(s.weather) },
@@ -807,29 +802,12 @@ const BUILD = {
     if (!gate || guards.length < 2) return null;
     return { gate: { x: gate.x, z: gate.z, rot: gate.rot, in: gate.in, side: gate.side }, guards: guards.map(strip), cast: guards.map(strip) };
   },
-  duel(state, r) {
-    const duelists = roleCast(state, r, ['knight', 'cavalier', 'guard'], 2);
-    if (duelists.length < 2) return null;
-    const seconds = roleCast(state, r, ['guard'], 2, duelists);
-    return { duelists: duelists.map(strip), seconds: seconds.map(strip), loser: r.int(0, 1), cast: [...duelists, ...seconds].map(strip) };
-  },
   armsschool(state, r) {
     const knight = roleCast(state, r, ['knight'], 1)[0] || null; // owner 2026-12-15: always a knight
     const recruits = namedVillagers(state).filter((n) => n.id !== knight?.id).sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
     if (recruits.length < 4) return null;
     const cast = [...(knight ? [knight] : []), ...recruits];
     return { knight: knight && strip(knight), recruits: recruits.map(strip), cast: cast.map(strip) };
-  },
-  challenge(state, r, arc) {
-    if (arc?.step === 'champions') {
-      // the kingdom's champion: a named knight if there is one, else a cavalier, else a guard
-      const champion = roleCast(state, r, ['knight'], 1)[0] || roleCast(state, r, ['cavalier'], 1)[0] || roleCast(state, r, ['guard'], 1)[0];
-      if (!champion) return null;
-      const crowd = namedVillagers(state).filter((n) => n.id !== champion.id).slice(0, 2);
-      return { champion: strip(champion), crowd: crowd.map(strip), cast: [champion, ...crowd].map(strip) };
-    }
-    const crowd = namedVillagers(state).slice(0, 8);
-    return { crowd: crowd.map(strip), cast: crowd.map(strip) };
   },
   dream() {
     return { cast: [] };
@@ -1609,7 +1587,10 @@ function drawStory(state, { unlocked = [], buildingShots = 0 } = {}) {
       && !(waiting && (s.steps || s.next))
       && (state.storyLog[k] === undefined || state.day - state.storyLog[k] >= s.cooldown));
     if (!options.length) return null;
-    id = r.weighted(options, ([, s]) => (typeof s.weight === 'function' ? s.weight(state) : s.weight))[0];
+    // owner 2026-12-24 (scenes not seen for a long time): the longer a story has waited past its cooldown the likelier it is, up to
+    // three times its weight; one never told counts as three
+    const waited = (k, s) => (state.storyLog[k] === undefined ? 3 : Math.min(3, (state.day - state.storyLog[k]) / Math.max(1, s.cooldown)));
+    id = r.weighted(options, ([k, s]) => (typeof s.weight === 'function' ? s.weight(state) : s.weight) * waited(k, s))[0];
   }
   const story = BUILD[id](state, r);
   if (!story) return null;

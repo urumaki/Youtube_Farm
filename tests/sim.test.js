@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { genesis, advance, deriveVillagers, ABANDON_DAYS, SCHEMA_VERSION } from '../src/sim/simulate.js';
-import { TIERS, jobFor, houseCapacity, mergedJob } from '../src/sim/tiers.js';
+import { TIERS, JOBS, jobFor, houseCapacity, mergedJob } from '../src/sim/tiers.js';
 import { cleanName, isOffensive } from '../src/sim/names.js';
 import { migrate, writeAtomic, saveDay, baseStateFor } from '../src/sim/state.js';
 import { validate } from '../src/sim/validate.js';
@@ -358,7 +358,7 @@ test('comments can choose a name; real comments map to the right jobs; wishes ar
   assert.deepEqual(wantsFromText('Can I be an teutonic Kinght ?'), ['guard']);
   assert.deepEqual(wantsFromText('Has anybody Requested to be a paladin'), ['guard']);
   assert.deepEqual(wantsFromText('can I be the chief of war against other villages'), ['guard']);
-  assert.deepEqual(wantsFromText('can I be a banker'), ['merchant']);
+  assert.deepEqual(wantsFromText('can I be a banker'), ['taxcollector']); // (owner 2026-12-24: the Banker, before a merchant)
   assert.deepEqual(wantsFromText('Day 6 of asking to be a physicist'), ['physicist']); // owner 2026-11-15: the one Physicist
   assert.deepEqual(wantsFromText('I request to be a chemist'), ['apothecary']);
   assert.deepEqual(wantsFromText('Can I be a minor in the cave'), ['miner']);
@@ -2634,7 +2634,9 @@ test('requests: bread for others, a trade called out to, a cleric, an arsonist (
 
 test('requests: the job given up, a bank owner, a researcher, a role never given (owner 2026-12-23, comments of day 68 paraphrased)', async () => {
   const { wantsFromText, complainsFromText } = await import('../src/sim/requests.js');
-  assert.deepEqual(wantsFromText('make me the bank owner instad of tax collector'), ['merchant']);
+  // (owner 2026-12-24: the tax collector is the Banker)
+  for (const t of ['make me the bank owner instad of tax collector', 'can I be a banker', 'I want to be a money lender', 'may I be the banker of the kingdom']) assert.deepEqual(wantsFromText(t), ['taxcollector'], t);
+  assert.equal(JOBS.taxcollector.label, 'Banker');
   assert.deepEqual(wantsFromText('I would like to be a priest instead of a tax collector'), ['priest']);
   assert.deepEqual(wantsFromText('instead of the baker job, I want to be a guard'), ['guard']);
   assert.deepEqual(wantsFromText('a miner rather than a farmer please'), ['miner']);
@@ -2669,4 +2671,32 @@ test('requests: a joker is the jester (owner 2026-12-23, comments of days 68-69 
   const { wantsFromText } = await import('../src/sim/requests.js');
   assert.deepEqual(wantsFromText('may I be a joker in your castle'), ['jester']);
   assert.deepEqual(wantsFromText('I am only joking'), []);
+});
+
+test('a turn of the trades: one shot more for the trade out of sight the longest, whatever the comments ask for (owner 2026-12-24)', async () => {
+  const { pickFeatured, markShown } = await import('../src/sim/featured.js');
+  const { planScenes, rotaToday, jobLastShown, novelJob } = await import('../src/sim/scenes.js');
+  // twelve guards who ask for their job every day, and three trades nobody asks for
+  const jobs = [...Array(12).fill('guard'), ...Array(12).fill('farmer'), ...Array(12).fill('hunter'), 'baker', 'carpenter', 'stonemason'];
+  const s = { seed: SEED, day: 60, date: '2026-12-14', subscriberCount: jobs.length, unlockedTiers: ['guard'], buildings: [], pendingConstruction: [], lastShown: {},
+    sceneLog: { 'baker:oven': 20, 'carpenter:saw': 19, 'stonemason:block': 18, 'guard:walls': 58, 'farmer:hoe': 55, 'hunter:boar': 56 },
+    villagers: jobs.map((job) => ({ job })), names: Object.fromEntries(jobs.map((job, id) => [id, { name: `N${id}`, job, day: 1 }])) };
+  const turns = [];
+  for (let day = 61; day < 67; day++) {
+    s.day = day;
+    for (let id = 0; id < 36; id++) s.names[id].requestDay = day; // everybody asks but the three
+    const rota = rotaToday(s, 0);
+    assert.equal(rota, day % 3 !== 0);
+    assert.equal(rotaToday(s, 2), false, 'no turn on a day with two buildings to show');
+    const featured = pickFeatured(s, { rota, avoidJobs: [], tavern: false, lastJob: (j) => jobLastShown(s, j), novel: (j) => novelJob(s, j) });
+    assert.equal(featured.length, rota ? 4 : 3);
+    const scenes = planScenes(s, { featured, tavern: false });
+    markShown(s, featured);
+    if (!rota) continue;
+    assert.ok(featured[3].rota && featured.slice(0, 3).every((f) => !f.rota));
+    assert.ok(featured[3].id in scenes.variants, 'their scene is planned');
+    assert.equal(scenes.ambient, null, 'in place of the everyday shot');
+    turns.push(featured[3].job);
+  }
+  assert.deepEqual(turns.slice(0, 3).sort(), ['baker', 'carpenter', 'stonemason']);
 });

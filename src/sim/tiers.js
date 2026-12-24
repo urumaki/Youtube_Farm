@@ -45,7 +45,8 @@ export const JOBS = {
   physician: { label: 'Physician', color: '#4f7c82' },
   apothecary: { label: 'Apothecary', color: '#6b3fa0' },
   bard: { label: 'Bard', color: '#d1603d' },
-  taxcollector: { label: 'Tax Collector', color: '#5b2a86' }, // owner 2026-10-22: no noble titles as jobs
+  // owner 2026-12-24: the tax collector is a Banker ("mi sembra più adeguato"); the id stays, the saved villagers carry it
+  taxcollector: { label: 'Banker', color: '#5b2a86' }, // owner 2026-10-22: no noble titles as jobs
   tailor: { label: 'Tailor', color: '#8e3b5e' },
   potter: { label: 'Potter', color: '#a8643c' },
   cobbler: { label: 'Cobbler', color: '#6a4a33' },

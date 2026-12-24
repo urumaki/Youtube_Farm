@@ -10,7 +10,7 @@ import { world } from './world.js';
 import { dailyEvents } from './events.js';
 import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } from './stories.js';
 import { pickFeatured, shownJobs, markShown, timelapseDay } from './featured.js';
-import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob } from './scenes.js';
+import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob, rotaToday } from './scenes.js';
 import { exploreOn, withExplore, countMiles, exploreCard } from './explore.js';
 import { countHappening, happeningCard } from './happenings.js';
 import { setProblem } from './problem.js';
@@ -294,7 +294,7 @@ export function planDay(s, prev, diff) {
   // work, so nobody loses their turn
   const takeover = takesOver(diff.story);
   const tavern = !takeover && !['chicken', 'brawl'].includes(diff.story?.id) && tavernToday(s), church = !takeover && churchToday(s, tavern);
-  diff.featured = takeover ? [] : pickFeatured(s, { avoidJobs: diff.avoidJobs, tavern, church, stale: (job) => staleJob(s, job), intro: (job) => !!introVariant(s, job),
+  diff.featured = takeover ? [] : pickFeatured(s, { rota: rotaToday(s, Math.min(2, shownBuildings)), avoidJobs: diff.avoidJobs, tavern, church, stale: (job) => staleJob(s, job), intro: (job) => !!introVariant(s, job),
     lastJob: (job) => jobLastShown(s, job), novel: (job) => novelJob(s, job) });
   s.featured = diff.featured;
   // owner 2026-12-01: the signs bought ("!buy sign"), shown from the day after, two a day (stories/sign.js)

@@ -47,6 +47,12 @@ function hostPair(host, guest) {
 }
 
 /**
+ * How many of the villagers picked get a shot: two when an interior closes the video, three otherwise, and one more on the
+ * days with a turn of the trades (`rota`, pickFeatured).
+ */
+export const shotCount = (featured, inside) => (inside ? 2 : 3) + ((featured || []).some((f) => f.rota) ? 1 : 0);
+
+/**
  * The shots of villagers at work, best first: [{ id, name, job, today, with, pair }]. `with` is the
  * visiting villager ({ id, name, job, today }) or null; `pair` the PAIRS id, 'visit' or null.
  * `slots`: how many shots (two when the tavern or the church closes the video, three otherwise). `tavern`: whether the
@@ -55,8 +61,11 @@ function hostPair(host, guest) {
  * today has an everyday scene of their own (src/sim/scenes.js INTRO): they get no visitor and visit nobody.
  * `lastJob(job)`: the last day a scene of that job was shown (undefined: never). `novel(job)`: 0, or 1 when the job has a
  * scene never shown yet, 2 when every such scene has no room for a visitor (src/sim/scenes.js novelJob).
+ * `rota` (owner 2026-12-24: "ci sono scene che non vedo da molto tempo negli shorts"): one shot more, last, for the trade out of
+ * sight the longest, whatever the comments ask for. In the 30 days before, 41 of the 47 shots went to newcomers and granted
+ * requests: bakers, carpenters and stonemasons were not seen for 40 days, 18 trades with named villagers never.
  */
-export function pickFeatured(state, { avoidJobs = [], slots, tavern = tavernScene(state), church = null, stale = () => false, intro = () => false, lastJob = () => undefined, novel = () => 0 } = {}) {
+export function pickFeatured(state, { rota = false, avoidJobs = [], slots, tavern = tavernScene(state), church = null, stale = () => false, intro = () => false, lastJob = () => undefined, novel = () => 0 } = {}) {
   const day = state.day;
   // the villagers named (or given a job) on a time-lapse day had no video: they count as today's on the day after
   const fresh = (d) => d === day || (d === day - 1 && timelapseDay(d));
@@ -106,6 +115,15 @@ export function pickFeatured(state, { avoidJobs = [], slots, tavern = tavernScen
   const entry = (n) => ({ id: n.id, name: n.name, job: n.job, today: n.today });
   // owner 2026-11-13: a villager whose new scenes all have no room for a visitor (the Diplomat...) is shown alone
   const solo = (n) => (n.today && intro(n.job)) || novel(n.scene) === 2;
+  // the turn of the trades is kept first, or its villager would go and visit somebody else: the trade (the one seen longest ago,
+  // never seen before all; none of those about to get the other shots), then the villager of it who comes first
+  let turn = null;
+  if (rota) {
+    const first = new Set();
+    for (const n of people) if (first.size < slots) first.add(n.job);
+    turn = people.filter((n) => !first.has(n.job) && !avoid.has(n.job) && n.last !== day - 1).sort((a, b) => seenJob(a) - seenJob(b) || score(b) - score(a))[0] ?? null;
+    if (turn) { usedIds.add(turn.id); usedJobs.add(turn.job); }
+  }
   for (const n of people) {
     if (out.length >= slots) break;
     if (!free(n)) continue;
@@ -132,6 +150,7 @@ export function pickFeatured(state, { avoidJobs = [], slots, tavern = tavernScen
       out.push({ ...entry(shot.host), with: entry(shot.guest), pair: shot.id });
     } else out.push({ ...entry(n), with: null, pair: null });
   }
+  if (turn) out.push({ ...entry(turn), with: null, pair: null, rota: true });
   return out;
 }
 

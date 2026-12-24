@@ -56,9 +56,7 @@ const KEYWORDS = [
   // (owner 2026-11-17: nor is helping a friend with his crops, which made a guard a farmer)
   [/(?<!\b(my|our|his|her|their)\s)\bfarm(?!ing tools?)|(?<!\b(my|our|his|her|their)\s)\bcrops?\b|contadin|agricolt/, 'farmer'],
   [/\bpeasant|bracciant|\bcitizen|cittadin|commoner|gardener|grounds?\s*keeper|groudnskeeper|giardinier|labou?rer/, 'peasant'],
-  // the banker is a money changer until the Bank (2026-10-29)
-  // (owner 2026-12-23: "bank owner", "owner of the bank" too)
-  [/merchant|\bbanker|banchier|\bbank\s*(owner|keeper|manager|teller)|\bowner\s+of\s+(the|a)\s+(\w+\s+)?bank\b|money\s*(changer|lender)|\btrader|\bshop|mercante|negozi|head of trade|(?<!ministry of )\btrade\b(?!\s+(and|deals?|relations?|routes?|agreements?|alliances?|partners?))|(?<!news\s?paper\s)\bseller|\bvendor|venditor|grocer|store\s*man+a?ger|shop\s*keeper/, 'merchant'],
+  [/merchant|\btrader|\bshop|mercante|negozi|head of trade|(?<!ministry of )\btrade\b(?!\s+(and|deals?|relations?|routes?|agreements?|alliances?|partners?))|(?<!news\s?paper\s)\bseller|\bvendor|venditor|grocer|store\s*man+a?ger|shop\s*keeper/, 'merchant'],
   // owner 2026-11-01: the sailor is a job of its own (before, a fisherman)
   [/\bsailor|\bseaman|\bseamen|\bdeck\s*hand|\bpirate|captain of (a|the) (\w+ )?(ship|boat|vessel)|\b(sea|boat|ship)\s*captain|ship'?s captain|marinaio|pirata/, 'sailor'],
   [/\bbard\b|\bsing(s|er|ers|ing)?\b|\bmusic|\blute|bardo|cantante/, 'bard'],
@@ -88,7 +86,8 @@ const KEYWORDS = [
   // no noble titles as jobs (owner): a lord or a landlord collects the taxes. "My lord", "my noble lord" and "signore" alone
   // are how people speak to the king, not a request (2026-10-29: "Hello my Lord, may I be a guard" made a tax collector)
   // (owner 2026-12-22: one's own taxes, or taxes paid and raised, are no request: a guard who said he pays his was made a tax collector)
-  [/tax\s*collector|\btaxman\b|(?<!\b(my|pay|pays|paid|paying|for\s+the|raise|raises|raised|raising|lower|lowers|lowering|owe|owes|dodge|evade)\s+((my|the|our|your|his|her|their|all|more|some|any)\s+){0,2})\btax(es)?\b|esattore|gabellier|\btasse\b|\b(a|an|be|become)\s+(lord|noble(man|woman)?)\b|\bnoble(man|woman)\b|landlord|\bduke|\bbaron|\b(un|essere|diventare)\s+(nobile|signore)\b/, 'taxcollector'],
+  // owner 2026-12-24: the tax collector is now the Banker (tiers.js): those who ask for the bank or for its gold (before, a merchant) too
+  [/\bbanker|banchier|\bbank\s*(owner|keeper|manager|teller|clerk)|\bowner\s+of\s+(the|a)\s+(\w+\s+)?bank\b|money\s*(changer|lender)|tax\s*collector|\btaxman\b|(?<!\b(my|pay|pays|paid|paying|for\s+the|raise|raises|raised|raising|lower|lowers|lowering|owe|owes|dodge|evade)\s+((my|the|our|your|his|her|their|all|more|some|any)\s+){0,2})\btax(es)?\b|esattore|gabellier|\btasse\b|\b(a|an|be|become)\s+(lord|noble(man|woman)?)\b|\bnoble(man|woman)\b|landlord|\bduke|\bbaron|\b(un|essere|diventare)\s+(nobile|signore)\b/, 'taxcollector'],
   [/tailor|seamstress|dressmaker|\bsew|sarto|sarta|\bcucir/, 'tailor'],
   [/\bpotter|pottery|\bclay\b|vasaio|ceramic|argilla/, 'potter'],
   [/cobbler|shoe\s*maker|\bshoes?\b|calzolai|scarpe/, 'cobbler'],

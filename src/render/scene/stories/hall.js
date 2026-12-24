@@ -1,4 +1,4 @@
-// The throne room as a stage for the one-shot stories of owner 2026-12-14 (the pig's trial, the challenge, the banquet, the
+// The throne room as a stage for the one-shot stories of owner 2026-12-14 (the pig's trial, the banquet, the
 // King's dream, the deserter, the recruits' oath): throne.js's hall under the castle (the Golden Apple on show when it is
 // home), the King, two banner guards, the named villagers along the carpet, torches; day or night.
 import * as THREE from 'three';

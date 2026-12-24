@@ -5,6 +5,7 @@
 // Chosen once, when the day is planned, and kept in the day (diff.problem): a day saved without it stays as it was published.
 import { BUILDINGS, JOBS } from './tiers.js';
 import { STORIES, versionOf } from './stories.js';
+import { shotCount } from './featured.js';
 import { ZONES } from './explore.js';
 
 export const PROBLEM_FROM = '2026-12-19';
@@ -90,8 +91,6 @@ export const STORY_PROBLEMS = {
   // drafts, for when the owner approves the story
   honeyhunt: 'The bees are not happy!',
   lesson: 'Who built this kingdom?',
-  'challenge:letter': 'Another kingdom challenges our King!', 'challenge:champions': 'Our champion cannot lose today!',
-  duel: 'Two knights. Only one can win.',
   armsschool: 'These recruits are not ready!',
   sleepyguard: 'The guard is asleep!',
   siege: 'An army at the gates!',
@@ -131,7 +130,7 @@ function calmProblems(state, diff) {
   if (begun) out.push({ kind: 'begun', line: `We still have no ${bare(begun)}!`, opening: 'building' });
   else if (done) out.push({ kind: 'done', line: `${BUILDINGS[done].plural ? 'Are' : 'Is'} ${BUILDINGS[done].label} ready at last?`, opening: 'building' });
   const inside = diff.scenes?.tavern || diff.scenes?.church; // an interior takes the third villager's shot (scenes.js)
-  for (const f of (diff.featured || []).slice(0, inside ? 2 : 3)) {
+  for (const f of (diff.featured || []).slice(0, shotCount(diff.featured, inside))) {
     const wants = f.job === 'apprentice' ? state.names?.[f.id]?.wants : null;
     const [b, place] = WORKPLACE[wants] || [];
     if (!b || state.buildings?.some((x) => x.id === b && x.status === 'done')) continue;

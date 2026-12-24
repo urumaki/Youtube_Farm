@@ -39,7 +39,7 @@ const EVENT_SHOTS = { football: [{ match: FOOTBALL_SHOTS, match2: MATCH2 }, 0.25
 import { BRAWL_SECONDS } from './stories/brawl.js';
 import { PAYDAY_SECONDS } from './stories/payday.js';
 import { ISLAND_SECONDS } from './stories/island.js';
-import { pickFeatured } from '../../sim/featured.js';
+import { pickFeatured, shotCount } from '../../sim/featured.js';
 import { rand01 } from '../../sim/prng.js';
 import { BAKEHOUSE_VARIANTS } from './bakery.js';
 import { VARIANTS, AWAY_VARIANTS, NIGHT_VARIANTS, pickVariant, sceneReady, POV_ON, archerOf } from '../../sim/scenes.js';
@@ -143,7 +143,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       // a hard cut in and out ("meanwhile..."): no high flight over the town, and dusk scenes change the light
       // the King's riddle is read out in full (owner 2026-11-07): a longer shot (`seconds`); the brawl in the tavern too (11 s,
       // owner 2026-11-17: its slow motion and its cuts, brawl.js)
-      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'payday' ? PAYDAY_SECONDS : diff.story.id === 'island' ? ISLAND_SECONDS : diff.story.id === 'pardon' || diff.story.id === 'explore' ? 6 : diff.story.id === 'appletheft' ? 11 : diff.story.id === 'honeyhunt' ? 10 : ['challenge', 'dream', 'oath', 'duel', 'armsschool', 'sleepyguard', 'siege', 'seastorm', 'lastvoyage', 'passing', 'traders', 'banditcamp'].includes(diff.story.id) ? 9 : diff.story.id === 'pies' && diff.story.step !== 'announce' ? 7 : diff.story.id === 'news' ? ((diff.story.places?.length || 1) === 1 ? 6 : 2.6 * diff.story.places.length) : undefined, cut: true, phase: night ? 1 : undefined,
+      radius: 12, front: 0, label: null, labels: [], weight: 2, seconds: diff.story.id === 'riddle' && diff.story.step !== 'answer' ? 9.5 : diff.story.id === 'vote' ? (diff.story.step === 'result' ? 6 : 7.5) : diff.story.id === 'brawl' ? BRAWL_SECONDS : diff.story.id === 'payday' ? PAYDAY_SECONDS : diff.story.id === 'island' ? ISLAND_SECONDS : diff.story.id === 'pardon' || diff.story.id === 'explore' ? 6 : diff.story.id === 'appletheft' ? 11 : diff.story.id === 'honeyhunt' ? 10 : ['dream', 'oath', 'armsschool', 'sleepyguard', 'siege', 'seastorm', 'lastvoyage', 'passing', 'traders', 'banditcamp'].includes(diff.story.id) ? 9 : diff.story.id === 'pies' && diff.story.step !== 'announce' ? 7 : diff.story.id === 'news' ? ((diff.story.places?.length || 1) === 1 ? 6 : 2.6 * diff.story.places.length) : undefined, cut: true, phase: night ? 1 : undefined,
     });
     // the results of a game at the Tournament Ground: right after it, the King gives the winner their title in the throne
     // room (owner 2026-10-28, stories/throne.js)
@@ -220,7 +220,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
   const shots = featured.map((f) => ({ f, n: named.find((n) => n.id === f.id), g: f.with ? named.find((n) => n.id === f.with.id) : null }))
     .filter(({ n, g }) => n && !keepers.includes(n) && !clergy.includes(n) && !levelIds.has(n.id) && !(g && levelIds.has(g.id)))
-    .slice(0, tavern || church ? 2 : people ? 3 : Math.min(3, Math.max(2, maxTargets - targets.length - 2)));
+    .slice(0, tavern || church || people ? shotCount(featured, tavern || church) : Math.min(3, Math.max(2, maxTargets - targets.length - 2)));
   const atWork = shots.flatMap(({ n, g }) => (g ? [n, g] : [n])); // everyone on screen at work
   const camFrom = Math.floor(rand01(state.seed, 'camstyle', state.day) * CAM_STYLES.length);
   const usedVariants = new Set();
@@ -238,7 +238,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     const castleShot = AWAY_VARIANTS.has(variant) && !pov;
     const indoor = (indoorScene(sceneJob, variant) || barScene(variant)) && !pov;
     targets.push({
-      kind: 'villager', id: n.id, job: n.job, sceneJob, variant, pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
+      kind: 'villager', id: n.id, job: n.job, sceneJob, variant, ...(f.rota ? { rota: true } : {}), pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
       // a hard cut into each villager (a flight down into a croft only shows roofs and grass)
       label: { title: n.name, sub: jobSub(n) }, work: null, weight: g ? 1.45 : 1.1, cut: castleShot || indoor || !!pov, cutIn: true, interior: indoor, phase: NIGHT_VARIANTS.has(variant) && !pov ? 1 : undefined,
       camStyle: castleShot || indoor || pov ? null : CAM_STYLES[(camFrom + crofts++) % CAM_STYLES.length], pov,
@@ -383,7 +383,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const fixedTotal = targets.reduce((a, tg) => a + (fixedLen(tg) ?? 0), 0);
   // owner 2026-12-16 (day 61: five shots in 7 s, the narrator a shot behind): when the shots that share the time would get
   // less than MIN_SHARED each, the scene of everyday life (no line of its own) gives its time to the others
-  const MIN_SHARED = 1.9, shared = targets.filter((tg) => fixedLen(tg) === null), idle = targets.findIndex((tg, i) => i > 0 && tg.kind === 'ambient');
+  const MIN_SHARED = 1.9, shared = targets.filter((tg) => fixedLen(tg) === null), idle = targets.findIndex((tg, i) => i > 0 && (tg.kind === 'ambient' || tg.rota));
   if (!diff.pace && idle > 0 && shared.length > 1 && (UPDATE_END - start - fixedTotal) / shared.length < MIN_SHARED) targets.splice(idle, 1);
   const totalW = targets.reduce((a, tg) => a + (fixedLen(tg) === null ? tg.weight || 1 : 0), 0);
   let tc = start;
@@ -427,7 +427,7 @@ function arrange(targets, diff, start) {
   const loose = () => [opener, ...out].filter((tg) => fixedSeconds(tg) === null);
   const left = () => UPDATE_END - start - [opener, ...out, caravan, ending].reduce((s, tg) => s + ((tg && fixedSeconds(tg)) ?? 0), 0);
   // everyday life gives its time to the others when they would get less than LEAST each
-  const idle = out.findIndex((tg) => tg.kind === 'ambient');
+  const idle = out.findIndex((tg) => tg.kind === 'ambient' || tg.rota);
   if (idle >= 0 && loose().length > 1 && left() / loose().length < LEAST) out.splice(idle, 1);
   // the shot after the ending: the last villager or interior; when it is the only one left it stays before the ending, and the
   // caravan closes

@@ -100,7 +100,7 @@ svg.push(`<text x="${kx}" y="${ky - 10}" font-size="22" font-weight="700">Small 
 small.forEach(({ s, color, far: f }, i) => svg.push(`<text x="${kx}" y="${ky + 22 + i * 28}" font-size="19" fill="${color}">${f ? '-' : `${i + 1}.`} ${s.replace(/&/g, '&amp;')}</text>`));
 // legend
 const legend = [['#5f9e5a', 'Standing'], ['#e89a3c', 'Going up'], ['#5b8bd6', 'To come (subscribers needed)'], ['#c98b5a', 'House, 1 storey'], ['#7e4524', 'House, 3 storeys'], ['#9b6fc4', 'Noble Quarter plot (finer houses)'], ['#e2c46a', 'Field'], ['#4a4a4a', 'Second Wall'], ['#d64545', 'Gate'],
-  ...[...shopJobs].map((j) => [SHOP_COLORS[j], `Shop: ${j === 'taxcollector' ? 'tax counter' : j}`])];
+  ...[...shopJobs].map((j) => [SHOP_COLORS[j], `Shop: ${j === 'taxcollector' ? 'bank counter' : j}`])];
 svg.push(`<rect x="20" y="20" width="420" height="${legend.length * 34 + 60}" fill="#fff" opacity="0.88" rx="10"/>`);
 svg.push(`<text x="40" y="58" font-size="26" font-weight="700">Subscriber Kingdom, day ${state.day} (${state.subscriberCount} villagers)</text>`);
 legend.forEach(([c, s], i) => svg.push(`<rect x="40" y="${78 + i * 34}" width="28" height="22" fill="${c}"/><text x="80" y="${96 + i * 34}" font-size="20">${s}</text>`));

@@ -45,8 +45,8 @@ import { buildFalconer } from './falconer.js';
 import { buildLesson } from './lesson.js';
 import { buildSeaStorm, buildLastVoyage } from './sea.js';
 import { buildSleepyGuard, buildSiege } from './gate.js';
-import { buildDuel, buildArmsSchool, buildChampions } from './forest.js';
-import { buildChallenge, buildDream, buildOath } from './hallstories.js';
+import { buildArmsSchool } from './forest.js';
+import { buildDream, buildOath } from './hallstories.js';
 import { buildEscape } from './escape.js';
 import { buildEclipse } from './eclipse.js';
 import { buildManor } from './manor.js';
@@ -90,8 +90,8 @@ const BUILDERS = {
   // owner 2026-12-14: six one-shot stories in the throne room (hallstories.js)
   sleepyguard: buildSleepyGuard, siege: buildSiege, // owner 2026-12-14: at the Second Wall's gate (gate.js)
   seastorm: buildSeaStorm, lastvoyage: buildLastVoyage, // owner 2026-12-14: at the dock (sea.js)
-  duel: buildDuel, armsschool: buildArmsSchool, // owner 2026-12-14: in the forest's clearing (forest.js)
-  challenge: buildChallenge, dream: buildDream, oath: buildOath,
+  armsschool: buildArmsSchool, // owner 2026-12-14: in the forest's clearing (forest.js)
+  dream: buildDream, oath: buildOath,
   lesson: buildLesson, // the Founder's lesson (owner 2026-12-14): one scene per shot (lesson.js)
   falconer: buildFalconer, // a falconer's day (owner 2026-12-14): one scene per shot (falconer.js)
   honeyhunt: buildHoneyHunt, // the honey hunt in the forest (owner 2026-12-14, bees.js)
@@ -110,7 +110,6 @@ const BUILDERS = {
 const STEP_BUILDERS = {
   'merchants:camp': buildCamp, 'royal:feast': buildFeast,
   'race:announce': buildGamesAnnounce, 'joust:announce': buildGamesAnnounce, 'race:crown': buildThrone, 'joust:crown': buildThrone, 'noble:manor': buildManor, 'pardon:gold': buildPardon, 'crusade:announce': buildGamesAnnounce, 'football:announce': buildGamesAnnounce, 'guild:announce': buildGamesAnnounce,
-  'challenge:champions': buildChampions, // owner 2026-12-14: the challenge's second day (forest.js)
   'pies:announce': buildGamesAnnounce, // owner 2026-12-14: the crier calls for pie eaters ("!join"), the contest the next day
 };
 

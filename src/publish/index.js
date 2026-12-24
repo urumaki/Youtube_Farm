@@ -98,7 +98,7 @@ function withHashtags({ state, diff }) {
     : diff.story?.id === 'football' ? { announce: 'Mob football tomorrow! Comment !join', match: `${diff.story.winner === 'blue' ? 'Blues' : 'Reds'} win the mob football` }[diff.story.step] || ''
     : diff.story?.id === 'seastorm' ? 'A storm on the water!' : diff.story?.id === 'lastvoyage' ? "The old fisherman's last voyage" // owner 2026-12-14
     : diff.story?.id === 'sleepyguard' ? 'Asleep on watch' : diff.story?.id === 'siege' ? 'An army at the gates!' // owner 2026-12-14
-    : diff.story?.id === 'duel' ? 'A duel at dawn' : diff.story?.id === 'armsschool' ? 'The school of arms' : diff.story?.id === 'challenge' ? (diff.story.step === 'champions' ? 'Champion against champion' : 'A rival kingdom challenges the King') // owner 2026-12-14
+    : diff.story?.id === 'armsschool' ? 'The school of arms' // owner 2026-12-14
     : diff.story?.id === 'dream' ? "The King's nightmare"
     : diff.story?.id === 'oath' ? 'The new guards swear their oath'
     : diff.story?.id === 'lesson' ? 'How our kingdom began' // owner 2026-12-14
