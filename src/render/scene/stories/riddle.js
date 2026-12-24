@@ -1,7 +1,7 @@
 // The King's riddle (owner 2026-11-07, src/sim/stories.js `riddle`): on the dais in the market square (proclaim.js) the
 // town crier reads the riddle, the named scholars in front; the riddle is written at the bottom of the frame and the title
 // says how to answer ("Scholars: comment !answer"). The next day the crier reads the answer and the first two scholars who
-// solved it stand in front, now Engineers.
+// solved it stand in front, now Engineers. While the riddle is read three scholars try a guess each (a goose, a fish, a tankard): no, no and no.
 import { RIDDLE } from '../../../sim/riddles.js';
 import { buildProclaim } from './proclaim.js';
 

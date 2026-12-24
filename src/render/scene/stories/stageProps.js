@@ -10,6 +10,8 @@ import { reach } from './masterpiece.js';
 import { toolGeo } from '../work.js';
 import { mount, chariot, gallop, COATS } from './joust.js';
 import { softCloud } from './soft.js';
+import { goose } from '../fowl.js';
+import { fish } from '../beasts.js';
 
 const paint = (color, roughness = 0.85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a));
@@ -94,19 +96,20 @@ const SHOWS = {
   joust: (a) => ride(a, () => { const m = mount(a.M, '#1d2f6f', COATS[2]), g = new THREE.Group(); g.add(m.h.g); return { g, step: (t, u, back) => { gallop(m.h, t * 12, 0.65); m.lance.rotation.x = back ? -1.15 : 0; } }; }),
   /** what the craftsmen make, and the gold medal that turns over it */
   guild({ add, front, group }) {
-    const wood = paint('#a9713c'), iron = paint('#6b727c', 0.35, 0.6), crust = paint('#c98a3e'), clay = paint('#b0603a'), gold = new THREE.MeshStandardMaterial({ color: '#ffcf40', metalness: 0.8, roughness: 0.25, emissive: '#7a5200', emissiveIntensity: 0.55 }), red = paint('#a8241f');
+    const wood = paint('#a9713c'), iron = paint('#6b727c', 0.35, 0.6), crust = paint('#c98a3e'), clay = paint('#b0603a'), gold = new THREE.MeshStandardMaterial({ color: '#ffcf40', metalness: 0.8, roughness: 0.25, emissive: '#7a5200', emissiveIntensity: 0.55 }), ribbon = paint('#f4f1e6');
     const mk = (k) => { const g = new THREE.Group(); g.scale.setScalar(k); group.add(g); return g; };
     const stool = mk(1.5); add(cylGeo(0.2, 0.2, 0.05, 24), wood, 0, 0.36, 0, stool); for (let k = 0; k < 3; k++) { const l = add(cylGeo(0.022, 0.028, 0.37, 10), wood, 0.13 * Math.cos(k * 2.09 + 0.5), 0.18, 0.13 * Math.sin(k * 2.09 + 0.5), stool); l.rotation.set(0.16 * Math.sin(k * 2.09 + 0.5), 0, -0.16 * Math.cos(k * 2.09 + 0.5)); }
     const jug = mk(1.35); add(new THREE.LatheGeometry([[0, 0], [0.09, 0], [0.16, 0.1], [0.17, 0.2], [0.1, 0.32], [0.08, 0.36], [0.11, 0.4]].map(([x, y]) => new THREE.Vector2(x, y)), 28), clay, 0, 0, 0, jug); add(new THREE.TorusGeometry(0.1, 0.022, 8, 20, 3.6).rotateZ(-1.8), clay, 0.16, 0.24, 0, jug);
     const shoe = mk(1.6); add(new THREE.TorusGeometry(0.16, 0.04, 10, 28, 4.5).rotateZ(-0.68).scale(1, 1.15, 0.7), iron, 0, 0.18, 0, shoe);
     const loaf = mk(1.5); add(new THREE.SphereGeometry(0.17, 24, 14).scale(1.7, 0.75, 0.9), crust, 0, 0.13, 0, loaf); for (const x of [-0.13, 0, 0.13]) add(boxGeo(0.03, 0.03, 0.2), paint('#8a4a22'), x, 0.245 - Math.abs(x) * 0.25, 0, loaf).rotation.y = 0.5;
     const works = [stool, jug, shoe, loaf];
-    const medal = mk(1.35); add(cylGeo(0.2, 0.2, 0.035, 34).rotateX(Math.PI / 2), gold, 0, -0.62, 0, medal); add(new THREE.TorusGeometry(0.2, 0.025, 8, 34), gold, 0, -0.62, 0, medal); for (const s of [-1, 1]) { add(cylGeo(0.085, 0.085, 0.045, 5).rotateX(Math.PI / 2), gold, 0, -0.62, s * 0.012, medal); const r = add(boxGeo(0.07, 0.48, 0.012), red, s * 0.05, -0.23, 0, medal); r.rotation.z = -s * 0.2; }
+    const medal = mk(1.35); add(cylGeo(0.17, 0.17, 0.035, 34).rotateX(Math.PI / 2), gold, 0, -0.44, 0, medal); add(new THREE.TorusGeometry(0.17, 0.022, 8, 34), gold, 0, -0.44, 0, medal); for (const s of [-1, 1]) { add(cylGeo(0.075, 0.075, 0.045, 5).rotateX(Math.PI / 2), gold, 0, -0.44, s * 0.012, medal); const r = add(boxGeo(0.05, 0.3, 0.012), ribbon, s * 0.04, -0.14, 0, medal); r.rotation.z = -s * 0.26; }
     front.visible = false;
     // one after another they hold up what they have made; then the crier the medal, and each wants it
     const f = () => {};
-    f.act = (t, u, cheer, { crowd, K }) => {
-      crowd.slice(0, 4).forEach((g, i) => { const P = g.P, front2 = i > 1; if (front2) stand(g, g.P.root.position.x, g.P.root.position.z, g.side * 0.9 * -1 + Math.PI * 0); const k = ease(span(u, 0.08 + 0.12 * i, 0.16 + 0.12 * i)), bob = 0.05 * Math.sin(t * (cheer ? 11 : 4) + i * 2), y = lerp(0.95, 1.92, k) + bob * k; P.root.position.y = 0.14 * Math.sin(Math.PI * span(u, 0.08 + 0.12 * i, 0.18 + 0.12 * i)) + (cheer ? 0.08 * Math.abs(Math.sin(t * 9 + i)) : 0); P.body.rotation.set(-0.06 * k, 0, 0); hands(P, V(0.24, y, 0.32), V(-0.24, y, 0.32)); works[i].position.copy(from(P, 0, y - 0.03, 0.32)); works[i].rotation.set(0, P.root.rotation.y + Math.PI + 0.5 * Math.sin(t * 2.2 + i), 0.06 * Math.sin(t * 5 + i)); });
+    f.act = (t, u, cheer, { crowd, K, C }) => {
+      crowd.slice(4).forEach((g, i) => { stand(g, C.x + g.side * (1.5 + 0.6 * Math.floor(i / 2)), C.z + 1.7, Math.PI - g.side * 0.5); });
+      crowd.slice(0, 4).forEach((g, i) => { const P = g.P, xs = [0.45, -0.45, 1.2, -1.2][i], want = ease(span(u, 0.62, 0.7)); calm(g); stand(g, C.x + xs, C.z - 0.3 + (i > 1 ? 0.3 : 0), Math.PI - xs * 0.18); const k = ease(span(u, 0.08 + 0.12 * i, 0.16 + 0.12 * i)) * (1 - 0.8 * want), bob = 0.05 * Math.sin(t * (cheer ? 11 : 4) + i * 2), y = lerp(0.95, 1.98, k) + bob * k, z = lerp(0.36, 0.2, k); P.root.position.y = 0.14 * Math.sin(Math.PI * span(u, 0.08 + 0.12 * i, 0.18 + 0.12 * i)) + (cheer ? 0.08 * Math.abs(Math.sin(t * 9 + i)) : 0); P.body.rotation.set(-0.06 * k - 0.16 * want, 0, 0); P.root.rotation.y += want * (xs > 0 ? 0.9 : -0.9); hands(P, V(0.24, y, z), V(-0.24, y, z)); works[i].position.copy(from(P, 0, y + 0.02 * k, z)); works[i].rotation.set(0, P.root.rotation.y + Math.PI + 0.5 * Math.sin(t * 2.2 + i), 0.06 * Math.sin(t * 5 + i)); });
       const m = ease(span(u, 0.6, 0.68)); medal.visible = m > 0; if (m > 0) { const w = 0.35 * Math.sin(t * 5); hands(K, V(0.42, lerp(1.3, 2.15, m), 0.35), V(-0.36, 1.0, 0.12)); medal.position.copy(from(K, 0.42, lerp(1.3, 2.15, m), 0.4)); medal.rotation.set(0, 0, w); }
     };
     return f;
@@ -140,17 +143,19 @@ const SHOWS = {
     const helm = new THREE.Group(), steel = paint('#a4adb8', 0.35, 0.65), dark = paint('#14171b'), red = paint('#c22a22', 0.9); a.group.add(helm);
     a.add(cylGeo(0.27, 0.29, 0.4, 26), steel, 0, 0, 0, helm); a.add(new THREE.SphereGeometry(0.27, 26, 12, 0, TAU, 0, Math.PI / 2).scale(1, 0.75, 1), steel, 0, 0.2, 0, helm); a.add(boxGeo(0.36, 0.045, 0.06), dark, 0, 0.06, 0.255, helm); a.add(boxGeo(0.05, 0.38, 0.03), steel, 0, -0.02, 0.285, helm); for (let i = 0; i < 6; i++) a.add(new THREE.SphereGeometry(0.1 - 0.006 * i, 16, 10).scale(0.7, 1, 1), red, 0, 0.44 + 0.05 * Math.sin(i * 0.7), 0.1 - 0.09 * i, helm);
     return acting(board(a, (g) => { DRAW.hat(g, 78, 120, 130); DRAW.arrow(g, 168, 125, 70); DRAW.cup(g, 256, 128, 150); DRAW.arrow(g, 344, 125, 70); DRAW.helm(g, 436, 135, 140); fitText(g, 'WIN IT!', 256, 280, 420, 76); }), (t, u, cheer, { crowd, C }) => {
-      crowd.slice(2, 4).forEach((c) => { c.P.root.position.x = C.x + c.side * 2.15; });
+      crowd.slice(2).forEach((c, i) => { stand(c, C.x + c.side * (1.45 + 0.6 * Math.floor(i / 2)), C.z + 1.55, Math.PI - c.side * 0.4); });
       const [g, b] = crowd, s = g.side; calm(g); calm(b); const up = ease(span(u, 0.08, 0.2)), drop = ease(span(u, 0.26, 0.3)), blind = span(u, 0.32, 0.36), walk = u > 0.36 ? (u - 0.36) * 12 : 0;
-      stand(g, C.x + s * (1.3 + 0.14 * Math.sin(walk * 0.8)), C.z - 0.35, Math.PI + s * 0.45 + 0.7 * Math.sin(walk * 0.55) * blind); g.P.root.position.y = 0; if (blind) for (const j of [0, 1]) legPose(g.P, j, 0.35 * Math.sin(t * 7 + j * Math.PI), 0.25);
-      if (g.P.hat) g.P.hat.visible = up < 0.8; helm.position.copy(from(g.P, 0, lerp(1.05, 2.02, up) - 0.17 * drop, lerp(0.42, 0.02, up))); helm.rotation.set(0.12 * drop, g.P.root.rotation.y, 0.09 * Math.sin(t * 6) * blind);
-      if (!blind) hands(g.P, V(0.27, lerp(1.05, 1.8, up), lerp(0.42, 0.12, up)), V(-0.27, lerp(1.05, 1.8, up), lerp(0.42, 0.12, up))); else hands(g.P, V(0.3, 1.45 + 0.1 * Math.sin(t * 7), 0.72), V(-0.3, 1.45 - 0.1 * Math.sin(t * 7), 0.72));
-      stand(b, C.x - s * 1.3, C.z - 0.35, Math.PI - s * 0.75); if (blind) { b.P.body.rotation.set(0.28 + 0.14 * Math.sin(t * 13), 0, 0); hands(b.P, V(0.14, 0.95, 0.34), V(-0.5, 1.35, 0.5)); } // he laughs, a hand on the belly, and points
+      const proud = ease(span(u, 0.68, 0.74)), w = 1 - proud; stand(g, C.x + 0.55 + 0.42 * Math.sin(walk * 0.7) * w, C.z - 1.0 + 0.12 * Math.sin(walk) * w, Math.PI + 0.1 + 0.8 * Math.sin(walk * 0.55) * blind * w); g.P.root.position.y = 0; if (blind) for (const j of [0, 1]) legPose(g.P, j, 0.35 * w * Math.sin(t * 7 + j * Math.PI), 0.25 * w);
+      if (g.P.hat) { const q = span(u, 0.03, 0.15); g.P.hat.visible = q < 1; g.P.hat.position.y = g.P.hat.userData.y0 + 2.6 * q; g.P.hat.position.z = -1.4 * q; } /* (the old hat thrown away over the shoulder) */ helm.position.copy(from(g.P, 0, lerp(1.05, 2.02, up) - 0.17 * drop + 0.09 * proud, lerp(0.42, 0.02, up))); helm.rotation.set(0.12 * drop, g.P.root.rotation.y, 0.09 * Math.sin(t * 6) * blind);
+      if (proud > 0.5) { hands(g.P, V(0.34, 1.0, 0.1), V(-0.34, 1.0, 0.1)); g.P.body.rotation.x = -0.14; } else if (!blind) hands(g.P, V(0.27, lerp(1.05, 1.8, up), lerp(0.42, 0.12, up)), V(-0.27, lerp(1.05, 1.8, up), lerp(0.42, 0.12, up))); else hands(g.P, V(0.3, 1.45 + 0.1 * Math.sin(t * 7), 0.72), V(-0.3, 1.45 - 0.1 * Math.sin(t * 7), 0.72));
+      stand(b, C.x + 1.5, C.z - 0.1, Math.PI + 0.35); if (blind) { /* (both on the side the board leaves free) */ b.P.body.rotation.set(0.28 + 0.14 * Math.sin(t * 13), 0, 0); hands(b.P, V(0.14, 0.95, 0.34), V(-0.5, 1.35, 0.5)); } // he laughs, a hand on the belly, and points
     });
   },
   riddle: (a) => {
     const roll = new THREE.Group(), ham = toolGeo('hammer', a.M); a.group.add(roll); a.add(cylGeo(0.07, 0.07, 0.7, 16).rotateZ(Math.PI / 2), paint('#efe0b8'), 0, 0, 0, roll); a.add(cylGeo(0.078, 0.078, 0.08, 16).rotateZ(Math.PI / 2), paint('#a8241f'), 0, 0, 0, roll); roll.visible = false;
     const answer = a.story.step === 'answer';
+    // the wrong guesses: a goose, a fish, a stool
+    const guesses = answer ? [] : [goose().g, fish().g, toolGeo('tankard', a.M)]; guesses.forEach((g, i) => { g.scale.setScalar([1.15, 0.42, 1.7][i]); g.visible = false; a.group.add(g); });
     return acting(board(a, (g) => fitText(g, '?', 256, 180, 400, 300, '#1f4f9a'), answer && a.answer ? (g) => fitText(g, a.answer.toUpperCase(), 256, 170, 440, 150, '#a8241f') : null), (t, u, cheer, { crowd, K }) => {
       const win = crowd.filter((g) => g.hero), rest = crowd.filter((g) => !g.hero);
       if (cheer && answer) { // the hammer for one, the plan for the other
@@ -158,7 +163,8 @@ const SHOWS = {
         if (win[1]) { roll.visible = true; const y = 1.95 + 0.1 * Math.sin(t * 9); hands(win[1].P, V(0.3, y, 0.35), V(-0.3, y, 0.35)); roll.position.copy(from(win[1].P, 0, y, 0.38)); roll.rotation.y = win[1].P.root.rotation.y; }
         return;
       }
-      roll.visible = false; if (cheer) return;
+      roll.visible = false; if (cheer && answer) return;
+      if (!answer) return guessing(t, u, cheer, crowd, K, a.C, guesses);
       // thinking, each their own way: a scratched head, a hand at the chin and a pace to and fro, fingers counted; one has it... and has not
       const idea = span(u, 0.36, 0.4) * (1 - ease(span(u, 0.52, 0.56)));
       rest.forEach((g, i) => { const P = g.P, w = t * 2 + i; if (i % 4 === 0) { hands(P, V(0.12, 1.98 + 0.03 * Math.sin(t * 16), 0.06), V(-0.3, 1.0, 0.12)); P.body.rotation.set(0.05, 0.25 * Math.sin(w), 0.08); } else if (i % 4 === 1) { const n = Math.sin(t * 1.5); P.root.position.x += 0.1 * n; for (const j of [0, 1]) legPose(P, j, 0.3 * Math.sin(t * 6 + j * Math.PI), 0.15); hands(P, V(0.05, 1.5, 0.28), V(0.12, 1.12, 0.32)); P.body.rotation.set(0.16, 0.3 * n, 0); } else if (i % 4 === 2) { hands(P, V(0.12, 1.32 + 0.05 * Math.sin(t * 8), 0.42), V(-0.1, 1.28, 0.42)); P.body.rotation.set(0.22, 0, 0); } else { hands(P, V(0.3, 1.0, 0.12), V(-0.06, 1.62, 0.26)); P.body.rotation.set(-0.08, 0, 0.07 * Math.sin(w)); } });
@@ -178,6 +184,24 @@ const SHOWS = {
     return (t, u) => { const q = ease(span(u, 0.68, 0.78)), tug = u > 0.62 && u < 0.68 ? 0.03 * Math.sin(t * 40) : 0; cloth.visible = q < 1; cloth.position.set(1.3 * q + tug, 0.34 + (H + 0.12) / 2 + 1.7 * q, 0.9 * q); cloth.rotation.set(0.6 * q, 1.2 * q, -1.5 * q); cloth.scale.set(1 - 0.35 * q, 1, 1 - 0.35 * q); turn.rotation.y = Math.PI - 0.6 + 0.9 * u; /* (its door to us) */ turn.scale.setScalar(1 + 0.1 * Math.sin(Math.PI * span(u, 0.76, 0.84))); for (let i = 0; i < 16; i++) { const a = i * 0.785, w = span(u, 0.74, 0.92); v.set(Math.cos(a) * (0.6 + 0.8 * w), 0.8 + 0.7 * w * ((i % 4) / 3), Math.sin(a) * (0.6 + 0.8 * w)).add(front.position); dust.put(i, v, 0.12 + 0.2 * w, w > 0 && w < 1 ? 0.8 * (1 - w) : 0); } dust.end(); };
   },
 };
+/** The riddle read out: three scholars step up, each with a guess held high; "no!" says the crier each time, and off they go, ashamed. */
+function guessing(t, u, cheer, crowd, K, C, guesses) {
+  const T = [[-0.05, 0.27], [0.29, 0.6], [0.62, 0.95]]; let no = 0;
+  crowd.forEach((g, i) => {
+    calm(g); const P = g.P, [a, b] = T[i] || [2, 3], k = span(u, a, b), row = Math.floor(i / 2);
+    const home = i < 3 ? [C.x + 1.45, C.z + 0.35 + 0.62 * i] : [C.x + (i % 2 ? -1 : 1) * (1.5 + 0.55 * (row - 1)), C.z + 1.9]; P.root.position.y = 0;
+    for (const j of [0, 1]) legPose(P, j, 0, 0);
+    if (i >= 3 || k <= 0 || k >= 1) { stand(g, home[0], home[1], Math.PI - (i < 3 ? 0.5 : (i % 2 ? -0.5 : 0.5))); if (guesses[i]) guesses[i].visible = false; const w = t * 2 + i; hands(P, i % 2 ? V(0.05, 1.42, 0.3) : V(0.14, 1.95 + 0.03 * Math.sin(t * 15), 0.06), V(0.1, 1.1, 0.34)); P.body.rotation.set(0.08, 0.2 * Math.sin(w), 0); return; }
+    const go = ease(span(k, 0, 0.2)), back = ease(span(k, 0.82, 1)), wrong = span(k, 0.55, 0.62), s = go * (1 - back), up = ease(span(k, 0.16, 0.3)) * (1 - ease(span(k, 0.6, 0.72)));
+    stand(g, lerp(home[0], C.x + 0.55, s), lerp(home[1], C.z - 1.0, s), Math.PI + (s < 1 ? (back ? 2.4 : -0.5) * (1 - s) : 0));
+    if (s > 0 && s < 1) for (const j of [0, 1]) legPose(P, j, 0.45 * Math.sin(t * 11 + j * Math.PI), 0.3);
+    const y = lerp(1.05, 1.98, up) + 0.05 * Math.sin(t * 12) * up, z = lerp(0.42, 0.22, up); hands(P, V(0.22, y, z), V(-0.22, y, z)); P.root.position.y = 0.09 * Math.abs(Math.sin(t * 9)) * up; P.body.rotation.x = 0.3 * wrong * (1 - up);
+    const it = guesses[i]; it.visible = true; it.position.copy(from(P, 0, y + (i === 1 ? 0.12 : 0.02), z)); it.rotation.set(0, P.root.rotation.y + (i === 1 ? 0.25 * Math.sin(t * 20) : 0.9), 0);
+    no = Math.max(no, span(k, 0.38, 0.44) * (1 - span(k, 0.8, 0.9)));
+  });
+  if (u > 0.25) { K.scroll.visible = no <= 0; K.r.g.rotation.set(-1.25, 0, -0.12); K.l.g.rotation.set(-1.25, 0, 0.12); }
+  if (no > 0 && u > 0.25) { hands(K, V(-0.16 + 0.16 * Math.sin(t * 14), 1.5, 0.46), V(0.16 - 0.16 * Math.sin(t * 14), 1.35, 0.42)); K.body.rotation.y = 0.35 * no * Math.sin(t * 14); } // "no, no, no!": the arms crossed and opened
+}
 const acting = (f, act) => { const g = (...a) => f(...a); g.act = act; return g; };
 
 /** A rider crosses the square at a gallop behind the front row, and comes back while the people cheer. */
@@ -216,5 +240,6 @@ export function stageShow(kind, { group, M, C, seed, story, answer, model }) {
   const add = (geo, mat, x, y, z, parent = front) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const f = build({ add, front, group, M, C, seed, story, answer, model });
   f.front = front;
+  if (kind === 'decree' || (kind === 'riddle' && story.step !== 'answer')) { front.position.x -= 0.86; front.scale.setScalar(0.82); } // (the board to one side: the middle is for who acts)
   return f;
 }

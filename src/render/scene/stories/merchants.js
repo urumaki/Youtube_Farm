@@ -97,18 +97,18 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
     dust.end(); lamp.position.copy(W.root.position).add(V(0, 2.6, 0)); place(null, headS(T0 + u * T, T0) + back * (12 + (nW - 1) * 8.5), 1.6); lamp.position.lerp(P.add(V(0, 2.6, 0)), 0.5); if (tag) tag.pos.copy(W.root.position).setY(W.root.position.y + 2.3);
   }
   /** Arriving: the silk over the first, the second throws oranges; those who run along jump for them. */
-  function welcome(t, sHead, walked) {
+  function welcome(t, sHead, walked, near) {
     const A = walkers[0], B = walkers[1]; A.root.updateWorldMatrix(true, true);
     p.set(0.3, 1.35, 0.3); A.root.localToWorld(p); silk.g.position.copy(p); silk.g.rotation.set(0, A.root.rotation.y + Math.PI / 2, 0.05 * Math.sin(t * 5)); reach(A, 'r', V(0.3, 1.5, 0.3)); reach(A, 'l', V(0.18, 1.05, 0.34));
     silk.cloth.forEach((m, i) => { const g = m.geometry.attributes.position; for (let j = 0; j < g.count; j++) { const x = g.getX(j); g.setZ(j, 0.16 * x * Math.sin(x * 4 - t * 9 + i * 0.7)); } g.needsUpdate = true; m.geometry.computeVertexNormals(); });
-    runners.forEach(({ W, side, d, ph }) => { const c = (t * 0.8 + ph) % 1, up = c > 0.55 && c < 0.95 ? Math.sin(((c - 0.55) / 0.4) * Math.PI) : 0; place(W.root, sHead + d + 0.25 * Math.sin(t * 1.3 + ph * 9), side * (1.45 + 0.22 * d)); W.root.rotation.y -= side * 0.7; stride(W, walked * 3.4 + ph * 7, 0.6, { arms: false }); W.root.position.y += 0.34 * up; const h = 1.35 + 0.6 * Math.max(up, c > 0.35 && c < 0.95 ? 0.8 : 0); reach(W, 'r', V(0.24, h, 0.28)); reach(W, 'l', V(-0.24, h, 0.28)); });
+    runners.forEach(({ W, side, d, ph }) => { const c = (t * 0.8 + ph) % 1, up = c > 0.55 && c < 0.95 ? Math.sin(((c - 0.55) / 0.4) * Math.PI) : 0; place(W.root, sHead + d + 0.25 * Math.sin(t * 1.3 + ph * 9), side * (near ? 0.95 + 0.12 * d : 1.45 + 0.22 * d)); W.root.rotation.y -= side * 0.7; stride(W, walked * 3.4 + ph * 7, 0.6, { arms: false }); W.root.position.y += 0.34 * up; const h = 1.35 + 0.6 * Math.max(up, c > 0.35 && c < 0.95 ? 0.8 : 0); reach(W, 'r', V(0.24, h, 0.28)); reach(W, 'l', V(-0.24, h, 0.28)); });
     const beat = 0.62, n = Math.floor(t / beat), f = t / beat - n; B.root.updateWorldMatrix(true, true); reach(B, 'r', V(0.42, lerp(1.0, 1.9, Math.max(0, 1 - Math.abs(f - 0.15) * 4)), 0.25)); reach(B, 'l', V(-0.25, 1.05, 0.35));
     oranges.forEach((m, i) => { const r = runners[(n - i % 3 + 8) % 4], k = clamp01((f + (i % 3)) / 1.6); m.visible = i < 3 && k < 1; if (!m.visible) return; p.set(0.42, 1.85, 0.25); B.root.localToWorld(p); q.set(0, 1.95, 0.3); r.W.root.localToWorld(q); m.position.copy(p).lerp(q, k); m.position.y += 1.1 * 4 * k * (1 - k) * 0.6; });
     lamp.position.copy(B.root.position).add(V(0, 2.8, 0)); dust.end();
   }
   return {
     group,
-    labels,
+    labels, quietTown: true, // (a passer-by crossed before the camera)
     banner: leave ? 'The merchants move on' : 'Merchants pass through!',
     setWindow(t0, t1) { T0 = t0; T1 = t1; },
     cam(u) {
@@ -118,6 +118,9 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
       // (leaving: from behind, their backs and the open road before them, the wagon's tail in front)
 if (leave) { // behind the last wagon, going with it until he jumps; then the camera stays in the road and he runs at it
         const tail = headS(T0 + Math.min(u, JUMP) * (T1 - T0), T0) + back * (9.8 + (nW - 1) * 8.5), k = ease(span(u, JUMP, 1)); place(null, tail + back * (4.3 + 2.3 * k), 1.15 - 1.0 * k); const pos = P.clone().add(V(0, 2.25 - 0.35 * k, 0)); place(null, tail - back * (0.3 + 1.0 * k), -0.1 - 0.35 * k); return { pos, look: P.clone().add(V(0, 1.45 - 0.25 * k, 0)), fov: 50 };
+      }
+      if (u >= 0.5) { // then before the ox: the wagon comes on, those who run along it jump for the oranges
+        place(null, s - 0.9 - 0.5 * u, 0.0); const at = P.clone().add(V(0, 2.3, 0)); place(null, s + 5.6, 0.0); return { pos: at, look: P.clone().add(V(0, 1.15, 0)), fov: 58 };
       }
       place(null, s - back * (4.9 - 0.7 * u), 2.5 - 0.7 * u);
       const pos = P.clone().add(V(0, 1.75, 0));
@@ -142,7 +145,7 @@ if (leave) { // behind the last wagon, going with it until he jumps; then the ca
         wg.legs.forEach((l, j) => { l.rotation.x = 0.35 * Math.sin(t * 5 + (j % 2 ? Math.PI : 0) + (j > 1 ? Math.PI : 0)); });
       });
       const u = clamp01((t - t0) / (t1 - t0)), T = t1 - t0;
-      if (leave) nap(t, u, T); else welcome(t, sHead, walked);
+      if (leave) nap(t, u, T); else { welcome(t, sHead, walked, u >= 0.5); walkers[0].root.visible = walkers[1].root.visible = silk.g.visible = u < 0.5; } // (the two in front are behind the second camera)
       labels[0].pos.copy(walkers[0].root.position).add(new THREE.Vector3(0, 2.5, 0));
       wavers.forEach((W, i) => {
         W.r.g.rotation.set(-2.7 + 0.35 * Math.sin(t * 8 + i), 0, -0.3);

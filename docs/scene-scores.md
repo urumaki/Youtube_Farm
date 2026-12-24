@@ -317,3 +317,12 @@ Corrected after these scores (20:35), to be looked at again on the new videos.
 | pigface | 7.60 | "he" reads as the dog; 10-13 the spear rests on the visor without a blow |
 | halberd | 7.90 | 32.5-35.5 the blades pass through the knights; half a log floats |
 | arrowout | 8.10 | 41-44 the slice of ham floats over the face; the bandage reads as rings |
+
+## Events made again after their scores (2026-12-24, 20:35-20:55), to be scored again
+
+pardon 6.40 (the liar whole, wringing his hands; the purses given facing the camera), trial 6.60 and verdict 6.40 (the accuser's face, then the
+accused who ducks; the gavel seen on its block; two big buckets down the aisle; no name over another's face), smugglers_chase 6.60 (moonlight on the
+boat, the hats given back one pair at a time, the goods not covered), guild_announce 6.40 (four craftsmen whole in a row, the medal by its ribbon),
+riddle_announce 6.60 (three wrong guesses: a goose, a fish, a tankard), decree 6.70 (one guard in front, the old hat thrown away, the knight's helmet),
+merchants 6.40 (no passer-by before the lens, a second picture before the ox), flood_rise 6.90 (a solid tongue of water), flood_recede 6.50 (from
+the end of the wall: the river sinks, the sacks stay wet), census 6.90 (the clerk runs after the goose, the pages in the air).

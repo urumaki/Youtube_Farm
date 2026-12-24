@@ -58,12 +58,12 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
   { const q = bagGeo.attributes.position; for (let i = 0; i < q.count; i++) { const e = (v, p) => Math.sign(v) * Math.abs(v) ** p, x = e(q.getX(i) / 0.34, 0.6), y = e(q.getY(i) / 0.34, 0.7), z = e(q.getZ(i) / 0.34, 0.6); q.setXYZ(i, x * 0.33, y * 0.145 * (1 - 0.12 * Math.sin(x * 5)), z * 0.23 + 0.012 * Math.sin(x * 9 + y * 4)); } bagGeo.computeVertexNormals(); }
   const neckGeo = new THREE.ConeGeometry(0.075, 0.16, 9).rotateZ(-Math.PI / 2).translate(0.36, 0, 0);
   const sackOf = (k) => { const m = new THREE.Mesh(bagGeo, k % 3 ? burlap : burlap2); m.add(new THREE.Mesh(neckGeo, burlap2)); m.castShadow = m.receiveShadow = true; return m; };
-  const bags = [];
+  const bags = [], damp = new THREE.MeshStandardMaterial({ color: '#5d4b33', roughness: 0.7 });
   for (let r = 0; r < ROWS; r++) for (let k = 0; k < PER_ROW - r; k++) {
     const x = (k - (PER_ROW - r - 1) / 2) * BAG_W;
     const pos = ground(x, 0.3);
     pos.y += 0.13 + r * 0.25;
-    const m = sackOf(r + k);
+    const m = sackOf(r + k); if (story.step === 'recede' && r < 2) m.material = damp; // (wet as high as the river stood)
     m.position.copy(pos);
     m.rotation.y = frame.rotation.y + (rand01(seed, 'bag', r, k) - 0.5) * 0.2;
     m.userData.home = pos.clone(); m.userData.ry = m.rotation.y;
@@ -89,6 +89,14 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
   const LEAKS = [[-0.55, 0.36, 0.06], [0.25, 0.42, 0.2], [1.0, 0.2, 0.34]].map(([x, y, at]) => ({ x, y, at }));
   const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 7, 5), new THREE.MeshStandardMaterial({ color: '#b9dbe8', roughness: 0.2 }), 420);
   drops.frustumCulled = false; group.add(drops);
+  // the gush through the gap: one solid tongue of water under the drops
+  const gush = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 12, 18), new THREE.MeshStandardMaterial({ color: '#8dbccd', roughness: 0.15, transparent: true, opacity: 0.88, side: THREE.DoubleSide })), tongue = gush.geometry.attributes.position;
+  gush.visible = false; gush.frustumCulled = false; group.add(gush);
+  const gushAt = (k, t, fade) => { // k: how far it has come (0..1); fade: it runs dry
+    gush.visible = k > 0 && fade > 0; if (!gush.visible) return; gush.material.opacity = 0.88 * fade;
+    for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) { const s = (i / 18) * k, c = j / 12 - 0.5, v = local(0.25 + c * (0.95 + 2.1 * s), 0.45 - 3.3 * s); tongue.setXYZ(i * 13 + j, v.x, Math.max(origin.y + 0.07, origin.y + (0.62 + 0.5 * s - 2.4 * s * s) * (1 - 1.1 * c * c * (1 + s))) + 0.05 * Math.sin(s * 22 - t * 19 + c * 5), v.z); }
+    tongue.needsUpdate = true; gush.geometry.computeVertexNormals();
+  };
   const dm = new THREE.Matrix4(), dv = new THREE.Vector3();
   // the carriers: named villagers first
   const cast = [...(story.cast || [])].slice(0, 5);
@@ -115,6 +123,8 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
     focus,
     cam(u) {
       // from inland, to one side, looking over the carriers at the wall and the river
+      // (gone down: from the end of the wall, the people on one side, on the other the river that sinks and the wet sacks)
+      if (recede && u >= (story.split ? 0.55 : 0.3)) { const k = (u - 0.3) / 0.7; return { pos: local(5.9 - 0.5 * k, 0.9).setY(origin.y + 1.95), look: local(0.4, -0.75).setY(origin.y + 0.95), fov: 50 }; }
       if (recede) return { pos: local(3.7 - 1.2 * u, -5.4 + 0.3 * u).setY(origin.y + 1.85), look: local(0.15, 0.1).setY(origin.y + 0.95), fov: 48 };
       return { pos: local(3.4 - 1.5 * u, -6.9 + 0.6 * u).setY(origin.y + 2.15), look: local(-0.95 + 0.35 * u, -0.7).setY(origin.y + 0.72), fov: 45 };
     },
@@ -127,7 +137,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
       if (!on) return;
       const T = t - t0;
       // (level: metres over the foot of the wall)
-      const high = recede ? 0.5 - 0.95 * ease(clamp01((u - (story.split ? 0.55 : 0.12)) / 0.4)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
+      const high = recede ? 0.5 - 0.95 * ease(clamp01((u - (story.split ? 0.57 : 0.3)) / 0.3)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
       sheetAt(high, t);
       sheet.visible = high > -0.4;
       const plug = (i) => recede && story.split && u > LEAKS[i].at + 0.1;
@@ -137,7 +147,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
         if (recede && story.split && u < 0.55 && i < 105) { // a jet out of the wall, toward us, until somebody's hand is on it
           const L = LEAKS[jet]; on1 = u > L.at && !plug(jet);
           dv.copy(local(L.x + (rand01(seed, 'jet', i) - 0.5) * 0.16 * q, 0.05 - 1.5 * q)).setY(origin.y + L.y + 0.75 * q - 1.35 * q * q);
-        } else if (high > 0.2) { // a wave that slaps the wall jumps over it
+        } else if (high > 0.2 && u < 0.55) { // a wave that slaps the wall jumps over it
           const w = (t * 0.55 + 0.37 * (i % 5)) % 1; on1 = w < 0.45;
           dv.copy(local(((i % 5) - 2) * 1.15 + (rand01(seed, 'slap', i) - 0.5) * 0.9, 0.35 - 0.8 * w * rand01(seed, 'slap', i, 1))).setY(origin.y + 0.62 + (1.5 + rand01(seed, 'slap', i, 2)) * w - 4.2 * w * w);
         }
@@ -149,7 +159,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
         bags.forEach((b) => { b.visible = true; });
         carriers.forEach((k, i) => {
           k.P.root.position.copy(ground(k.x, -0.9));
-          k.P.root.rotation.y = frame.rotation.y + Math.PI + (i - 2) * 0.15; // facing the camera, the river behind
+          k.P.root.rotation.y = frame.rotation.y + Math.PI / 2 - 0.25; // facing the camera, at the wall's end
           k.sack.visible = false;
           const ph = t * 8 + i * 1.3;
           k.P.legs[0].rotation.x = k.P.legs[1].rotation.x = 0;
@@ -205,6 +215,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
         const mine = fly < 0.5 ? (fly < 0.22 ? at[i + 1] : at[i]) : at[i], c = P.root.worldToLocal(mine.clone()); if (c.length() > 1.9) c.multiplyScalar(0.7); c.z = Math.max(c.z, 0.3); legPose(P, 0, -0.18, 0.3); legPose(P, 1, 0.22, 0.2);
         reach(P, 'r', new THREE.Vector3(THREE.MathUtils.clamp(c.x + 0.2, -0.2, 0.75), THREE.MathUtils.clamp(c.y - 0.06, 0.8, 1.7), Math.min(0.5, c.z))); reach(P, 'l', new THREE.Vector3(THREE.MathUtils.clamp(c.x - 0.2, -0.75, 0.2), THREE.MathUtils.clamp(c.y - 0.06, 0.8, 1.7), Math.min(0.5, c.z)));
       });
+      gushAt(since > 0 ? clamp01(since * 1.9) : 0, t, 1 - clamp01((u - SHUT) / 0.05));
       // the water: slaps that jump the wall, the gush through the gap, the wave over everybody at the end
       const last = clamp01((u - 0.86) / 0.12) * 0.75;
       for (let i = 0; i < 420; i++) {

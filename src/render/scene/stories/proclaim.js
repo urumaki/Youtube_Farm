@@ -48,15 +48,16 @@ export function buildProclaim({ story, M, buildings, seed }) {
   // held in both hands in front of the chest (in the crier's body frame, so it moves with him)
   scroll.position.set(0, 0.6, 0.62);
   scroll.rotation.x = -0.25;
-  K.body.add(scroll);
+  K.body.add(scroll); K.scroll = scroll;
   // the crowd in front of the dais, the named villagers in the front row
   const named = story.cast.filter((c) => c.id !== crier?.id);
   const aside = story.flags || (story.heroes || []).length ? 2.1 : 1.42; // (beside the dais, their faces to us)
+  const gag0 = story.id === 'proclaim' && story.nth !== undefined ? 0 : -1;
   const crowd = Array.from({ length: Math.max(8, named.length + 3) }, (_, i) => {
     const c = named[i] || null, up0 = i % 4 > 1 ? 2.12 : 2.4; let up = up0;
     const P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i % 6] : CROWD[i % 6], c);
     // two wings, left and right of the lane
-    const [wx, wz] = [[aside, 0.98], [1.32, -1.5], [aside + 0.62, 1.55], [2.0, -0.98], [aside + 0.95, 0.75], [2.2, -2.2]][Math.floor(i / 2) % 6], side = i % 2 ? 1 : -1;
+    const ride = ['race', 'joust'].includes(story.id) || gag0 >= 0, [wx, wz] = [[aside, 0.98], ride ? [1.32, -1.5] : [1.58, -0.3], [aside + 0.62, 1.55], [2.0, -0.98], [aside + 0.95, 0.75], [2.2, -2.2]][Math.floor(i / 2) % 6], side = i % 2 ? 1 : -1;
     P.root.position.set(C.x + side * wx, 0, C.z + wz - (i % 2) * 0.12);
     for (const g of [...P.body.children, ...P.r.hand.children]) if (g.isGroup && (g.position.z < -0.2 || g.parent === P.r.hand)) g.visible = false; // (a spear on the back or in the hand)
     P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + (wz > 0 ? -1.4 : 1.5) - P.root.position.z);
@@ -100,7 +101,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
       // low over the crowd's heads, looking up at the crier, drifting in
       const k = ease(u);
       if (story.flags) return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.7, C.z - 7.0 + 0.6 * k), look: st.toWorld(C.x, 1.75, C.z + 0.6) }; // (wider: the two signs and who stands under each)
-      return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + (story.id === 'riddle' ? 1.3 : 0.7) * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
+      return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + (story.id === 'guild' ? 0.35 : 0.7) * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;

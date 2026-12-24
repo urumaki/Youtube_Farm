@@ -14,7 +14,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { heightAt } from '../../../sim/world.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { BANDIT } from '../outfits.js';
-import { particles } from '../work.js';
+import { particles, nod } from '../work.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, apart } from './common.js';
 import { NIGHT, nightLights } from './raid.js';
 import { reach } from './masterpiece.js';
@@ -176,7 +176,7 @@ function shot(args, def) {
       B.group.visible = on;
       if (!on) return; // (the set is shared: a shot that is off must not put out the lights of the one that is on; until 2026-12-24 it did)
       for (const { f, l } of B.S.lamps) { l.visible = true; l.intensity = 9; flicker(f, t, l.position.x); }
-      B.S.moon.visible = B.S.rim.visible = (def.phase ?? NIGHT) > 0.5;
+      B.S.moon.visible = B.S.rim.visible = (def.phase ?? NIGHT) > 0.5; B.S.moon.children[0].visible = (def.phase ?? NIGHT) >= 0.9; // (no pale disc in the morning mist)
       const u = clamp01((t - t0) / (t1 - t0));
       for (const P of [...B.guards, ...B.smugglers]) pose0(P);
       splashAt(B.S, seed, 0, 0, -1);
@@ -337,7 +337,7 @@ const CHASE = {
   crates: {
     banner: null, focus: [-3, 1, 3], phase: 0.5, fog: 0.012, glow: [0.5, 5.5, 9.0, 130, '#fff1dc'],
     bannerAt: () => 'Seized!',
-    cam: (u) => [[2.2 - 0.6 * u, 2.2, 8.4 - 0.6 * u], [-3.2, 1.0, 3.6]],
+    cam: (u) => [[0.4 - 0.8 * u, 2.3, 8.3 - 0.8 * u], [-2.9, 0.95, 3.0]],
     labels: (B) => [...B.tags, ...(B.crowdTags || [])],
     setup(B) {
       const args0 = B;
@@ -366,9 +366,9 @@ const CHASE = {
     play(B, t, u) {
       // the crates opened on the quay, the smugglers marched off between two guards, the town come to look
       B.goods.forEach((g, i) => { const k = ease(span(u, 0.06 + 0.12 * i, 0.2 + 0.12 * i)); g.position.y = lerp(0.3, 0.76, k) + 0.3 * Math.sin(Math.PI * k); g.rotation.y = 0.4 * i + 2 * k; /* (each crate gives up its goods in turn) */ });
-      B.smugglers.forEach((P, i) => { P.crate.visible = false; at(P, 3 - 6 * u + i * 0.9, 5.5, -1, 0); stride(P, t * 5 + i, 0.3); P.body.rotation.x = 0.35; P.r.g.rotation.set(0.3, 0, 0); });
-      B.guards.forEach((P, i) => { at(P, 3.5 - 6 * u + i * 1.6, i % 2 ? 6.3 : 4.8, -1, 0); stride(P, t * 5 + i, 0.3); P.r.g.rotation.set(-0.2, 0, 0); });
-      B.crowd.forEach((P, i) => { pose0(P); at(P, -7 + i * 1.5, 1.4 + (i % 2) * 0.5, 0.2, 1); P.r.g.rotation.set(-2.4 + 0.3 * Math.sin(t * 9 + i), 0, -0.2); });
+      B.smugglers.forEach((P, i) => { P.crate.visible = false; at(P, 1.4 - 5 * u + i * 0.95, 2.35, -1, 0); stride(P, t * 5 + i, 0.3); P.body.rotation.x = 0.35; P.r.g.rotation.set(0.3, 0, 0); });
+      B.guards.forEach((P, i) => { at(P, (i ? 1.4 + (B.smugglers.length + i - 1) * 0.95 : 0.3) - 5 * u, 2.35, -1, 0); stride(P, t * 5 + i, 0.3); P.r.g.rotation.set(-0.2, 0, 0); });
+      B.crowd.forEach((P, i) => { pose0(P); at(P, -6.4 + i * 1.3, 1.15 + (i % 2) * 0.3, 0.2, 1); P.r.g.rotation.set(-2.4 + 0.3 * Math.sin(t * 9 + i), 0, -0.2); });
     },
   },
 };
@@ -563,7 +563,7 @@ const WATCH2 = {
 
 const CHASE2 = {
   reveal: {
-    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, glow: [0.4, 3.6, 4.8, 44],
+    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, glow: [1.6, 3.9, 5.6, 34],
     cam: (u) => [[4.9, 2.2, 5.8 - 0.3 * u], [-1.4 + 0.6 * u, 1.15, 2.3]],
     hits: (t0, t1) => [[t0 + 0.3 * (t1 - t0), 'chop'], [t0 + 0.36 * (t1 - t0), 'chop']],
     play(B, t, u) {
@@ -589,8 +589,8 @@ const CHASE2 = {
     },
   },
   tied: {
-    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], glow: [JX - 2.4, 3.6, JEND + 0.6, 110],
-    cam: (u) => [[JX - 5.6 + 0.4 * u, 2.7, JEND + 3.2 - 0.6 * u], [JX - 0.1, -0.3, JEND - 3.2]],
+    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], glow: [JX - 5.0, 4.4, JEND - 0.6, 120, '#b9ccff'],
+    cam: (u) => (u < 0.5 ? [[JX - 4.4 + 0.3 * u, 1.9, JEND + 0.9 - 0.8 * u], [JX - 0.1, 0.05, JEND - 3.6]] : [[JX - 3.4, 1.6, JEND - 1.2 - 0.5 * u], [JX, 0.1, JEND - 4.6]]), // (the oars, the backs that pull; then closer on the faces, the rope taut)
     play(B, t, u) {
       B.guards.forEach((P) => { P.root.visible = false; });
       // away they go, the rope runs out... and that is as far as it goes
@@ -602,7 +602,7 @@ const CHASE2 = {
     },
   },
   haul: {
-    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 2.6, 4.2, JEND - 3.4, 120],
+    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 3.6, 4.4, JEND - 3.8, 95, '#c3d2ff'],
     cam: (u) => [[JX - 4.6 + 0.3 * u, 2.9, JEND - 9.2 + 0.4 * u], [JX, 0.35, JEND - 1.0]],
     play(B, t, u) {
       const pull = Math.sin(t * 4.2), z = lerp(JEND - 5.6, JEND - 3.3, u) + 0.12 * pull;
@@ -619,16 +619,16 @@ const CHASE2 = {
   },
   hats: {
     banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014, glow: [4.4, 5.0, 9.0, 95, '#ffd9a8'],
-    cam: (u) => [[4.2 + 0.6 * u, 2.2, 11.0 - 0.6 * u], [4.55, 1.05, 2.4]],
+    cam: (u) => (u < 0.5 ? [[3.75, 1.85, 6.9 - 0.8 * u], [3.42, 1.2, 2.4]] : [[5.35, 1.85, 6.9 - 0.8 * (u - 0.5)], [5.68, 1.2, 2.4]]), // (one pair, then the other)
     labels: (B) => [...(B.netTags || []), ...B.tags.slice(0, 2)],
     setup(B) { dressUp(B); CHASE.net.setup(B); },
     play(B, t, u) {
       // two real fishermen, a hand out each; two guards take the hats off their helmets and give them back, ashamed
       boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
-      B.nets.forEach((P, i) => { pose0(P); at(P, i ? 5.0 : 4.1, 2.7, i ? 1 : -1, 0.15); P.l.g.rotation.set(0.1, 0, 0.6); P.r.g.rotation.set(-1.45 + 0.12 * Math.sin(t * 6 + i), 0, 0.1); });
+      B.nets.forEach((P, i) => { pose0(P); at(P, i ? 5.0 : 4.1, 2.7, i ? 1 : -1, 0.15); P.l.g.rotation.set(0.1, 0, 0.6); P.r.g.rotation.set(-1.25 + 0.16 * Math.sin(t * 9 + i), 0, 0.1); nod(P, 0.12 * Math.sin(t * 5)); }); // ("come on, give it here")
       B.guards.forEach((P, i) => {
         P.needle.visible = P.crate.visible = false;
-        const k = ease(span(u, 0.2 + 0.12 * i, 0.36 + 0.12 * i));
+        const k = ease(span(u, 0.14 + 0.46 * i, 0.3 + 0.46 * i));
         if (i < 2) {
           at(P, i ? 6.35 : 2.75, 2.7, i ? -1 : 1, 0.15);
           // off the head, down into the hands and over

@@ -16,7 +16,7 @@ import { appleHome } from '../../../sim/stories.js';
 import { person, stride, legPose, castTag, ease, clamp01, flicker, castPerson } from './common.js';
 import { rand01 } from '../../../sim/prng.js';
 
-const KNEEL_Z = -6.7, KING = new THREE.Vector3(0, 0.6, -8.15);
+const KNEEL_Z = -5.2, KING = new THREE.Vector3(0, 0.6, -8.15);
 const ROW_Z = -6.3; // where the pardoned stand, facing the throne
 const CHEST = new THREE.Vector3(1.9, 0.6, -8.4); // on the dais, at the King's left hand
 
@@ -59,7 +59,7 @@ export function buildPardon(args) {
     // the informant: a drab cloak and a round hood over the head, open at the face (no pointed hat: nothing like a wizard)
     const I = person(M, '#4b4650');
     const drab = new THREE.MeshStandardMaterial({ color: '#3a3540', roughness: 0.95, side: THREE.DoubleSide });
-    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 10, Math.PI * 0.7, Math.PI * 1.6, 0, Math.PI * 0.62).translate(0, 1.16, -0.02), drab);
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 10, Math.PI * 0.78, Math.PI * 1.44, 0, Math.PI * 0.62).translate(0, 1.16, -0.02), drab);
     hood.castShadow = true;
     I.body.add(hood);
     if (I.hat) I.hat.visible = false; // the hood is all he wears on his head
@@ -91,8 +91,8 @@ export function buildPardon(args) {
       cam(u) {
         // (the critic, 2026-12-24: a back, then an empty carpet) from the dais on the liar's face; round to the King who tears
         // the scroll; then before the liar as he runs, the King pointing behind him, the hall on both sides
-        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(1.45 - 0.2 * k, 2.25 - 0.2 * k, -8.9 + 0.25 * k)), look: toWorld(new THREE.Vector3(0, 0.85, KNEEL_Z + 0.2)), fov: 56 }; }
-        if (u < RUN - 0.03) { const k = ease((u - READ) / (RUN - 0.03 - READ)); return { pos: toWorld(new THREE.Vector3(1.15 - 0.2 * k, 2.3, -3.4 - 0.9 * k)), look: toWorld(new THREE.Vector3(0, 1.55, -7.8)), fov: 56 }; }
+        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(0.95 - 0.35 * k, 1.75 - 0.15 * k, -7.65 + 0.25 * k)), look: toWorld(new THREE.Vector3(0, 0.95, KNEEL_Z)), fov: 56 }; }
+        if (u < RUN - 0.03) { const k = ease((u - READ) / (RUN - 0.03 - READ)); return { pos: toWorld(new THREE.Vector3(1.75 - 0.2 * k, 2.2, -3.0 - 0.8 * k)), look: toWorld(new THREE.Vector3(0.1, 1.55, -7.8)), fov: 56 }; }
         const z = runZ(u); return { pos: toWorld(new THREE.Vector3(0.75, 1.9, Math.min(9.6, Math.max(-2.6, z + 4.2)))), look: toWorld(new THREE.Vector3(0.05, 1.05, z - 0.6)), fov: 58 };
       },
       update(t, t0, t1) {
@@ -197,15 +197,15 @@ export function buildPardon(args) {
     purseInKing.scale.setScalar(0.42);
     K.r.hand.add(purseInKing);
     const DOWN = 0.18, TURN = 0.6;
-    guards.forEach((P, i) => P.root.position.x = (i ? 1 : -1) * 3.7); // out of the camera's way, by the walls
+    guards.forEach((P, i) => P.root.position.set((i ? 1 : -1) * 3.7, 0.6, -9.9)); // out of the camera's way, by the walls
     return {
       group, labels, interior: true,
       banner: 'Pardoned by the King!',
       focus: toWorld(new THREE.Vector3(0, 1.4, ROW_Z - 0.6)),
       cam(u) {
         const k = ease(u);
-        // high behind the throne's side, over the King's shoulder and the chest: the row's faces as the purses are given
-        return { pos: toWorld(new THREE.Vector3(2.3 - 0.4 * k, 4.5 - 0.3 * k, -9.9 + 0.3 * k)), look: toWorld(new THREE.Vector3(-0.2, 1.1, ROW_Z + 0.1)), fov: 56 };
+        // from the side, off the dais: the purse goes from the King's hand to theirs, the faces toward us
+        return { pos: toWorld(new THREE.Vector3(-3.1 + 0.6 * k, 2.25, -9.75)), look: toWorld(new THREE.Vector3(-0.2 + 0.25 * k, 1.15, ROW_Z - 0.2)), fov: 58 };
       },
       update(t, t0, t1) {
         const on = setOn(t, t0, t1);
@@ -215,10 +215,10 @@ export function buildPardon(args) {
         // the King: down off the dais, then along the row, a purse from the chest into each hand
         const down = ease(clamp01(u / DOWN));
         const giving = row.findIndex((h) => u < h.at + 0.04);
-        const at = giving < 0 ? row.length - 1 : giving;
-        const kx = u < DOWN ? 0 : THREE.MathUtils.lerp(K.root.position.x, xs[at], 0.18);
+        const at = giving < 0 ? row.length - 1 : giving, last = giving < 0; // (all given: he steps aside, to the end of the row)
+        const kx = u < DOWN ? 0 : xs[at] + 0.95 * ease(clamp01((u - row.at(-1).at - 0.04) / 0.08)) - (at ? (xs[at] - xs[at - 1]) * (1 - ease(clamp01((u - row[at - 1].at - 0.04) / 0.08))) : 0);
         K.root.position.set(kx, THREE.MathUtils.lerp(KING.y, 0.3, down), THREE.MathUtils.lerp(KING.z, ROW_Z - 1.0, down));
-        if ((down > 0 && down < 1) || Math.abs(kx - xs[at]) > 0.05) stride(K, t * 6, 0.3);
+        if ((down > 0 && down < 1) || (!last && Math.abs(kx - xs[at]) > 0.05)) stride(K, t * 6, 0.3); else stride(K, 0, 0); K.root.rotation.y = -0.6 * (last ? ease(clamp01((u - row.at(-1).at - 0.1) / 0.06)) : 0);
         const handing = giving >= 0 && u > row[giving].at - 0.06;
         K.r.g.rotation.set(handing ? -1.35 : -0.5, 0, -0.1);
         K.l.g.rotation.set(-0.3, 0, 0.15);
@@ -230,7 +230,7 @@ export function buildPardon(args) {
           const got = u >= h.at;
           h.purse.visible = got;
           const bow = Math.exp(-(((u - h.at) / 0.04) ** 2));
-          h.P.body.rotation.x = 0.35 * bow;
+          h.P.body.rotation.x = 0.35 * bow; h.P.root.rotation.y = Math.PI + 0.95 * turn; h.P.root.position.y = 0.14 * turn * Math.abs(Math.sin(t * 7 + i * 1.7));
           if (turn > 0.9) { h.P.r.g.rotation.set(-2.8 + 0.15 * Math.sin(t * 8 + i), 0, -0.25); h.P.l.g.rotation.set(-2.5, 0, 0.3); }
           else { h.P.r.g.rotation.set(got ? -1.2 : -0.15, 0, -0.1); h.P.l.g.rotation.set(-0.15, 0, 0.1); }
           h.tag.sub = got ? 'Pardoned! +100 gold' : h.tag.sub0;
@@ -257,7 +257,7 @@ export function buildPardon(args) {
   function setOn(t, t0, t1) {
     const on = t >= t0 - 0.2 && t <= t1 + 0.2;
     group.visible = on;
-    for (const l of lights) { l.visible = on; l.intensity = on ? (l === fill ? 14 : 10) * (1 + 0.08 * Math.sin(t * 11 + l.position.z)) : 0; }
+    for (const l of lights) { l.visible = on; l.intensity = on ? (l === fill ? 14 : gold && l.position.z < -5 ? 5 : 10) * (1 + 0.08 * Math.sin(t * 11 + l.position.z)) : 0; }
     return on;
   }
   function follow() {
