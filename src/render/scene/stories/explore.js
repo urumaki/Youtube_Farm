@@ -43,7 +43,7 @@ export const castOf = (story, M, n = 4) => Array.from({ length: n }, (_, i) => {
 
 // ------------------------------------------------------------------ at the zone
 // where each stands round the walk: across it and behind its end; when each arrives, as a share of the shot
-const PLACES = [[0, 0], [1.65, 0.3], [-1.65, 0.2], [-0.75, 1.25]], ARRIVE = [0.44, 0.47, 0.45, 0.49], POINT = [0.54, 0.62], AMP = 0.42;
+const PLACES = [[0, 0], [1.65, 0.3], [-1.65, 0.2], [-0.75, 1.25]], ARRIVE = [0.44, 0.47, 0.45, 0.49], POINT = [0.54, 0.62], AMP = 0.42, FACES = [0.5, 0.78];
 /** How far along a walk one is at the share `x` of its time: steady, then slowing down over the last quarter. */
 const along = (x) => { const c = 0.25, y = Math.max(0, x - (1 - c)); return (Math.min(x, 1 - c) + y - (y * y) / (2 * c)) / (1 - c / 2); };
 
@@ -65,7 +65,12 @@ function zoneShot(args) {
   return {
     group, labels, set, cast: cast.map((k) => k.P), banner: story.name, phase: set.phase, fog: set.fog, low: true,
     focus: set.toWorld(landmark.x, landmark.y, landmark.z),
-    cam: set.cam,
+    faces: FACES, // (the share of the shot that looks back at them)
+    cam(u) { // the place; then their faces as they see it, one who points (the critic, 2026-12-24: four backs that stand); then the place again
+      if (u < FACES[0] || u >= FACES[1]) return set.cam(u);
+      const k = (u - FACES[0]) / (FACES[1] - FACES[0]), at = (a, s, h) => { const x = to[0] + dir[0] * a - dir[1] * s, z = to[1] + dir[1] * a + dir[0] * s; return set.toWorld(x, ground(x, z) + h, z); };
+      return { pos: at(4.6 - 0.5 * k, -0.35, 1.8), look: at(-0.7, -0.35, 1.42), fov: 56 };
+    },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.05 && t <= t1 + 0.05;
       if (!group.visible) return;
@@ -75,7 +80,7 @@ function zoneShot(args) {
         const [wide, back] = spots[i], x = clamp01(u / ARRIVE[i]), far = L * along(x), side = wide * lerp(0.8, 1, along(x)); // (they spread out as they come)
         // (the walk's right hand is (-dir z, dir x))
         const px = from[0] + dir[0] * (far - back) - dir[1] * side, pz = from[1] + dir[1] * (far - back) + dir[0] * side;
-        P.root.position.set(px, ground(px, pz), pz);
+        P.root.position.set(px, ground(px, pz), pz); P.jump = 0; // (the name does not jump with them)
         const there = ease(clamp01((u - ARRIVE[i]) / 0.1)), face = Math.atan2(landmark.x - px, landmark.z - pz) + [0, -0.35, 0.3, 0.15][i];
         P.root.rotation.y = yaw + Math.atan2(Math.sin(face - yaw), Math.cos(face - yaw)) * there;
         P.body.rotation.set(0, 0, 0);
@@ -90,7 +95,7 @@ function zoneShot(args) {
           reach(P, 'l', P.root.worldToLocal(low.lerp(up, k))); // (the rig's l is the hand on our right, seen from behind)
         }
         if (i === 1) { // a hand over the eyes
-          const k = ease(clamp01((u - 0.6) / 0.08));
+          const k = ease(clamp01((u - 0.6) / 0.08)); P.body.rotation.z = 0.06 * k * Math.sin(t * 5);
           if (k > 0) { P.l.g.rotation.set(lerp(-0.15, -1.8, k), 0.2 * k, lerp(0.08, 0.4, k)); P.l.elbow.rotation.x = lerp(-0.15, -1.4, k); nod(P, -0.08 * k); }
         }
         if (P.staff) { // upright whatever the arm does, its foot on the ground
@@ -99,9 +104,9 @@ function zoneShot(args) {
           P.r.hand.getWorldQuaternion(q); P.root.getWorldQuaternion(qr);
           P.staff.quaternion.copy(q.invert().multiply(qr));
         }
-        if (i === 3) nod(P, 0.12 * Math.sin(t * 2.2) * there * (u > 0.66 ? 1 : 0)); // he nods
+        if (i === 3) { nod(P, 0.12 * Math.sin(t * 2.2) * there * (u > 0.66 ? 1 : 0)); if (u > 0.52) { const w = 0.12 * Math.sin(t * 13); P.jump = 0.16 * Math.abs(Math.sin(t * 8)); P.root.position.y += P.jump; P.root.updateWorldMatrix(true, true); reach(P, 'r', v3(0.42, 1.95 + w, 0.15)); reach(P, 'l', v3(-0.42, 1.95 - w, 0.15)); } } // jumps for joy
       });
-      for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + l.up).applyMatrix4(group.matrixWorld);
+      for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y - (l.P.jump || 0) + l.up).applyMatrix4(group.matrixWorld);
     },
   };
 }

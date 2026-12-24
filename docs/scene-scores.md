@@ -326,3 +326,8 @@ boat, the hats given back one pair at a time, the goods not covered), guild_anno
 riddle_announce 6.60 (three wrong guesses: a goose, a fish, a tankard), decree 6.70 (one guard in front, the old hat thrown away, the knight's helmet),
 merchants 6.40 (no passer-by before the lens, a second picture before the ox), flood_rise 6.90 (a solid tongue of water), flood_recede 6.50 (from
 the end of the wall: the river sinks, the sacks stay wet), census 6.90 (the clerk runs after the goose, the pages in the air).
+
+Scored again (21:00): pardon 6.70, trial 7.00, verdict 6.20, smugglers_chase 6.40, guild_announce 7.50, riddle_announce 7.60, decree 7.50,
+flood_rise 7.10, flood_recede 6.30, census 7.70, merchants 7.20. Corrected after it: the verdict (the gavel falls twice before "GUILTY!", the knees
+give way under the buckets), the chase (no light that burns hands and helmets, a brown rope, two cheeses with a slice cut), the flood's end (all
+push at the wall from its end, then jump in two rows, no bow across a face), explore (their faces, one who jumps), ship:unload (a closer camera).

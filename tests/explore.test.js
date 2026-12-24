@@ -374,7 +374,8 @@ for (const { id, dir, name } of ZONES) {
             const p = st.set.toLocal(leg.userData.foot.localToWorld(V(0, -0.04, 0.04)));
             return p.y - set.ground(p.x, p.z);
           });
-          assert.ok(Math.min(...soles) > -0.09 && Math.min(...soles) < 0.09, `${who}: the soles at ${soles.map((s) => s.toFixed(3))}`);
+          const jumps = i === 3 && u > 0.52; // (the fourth jumps for joy once there)
+          assert.ok(Math.min(...soles) > -0.09 && Math.min(...soles) < (jumps ? 0.26 : 0.09), `${who}: the soles at ${soles.map((s) => s.toFixed(3))}`);
           for (const Q of people) if (Q !== P) assert.ok(Math.hypot(at.x - Q.root.position.x, at.z - Q.root.position.z) > 0.62, `${who} in someone`);
           if (k % 3 === 0) for (const h of [0.35, 0.9, 1.45]) for (let a = 0; a < 8; a++) {
             const d = V(Math.cos((a * Math.PI) / 4), 0, Math.sin((a * Math.PI) / 4)).transformDirection(st.group.matrixWorld);
@@ -393,12 +394,15 @@ for (const { id, dir, name } of ZONES) {
         // the Explorers and the landmark in the picture, nothing before the Explorers' chests
         const cam = new THREE.PerspectiveCamera(c.fov, 9 / 16, 1, 1000);
         cam.position.copy(c.pos); cam.lookAt(c.look); cam.updateMatrixWorld(true);
+        // (between st.faces[0] and [1] the camera looks back at their faces: the landmark is behind it; owner's critic, 2026-12-24)
+        const back = u >= st.faces[0] && u < st.faces[1];
         const lm = st.group.localToWorld(set.landmark.clone()).project(cam);
-        assert.ok(Math.abs(lm.x) < 0.75 && lm.y > -0.5 && lm.y < 0.62, `the landmark at ${lm.x.toFixed(2)}, ${lm.y.toFixed(2)} at ${u}`);
+        if (!back) assert.ok(Math.abs(lm.x) < 0.75 && lm.y > -0.5 && lm.y < 0.62, `the landmark at ${lm.x.toFixed(2)}, ${lm.y.toFixed(2)} at ${u}`);
         // where they stand, room for every name: a tag of 210 x 50 px each, none over another (the overlay would leave it out)
         const tags = st.labels.map((l) => l.pos.clone().project(cam));
-        if (u >= 0.5) tags.forEach((a, i) => tags.slice(i + 1).forEach((b, j) => assert.ok(Math.abs(a.x - b.x) * 540 > 210 || Math.abs(a.y - b.y) * 960 > 50, `the names ${i} and ${i + j + 1} at ${u.toFixed(2)}`)));
+        if (u >= 0.5 && !back) tags.forEach((a, i) => tags.slice(i + 1).forEach((b, j) => assert.ok(Math.abs(a.x - b.x) * 540 > 210 || Math.abs(a.y - b.y) * 960 > 50, `the names ${i} and ${i + j + 1} at ${u.toFixed(2)}`)));
         if (u >= 0.08) cast.forEach((P, i) => {
+          if (back && i > 0) return; // (the one who points is always in the picture)
           const chest = P.body.localToWorld(V(0, 0.6, 0)), s = chest.clone().project(cam);
           assert.ok(Math.abs(s.x) < 0.95 && s.y > -0.8 && s.y < 0.4, `Explorer ${i} at ${s.x.toFixed(2)}, ${s.y.toFixed(2)} at ${u.toFixed(2)}`);
           const d = chest.clone().sub(c.pos), far = d.length();

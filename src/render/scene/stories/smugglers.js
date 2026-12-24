@@ -91,7 +91,7 @@ function harbour(w, M, seed) {
   g.add(boat);
   const moon = nightLights(g, 1.7); // (the dark of midnight: a stronger moonlight keeps the people readable)
   // the moon over the sea: a rim of light on everybody and a path on the water (the critic, 2026-12-24: nearly black)
-  const rim = new THREE.DirectionalLight('#a9c6ff', 1.7), disc = new THREE.Mesh(new THREE.CircleGeometry(5, 40), new THREE.MeshBasicMaterial({ color: '#e9efff', fog: false }));
+  const rim = new THREE.DirectionalLight('#a9c6ff', 1.0), disc = new THREE.Mesh(new THREE.CircleGeometry(5, 40), new THREE.MeshBasicMaterial({ color: '#e9efff', fog: false }));
   rim.position.set(-26, 24, -90); disc.position.set(-27, 27, -140); moon.add(disc); g.add(rim, rim.target);
   const splash = particles(90, '#cfe3ee', 0.13, false);
   g.add(splash);
@@ -175,8 +175,8 @@ function shot(args, def) {
       if (on && B.S.g.parent !== B.group) B.group.add(B.S.g);
       B.group.visible = on;
       if (!on) return; // (the set is shared: a shot that is off must not put out the lights of the one that is on; until 2026-12-24 it did)
-      for (const { f, l } of B.S.lamps) { l.visible = true; l.intensity = 9; flicker(f, t, l.position.x); }
-      B.S.moon.visible = B.S.rim.visible = (def.phase ?? NIGHT) > 0.5; B.S.moon.children[0].visible = (def.phase ?? NIGHT) >= 0.9; // (no pale disc in the morning mist)
+      for (const { f, l } of B.S.lamps) { l.visible = true; l.intensity = (def.phase ?? NIGHT) >= 0.9 ? 9 : 1.5; /* (by day the lamps burnt the faces white) */ flicker(f, t, l.position.x); }
+      B.S.moon.visible = (def.phase ?? NIGHT) > 0.5; B.S.rim.visible = (def.phase ?? NIGHT) >= 0.9; B.S.moon.children[0].visible = (def.phase ?? NIGHT) >= 0.9; // (no pale disc in the morning mist)
       const u = clamp01((t - t0) / (t1 - t0));
       for (const P of [...B.guards, ...B.smugglers]) pose0(P);
       splashAt(B.S, seed, 0, 0, -1);
@@ -335,7 +335,7 @@ const CHASE = {
     },
   },
   crates: {
-    banner: null, focus: [-3, 1, 3], phase: 0.5, fog: 0.012, glow: [0.5, 5.5, 9.0, 130, '#fff1dc'],
+    banner: null, focus: [-3, 1, 3], phase: 0.5, fog: 0.012, glow: [0.5, 6.5, 10.0, 85, '#fff1dc'],
     bannerAt: () => 'Seized!',
     cam: (u) => [[0.4 - 0.8 * u, 2.3, 8.3 - 0.8 * u], [-2.9, 0.95, 3.0]],
     labels: (B) => [...B.tags, ...(B.crowdTags || [])],
@@ -344,7 +344,7 @@ const CHASE = {
       if (!B.glow) { B.glow = new THREE.PointLight('#fff1dc', 0, 26, 1.7); B.group.add(B.glow); }
       {
         B.goods = [];
-        const cheese = new THREE.MeshStandardMaterial({ color: '#e8c04a' }), wine = new THREE.MeshStandardMaterial({ color: '#6b1f2a' });
+        const cheese = new THREE.MeshStandardMaterial({ color: '#c08a2c', roughness: 0.9 }), wine = new THREE.MeshStandardMaterial({ color: '#6b1f2a' });
         const kind = /cheese/.test(args0.story.cargo) ? 'cheese' : /wine/.test(args0.story.cargo) ? 'wine' : /silk/.test(args0.story.cargo) ? 'silk' : 'pepper';
         for (let i = 0; i < 4; i++) {
           const c = new THREE.Mesh(boxGeo(0.9, 0.7, 0.9), args0.M.woodDark);
@@ -356,6 +356,7 @@ const CHASE = {
           const g = kind === 'cheese' ? new THREE.Mesh(cylGeo(0.35, 0.35, 0.22, 14), cheese) : kind === 'wine' ? new THREE.Mesh(cylGeo(0.06, 0.08, 0.4, 8), wine)
             : new THREE.Mesh(boxGeo(0.6, 0.15, 0.6), new THREE.MeshStandardMaterial({ color: kind === 'silk' ? '#c23b6b' : '#6a4a2a' }));
           g.position.set(-5 + i * 1.3, 0.8, 3.5);
+          if (kind === 'cheese') { const cut = new THREE.Mesh(cylGeo(0.355, 0.355, 0.225, 5, 1, false, 0.3, 0.75), new THREE.MeshStandardMaterial({ color: '#f0dd9c', roughness: 0.9 })); const rind = new THREE.Mesh(cylGeo(0.33, 0.33, 0.2, 14), cheese); rind.position.set(0.12, 0.2, -0.05); g.add(cut, rind); } // (two wheels, a slice cut: a yellow disc alone was not read as cheese)
           B.group.add(g);
           B.goods.push(g);
         }
@@ -445,7 +446,7 @@ function mend(B, t) {
 }
 const gone = (B) => { for (const P of B.smugglers) P.root.visible = false; };
 const rope = (B, a, b, sag) => {
-  B.ropes ??= Array.from({ length: 14 }, () => { const m = new THREE.Mesh(cylGeo(0.035, 0.035, 1, 5), new THREE.MeshStandardMaterial({ color: '#cdb98a', roughness: 1 })); B.group.add(m); return m; });
+  B.ropes ??= Array.from({ length: 14 }, () => { const m = new THREE.Mesh(cylGeo(0.035, 0.035, 1, 5), new THREE.MeshStandardMaterial({ color: '#7d6440', roughness: 1 })); B.group.add(m); return m; });
   const n = B.ropes.length, up = new THREE.Vector3(0, 1, 0), P = (k) => a.clone().lerp(b, k).add(new THREE.Vector3(0, -sag * 4 * k * (1 - k), 0));
   B.ropes.forEach((m, i) => { const p = P(i / n), q = P((i + 1) / n), d = q.clone().sub(p); m.visible = true; m.position.copy(p).lerp(q, 0.5); m.scale.y = d.length() * 1.05; m.quaternion.setFromUnitVectors(up, d.normalize()); });
 };
@@ -563,7 +564,7 @@ const WATCH2 = {
 
 const CHASE2 = {
   reveal: {
-    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, glow: [1.6, 3.9, 5.6, 34],
+    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, glow: [1.6, 6.5, 8.6, 60],
     cam: (u) => [[4.9, 2.2, 5.8 - 0.3 * u], [-1.4 + 0.6 * u, 1.15, 2.3]],
     hits: (t0, t1) => [[t0 + 0.3 * (t1 - t0), 'chop'], [t0 + 0.36 * (t1 - t0), 'chop']],
     play(B, t, u) {
@@ -589,7 +590,7 @@ const CHASE2 = {
     },
   },
   tied: {
-    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], glow: [JX - 5.0, 4.4, JEND - 0.6, 120, '#b9ccff'],
+    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], glow: [JX - 9.0, 7.5, JEND - 3.0, 190, '#c9d6ff'],
     cam: (u) => (u < 0.5 ? [[JX - 4.4 + 0.3 * u, 1.9, JEND + 0.9 - 0.8 * u], [JX - 0.1, 0.05, JEND - 3.6]] : [[JX - 3.4, 1.6, JEND - 1.2 - 0.5 * u], [JX, 0.1, JEND - 4.6]]), // (the oars, the backs that pull; then closer on the faces, the rope taut)
     play(B, t, u) {
       B.guards.forEach((P) => { P.root.visible = false; });
@@ -602,7 +603,7 @@ const CHASE2 = {
     },
   },
   haul: {
-    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 3.6, 4.4, JEND - 3.8, 95, '#c3d2ff'],
+    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 9.0, 7.5, JEND - 5.0, 420, '#c9d6ff'],
     cam: (u) => [[JX - 4.6 + 0.3 * u, 2.9, JEND - 9.2 + 0.4 * u], [JX, 0.35, JEND - 1.0]],
     play(B, t, u) {
       const pull = Math.sin(t * 4.2), z = lerp(JEND - 5.6, JEND - 3.3, u) + 0.12 * pull;
@@ -618,7 +619,7 @@ const CHASE2 = {
     },
   },
   hats: {
-    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014, glow: [4.4, 5.0, 9.0, 95, '#ffd9a8'],
+    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014, glow: [4.4, 5.0, 9.0, 50, '#ffd9a8'],
     cam: (u) => (u < 0.5 ? [[3.75, 1.85, 6.9 - 0.8 * u], [3.42, 1.2, 2.4]] : [[5.35, 1.85, 6.9 - 0.8 * (u - 0.5)], [5.68, 1.2, 2.4]]), // (one pair, then the other)
     labels: (B) => [...(B.netTags || []), ...B.tags.slice(0, 2)],
     setup(B) { dressUp(B); CHASE.net.setup(B); },

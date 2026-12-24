@@ -105,11 +105,14 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
     const P = castPerson(M, c ? JOBS[c.job]?.color || '#7a6a55' : HELPERS[i % HELPERS.length], c);
     const sack = toolGeo('sack', M);
     sack.position.set(-0.1, 0, -0.06); // hugged in front, the hand under it
+    for (const g of [...P.r.hand.children, ...P.l.hand.children]) g.visible = false; // (no spear or horn across a face)
     P.r.hand.add(sack);
     group.add(P.root);
     return { P, c, sack, x: (i - (cast.length - 1) / 2) * 1.2 };
   });
   const recede = story.step === 'recede';
+  // at the end they stand in two rows, a gap before each face; who wears a bow on the back at the far end (it crossed the next one's face)
+  const rank = carriers.map((k, i) => ({ i, far: k.c?.job === 'hunter' ? 1 : 0 })).sort((a, b) => a.far - b.far || a.i - b.i).map((k) => k.i), PARTY = [[1.75, -0.75], [1.15, -1.65], [0.15, -0.8], [-0.55, -1.8], [-1.6, -0.9]];
   // the chain: from the cart to the wall, each a good step from the next; the sacks in the air between them
   const LINE = [[-3.55, -3.35], [-2.5, -2.65], [-1.45, -1.95], [-0.35, -1.45], [0.85, -1.2]], BEAT = 0.62, flying = recede ? [] : Array.from({ length: 6 }, (_, i) => { const m = sackOf(i); group.add(m); return m; });
   const BURST = 0.5, SHUT = 0.8, GAP = PER_ROW + 3, shutter = new Set([GAP, GAP + 1, PER_ROW + 4 - 1]), wet = softCloud(group, 110, '#dcecf2', 0.75);
@@ -123,9 +126,8 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
     focus,
     cam(u) {
       // from inland, to one side, looking over the carriers at the wall and the river
-      // (gone down: from the end of the wall, the people on one side, on the other the river that sinks and the wet sacks)
-      if (recede && u >= (story.split ? 0.55 : 0.3)) { const k = (u - 0.3) / 0.7; return { pos: local(5.9 - 0.5 * k, 0.9).setY(origin.y + 1.95), look: local(0.4, -0.75).setY(origin.y + 0.95), fov: 50 }; }
-      if (recede) return { pos: local(3.7 - 1.2 * u, -5.4 + 0.3 * u).setY(origin.y + 1.85), look: local(0.15, 0.1).setY(origin.y + 0.95), fov: 48 };
+      // (from the end of the wall: the people who push on one side, on the other the river that sinks and the wet sacks)
+      if (recede) { const k = u; return { pos: local(5.9 - 0.5 * k, 0.9).setY(origin.y + 1.95), look: local(0.4, -0.55).setY(origin.y + 0.95), fov: 50 }; }
       return { pos: local(3.4 - 1.5 * u, -6.9 + 0.6 * u).setY(origin.y + 2.15), look: local(-0.95 + 0.35 * u, -0.7).setY(origin.y + 0.72), fov: 45 };
     },
     update(t, t0, t1) {
@@ -158,7 +160,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
         // the whole wall stands; the carriers line up behind it, cheering, arms up
         bags.forEach((b) => { b.visible = true; });
         carriers.forEach((k, i) => {
-          k.P.root.position.copy(ground(k.x, -0.9));
+          k.P.root.position.copy(ground(...PARTY[rank.indexOf(i)]));
           k.P.root.rotation.y = frame.rotation.y + Math.PI / 2 - 0.25; // facing the camera, at the wall's end
           k.sack.visible = false;
           const ph = t * 8 + i * 1.3;
@@ -187,9 +189,9 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
             return;
           }
           k.P.r.elbow?.rotation.set(0, 0, 0); k.P.l.elbow?.rotation.set(0, 0, 0);
-          k.P.r.g.rotation.set(-2.6 + 0.3 * Math.sin(ph), 0, -0.2);
-          k.P.l.g.rotation.set(i % 2 ? -2.5 + 0.3 * Math.sin(ph + 1) : -0.2, 0, 0.2);
-          k.P.root.position.y += 0.1 * Math.abs(Math.sin(ph * 0.8));
+          k.P.r.g.rotation.set(-2.6 + 0.3 * Math.sin(ph), 0, 0.5); // (the arms open, off the faces)
+          k.P.l.g.rotation.set(i % 2 ? -2.5 + 0.3 * Math.sin(ph + 1) : -0.2, 0, i % 2 ? -0.5 : 0.2);
+          k.P.root.position.y += 0.34 * Math.abs(Math.sin(ph * 0.8)); // they jump
         });
         for (const lb of labels) lb.pos.copy(tmp.copy(lb.k.P.root.position)).add(new THREE.Vector3(0, 2.3, 0));
         return;

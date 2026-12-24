@@ -151,7 +151,7 @@ export function buildShip({ story, M, buildings, seed }) {
     banner,
     focus: toWorld(0, 3, 24),
     cam(u) {
-      if (step === 'unload') return { pos: toWorld(4.4 - 0.9 * u, 3.3, 11.2 + 1.2 * u), look: toWorld(0.1, 2.1, 22.5), fov: 50 };
+      if (step === 'unload') return { pos: toWorld(2.5 - 0.5 * u, DECK + 2.5, 10.9 + 0.5 * u), look: toWorld(0.15, DECK + 1.05, 18.6), fov: 52 };
       // from the quay, off to the side the ship comes from (or goes to): the crowd at the end of the pier, the ship following
       const x = xAt(u), side = step === 'leave' ? 1 : -1;
       if (step === 'leave') return { pos: toWorld(8.6 - 1.2 * u, 4.3, 14.6), look: toWorld(0.45 * x - 0.4, 2.7 + 1.2 * u, 26), fov: 52 };
