@@ -15,6 +15,7 @@ import { toolGeo } from '../work.js';
 import { TIERS, BUILDINGS } from '../../../sim/tiers.js';
 import { versionOf } from '../../../sim/stories.js';
 import { stageShow, DRAW, fitText } from './stageProps.js';
+import { choices } from './stageVote.js';
 import { person, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
@@ -63,7 +64,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
     if (h >= 0) { P.root.position.set(C.x + (h ? -1.36 : 1.36), 0.78, C.z + 1.3); P.root.rotation.y = Math.PI; add(boxGeo(0.86, 0.78, 0.9), M.wood, P.root.position.x, 0.39, P.root.position.z); } // beside the dais, turned to the people
     group.add(P.root);
     if (h >= 0) up = 2.3;
-    return { P, c, up, side: P.root.position.x < C.x ? -1 : 1, hero: h >= 0, ph: rand01(seed, 'proc', i) * 6 };
+    return { P, c, up, side: P.root.position.x < C.x ? -1 : 1, hero: h >= 0, base: P.root.position.clone(), turn: P.root.rotation.y, ph: rand01(seed, 'proc', i) * 6 };
   });
   const gag = story.id === 'proclaim' && story.nth !== undefined ? versionOf(story) : -1;
   const works = gag >= 0 ? site({ group, M, C, tier: story.tier }) : null;
@@ -86,7 +87,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
   }) : [];
   const long = gag === 2 ? longScroll(group, M, paper, C) : null;
   const lamp = new THREE.PointLight('#ffe4bd', 20, 13, 1.4); lamp.position.set(C.x - 1.4, 3.5, C.z - 2.3); group.add(lamp); // (a grey day: some light on the faces)
-  const show = stageShow(story.show || (story.step === 'announce' || ['decree', 'treasury'].includes(story.id) ? story.id : ''), { group, M, C, seed, story, answer: story.answer });
+  const show = stageShow(gag >= 0 ? 'model' : story.show || (story.step === 'announce' || ['decree', 'treasury'].includes(story.id) ? story.id : ''), { group, M, C, seed, story, answer: story.answer, model: gag >= 0 ? buildings.model?.(TIERS.find((x) => x.id === story.tier)?.buildings?.[0]) : null }), mimes = story.flags ? choices({ group, M, C, story }) : null;
   const bands = story.id === 'football' ? crowd.map((g) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 8, 26).rotateX(Math.PI / 2), g.side < 0 ? M.clothRed : M.clothBlue); m.position.y = 0.5; g.P.body.add(m); return m; }) : []; // (Reds on one side, Blues on the other)
   const labels = [...(crier ? [{ ...castTag(crier), P: K }] : []), ...crowd.filter((g) => g.c).map((g) => ({ ...castTag(g.c), P: g.P, up: g.up }))];
   const title = story.title || '';
@@ -98,7 +99,8 @@ export function buildProclaim({ story, M, buildings, seed }) {
     cam(u) {
       // low over the crowd's heads, looking up at the crier, drifting in
       const k = ease(u);
-      return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + 0.7 * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
+      if (story.flags) return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.7, C.z - 7.0 + 0.6 * k), look: st.toWorld(C.x, 1.75, C.z + 0.6) }; // (wider: the two signs and who stands under each)
+      return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + (story.id === 'riddle' ? 1.3 : 0.7) * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -107,9 +109,11 @@ export function buildProclaim({ story, M, buildings, seed }) {
       const ringing = u < READ, cheer = u > (gag < 0 ? DONE : 0.7);
       works?.(t);
       show?.(t, u, cheer);
+      if (show && story.flags) { const k = ease(clamp01((u - DONE) / 0.05)); show.front.visible = k > 0; show.front.scale.setScalar(Math.max(0.01, k)); } // (what won is brought in when it has won)
       for (const { m, k } of flags) { // they climb while he reads the count; the one that wins to the top
         const p = m.geometry.attributes.position, up = story.flags.count ? ease(clamp01((u - 0.28) / 0.34)) : 0.62 + 0.03 * Math.sin(t * 2);
-        m.position.y = 1.75 + 1.95 * (story.flags.count ? story.flags[k] * up : up);
+        const lost = story.flags.count && story.flags[k] < 1 ? ease(clamp01((u - DONE) / 0.05)) : 0;
+        m.position.y = lerp(1.75 + 1.95 * (story.flags.count ? story.flags[k] * up : up), 1.25, lost); m.rotation.z = 0.5 * lost * (k === 'a' ? 1 : -1); // (the one that lost comes down with a thump)
         for (let i = 0; i < p.count; i++) p.setZ(i, 0.07 * Math.sin(t * 6 + p.getX(i) * 5) * (0.5 + Math.abs(p.getX(i))));
         p.needsUpdate = true;
       }
@@ -166,9 +170,11 @@ export function buildProclaim({ story, M, buildings, seed }) {
           if (up > 0) { K.r.g.rotation.x = lerp(-1.25, -2.75, up); K.l.g.rotation.set(-1.25, 0, 0.12); }
         }
       } else if (long) long(-1, t);
-      crowd.forEach(({ P, ph, hero, side }, i) => {
+      crowd.forEach(({ P, ph, hero }, i) => {
         const b = t * 8 + ph;
         P.body.rotation.set(0, 0, 0);
+        for (const e of [P.r.elbow, P.l.elbow]) if (e) { e.userData.rest ??= e.rotation.clone(); e.rotation.copy(e.userData.rest); }
+        for (const l of P.legs) l.rotation.x = 0;
         if (gag === 2) {
           // the middle ones step out of its way and look down at it
           const x = P.root.position.x - C.x, hx = (P.root.userData.x0 ??= P.root.position.x), way = hx - C.x >= 0 ? 1 : -1, step = Math.max(0, 0.75 - Math.abs(hx - C.x));
@@ -183,8 +189,8 @@ export function buildProclaim({ story, M, buildings, seed }) {
         if (hero) P.root.position.y = 0.78 + (u > 0.3 ? 0.08 * Math.abs(Math.sin(t * 7)) : 0);
         if (hero && !cheer) { const k = ease(clamp01((u - 0.3) / 0.08)), w = 0.25 * Math.sin(t * 9); P.r.g.rotation.set(-0.2 - 2.5 * k, 0, -0.35 * k + w * k); P.l.g.rotation.set(-0.2, 0, 0.9 * k); } // a hand on the hip, the other waves
         if (P.hat && i % 4 < 2) { /* (those beside the dais: a hat near the camera is a grey disc) */ const T = 1.15, q = cheer ? ((t + ph) % T) / T : 0, a = clamp01((u - (gag < 0 ? DONE : 0.7)) / 0.04) * (1 - clamp01((u - 0.96) / 0.03)); P.hat.position.y = (P.hat.userData.y0 ??= P.hat.position.y) + a * 5.2 * q * (1 - q); P.hat.rotation.x = a * TAU * q; } // a cap thrown up, turning over, and caught
-        const got = show?.catcher?.(t); if (got && got.side === side && i < 2) { P.r.g.rotation.set(-2.9, 0, -0.1); P.l.g.rotation.set(-2.9, 0, 0.1); P.root.position.y = 0.28 * Math.sin(got.k * Math.PI / 2); }
       });
+      if (show?.act || mimes) { for (const e of [K.r.elbow, K.l.elbow]) if (e) { e.userData.rest ??= e.rotation.clone(); e.rotation.copy(e.userData.rest); } show?.act?.(t, u, cheer, { crowd, K, T: t1 - t0, C }); mimes?.(t, u, crowd, DONE); }
       for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + (l.up ?? 2.3)).applyMatrix4(group.matrix);
     },
   };

@@ -72,7 +72,7 @@ export const CSS = `
 #ov .bracket .bx.now{outline:4px solid #e3b23c}
 #ov .bracket .bx.out{opacity:.55}
 #ov .bracket .ttl{position:absolute;right:0;top:-6px;font-family:'Cinzel',serif;font-weight:700;font-size:44px;line-height:1;color:#fff4d6;text-align:right;text-shadow:0 3px 0 #6b4a12,0 5px 16px rgba(0,0,0,.85);padding-right:22px;border-right:10px solid #22c02c}
-#ov .foot{position:absolute;left:0;right:0;bottom:230px;padding:0 70px;line-height:1.25;text-align:center;font-weight:800;font-size:34px;letter-spacing:1px;color:#fff4d6;text-shadow:0 2px 0 #000,0 3px 12px rgba(0,0,0,.95)}
+#ov .foot{position:absolute;left:0;right:0;bottom:64px;padding:0 60px;line-height:1.25;text-align:center;font-weight:800;font-size:38px;letter-spacing:1px;color:#fff4d6;text-shadow:0 2px 0 #000,0 3px 12px rgba(0,0,0,.95)}
 #ov .cap span{display:inline-block;margin:0 8px;font-weight:900;font-size:64px;line-height:1.15;color:#fff;text-shadow:0 0 6px #000,0 4px 0 #000,0 6px 18px rgba(0,0,0,.9);paint-order:stroke fill;-webkit-text-stroke:2px #000}
 #ov .cap span.on{color:#ffd35a}
 #ov .premise{position:absolute;left:-20px;right:-20px;top:-170px;text-align:center}
@@ -149,6 +149,7 @@ export function createOverlay(root, data) {
   coins.innerHTML = coinLines.map((l) => `<div>${l}</div>`).join('');
   const coinRows = [...coins.children];
   const decreeDay = diff.story?.id === 'treasury';
+  if (decreeDay) coins.style.bottom = '20px'; // (under the open chest, not over it)
   // end card: a short, still card during the wide shot. Owner 2026-12-18: the gold of the villagers whose commenters wrote
   // since the last video, the richest first (before: the newest villagers); those with no room are counted in one line.
   const credits = $('.credits'), roll = $('.roll');

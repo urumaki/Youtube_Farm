@@ -1242,7 +1242,9 @@ export function buildBuildings(w, state, M, { season, progressOverride = {} } = 
   }
   const fields = buildFields(w, state, M, season);
   group.add(fields.group);
-  return { group, items, smoke, lights, flags, banners, sails, boats, fields };
+  /** A building alone, about its own lot's middle, to be made small (the model on the crier's table, stories/stageProps.js); null when it has none. */
+  const model = (id) => { const lot = w.lots[id], fn = BUILD[id]; if (!lot || !fn || lot.onWater || lot.onPlaza) return null; try { ctx.boats = []; ctx.sails = []; ctx.lamps = []; ctx.w = w; ctx.frame = lotFrame(w, lot); const b = new Builder(); fn(b, lot, { smoke: [], lights: [], flags: [], banners: [], focusH: 6, extras: [] }, ctx); return b.build(mats); } catch { return null; } };
+  return { model, group, items, smoke, lights, flags, banners, sails, boats, fields };
 }
 
 export function progressOf(state, id) {
