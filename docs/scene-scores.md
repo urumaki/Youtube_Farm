@@ -142,4 +142,4 @@ Visits (`job+guest:kind`), first scores: philosopher 2.80, carpenter logs 3.20, 
 barber 5.10, merchant 5.20, beekeeper 5.40, the others 5.50-7.10. Four faults were common to nearly all and are mended: the greeting hand on the face, the tool that vanished,
 the gift held behind the head, the flat apron; and the camera stands nearer.
 
-Episodes: lance 6.20, fullplate 6.40, arrowout 6.90, all three reworked after it.
+Episodes: lance 6.20, fullplate 6.40, arrowout 6.90, shield 6.40 (first time 5.90), all reworked after it.

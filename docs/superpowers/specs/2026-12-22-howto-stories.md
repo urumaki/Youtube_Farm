@@ -371,9 +371,9 @@ Sources: point, axe and hook, cheap, the main Swiss weapon of the time: [Halberd
 
 Sources: twenty-five to thirty layers and a deerskin: [Book and Sword](https://www.bookandsword.com/armour-in-texts/french-and-burgundian-military-ordinances/); shot at with a bow: [test](https://willscommonplacebook.blogspot.com/2011/12/english-longbow-testing-against-various.html); under and over other armour, old linen: [Gambeson](https://en.wikipedia.org/wiki/Gambeson).
 
-## shield (carpenter): Why didn't a wooden shield split in two?
-- `ask` Why didn't a wooden shield split in two?
-- `teller` Hit a board with an axe, and you have two small boards. So a shield is much more than wood.
+## shield (carpenter): Why didn't wooden shields split in two?
+- `ask` Why didn't wooden shields split in two?
+- `teller` Hit a board with an axe, and you have two smaller boards. So a shield is much more than wood.
 - `planks` We start with thin planks of light wood, glued side by side. Light, because you must hold it up all day.
 - `skin` Then the skin, glued on both faces. And round the edge, a strip of wet hide. It dries, it shrinks, and it squeezes everything tight.
 - `trap` Now the axe comes. It bites into the edge, and it stays there. Turn your shield, and he has lost his axe.
