@@ -2,13 +2,20 @@
 // merchants in turbans walking alongside. A story over three quiet days (src/sim/stories.js): they arrive
 // (this scene), dance with the villagers round a fire at night (camp.js), then leave down the same road
 // (step 'leave', this scene going the other way) while named villagers wave goodbye from the verge.
+// 2026-12-24 (the critic: backs that walk away, walkers before the wagon): arriving, a tall silk streams over the head of the column and
+// oranges are thrown to the villagers who run beside it; leaving, a villager has fallen asleep on the last wagon's tail, wakes, and runs home.
 import * as THREE from 'three';
 import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { wagon } from '../caravan.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, castTag, castPerson, ease } from './common.js';
+import { person, stride, castTag, castPerson, ease, clamp01, legPose } from './common.js';
+import { bareBack } from './fight.js';
+import { reach } from './masterpiece.js';
+import { softCloud } from './soft.js';
 
+const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a));
+const JOLT = 0.3, JUMP = 0.5, LAND = 0.6, RUN = 0.7; // leaving: shares of the shot
 const SPEED = 1.5;
 const COVERS = ['#b8323a', '#2f5aa0', '#d9a41b', '#3f8a5a'];
 const ROBES = ['#7b2f86', '#1f6f8b', '#b5562b', '#2f7a4f', '#a8326e'];
@@ -55,11 +62,17 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
   const sub = leave ? 'Farewell!' : `Selling ${story.goods}`;
   const labels = [{ pos: new THREE.Vector3(), title, sub }];
   // leaving: named villagers on the verge wave goodbye as the wagons go by
-  const wavers = (leave ? story.cast || [] : []).map((c, i) => {
+  const sleeper = leave ? (() => { const c = story.cast?.[0] || null, W = bareBack(castPerson(M, c ? JOBS[c.job]?.color || '#3f8a9a' : '#3f8a9a', c)); for (const g of W.r.hand.children) if (g.isGroup) g.visible = false; group.add(W.root); const tag = c ? castTag(c) : null; if (tag) labels.push(tag); return { W, tag }; })() : null;
+  const dust = softCloud(group, 18, '#b9a482', 0.55), lamp = new THREE.PointLight('#ffe0b4', 10, 13, 1.2); group.add(lamp);
+  // arriving: the silk on its pole, the oranges, the people who run along
+  const runners = leave ? [] : ['#d9822b', '#6f9a3a', '#b8456b', '#c9a13a'].map((col, i) => { const W = person(M, col); group.add(W.root); return { W, side: i % 2 ? 1 : -1, d: [-0.75, 1.5, 2.2, 3.4][i], ph: i * 0.41 }; });
+  const silk = leave ? null : (() => { const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.9, 8).translate(0, 1.0, 0), M.woodDark); pole.castShadow = true; g.add(pole); const cloth = ['#e0382e', '#f2b52c', '#2f86c8'].map((c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.34, 22, 1).translate(0.95, 0, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.55 })); m.position.y = 2.25 - i * 0.36; m.castShadow = true; g.add(m); return m; }); group.add(g); return { g, cloth }; })();
+  const oranges = leave ? [] : Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), new THREE.MeshStandardMaterial({ color: '#ff8a1c', roughness: 0.6, emissive: '#7a3000', emissiveIntensity: 0.4 })); m.castShadow = true; group.add(m); return m; });
+  const wavers = (leave ? (story.cast || []).slice(1) : []).map((c, i) => {
     const W = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     group.add(W.root);
     const side = i % 2 ? 1 : -1;
-    const ang = place(W.root, s0 + 5 + i * 2.6, side * 2.9);
+    const ang = place(W.root, s0 - back * SPEED + back * (8 + (nW - 1) * 8.5 + 1.2 - i * 1.7), side * 2.3);
     W.root.rotation.y = -ang - Math.PI / 2 - side * Math.PI / 2; // facing the road
     const tag = castTag(c);
     tag.pos.copy(P).setY(P.y + 2.2);
@@ -67,6 +80,32 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
     return W;
   });
   let T0 = 0, T1 = 1;
+  const p = V(0, 0, 0), q = V(0, 0, 0);
+  /** Leaving: he sleeps on the tail, the wheel hits a stone, he looks round, hands to his head, and jumps. */
+  function nap(t, u, T) {
+    const { W, tag } = sleeper, wg = wagons[nW - 1].g, awake = ease(span(u, JOLT, JOLT + 0.04)), hop = Math.exp(-((((u - JOLT) * T - 0.08) / 0.09) ** 2)), fly = span(u, JUMP, LAND), s = (u - LAND) * T, run = Math.max(0, (u - RUN) * T), stand = ease(span(u, RUN - 0.04, RUN)), horror = span(u, JOLT + 0.06, JOLT + 0.1);
+    wg.position.y += 0.13 * hop; wg.rotation.z = 0.05 * hop; wg.updateMatrixWorld(true); const ry = wg.rotation.y + Math.PI;
+    p.set(0.38, 0.72 + 0.35 * hop, -1.72); wg.localToWorld(p);
+    if (fly <= 0) { W.root.position.copy(p); W.root.rotation.y = ry + 0.5 * awake * Math.sin(t * 7) * (1 - horror); for (const j of [0, 1]) legPose(W, j, -1.45, 1.2 + 0.15 * Math.sin(t * 3 + j)); W.body.rotation.set(lerp(-0.22 + 0.05 * Math.sin(t * 2.2), 0.1, awake), 0, lerp(-0.34, 0, awake)); if (horror > 0) { reach(W, 'r', V(0.2, 1.82, 0.16)); reach(W, 'l', V(-0.2, 1.82, 0.16)); } else { reach(W, 'r', V(0.14, 1.0, 0.32)); reach(W, 'l', V(-0.14, 0.95, 0.34)); } nap.from = null; }
+    else {
+      // (where he leaves the wagon, whatever the frame asked for)
+      const sj = headS(T0 + JUMP * T, T0) + back * (9.6 + (nW - 1) * 8.5), roll = span(u, LAND - 0.02, RUN - 0.04); place(null, sj + back * (0.2 + 0.7 * fly + 0.7 * ease(roll) + 1.75 * Math.min(run, 1.5)), -0.38 + 0.3 * Math.min(1, run)); W.root.position.copy(P); W.root.position.y += (1 - fly) * 0.72 + 0.75 * Math.sin(Math.PI * fly) * 0.9 - 0.42 * (fly >= 1 ? 1 - stand : fly); W.root.rotation.y = ry;
+      if (run > 0) { stride(W, run * 11, 0.85, { arms: false }); W.body.rotation.set(0.22, 0, 0.1 * Math.sin(run * 11)); reach(W, 'r', V(0.45, 1.85 + 0.12 * Math.sin(t * 17), 0.2)); reach(W, 'l', V(-0.45, 1.85 - 0.12 * Math.sin(t * 17), 0.2)); }
+      else { const sit = (fly >= 1 ? 1 : fly) * (1 - stand); legPose(W, 0, -1.45 * sit, 0.3); legPose(W, 1, -1.3 * sit, 0.45); W.body.rotation.set(-0.3 * sit, 0, 0); reach(W, 'r', V(0.6, 1.5, 0.05)); reach(W, 'l', V(-0.6, 1.5, 0.05)); }
+      for (let i = 0; i < 18; i++) { const k = clamp01(s / 0.8), a = i * 2.4; place(null, sj + back * 0.95, -0.38); q.copy(P).add(V(Math.cos(a) * (0.25 + 0.7 * k), 0.12 + 0.3 * k, Math.sin(a) * (0.25 + 0.7 * k))); dust.put(i, q, 0.12 + 0.32 * k, s > 0 && k < 1 ? 1 - k : 0); }
+    }
+    dust.end(); lamp.position.copy(W.root.position).add(V(0, 2.6, 0)); place(null, headS(T0 + u * T, T0) + back * (12 + (nW - 1) * 8.5), 1.6); lamp.position.lerp(P.add(V(0, 2.6, 0)), 0.5); if (tag) tag.pos.copy(W.root.position).setY(W.root.position.y + 2.3);
+  }
+  /** Arriving: the silk over the first, the second throws oranges; those who run along jump for them. */
+  function welcome(t, sHead, walked) {
+    const A = walkers[0], B = walkers[1]; A.root.updateWorldMatrix(true, true);
+    p.set(0.3, 1.35, 0.3); A.root.localToWorld(p); silk.g.position.copy(p); silk.g.rotation.set(0, A.root.rotation.y + Math.PI / 2, 0.05 * Math.sin(t * 5)); reach(A, 'r', V(0.3, 1.5, 0.3)); reach(A, 'l', V(0.18, 1.05, 0.34));
+    silk.cloth.forEach((m, i) => { const g = m.geometry.attributes.position; for (let j = 0; j < g.count; j++) { const x = g.getX(j); g.setZ(j, 0.16 * x * Math.sin(x * 4 - t * 9 + i * 0.7)); } g.needsUpdate = true; m.geometry.computeVertexNormals(); });
+    runners.forEach(({ W, side, d, ph }) => { const c = (t * 0.8 + ph) % 1, up = c > 0.55 && c < 0.95 ? Math.sin(((c - 0.55) / 0.4) * Math.PI) : 0; place(W.root, sHead + d + 0.25 * Math.sin(t * 1.3 + ph * 9), side * (1.45 + 0.22 * d)); W.root.rotation.y -= side * 0.7; stride(W, walked * 3.4 + ph * 7, 0.6, { arms: false }); W.root.position.y += 0.34 * up; const h = 1.35 + 0.6 * Math.max(up, c > 0.35 && c < 0.95 ? 0.8 : 0); reach(W, 'r', V(0.24, h, 0.28)); reach(W, 'l', V(-0.24, h, 0.28)); });
+    const beat = 0.62, n = Math.floor(t / beat), f = t / beat - n; B.root.updateWorldMatrix(true, true); reach(B, 'r', V(0.42, lerp(1.0, 1.9, Math.max(0, 1 - Math.abs(f - 0.15) * 4)), 0.25)); reach(B, 'l', V(-0.25, 1.05, 0.35));
+    oranges.forEach((m, i) => { const r = runners[(n - i % 3 + 8) % 4], k = clamp01((f + (i % 3)) / 1.6); m.visible = i < 3 && k < 1; if (!m.visible) return; p.set(0.42, 1.85, 0.25); B.root.localToWorld(p); q.set(0, 1.95, 0.3); r.W.root.localToWorld(q); m.position.copy(p).lerp(q, k); m.position.y += 1.1 * 4 * k * (1 - k) * 0.6; });
+    lamp.position.copy(B.root.position).add(V(0, 2.8, 0)); dust.end();
+  }
   return {
     group,
     labels,
@@ -77,11 +116,13 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
       // (the critic, 2026-12-24: the camera was inside a wall)
       const s = headS(T0 + u * (T1 - T0), T0);
       // (leaving: from behind, their backs and the open road before them, the wagon's tail in front)
-      if (leave) { const tail = s + back * (8 + (nW - 1) * 8.5); place(null, tail + back * (5.2 + 2.2 * u), 1.9 - 0.6 * u); const pos = P.clone().add(new THREE.Vector3(0, 2.9, 0)); place(null, tail - back * 3, 0.4); return { pos, look: P.clone().add(new THREE.Vector3(0, 1.1, 0)), fov: 50 }; }
-      place(null, s - back * (6.5 - 1.2 * u), 1.7 - 0.9 * u);
-      const pos = P.clone().add(new THREE.Vector3(0, 2.7, 0));
-      place(null, s + 3.5 * back, 0.3);
-      return { pos, look: P.clone().add(new THREE.Vector3(0, 1.0, 0)), fov: 46 };
+if (leave) { // behind the last wagon, going with it until he jumps; then the camera stays in the road and he runs at it
+        const tail = headS(T0 + Math.min(u, JUMP) * (T1 - T0), T0) + back * (9.8 + (nW - 1) * 8.5), k = ease(span(u, JUMP, 1)); place(null, tail + back * (4.3 + 2.3 * k), 1.15 - 1.0 * k); const pos = P.clone().add(V(0, 2.25 - 0.35 * k, 0)); place(null, tail - back * (0.3 + 1.0 * k), -0.1 - 0.35 * k); return { pos, look: P.clone().add(V(0, 1.45 - 0.25 * k, 0)), fov: 50 };
+      }
+      place(null, s - back * (4.9 - 0.7 * u), 2.5 - 0.7 * u);
+      const pos = P.clone().add(V(0, 1.75, 0));
+      place(null, s + 2.2 * back, -0.35);
+      return { pos, look: P.clone().add(V(0, 1.5, 0)), fov: 52 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.5 && t <= t1 + 0.5;
@@ -100,6 +141,8 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
         wg.wheels.forEach((wh) => { wh.rotation.x = -(walked / 0.6); });
         wg.legs.forEach((l, j) => { l.rotation.x = 0.35 * Math.sin(t * 5 + (j % 2 ? Math.PI : 0) + (j > 1 ? Math.PI : 0)); });
       });
+      const u = clamp01((t - t0) / (t1 - t0)), T = t1 - t0;
+      if (leave) nap(t, u, T); else welcome(t, sHead, walked);
       labels[0].pos.copy(walkers[0].root.position).add(new THREE.Vector3(0, 2.5, 0));
       wavers.forEach((W, i) => {
         W.r.g.rotation.set(-2.7 + 0.35 * Math.sin(t * 8 + i), 0, -0.3);
