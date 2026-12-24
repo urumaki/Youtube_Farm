@@ -80,7 +80,7 @@ export function buildArmsSchool(args) {
         place(P, x0, z); P.root.rotation.set(0, yaw, 0); P.body.rotation.set(0, 0, 0);
         const walking = go > 0 && go < 1; stride(P, walking ? t * 9 + i : 0, walking ? 0.35 : 0);
         r.stick.visible = !(i === 2 && u > SLIP) && u < SPREAD[0]; r.stick.rotation.set(0, 0, 0);
-        if (thrown[i]) { const q = (u - SPREAD[0]) * (t1 - t0), gx = X + (i ? 3.1 : 1.0), gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 1.0 - 4.9 * q * q), gz); thrown[i].rotation.set(0, 0.7 + i * 1.4 + Math.min(q, 0.45) * 3, 0); }
+        if (thrown[i]) { const q = (u - SPREAD[0]) * (t1 - t0), gx = X + (i ? 3.1 : 1.0), gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 1.0 - 4.9 * q * q), gz); thrown[i].rotation.set(0, (i ? 0.22 : -0.25) + (0.45 - Math.min(q, 0.45)) * 5, 0); }
         if (down > 0) {
           // the body stiff from the feet, the hands on the ground under the shoulders; the last one lies there and rests... until the knight sees it
           const flat = i === 2 ? 1 - ease(span(u, FLAT - 0.01, FLAT + 0.015)) : 0, k = (0.5 - 0.5 * Math.cos(t * (i === 2 ? 15 : 7.5))) * (1 - flat), tilt = (0.03 + 0.5 * k) * (1 - 0.7 * flat);
@@ -106,7 +106,7 @@ export function buildArmsSchool(args) {
       const last = recruits.at(-1); loose.visible = !!last && u > SLIP;
       if (loose.visible) {
         const g = F.ground(X, Z), fly = span(u, SLIP, HIT); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 2.08, Z - KX - 0.1);
-        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 4.2 * fly * (1 - fly); loose.rotation.set(-1.57 - fly * 18.85, 0, 0); } else { const q = Math.min(1.02, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 2.1 + 2.7 * q - 4.9 * q * q), k = Math.min(1, q / 0.98); loose.position.set(X + 0.6 + 0.85 * k, g + y, Z - KX - 0.4 - 0.75 * k); loose.rotation.set(-12.566 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
+        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 4.2 * fly * (1 - fly); loose.rotation.set(-1.57 - fly * 18.85, 0, 0); } else { const q = Math.min(0.85, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 2.1 + 1.6 * q - 4.9 * q * q), k = Math.min(1, q / 0.82); loose.position.set(X + 0.6 + 0.85 * k, g + y, Z - KX - 0.4 - 0.75 * k); loose.rotation.set(-12.566 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
       }
       const sec = (a) => { const q = (u - a) * (t1 - t0); return q >= 0 ? q : -1; }, top = F.ground(X, Z) + 2.0;
       flash.burst(0, v.set(X + 0.3, top, Z - TIGHT[1] + 0.05), sec(OW[0])); flash.burst(1, v.set(X + 0.3, top, Z - TIGHT[0] - 0.05), sec(OW[1])); flash.burst(2, v.set(X + 0.75, top + 0.1, Z - KX - 0.05), sec(HIT)); flash.end();

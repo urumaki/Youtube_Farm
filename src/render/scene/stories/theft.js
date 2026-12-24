@@ -60,7 +60,7 @@ export function buildTheft(args) {
   // the guards of the search: two named, one of the King's own (no name)
   const named = (story.guards || []).slice(0, 2).map((c) => { const P = castPerson(M, JOBS[c.job]?.color || JOBS.guard.color, c); group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
   const extra = Array.from({ length: 3 - named.length }, () => { const P = bannerGuard(M).P; P.r.hand.clear(); group.add(P.root); return { P, tag: null }; }); // (no banner pole: searching)
-  const [G0, G1, G2] = [...named, ...extra];
+  const [G0, G1, G2] = [...named, ...extra]; for (const { P } of [G0, G1, G2]) for (const o of P.body.children) if (o.isGroup && o.position.z < -0.2) o.visible = false; // (no spears on their backs: they are searching)
   // a lantern for the one under the throne, a chest, its lid beside it
   const lantern = new THREE.Group();
   lantern.add(new THREE.Mesh(boxGeo(0.2, 0.03, 0.2).translate(0, -0.14, 0), M.iron), new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.1, 4).rotateY(Math.PI / 4).translate(0, 0.17, 0), M.iron)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lantern.add(new THREE.Mesh(boxGeo(0.018, 0.27, 0.018).translate(x * 0.085, -0.005, z * 0.085), M.iron));
@@ -107,7 +107,7 @@ export function buildTheft(args) {
       if (u < CHEST) { const m = span(u, GONE, CHEST); return { pos: toWorld(V(1.5 - 0.2 * m, 1.75, -0.75 - 0.35 * m)), look: toWorld(V(-0.2, 1.12, -3.6)), fov: 50 }; } // the head in the jug
       if (u < HALL) { const m = span(u, CHEST, HALL); return { pos: toWorld(V(0.85 + 0.2 * m, 2.25, -3.7 - 0.25 * m)), look: toWorld(V(1.72, 1.62, -7.3)), fov: 50 }; } // everything out of the chest
       const m = ease(span(u, PEEP - 0.05, PEEP + 0.05)), l = (a, b) => a + (b - a) * m; // the hall with the three of them; then nearer, to the throne's side
-      return { pos: toWorld(V(l(0.35, 0.6), l(2.7, 2.35), l(-0.6, -4.5))), look: toWorld(V(l(0.1, 0.62), l(1.15, 1.85), -8.2)), fov: 54 };
+      return { pos: toWorld(V(l(0.6, 0.6), l(2.7, 2.35), l(-0.3, -4.5))), look: toWorld(V(l(0.5, 0.62), l(1.15, 1.85), -8.2)), fov: l(57, 54) };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -169,8 +169,8 @@ export function buildTheft(args) {
       const ts = (u - CHEST) * (t1 - t0), BEAT = 0.72, n1 = Math.floor(ts / BEAT), q1 = ts / BEAT - n1, dig = shrug ? 0 : 1 - ease(span(q1, 0.3, 0.45)) * (1 - ease(span(q1, 0.86, 1))), P1 = G1.P;
       P1.root.position.set(1.9, 0.6, -7.62); P1.root.rotation.y = 0; stride(P1, 0, 0);
       if (shrug) shrugArms(P1, 0.6);
-      else { P1.body.rotation.x = 0.62 * dig; const sw = ease(span(q1, 0.6, 0.76)), w = 0.08 * Math.sin(t * 22) * dig; reach(P1, 'r', V(0.3 + 0.2 * sw, 0.62 + 0.75 * (1 - dig) + 0.3 * sw, 0.52 - 0.35 * sw + w)); reach(P1, 'l', V(-0.28, 0.62 + 0.3 * (1 - dig), 0.52 - 0.1 * (1 - dig) - w)); }
-      P1.root.updateWorldMatrix(true, true); tmp.set(0, -0.08, 0.04); P1.r.hand.localToWorld(tmp); group.worldToLocal(tmp);
+      else { P1.body.rotation.x = 0.62 * dig; const sw = ease(span(q1, 0.6, 0.76)), w = 0.08 * Math.sin(t * 22) * dig; reach(P1, 'r', V(0.3 + 0.2 * sw, 0.62 + 0.8 * (1 - dig) + 0.3 * sw, 0.52 - 0.35 * sw + w)); reach(P1, 'l', V(-0.28, 0.62 + 0.3 * (1 - dig), 0.52 - 0.1 * (1 - dig) - w)); }
+      P1.root.updateWorldMatrix(true, true); tmp.set(0, -0.02, 0.06); P1.r.hand.localToWorld(tmp); group.worldToLocal(tmp);
       junk.forEach((g, k) => {
         const thrown = (k + 0.7) * BEAT, a = ts - thrown, side = k % 2 ? 1 : -1; g.visible = s && ts > (k + 0.28) * BEAT;
         if (a < 0) { g.position.copy(tmp); g.rotation.set(0.2, 0.5, 0); return; }

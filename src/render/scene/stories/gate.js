@@ -39,7 +39,7 @@ export function buildSleepyGuard(args) {
   for (const g of G.body.children) if (g.isGroup && g.position.z < -0.2) g.visible = false; // (his spear stands against the crate, not on his back)
   F.group.add(G.root, S.root);
   const spear = toolGeo('spear', M); spear.position.set(1.93, F.ground(1.93, 0.5) + 0.95, 0.45); spear.rotation.set(-0.12, 0, -0.1); F.group.add(spear); // (left against the crate)
-  const bucket = toolGeo('bucket', M); S.r.hand.add(bucket);
+  const bucket = toolGeo('bucket', M); S.l.hand.add(bucket); // (the far hand: the near arm would hide his face)
   // a torch on a post by the gate
   const TX = 1.74, TZ = 0.75, gate = doors(M); F.group.add(gate.group); gate.set(0);
   const post = new THREE.Mesh(cylGeo(0.05, 0.06, 1.7, 8).translate(0, 0.85, 0), new THREE.MeshStandardMaterial({ color: '#7a5230', roughness: 0.9 })); post.position.set(TX, F.ground(TX, TZ), TZ); F.group.add(post);
@@ -75,7 +75,7 @@ export function buildSleepyGuard(args) {
       at(G, 2.5 - 0.1 * (1 - sit), 1.0 + 0.25 * (1 - sit), -0.65 * sit); // (seated side on, his legs seen; up and away from the crate)
       stride(G, 0, 0);
       legPose(G, 0, -1.5 * sit, 0.2 * sit); legPose(G, 1, -1.5 * sit, 0.2 * sit);
-      G.root.position.y += -0.62 * sit + (wet ? 0.45 * Math.max(0, Math.sin(Math.min(Math.PI, since * 6))) : 0);
+      G.root.position.y += -0.46 * sit + (wet ? 0.45 * Math.max(0, Math.sin(Math.min(Math.PI, since * 6))) : 0);
       const breath = Math.sin(T * 2.6), up = wet ? Math.max(0, 1 - Math.max(0, since - 0.9) / 0.4) : 0, cold = wet && since > 1 ? 1 : 0;
       // he sinks forward until he nearly falls over, catches himself with a start, and sinks again
       const nod = (T % 2.3) / 2.3, sink = nod < 0.8 ? ease(nod / 0.8) : 1 - ease((nod - 0.8) / 0.08);
@@ -87,14 +87,14 @@ export function buildSleepyGuard(args) {
       const come = lerp(0.3, 1, ease(span(u, COME[0], COME[1]))), raise = ease(span(u, COME[1], RAISE)), tip = ease(span(u, POUR - 0.02, POUR + 0.04)), down = ease(span(u, JUMP - 0.01, JUMP + 0.04));
       at(S, 6.4 - 2.97 * come, 3.6 - 2.5 * come, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
       stride(S, come > 0.3 && come < 1 ? t * 7 : 0, come > 0.3 && come < 1 ? 0.35 : 0);
-      S.r.g.rotation.set(-0.5 - 2.05 * raise + 2.2 * down, 0, 0); S.l.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
+      S.l.g.rotation.set(-0.5 - 2.05 * raise + 2.2 * down, 0, 0); S.r.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
       bucket.rotation.x = 0.5 + 2.05 * raise - 2.2 * down + 1.9 * tip * (1 - down); // (it hangs straight from his hand but for the pouring)
       // the water
       const g0 = F.ground(2.5, 1.0), w = (u - POUR) * D, HEAD = (F.group.updateMatrixWorld(true), F.group.worldToLocal(G.body.localToWorld(V(0.03, 1.24, 0.02)))); const lip = F.group.worldToLocal(bucket.getWorldPosition(V(0, 0, 0)));
       const flow = w > 0 && u < JUMP; stream.visible = flow; if (flow) { const f0 = Math.max(0.08, Math.min(1, w / 0.18)), arc = new THREE.QuadraticBezierCurve3(lip, V(lerp(lip.x, HEAD.x, 0.8), lip.y + 0.12, lerp(lip.z, HEAD.z, 0.8)), HEAD); for (let i = 0; i < NB; i++) { const f = (rand01(8, 'sg', i) + w * 2.6) % 1, a2 = i * 2.4, wide = (0.03 + 0.13 * f) * Math.sqrt(rand01(9, 'sg', i)), p = arc.getPoint(f), d = arc.getTangent(f); p.x += Math.cos(a2) * wide; p.z += Math.sin(a2) * wide; p.y += 0.05 * Math.sin(i * 5); const k = f > f0 ? 0 : (0.45 + 0.95 * rand01(10, 'sg', i)) * (1.25 - 0.55 * f); stream.setMatrixAt(i, sm.compose(p, sq.setFromUnitVectors(UP, d), sv.set(k, k * 1.9, k))); } stream.instanceMatrix.needsUpdate = true; }
       const land = w - 0.18; crown.visible = false; crown.position.copy(HEAD).add(V(0, 0.05, 0)); crown.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37));
       puddle.visible = land > 0; puddle.position.set(2.55, g0 + 0.03, 1.35); puddle.scale.setScalar(Math.min(1, 0.2 + Math.max(0, land)));
-      drops.forEach((m, i) => { const fast = i < 100, cyc = 0.6, q = fast ? land - (i / 100) * 0.75 : ((T * 1.4 + i / 10) % 1) * 0.6; m.visible = fast ? q > 0 && q < cyc : wet && since > 0.3 && since < 1.9; if (!m.visible) return; const a2 = i * 2.4, sp = fast ? 1.1 + 1.1 * rand01(6, 'sg', i) : 0.2; const y0 = fast ? 1.0 : 1.35 - 0.5 * rand01(7, 'sg', i), y = y0 + (fast ? 1.9 : 0) * q - 4.9 * q * q; m.position.set(2.5 + Math.cos(a2) * (0.2 + sp * q), g0 + Math.max(0.03, y), 1.05 + Math.sin(a2) * (0.2 + sp * q)); });
+      drops.forEach((m, i) => { const fast = i < 100, cyc = 0.45, q = fast ? land - (i / 100) * 0.75 : ((T * 1.4 + i / 10) % 1) * 0.6; m.visible = fast ? q > 0 && q < cyc : wet && since > 0.3 && since < 1.9; if (!m.visible) return; const a2 = i * 2.4, sp = fast ? 1.1 + 1.1 * rand01(6, 'sg', i) : 0.2; const y0 = fast ? 1.0 : 1.35 - 0.5 * rand01(7, 'sg', i), y = y0 + (fast ? 1.9 : 0) * q - 4.9 * q * q; m.position.set(2.5 + Math.cos(a2) * (0.2 + sp * q), g0 + Math.max(0.03, y), 1.05 + Math.sin(a2) * (0.2 + sp * q)); });
       gTag.sub = wet ? 'Wide awake now!' : 'Zzz...';
       labels.push(...(u > POUR - 0.03 && u < JUMP ? [] : [gTag]) /* (not over the water) */, ...(come > 0.45 ? [sTag] : []));
       follow(labels);
@@ -133,7 +133,7 @@ export function buildSiege(args) {
   const lay = (g, zc, A, B) => { const d = A.clone().sub(B).normalize(); g.quaternion.setFromUnitVectors(V(0, 0, 1), d); g.position.copy(A).add(B).multiplyScalar(0.5).sub(V(0, 0, zc).applyQuaternion(g.quaternion)); };
   const front = half(-1.25), back = half(-3.75); add(new THREE.Mesh(cylGeo(0.15, 0.29, 0.5, 14).rotateX(Math.PI / 2).translate(0, 0, -0.18), bronze), front); add(new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), bronze), front).position.z = 0.04; // (the origin: its tip)
   for (const s of [-1, 1]) { const horn = add(new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.06, 8, 20, 4.9).rotateY(Math.PI / 2), bronze), front); horn.position.set(s * 0.3, 0.04, -0.2); horn.rotation.x = 0.7; }
-  const crew = Array.from({ length: 8 }, (_, i) => { const P = person(M, i % 3 ? '#2f5a38' : '#3a3f44'); F.group.add(P.root); return { P, sx: i % 2 ? 1 : -1, z: [-1.05, -1.85, -3.4, -4.25][Math.floor(i / 2)] }; }).filter(({ P, sx, z }) => { const see = sx < 0 || z < -4; if (!see) F.group.remove(P.root); return see; }); // (the head and the middle, where it breaks, open to the camera's side)
+  const crew = Array.from({ length: 8 }, (_, i) => { const P = person(M, i % 3 ? '#2f5a38' : '#3a3f44'); F.group.add(P.root); return { P, sx: i % 2 ? 1 : -1, z: [-1.05, -1.85, -3.4, -4.25][Math.floor(i / 2)] }; }).filter(({ P, sx, z }) => { const see = sx < 0 || z < -4 || z > -1.1; if (!see) F.group.remove(P.root); return see; }); // (the head and the middle, where it breaks, open to the camera's side)
   // the named guards inside, their backs against the doors
   const outside = new THREE.PointLight('#ffb878', 0, 22, 1.2), inside = new THREE.PointLight('#ffc080', 0, 18, 1.2); outside.position.set(1.5, 4.2, -2.5); inside.position.set(1.8, 3.4, 5.2); F.group.add(outside, inside);
   const guards = (story.guards || []).slice(0, 4).map((c) => { const P = castPerson(M, JOBS.guard.color, c); for (const g of P.body.children) if (g.isGroup && g.position.z < -0.2) g.visible = false; /* (no spear or shield on a back pressed to the doors) */ F.group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
@@ -158,7 +158,7 @@ export function buildSiege(args) {
       const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.2 * burst : 0.08 * kick, 1.5 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
-      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 2.3 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
