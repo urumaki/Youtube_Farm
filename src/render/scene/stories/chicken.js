@@ -9,7 +9,7 @@ import { person, stride, castTag, ease, clamp01, castPerson } from './common.js'
 
 const F = 0.3; // the tavern's floor above its lot (tavern.js)
 const FLY = 0.72; // the share of the shot spent running about, then it flies up
-const PERCH = new THREE.Vector3(0.02, 2.66, 0.8); // on the chandelier's ring, between two candles (tavern.js)
+const PERCH = new THREE.Vector3(-2.35, F + 0.83, -1.3); // on the near table, in front of everybody: there she lays an egg (tavern.js, TABLES)
 
 export function buildChicken({ story, M, buildings, seed }) {
   const item = buildings.items.tavern;
@@ -34,6 +34,7 @@ export function buildChicken({ story, M, buildings, seed }) {
     return { P, c, lag: 0.55 + i * 0.5 };
   });
   const labels = chasers.map(({ P, c }) => ({ ...castTag(c), P }));
+  const egg = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12).scale(1, 1.25, 1), new THREE.MeshStandardMaterial({ color: '#fbf1dc', roughness: 0.5 })); egg.castShadow = true; egg.visible = false; room.add(egg);
   let T0 = 0, T1 = 1;
   const kAt = (t) => 0.4 + (t - T0) * 1.7;
   const tmp = new THREE.Vector3();
@@ -48,7 +49,7 @@ export function buildChicken({ story, M, buildings, seed }) {
     cam(u) {
       const k = ease(u);
       const h = path(kAt(T0 + Math.min(u, FLY) * (T1 - T0)));
-      const look = new THREE.Vector3(-0.4, 0.85, 0.6).lerp(h.setY(1.0), 0.35).lerp(PERCH.clone().setY(1.8), ease(clamp01((u - FLY) / 0.2)) * 0.7);
+      const look = new THREE.Vector3(-0.4, 0.85, 0.6).lerp(h.setY(1.0), 0.35).lerp(PERCH.clone().setY(1.45), ease(clamp01((u - FLY + 0.04) / 0.14)) * 0.9);
       return { pos: toWorld(camFrom.clone().lerp(camTo, k)), look: toWorld(look), fov: 60 };
     },
     update(t, t0, t1) {
@@ -61,18 +62,22 @@ export function buildChicken({ story, M, buildings, seed }) {
       // the hen: a quick trot with its wings flapping; then up in an arc to the window and out
       if (!flying) {
         H.g.position.copy(path(k));
-        H.g.position.y += 0.04 * Math.abs(Math.sin(t * 24)) + 1.25 * hop(k); // over the tables and the heads, down again
+        H.g.position.y += 0.04 * Math.abs(Math.sin(t * 24)) + 1.6 * hop(k); // over the tables and the heads, down again
         H.g.rotation.set(-0.35 * hop(k), heading(k), 0);
       } else {
-        const f = ease(clamp01((t - tf) / ((t1 - t0) * 0.22)));
+        const f = ease(clamp01((t - tf) / ((t1 - t0) * 0.1)));
         const from = path(k);
         H.g.position.copy(from).lerp(PERCH, f);
         H.g.position.y += Math.sin(Math.PI * f) * 0.5;
-        H.g.rotation.set(f < 1 ? -0.4 : 0, f < 1 ? Math.atan2(PERCH.x - from.x, PERCH.z - from.z) : -2.4, 0);
+        H.g.rotation.set(f < 1 ? -0.4 : 0, f < 1 ? Math.atan2(PERCH.x - from.x, PERCH.z - from.z) : -0.9, 0);
+        // she sits down, strains, jumps aside: an egg
+        const q = clamp01((t - tf - (t1 - t0) * 0.115) / ((t1 - t0) * 0.09)), off = ease(clamp01((q - 0.6) / 0.3));
+        if (f >= 1) { H.g.position.y += -0.12 * Math.sin(Math.PI * Math.min(1, q / 0.6)) + 0.45 * Math.sin(Math.PI * off); H.g.position.x += 0.55 * off; H.g.rotation.z = 0.12 * Math.sin(t * 40) * (q > 0.1 && q < 0.6 ? 1 : 0); }
+        egg.visible = q > 0.62; egg.position.copy(PERCH).add(new THREE.Vector3(-0.12, 0.12, 0)); egg.rotation.z = 0.25 * Math.sin(t * 5);
       }
       lamp.position.copy(H.g.position).add(new THREE.Vector3(-0.6, 1.0, -0.8)); lamp.visible = on;
       down.forEach((m, i) => { const T = Math.floor((t - t0) / 0.13) - i, b = t0 + T * 0.13, q = (t - b) / 2.08; m.visible = T >= 0 && b < tf + 0.5; if (!m.visible) return; const kb = kAt(Math.min(b, tf)); m.position.copy(path(kb)); m.position.x += 0.3 * Math.sin(q * 9 + T); m.position.z += 0.2 * Math.cos(q * 7 + T); m.position.y = Math.max(F + 0.04, m.position.y + 0.5 + 1.25 * hop(kb) - 1.4 * q); m.rotation.set(q * 6 + T, T, q * 5); });
-      const perched = flying && t - tf > (t1 - t0) * 0.22;
+      const perched = flying && t - tf > (t1 - t0) * 0.1;
       H.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (perched ? 0.1 : 0.3 + 0.9 * Math.abs(Math.sin(t * (flying ? 30 : 18)))); });
       // the chasers behind it on the same path, arms out; at the window they stop and grab at the air
       chasers.forEach(({ P, lag }, i) => {

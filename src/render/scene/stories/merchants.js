@@ -7,7 +7,7 @@ import { polyline } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { wagon } from '../caravan.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { person, stride, castTag, castPerson } from './common.js';
+import { person, stride, castTag, castPerson, ease } from './common.js';
 
 const SPEED = 1.5;
 const COVERS = ['#b8323a', '#2f5aa0', '#d9a41b', '#3f8a5a'];
@@ -76,6 +76,8 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
       // on the road ahead of the column, looking back along it at the wagons; never beside it, where the houses stand now
       // (the critic, 2026-12-24: the camera was inside a wall)
       const s = headS(T0 + u * (T1 - T0), T0);
+      // (leaving: from behind, their backs and the open road before them, the wagon's tail in front)
+      if (leave) { const tail = s + back * (8 + (nW - 1) * 8.5); place(null, tail + back * (5.2 + 2.2 * u), 1.9 - 0.6 * u); const pos = P.clone().add(new THREE.Vector3(0, 2.9, 0)); place(null, tail - back * 3, 0.4); return { pos, look: P.clone().add(new THREE.Vector3(0, 1.1, 0)), fov: 50 }; }
       place(null, s - back * (6.5 - 1.2 * u), 1.7 - 0.9 * u);
       const pos = P.clone().add(new THREE.Vector3(0, 2.7, 0));
       place(null, s + 3.5 * back, 0.3);
@@ -92,6 +94,7 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
         place(W.root, s, lead ? (i ? 0.7 : -0.7) : 1.6);
         stride(W, walked * 2.4 + i, 0.45);
       });
+      if (leave) { const W = walkers[walkers.length - 1], k = Math.max(0, Math.sin((t - t0) * 0.9 + 0.4)); W.root.rotation.y += Math.PI * 0.8 * ease(k); W.r.g.rotation.set(-2.6 * k + 0.35 * k * Math.sin(t * 9), 0, -0.35 * k); } // the last one turns round and waves
       wagons.forEach((wg, k) => {
         place(wg.g, sHead + back * (8 + k * 8.5), 0);
         wg.wheels.forEach((wh) => { wh.rotation.x = -(walked / 0.6); });

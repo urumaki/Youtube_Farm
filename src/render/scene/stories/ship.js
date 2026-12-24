@@ -108,6 +108,8 @@ export function buildShip({ story, M, buildings, seed }) {
       people.push({ P, i });
     });
   }
+  // those who sail wave back from the rail
+  const aboard = step === 'leave' ? ['#3f6f8a', '#a0522d', '#6f7d4a', '#8a3b4a'].map((col, i) => { const P = person(M, col); group.add(P.root); return { P, i }; }) : [];
   // she leaves: a merchant comes late, runs down the pier with his sack, leaps, and lands on the deck on his belly
   let late = null;
   if (step === 'leave') { late = person(M, '#7b2f86'); const sack = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9).scale(1, 1.15, 0.9), M.hay); sack.position.set(0, 0.95, -0.36); sack.castShadow = true; late.body.add(sack); group.add(late.root); }
@@ -177,6 +179,7 @@ export function buildShip({ story, M, buildings, seed }) {
         }
       }
       if (late) {
+        for (const { P, i } of aboard) { P.root.position.set(ship.g.position.x + [-4.4, -3.3, 1.6, 2.8][i], wl + 3.16, ship.g.position.z - 1.45); P.root.rotation.y = Math.PI + 0.25 * (i - 1.5); const w3 = 0.35 * Math.sin(t * 7 + i * 1.7); P.r.g.rotation.set(-2.6 + w3, 0, -0.35); P.l.g.rotation.set(i % 2 ? -2.5 - w3 : -0.4, 0, 0.3); }
         const run = clamp01(u / LEAP[0]), j = clamp01((u - LEAP[0]) / (LEAP[1] - LEAP[0])), up2 = clamp01((u - LEAP[1] - 0.05) / 0.06), dy = wl + 3.16;
         const sx = xAt(u) - xAt(LEAP[1]);
         late.root.position.set(0.1 - 1.1 * j + (j >= 1 ? sx : 0), DECK + (dy - DECK) * j + 1.0 * Math.sin(Math.PI * j), 15.5 + 9.8 * run + 2.3 * j);

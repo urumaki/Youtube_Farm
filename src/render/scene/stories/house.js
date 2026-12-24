@@ -193,7 +193,7 @@ export function buildRebuild({ story, M, houses, seed }) {
   }
   // the crew: one on the scaffold hammering at the wall, one at the sawhorse, one carrying a plank
   const cast = story.cast || [];
-  const spots = [[-W * 0.2, 2.65, fz + 0.4, 0], [-W / 2 - 2.5, 0, -D / 2 - 2.35, Math.PI], [W * 0.25, 2.65, fz + 0.4, 0]];
+  const spots = [[-W * 0.2, 2.65, fz + 0.45, 1.0], [-W / 2 - 2.5, 0, -D / 2 - 2.35, Math.PI], [W * 0.25, 2.65, fz + 0.45, -1.0]];
   const crew = spots.map(([x, y, z, ry], i) => {
     const c = cast[i] || null;
     const P = castPerson(M, c ? JOBS[c.job]?.color || '#9c6b3c' : JOBS.carpenter.color, c);
@@ -211,7 +211,7 @@ export function buildRebuild({ story, M, houses, seed }) {
     labels,
     banner: 'Rebuilding the house',
     focus: st.toWorld(0, wallH, 0),
-    cam: (u) => ({ pos: st.toWorld(W / 2 + 1.5 - 2.5 * u, 3.2, -D / 2 - 9.5 + 0.8 * u), look: st.toWorld(0, 2.9, -D / 2), fov: 56 }),
+    cam: (u) => ({ pos: st.toWorld(1.2 - 1.6 * u, 3.9, -D / 2 - 7.6 + 0.6 * u), look: st.toWorld(0, 3.35, -D / 2), fov: 56 }),
     strikePeriod: 0.6,
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;

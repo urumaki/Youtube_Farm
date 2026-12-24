@@ -1831,6 +1831,10 @@ Add new owner decisions here.
     in the storm one slips; the big fish lashes out; the loser of a tournament bout lands on the seat, the sword flying.
   - Votes: two flags, A and B, stand beside the dais (`story.flags` in `proclaim.js`); on the day of the result each climbs to its share.
     Whoever solved the King's riddle stands on a block beside the crier, facing the people (`story.heroes`).
+  - Second look at the weakest story scenes: the new bell is poured seen over the fountain's rim; the two of the quarrel shake hands in the
+    court; the guilty one sweeps before the bailiff; the hen lays her egg on the near table; passengers wave from the leaving ship; the
+    rowers' hands are on the oars; the bandits mend the gate in the light, with new pale planks. The Noble's sign was blank (the board
+    covered the name after `unfight`): the plaque now stands clear of it, as the patron's does.
   - A torch held in a raised hand stays upright (`flicker` in `common.js`). Snow, rain and sparks are round (`roundDot`), not squares.
 - "How it works" Shorts (owner 2026-12-22; design and sources: `docs/superpowers/specs/2026-12-22-howto-design.md`): at most three days a
   month (`PER_MONTH`) the Short explains how something of the Middle Ages works, told by a named villager of that trade. Always opens

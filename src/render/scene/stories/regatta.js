@@ -6,6 +6,7 @@ import { heightAt, WATER_LEVEL } from '../../../sim/world.js';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { rig } from '../work.js';
+import { reach } from './masterpiece.js';
 import { rowboat } from '../away.js';
 import { person, castTag, ease, clamp01, castPerson } from './common.js';
 
@@ -105,6 +106,7 @@ export function buildRegatta({ story, w, M, buildings, seed }) {
           b.R.r.g.rotation.set(-1.2 + 0.55 * r, 0, -0.3); b.R.l.g.rotation.set(-1.2 + 0.55 * r, 0, 0.3); b.R.body.rotation.x = -0.2 * r;
           const c = Math.cos((t - t0) * 6.5 + b.ph); // (the blade is down while the arms pull)
           b.oars.forEach((o, j) => { const sx = j ? 1 : -1; o.rotation.set(0, sx * 0.5 * r, sx * (c > 0 ? -0.34 : 0.12)); });
+          b.boat.updateWorldMatrix(true, true); b.oars.forEach((o, j) => { const h = b.R.root.worldToLocal(o.localToWorld(new THREE.Vector3((j ? -1 : 1) * 0.38, 0, 0))); reach(b.R, h.x > 0 ? 'r' : 'l', h); }); // the hands on the oars' ends
           b.foams.forEach((m) => { const q = c > 0 ? (r + 1) / 2 : 1; m.visible = c > 0 || r > 0.6; m.position.set(m.userData.sx * 1.75, 0.02, 0.15 - 0.9 * r); m.scale.setScalar(0.5 + q); m.material.opacity = 0.65 * (1 - 0.6 * q); });
         } else {
           b.R.r.g.rotation.set(-2.8 + 0.2 * Math.sin(t * 8), 0, -0.4); b.R.l.g.rotation.set(-0.5, 0, 0.2); b.R.body.rotation.x = 0;

@@ -74,36 +74,36 @@ sheets showed the wrong place and are to be judged again).
 
 | Scene | Score | Main defect | After |
 |---|---|---|---|
-| merchants:leave | 1.20 | the camera is inside a house of the road | |
-| bell:cool | 1.80 | (test town without the foundry) | |
-| bell:pour | 2.00 | (test town without the foundry) | |
-| fire | 2.75 | no flame or smoke in sight, seen from the roofs, rescuers hidden by an awning | |
-| quarrel:peace | 2.90 | they stand apart, the handshake is not in the first seconds | |
-| flood:recede | 3.00 | four backs stand still; nothing shows the water going down | |
-| merchants:arrive | 3.20 | the camera is inside a wall for four seconds | |
-| tugofwar | 3.25 | the rope lies on the ground, nobody holds it | |
-| fogboat | 3.50 | the lost boat is not seen, everybody tiny | |
-| chicken | 3.75 | the hen is seen once, small, behind people | |
-| ship:leave | 3.75 | the ship does not move, the hull is one with the pier | |
-| raid:rescue | 3.80 | dark, tiny figures; the chief's flight is not shown | |
-| raid:attack | 3.90 | bandits are dots; the "Shh" shot is a black gate over a white floor | |
-| archery:final | 4.00 | no arrow is loosed; bows without strings | |
-| regatta | 4.00 | boats tiny, no rowing, no winner | |
-| census | 4.20 | the clerk is hidden by the queue; black boards over the picture | |
-| wolves | 4.25 | white glare of the torches, wolves are specks | |
-| haycart | 4.30 | the gate it blocks is not in the picture | |
-| archery:heats | 4.40 | no arrow, targets behind the archers | |
+| merchants:leave | 1.20 | the camera is inside a house of the road | 5.30 |
+| bell:cool | 1.80 | (test town without the foundry) | 3.50 |
+| bell:pour | 2.00 | (test town without the foundry) | 3.20 |
+| fire | 2.75 | no flame or smoke in sight, seen from the roofs, rescuers hidden by an awning | 6.60 |
+| quarrel:peace | 2.90 | they stand apart, the handshake is not in the first seconds | 5.40 |
+| flood:recede | 3.00 | four backs stand still; nothing shows the water going down | 6.00 |
+| merchants:arrive | 3.20 | the camera is inside a wall for four seconds | 6.50 |
+| tugofwar | 3.25 | the rope lies on the ground, nobody holds it | 6.00 |
+| fogboat | 3.50 | the lost boat is not seen, everybody tiny | 6.90 |
+| chicken | 3.75 | the hen is seen once, small, behind people | 5.20 |
+| ship:leave | 3.75 | the ship does not move, the hull is one with the pier | 6.40 |
+| raid:rescue | 3.80 | dark, tiny figures; the chief's flight is not shown | 5.60 |
+| raid:attack | 3.90 | bandits are dots; the "Shh" shot is a black gate over a white floor | 6.90 |
+| archery:final | 4.00 | no arrow is loosed; bows without strings | 4.50 |
+| regatta | 4.00 | boats tiny, no rowing, no winner | 6.00 |
+| census | 4.20 | the clerk is hidden by the queue; black boards over the picture | 5.40 |
+| wolves | 4.25 | white glare of the torches, wolves are specks | 7.00 |
+| haycart | 4.30 | the gate it blocks is not in the picture | 4.80 |
+| archery:heats | 4.40 | no arrow, targets behind the archers | 4.00 |
 | banditcamp:raid | 4.40 | nobody charges or flees | |
-| rebuild | 4.50 | the house stands whole | |
+| rebuild | 4.50 | the house stands whole | 4.60 |
 | falconer | 4.50 | (test town: another scene) | |
-| tourney:round1 | 4.50 | everybody far, nobody falls | |
-| treasure:gold | 4.60 | no gold seen, faces burnt white | |
+| tourney:round1 | 4.50 | everybody far, nobody falls | 6.70 |
+| treasure:gold | 4.60 | no gold seen, faces burnt white | 6.20 |
 | eclipse | 4.75 | the dark disc never covers the sun | |
-| storm | 4.80 | the square is empty at the start and at the end | |
-| treasure:breach | 4.80 | the pick hangs at the belt, the wall never cracks | |
-| riddle:answer | 4.80 | the solver is never shown | |
-| trial:trial | 4.90 | the Judge tiny, the accused from behind, nothing moves | |
-| vote:result | 4.90 | the winner is not shown | |
+| storm | 4.80 | the square is empty at the start and at the end | 5.80 |
+| treasure:breach | 4.80 | the pick hangs at the belt, the wall never cracks | 6.80 |
+| riddle:answer | 4.80 | the solver is never shown | 7.00 |
+| trial:trial | 4.90 | the Judge tiny, the accused from behind, nothing moves | 5.50 |
+| vote:result | 4.90 | the winner is not shown | 7.30 |
 | treasury, noble, bigfish:catch, trial:verdict, tourney:semis, treasure:tunnel | 5.00 | | |
 | ship:unload | 5.10 | | |
 | bandits, snowballs, proclaim, race:results | 5.25 | | |

@@ -61,7 +61,7 @@ export function buildArchery({ story, M, buildings, seed }) {
     work: { strikeTimes: (a, b) => archers[0].ws.strikeTimes(a, b), sound: 'straw' },
     cam(u) {
       // side on, low: the draw, the arrow and the target in one picture (the critic, 2026-12-24: from behind no arrow was seen)
-      return { pos: st.toWorld(X0 + 0.7 + 0.9 * u, 2.2, Z0 - 6.6 + 0.6 * u), look: st.toWorld(X0 + 1.35, 1.25, Z0 + GAP * 0.4), fov: 50 };
+      return { pos: st.toWorld(X0 + 1.0 + 0.7 * u, 1.9, Z0 - 5.8 + 0.5 * u), look: st.toWorld(X0 + 1.5, 2.1, Z0 + GAP * 0.3), fov: 70 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -75,8 +75,8 @@ export function buildArchery({ story, M, buildings, seed }) {
           const P = ws.rig, lift = ease(clamp01(((t - t0) / (t1 - t0) - WIN) / 0.08));
           P.body.rotation.set(0, 1.3 * (1 - lift), 0);
           P.root.rotation.y = TO_CAMERA * lift; // turns round to the crowd and the camera
-          P.l.g.rotation.set(-2.8 * lift, 0, -1.52 * (1 - lift));
-          P.r.g.rotation.set(-2.4 * lift, 0, -1.5 * (1 - lift));
+          P.l.g.rotation.set(-2.8 * lift, 0, -1.52 * (1 - lift) + 0.4 * lift);
+          P.r.g.rotation.set(-2.6 * lift, 0, -1.5 * (1 - lift) - 0.45 * lift);
           P.root.position.y = 0.1 * lift * Math.abs(Math.sin(t * 8));
         }
       });

@@ -95,7 +95,7 @@ export function buildTourney({ story, M, buildings, seed }) {
             if (wins) { P.r.g.rotation.set(lerp(-1.1, -3.0, after), 0, -0.1); P.l.g.rotation.set(-0.6, 0, 0.3); P.body.rotation.x = 0; }
             else { // down on the seat, the sword flying off; he shakes his head, a hand up: enough!
               const s1 = (v - WIN) * (t1 - t0), fall = clamp01(s1 / 0.4) ** 2, q = clamp01(s1 / 0.7);
-              P.root.position.set(side * (1.0 + 0.5 * fall), -0.62 * fall, 0);
+              P.root.position.set(side * (1.0 + 0.5 * fall), -0.46 * fall, 0);
               legPose(P, 0, -1.45 * fall, 0.25 * fall); legPose(P, 1, -1.3 * fall, 0.4 * fall);
               P.body.rotation.x = -0.3 * fall; P.r.g.rotation.set(lerp(-2.4, 0.6, fall), 0, -0.3); P.l.g.rotation.set(lerp(-2.4, s1 > 0.8 ? -1.9 : 0.6, fall), 0, 0.3);
               P.body.rotation.y = s1 > 0.8 ? 0.22 * Math.sin(t * 9) : 0;

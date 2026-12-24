@@ -49,8 +49,8 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
     cam(u) {
       // three-quarters on, so the line of pullers runs across the narrow frame on a slant
       // (the critic, 2026-12-24: only the front two were in the picture; now from the winners' end, the losers come at us into the mud)
-      const k = ease(u), w = guardsWin ? -1 : 1, a = -Math.PI / 2 + w * (0.86 - 0.2 * k), r = 7.6 - 1.3 * k;
-      return { pos: st.toWorld(C.x + Math.cos(a) * r, 3.0 - 0.4 * k, C.z + Math.sin(a) * r), look: st.toWorld(C.x + w * (0.3 - 0.2 * k), 0.75, C.z), fov: 48 };
+      const k = ease(u), w = guardsWin ? -1 : 1, a = -Math.PI / 2 + w * (0.86 - 0.2 * k), r = 8.2 - 1.0 * k;
+      return { pos: st.toWorld(C.x + Math.cos(a) * r, 3.0 - 0.4 * k, C.z + Math.sin(a) * r), look: st.toWorld(C.x + w * (0.35 + 0.35 * k), 0.8, C.z), fov: 54 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -71,10 +71,10 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
         P.r.g.rotation.set(-1.45, 0, -0.15); P.l.g.rotation.set(-1.45, 0, 0.15);
         if (fallen) {
           // sat down in the mud, legs out, arms flung up
-          P.root.position.y = -0.38;
+          P.root.position.y = -0.38; P.root.position.z = C.z + (k ? 0.75 : -0.75); // (one to each side of the rope)
           P.body.rotation.x = -0.35;
           P.legs.forEach((l, j) => legPose(P, j, -1.3, j ? 0.6 : 0.25, 0.3)); // the knees a little up
-          P.r.g.rotation.set(-2.6, 0, -0.4); P.l.g.rotation.set(-2.6, 0, 0.4);
+          P.r.g.rotation.set(0.5, 0, -0.5); P.l.g.rotation.set(k ? 0.5 : -2.5, 0, k ? 0.5 : 0.75 + 0.15 * Math.sin(t * 7));
         } else if (!losing && over > 0.5) {
           P.body.rotation.x = 0;
           P.legs[0].rotation.x = P.legs[1].rotation.x = 0;

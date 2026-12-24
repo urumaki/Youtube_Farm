@@ -17,6 +17,7 @@ import { CASTLE } from '../../sim/world.js';
 import { TRIAL_SENTENCES } from '../../sim/stories.js';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod, toolGeo, buildWorkScene } from './work.js';
+import { reach } from './stories/masterpiece.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 import { chicken, goat } from './stories/quarrel.js';
 import { folded } from './stories/happeningKit.js';
@@ -217,6 +218,8 @@ export function buildTrial({ story, M }) {
   const away = { accused: verdict && (likes.accused ?? null) === null, accuser: verdict && (likes.accuser ?? null) === null };
   if (away.accused) A.root.visible = false;
   if (Wt && away.accuser) Wt.root.visible = false;
+  // a sentence to sweep: he gets the broom at once
+  const broom = toolGeo('broom', M); broom.visible = false; A.r.hand.add(broom);
   const labels = [
     ...(away.accused ? [] : [{ P: A, ...tagFor(story.accused, 'Accused', sub('Accused', 'accused')) }]),
     { P: J, ...tagFor(story.judge, 'The Judge', story.judge ? 'Judge' : ''), h: 2.5 },
@@ -241,7 +244,7 @@ export function buildTrial({ story, M }) {
       // witness stand, the Judge behind them; the verdict lower and closer
       return verdict
         ? { pos: R.toWorld(lerp(-1.8, -1.4, k), lerp(3.0, 2.7, k), lerp(4.2, 3.3, k)), look: R.toWorld(1.0, 1.3, -1.6), fov: 57 }
-        : { pos: R.toWorld(lerp(-1.6, -1.1, k), lerp(3.3, 2.9, k), lerp(5.0, 3.8, k)), look: R.toWorld(1.0, 1.4, -1.4), fov: 56 };
+        : { pos: R.toWorld(lerp(-1.6, -1.1, k), lerp(3.1, 2.8, k), lerp(4.6, 3.6, k)), look: R.toWorld(1.2, 1.35, -1.4), fov: 60 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -253,7 +256,7 @@ export function buildTrial({ story, M }) {
       for (const P of [J, A, B, ...(Wt ? [Wt] : [])]) { P.body.rotation.set(0, 0, 0); stride(P, 0, 0); }
       if (!verdict) {
         // the Judge reads the charge, then leans in; the witness points at the accused; the accused shrugs, hands out
-        J.r.g.rotation.set(-1.1 + 0.15 * Math.sin(t * 2.2), 0, -0.1); J.l.g.rotation.set(-1.0, 0, 0.1); J.body.rotation.x = 0.1;
+        J.r.g.rotation.set(-1.25 - 0.75 * Math.abs(Math.sin(t * 5)) * (u < 0.2 || (u > 0.6 && u < 0.75) ? 1 : 0), 0, -0.1); J.l.g.rotation.set(-1.0, 0, 0.1); J.body.rotation.x = 0.1;
         if (Wt) { const p = span(u, 0.2, 0.32); Wt.r.g.rotation.set(-1.5 * p, 0, -0.9 * p); Wt.l.g.rotation.set(-0.2, 0, 0.1); }
         const shrug = span(u, 0.45, 0.55) * (1 - span(u, 0.85, 0.95));
         A.r.g.rotation.set(-0.6 * shrug, 0, -0.9 * shrug); A.l.g.rotation.set(-0.6 * shrug, 0, 0.9 * shrug);
@@ -278,13 +281,16 @@ export function buildTrial({ story, M }) {
         } else {
           nod(A, 0.45 * after);
           A.r.g.rotation.set(-0.1, 0, -0.05); A.l.g.rotation.set(-0.1, 0, 0.05);
-          // the Bailiff takes the accused's arm and they walk out up the aisle toward the door
+          // (the critic, 2026-12-24: the room stood empty) the Bailiff comes to the dock and points to the door; the accused, head down, sweeps
+          // where they stand, or only sighs
           const go = span(u, 0.62, 1);
           if (go > 0) {
-            const z = lerp(DOCK[2], DOCK[2] + 5.5, ease(go));
-            at(A, [0, 0, z], 0); stride(A, z * 3.2, 0.4);
-            at(B, [-0.55, 0, z - 0.1], 0); stride(B, z * 3.2 + 1, 0.4);
-            B.l.g.rotation.set(-0.7, 0, -0.5);
+            const near = ease(clamp01(go / 0.3)), sweep = story.sentence === 'sweep';
+            at(B, [lerp(BAILIFF[0], -1.05, near), 0, lerp(BAILIFF[2], 0.45, near)], lerp(Math.PI, 1.7, near)); stride(B, t * 6, near < 1 ? 0.35 : 0);
+            B.l.g.rotation.set(-1.45 * near, 0, 0.2 + 0.12 * Math.sin(t * 6)); B.r.g.rotation.set(-0.5, 0, 0);
+            broom.visible = sweep && go > 0.3; A.root.rotation.y = lerp(Math.PI, 0.35, near); // turned to us
+            if (sweep && go > 0.3) { const w = Math.sin(t * 5); A.body.rotation.set(0.22, 0.35 * w, 0); A.r.g.rotation.set(-0.85, 0, 0.35 * w); A.l.g.rotation.set(-0.95, 0, 0.35 * w - 0.2); }
+            else { const sigh = 0.5 + 0.5 * Math.sin(t * 2.4); A.r.g.rotation.set(-0.5 * sigh, 0, -0.6 * sigh); A.l.g.rotation.set(-0.5 * sigh, 0, 0.6 * sigh); }
           }
           murmur(pub, t, { gasp: after * (1 - span(u, 0.7, 0.85)) });
         }
@@ -340,7 +346,7 @@ export function buildCourtQuarrel({ story, M }) {
     work: halves.length ? { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + (t1 - t0) * CUT, 'chop']] } : undefined,
     cam(u) {
       const k = ease(u);
-      return { pos: R.toWorld(lerp(2.6, 2.0, k), lerp(2.0, 1.8, k), lerp(2.6, 1.6, k)), look: R.toWorld(-0.3, 1.25, -1.6), fov: 62 };
+      return { pos: R.toWorld(lerp(1.0, 0.5, k), lerp(2.75, 2.5, k), lerp(2.5, 1.9, k)), look: R.toWorld(0, 1.05, -1.5), fov: 60 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -370,7 +376,7 @@ export function buildCourtQuarrel({ story, M }) {
         [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0));
         if (turn <= 0) folded(P); // (owner 2026-12-22: the arms pointed outward)
         else if (turn < 1) { P.r.g.rotation.set(-0.5, 0, -0.1); P.l.g.rotation.set(-0.5, 0, 0.1); }
-        else { P.r.g.rotation.set(-1.25 + 0.15 * Math.sin(t * 12), 0, 0.15); P.l.g.rotation.set(-0.2, 0, 0.1); }
+        else { const pat = i ? 0 : 0.12 * Math.max(0, Math.sin(t * 9)); reach(P, 'r', new THREE.Vector3(0, 1.0 + 0.07 * Math.sin(t * 12), 0.45)); if (i) P.l.g.rotation.set(-0.2, 0, 0.1); else reach(P, 'l', new THREE.Vector3(-0.3, 1.32 + pat, 0.62)); P.body.rotation.x = 0.08; } // (one claps the other's shoulder)
       });
       murmur(pub, t, { cheer: span(u, SHAKE + 0.05, SHAKE + 0.15) });
       placeTags(R, labels);

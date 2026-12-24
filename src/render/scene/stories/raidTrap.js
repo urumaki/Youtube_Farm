@@ -324,9 +324,10 @@ export function mendShot({ story, w, M, yFn }) {
   const gate = doors(M);
   gate.set(0, 0, 0);
   group.add(gate.group);
+  const fresh = new THREE.MeshStandardMaterial({ color: '#c79a5e', roughness: 0.9 }); // new wood on the old dark doors
   const add = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
-  for (const [x, y, r] of [[-1.7, 1.5, 0.12], [-1.6, 2.1, -0.08], [1.5, 1.7, 0.1]]) add(boxGeo(2.3, 0.34, 0.08).rotateZ(r), M.wood, x, y, 0.62); // new planks across the doors
-  for (let i = 0; i < 4; i++) add(boxGeo(2.4, 0.1, 0.3), M.wood, 3.1, F.ground(3, 3) + 0.06 + i * 0.11, 3.4).rotation.y = 0.1 * i;
+  for (const [x, y, r] of [[-1.7, 1.5, 0.12], [-1.6, 2.1, -0.08], [1.5, 1.7, 0.1]]) add(boxGeo(2.3, 0.34, 0.08).rotateZ(r), fresh, x, y, 0.62); // new planks across the doors
+  for (let i = 0; i < 4; i++) add(boxGeo(2.4, 0.1, 0.3), fresh, 3.1, F.ground(3, 3) + 0.06 + i * 0.11, 3.4).rotation.y = 0.1 * i;
   const crew = [-2.5, -0.9, 0.8, 2.3].map((x, i) => {
     const P = person(M, BANDIT);
     P.r.hand.add(toolGeo('hammer', M));
@@ -337,13 +338,14 @@ export function mendShot({ story, w, M, yFn }) {
   });
   // two more bring a plank
   const pair = [0, 1].map(() => { const P = person(M, BANDIT); group.add(P.root); return P; });
-  const plank = add(boxGeo(2.6, 0.09, 0.32).rotateY(Math.PI / 2), M.wood, 0, 0, 0);
-  const G = [...(story.guards || [])].slice(0, 5).map((c, i) => { const P = guardRig(M, c, i % 2 === 0); P.c = c; put(F, P, [-2.7, 2.9, -1.2, 1.5, 3.6][i], [4.6, 4.9, 6.0, 6.3, 6.6][i], [0.5, -0.5, 0.1, -0.1, -0.4][i], -1); group.add(P.root); return P; });
+  const plank = add(boxGeo(2.6, 0.09, 0.32).rotateY(Math.PI / 2), fresh, 0, 0, 0);
+  const G = [...(story.guards || [])].slice(0, 5).map((c, i) => { const P = guardRig(M, c, i % 2 === 0); P.c = c; put(F, P, [-1.75, 1.55, -2.7, 2.6, 3.6][i], [4.6, 4.7, 5.0, 5.2, 6.0][i], [0.5, -0.5, 0.1, -0.1, -0.4][i], -1); group.add(P.root); return P; });
   const labels = tagged(G);
+  const lamp = new THREE.PointLight('#ffe9cc', 75, 16, 1.6); lamp.position.set(0.4, 4.6, 6.4); group.add(lamp); // dark men before a dark gate (the critic, 2026-12-24)
   return {
     group, labels, banner: 'You broke it, you mend it', phase: 0.12, focus: F.toWorld(0, 1.6, 2),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => { const out = []; for (let t = t0 + 0.3; t < t1 - 0.2; t += 0.42) out.push([t, 'chop']); return out; } },
-    cam(u) { return { pos: F.toWorld(3.4 - 2.2 * u, 3.3, 14.5 - 1.2 * ease(u)), look: F.toWorld(0, 1.9, 1.5) }; },
+    cam(u) { return { pos: F.toWorld(1.6 - 1.4 * u, 2.9, 10.4 - 0.9 * ease(u)), look: F.toWorld(0, 1.5, 1.5), fov: 50 }; },
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
       if (!group.visible) return;

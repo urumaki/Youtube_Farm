@@ -41,6 +41,8 @@ export function buildHayCart({ story, w, state, M, yFn }) {
   }
   add(boxGeo(1.7, 1.2, 2.5), M.hay, 0, 1.35, 0);
   const top = add(boxGeo(1.6, 0.9, 2.2), M.hay, 0, 2.4, -0.05);
+  // what falls round it: a heap, not a block in the air
+  const heap = Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, m = add(new THREE.IcosahedronGeometry(1, 1), M.hay, 0, 0, 0); m.rotation.set(a, a * 2, 0); m.visible = false; return { m, x: Math.cos(a) * (0.95 + 0.25 * (i % 3)), z: Math.sin(a) * (0.85 + 0.25 * (i % 3)), r: 0.42 + 0.1 * (i % 4), at: (i % 7) / 7 }; });
   // the gate's timber frame and its two leaves, half open on both sides of the cart (the critic, 2026-12-24: no gate was seen)
   const frame = new THREE.Group();
   frame.position.copy(at(1.2, 0)); frame.rotation.y = yaw; group.add(frame);
@@ -84,9 +86,10 @@ export function buildHayCart({ story, w, state, M, yFn }) {
       // the top of the load slides off backwards when it lurches free, onto the pushers
       const slide = ease(clamp01((u - FREE - 0.04) / 0.14));
       // (it ends round the pushers' waists: they stand buried in it to the belt)
-      top.position.set(0, 2.4 - 1.5 * slide, -0.05 - 4.05 * slide); // the cart has rolled 2.6 m on: back to the pushers
+      top.position.set(0, 2.4 - 1.86 * slide + 0.5 * Math.sin(Math.PI * slide), -0.05 - 4.05 * slide); // the cart has rolled 2.6 m on: back to the pushers
       top.rotation.x = -0.3 * slide * (1 - slide);
-      top.scale.set(1 + 0.7 * slide, 1 - 0.3 * slide, 1 + 0.15 * slide);
+      top.scale.set(1 + 0.35 * slide, 1 + 0.2 * slide, 1 - 0.15 * slide);
+      heap.forEach(({ m, x, z, r, at: k }) => { const q = clamp01((slide - 0.35 - 0.35 * k) / 0.3); m.visible = q > 0; m.position.set(x, r * 0.35 + 1.6 * (1 - q) ** 2, -4.1 + z); m.scale.set(r, r * 0.62, r); });
       // the carter at the shafts, pulling; the pushers leaning into the back, then buried and climbing out
       const front = at(f + 3.3, 0);
       carter.root.position.copy(front);

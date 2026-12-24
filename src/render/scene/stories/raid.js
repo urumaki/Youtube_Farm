@@ -954,7 +954,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => shots.map((s) => [t0 + s.at * (t1 - t0) + FLY, 'chop']) },
     cam(u) {
       // (the camp is far out, on its own ground: heights from the ground there, not the gate's)
-      const x = C.x + 5.5 - 2.5 * u, z = C.z + 22 - 11.5 * ease(u), g = Math.max(F.ground(x, z), F.ground(C.x, C.z));
+      const x = C.x + 5.5 - 2.5 * u, z = C.z + 16.5 - 7.5 * ease(u), g = Math.max(F.ground(x, z), F.ground(C.x, C.z));
       return { pos: F.toWorld(x, g + 3.0, z), look: F.toWorld(C.x, F.ground(C.x, C.z) + 1.4, C.z + 1) };
     },
     update(t, t0, t1) {

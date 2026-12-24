@@ -60,7 +60,7 @@ export function buildStorm({ story, M, buildings, seed }) {
   // he runs with the others, his feet go from under him, he slides on his seat through a puddle, looks up at the sky, and off again
   function slips(R, u, T, D) {
     const { P, dir } = R, run = Math.min(u, SLIP) / SLIP, s = clamp01((u - SLIP) * D / 0.8), down = clamp01((u - SLIP) * D / 0.3) ** 2 * (1 - ease(clamp01((u - UP) / 0.08))), off = Math.max(0, u - UP - 0.08);
-    P.root.position.set(dir * (-5 + 4.4 * run + 1.5 * (1 - (1 - s) ** 2) + 26 * off), -0.62 * down, R.z);
+    P.root.position.set(dir * (-5 + 4.4 * run + 1.5 * (1 - (1 - s) ** 2) + 26 * off), -0.46 * down, R.z);
     P.root.rotation.y = dir * lerp(Math.PI / 2, 2.5, down); // (toward the camera as he sits)
     const go = u < SLIP || off > 0;
     stride(P, T * 14, go ? 0.8 : 0, { arms: false });

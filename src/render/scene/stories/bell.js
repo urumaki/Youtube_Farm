@@ -69,7 +69,7 @@ export function buildBell({ story, M, buildings, yFn }) {
       const ch = add(boxGeo(len, 0.18, 0.42), clay, mid, FURNACE.y + 0.32, MOULD.z - 0.1);
       ch.rotation.z = -0.12;
       add(cylGeo(1.15, 1.4, 0.55, 18), clay, MOULD.x, MOULD.y + 0.27, MOULD.z); // the top of the mould, its pouring cup
-      metal = add(boxGeo(1, 0.08, 0.26), new THREE.MeshBasicMaterial({ color: '#ffa63a' }), mid, FURNACE.y + 0.43, MOULD.z - 0.1);
+      metal = add(boxGeo(1, 0.12, 0.34), new THREE.MeshBasicMaterial({ color: '#ffa63a' }), mid, FURNACE.y + 0.43, MOULD.z - 0.1);
       metal.rotation.z = -0.12;
       const cup = add(cylGeo(0.32, 0.32, 0.06, 14), new THREE.MeshBasicMaterial({ color: '#ffa63a' }), MOULD.x, MOULD.y + 0.56, MOULD.z);
       metal.userData.cup = cup;
@@ -77,8 +77,10 @@ export function buildBell({ story, M, buildings, yFn }) {
       light.position.set(MOULD.x - 1.4, MOULD.y + 1.2, MOULD.z + 0.6);
       group.add(light);
       bell.visible = false;
-      founder.root.position.set(FURNACE.x + 1.6, FURNACE.y, FURNACE.z + 0.9);
-      founder.root.rotation.y = -2.2;
+      // sparks that jump from the running bronze
+      metal.userData.sparks = Array.from({ length: 26 }, () => { const m = add(new THREE.SphereGeometry(0.035, 6, 5), new THREE.MeshBasicMaterial({ color: '#ffd27a' }), 0, 0, 0); m.castShadow = false; return m; });
+      founder.root.position.set(FURNACE.x + 1.75, FURNACE.y, FURNACE.z - 1.15); // (behind the channel: the bronze runs before him, toward the camera)
+      founder.root.rotation.y = -0.75;
       founder.r.hand.add(Object.assign(new THREE.Mesh(cylGeo(0.03, 0.03, 2.4, 6).translate(0, 1.0, 0.1), M.iron), { castShadow: true }));
     } else {
       // the frame on two posts, the new bell hanging in it, the broken mould round its feet
@@ -90,14 +92,14 @@ export function buildBell({ story, M, buildings, yFn }) {
         const shard = add(boxGeo(0.5 + (k % 2) * 0.3, 0.25, 0.4), clay, MOULD.x + Math.cos(a) * r, MOULD.y + 0.12, MOULD.z + Math.sin(a) * r * 0.7 - 0.6);
         shard.rotation.set(0.3 * (k % 2), a, 0.2);
       }
-      founder.root.position.set(MOULD.x + 1.2, MOULD.y, MOULD.z + 1.1);
-      founder.root.rotation.y = -2.4;
+      founder.root.position.set(MOULD.x + 1.55, MOULD.y, MOULD.z + 0.75);
+      founder.root.rotation.y = -2.0;
       founder.r.hand.add(toolGeo('mallet', M));
     }
     // the helpers watch from the near side
     // the helpers watch from round the far side, facing the camera
     helpers = helpersC.slice(0, 3).map((c, i) => {
-      const a = [-0.2, 0.6, 1.4][i], x = MOULD.x + Math.sin(a) * 2.6, z = MOULD.z - Math.cos(a) * 2.2;
+      const x = MOULD.x + (step === 'cool' ? [-2.1, 2.3, -2.9] : [-0.5, 0.75, 1.9])[i], z = MOULD.z - (step === 'cool' ? [0.9, 1.3, 2.0] : [2.3, 2.5, 2.1])[i];
       return mk(c, i + 1, x, z, Math.atan2(MOULD.x - x, MOULD.z - z));
     });
   } else {
@@ -137,8 +139,9 @@ export function buildBell({ story, M, buildings, yFn }) {
         const k = ease(u);
         return { pos: toWorld(B.x + 6 - 2 * k, 5.5 + haul.ground, B.face + 30), look: toWorld(B.x, 7 + B.top * 0.35 * k, B.face + 3) };
       }
-      const a = -0.35 + 0.3 * u, c = step === 'pour' ? MOULD.x - 1.6 : MOULD.x;
-      return { pos: toWorld(c + Math.sin(a) * 11, MOULD.y + 4.2, MOULD.z + Math.cos(a) * 11), look: toWorld(c, MOULD.y + (step === 'pour' ? 0.8 : 1.6), MOULD.z) };
+      // (the critic, 2026-12-24: the fountain stood in the picture) near, on this side of the water
+      return step === 'pour' ? { pos: toWorld(MOULD.x + 1.9 - 0.9 * u, MOULD.y + 3.9, MOULD.z + 3.0 - 0.3 * u), look: toWorld(MOULD.x - 0.95, MOULD.y + 0.9, MOULD.z - 0.5), fov: 62 }
+        : { pos: toWorld(MOULD.x + 1.6 - 1.4 * u, MOULD.y + 3.3, MOULD.z + 5.6), look: toWorld(MOULD.x, MOULD.y + 1.75, MOULD.z), fov: 66 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -155,6 +158,7 @@ export function buildBell({ story, M, buildings, yFn }) {
         metal.position.y = FURNACE.y + 0.43 - Math.sin(0.12) * (len * run) / 2;
         metal.userData.cup.visible = full > 0;
         metal.userData.cup.scale.setScalar(0.3 + 0.7 * full);
+        metal.userData.sparks.forEach((m, i) => { const q = ((t * 1.6 + i * 0.618) % 1), n = Math.floor(t * 1.6 + i * 0.618), h = (k) => { const v = Math.sin(n * 91.7 + i * 47.3 + k * 13.1) * 43758.5; return v - Math.floor(v); }; m.visible = run > 0.02; m.position.set(FURNACE.x + 0.9 + (len * run + 0.7 * full) * h(0) + 0.5 * q * (h(1) - 0.5), FURNACE.y + 0.5 + 2.6 * q * (0.5 + h(2)) - 3.4 * q * q, MOULD.z - 0.1 + 0.9 * q * (h(3) - 0.5)); m.scale.setScalar(1.2 - q); });
         light.intensity = 30 * (0.3 + run) * (1 + 0.15 * Math.sin(t * 19));
         glow.material.color.setHSL(0.08, 1, 0.55 + 0.1 * Math.sin(t * 13));
         for (const [k, f] of flames.entries()) flicker(f, t, k * 3);
@@ -171,7 +175,7 @@ export function buildBell({ story, M, buildings, yFn }) {
         let swing = 0, arm = 0;
         for (const s of STRIKES) {
           const d = u - s;
-          if (d > 0) swing += 0.06 * Math.exp(-d * 9) * Math.sin(d * 40);
+          if (d > 0) swing += 0.17 * Math.exp(-d * 7) * Math.sin(d * 40);
           if (d > -0.06 && d < 0.03) arm = d < 0 ? (d + 0.06) / 0.06 : 1 - d / 0.03;
         }
         bell.rotation.z = swing;

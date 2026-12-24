@@ -78,15 +78,15 @@ export function buildCensus({ story, M, buildings, yFn }) {
         const k = i - served; // the place in line now (0 at the table, negative: done)
         let p, ry = -Math.PI / 2, walk = 0;
         if (k > 0) { // moving up one place at the start of each turn
-          const m = ease(clamp01(f / 0.35));
+          const m = ease(clamp01((f - 0.3) / 0.35)); // (the counted one is out of the way first)
           p = spot(k).lerp(spot(k - 1), k - 1 >= 0 ? m : 0);
           if (k === 1) p = spot(1).lerp(spot(0), m);
-          walk = f < 0.35 ? 0.4 : 0;
+          walk = f > 0.3 && f < 0.65 ? 0.4 : 0;
         } else if (k === 0) {
           p = spot(0); ry = -Math.PI / 2 - 0.5; // at the table, turned to the clerk
         } else { // counted: off past the camera, on its right
-          const away = (s - i - 1) * 1.6;
-          p = spot(0).add(new THREE.Vector3(0.35 * away, 0, away));
+          const away = (s - i - 1) * 2.8;
+          p = spot(0).add(new THREE.Vector3(0.6 * Math.min(away, 1.2) + 0.35 * away, 0, away));
           ry = 0.34; walk = 0.45;
           if (away > 6) { P.root.visible = false; continue; }
         }

@@ -314,7 +314,8 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     if (ctx.mats && !ctx.mats[key]) ctx.mats[key] = new THREE.MeshStandardMaterial({ map: plaqueTexture('NOBLE', ctx.noble || ''), roughness: 0.6 });
     for (const x of [1.75, 3.45]) b.add('woodDark', boxGeo(0.14, 2.0, 0.14), x, 1.0, 4.62);
     b.add('woodDark', boxGeo(1.86, 0.95, 0.08), 2.6, 1.5, 4.6);
-    if (ctx.mats) b.add(key, new THREE.PlaneGeometry(1.76, 0.88), 2.6, 1.5, 4.65);
+    // (clear of the board, as the patron's plaque below: `unfight` had grown the board over the name, a blank sign until 2026-12-24)
+    if (ctx.mats) b.add(key, new THREE.PlaneGeometry(1.76, 0.88), 2.6, 1.5, 4.74);
     out.lights.push([-0.9, 2.3, 0.95], [0.9, 2.3, 0.95]);
     out.focusH = 4;
   },
