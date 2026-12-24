@@ -17,6 +17,7 @@ import { BANDIT } from '../outfits.js';
 import { particles } from '../work.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01, apart } from './common.js';
 import { NIGHT, nightLights } from './raid.js';
+import { reach } from './masterpiece.js';
 import { stepKey } from '../../../sim/stories.js';
 
 export const SMUGGLER_SHOTS = {
@@ -44,7 +45,7 @@ function harbour(w, M, seed) {
   const y0 = top + 2;
   const g = new THREE.Group();
   const add = (geo, mat, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#0f1c26', roughness: 0.15, metalness: 0.4 }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#16293a', roughness: 0.4, metalness: 0, specularIntensity: 0.09 }));
   water.position.set(0, WATER, -150);
   g.add(water);
   // the quay: a stone wall to the water, a deck of planks, the land behind
@@ -89,9 +90,12 @@ function harbour(w, M, seed) {
   for (let i = 0; i < 4; i++) bb(boxGeo(0.7, 0.6, 0.7), M.woodDark, -0.45 + (i % 2) * 0.9, 0.75, -1.5 + Math.floor(i / 2) * 1.6);
   g.add(boat);
   const moon = nightLights(g, 1.7); // (the dark of midnight: a stronger moonlight keeps the people readable)
+  // the moon over the sea: a rim of light on everybody and a path on the water (the critic, 2026-12-24: nearly black)
+  const rim = new THREE.DirectionalLight('#a9c6ff', 1.7), disc = new THREE.Mesh(new THREE.CircleGeometry(5, 40), new THREE.MeshBasicMaterial({ color: '#e9efff', fog: false }));
+  rim.position.set(-26, 24, -90); disc.position.set(-27, 27, -140); moon.add(disc); g.add(rim, rim.target);
   const splash = particles(90, '#cfe3ee', 0.13, false);
   g.add(splash);
-  SET = { M, seed, g, y0, lamps, boat, moon, splash };
+  SET = { M, seed, g, y0, lamps, boat, moon, rim, splash };
   return SET;
 }
 
@@ -109,8 +113,8 @@ function people(M, story, group) {
     P.i = i;
     const crate = new THREE.Mesh(boxGeo(0.6, 0.5, 0.5), M.woodDark);
     crate.castShadow = true;
-    crate.position.set(-0.3, -0.25, 0.3);
-    P.r.hand.add(crate);
+    crate.position.set(0, 1.02, 0.46);
+    P.root.add(crate);
     P.crate = crate;
     group.add(P.root);
     return P;
@@ -132,7 +136,9 @@ function base(args) {
   return { S, group, guards, smugglers, toWorld, tags, place, seed, sneezer: story.sneezer ?? 0, story, M };
 }
 
-const pose0 = (P) => { P.body.rotation.set(0, 0, 0); for (const l of P.legs) l.rotation.set(0, 0, 0); P.r.g.rotation.set(0, 0, 0); P.l.g.rotation.set(0, 0, 0); P.root.rotation.set(0, 0, 0); };
+/** The crate against the chest, a hand on each side. */
+const carrying = (P) => { P.root.updateWorldMatrix(true, true); reach(P, 'r', new THREE.Vector3(0.33, 0.98, 0.46)); reach(P, 'l', new THREE.Vector3(-0.33, 0.98, 0.46)); };
+const pose0 = (P) => { for (const e of [P.r.elbow, P.l.elbow]) if (e) { e.userData.rest ??= e.rotation.clone(); e.rotation.copy(e.userData.rest); } if (P.crate) P.crate.position.y = 1.02; P.body.rotation.set(0, 0, 0); for (const l of P.legs) l.rotation.set(0, 0, 0); P.r.g.rotation.set(0, 0, 0); P.l.g.rotation.set(0, 0, 0); P.root.rotation.set(0, 0, 0); };
 const at = (P, x, z, dx, dz, y = 0) => { P.root.position.set(x, y, z); P.root.rotation.y = Math.atan2(dx, dz); };
 /** Crouched behind the barrels (k 1) or standing (0). */
 const crouch = (P, k) => { P.root.position.y -= 0.45 * k; P.body.rotation.x = 0.5 * k; for (const l of P.legs) l.rotation.x = -0.9 * k; };
@@ -168,15 +174,15 @@ function shot(args, def) {
       const on = t >= t0 - 0.05 && t <= t1 + 0.05;
       if (on && B.S.g.parent !== B.group) B.group.add(B.S.g);
       B.group.visible = on;
-      for (const { f, l } of B.S.lamps) { l.visible = on; l.intensity = on ? 9 : 0; flicker(f, t, l.position.x); }
-      B.S.moon.visible = on && (def.phase ?? NIGHT) > 0.5;
-      if (!on) return;
+      if (!on) return; // (the set is shared: a shot that is off must not put out the lights of the one that is on; until 2026-12-24 it did)
+      for (const { f, l } of B.S.lamps) { l.visible = true; l.intensity = 9; flicker(f, t, l.position.x); }
+      B.S.moon.visible = B.S.rim.visible = (def.phase ?? NIGHT) > 0.5;
       const u = clamp01((t - t0) / (t1 - t0));
       for (const P of [...B.guards, ...B.smugglers]) pose0(P);
       splashAt(B.S, seed, 0, 0, -1);
       B.S.boat.children[3].visible = true; // the sail
       if (B.rack) B.rack.visible = false; // (only while they mend: nobody walks through the net)
-      if (B.glow) { const [x, y, z, p] = def.glow || [0, 3, 0, 0]; B.glow.position.set(x, y, z); B.glow.intensity = p * (1 + 0.05 * Math.sin(t * 13)); }
+      if (B.glow) { const [x, y, z, p, col] = def.glow || [0, 3, 0, 0]; B.glow.color.set(col || '#ffb870'); B.glow.position.set(x, y, z); B.glow.intensity = p * (1 + 0.05 * Math.sin(t * 13)); }
       boatAt(B.S, 0);
       def.play(B, t, u, t1 - t0);
       apart([...B.guards, ...B.smugglers, ...(B.nets || []), ...(B.crowd || [])], 0.55); // nobody through anybody (owner 2026-11-23)
@@ -198,7 +204,7 @@ function carry(B, t, u, { from = 0, to = 1 } = {}) {
     const z = leg2 > 0 ? lerp(0.8, SHED.z - 0.4, leg2) : lerp(JEND + 1, 0.8, leg1);
     at(P, x, z, leg2 > 0 ? -1 : 0, leg2 > 0 ? 0.4 : 1);
     if (s > 0 && s < 1) stride(P, t * 7 + i, 0.4);
-    P.r.g.rotation.set(-1.3, 0, 0.3); P.l.g.rotation.set(-1.3, 0, -0.3); // the crate held in both arms
+    carrying(P);
     P.root.visible = s > 0;
   });
 }
@@ -249,7 +255,7 @@ const WATCH = {
       // the smugglers stop dead, turn their heads to the barrels
       B.smugglers.forEach((P, i) => {
         at(P, -2 + i * 1.4, 1.5 + (i % 2) * 0.6, u > 0.36 ? -1 : -0.2, u > 0.36 ? 0.35 : 1);
-        P.r.g.rotation.set(-1.3, 0, 0.3); P.l.g.rotation.set(-1.3, 0, -0.3);
+        carrying(P);
         P.root.visible = true;
       });
     },
@@ -268,8 +274,8 @@ const CHASE = {
       B.smugglers.forEach((P, i) => {
         at(P, -2 + i * 1.4 + 5 * run * run, 1.5 + (i % 2) * 0.6, run > 0 ? 1 : -1, run > 0 ? -0.3 : 0.35);
         P.crate.visible = drop < 1;
-        if (drop >= 1 && !P.dropped) P.crate.position.y = -0.25;
-        P.r.g.rotation.set(drop < 1 ? -1.3 : -2.6, 0, 0.3); P.l.g.rotation.set(drop < 1 ? -1.3 : -2.6, 0, -0.3); // hands up... then run
+        P.crate.position.y = lerp(1.02, 0.25, drop);
+        if (drop <= 0) carrying(P); else { P.r.g.rotation.set(-2.6, 0, 0.3); P.l.g.rotation.set(-2.6, 0, -0.3); } // hands up... then run
         if (run > 0) stride(P, t * 12 + i, 0.8);
       });
     },
@@ -329,12 +335,13 @@ const CHASE = {
     },
   },
   crates: {
-    banner: null, focus: [-3, 1, 3], phase: 0.5, fog: 0.012,
+    banner: null, focus: [-3, 1, 3], phase: 0.5, fog: 0.012, glow: [0.5, 5.5, 9.0, 130, '#fff1dc'],
     bannerAt: () => 'Seized!',
     cam: (u) => [[2.2 - 0.6 * u, 2.2, 8.4 - 0.6 * u], [-3.2, 1.0, 3.6]],
     labels: (B) => [...B.tags, ...(B.crowdTags || [])],
     setup(B) {
       const args0 = B;
+      if (!B.glow) { B.glow = new THREE.PointLight('#fff1dc', 0, 26, 1.7); B.group.add(B.glow); }
       {
         B.goods = [];
         const cheese = new THREE.MeshStandardMaterial({ color: '#e8c04a' }), wine = new THREE.MeshStandardMaterial({ color: '#6b1f2a' });
@@ -358,7 +365,7 @@ const CHASE = {
     },
     play(B, t, u) {
       // the crates opened on the quay, the smugglers marched off between two guards, the town come to look
-      B.goods.forEach((g, i) => { g.position.y = 0.8 + 0.1 * Math.sin(t * 2 + i); g.rotation.y = t * 0.3; });
+      B.goods.forEach((g, i) => { const k = ease(span(u, 0.06 + 0.12 * i, 0.2 + 0.12 * i)); g.position.y = lerp(0.3, 0.76, k) + 0.3 * Math.sin(Math.PI * k); g.rotation.y = 0.4 * i + 2 * k; /* (each crate gives up its goods in turn) */ });
       B.smugglers.forEach((P, i) => { P.crate.visible = false; at(P, 3 - 6 * u + i * 0.9, 5.5, -1, 0); stride(P, t * 5 + i, 0.3); P.body.rotation.x = 0.35; P.r.g.rotation.set(0.3, 0, 0); });
       B.guards.forEach((P, i) => { at(P, 3.5 - 6 * u + i * 1.6, i % 2 ? 6.3 : 4.8, -1, 0); stride(P, t * 5 + i, 0.3); P.r.g.rotation.set(-0.2, 0, 0); });
       B.crowd.forEach((P, i) => { pose0(P); at(P, -7 + i * 1.5, 1.4 + (i % 2) * 0.5, 0.2, 1); P.r.g.rotation.set(-2.4 + 0.3 * Math.sin(t * 9 + i), 0, -0.2); });
@@ -418,14 +425,13 @@ function dressUp(B) {
     P.needle = new THREE.Mesh(cylGeo(0.014, 0.02, 0.3, 5), B.M.wood);
     P.r.hand.add(P.needle);
     P.crate = new THREE.Mesh(boxGeo(0.6, 0.5, 0.5), B.M.woodDark);
-    P.crate.castShadow = true; P.crate.position.set(-0.3, -0.25, 0.3); P.crate.visible = false;
-    P.r.hand.add(P.crate);
+    P.crate.castShadow = true; P.crate.position.set(0, 1.02, 0.46); P.crate.visible = false;
+    P.root.add(P.crate);
   }
   netRack(B);
   B.glow = new THREE.PointLight('#ffb870', 0, 26, 1.7); // the lanterns' light, where the shot needs it (def.glow)
   B.group.add(B.glow);
 }
-const carrying = (P) => { P.r.g.rotation.set(-1.3, 0, 0.3); P.l.g.rotation.set(-1.3, 0, -0.3); };
 /** Mending: big clumsy stitches, facing the water. */
 function mend(B, t) {
   B.rack.visible = true;
@@ -463,7 +469,7 @@ function rowing(B, t, z, k, fear = 0) {
 const WATCH2 = {
   quay: {
     banner: 'The harbour, at midnight', focus: [2, 1, 2], fog: 0.018, setup: dressUp, labels: () => [], glow: [2.1, 2.9, 0.6, 34],
-    cam: (u) => [[-1.6 + 2.0 * u, 1.9, -10 + 2.6 * ease(u)], [2.0, 0.9, 2.5]],
+    cam: (u) => [[-1.0 + 1.9 * u, 1.75, -6.6 + 1.7 * ease(u)], [2.05, 1.0, 2.5]],
     play(B, t) { mend(B, t); gone(B); boatAt(B.S, 0); },
   },
   disguise: {
@@ -471,24 +477,42 @@ const WATCH2 = {
     cam: (u) => [[1.7 + 0.5 * u, 1.75, -2.7 + 0.5 * u], [2.1, 1.1, 2.9]],
     play(B, t, u) {
       mend(B, t); gone(B); boatAt(B.S, 0);
-      // one pricks a finger and shakes the hand; one's hat slides over his eyes, the helmet shines, he pulls it back on
+      // one pricks a finger and shakes the hand; one's hat slides off behind, the helmet shines, he pulls it back on
       const [, A, C] = B.guards, ouch = span(u, 0.2, 0.24) * (1 - span(u, 0.42, 0.46)), slip = ease(span(u, 0.5, 0.58)) * (1 - ease(span(u, 0.8, 0.88)));
       if (ouch) { A.l.g.rotation.set(-1.9, 0, 0.35 * Math.sin(t * 26)); A.body.rotation.x = -0.12; }
-      C.guise.hat.position.set(0, HAT_Y - 0.12 * slip, 0.27 * slip); C.guise.hat.rotation.x = 0.75 * slip;
+      C.guise.hat.position.set(0, HAT_Y - 0.16 * slip, -0.33 * slip); C.guise.hat.rotation.x = -0.95 * slip;
       if (u > 0.74 && u < 0.92) { C.l.g.rotation.set(-2.75, 0, 0.1); C.r.g.rotation.set(-2.75, 0, -0.1); }
     },
   },
-  boat: { ...WATCH.boat, setup: dressUp, play(B, t, u) { mend(B, t); gone(B); boatAt(B.S, u, 0.05 * Math.sin(t * 2)); } },
+  boat: {
+    ...WATCH.boat, setup: dressUp, glow: [JX + 5.4, 3.6, JEND + 4.2, 150, '#a8c4ff'],
+    // from the water beside the jetty: the boat comes out of the mist under the moon, the smugglers on it
+    cam: (u) => [[JX + 4.6 - 0.3 * u, 1.0, JEND + 8.4 - 1.2 * u], [JX + 2.0, 1.15 + 0.35 * (1 - u), lerp(-24, JEND + 0.5, ease(u))]],
+    play(B, t, u) {
+      mend(B, t); B.guards.forEach((P) => { P.root.visible = false; }); B.rack.visible = false; boatAt(B.S, 0.55 + 0.45 * u, 0.05 * Math.sin(t * 2));
+      // one trips over a crate and knocks it; the one at the bow turns round: "shh!"
+      const { x, y, z } = B.S.boat.position, bump = span(u, 0.38, 0.46), up = ease(span(u, 0.62, 0.74));
+      B.smugglers.forEach((P, i) => {
+        P.crate.visible = i > 1; const hush = i === 0 && u > 0.5 && u < 0.86;
+        at(P, x + [0, 0.45, -0.5, 0.45][i % 4], z + [2.5, 1.5, 0.4, -0.9][i % 4], hush ? 0.5 : 0.05, hush ? -1 : 1, y + 0.5);
+        if (i > 1) return carrying(P);
+        P.root.updateWorldMatrix(true, true);
+        if (i === 0) { if (hush) { reach(P, 'r', new THREE.Vector3(0.03, 1.62, 0.26)); reach(P, 'l', new THREE.Vector3(-0.3, 1.0 + 0.12 * Math.sin(t * 14), 0.42)); } else { reach(P, 'r', new THREE.Vector3(0.16, 1.82, 0.26)); P.body.rotation.x = 0.14; } } // a hand over the eyes: is anybody there?
+        else { const k = ease(bump) * (1 - up); P.root.rotation.x = 0.95 * k; reach(P, 'r', new THREE.Vector3(0.4, 1.35 + 0.35 * k, 0.4)); reach(P, 'l', new THREE.Vector3(-0.4, 1.35 + 0.35 * k, 0.4)); if (k > 0 && k < 1) stride(P, t * 14, 0.6, { arms: false }); }
+      });
+    },
+    hits: (t0, t1) => [[t0 + 0.45 * (t1 - t0), 'thud']],
+  },
   help: {
-    banner: '"You there! Give us a hand!"', focus: [JX, 1, 1], setup: dressUp, glow: [3.6, 5.2, 6.2, 60],
-    cam: (u) => [[1.0 - 0.8 * u, 2.3, 8.6], [lerp(5.4, 3.6, u), 0.95, 1.0]],
+    banner: '"You there! Give us a hand!"', focus: [JX, 1, 1], setup: dressUp, glow: [3.0, 6.0, 8.4, 150],
+    cam: (u) => [[1.6 - 1.4 * u, 2.5, 9.6], [lerp(4.9, 2.6, u), 0.95, 1.2]],
     play(B, t, u) {
       boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
       // each smuggler comes up the jetty with a crate; the "fisherman" takes it at its head and carries it off to the left
       B.guards.forEach((P, i) => {
         const S = B.smugglers[i], g0 = 0.1 + i * 0.17, give = g0 + 0.17, off = ease(span(u, give + 0.03, give + 0.75)), s = span(u, g0 - 0.1, give);
         const hx = JX - 0.4 - 0.25 * (i % 2), hz = 0.9 + 0.35 * i, come = ease(span(u, g0 - 0.18, give - 0.04));
-        const x = off > 0 ? lerp(hx - 1.0, SHED.x, off) : lerp(NETS[i][0], hx - 1.0, come), z = off > 0 ? lerp(hz + 0.5, 3.2 + 0.3 * i, off) : lerp(NETS[i][1], hz + 0.5, come);
+        const x = off > 0 ? lerp(hx - 1.0, SHED.x, off) : lerp(3.3 - 1.5 * i, hx - 1.0, come), z = off > 0 ? lerp(hz + 0.5, 3.6, ease(span(off, 0, 0.3))) : lerp(0.9, hz + 0.5, come); // (they wait in a file by the water, and carry off in another nearer to us)
         at(P, x, z, off > 0 ? -1 : come < 1 ? -1 : 1, off > 0 ? 0.2 : come < 1 ? -0.4 : -0.4);
         const has = u > give;
         P.crate.visible = has; P.needle.visible = false;
@@ -505,7 +529,7 @@ const WATCH2 = {
     },
   },
   armour: {
-    banner: null, focus: [-2, 1, 3], setup: dressUp, glow: [-0.8, 3.4, 5.4, 36], footer: 'Subscribe to see what happens tomorrow',
+    banner: null, focus: [-2, 1, 3], setup: dressUp, glow: [0.6, 4.4, 6.4, 74], footer: 'Subscribe to see what happens tomorrow',
     bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < 0.25 ? 'Careful...' : u < 0.5 ? 'CLANG!' : 'To be continued...'; },
     hits: (t0, t1) => [0.25, 0.29, 0.32].map((k) => [t0 + k * (t1 - t0), 'clang']),
     cam: (u) => (u < 0.42 ? [[-2.2, 1.55, 7.2 - 0.6 * u], [-2.3, 1.15, 3.0]] : [[-6.2 + 0.8 * u, 2.0, 6.6 - 1.2 * u], [0.9, 1.0, 1.6]]),
@@ -578,7 +602,7 @@ const CHASE2 = {
     },
   },
   haul: {
-    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 1.8, 3.4, JEND - 1.4, 46],
+    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 2.6, 4.2, JEND - 3.4, 120],
     cam: (u) => [[JX - 4.6 + 0.3 * u, 2.9, JEND - 9.2 + 0.4 * u], [JX, 0.35, JEND - 1.0]],
     play(B, t, u) {
       const pull = Math.sin(t * 4.2), z = lerp(JEND - 5.6, JEND - 3.3, u) + 0.12 * pull;
@@ -594,7 +618,7 @@ const CHASE2 = {
     },
   },
   hats: {
-    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014,
+    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014, glow: [4.4, 5.0, 9.0, 95, '#ffd9a8'],
     cam: (u) => [[4.2 + 0.6 * u, 2.2, 11.0 - 0.6 * u], [4.55, 1.05, 2.4]],
     labels: (B) => [...(B.netTags || []), ...B.tags.slice(0, 2)],
     setup(B) { dressUp(B); CHASE.net.setup(B); },

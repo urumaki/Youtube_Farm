@@ -212,8 +212,9 @@ function lights(B, t, on, { lean = 0, fill = 1.2 } = {}) {
     flicker(P.lantern.flame, t, P.i);
     P.lantern.flame.rotation.z = lean;
   }
-  B.S.fill.visible = on;
-  B.S.fill.intensity = on ? fill : 0;
+  if (!on) return; // (the set is shared: a shot that is off must not put out the light of the one that is on)
+  B.S.fill.visible = true;
+  B.S.fill.intensity = fill;
 }
 export const walkTo = (P, x, z, dx, dz, ph, amp = 0.5) => {
   P.root.position.set(x, floorY(z), z);
