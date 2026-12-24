@@ -61,8 +61,8 @@ export function buildHoneyHunt(args) {
   const comb = toolGeo('comb', M);
   comb.scale.setScalar(1.7);
   F.group.add(comb);
-  const lump = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: '#d0604a', roughness: 0.6 }));
-  lump.position.set(0.06, 1.12, 0.16); // a sting on the face, swelling
+  const lump = new THREE.Group(), sore = new THREE.MeshStandardMaterial({ color: '#d0604a', roughness: 0.6 }); // the stings on the face, swelling: the nose, a cheek, the brow
+  const stings = [[0, 1.0, 0.2, 0.06], [0.12, 0.96, 0.16, 0.04], [-0.09, 1.07, 0.18, 0.038]].map(([x, y, z, r]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), sore); m.position.set(x, y, z); lump.add(m); return m; });
   C.body.add(lump);
   const tags = [
     { ...castTag(cast[0]), P: K }, { ...castTag(cast[1]), P: C, sub0: castTag(cast[1]).sub }, { ...castTag(cast[2]), P: L, sub0: castTag(cast[2]).sub },
@@ -78,7 +78,7 @@ export function buildHoneyHunt(args) {
   const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
   const tmp = new THREE.Vector3(), head = new THREE.Vector3();
   // the stands: the beekeeper by the trunk, the one who laughs behind; the ring the climber runs in
-  const STAND = [new THREE.Vector3(OX - 1.05, 0, OZ + 1.65), null, new THREE.Vector3(OX - 3.0, 0, OZ - 2.0)], RING = { x: OX - 3.5, z: OZ + 0.9, r: 1.15, a: Math.atan2(-0.9, 1.55) };
+  const STAND = [new THREE.Vector3(OX - 1.05, 0, OZ + 1.65), null, new THREE.Vector3(OX - 3.0, 0, OZ - 2.0)], RING = { x: OX - 3.4, z: OZ + 1.45, r: 0.8, a: Math.atan2(-1.45, 1.45) };
   const hand = (P, side, x, y, z) => { P.root.updateWorldMatrix(true, true); reach(P, side, P.root.worldToLocal(F.group.localToWorld(v.set(x, y, z))).clone()); };
   const rung = (h) => [LB.x + h * Math.sin(LEAN), LB.y + h * Math.cos(LEAN)]; // (h: along the ladder)
 
@@ -115,7 +115,7 @@ export function buildHoneyHunt(args) {
         for (const k of [0, 1]) { const up1 = up ? Math.max(0, Math.sin(t * 6 + k * Math.PI)) : k ? 0.55 : 0.15; legPose(C, k, slip ? (-0.35 - 0.9 * (k ? kick : -kick)) * slip - 0.3 * (1 - slip) : -0.3 - 0.75 * up1, slip ? 0.5 * slip : 0.35 + 1.05 * up1); }
         const g = (o) => { const q = rung(h + 1.15 + o); return [q[0], q[1]]; }, a = g(up ? 0.17 * step : 0.1), b = g(up ? -0.17 * step : -0.1);
         // his right hand (towards us) goes into the hollow and comes out with the comb, held up beside his head
-        const H = [HOLE.x - 0.08, HOLE.y - 0.05, HOLE.z + 0.05], R = [a[0], a[1], LB.z + 0.2].map((c, i) => c + (H[i] - c) * grab), O = [x - 0.3 - 0.1 * wind + 0.25 * thr, y + 1.5 + 0.08 * fl + 0.45 * wind - 0.55 * thr, LB.z + 0.66 + 0.1 * thr];
+        const H = [HOLE.x - 0.08, HOLE.y - 0.05, HOLE.z + 0.05], R = [a[0], a[1], LB.z + 0.2].map((c, i) => c + (H[i] - c) * grab), O = [x + 0.1 - 0.1 * wind + 0.2 * thr, y + 1.42 + 0.06 * fl + 0.45 * wind - 0.5 * thr, LB.z + 0.84 + 0.05 * thr];
         hand(C, 'r', ...R.map((c, i) => c + (O[i] - c) * out)); hand(C, 'l', b[0] - (fl ? 0.4 : 0.35 * slip), b[1] + (fl ? 0.5 + 0.25 * fl : (0.35 + 0.3 * kick) * slip), LB.z - 0.2 - 0.25 * slip); // (one hand off at the slip, waving at the bees)
         C.body.rotation.x = 0.08 * look;
       } else if (fall < 1) {
@@ -130,13 +130,13 @@ export function buildHoneyHunt(args) {
         const fl = Math.sin(t * 22); C.body.rotation.x = 0.14; C.r.g.rotation.set(-2.6 + 0.5 * fl, 0, -0.45); C.l.g.rotation.set(-2.6 - 0.5 * fl, 0, 0.45);
       }
       lump.visible = u > PULL + 0.05;
-      lump.scale.setScalar(0.4 + 1.1 * span(u, PULL + 0.05, 0.85));
+      for (const m of stings) m.scale.setScalar(0.4 + 0.75 * span(u, PULL + 0.05, 0.85));
       // the comb: in the hollow, then in the climber's hand, flying as he falls, into the beekeeper's hands
       comb.visible = u > PULL - 0.02;
       if (u < TOSS) { C.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp); }
       else if (!caught) {
         const f = span(u, TOSS, CATCH);
-        const a = new THREE.Vector3(rung(UPTO)[0] - 0.2, rung(UPTO)[1] + 1.45, LB.z + 0.74);
+        const a = new THREE.Vector3(rung(UPTO)[0] + 0.2, rung(UPTO)[1] + 1.37, LB.z + 0.89);
         tmp.set(0, 1.1, 0.5); K.root.localToWorld(tmp); F.group.worldToLocal(tmp); // (into both his hands)
         comb.position.set(a.x + (tmp.x - a.x) * f - 0.55 * Math.sin(f * Math.PI), a.y + (tmp.y - a.y) * f * f + 0.35 * Math.sin(f * Math.PI), a.z + (tmp.z - a.z) * f);
         comb.rotation.z = f * 6.283;

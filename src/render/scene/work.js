@@ -734,7 +734,9 @@ export function toolGeo(kind, town) {
     add(cylGeo(0.025, 0.03, 0.2, 8).translate(0, 0.02, 0.06), wood);
     add(cylGeo(0.05, 0.13, 0.17, 12).translate(0, -0.15, 0.06), M.gold);
   } else if (kind === 'sack') {
-    add(new THREE.SphereGeometry(0.28, 10, 8).scale(1, 1.2, 0.8).translate(0, -0.1, 0.25), M.hay);
+    // pale cloth with a tied neck (the critic, 2026-12-24: the plain yellow ball looked like a potato)
+    add(new THREE.LatheGeometry([[0.001, -0.42], [0.19, -0.41], [0.27, -0.28], [0.28, -0.1], [0.22, 0.08], [0.07, 0.17], [0.1, 0.23], [0.15, 0.29], [0.001, 0.27]].map(([x, y]) => new THREE.Vector2(x, y)), 16).scale(1, 1, 0.8).translate(0, 0, 0.25), M.clothIvory);
+    add(new THREE.TorusGeometry(0.075, 0.018, 6, 14).rotateX(Math.PI / 2).scale(1, 1, 0.85).translate(0, 0.17, 0.25), M.woodDark);
   } else if (kind === 'scythe') {
     // a long snath along the arms with the blade at the far end, sweeping just above the ground
     add(cylGeo(0.022, 0.022, 1.6, 6).rotateX(-0.5).translate(0, -0.45, 0.35), wood);
@@ -776,7 +778,8 @@ export function toolGeo(kind, town) {
     for (let i = 0; i < 3; i++) add(cylGeo(0.1, 0.1, 0.9, 8).rotateZ(Math.PI / 2).translate(-0.28, 0.05 + (i === 2 ? 0.17 : 0), 0.15 + (i % 2) * 0.17 - (i === 2 ? 0.08 : 0)), M.wood);
   } else if (kind === 'basket') {
     add(cylGeo(0.24, 0.18, 0.24, 10).translate(-0.28, -0.05, 0.08), M.wood); // carried between both hands, by its sides
-    for (let i = 0; i < 3; i++) add(new THREE.SphereGeometry(0.06, 6, 5).scale(3, 0.8, 0.6).translate(-0.33 + i * 0.05, 0.1, 0.05 + i * 0.03), M.iron);
+    for (const y of [-0.12, 0.05]) add(new THREE.TorusGeometry(0.2 + 0.25 * (y + 0.12), 0.016, 5, 18).rotateX(Math.PI / 2).translate(-0.28, y, 0.08), M.woodDark);
+    for (let i = 0; i < 3; i++) { const f = fish().g; f.scale.setScalar(0.17); f.position.set(-0.4 + 0.12 * i, 0.12 + 0.03 * (i % 2), 0.03 + 0.05 * i); f.rotation.set(0.2 * (i - 1), 0.3 * (i - 1), Math.PI / 2 + 0.5 * (i - 1)); g.add(f); } // the fish stand out of it
   } else if (kind === 'comb') { // a honeycomb cut from the skep on its wooden bar, honey running off it (owner 2026-11-17)
     add(boxGeo(0.3, 0.035, 0.05).translate(0, -0.02, 0.1), wood);
     add(boxGeo(0.26, 0.22, 0.04).translate(0, -0.15, 0.1), honeyMat());

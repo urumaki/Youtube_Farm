@@ -40,15 +40,17 @@ export function buildSleepyGuard(args) {
   const spear = toolGeo('spear', M); spear.position.set(1.93, F.ground(1.93, 0.5) + 0.95, 0.45); spear.rotation.set(-0.12, 0, -0.1); F.group.add(spear); // (left against the crate)
   const bucket = toolGeo('bucket', M); S.r.hand.add(bucket);
   // a torch on a post by the gate
-  const post = new THREE.Mesh(cylGeo(0.05, 0.05, 2.2, 6).translate(0, 1.1, 0), M.woodDark); post.position.set(1.8, F.ground(1.8, -0.4), -0.4); F.group.add(post);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.38, 8).translate(0, 0.19, 0), flameMaterial('#ffb347')); flame.position.set(1.8, F.ground(1.8, -0.4) + 2.2, -0.4); F.group.add(flame);
+  const TX = 1.74, TZ = 0.75, gate = doors(M); F.group.add(gate.group); gate.set(0);
+  const post = new THREE.Mesh(cylGeo(0.05, 0.06, 1.7, 8).translate(0, 0.85, 0), new THREE.MeshStandardMaterial({ color: '#7a5230', roughness: 0.9 })); post.position.set(TX, F.ground(TX, TZ), TZ); F.group.add(post);
+  for (const [g, y] of [[cylGeo(0.15, 0.07, 0.16, 10, 1, true), 1.76], [new THREE.TorusGeometry(0.15, 0.018, 6, 18).rotateX(Math.PI / 2), 1.84]]) { const m = new THREE.Mesh(g, M.iron); m.position.set(TX, F.ground(TX, TZ) + y, TZ); F.group.add(m); }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.38, 8).translate(0, 0.19, 0), flameMaterial('#ffb347')); flame.position.set(TX, F.ground(TX, TZ) + 1.76, TZ); F.group.add(flame);
   const light = new THREE.PointLight('#ffb066', 0, 14, 1.5); light.position.set(1.2, F.ground(1.5, 0.7) + 2.7, 3.0); F.group.add(light);
   // the crate he slides down against
   const crate = new THREE.Mesh(boxGeo(0.95, 0.95, 0.6), M.wood); crate.position.set(2.86, F.ground(2.5, 0.42) + 0.47, 0.44); crate.rotation.y = -0.65; crate.castShadow = true; F.group.add(crate);
   // the water: a thick stream out of the bucket, the splash on the helmet, a puddle; drops off him afterwards
   const blue = new THREE.MeshStandardMaterial({ color: '#9fd0ea', roughness: 0.1, emissive: '#3a6f8f', emissiveIntensity: 0.55, transparent: true, opacity: 0.6 });
   const wetGround = new THREE.MeshStandardMaterial({ color: '#33444c', roughness: 0.08, transparent: true, opacity: 0.55, depthWrite: false });
-  const stream = new THREE.Mesh(cylGeo(0.05, 0.15, 1, 12).translate(0, 0.5, 0), blue), crown = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 22).rotateX(Math.PI / 2), blue), puddle = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 6.2832, r = 0.72 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5); return new THREE.Vector2(r * 1.25 * Math.cos(a), r * 0.8 * Math.sin(a)); }))).rotateX(-Math.PI / 2), wetGround); F.group.add(stream, crown, puddle);
+  const stream = new THREE.Mesh(cylGeo(0.07, 0.11, 1, 12).translate(0, 0.5, 0), blue), crown = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 22).rotateX(Math.PI / 2), blue), puddle = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 6.2832, r = 0.72 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5); return new THREE.Vector2(r * 1.25 * Math.cos(a), r * 0.8 * Math.sin(a)); }))).rotateX(-Math.PI / 2), wetGround); F.group.add(stream, crown, puddle);
   const NW = 110, drops = Array.from({ length: NW }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.014 + 0.018 * rand01(5, 'sg', i), 8, 6).scale(1, 2.4, 1), blue); F.group.add(m); return m; });
   // the snores
   const ivory = new THREE.MeshBasicMaterial({ color: '#a89c78', transparent: true }), zs = Array.from({ length: 3 }, () => { const g = new THREE.Group(), m = ivory.clone(), bar = (x, y, w, r) => { const b = new THREE.Mesh(boxGeo(w, 0.07, 0.04), m); b.position.set(x, y, 0); b.rotation.z = r; g.add(b); }; bar(0, 0.17, 0.36, 0); bar(0, -0.17, 0.36, 0); bar(0, 0, 0.44, 0.82); g.userData.m = m; F.group.add(g); return g; });
@@ -77,16 +79,17 @@ export function buildSleepyGuard(args) {
       const nod = (T % 2.3) / 2.3, sink = nod < 0.8 ? ease(nod / 0.8) : 1 - ease((nod - 0.8) / 0.08);
       G.body.rotation.x = wet ? -0.12 * up : 0.16 + 0.42 * sink + 0.03 * breath; G.body.rotation.z = wet ? 0.05 * Math.sin(t * 34) * cold : 0.1 + 0.05 * breath;
       G.r.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.35, 0, wet ? 0.5 * up + 0.35 * (1 - up) : -0.1); G.l.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.3, 0, wet ? -0.5 * up - 0.35 * (1 - up) : 0.15);
+      if (wet && since > 1.35) reach(G, 'l', V(-0.24, lerp(1.2, 1.74, ease(span(since, 1.35, 1.6))), 0.26)); // (and salutes)
       zs.forEach((z, i) => { const q = (T * 0.42 + i / 3) % 1; z.visible = u < POUR; z.position.set(2.2 - 0.35 * q + 0.09 * Math.sin(q * 9), F.ground(2.5, 1) + 1.42 + 1.1 * q, 1.35); z.scale.setScalar(0.4 + 0.55 * q); z.rotation.z = 0.25 * Math.sin(q * 7 + i); z.userData.m.opacity = Math.min(1, q * 6) * Math.min(1, (1 - q) * 3); });
       // the sergeant: up from the right on tiptoe, the bucket raised over the helmet and tipped; then down, and a finger in his face
       const come = ease(span(u, COME[0], COME[1])), raise = ease(span(u, COME[1], RAISE)), tip = ease(span(u, POUR - 0.02, POUR + 0.04)), down = ease(span(u, JUMP - 0.01, JUMP + 0.04));
-      at(S, 6.4 - 3.02 * come, 3.6 - 2.5 * come, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
+      at(S, 6.4 - 2.97 * come, 3.6 - 2.5 * come, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
       stride(S, come > 0 && come < 1 ? t * 7 : 0, come > 0 && come < 1 ? 0.35 : 0);
-      S.r.g.rotation.set(-0.5 - 1.75 * raise + 1.9 * down, 0, 0); S.l.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
-      bucket.rotation.x = (0.5 + 1.75 * raise) * (1 - down) + 1.9 * tip * (1 - down);
+      S.r.g.rotation.set(-0.5 - 2.05 * raise + 2.2 * down, 0, 0); S.l.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
+      bucket.rotation.x = (0.5 + 2.05 * raise) * (1 - down) + 1.9 * tip * (1 - down);
       // the water
-      const g0 = F.ground(2.5, 1.0), w = (u - POUR) * D, HEAD = V(2.5 - 0.6 * 0.3, g0 + 0.92, 1.0 + 0.8 * 0.3); F.group.updateMatrixWorld(true); const lip = F.group.worldToLocal(bucket.getWorldPosition(V(0, 0, 0)));
-      const flow = w > 0 && u < JUMP; stream.visible = flow; if (flow) { const f0 = Math.min(1, w / 0.18), to = lip.clone().lerp(HEAD, f0), d = lip.clone().sub(to), l = Math.max(0.05, d.length()); stream.position.copy(to); stream.scale.set(1, l, 1); stream.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
+      const g0 = F.ground(2.5, 1.0), w = (u - POUR) * D, HEAD = (F.group.updateMatrixWorld(true), F.group.worldToLocal(G.body.localToWorld(V(0.03, 1.24, 0.02)))); const lip = F.group.worldToLocal(bucket.getWorldPosition(V(0, 0, 0)));
+      const flow = w > 0 && u < JUMP; stream.visible = flow; if (flow) { const f0 = Math.max(0.08, Math.min(1, w / 0.18)), arc = new THREE.QuadraticBezierCurve3(lip, V(lerp(lip.x, HEAD.x, 0.8), lip.y + 0.12, lerp(lip.z, HEAD.z, 0.8)), HEAD), part = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => arc.getPoint((f0 * i) / 8))); stream.geometry.dispose(); stream.geometry = new THREE.TubeGeometry(part, 16, 0.075, 9); const q = stream.geometry.attributes.position; for (let i = 0; i <= 16; i++) { const c = part.getPointAt(i / 16), k = 0.65 + 0.75 * (i / 16) + 0.22 * Math.sin(i * 1.7 - t * 38); for (let j = 0; j <= 9; j++) { const n = i * 10 + j; q.setXYZ(n, c.x + (q.getX(n) - c.x) * k, c.y + (q.getY(n) - c.y) * k, c.z + (q.getZ(n) - c.z) * k); } } stream.geometry.computeVertexNormals(); }
       const land = w - 0.18; crown.visible = false; crown.position.copy(HEAD).add(V(0, 0.05, 0)); crown.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37));
       puddle.visible = land > 0; puddle.position.set(2.55, g0 + 0.03, 1.35); puddle.scale.setScalar(Math.min(1, 0.2 + Math.max(0, land)));
       drops.forEach((m, i) => { const fast = i < 100, cyc = 0.6, q = fast ? land - (i / 100) * 0.75 : ((T * 1.4 + i / 10) % 1) * 0.6; m.visible = fast ? q > 0 && q < cyc : wet && since > 0.3 && since < 1.9; if (!m.visible) return; const a2 = i * 2.4, sp = fast ? 1.1 + 1.1 * rand01(6, 'sg', i) : 0.2; const y0 = fast ? 1.0 : 1.35 - 0.5 * rand01(7, 'sg', i), y = y0 + (fast ? 1.9 : 0) * q - 4.9 * q * q; m.position.set(2.5 + Math.cos(a2) * (0.2 + sp * q), g0 + Math.max(0.03, y), 1.05 + Math.sin(a2) * (0.2 + sp * q)); });
@@ -133,24 +136,25 @@ export function buildSiege(args) {
   const guards = (story.guards || []).slice(0, 4).map((c) => { const P = castPerson(M, JOBS.guard.color, c); F.group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
   const gate = doors(M); F.group.add(gate.group); gate.set(0);
   const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.03 + 0.05 * rand01(sn, 'du', i), 0.02, 0.02 + 0.03 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#8a6338' : '#5a3d22', roughness: 1 })); F.group.add(m); return m; });
-  const labels = [], CUT = 0.33, OUT = 0.68, HITS = [0.3, 0.41, 0.51, 0.61, 0.72], SNAP = HITS[4], RUN = 0.87;
+  const labels = [], CUT = 0.33, IN = 0.46, OUT = 0.655, HITS = [0.3, 0.41, 0.51, 0.61, 0.72], SNAP = HITS[4], RUN = 0.87;
   return {
     group: F.group, labels, banner: null, phase: 0.76,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
     focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
-    cam: (u) => (u < CUT ? { pos: W(3.6 - 0.8 * u, 2.9 - 0.8 * u, -0.7), look: W(-0.1, 1.0 - 0.5 * ease(span(u, 0.15, 0.3)), -9 + 4.2 * ease(span(u, 0.15, 0.3))), fov: 48 }
-      : u < OUT ? { pos: W(0.7 - 0.8 * (u - CUT), 1.75, 6.9 - 1.6 * (u - CUT)), look: W(0, 1.35, 0.5), fov: 46 }
+    cam: (u) => (u < CUT ? { pos: W(3.4 - 0.8 * u, 2.2 - 0.5 * u, -1.5), look: W(-0.1, 1.35 - 0.6 * ease(span(u, 0.15, 0.3)), -9 + 4.2 * ease(span(u, 0.15, 0.3))), fov: 48 }
+      : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -4.6), look: W(0, 1.15, -2.2), fov: 52 }
+      : u < OUT ? { pos: W(0.7 - 0.8 * (u - IN), 1.75, 6.9 - 1.6 * (u - IN)), look: W(0, 1.35, 0.5), fov: 46 }
         : { pos: W(6.6 - 2.1 * ease(span(u, 0.8, 1)), 2.0 + 1.4 * ease(span(u, 0.8, 1)), -4.9 + 3.2 * ease(span(u, 0.8, 1))), look: W(0, 1.05 - 0.4 * ease(span(u, 0.8, 1)), -2.35 - 3.75 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
-      const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= CUT && u < OUT;
-      labels.length = 0; outside.intensity = inn ? 0 : 16; inside.intensity = inn ? 30 : 0;
+      const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
+      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 34 : 19; inside.intensity = inn ? 30 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 4.5); // (seconds since the last blow)
       gate.set(0.05 * kick, kick, t);
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
-      const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h, h + 0.05)))));
-      const tip = u < HITS[0] ? -13 + 12.6 * span(u, -0.06, HITS[0]) : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : -0.4 - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - (h === SNAP ? 0.06 : 0.045), h) ** 2 : 1 - ease(span(u, h, h + 0.05)))));
+      const tip = u < HITS[0] ? -13 + 12.6 * span(u, -0.06, HITS[0]) : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : -0.4 - (u > HITS[3] + 0.02 ? 2.3 : 1.5) * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
@@ -160,7 +164,7 @@ export function buildSiege(args) {
         const go = Math.max(0, (u - RUN) * D - 0.16 * rand01(sn, 'cr', i)), zz = tip + z - 4.8 * go, x = sx * (0.52 + 0.75 * leap) + sx * 0.2 * go; at(P, x, zz, go > 0 ? Math.PI : snap ? -sx * 0.9 * leap : 0); if (snap && broken < 0.4) P.root.position.y += 0.22 * Math.sin(Math.PI * broken / 0.4); // (they jump clear of it)
         stride(P, run ? t * 12 + i : go > 0 ? go * 12 + i : t * 5, run ? 0.75 : go > 0 ? 0.9 : snap ? 0 : 0.25); P.body.rotation.x = run ? 0.16 : go > 0 ? 0.22 : 0.08;
         if (!snap) for (const [k, q] of [['r', 0.14], ['l', -0.14]]) reach(P, k, V(-sx * (0.52 - R) + q * 0.4, 0.98 + (h - 0.98) - 0.08, 0.3 + q)); // (hands under the trunk)
-        else if (go > 0) { P.r.g.rotation.set(-2.7 + 0.35 * Math.sin(t * 17 + i), 0, -0.35); P.l.g.rotation.set(-2.7 - 0.35 * Math.sin(t * 17 + i), 0, 0.35); P.r.elbow?.rotation.set(0, 0, 0); P.l.elbow?.rotation.set(0, 0, 0); }
+        else if (go > 0) { const sw2 = Math.sin(go * 12 + i); P.r.g.rotation.set(-0.35 + 1.1 * sw2, 0, 0.12); P.l.g.rotation.set(-0.35 - 1.1 * sw2, 0, -0.12); P.r.elbow?.rotation.set(-1.2, 0, 0); P.l.elbow?.rotation.set(-1.2, 0, 0); }
         else { const w = ease(span(broken, 0.45, 0.75)); for (const [k, q] of [['r', 1], ['l', -1]]) reach(P, k, V(q * lerp(0.62, 0.24, w), lerp(1.75, 1.5, w), lerp(0.3, 0.24, w))); } // (arms flung out, then hands to their faces: broken!)
       });
       army.forEach(({ P, x, z }, i) => { const go = Math.max(0, (u - RUN - 0.03) * D - 0.3 * rand01(sn, 'go', i)); at(P, x, z - 4.6 * go, go > 0 ? Math.PI : 0); stride(P, go > 0 ? go * 11 + i : 0, go > 0 ? 0.8 : 0); P.r.g.rotation.set(go > 0 ? -0.8 : -0.9 - 0.55 * Math.max(0, Math.sin(t * 7)), 0, 0); });
@@ -169,7 +173,7 @@ export function buildSiege(args) {
         const s = i - (guards.length - 1) / 2, j = jolt * (1 - 0.25 * (i % 2)); P.root.visible = inn; at(P, s * 0.67, 0.62 + 0.42 * j + 0.05 * (i % 2), 0);
         P.root.position.y += 0.1 * Math.max(0, Math.sin(Math.min(Math.PI, since * 14))); stride(P, t * 5 + i * 2, 0.16 * (1 - j)); legPose(P, 0, -0.5 + 0.35 * j + 0.1 * Math.sin(t * 6 + i), 0.12); legPose(P, 1, -0.34 + 0.35 * j - 0.1 * Math.sin(t * 6 + i), 0.12);
         P.body.rotation.x = -0.2 + 0.52 * j; P.body.rotation.z = 0.05 * Math.sin(t * 5 + i * 2);
-        nod(P, -0.38 * j); P.r.g.rotation.set(0.45 - 1.9 * j, 0, 0.55 + 0.3 * j); P.l.g.rotation.set(0.45 - 1.9 * j, 0, -0.55 - 0.3 * j);
+        nod(P, -0.38 * j); P.r.g.rotation.set(0.45 - 1.9 * j, 0, 0.24 - 0.14 * j); P.l.g.rotation.set(0.45 - 1.9 * j, 0, -0.24 + 0.14 * j);
       });
       // dust and splinters off the doors at each blow
       dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9; if (!m.visible) return; m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.9 + 0.6 * rand01(sn, 'dy', i) + 0.6 * q - 5 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });

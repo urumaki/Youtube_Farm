@@ -41,17 +41,18 @@ export function buildTheft(args) {
   const T = person(M, '#0c0b10');
   if (T.hat) T.hat.visible = false;
   const black = new THREE.MeshStandardMaterial({ color: '#0a090d', roughness: 0.95 });
-  T.body.add(new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10).translate(0, 1.12, 0), black)); // a hood over the whole head
+  T.body.add(new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10).translate(0, 1.12, 0), black)); // a hood over the whole head
   T.root.traverse((m) => { if (m.isMesh) m.material = black; }); // all black: sleeves, boots
-  const hood = new THREE.MeshStandardMaterial({ color: '#1f2740', roughness: 1 }), slit = new THREE.MeshBasicMaterial({ color: '#0b0c12' }), white = new THREE.MeshBasicMaterial({ color: '#f1ead6' });
+  const hood = new THREE.MeshStandardMaterial({ color: '#3b4668', roughness: 1, side: THREE.DoubleSide }), slit = new THREE.MeshBasicMaterial({ color: '#0b0c12' }), white = new THREE.MeshBasicMaterial({ color: '#f1ead6' });
   const mask = new THREE.Group(); mask.position.set(0, 1.14, 0); T.body.add(mask);
-  for (const [g, m, x, y, z] of [[new THREE.SphereGeometry(0.28, 20, 14).scale(1, 1.08, 1), hood, 0, 0, 0], [new THREE.ConeGeometry(0.13, 0.3, 12).rotateX(-0.9), hood, 0, 0.26, -0.18], [new THREE.SphereGeometry(0.2, 18, 12).scale(1, 0.42, 0.5), slit, 0, 0.03, 0.2], [new THREE.SphereGeometry(0.042, 10, 8).scale(1, 1.15, 0.5), white, 0.075, 0.035, 0.305], [new THREE.SphereGeometry(0.042, 10, 8).scale(1, 1.15, 0.5), white, -0.075, 0.035, 0.305], [new THREE.SphereGeometry(0.019, 8, 6), slit, 0.075, 0.03, 0.325], [new THREE.SphereGeometry(0.019, 8, 6), slit, -0.075, 0.03, 0.325]]) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); mask.add(o); }
+  for (const [g, m, x, y, z] of [[new THREE.SphereGeometry(0.28, 30, 18, Math.PI / 2 + 1.0, 6.2832 - 2.0).scale(1, 1.08, 1.05), hood, 0, 0, 0], [new THREE.ConeGeometry(0.13, 0.3, 12).rotateX(-0.9), hood, 0, 0.26, -0.18], [new THREE.SphereGeometry(0.225, 22, 16), slit, 0, 0, 0.0], [new THREE.SphereGeometry(0.042, 10, 8).scale(1, 1.15, 0.5), white, 0.08, 0.035, 0.224], [new THREE.SphereGeometry(0.042, 10, 8).scale(1, 1.15, 0.5), white, -0.08, 0.035, 0.224], [new THREE.SphereGeometry(0.019, 8, 6), slit, 0.085, 0.03, 0.245], [new THREE.SphereGeometry(0.019, 8, 6), slit, -0.075, 0.03, 0.245]]) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); mask.add(o); }
   const glove = new THREE.MeshStandardMaterial({ color: '#8a6442', roughness: 0.8 }); for (const S of [T.r, T.l]) S.hand.traverse((m) => { if (m.isMesh) m.material = glove; });
   // the glove round the apple: two fingers over it, the thumb under (the apple's middle: GRIP in the hand's frame)
   const GRIP = V(0, -0.15, 0), arc = (x, from, len, r = 0.128) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.021, 8, 18, len).rotateZ(from).rotateY(Math.PI / 2), glove); m.position.copy(GRIP).setX(x); T.r.hand.add(m); return m; }; const fingers = [arc(-0.05, Math.PI / 2, -2.1), arc(0.0, Math.PI / 2, -2.3), arc(0.05, Math.PI / 2, -2.1), arc(0.0, Math.PI / 2, 1.6)];
   T.root.position.set(rest.x - 0.75, 0.3, rest.z + 0.2);
   T.root.rotation.y = Math.PI / 2; // facing the pedestal
   group.add(T.root);
+  const rim = new THREE.PointLight('#8fa8e0', 0, 5, 1.6); rim.position.set(rest.x - 1.7, 2.5, rest.z - 0.9); group.add(rim); // (the moon on his shoulders)
 
   // the guards of the search: two named, two of the King's own (no names)
   const named = (story.guards || []).slice(0, 2).map((c) => { const P = castPerson(M, JOBS[c.job]?.color || JOBS.guard.color, c); group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
@@ -60,7 +61,7 @@ export function buildTheft(args) {
   // a lantern for the one under the throne, a spear for the tapestries, a chest with its lid
   const lantern = new THREE.Group();
   lantern.add(new THREE.Mesh(boxGeo(0.2, 0.03, 0.2).translate(0, -0.14, 0), M.iron), new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.1, 4).rotateY(Math.PI / 4).translate(0, 0.17, 0), M.iron)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lantern.add(new THREE.Mesh(boxGeo(0.018, 0.27, 0.018).translate(x * 0.085, -0.005, z * 0.085), M.iron));
-  const lf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8).scale(1, 1.4, 1), flameMaterial('#ffcf6a'));
+  const lf = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10).scale(1, 1.35, 1), flameMaterial('#ffcf6a'));
   lantern.add(lf);
   lantern.position.set(0, -0.26, 0.06);
   G0.P.r.hand.add(lantern);
@@ -73,8 +74,8 @@ export function buildTheft(args) {
   chest.position.set(1.9, 0.6, -6.9);
   group.add(chest);
   // somebody looks into a big jug: his head stays stuck in it (2026-12-24: the one under the carpet read as a body)
-  const clay = new THREE.MeshStandardMaterial({ color: '#b5623a', roughness: 0.8, side: THREE.DoubleSide }), jug = new THREE.Group(); jug.add(new THREE.Mesh(new THREE.LatheGeometry([[0.23, -0.16], [0.25, -0.14], [0.21, -0.06], [0.24, 0.04], [0.33, 0.2], [0.35, 0.34], [0.3, 0.5], [0.2, 0.6], [0, 0.62]].map(([x, y]) => new THREE.Vector2(x, y)), 28), clay));
-  for (const x of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 16), clay); h.position.set(x * 0.3, 0.06, 0); jug.add(h); } const band = new THREE.Mesh(new THREE.TorusGeometry(0.338, 0.016, 6, 28).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f0dfb8', roughness: 0.9 })); band.position.y = 0.24; jug.add(band);
+  const clay = new THREE.MeshStandardMaterial({ color: '#a9bcc2', roughness: 0.45, side: THREE.DoubleSide }), jug = new THREE.Group(); jug.add(new THREE.Mesh(new THREE.LatheGeometry([[0.23, -0.16], [0.25, -0.14], [0.21, -0.06], [0.24, 0.04], [0.33, 0.2], [0.35, 0.34], [0.3, 0.5], [0.2, 0.6], [0, 0.62]].map(([x, y]) => new THREE.Vector2(x, y)), 28), clay));
+  for (const x of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 16), clay); h.position.set(x * 0.3, 0.06, 0); jug.add(h); } const band = new THREE.Mesh(new THREE.TorusGeometry(0.338, 0.016, 6, 28).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2c4c86', roughness: 0.6 })); band.position.y = 0.24; jug.add(band);
   jug.traverse((m) => { m.castShadow = true; }); G2.P.body.add(jug); if (G2.P.hat) G2.P.hat.visible = false;
   const linen = ['#e8dcc0', '#c79a3a', '#7d1426', '#4a6a8a'].map((c) => { const m = new THREE.Mesh(boxGeo(0.34, 0.03, 0.26), new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 })); m.castShadow = true; group.add(m); return m; }); // out of the chest, over his shoulder
   // the crowd: the named villagers gather at the back of the hall in the morning
@@ -89,7 +90,7 @@ export function buildTheft(args) {
   return {
     group, labels, interior: true,
     banner: null,
-    bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < NIGHT ? 'A thief in the night...' : u < GONE ? 'The Golden Apple is gone!' : u < SHRUG ? 'The guards search everywhere...' : '...but it is never found.'; },
+    bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < NIGHT ? 'A thief in the night...' : u < GONE + 0.02 ? 'The Golden Apple is gone!' : u < SHRUG ? 'The guards search everywhere...' : '...but it is never found.'; },
     focus: toWorld(V(rest.x, 1.3, rest.z)),
     cam(u) {
       if (u < NIGHT) return { pos: toWorld(V(rest.x + 1.0, rest.y + 0.32, rest.z + 1.75)), look: toWorld(V(rest.x - 0.2, rest.y + 0.18, rest.z)), fov: 44 }; // close on the cushion
@@ -109,6 +110,7 @@ export function buildTheft(args) {
         const base = l === glow ? (u < NIGHT ? (taken ? 1.1 : 2.5) : 0) : l === fill ? (night ? 1.6 : 14) : (night ? 0.5 : 10);
         l.intensity = on ? base * (1 + 0.08 * Math.sin(t * 11 + l.position.z)) : 0;
       }
+      rim.intensity = on && night ? 9 : 0;
       if (!on) return;
       daylight.color.copy(night ? dark : day);
       labels.length = 0;
@@ -123,12 +125,12 @@ export function buildTheft(args) {
         stride(T, 0, 0);
         T.root.position.set(rest.x - 0.75 - 0.5 * span(n, 0.6, 0.9), 0.3, rest.z + 0.2);
         // out of the dark to the apple, a moment's rest, then up and away with it
-        const come = ease(span(n, 0.12, 0.45)), lift = ease(span(n, 0.56, 0.7)), away = ease(span(n, 0.68, 0.92));
+        const come = ease(span(n, 0.12, 0.45)), lift = ease(span(n, 0.56, 0.7)), away = ease(span(n, 0.8, 1.02));
         relic.position.copy(rest).add(V(-1.0 * away, 0.09 * lift, 0.25 * away)); fingers[3].visible = come > 0.92; relic.rotation.y = 0.4;
         T.root.position.set(rest.x - 0.72 - 0.55 * away, 0.3, rest.z + 0.1); T.body.rotation.x = 0.3; mask.rotation.y = 0.5 * Math.sin(n * 9) * (1 - come) + 0.35 * away; mask.rotation.x = 0.25 * come; T.body.updateMatrixWorld(true);
         const grip = T.root.worldToLocal(group.localToWorld(relic.position.clone().add(V(-0.15 - 0.55 * (1 - come), 0.02 + 0.12 * (1 - come), 0)))); for (let k = 0; k < 5; k++) { reach(T, 'r', grip); T.root.updateWorldMatrix(true, true); tmp.copy(GRIP); T.r.hand.localToWorld(tmp); grip.add(T.root.worldToLocal(group.localToWorld(relic.position.clone().add(V(-0.45 * (1 - come), 0.1 * (1 - come), 0)))).sub(T.root.worldToLocal(tmp)).multiplyScalar(0.8)); } // (until the apple lies in the glove)
         if (taken) { tmp.copy(GRIP); T.r.hand.localToWorld(tmp); group.worldToLocal(tmp); relic.position.lerp(tmp, ease(span(n, 0.55, 0.66))); }
-        relic.visible = n < 0.95;
+        relic.visible = n < 0.99;
         return;
       }
       relic.visible = false; // never found
@@ -144,15 +146,16 @@ export function buildTheft(args) {
       // G0: up and down before the throne, the lantern held out, looking left and right
       const g0 = (t * 0.32) % 2, gx = g0 < 1 ? g0 : 2 - g0; G0.P.root.position.set(1.0 - 1.1 * gx, 0.6, -6.75); G0.P.root.rotation.y = shrug ? 0 : (g0 < 1 ? -1 : 1) * Math.PI / 2 + 0.5 * Math.sin(t * 4);
       if (!shrug) { stride(G0.P, t * 7, 0.45); G0.P.r.g.rotation.set(-1.45, 0, -0.1); G0.P.l.g.rotation.set(-0.5, 0, 0.2); G0.P.body.rotation.x = 0.12; } else { stride(G0.P, 0, 0); shrugArms(G0.P, 0.6); }
+      { const a = -G0.P.r.g.rotation.x - G0.P.body.rotation.x; lantern.rotation.x = a; lantern.position.set(0, -0.06 - 0.24 * Math.cos(a), 0.02 - 0.24 * Math.sin(a)); } // (it hangs straight down from the fist)
       flicker(lf, t, 3);
       // G1: prodding the banners on the back wall behind the pedestal with his spear
       const walk1 = span(u, GONE, SHRUG);
       G1.P.root.position.set(1.2 + 0.35 * walk1, 0.6, -8.6); G1.P.root.rotation.y = Math.PI;
       stride(G1.P, 0, 0);
-      if (!shrug) { G1.P.r.g.rotation.set(-1.4 - 0.9 * Math.max(0, Math.sin(t * 7)), 0, 0); G1.P.l.g.rotation.set(-0.3, 0, 0.2); } else shrugArms(G1.P, 0.6);
+      if (!shrug) { G1.P.r.g.rotation.set(-0.3, 0, -0.05); G1.P.l.g.rotation.set(-1.75 - 0.5 * Math.sin(t * 7), 0, 0.15); } else { shrugArms(G1.P, 0.6); G1.P.r.g.rotation.set(-0.3, 0, -0.05); } // (the spear upright, the free hand feels behind the banner)
       // G2: walks blind with the jug on his head, both hands at it; then sits on the carpet and pulls, and it never comes off
       const sit = u >= CHEST, tug = Math.max(0, Math.sin(t * 9)), P2 = G2.P; jug.position.set(0, 1.1 + 0.035 * tug, 0); jug.rotation.set(0, 0, 0.07 * Math.sin(t * 9));
-      if (!sit) { const w = span(u, GONE, CHEST); P2.root.position.set(-0.75 + 0.85 * w, 0, -3.3 + 0.25 * Math.sin(w * 6)); P2.root.rotation.y = 0.9 + 0.7 * Math.sin(w * 7); stride(P2, t * 6, 0.35); P2.body.rotation.x = 0.1 - 0.1 * tug; P2.body.rotation.z = 0.1 * Math.sin(t * 4); }
+      if (!sit) { const w = span(u, GONE, CHEST); P2.root.position.set(0.3 + 0.35 * w, 0, -3.6 + 0.25 * Math.sin(w * 6)); P2.root.rotation.y = 0.9 + 0.7 * Math.sin(w * 7); stride(P2, t * 6, 0.35); P2.body.rotation.x = 0.1 - 0.1 * tug; P2.body.rotation.z = 0.1 * Math.sin(t * 4); }
       else { P2.root.position.set(-0.4, -0.52, -4.1); P2.root.rotation.y = 0.45; stride(P2, 0, 0); legPose(P2, 0, -1.45 + 0.12 * tug, 0.1); legPose(P2, 1, -1.45 - 0.12 * tug, 0.1); P2.body.rotation.x = shrug ? 0.12 : -0.05 - 0.12 * tug; P2.body.rotation.z = 0; }
       for (const [k, sx] of [['r', 1], ['l', -1]]) { if (shrug) reach(P2, k, V(sx * 0.55, 0.85, 0.35)); else reach(P2, k, V(sx * 0.36, 1.72 + 0.03 * tug, 0.05)); }
       if (G3.P.hat) G3.P.hat.visible = false;
