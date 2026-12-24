@@ -98,8 +98,8 @@ export function buildFeast({ story, M, buildings, seed }) {
       // along the table with the cooks; the King close, as he tastes; the whole table with the tankards up
       const w = (x, y, z) => st.toWorld(C.x + x, y, C.z + z);
       if (u < DOWN + 0.05) { const x = lerp(-LEN / 2 - 1.3, HX - 1.45, span(u, 0, DOWN - 0.05)), k = ease(span(u, DOWN - 0.08, DOWN)); return { pos: w(x + 3.7 - 1.2 * k, 2.15, -3.3), look: w(x + 0.05 + 0.6 * k, 1.72 - 0.42 * k, -1.2 + 0.9 * k), fov: 56 }; } // (before the cooks, who run at us)
-      if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 2.75 + 0.3 * k, 1.95, -1.5), look: w(HX - 0.4, 1.18, 0.02), fov: 48 }; }
-      const k = ease(span(u, TOAST, 1)); return { pos: w(HX - 5.1 - 0.4 * k, 3.75 + 0.15 * k, -1.1), look: w(HX - 1.7, 1.2, 0.0), fov: 50 }; // (the King and those beside him, near)
+      if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 1.9 + 0.25 * k, 1.75, -2.15), look: w(HX - 0.36, 1.2, 0.0), fov: 46 }; }
+      const k = ease(span(u, TOAST, 1)); return { pos: w(HX - 5.4 - 0.4 * k, 3.35 + 0.15 * k, 0), look: w(HX - 1.6, 1.2, 0), fov: 52 }; // (the King and those beside him, near)
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;

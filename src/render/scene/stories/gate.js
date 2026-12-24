@@ -154,15 +154,16 @@ export function buildSiege(args) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
       labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 30 : 0;
-      const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 4.5); // (seconds since the last blow)
+      const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 3); // (seconds since the last blow)
       const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.26 * burst : 0.15 * kick, 2.4 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
-      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 2.1 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
-      lay(front, -1.25, V(0.1 * fall, gy + outer, tip), V(-0.28 * fall, gy + mid, tip - 2.5 + part)); lay(back, -3.75, V(0.32 * fall, gy + mid, tip - 2.5 - part), V(-0.05 * fall, gy + outer, tip - 5));
+      const down = (z) => lerp(gy, F.ground(0, z), fall) - 0.04 * fall; /* (each end on the ground where it lies) */
+      lay(front, -1.25, V(0.1 * fall, down(tip) + outer, tip), V(-0.28 * fall, down(tip - 2.5) + mid, tip - 2.5 + part)); lay(back, -3.75, V(0.32 * fall, down(tip - 2.5) + mid, tip - 2.5 - part), V(-0.05 * fall, down(tip - 5) + outer, tip - 5));
       front.userData.jag.visible = back.userData.jag.visible = snap;
       crew.forEach(({ P, sx, z }, i) => {
         const go = Math.max(0, (u - RUN) * D - 0.16 * rand01(sn, 'cr', i)), zz = tip + z - 4.8 * go, x = sx * (0.52 + 0.75 * leap) + sx * 0.2 * go; at(P, x, zz, go > 0 ? Math.PI : snap ? -sx * 0.9 * leap : 0); if (snap && broken < 0.4) P.root.position.y += 0.22 * Math.sin(Math.PI * broken / 0.4); // (they jump clear of it)

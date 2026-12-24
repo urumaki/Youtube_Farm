@@ -301,7 +301,7 @@ export function buildPotWash(args) {
   return {
     group, labels, banner: "Wash them. All of them!", focus: B.st.toWorld(C.x, 1.4, C.z),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + SLIDE * (t1 - t0) + 0.12, 'clang'], [t0 + LAND * (t1 - t0), 'clang']] },
-    cam(u) { return { pos: B.st.toWorld(C.x - 0.6 + 0.6 * u, 1.95, C.z - 6.1 + 1.2 * ease(u)), look: B.st.toWorld(C.x + 0.05, lerp(1.5, 1.2, ease(u)), C.z + 0.2) }; },
+    cam(u) { return { pos: B.st.toWorld(C.x - 0.5 + 0.35 * u, 1.85, C.z - 5.2 + 1.3 * ease(u)), look: B.st.toWorld(C.x + 0.2 - 0.3 * ease(u), lerp(1.35, 0.98, ease(u)), C.z + 0.2) }; },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;
@@ -310,9 +310,9 @@ export function buildPotWash(args) {
       const on = hit > 0, stop = on ? 1 : 0;
       R.root.position.y = -0.3;
       R.legs.forEach((_, i) => legPose(R, i, -0.1, 1.45, 0.5));
-      R.body.rotation.set(on ? 0.05 : 0.5 + 0.06 * Math.sin(t * 11), 0, on && hit < 0.5 ? 0.12 * Math.sin(hit * 28) * (1 - hit * 2) : 0);
+      R.body.rotation.set(on ? 0.05 : 0.5 + 0.13 * Math.sin(t * 11), on ? 0 : 0.16 * Math.sin(t * 11), on && hit < 0.5 ? 0.12 * Math.sin(hit * 28) * (1 - hit * 2) : 0);
       const scrub = Math.sin(t * 11), peek = ease(span(hit, 0.55, 0.8)); // (hard at it; then he pushes the pot up off his face)
-      R.root.updateWorldMatrix(true, true); for (const [k, x] of [['r', 1], ['l', -1]]) reach(R, k, on ? new THREE.Vector3(x * 0.33, 1.42 + 0.24 * peek, 0.12 + 0.06 * peek) : x > 0 ? new THREE.Vector3(0.16 + 0.13 * scrub, 0.95, 0.78 + 0.08 * Math.cos(t * 11)) : new THREE.Vector3(-0.3, 0.92, 0.72));
+      R.root.updateWorldMatrix(true, true); for (const [k, x] of [['r', 1], ['l', -1]]) reach(R, k, on ? new THREE.Vector3(x * 0.33, 1.42 + 0.24 * peek, 0.12 + 0.06 * peek) : x > 0 ? new THREE.Vector3(0.12 + 0.22 * scrub, 0.98, 0.76 + 0.1 * Math.cos(t * 11)) : new THREE.Vector3(-0.3, 0.92, 0.72));
       suds.forEach((m, i) => { m.scale.setScalar(1 + 0.25 * Math.sin(t * 5 + i)); if (i % 3 === 0) { const w = (t * 0.55 + i * 0.13) % 1; m.position.y = 0.47 + 1.1 * w; m.scale.setScalar(0.75 * (1 - w)); } }); // (bubbles that rise)
       E.r.g.rotation.set(-0.5, 0, -0.15); E.l.g.rotation.set(on ? -1.4 + 0.2 * Math.sin(t * 14) : -0.1, 0, on ? -0.4 : 0.35);
       E.body.rotation.x = on ? 0.12 * Math.abs(Math.sin(t * 9)) : 0.04; // laughing

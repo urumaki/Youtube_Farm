@@ -57,7 +57,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
     const c = named[i] || null, up0 = i % 4 > 1 ? 2.12 : 2.4; let up = up0;
     const P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i % 6] : CROWD[i % 6], c);
     // two wings, left and right of the lane
-    const ride = ['race', 'joust'].includes(story.id) || gag0 >= 0, [wx, wz] = [[aside, 0.98], ride ? [1.32, -1.5] : [1.58, -0.3], [aside + 0.62, 1.55], [2.0, -0.98], [aside + 0.95, 0.75], [2.2, -2.2]][Math.floor(i / 2) % 6], side = i % 2 ? 1 : -1;
+    const ride = ['race', 'joust'].includes(story.id) || gag0 >= 0, [wx, wz] = ['race', 'joust'].includes(story.id) ? [[1.5, 0.95], [2.15, 1.15], [1.8, 1.85], [2.6, 1.95], [2.9, 1.0], [3.3, 1.7]][Math.floor(i / 2) % 6] : story.id === 'crusade' ? [[1.2, 0.25], [1.95, 0.6], [1.55, 1.5], [2.35, 1.5], [2.8, 0.7], [3.1, 1.6]][Math.floor(i / 2) % 6] : [[aside, 0.98], ride ? [1.32, -1.5] : [1.58, -0.3], [aside + 0.62, 1.55], [2.0, -0.98], [aside + 0.95, 0.75], [2.2, -2.2]][Math.floor(i / 2) % 6], side = i % 2 ? 1 : -1;
     P.root.position.set(C.x + side * wx, 0, C.z + wz - (i % 2) * 0.12);
     for (const g of [...P.body.children, ...P.r.hand.children]) if (g.isGroup && (g.position.z < -0.2 || g.parent === P.r.hand)) g.visible = false; // (a spear on the back or in the hand)
     P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + (wz > 0 ? -1.4 : 1.5) - P.root.position.z);
@@ -79,17 +79,17 @@ export function buildProclaim({ story, M, buildings, seed }) {
   // the two flags of a vote (the critic, 2026-12-24: nobody saw what was chosen): A and B on their poles, each as high as its share
   const flags = story.flags && typeof document !== 'undefined' ? ['a', 'b'].map((k, i) => {
     const x = C.x + (i ? -1.14 : 1.14), z = C.z + 1.5, cv = document.createElement('canvas'), g = cv.getContext('2d');
-    add(cylGeo(0.05, 0.06, 4.2, 8), M.woodDark, x, 2.1, z); add(new THREE.SphereGeometry(0.1, 12, 8), M.gold || M.iron, x, 4.25, z);
+    const pole = new THREE.Group(); pole.position.set(x, 0, z); group.add(pole); add(cylGeo(0.05, 0.06, 4.2, 8), M.woodDark, 0, 2.1, 0, pole); add(new THREE.SphereGeometry(0.1, 12, 8), M.gold || M.iron, 0, 4.25, 0, pole);
     cv.width = cv.height = 256; g.fillStyle = i ? '#1f4f9a' : '#a8241f'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#f2d27a'; g.lineWidth = 14; g.strokeRect(12, 12, 232, 232);
     g.fillStyle = '#fff3d0'; const what = story.flags.what?.[k]; if (DRAW[what]) { fitText(g, k.toUpperCase(), 62, 66, 90, 92, '#fff3d0'); DRAW[what](g, 138, 150, 168); } else fitText(g, k.toUpperCase(), 128, 138, 200, 190, '#fff3d0');
     const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
     const m = add(new THREE.PlaneGeometry(0.85, 0.85, 10, 1).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }), x, 2, z - 0.12);
-    return { m, k };
+    return { m, k, pole, x, z, side: i ? -1 : 1 };
   }) : [];
   const long = gag === 2 ? longScroll(group, M, paper, C) : null;
   const lamp = new THREE.PointLight('#ffe4bd', 20, 13, 1.4); lamp.position.set(C.x - 1.4, 3.5, C.z - 2.3); group.add(lamp); // (a grey day: some light on the faces)
   const show = stageShow(gag >= 0 ? 'model' : story.show || (story.step === 'announce' || ['decree', 'treasury'].includes(story.id) ? story.id : ''), { group, M, C, seed, story, answer: story.answer, model: gag >= 0 ? buildings.model?.(TIERS.find((x) => x.id === story.tier)?.buildings?.[0]) : null }), mimes = story.flags ? choices({ group, M, C, story }) : null;
-  const bands = story.id === 'football' ? crowd.map((g) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 8, 26).rotateX(Math.PI / 2), g.side < 0 ? M.clothRed : M.clothBlue); m.position.y = 0.5; g.P.body.add(m); return m; }) : []; // (Reds on one side, Blues on the other)
+  const bands = story.id === 'football' ? crowd.map((g) => { const m = new THREE.Mesh(cylGeo(0.25, 0.33, 0.55, 26), g.side > 0 ? M.clothRed : M.clothBlue); m.position.y = 0.88; g.P.body.add(m); return m; }) : []; // (Reds on the left of the picture, Blues on the right, in their team's tabards)
   const labels = [...(crier ? [{ ...castTag(crier), P: K }] : []), ...crowd.filter((g) => g.c).map((g) => ({ ...castTag(g.c), P: g.P, up: g.up }))];
   const title = story.title || '';
   return {
@@ -101,6 +101,11 @@ export function buildProclaim({ story, M, buildings, seed }) {
       // low over the crowd's heads, looking up at the crier, drifting in
       const k = ease(u);
       if (story.flags) return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.7, C.z - 7.0 + 0.6 * k), look: st.toWorld(C.x, 1.75, C.z + 0.6) }; // (wider: the two signs and who stands under each)
+      if (show && story.id === 'pies') return { pos: st.toWorld(C.x - 1.0 + 0.3 * k, 2.1, C.z - 4.9 + 0.7 * k), look: st.toWorld(C.x - 0.42, 1.38, C.z + 0.3) }; // (near the one who eats)
+      if (gag >= 0) { const z = ease(clamp01((u - 0.7) / 0.14)); return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85 - 0.55 * z, C.z - 6.1 + 0.7 * k + 1.0 * z), look: st.toWorld(C.x, 1.42 - 0.2 * z, C.z + 0.6 - 0.4 * z) }; } // (nearer when the cloth is off)
+      if (story.id === 'treasury' || (story.id === 'riddle' && story.step === 'answer')) return { pos: st.toWorld(C.x - 0.55 + 0.6 * k, 2.8, C.z - 6.9 + 0.4 * k), look: st.toWorld(C.x - 0.1, 1.45, C.z + 0.6) };
+      if (['race', 'joust'].includes(story.id)) return { pos: st.toWorld(C.x - 0.3 + 0.6 * k, 2.3, C.z - 6.6), look: st.toWorld(C.x, 1.55, C.z + 0.6) };
+      if (story.id === 'football') return { pos: st.toWorld(C.x - 0.4 + 0.6 * k, 2.6, C.z - 7.1 + 0.4 * k), look: st.toWorld(C.x, 1.6, C.z + 0.6) };
       return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + (story.id === 'guild' ? 0.35 : 0.7) * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
     },
     update(t, t0, t1) {
@@ -111,10 +116,14 @@ export function buildProclaim({ story, M, buildings, seed }) {
       works?.(t);
       show?.(t, u, cheer);
       if (show && story.flags) { const k = ease(clamp01((u - DONE) / 0.05)); show.front.visible = k > 0; show.front.scale.setScalar(Math.max(0.01, k)); } // (what won is brought in when it has won)
-      for (const { m, k } of flags) { // they climb while he reads the count; the one that wins to the top
+      for (const { m, k, pole, x, z, side } of flags) { // they climb while he reads the count; the one that wins to the top
         const p = m.geometry.attributes.position, up = story.flags.count ? ease(clamp01((u - 0.28) / 0.34)) : 0.62 + 0.03 * Math.sin(t * 2);
         const lost = story.flags.count && story.flags[k] < 1 ? ease(clamp01((u - DONE) / 0.05)) : 0;
         m.position.y = lerp(1.75 + 1.95 * (story.flags.count ? story.flags[k] * up : up), 1.25, lost); m.rotation.z = 0.5 * lost * (k === 'a' ? 1 : -1); // (the one that lost comes down with a thump)
+        if (story.flags.count) { // ...and falls over with its pole; the one that won is lifted by those who asked for it
+          const f = Math.min(1, Math.max(0, (u - DONE - 0.04) * (t1 - t0) / 0.7)) ** 2, a = story.flags[k] < 1 ? 1.42 * f : 0, h = m.position.y; pole.rotation.x = a; m.position.set(x, h * Math.cos(a), z + h * Math.sin(a)).add(new THREE.Vector3(0, 0.12 * Math.sin(a), -0.12 * Math.cos(a))); m.rotation.x = a;
+          if (story.flags[k] >= 1) { const w = ease(clamp01((u - DONE - 0.02) / 0.07)); m.position.lerp(new THREE.Vector3(C.x + side * 1.3, 2.42 + 0.3 * Math.abs(Math.sin(t * 8)), C.z - 0.35), w); m.rotation.z = 0.06 * w * Math.sin(t * 8); m.scale.setScalar(1 + 0.15 * w); }
+        }
         for (let i = 0; i < p.count; i++) p.setZ(i, 0.07 * Math.sin(t * 6 + p.getX(i) * 5) * (0.5 + Math.abs(p.getX(i))));
         p.needsUpdate = true;
       }

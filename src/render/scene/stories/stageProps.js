@@ -42,7 +42,7 @@ export function fitText(g, text, x, y, w, px, color = '#4a2e1a') {
 
 const SHOWS = {
   /** a table before the dais, a pie as wide as a cartwheel, steaming, and stacks of small ones */
-  pies({ add, front, group }) {
+  pies({ add, front, group, M }) {
     const crust = paint('#d09a4c'), dark = paint('#8a4a22'), tin = paint('#8b8f94', 0.5, 0.5), cloth = paint('#e9dcc0');
     front.position.z -= 0.15; add(boxGeo(2.0, 0.07, 0.72), cloth, 0, 0.72, 0); for (const x of [-0.85, 0.85]) add(boxGeo(0.09, 0.7, 0.6), dark, x, 0.35, 0);
     const big = new THREE.Group(); big.position.y = 0.76; front.add(big);
@@ -56,13 +56,14 @@ const SHOWS = {
     // one takes a pie off the heap behind the crier's back and eats it in three bites; the other sees it, and points
     f.act = (t, u, cheer, { crowd, T }) => {
       const [a, b] = crowd; calm(a); if (!cheer) calm(b); const z = front.position.z + 0.66, s = a.side; stand(a, front.position.x + s * 0.92, z, Math.PI + s * 0.25); stand(b, front.position.x - s * 0.92, z, Math.PI - s * 0.25);
-      const take = ease(span(u, 0.1, 0.17)), up = ease(span(u, 0.17, 0.25)), bites = [0.27, 0.36, 0.45], n = bites.filter((x) => u > x).length, left = [1, 0.78, 0.55, 0][n], chew = u > 0.27 && u < 0.62 ? Math.sin(t * 22) : 0;
-      const heap = V(s * 0.74 + front.position.x, 1.42, front.position.z), mouth = from(a.P, 0, 1.5, 0.42), at = heap.clone().lerp(mouth, up); slice.visible = left > 0 && take > 0.2; slice.position.copy(at); slice.scale.setScalar(1.15 * left); slice.rotation.set(-0.5 * up, 0, 0);
+      const heapOf = stacks[s < 0 ? 0 : 1], many = heapOf.children.length / 2, N = many - 1, x = Math.min(N, Math.max(0, (u - 0.03) / 0.86 * N)), c = Math.min(N - 1, Math.floor(x)), ph = x >= N ? 1 : x - c, take = ease(span(ph, 0.02, 0.2)), up = ease(span(ph, 0.2, 0.42)), n = ph < 0.48 ? 0 : ph < 0.64 ? 1 : ph < 0.8 ? 2 : 3, left = [1, 0.78, 0.55, 0][n], chew = n || c ? Math.sin(t * 22) : 0;
+      heapOf.children.forEach((m, i) => { m.visible = Math.floor(i / 2) < many - c - (take > 0.2 ? 1 : 0); }); // (the heap goes down pie by pie)
+      if (!a.cheeks) a.cheeks = [-1, 1].map((q) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), M.skin || paint('#e9c4a0')); m.position.set(q * 0.12, 1.44, 0.12); a.P.body.add(m); return m; }); a.cheeks.forEach((m, i) => m.scale.setScalar(0.45 + 0.5 * x / N + (n || c ? 0.16 * Math.sin(t * 22 + i * Math.PI) : 0)));
+      const heap = V(s * 0.74 + front.position.x, 0.86 + 0.13 * (many - c - 1), front.position.z), mouth = from(a.P, 0, 1.5, 0.42), at = heap.clone().lerp(mouth, up); slice.visible = left > 0 && take > 0.2; slice.position.copy(at); slice.scale.setScalar(1.15 * left); slice.rotation.set(-0.5 * up, 0, 0);
       const h = a.P.root.worldToLocal(group.localToWorld(at.clone()));
-      if (!cheer && u < 0.5) { a.P.root.position.y = 0; const w = h.clone().lerp(V(0.2, 1.0, 0.35), 1 - take); hands(a.P, w.clone().add(V(0.15, -0.03, 0)), up > 0 ? w.clone().add(V(-0.15, -0.03, 0)) : V(-0.24, 1.0, 0.3)); a.P.body.rotation.set(0.06 * (n ? Math.abs(chew) : 0), 0, 0); }
-      else if (!cheer) { hands(a.P, V(0.16, 1.0 + 0.04 * chew, 0.36), V(-0.16, 1.0 + 0.04 * chew, 0.36)); } // full: both hands on the belly
+      { a.P.root.position.y = 0; const w = h.clone().lerp(V(0.2, 1.0, 0.35), 1 - take); hands(a.P, w.clone().add(V(0.15, -0.03, 0)), up > 0 ? w.clone().add(V(-0.15, -0.03, 0)) : V(-0.24, 1.0, 0.3)); a.P.body.rotation.set(0.06 * (n ? Math.abs(chew) : 0), 0, 0); }
       if (!cheer && u > 0.3) { const k = ease(span(u, 0.3, 0.35)), to = b.P.root.worldToLocal(group.localToWorld(from(a.P, 0, 1.45, 0))).normalize().multiplyScalar(0.85).add(V(0, 1.35, 0)); hands(b.P, k > 0 ? (s > 0 ? null : to) : null, s > 0 ? to : null); b.P.body.rotation.set(-0.12, 0, 0.05 * Math.sin(t * 16)); b.P.root.position.y = 0.07 * Math.abs(Math.sin(t * 9)); }
-      crumbs.forEach((m, i) => { const q = (u - bites[i % 3]) * T / 0.6, r = (k) => rand01(7, 'crumb', i, k); m.visible = q > 0 && q < 1; m.position.copy(mouth).add(V((r(0) - 0.5) * 0.7 * q, 0.5 * q * r(1) - 1.5 * q * q, -0.25 * q)); });
+      crumbs.forEach((m, i) => { const q = (ph - [0.48, 0.64, 0.8][i % 3]) * 0.86 / N * T / 0.45, r = (k) => rand01(7, 'crumb', i, k); m.visible = q > 0 && q < 1; m.position.copy(mouth).add(V((r(0) - 0.5) * 0.7 * q, 0.5 * q * r(1) - 1.5 * q * q, -0.25 * q)); });
     };
     return f;
   },
@@ -79,7 +80,7 @@ const SHOWS = {
       const head = V(C.x, 2.5, C.z + 1.42), grip = (g, up) => from(g.P, 0, 1.25 + 0.75 * up, 0.42), p = V(0, 0, 0);
       const x = (s - start) / beat, n = Math.floor(x), q = x - n, thrower = n % 2 === 0 ? a : b, other = thrower === a ? b : a;
       if (s < start) { // held for the first third, then over
-        const k = span(q, 0.32, 1), up = ease(span(q, 0.05, 0.32)); if (k <= 0) p.copy(grip(thrower, up)); else p.lerpVectors(grip(thrower, 1), grip(other, 0.2), k).y += 1.5 * 4 * k * (1 - k) * 0.7;
+        const k = span(q, 0.32, 1), up = ease(span(q, 0.05, 0.32)); if (k <= 0) p.copy(grip(thrower, up)); else p.lerpVectors(grip(thrower, 1), grip(other, 0.2), k).y += 1.5 * 4 * k * (1 - k) * 0.28; // (low: never before the crier's face)
         const hT = grip(thrower, up), l = thrower.P.root.worldToLocal(front.parent.localToWorld((k > 0 ? hT : p).clone())); hands(thrower.P, l.clone().add(V(0.24, 0, 0)), l.clone().add(V(-0.24, 0, 0)));
         const c = other.P.root.worldToLocal(front.parent.localToWorld((k > 0.7 ? p : grip(other, 0.2)).clone())); hands(other.P, c.clone().add(V(0.25, 0, 0)), c.clone().add(V(-0.25, 0, 0)));
       } else if (s < hit) { p.lerpVectors(grip(a, 1), head, (s - start) / 0.45).y += 0.35 * Math.sin(Math.PI * (s - start) / 0.45); hands(a.P, V(0.25, 1.75, 0.5), V(-0.25, 1.75, 0.5)); }
@@ -123,21 +124,33 @@ const SHOWS = {
     const n = 90, heap = new THREE.InstancedMesh(cylGeo(0.055, 0.055, 0.018, 12), gold, n), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), r = (i, k) => rand01(seed, 'coin', i, k); front.add(heap);
     add(new THREE.SphereGeometry(0.6, 24, 10, 0, TAU, 0, Math.PI / 2).scale(1, 0.38, 0.55), gold, 0, 0.56, 0);
     for (let i = 0; i < n; i++) { const a = r(i, 0) * TAU, d = Math.sqrt(r(i, 1)); p.set(Math.cos(a) * d * 0.58, 0.575 + 0.225 * Math.sqrt(Math.max(0, 1 - d * d)), Math.sin(a) * d * 0.31); heap.setMatrixAt(i, mt.compose(p, q.setFromEuler(e.set(r(i, 2) * 1.1 - 0.5, 0, r(i, 3) * 1.1 - 0.5)), one)); }
+    const mound = front.children[front.children.length - 1]; const sack = new THREE.Group(); front.add(sack); const cloth = paint('#b79a68', 0.95); add(new THREE.SphereGeometry(0.26, 22, 16).scale(1, 1.15, 1), cloth, 0, 0.26, 0, sack); add(cylGeo(0.11, 0.17, 0.16, 18), cloth, 0, 0.6, 0, sack); add(new THREE.TorusGeometry(0.12, 0.022, 8, 20).rotateX(Math.PI / 2), paint('#6b4427'), 0, 0.55, 0, sack);
+    const pour = Array.from({ length: 34 }, () => { const m = new THREE.Mesh(cylGeo(0.06, 0.06, 0.02, 12), gold); front.add(m); return m; });
     const fly = Array.from({ length: 12 }, () => { const m = new THREE.Mesh(cylGeo(0.075, 0.075, 0.022, 14), gold); front.add(m); return m; });
     const f = () => {};
     // each throws a handful in turn: the arm back, over, and three coins fly into the chest
     f.act = (t, u, cheer, { crowd }) => {
-      const who = crowd.slice(0, 4), to = front.position.clone().add(V(0, 0.85, 0));
+      const who = crowd.slice(0, 4), to = front.position.clone().add(V(0, 0.85, 0)), grow = 0.55 + 0.75 * ease(span(u, 0.05, 0.85)); mound.scale.y = grow; heap.scale.y = grow; heap.position.y = 0.575 * (1 - grow); mound.position.y = 0.56;
       who.forEach((g, i) => { const ph = (t * 0.62 + i * 0.25) % 1, back = ease(span(ph, 0, 0.25)) * (1 - ease(span(ph, 0.25, 0.36))), over = ease(span(ph, 0.25, 0.36)) * (1 - ease(span(ph, 0.6, 0.9))); g.P.body.rotation.set(-0.15 * back + 0.2 * over, 0, 0); hands(g.P, V(0.36, 1.1 + 0.7 * back + 0.35 * over, 0.3 - 0.4 * back + 0.35 * over), V(-0.26, 1.0, 0.25)); g.P.root.position.y = 0.05 * over;
         for (let j = 0; j < 3; j++) { const m = fly[i * 3 + j], k = span(ph, 0.33 + 0.02 * j, 0.62 + 0.03 * j); m.visible = k > 0 && k < 1; if (!m.visible) continue; m.position.copy(from(g.P, 0.36, 1.5, 0.6)).lerp(to, k).sub(front.position); m.position.y += (0.75 + 0.18 * j) * 4 * k * (1 - k); m.position.x += 0.09 * (j - 1); m.rotation.set(t * 11 + i, j, t * 9); } });
+      // the first comes up to the chest with a whole sack, lifts it over the edge and empties it
+      const g = who[0]; if (g) { const s = g.side, come = ease(span(u, 0.04, 0.2)), up = ease(span(u, 0.2, 0.32)), tip = ease(span(u, 0.32, 0.4)) * (1 - ease(span(u, 0.66, 0.74))); stand(g, front.position.x + s * lerp(1.6, 1.1, come), front.position.z - lerp(0.75, 0.3, come), -s * lerp(1.0, 1.35, come)); for (let j = 0; j < 3; j++) fly[j].visible = false; g.P.root.position.y = 0; g.P.body.rotation.set(0.12 * (1 - up) - 0.08 * up + 0.12 * tip, 0, 0); const y = lerp(0.85, 1.42, up), h = from(g.P, 0, y, 0.42).sub(front.position); sack.position.copy(h); sack.position.y -= 0.2; sack.rotation.set(0, 0, s * 2.1 * tip); sack.scale.setScalar(1 - 0.35 * ease(span(u, 0.38, 0.68))); hands(g.P, V(0.24, y - 0.02, 0.42), V(-0.24, y - 0.02, 0.42));
+        pour.forEach((m, i) => { const q = (t * 1.9 + i / 34) % 1; m.visible = u > 0.38 && u < 0.67; m.position.set(lerp(h.x - s * 0.34, 0.1 * Math.sin(i * 2.4), q), lerp(h.y - 0.12, 0.8, q * q), h.z * (1 - q) + 0.12 * Math.cos(i * 2.4) * q); m.rotation.set(t * 9 + i, i, t * 7); }); }
     };
     return f;
   },
-  crusade: (a) => acting(board(a, (g) => { DRAW.apple(g, 256, 130, 210); fitText(g, 'LOST!', 256, 280, 420, 76, '#a8241f'); }), (t, u, cheer, { crowd, K }) => {
+  crusade: (a) => {
+    // the empty place of the relic: a stone pedestal, a red cushion with a hollow in it, nothing on it; under it a small board with what is gone
+    const stone = paint('#b9b2a4', 0.95), red = paint('#b3202c', 0.8), gold = paint('#d9a92c', 0.4, 0.6);
+    a.add(cylGeo(0.36, 0.42, 0.14, 28), stone, 0, 0.07, 0); a.add(cylGeo(0.25, 0.28, 0.78, 28), stone, 0, 0.52, 0); a.add(cylGeo(0.4, 0.3, 0.12, 28), stone, 0, 0.96, 0);
+    const pad = new THREE.SphereGeometry(0.36, 34, 22), q = pad.attributes.position; for (let i = 0; i < q.count; i++) { const r = Math.hypot(q.getX(i), q.getZ(i)); q.setY(i, q.getY(i) * 0.42 - (q.getY(i) > 0 ? 0.11 * Math.exp(-r * r * 22) : 0)); } pad.computeVertexNormals(); a.add(pad, red, 0, 1.14, 0);
+    for (let i = 0; i < 4; i++) { const w = i * TAU / 4 + 0.78; a.add(new THREE.SphereGeometry(0.05, 14, 10), gold, 0.35 * Math.cos(w), 1.13, 0.35 * Math.sin(w)); }
+    if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 512; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#efe0b8'; g.fillRect(0, 0, 512, 300); g.strokeStyle = '#8a5a2b'; g.lineWidth = 14; g.strokeRect(10, 10, 492, 280); DRAW.apple(g, 120, 140, 170); fitText(g, 'LOST!', 340, 155, 260, 96, '#a8241f'); const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; a.add(new THREE.PlaneGeometry(0.86, 0.5).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }), 0, 0.6, -0.36); a.add(boxGeo(0.92, 0.56, 0.04), paint('#6b4427'), 0, 0.6, -0.33); }
+    return acting(() => {}, (t, u, cheer, { crowd, K }) => {
     // blade after blade goes up; at the end they all beat the air with them
     crowd.forEach((g, i) => { if (!g.sword) { g.sword = new THREE.Group(); a.add(boxGeo(0.055, 0.95, 0.014), paint('#dfe6ee', 0.25, 0.6), 0, -0.62, 0, g.sword); a.add(boxGeo(0.26, 0.045, 0.045), paint('#d9a92c', 0.4, 0.6), 0, -0.13, 0, g.sword); a.add(cylGeo(0.022, 0.022, 0.18, 10), paint('#4a2a18'), 0, -0.03, 0, g.sword); /* (along the arm, as it is held up) */ g.P.r.hand.add(g.sword); } const k = ease(span(u, 0.14 + 0.07 * i, 0.2 + 0.07 * i)); g.sword.visible = k > 0; if (k > 0) { const w = cheer ? 0.4 * Math.sin(t * 10 + i) : 0.06 * Math.sin(t * 3 + i); g.P.r.elbow?.rotation.set(0, 0, 0); g.P.r.g.rotation.set(-0.4 - 2.3 * k + w, 0, -0.12); g.P.l.g.rotation.set(-0.2, 0, 0.5 * k); g.P.root.position.y = (cheer ? 0.1 : 0) * Math.abs(Math.sin(t * 9 + i)); } });
     if (cheer) hands(K, V(0.35, 1.9 + 0.1 * Math.sin(t * 12), 0.4), V(-0.35, 1.0, 0.1));
-  }),
+  }); },
   decree: (a) => {
     // a guard tries the knight's helmet: too big, down it comes over the eyes, and he walks about with his arms out
     const helm = new THREE.Group(), steel = paint('#a4adb8', 0.35, 0.65), dark = paint('#14171b'), red = paint('#c22a22', 0.9); a.group.add(helm);
@@ -181,7 +194,12 @@ const SHOWS = {
     const H = size.y * k, R = 0.5 * Math.hypot(size.x, size.z) * k, geo = new THREE.CylinderGeometry(0.92 * R + 0.05, 1.12 * R + 0.05, H + 0.12, 64, 14, true), cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#b3202c', roughness: 0.8, side: THREE.DoubleSide })), cap = new THREE.Mesh(new THREE.SphereGeometry(0.92 * R + 0.05, 40, 8, 0, TAU, 0, Math.PI / 2).scale(1, 0.16, 1).translate(0, (H + 0.12) / 2, 0), cloth.material);
     const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), d = 0.5 - p.getY(i) / (H + 0.12), w = 1 + 0.1 * d * Math.sin(a * 11) + 0.05 * Math.sin(d * 5 + a * 3); p.setX(i, p.getX(i) * w); p.setZ(i, p.getZ(i) * w); } geo.computeVertexNormals(); cloth.add(cap); cloth.castShadow = true; front.add(cloth);
     const dust = softCloud(group, 16, '#fff0c8', 0.35), v = V(0, 0, 0);
-    return (t, u) => { const q = ease(span(u, 0.68, 0.78)), tug = u > 0.62 && u < 0.68 ? 0.03 * Math.sin(t * 40) : 0; cloth.visible = q < 1; cloth.position.set(1.3 * q + tug, 0.34 + (H + 0.12) / 2 + 1.7 * q, 0.9 * q); cloth.rotation.set(0.6 * q, 1.2 * q, -1.5 * q); cloth.scale.set(1 - 0.35 * q, 1, 1 - 0.35 * q); turn.rotation.y = Math.PI - 0.6 + 0.9 * u; /* (its door to us) */ turn.scale.setScalar(1 + 0.1 * Math.sin(Math.PI * span(u, 0.76, 0.84))); for (let i = 0; i < 16; i++) { const a = i * 0.785, w = span(u, 0.74, 0.92); v.set(Math.cos(a) * (0.6 + 0.8 * w), 0.8 + 0.7 * w * ((i % 4) / 3), Math.sin(a) * (0.6 + 0.8 * w)).add(front.position); dust.put(i, v, 0.12 + 0.2 * w, w > 0 && w < 1 ? 0.8 * (1 - w) : 0); } dust.end(); };
+    // one of them cannot wait: up on tiptoe to the cloth, a corner lifted, a look; and off it comes over his head
+    return acting((t, u) => { const q = ease(span(u, 0.68, 0.78)), tug = u > 0.34 && u < 0.6 ? 0.02 * Math.sin(t * 16) : u > 0.62 && u < 0.68 ? 0.03 * Math.sin(t * 40) : 0; cloth.visible = q < 1; cloth.position.set(1.3 * q + tug, 0.34 + (H + 0.12) / 2 + 1.7 * q, 0.9 * q); cloth.rotation.set(0.6 * q, 1.2 * q, -1.5 * q); cloth.scale.set(1 - 0.35 * q, 1, 1 - 0.35 * q); turn.rotation.y = Math.PI - 0.6 + 0.9 * u; /* (its door to us) */ turn.scale.setScalar(1 + 0.1 * Math.sin(Math.PI * span(u, 0.76, 0.84))); for (let i = 0; i < 16; i++) { const a = i * 0.785, w = span(u, 0.74, 0.92); v.set(Math.cos(a) * (0.6 + 0.8 * w), 0.8 + 0.7 * w * ((i % 4) / 3), Math.sin(a) * (0.6 + 0.8 * w)).add(front.position); dust.put(i, v, 0.12 + 0.2 * w, w > 0 && w < 1 ? 0.8 * (1 - w) : 0); } dust.end(); }, (t, u, cheer, { crowd, C }) => {
+      const g = crowd[0]; if (!g || cheer) return; const s = g.side, near = ease(span(u, 0.14, 0.32)) * (1 - ease(span(u, 0.62, 0.68))), look = ease(span(u, 0.34, 0.4)) * (1 - ease(span(u, 0.6, 0.63))), step = u > 0.14 && u < 0.32 ? u * 90 : 0; calm(g);
+      const x = C.x + s * lerp(1.42, R + 0.62, near), z = lerp(C.z + 0.98, front.position.z - 0.55, near); g.P.root.position.set(x, step ? 0.06 * Math.abs(Math.sin(step)) : 0, z); g.P.root.rotation.y = Math.atan2(front.position.x - x, front.position.z - z); for (const j of [0, 1]) legPose(g.P, j, step ? 0.35 * Math.sin(step + j * Math.PI) : 0, step ? 0.2 : 0);
+      g.P.body.rotation.set(0.12 * near + 0.42 * look, 0, s * 0.18 * look); if (near > 0.05) hands(g.P, V(0.16, lerp(1.25, 1.02, look), 0.42 + 0.12 * look), V(-0.16, 1.2, 0.36));
+    });
   },
 };
 /** The riddle read out: three scholars step up, each with a guess held high; "no!" says the crier each time, and off they go, ashamed. */
@@ -212,12 +230,13 @@ function ride({ group, C }, build) {
     // three times: at the start, while he reads, and through the cheering
     const [a, b, way] = u < 0.31 ? [0.01, 0.29, 1] : u < 0.63 ? [0.34, 0.6, -1] : [0.66, 0.92, 1], k = span(u, a, b), back = u > 0.31;
     g.visible = k > 0 && k < 1;
-    g.position.set(C.x - way * 7.5 + way * 15 * k, 0, C.z - 0.12); g.rotation.y = way * Math.PI / 2;
+    // in from the side before the dais, then round and past us, close by (the critic, 2026-12-24: only half a horse was seen, behind backs)
+    const at = (q) => V(C.x + way * ((1 - q) ** 2 * -7.5 + 2 * q * (1 - q) * 1.6 + q * q * 2.0), 0, C.z + (1 - q) ** 2 * -0.1 + 2 * q * (1 - q) * -0.6 + q * q * -8.5); g.position.copy(at(k)); const d = at(Math.min(1, k + 0.02)).sub(at(Math.max(0, k - 0.02))); g.rotation.y = Math.atan2(d.x, d.z);
     step(t, u, back);
-    for (let i = 0; i < 24; i++) { const w = (t * 1.3 + i / 24) % 1; v.set(g.position.x - way * (0.9 + 2.0 * w), 0.12 + 0.55 * w, g.position.z + 0.35 * Math.sin(i * 2.4)); dust.put(i, v, 0.16 + 0.4 * w, g.visible ? 0.75 * (1 - w) : 0); } dust.end();
+    for (let i = 0; i < 24; i++) { const w = (t * 1.3 + i / 24) % 1; v.set(g.position.x - Math.sin(g.rotation.y) * (0.9 + 2.0 * w), 0.12 + 0.55 * w, g.position.z - Math.cos(g.rotation.y) * (0.9 + 2.0 * w) + 0.35 * Math.sin(i * 2.4)); dust.put(i, v, 0.16 + 0.4 * w, g.visible ? 0.75 * (1 - w) : 0); } dust.end();
   };
   // whoever stands by the lane jumps back as it goes by, and the hats spin
-  f.act = (t, u, cheer, { crowd, K }) => { for (const { P, base } of crowd) { const near = g.visible ? Math.max(0, 1 - Math.abs(P.root.position.x - g.position.x) / 1.9) : 0, k = ease(near), away = base.z > C.z ? 1 : -1; P.root.position.z = base.z + away * 0.3 * k; if (k > 0.05) { P.root.position.y = 0.22 * Math.sin(Math.PI * Math.min(1, k)); P.body.rotation.x = 0; hands(P, V(0.42, 1.85, 0.12), V(-0.42, 1.85, 0.12)); if (P.hat) { P.hat.userData.y0 ??= P.hat.position.y; P.hat.position.y = P.hat.userData.y0 + 0.45 * k; P.hat.rotation.y = t * 14 * k; } } } if (g.visible) { const a = Math.atan2(g.position.x - C.x, 1.6); K.body.rotation.y = -Math.max(-0.9, Math.min(0.9, a)) * -1 * Math.max(0, 1 - Math.abs(g.position.x - C.x) / 6); } };
+  f.act = (t, u, cheer, { crowd, K }) => { for (const { P, base } of crowd) { const near = g.visible ? Math.max(0, 1 - Math.hypot(P.root.position.x - g.position.x, (P.root.position.z - g.position.z) * 0.7) / 2.2) : 0, k = ease(near), away = base.z > C.z ? 1 : -1; P.root.position.z = base.z + away * 0.3 * k; if (k > 0.05) { P.root.position.y = 0.22 * Math.sin(Math.PI * Math.min(1, k)); P.body.rotation.x = 0; hands(P, V(0.42, 1.85, 0.12), V(-0.42, 1.85, 0.12)); if (P.hat) { P.hat.userData.y0 ??= P.hat.position.y; P.hat.position.y = P.hat.userData.y0 + 0.45 * k; P.hat.rotation.y = t * 14 * k; } } } if (g.visible) { const a = Math.atan2(g.position.x - C.x, 1.6); K.body.rotation.y = -Math.max(-0.9, Math.min(0.9, a)) * -1 * Math.max(0, 1 - Math.abs(g.position.x - C.x) / 6); } };
   return f;
 }
 

@@ -348,3 +348,11 @@ raid_rescue (the chief runs at us from the first second), trial_verdict (a thick
 Made again (22:00-22:15), to be scored: royal_feast (the King tears a leg off the boar and eats it; at the end the camera looks down the table to him),
 rebel (the executioner lifts the paper crown off the rebel's head; the pot is pushed up off the face at the end), siege (the first blow seen from the
 side, the ram's head and the gate in the picture; larger splinters, lighter sky).
+
+Scored at 22:15: siege 7.90, royal_feast 7.80, rebel 7.80, ship_unload 7.60, raid_rescue 7.40, quarrel_peace 7.20, flood_recede 6.90, trial_verdict 6.90,
+smugglers_chase 6.60.
+
+Made again (22:15-22:25), to be scored: the announcements of the pies (one eats the whole heap), of the football (tabards, a low ball), of the race and the
+joust (the rider goes round before the dais and passes close by us), of the crusade (the empty pedestal); treasury (a whole sack emptied, the heap grows), vote_result
+(the sign that lost falls, the one that won is held up), proclaim (one lifts the cloth, the camera goes to the model), riddle_answer (wider).
+The seven stories and the eleven episodes are rendered again: to be scored as finished videos.

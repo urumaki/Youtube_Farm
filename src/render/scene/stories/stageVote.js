@@ -31,8 +31,8 @@ export function choices({ group, M, C, story }) {
       g.visible = !!mime && !over;
       if (!one) continue;
       // in front of the dais, under their sign, their faces to us
-      one.P.root.position.set(C.x + side * (over ? 1.5 : 1.02), 0, C.z + 0.1); one.P.root.rotation.y = Math.PI + side * 0.18;
-      if (!over) { one.P.root.position.y = 0; if (mime) { mime.play(one.P, g, t, side); one.P.root.updateWorldMatrix(true, false); const at = one.P.root.localToWorld(g.position.clone()); group.worldToLocal(at); g.position.copy(at); g.rotation.y += one.P.root.rotation.y; } } else if (won) who.forEach(({ P }, i) => { P.root.position.y = 0.3 * Math.abs(Math.sin(t * 8 + i)); hands(P, V(0.36, 1.95, 0.15), V(-0.36, 1.95, 0.15)); });
+      one.P.root.position.set(C.x + side * (over ? (won ? 1.3 : 1.5) : 1.02), 0, C.z + 0.1); one.P.root.rotation.y = Math.PI + side * 0.18;
+      if (!over) { one.P.root.position.y = 0; if (mime) { mime.play(one.P, g, t, side); one.P.root.updateWorldMatrix(true, false); const at = one.P.root.localToWorld(g.position.clone()); group.worldToLocal(at); g.position.copy(at); g.rotation.y += one.P.root.rotation.y; } } else if (won) who.forEach(({ P }, i) => { P.root.position.y = 0.3 * Math.abs(Math.sin(t * 8 + i)); hands(P, V(0.36, 1.95, i ? 0.15 : 0.32), V(-0.36, 1.95, i ? 0.15 : 0.32)); }); /* (the first holds up the sign) */
       else who.forEach(({ P }, i) => { // the arms hang; the first throws down the hat and stamps
         P.root.position.y = 0; P.body.rotation.set(0.3, 0, 0); if (P.hat) { P.hat.userData.y0 ??= P.hat.position.y; P.hat.position.y = P.hat.userData.y0; P.hat.rotation.set(0, 0, 0); }
         if (i) return hands(P, V(0.3, 0.85, 0.16), V(-0.3, 0.85, 0.16));
