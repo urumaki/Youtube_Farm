@@ -15,6 +15,7 @@ const lerp = THREE.MathUtils.lerp;
 const GIVEN = { sword: 'sword', arrows: 'bow' };
 const BROUGHT = { flour: 'sack', grain: 'sheaf', fish: 'basket', logs: 'logs' };
 const DROP_Y = { sack: 0.36, sheaf: 0.12, basket: 0.17, logs: 0.06 }; // lifts that put each one on the ground
+const LONG = new Set(['executioner', 'woodcutter']);
 const BULKY = new Set(['sheaf', 'sack', 'cabbage']);
 const TOOL_FOR = { farmer: 'hoe', peasant: 'spade', woodcutter: 'axe', stonemason: 'mallet', carpenter: 'hammer', fisherman: 'rod' };
 
@@ -87,6 +88,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   const givenKind = GIVEN[pair] || (pair === 'tools' ? TOOL_FOR[guest.job] || 'hammer' : pair === 'visit' ? visitItem(hostJob) : null);
   const broughtKind = BROUGHT[pair] || null;
   const given = givenKind ? item(givenKind, M) : null;
+  if (givenKind === 'sword') given.rotation.y = Math.PI / 2; // (its flat toward the camera, not its edge)
   const brought = broughtKind ? item(broughtKind, M) : null;
   if (brought) G.r.hand.add(brought);
   const dropped = brought ? item(broughtKind, M) : null; // the same thing, put down on the ground
@@ -165,6 +167,8 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
       }
       // the tool goes to the other hand meanwhile (2026-12-24: it vanished and came back)
       if (host.tool) { const to = h < 0.5 ? P.r.hand : P.l.hand; if (host.tool.parent !== to && (host.tool.parent === P.r.hand || host.tool.parent === P.l.hand)) to.add(host.tool); else if (host.tool.parent !== to) host.tool.visible = h < 0.5; }
+      // the executioner's axe hangs head down at his side meanwhile: it lay across the visitor
+      if (host.tool && LONG.has(hostJob)) { const low = host.tool.parent === P.l.hand; if (low !== !!host.tool.userData.low) { host.tool.rotation.x += low ? 1.15 : -1.15; host.tool.userData.low = low; } if (low) P.l.g.rotation.x = -0.05; }
       // owner 2026-12-04: a juggler who stops to greet catches what was in the air (the torches went on turning over in the
       // empty air): held together in the left hand, upright in front of the forearm, until the juggling starts again
       if (host.juggled?.length) {

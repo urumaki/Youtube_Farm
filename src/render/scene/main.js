@@ -11,7 +11,7 @@ import { buildBuildings } from './buildings.js';
 import { buildNature } from './nature.js';
 import { buildLife } from './life.js';
 import { buildEnvironment } from './env.js';
-import { makePlan, evaluate, indoorScene, barScene, dungeonScene, mineScene, courtScene, AWAY_VARIANTS } from './timeline.js';
+import { makePlan, evaluate, orbitPose, indoorScene, barScene, dungeonScene, mineScene, courtScene, AWAY_VARIANTS } from './timeline.js';
 import { createOverlay } from './overlay.js';
 import { buildWorkScene, sceneOf, rig, setStrideClock } from './work.js';
 import { buildCaravan } from './caravan.js';
@@ -363,7 +363,7 @@ async function setup(data) {
       const anchor = new THREE.Vector3(farField.x + farField.hw + 13, 0, farField.z - 12);
       anchor.y = yFn(anchor.x, anchor.z);
       const mid = anchor.clone().setY(anchor.y + 1.2), dir = new THREE.Vector3(0.94, 0, 0.34);
-      const from = mid.clone().addScaledVector(dir, 11.8), to = mid.clone().addScaledVector(dir, 11.2);
+      const from = mid.clone().addScaledVector(dir, 9.0), to = mid.clone().addScaledVector(dir, 8.4);
       from.y = Math.max(from.y + 1.4, yFn(from.x, from.z) + 1.6); to.y = Math.max(to.y + 1.2, yFn(to.x, to.z) + 1.6);
       const cam = (u) => ({ pos: from.clone().lerp(to, u * u * (3 - 2 * u)), look: mid });
       return { anchor, ax: dir.x, az: dir.z, floorAt: null, cam };
@@ -658,7 +658,7 @@ async function setup(data) {
       if (ws.room) scene.add(ws.room);
       const visit = g.guest ? buildVisit({ host: ws, hostJob: g.job, guest: { job: g.guest }, pair: g.pair, away: gAway, M, yFn: ws.floorAt || at.floorAt || yFn, t0: 0, t1: 3 }) : null;
       if (visit) scene.add(visit.group);
-      return { ws, visit, away: gAway, cam: at.cam, focus: visit ? ws.focus.clone().lerp(visit.stand.clone().setY(visit.stand.y + 1.1), 0.4) : ws.focus };
+      return { ws, visit, away: gAway, variant: g.variant, cam: at.cam, focus: visit ? ws.focus.clone().lerp(visit.stand.clone().setY(visit.stand.y + 1.1), 0.4) : ws.focus };
     });
   }
   const env = buildEnvironment(renderer, scene, camera, { viewer, weather: diff.weather, seed: state.seed, width: width * renderer.getPixelRatio(), height: height * renderer.getPixelRatio(), quality: data.quality || (viewer ? 'high' : 'medium') });
@@ -819,9 +819,9 @@ async function galleryShot(i, t, turn = 0.25) {
     return shot(c.pos.toArray(), c.look.toArray(), 10, undefined, 1, c.fov);
   }
   // as the video films it (timeline.js orbitPose): the same distance, the same slow turn over the shot's 3 s
-  const R = g.visit ? visitRadius(g.ws, g.visit) : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), [a0, a1] = g.ws.arc ?? [0.45, -0.45], a = angle - turn + a0 + (a1 - a0) * Math.min(1, t / 3);
-  const pos = [g.focus.x + Math.cos(a) * R, g.focus.y + 1.7, g.focus.z + Math.sin(a) * R];
-  return shot(pos, [g.focus.x, g.focus.y - 0.1, g.focus.z], 10);
+  const R = g.visit ? visitRadius(g.ws, g.visit) : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), root = g.ws.rig?.root;
+  const c = orbitPose({ kind: 'villager', away: angle - turn, variant: g.variant, pos: g.focus.clone(), radius: R, arc: g.ws.arc, actor: root ? root.getWorldPosition(new THREE.Vector3()) : null }, Math.min(1, t / 3));
+  return shot(c.pos.toArray(), c.look.toArray(), 10);
 }
 
 async function frame(f) {

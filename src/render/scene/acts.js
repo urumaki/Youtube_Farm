@@ -436,7 +436,7 @@ export const ACTS = {
     K.worked(K.put(boxGeo(0.34, 0.06, 1.28), pale, 0, y0, 1.05)); const off = K.worked(K.grp(0, y0, 0.4)); K.put(boxGeo(0.34, 0.06, 0.28).translate(0, 0, -0.145), pale, 0, 0, 0.0, off); for (let i = 0; i < 3; i++) K.put(boxGeo(0.3, 0.05, 1.3), pale, 0.62, 0.05 + i * 0.06, 1.1 + 0.05 * i); K.put(boxGeo(0.3, 0.06, 0.28).rotateY(0.6), pale, -0.55, 0.03, 0.75);
     const S = new THREE.Group(), sh = new THREE.Shape([[0.04, 0], [0.13, 0.0], [0.07, 0.86], [-0.03, 0.86], [-0.1, 0.0]].map(([x, y]) => new THREE.Vector2(x, y))); K.put(new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.004, 0.06, 0), mat('#b9c4ca', { metalness: 0.5, roughness: 0.35, emissive: '#39424a', emissiveIntensity: 0.5 }), 0, 0, 0, S); K.put(boxGeo(0.04, 0.14, 0.22), M.wood, 0, 0.02, 0, S); K.worked(S); K.worked(K.put(cylGeo(0.1, 0.03, 0.05, 10), mat('#ead09a'), 0, 0.025, 0.42));
     const dust = K.bits(12, new THREE.SphereGeometry(0.014, 5, 4), mat('#f0d9a4'), { from: (i) => V(0.06 * (K.rnd('dx', i) - 0.5), y0 - 0.05, 0.41), v: (i) => V(0.4 * (K.rnd('dv', i) - 0.5), 0.1, 0.3 * (K.rnd('dw', i) - 0.5)), g: 5, life: 0.5 });
-    return { at: V(0, y0, 0.45), yaw: 0.2, update({ t, u }) {
+    return { at: V(0, y0, 0.45), yaw: -0.95, update({ t, u }) {
       const p = Math.sin(u * Math.PI * 2), dir = V(-0.62, -0.7, 0.05).normalize(), cut = V(0.0, y0 + 0.02, 0.41); P.root.position.set(0.42, 0, 0.1); P.root.rotation.y += -0.62; K.body(0.34 + 0.05 * p); eyesUp(P, 0.18);
       K.R('r', cut.clone().addScaledVector(dir, -(0.46 + 0.17 * p))); K.hold(S, 'r', dir, V(-0.7, 0.62, 0)); K.R('l', V(0.06, y0 + 0.06, 0.62)); dust((u * 0.7) % 0.5);
     } };

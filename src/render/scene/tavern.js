@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
 import { Builder, boxGeo, cylGeo } from './kit.js';
-import { rig, toolGeo, lute } from './work.js';
+import { rig, nod, toolGeo, lute } from './work.js';
+import { reach } from './stories/masterpiece.js';
 
 const F = 0.3; // floor top above the lot level (above the neighbouring bakery's pad)
 const HX = 6.3, HZ = 4.3, CEIL = 3.5; // inner half sizes and ceiling height
@@ -82,7 +83,13 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   // the bar: a long counter across the room, shelves and barrels behind it
   b.add('woodDark', boxGeo(0.7, 1.05, 6.2), BAR_X, F + 0.52, 0);
   b.add('wood', boxGeo(0.9, 0.08, 6.4), BAR_X - 0.05, F + 1.09, 0);
-  for (const z of [-0.5, 2.6]) { // tap barrels on the counter, clear of the barkeepers seen from the door
+  if (bar) { // the barkeeper's own shot: the barrel lies along the counter on a stand, its tap toward him, so that the pouring is seen
+    b.add('woodDark', boxGeo(0.5, 0.16, 0.55), BAR_X + 0.1, F + 1.21, -0.12);
+    b.add('wood', cylGeo(0.3, 0.3, 0.6, 16).rotateX(Math.PI / 2), BAR_X + 0.1, F + 1.59, -0.12);
+    for (const z of [-0.34, 0.1]) b.add('iron', cylGeo(0.306, 0.306, 0.05, 16).rotateX(Math.PI / 2), BAR_X + 0.1, F + 1.59, z);
+    b.add('iron', cylGeo(0.03, 0.03, 0.18, 8).rotateX(Math.PI / 2), BAR_X + 0.1, F + 1.5, -0.5); b.add('iron', cylGeo(0.012, 0.012, 0.14, 6), BAR_X + 0.1, F + 1.57, -0.54);
+  }
+  for (const z of bar ? [2.6] : [-0.5, 2.6]) { // tap barrels on the counter, clear of the barkeepers seen from the door
     b.add('wood', cylGeo(0.3, 0.3, 0.6, 12).rotateZ(Math.PI / 2), BAR_X + 0.1, F + 1.43, z);
     b.add('iron', cylGeo(0.035, 0.035, 0.2, 6).rotateZ(Math.PI / 2), BAR_X + 0.47, F + 1.37, z);
   }
@@ -200,10 +207,23 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     const P = rig(M, k ? JOBS[k.job]?.color || '#a0522d' : '#a0522d');
     P.root.position.set(BAR_X + 0.75, F, spot.z);
     P.root.rotation.y = -Math.PI / 2;
-    if (spot.kind === 'pour') P.r.hand.add(toolGeo('tankard', M));
+    if (spot.kind === 'pour' && !bar) P.r.hand.add(toolGeo('tankard', M));
     else P.r.hand.add(new THREE.Mesh(boxGeo(0.22, 0.04, 0.16), M.clothIvory)); // the rag
     group.add(P.root);
     people.push({ P, kind: spot.kind });
+    if (bar && spot.kind === 'pour') { // his own shot: he stands at the barrel, the ale runs into the mug, the mug goes over the counter (2026-12-24: he held a mug, nothing was poured)
+      P.root.position.z = -1.12;
+      const mug = toolGeo('tankard', M), ale = new THREE.Mesh(cylGeo(0.014, 0.018, 1, 8).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#e8a93a', roughness: 0.3 })), foam = mug.children[1];
+      P.root.add(mug); ale.position.set(BAR_X + 0.1, F + 1.49, -0.57); group.add(ale);
+      people[people.length - 1].kind = 'tap';
+      people[people.length - 1].pose = (t) => {
+        const c = (t / 3.0) % 1, on = c < 0.5, give = c < 0.5 ? 0 : c < 0.66 ? ease((c - 0.5) / 0.16) : c < 0.9 ? 1 : 1 - ease((c - 0.9) / 0.1);
+        const at = new THREE.Vector3(0.55, 1.27, 0.53).lerp(new THREE.Vector3(-0.12, 1.27, 0.62), give); at.y += 0.12 * Math.sin(Math.PI * give);
+        P.body.rotation.set(0.08 + 0.14 * give, -0.15 * (1 - give), 0); reach(P, 'r', at); mug.position.copy(at); mug.rotation.set(0, 0, 0);
+        reach(P, 'l', new THREE.Vector3(0.44, 1.62, 0.58).lerp(new THREE.Vector3(-0.4, 1.18, 0.45), give)); // the other hand on the tap
+        nod(P, 0.2 * (1 - give)); ale.visible = on; ale.scale.y = 0.24 - 0.12 * Math.min(1, c / 0.5); if (foam) foam.visible = !on || c > 0.3;
+      };
+    }
     if (k && !bar) labels.push({ pos: toWorld(BAR_X + 0.75, F + 2.45, spot.z), title: k.name, sub: JOBS[k.job]?.label || k.job });
   });
   // a visitor at the counter, tankard in hand, facing the barkeeper
@@ -226,7 +246,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     return { pos: camFrom.clone().lerp(camTo, k), look: lookFrom.clone().lerp(lookTo, ease(Math.max(0, (u - 0.25) / 0.75))) };
   };
   // the barkeeper's own shot: in front of the counter, a slow dolly toward the one pouring
-  const barFrom = toWorld(-0.6, 2.4, -3.1), barTo = toWorld(0.6, 2.3, -2.7), barLook = toWorld(BAR_X + 0.4, F + 1.3, -1.2);
+  const barFrom = toWorld(0.4, 2.3, -2.9), barTo = toWorld(1.1, 2.2, -2.5), barLook = toWorld(BAR_X + 0.4, F + 1.4, -1.15); // (2026-12-24: nearer, half the picture was the counter)
   const barCam = (u) => ({ pos: barFrom.clone().lerp(barTo, ease(u)), look: barLook.clone() });
   // the bard's own shot: from the middle of the room, high over the tables, slowly toward the corner
   const bardFrom = toWorld(-0.95, 2.35, 0.62), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.2, F + 1.0, 2.9);
@@ -273,7 +293,8 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.r.g.rotation.set(THREE.MathUtils.lerp(-1.0, -2.1, lift), 0, 0);
           P.l.g.rotation.set(-1.05, 0, 0.1);
           P.body.rotation.x = 0.1 - 0.15 * lift;
-        } else if (p.kind === 'pour') {
+        } else if (p.kind === 'tap') p.pose(t);
+        else if (p.kind === 'pour') {
           // a mug under the tap, then set on the counter before the next one
           const c = (t / 2.6) % 1, give = c < 0.55 ? 0 : c < 0.68 ? ease((c - 0.55) / 0.13) : c < 0.86 ? 1 : 1 - ease((c - 0.86) / 0.14);
           P.r.g.rotation.set(-1.35 + 0.04 * Math.sin(t * 2) + 0.28 * give, 0, 0.1 * give);

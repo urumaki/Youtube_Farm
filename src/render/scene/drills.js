@@ -14,14 +14,16 @@ import { person, stride, castTag, ease, clamp01 } from './stories/common.js';
 const lerp = THREE.MathUtils.lerp;
 
 /** A sword held point first: the blade continues the line of the arm (hand frame, arm along -y). */
+let steelM = null; // (bright: in the dark iron of the tools a blade was a black rod, the critic 2026-12-24)
 export function sword(M) {
+  steelM ??= new THREE.MeshStandardMaterial({ color: '#cdd6dc', roughness: 0.32, metalness: 0.35 });
   const g = new THREE.Group();
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); };
   add(cylGeo(0.022, 0.022, 0.18, 6), M.woodDark); // grip
   add(new THREE.SphereGeometry(0.035, 8, 6).translate(0, 0.1, 0), M.gold); // pommel
   add(boxGeo(0.24, 0.04, 0.05).translate(0, -0.1, 0), M.gold); // cross guard
-  add(boxGeo(0.06, 0.86, 0.016).translate(0, -0.55, 0), M.iron);
-  add(new THREE.ConeGeometry(0.03, 0.1, 4).rotateX(Math.PI).translate(0, -1.03, 0), M.iron); // point
+  add(boxGeo(0.075, 0.86, 0.018).translate(0, -0.55, 0), steelM);
+  add(new THREE.ConeGeometry(0.0375, 0.12, 4).rotateX(Math.PI).scale(1, 1, 0.25).translate(0, -1.04, 0), steelM); // point
   return g;
 }
 

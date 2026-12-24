@@ -3,8 +3,8 @@
 // accused in the middle, benches for the public in rows toward the door, tall windows with daylight and candles on the
 // bench. A closed room of its own deep under the castle mound (like the throne room), seen only in its shots and lit by its
 // own lights while the camera is in (interior). Used by:
-// - the Judge at work (`judge:hearing`: he hears a case and stamps the record with his seal; `judge:verdict`: he rises and
-//   raises his hand), the public on the benches and a nameless accused in the dock;
+// - the Judge at work (`judge:hearing`: he reads the charge from a long scroll and looks over it at the accused; `judge:verdict`:
+//   two knocks of the gavel on its block, then it points at the dock), the public on the benches and a nameless accused in the dock;
 // - the trial (stories.js `trial`): day 1 the named accused in the dock, the named accuser pointing from the witness stand, the
 //   named public; day 2 the verdict (the likes on the two's comments): the accused cheers, or is led out by the Bailiff to the
 //   sentence; neither came: the dock and the stand stay empty and the Judge dismisses the case;
@@ -173,13 +173,21 @@ export function buildCourtJob({ variant, M, seed, id }) {
     for (const s of [-1, 1]) gavel.add(new THREE.Mesh(cylGeo(0.064, 0.064, 0.025, 14).rotateZ(Math.PI / 2).translate(s * 0.075, 0.31, 0), M.gold));
     ws.rig.root.add(gavel);
   }
+  const block = new THREE.Mesh(cylGeo(0.11, 0.13, 0.07, 18), M.wood), scroll = new THREE.Group();
+  if (verdict) { block.position.set(0.42, 1.53, JUDGE[2] + 0.82); R.group.add(block); }
+  else {
+    const paper = new THREE.Mesh(boxGeo(0.4, 0.46, 0.008).translate(0, -0.2, 0), M.clothIvory); scroll.add(paper);
+    for (const y of [0.03, -0.43]) { scroll.add(new THREE.Mesh(cylGeo(0.026, 0.026, 0.42, 10).rotateZ(Math.PI / 2).translate(0, y, 0), M.clothIvory)); for (const s of [-1, 1]) scroll.add(new THREE.Mesh(cylGeo(0.018, 0.018, 0.08, 8).rotateZ(Math.PI / 2).translate(s * 0.25, y, 0), M.wood)); }
+    scroll.add(new THREE.Mesh(cylGeo(0.05, 0.05, 0.02, 14).rotateX(Math.PI / 2).translate(0.1, -0.34, 0.012), M.clothRed)); // the seal
+    ws.rig.root.add(scroll);
+  }
   const look = R.toWorld(0, 2.15, JUDGE[2]);
   const cam = (u) => {
     const k = ease(u);
     // over the heads of the public, in toward the bench (2026-12-24: he was a dot at the end of the room)
     return verdict
       ? { pos: R.toWorld(lerp(1.5, 1.2, k), lerp(2.35, 2.3, k), lerp(0.6, -0.1, k)), look, fov: 46 }
-      : { pos: R.toWorld(lerp(1.7, 1.3, k), lerp(2.5, 2.4, k), lerp(1.5, 0.5, k)), look, fov: 46 };
+      : { pos: R.toWorld(lerp(1.7, 1.3, k), lerp(2.4, 2.35, k), lerp(0.7, 0.0, k)), look, fov: 46 };
   };
   return {
     ...ws,
@@ -192,14 +200,15 @@ export function buildCourtJob({ variant, M, seed, id }) {
     update(t, inside) {
       R.setOn(!!inside, t);
       ws.update(t);
-      if (!verdict) { // the seal goes down on the record in front of him, and up again beside his head
-        const c = (t % 2.2) / 2.2, down = ease(Math.min(1, Math.max(0, (c - 0.25) / 0.14))) * (1 - ease(Math.min(1, Math.max(0, (c - 0.55) / 0.2))));
-        reach(ws.rig, 'r', new THREE.Vector3(0.5, 1.6, 0.36).lerp(new THREE.Vector3(0.16, 1.2, 0.6), down)); reach(ws.rig, 'l', new THREE.Vector3(-0.28, 1.18, 0.5)); ws.rig.body.rotation.x = 0.12 * down; nod(ws.rig, 0.05 + 0.25 * down);
+      if (!verdict) { // he reads the charge, line after line, then lowers the scroll and looks over it at the one in the dock
+        const c = (t % 3.4) / 3.4, low = ease(Math.min(1, Math.max(0, (c - 0.42) / 0.12))) * (1 - ease(Math.min(1, Math.max(0, (c - 0.86) / 0.14)))), P = ws.rig, y = lerp(1.62, 1.36, low), z = lerp(0.46, 0.5, low);
+        reach(P, 'r', new THREE.Vector3(0.24, y, z)); reach(P, 'l', new THREE.Vector3(-0.24, y, z)); scroll.position.set(0, y, z + 0.03); scroll.rotation.x = lerp(-0.25, -0.5, low);
+        P.body.rotation.x = 0.1 * low; P.body.rotation.y = (1 - low) * 0.05 * Math.sin(t * 5); nod(P, lerp(0.22 + 0.05 * Math.sin(t * 5), -0.02, low));
       }
       if (verdict) { // the gavel: two knocks, then its head points at the one in the dock (the critic, 2026-12-24: an empty hand went up once)
-        const P = ws.rig, c = (t % 2.8) / 2.8, blow = (a) => Math.max(0, 1 - Math.abs(c - a) / 0.055), down = Math.max(blow(0.12), blow(0.28)), point = c > 0.42 ? ease(Math.min(1, (c - 0.42) / 0.1)) * (1 - ease(Math.max(0, (c - 0.9) / 0.1))) : 0;
-        const up = new THREE.Vector3(0.56, 1.62, 0.3).lerp(new THREE.Vector3(0.4, 1.24, 0.5), ease(down)).lerp(new THREE.Vector3(0.42, 1.45, 0.56), point); reach(P, 'r', up); gavel.position.copy(up); reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5));
-        P.body.rotation.x = 0.1 * down + 0.08 * point; gavel.rotation.x = lerp(lerp(-0.35, 1.25, down), 0.9, point);
+        const P = ws.rig, c = (t % 2.8) / 2.8, blow = (a) => Math.max(0, 1 - Math.abs(c - a) / 0.075), down = Math.max(blow(0.12), blow(0.28)), point = c > 0.42 ? ease(Math.min(1, (c - 0.42) / 0.1)) * (1 - ease(Math.max(0, (c - 0.9) / 0.1))) : 0;
+        const up = new THREE.Vector3(0.56, 1.62, 0.3).lerp(new THREE.Vector3(0.42, 1.12, 0.5), ease(down)).lerp(new THREE.Vector3(0.66, 1.4, 0.5), point); reach(P, 'r', up); gavel.position.copy(up); reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5));
+        P.body.rotation.x = 0.1 * down + 0.08 * point; gavel.rotation.x = lerp(lerp(-0.35, 1.5, down), 0.9, point);
       }
       clerk.r.g.rotation.set(-0.95 + 0.06 * Math.sin(t * 7), 0, -0.1 * Math.sin(t * 2)); clerk.l.g.rotation.set(-0.9, 0, 0); nod(clerk, 0.4);
       accused.r.g.rotation.set(-0.2, 0, -0.1); accused.l.g.rotation.set(-0.2, 0, 0.1); nod(accused, verdict ? -0.15 : 0.1 * Math.sin(t * 0.8));

@@ -152,3 +152,18 @@ Stories: sleepyguard 7.40 (6.40), honeyhunt 6.80 (6.40), seastorm 6.70 (6.20), s
 
 Episodes: lance 7.55 (6.20), cannon 7.40 (6.90), linen 7.40 (5.90), pigface 7.30 (6.40), fullplate 7.20 (6.40), greatsword 6.90 (5.60), gatetrap 6.90 (6.10),
 arrowout 6.90 (6.90), crossbow 6.80 (5.60), shield 6.80 (6.40), halberd 6.80 (6.30). Mean 7.1 (6.2).
+
+## Fifth round (2026-12-24): the reworked work scenes and the visits
+
+The gallery now films with the same camera as the video (`orbitPose`): before, the hunter seemed cut by the edge and was not, while the animal was.
+
+Work scenes: executioner:grind 7.25, tanner 7.25, hunter:stag 7.00, guard:shoot 6.75, bard:inn 6.75, ratcatcher:alley 6.75, hunter:boar 6.50, fletcher:shoot 6.25, carpenter:bench 6.25,
+taxcollector:rounds 6.25, judge:verdict 6.00, engineer:site 6.00, stablehand:lunge 5.75, farmer:wheat 5.75, explorer:mule 5.75, prisoner:cell 5.50, cook:stall 5.50, miner:adit 5.25, butcher:stall 5.00,
+judge:hearing 4.75, brewer:inside 4.75, peasant:laundry 4.50, taxcollector:counting 4.25, carpenter:saw 4.25.
+
+Visits: miller+farmer 6.75, tanner 6.50, barber 6.50, astronomer 6.25, cobbler, tailor, adviser, carpenter+woodcutter 6.00, beekeeper 5.75, philosopher 5.50, baker+miller 5.00, merchant 4.75,
+innkeeper+fisherman 4.50, executioner 3.75, crier 3.50, guard+blacksmith 3.50.
+
+Reworked after it, no new score yet: judge (both), brewer:inside, peasant:laundry, taxcollector:counting, carpenter:saw, stablehand:lunge, hunter (both), miner:adit, butcher:stall, cook:stall;
+the guard's post, the crier's board and the inn's barrel stand behind their villager; bright sword blades everywhere; the executioner's axe hangs down while he greets.
+Still weak: farmer:wheat, explorer:mule, prisoner:cell, merchant and philosopher with a visitor.

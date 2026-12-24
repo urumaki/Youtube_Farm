@@ -216,7 +216,7 @@ export const WORK = {
   physicist: ['The physicist rolls a ball down a ramp.', 'Again. And again.'],
   judge: ['The judge reads the law.', 'Order, order!'],
   'judge:hearing': ['The judge hears the case.', 'Silence in the court!'],
-  'judge:verdict': ['The judge brings down the seal.', 'The verdict is in.'],
+  'judge:verdict': ['The judge brings down the gavel.', 'The verdict is in.'],
   'judge:study': ['The judge studies old laws.', 'Big books of law.'],
   'judge:library': ['The judge looks up the law in the library.', 'A book of laws from the top shelf.'],
   bailiff: ['The bailiff keeps order.', 'Mace in hand, eyes open.'],

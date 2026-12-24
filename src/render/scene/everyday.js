@@ -103,7 +103,8 @@ export function buildLaundry({ w, M, hero }) {
   for (const x of [L0, L1]) put(new THREE.Mesh(cylGeo(0.04, 0.05, 1.9, 6), M.woodDark), x, LZ, 0.95);
   const a = ground(L0, LZ), b = ground(L1, LZ);
   a.y += 1.8; b.y += 1.8;
-  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: '#d8cfb8' })));
+  const rope = new THREE.Mesh(cylGeo(0.012, 0.012, a.distanceTo(b), 6), M.clothIvory); // (a line one pixel wide was not seen)
+  rope.position.copy(a).lerp(b, 0.5); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); group.add(rope);
   const sheets = ['#f1ece0', '#b5476b', '#e9e3d2', '#3f6b8a', '#e3b23c'].map((c, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.75).translate(0, -0.37, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.9 }));
     // (a gap in the line between the camera and the one hanging it: owner 2026-12-16, a sheet hung over her face)
@@ -131,7 +132,7 @@ export function buildLaundry({ w, M, hero }) {
     focus,
     cam(u) {
       // from along the bank, the river on one side and the washing line on the other
-      const pos = frame.localToWorld(new THREE.Vector3(4.6 - 1.0 * u, 0, -5.2 + 0.4 * u));
+      const pos = frame.localToWorld(new THREE.Vector3(7.0 - 0.9 * u, 0, -5.8 + 0.6 * u));
       pos.y = Math.max(focus.y + 1.7, heightAt(w, pos.x, pos.z) + 1.6); // above the rising bank
       return { pos, look: focus };
     },
@@ -142,7 +143,7 @@ export function buildLaundry({ w, M, hero }) {
         P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
         if (i < 2) {
           const s = Math.sin(t * 7 + i * 2);
-          P.body.rotation.set(0.75, 0, 0);
+          P.body.rotation.set(0.75 + 0.07 * s, 0, 0);
           P.r.g.rotation.set(-0.7 + 0.25 * s, 0, -0.25); P.l.g.rotation.set(-0.7 - 0.25 * s, 0, 0.25);
         } else {
           const s = Math.sin(t * 1.6);
