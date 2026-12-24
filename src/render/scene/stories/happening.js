@@ -9,10 +9,12 @@ import { camelModel } from '../camel.js';
 import { awningTexture, carpetTexture, silkTexture } from '../textures.js';
 import { nod } from '../work.js';
 import { site, view, smooth, lerp, tufts, meadow, woods, edge, rocks, mountains, plume, mist } from './zoneKit.js';
-import { V, TAU, bump, held, stand, kneel, hold, hand, folded, company, extra, wear, shot, road, barrel, bale, jar, coinMat, chest, mule, campfire } from './happeningKit.js';
+import { V, TAU, bump, held, stand, kneel, hold, hand, folded, company, extra, wear, shot, route, road, barrel, bale, jar, coinMat, chest, mule, campfire } from './happeningKit.js';
 import { buildCamp, buildRaid } from './banditcamp.js';
+import { softCloud } from './soft.js';
 
 const GRASS = ['#5f7f38', '#6f9040', '#4f6f30', '#86984a'], LEAVES = ['#3f6b2a', '#4c7a31', '#5b8a36', '#355d28'];
+const PASS_CUT = 0.34; // the caravan: how long it is seen rolling in
 const CALL = 'Comment !trade\n3 days only';
 const skins = ['#c98f66', '#a56c44', '#d9a67c', '#8a5636']; // (the traders' faces: each his own)
 
@@ -61,12 +63,21 @@ function pedlar(S, i, color) {
 
 function passing(args) {
   const S = site(args, { phase: 0.14, sun: 66, fog: 0.0045, rise: (x, z) => 3 * smooth(-30, -80, z) + 1.1 * smooth(0.8, -4.5, z) });
-  const off = road(S, [[26, 3], [12, -2.2], [4, -4.6], [-4, -9.8], [-13, -18], [-30, -38], [-46, -70]]);
+  const WAY = [[26, 3], [12, -2.2], [4, -4.6], [-4, -9.8], [-13, -18], [-30, -38], [-46, -70]], off = road(S, WAY);
   // the wagons, one behind the other on the road, their covers against the sky
   const covers = ['#c8372d', '#2f64a8', '#e0a526'];
-  [[2.5, -4.2, 1.2, 1.3], [-3.2, -9.5, 0.96, 1.3], [-9.0, -14.6, 0.86, 1.3]].forEach(([x, z, ry, s], k) => {
-    const W = wagon(S.M, S.seed + 7, k, covers[k], { halted: true });
-    W.g.position.set(x, S.ground(x, z), z); W.g.rotation.y = ry; W.g.scale.setScalar(s); S.group.add(W.g);
+  // (the critic, 2026-12-24: a huddle and no road) they roll in first, behind their oxen, and halt where they are seen after
+  const way = new THREE.CatmullRomCurve3(WAY.map(([x, z]) => V(x, 0, z))), LONG = way.getLength(), spot = V(0, 0, 0), ahead = V(0, 0, 0);
+  const wagons = [[2.5, -4.2, 1.2, 1.3], [-3.2, -9.5, 0.96, 1.3], [-9.0, -14.6, 0.86, 1.3]].map(([x, z, ry, s], k) => {
+    const W = wagon(S.M, S.seed + 7, k, covers[k]); W.g.scale.setScalar(s); S.group.add(W.g); W.g.traverse((o) => { o.userData.soft = true; });
+    let rest = 0, best = Infinity; for (let i = 0; i <= 300; i++) { const d = way.getPointAt(i / 300).distanceTo(V(x, 0, z)); if (d < best) { best = d; rest = (i / 300) * LONG; } }
+    return { ...W, x, z, ry, s, rest };
+  });
+  const roll = (left, t) => wagons.forEach((W, k) => { // `left`: metres still to go
+    const q = Math.min(0.999, (W.rest + left) / LONG), h = Math.min(1, left / 2), rock = 0.02 * Math.sin(t * 9 + k * 2) * h;
+    way.getPointAt(q, spot); way.getTangentAt(q, ahead); const yaw = Math.atan2(-ahead.x, -ahead.z), x = lerp(W.x, spot.x, h), z = lerp(W.z, spot.z, h);
+    W.g.position.set(x, S.ground(x, z), z); W.g.rotation.set(rock, W.ry + Math.atan2(Math.sin(yaw - W.ry), Math.cos(yaw - W.ry)) * h, rock * 1.3);
+    for (const w of W.wheels) w.rotation.x = -left / (0.6 * W.s); W.legs.forEach((l, i) => { l.rotation.x = 0.42 * h * Math.sin(left * 2.6 + i * Math.PI * (i % 2 ? 1 : 0.5) + k); });
   });
   // what they have taken down: bales, barrels, crates; a trestle with the small things
   barrel(S, 3.0, 0.5, 0.33); barrel(S, 3.35, -0.35, 0.36); barrel(S, 2.55, -0.45, 0.3);
@@ -91,8 +102,13 @@ function passing(args) {
   const { people, labels } = company(S, args.story, 4, { ups: [2.24, 2.5] }), seller = pedlar(S, 0, '#a8552b'), cook = pedlar(S, 1, '#4f7396'), porter = pedlar(S, 2, '#7a5a86');
   const coin = coinOf(S), thing = jug(S, '#2f6fc0'), deal = { x: -0.1, z: 3.1 };
   const pack = held(S.mesh(new THREE.CapsuleGeometry(0.24, 0.42, 5, 12).rotateZ(Math.PI / 2), S.tone('#c9b07a')));
+  // the roll of silk, let fall over the trestle's back for all to see; dust behind the wheels
+  const silk = new THREE.PlaneGeometry(1.9, 1, 24, 20), sq = silk.attributes.position, sp = sq.array.slice(), cloth = S.mesh(silk, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, side: THREE.DoubleSide, map: typeof document === 'undefined' ? null : silkTexture(['#c0265a', '#8a1540', '#ffd35a', '#fff0c0']) })); held(cloth);
+  const dust = softCloud(S.group, 30, '#cdb58c', 0.5), CUT = PASS_CUT;
   S.onFrame((t, u) => {
-    bargain(S, people[0], seller, deal, coin, thing, u);
+    const left = 11 * (1 - smooth(0, 1, Math.min(1, u / (CUT * 1.04)))) , v2 = Math.max(0, (u - CUT) / (1 - CUT)); roll(left, t);
+    for (let i = 0; i < 30; i++) { const W = wagons[i % 3], w = (t * 0.9 + i / 30) % 1, side = i % 2 ? 1 : -1; dust.put(i, V(side * 0.9, 0.15 + 0.7 * w, -1.4 - 1.6 * w).applyQuaternion(W.g.quaternion).add(W.g.position), 0.25 + 0.6 * w, Math.min(1, left / 2) * (1 - w)); } dust.end();
+    bargain(S, people[0], seller, deal, coin, thing, 0.12 + 0.88 * v2);
     const [, a, b, c] = people;
     stand(S, a, -1.45, 2.15, 1.15, { bend: 0.1 + 0.04 * Math.sin(t * 1.3) }); folded(a); nod(a, 0.1);
     stand(S, b, 1.25, 2.15, -0.95); // points at the jars on the trestle
@@ -100,10 +116,21 @@ function passing(args) {
     stand(S, c, 1.95, 3.1, -1.75, { bend: 0.05 }); hand(c, 'r', 0.3, 1.0, 0.3, bump(0.5, 0.9, u)); nod(c, -0.04);
     if (people[4]) stand(S, people[4], 2.2, 3.9, -2.2);
     kneel(S, cook, -3.5, -3.7, -2.3); hand(cook, 'r', 0.12 + 0.06 * Math.sin(t * 3), 1.02, 0.5 + 0.05 * Math.cos(t * 3)); // stirs
-    stand(S, porter, 0.15, -1.7, 0.1, { bend: -0.06 }); // brings a pack from the wagon
-    const p = V(0.15, S.ground(0.15, -1.7) + 1.16, -1.32); hold(S, porter, 'r', p.clone().add(V(0.28, -0.1, 0))); hold(S, porter, 'l', p.clone().add(V(-0.28, -0.1, 0))); pack.position.copy(p);
+    pack.visible = cloth.visible = u >= CUT;
+    if (u < CUT) { // he walks by the first ox and hails the viewer
+      walkIn.run(porter, u * 9, { bend: 0.03 }); hand(porter, 'r', 0.42, 1.85 + 0.1 * Math.sin(t * 9), 0.2); nod(porter, -0.05);
+    } else { // the roll high over his head: it falls open, and he shakes it so that it runs in waves
+      const open = smooth(0.1, 0.3, v2), y0 = S.ground(0.1, 0.35), h = y0 + lerp(1.3, 2.1, smooth(0.0, 0.1, v2)), len = 0.12 + 1.1 * open;
+      stand(S, porter, 0.1, 0.35, 0, { bend: -0.05 }); const k = 0.05 * Math.sin(t * 7) * open; hold(S, porter, 'r', V(0.62, h + k, 0.62)); hold(S, porter, 'l', V(-0.42, h - k, 0.62));
+      pack.position.set(0.1, h - len, 0.72 + 0.1 * open); pack.scale.set(1.5, 0.7 - 0.45 * open, 0.7 - 0.45 * open); pack.rotation.x = open * 9;
+      for (let i = 0; i < sq.count; i++) { const a = sp[i * 3], d = 0.5 - sp[i * 3 + 1]; sq.setXYZ(i, 0.1 + a, h - d * len + k * 2 * (a / 0.95) * (1 - d), 0.68 + 0.09 * d * Math.sin(d * 7 - t * 7 + a * 1.5) * open + 0.04 * Math.sin(a * 9) * d); } sq.needsUpdate = true; silk.computeVertexNormals();
+      const wow = smooth(0.2, 0.3, v2) * (1 - smooth(0.5, 0.6, v2)); // hands up at the sight of it
+      for (const [P, i] of [[a, 0], [b, 1], [c, 2]]) if (P && wow > 0) { hand(P, 'r', 0.3, lerp(1.0, 1.75 + 0.06 * Math.sin(t * 8 + i), wow), 0.35); hand(P, 'l', -0.3, lerp(1.0, 1.75 - 0.06 * Math.sin(t * 8 + i), wow), 0.35); nod(P, -0.15 * wow); }
+    }
   });
-  return shot(S, S.done(), { cast: people, labels, extras: [seller, cook, porter], banner: CALL, focus: [0, 2, -2], cam: view(S, [1.9, 2.3, 11.2], [1.2, 2.25, 10.2], [-0.15, 2.5, -2], [-0.15, 2.55, -2], 54) });
+  const walkIn = route(S, [[-1.2, -4.4], [2.2, -2.6], [6.2, -1.0]], 9 * PASS_CUT * 1.04);
+  const roadside = view(S, [8.6, 1.9, 2.6], [7.4, 1.8, 2.0], [-1.0, 1.9, -5.5], [0.6, 1.8, -4.2], 54), deals = view(S, [1.75, 2.25, 11.1], [1.4, 2.2, 10.7], [-0.1, 1.95, -1], [-0.1, 1.95, -1], 54);
+  return shot(S, S.done(), { cast: people, labels, extras: [seller, cook, porter], banner: CALL, focus: [0, 2, -2], cuts: [PASS_CUT], cam: (u) => (u < PASS_CUT ? roadside(u / PASS_CUT) : deals((u - PASS_CUT) / (1 - PASS_CUT))) });
 }
 
 // ------------------------------------------------------------------ the traders from far away

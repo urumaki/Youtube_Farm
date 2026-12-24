@@ -205,7 +205,7 @@ for (const id of Object.keys(SHOTS)) {
       const last = new Map();
       let before = null;
       for (let k = 0; k <= 54; k++) {
-        const u = k / 54, at = u.toFixed(2);
+        const u = k / 54, at = u.toFixed(2), cut = (st.cuts || []).some((x) => x > u - 1 / 54 - 1e-9 && x <= u + 1e-9); // (a hard cut to another picture)
         st.update(20 + T * u, 20, 20 + T);
         st.group.updateMatrixWorld(true);
         st.group.traverse((o) => { for (const v of o.matrixWorld.elements) assert.ok(Number.isFinite(v), `${o.name || o.type} at ${at}`); });
@@ -217,7 +217,7 @@ for (const id of Object.keys(SHOTS)) {
           assert.ok(y > 0.6, `${who} is down (${y.toFixed(2)})`);
           for (const Q of people) if (Q !== P) { const q = set.toLocal(Q.root.getWorldPosition(V(0, 0, 0))); assert.ok(Math.hypot(here.x - q.x, here.z - q.z) > 0.6, `${who} in ${people.indexOf(Q)} (${here.x.toFixed(1)}, ${here.z.toFixed(1)})`); }
           const was = last.get(P);
-          if (was) assert.ok(Math.hypot(here.x - was.x, here.z - was.z) < 1.1, `${who} jumps`);
+          if (was && !cut) assert.ok(Math.hypot(here.x - was.x, here.z - was.z) < 1.1, `${who} jumps`);
           last.set(P, here);
           if (k % 3 === 0) for (const h of [0.75, 1.1]) for (let a = 0; a < 8; a++) {
             const d = V(Math.cos((a * Math.PI) / 4), 0, Math.sin((a * Math.PI) / 4)).transformDirection(st.group.matrixWorld);
@@ -227,7 +227,7 @@ for (const id of Object.keys(SHOTS)) {
         });
         const c = st.cam(u), p = set.toLocal(c.pos);
         assert.ok(p.y > set.ground(p.x, p.z) + 0.8 && c.pos.y > heightAt(w, c.pos.x, c.pos.z) + 0.6, `the camera at ${at}`);
-        if (before && !(st.cuts || []).some((x) => x > u - 1 / 54 - 1e-9 && x <= u + 1e-9)) assert.ok(before.distanceTo(c.pos) < 0.6, `the camera jumps at ${at}`);
+        if (before && !cut) assert.ok(before.distanceTo(c.pos) < 0.6, `the camera jumps at ${at}`);
         before = c.pos.clone();
         for (const P of people) assert.ok(P.root.getWorldPosition(V(0, 0, 0)).setY(c.pos.y).distanceTo(c.pos) > 1.2, `somebody at the camera at ${at}`);
         for (let a = 0; a < 14; a++) {

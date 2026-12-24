@@ -16,7 +16,7 @@ import { appleHome } from '../../../sim/stories.js';
 import { person, stride, legPose, castTag, ease, clamp01, flicker, castPerson } from './common.js';
 import { rand01 } from '../../../sim/prng.js';
 
-const KNEEL_Z = -6.7, KING = new THREE.Vector3(0, 0.6, -8.15), DOOR_Z = 10.6;
+const KNEEL_Z = -6.7, KING = new THREE.Vector3(0, 0.6, -8.15);
 const ROW_Z = -6.3; // where the pardoned stand, facing the throne
 const CHEST = new THREE.Vector3(1.9, 0.6, -8.4); // on the dais, at the King's left hand
 
@@ -81,16 +81,19 @@ export function buildPardon(args) {
       group.add(h);
       return h;
     });
-    const READ = 0.34, SHAKE = 0.46, TEAR = 0.52, POINT = 0.58, RUN = 0.64;
+    const READ = 0.34, SHAKE = 0.46, TEAR = 0.52, POINT = 0.58, RUN = 0.62, FALL = 0.78, OUT_Z = 6.2;
+    /** Where the liar is: running, then flat on his belly along the carpet, up again and out. */
+    const runZ = (u) => { const a = clamp01((u - RUN) / (FALL - RUN)), b = clamp01((u - FALL) / 0.07), c = clamp01((u - FALL - 0.12) / (1 - FALL - 0.12)); return KNEEL_Z + 5.6 * a + 1.6 * (1 - (1 - b) ** 2) + (OUT_Z - KNEEL_Z - 7.2) * c; };
     return {
       group, labels, interior: true,
       banner: 'The informant lied!',
       focus: toWorld(new THREE.Vector3(0, 1.5, -7.2)),
       cam(u) {
-        const k = ease(u);
-        // beside the carpet toward the dais, then turning to watch him run for the door
-        const run = ease(clamp01((u - RUN) / 0.3));
-        return { pos: toWorld(new THREE.Vector3(1.3 - 0.3 * k, 3.6, -1.2 - 1.4 * k + 2.2 * run)), look: toWorld(new THREE.Vector3(-0.1 * run, 1.3, -7.4 + 9.5 * run)), fov: 60 };
+        // (the critic, 2026-12-24: a back, then an empty carpet) from the dais on the liar's face; round to the King who tears
+        // the scroll; then before the liar as he runs, the King pointing behind him, the hall on both sides
+        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(1.45 - 0.2 * k, 2.25 - 0.2 * k, -8.9 + 0.25 * k)), look: toWorld(new THREE.Vector3(0, 0.85, KNEEL_Z + 0.2)), fov: 56 }; }
+        if (u < RUN - 0.03) { const k = ease((u - READ) / (RUN - 0.03 - READ)); return { pos: toWorld(new THREE.Vector3(1.15 - 0.2 * k, 2.3, -3.4 - 0.9 * k)), look: toWorld(new THREE.Vector3(0, 1.55, -7.8)), fov: 56 }; }
+        const z = runZ(u); return { pos: toWorld(new THREE.Vector3(0.75, 1.9, Math.min(9.6, Math.max(-2.6, z + 4.2)))), look: toWorld(new THREE.Vector3(0.05, 1.05, z - 0.6)), fov: 58 };
       },
       update(t, t0, t1) {
         const on = setOn(t, t0, t1);
@@ -118,25 +121,27 @@ export function buildPardon(args) {
         }
         // the informant: kneeling, up with a start once the scroll is torn, then off down the carpet at a scurry, past the
         // camera and out of the door
-        const rise = clamp01((u - POINT) / 0.05), run = clamp01((u - RUN) / 0.34);
+        const rise = clamp01((u - POINT) / 0.05), run = clamp01((u - RUN) / 0.34), fall = ease(clamp01((u - FALL + 0.015) / 0.035)) * (1 - ease(clamp01((u - FALL - 0.08) / 0.045)));
         const kneel = 1 - rise;
-        const z = KNEEL_Z + (DOOR_Z - KNEEL_Z) * run;
-        I.root.position.set(0.15 * Math.sin(run * 14), -0.45 * kneel, z);
+        const z = runZ(u), gulp = u < READ ? Math.sin(t * 2.4) : 0;
+        I.root.position.set(0.15 * Math.sin(run * 14), -0.45 * kneel + 0.16 * fall, z); I.root.rotation.x = 1.45 * fall;
         I.root.rotation.y = rise < 0.5 ? Math.PI : 0; // to the throne, then round to the door
-        if (run > 0) { stride(I, (t - t0) * 11, 0.55); I.body.rotation.x = 0.35; I.r.g.rotation.set(-0.4 + 0.5 * Math.sin(t * 22), 0, -0.4); I.l.g.rotation.set(-0.4 - 0.5 * Math.sin(t * 22), 0, 0.4); }
+        if (run > 0) { stride(I, (t - t0) * 15, 0.75 * (1 - fall)); I.body.rotation.x = 0.3 * (1 - fall); const w = 0.35 * Math.sin(t * 24); I.r.g.rotation.set(-2.7 + w, 0, -0.35); I.l.g.rotation.set(-2.7 - w, 0, 0.35); }
         else {
           legPose(I, 0, -1.9 * kneel, 1.9 * kneel); legPose(I, 1, 1.05 * kneel, 0.52 * kneel);
           I.body.rotation.x = 0.25 * kneel + (torn ? -0.25 : 0); // he flinches back at the tear
-          I.r.g.rotation.set(torn ? -2.6 : -0.2, 0, -0.2); I.l.g.rotation.set(torn ? -2.6 : -0.2, 0, 0.2); // hands up: caught!
+          I.body.rotation.y = 0.55 * gulp; I.r.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? -0.2 : -0.5 - 0.05 * Math.sin(t * 26)); I.l.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? 0.2 : 0.5 + 0.05 * Math.sin(t * 26)); // the hands wrung, the eyes to one side and the other; then hands up: caught!
         }
-        I.root.visible = run < 0.98;
+        I.root.visible = true;
         iTag.sub = torn ? 'He lied to the King!' : 'He told the King...';
-        iTag.hidden = run > 0.9;
+        iTag.hidden = fall > 0.1;
         // the hall: the pardoned (whose names he had wrongly reported) look at each other, then point at him as he runs
         for (const { P, i, hero } of crowd) {
           const ph = t * 7 + i;
-          if (u > RUN) { P.r.g.rotation.set(-1.4 + 0.15 * Math.sin(ph), 0, 0); P.l.g.rotation.set(hero ? -2.6 + 0.2 * Math.sin(ph) : -0.2, 0, 0.2); }
-          else if (torn) { P.r.g.rotation.set(-0.8, 0, -0.5); P.l.g.rotation.set(-0.8, 0, 0.5); } // a gasp: hands to the face
+          if (u > RUN) { const d = I.root.position.clone().sub(P.root.position), side = Math.sign(P.root.position.x); P.root.rotation.y = Math.atan2(d.x, d.z); P.r.g.rotation.set(-1.45 + 0.12 * Math.sin(ph), 0, 0); P.l.g.rotation.set(hero ? -2.6 + 0.2 * Math.sin(ph) : -0.6 - 0.3 * Math.sin(ph * 2), 0, 0.2); P.root.position.x = side * 2.0; P.root.position.y = 0.12 * Math.abs(Math.sin(ph * 1.2)); }
+          else { const side = Math.sign(P.root.position.x); P.root.rotation.y = -side * Math.PI / 2 + side * 0.35; P.root.position.y = 0; }
+          if (u > RUN) continue;
+          if (torn) { P.r.g.rotation.set(-0.8, 0, -0.5); P.l.g.rotation.set(-0.8, 0, 0.5); } // a gasp: hands to the face
           else { P.r.g.rotation.set(-0.15, 0, -0.2); P.l.g.rotation.set(-0.15, 0, 0.2); }
         }
         guards.forEach((P) => P.r.g.rotation.set(-0.35, 0, 0));
