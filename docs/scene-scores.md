@@ -201,8 +201,11 @@ shield 6.40: no blow ever landed on the shield, the bowl missed the nose, the ax
 halberd 6.40: the rider went up instead of back when pulled, no apple was ever hooked, the blade was through the log before it split, the hat gone before "my hat", farmers in a clump; reworked after it.
 
 ## Ninth round (2026-12-24): the draft stories as finished videos, the second time
-Owner 2026-12-24: every scene of the kingdom is to reach 8.00 at least, with no serious fault left; no more stop at 80% of the weekly limit.
+Owner 2026-12-24: every scene of the kingdom is to reach 8.00 at least, with no serious fault left; the work stops at 90% of the weekly limit.
 siege 6.40 (6.20 before): the ram's head behind its carrier, the guards still at each blow, the ram like a cannon; reworked after it.
 sleepyguard 6.60 (7.10 before): dim and still for four seconds, a spear in the air behind the sergeant, the bucket gone, no gate to be seen; reworked after it.
 seastorm 6.90 (7.00 before): no stroke of the oar to be seen, the lost oar stays by the boat, the pier cut by the edge, no arrival; reworked after it.
 fire (seen by the owner): flat flames on the wall, no smoke, the water a few dots on the plaster, the house as new afterwards; reworked, not scored yet.
+armsschool 6.40 (7.30 before): the "ouch" does not read, tags over the wrong bodies in the push-ups, a column instead of "Spread out!", one floats without hands on the ground.
+appletheft 6.30 (6.70 before): the hood like a ball, a jug on a head that nothing explains, the diver in the chest like a box, no twist at the end, the narrator speaks of the day over the scene.
+bandits, banditcamp:raid (looked at by Claude): two lines that stood and looked at each other; now they fight (`stories/fight.js`), not scored yet.

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { boxGeo, cylGeo } from '../kit.js';
 import { nod, toolGeo } from '../work.js';
 import { site, view, smooth, lerp, tufts, meadow, woods, edge, rocks, plume, mist } from './zoneKit.js';
+import { bareBack, blow, metAt, sparks, stance } from './fight.js';
 import { V, TAU, bump, held, stand, kneel, sit, hold, hand, company, extra, wear, shot, route, barrel, bale, chest, coinMat, campfire, bush } from './happeningKit.js';
 
 const DARK = ['#2c4a2c', '#2f4f30', '#264028', '#33502e'];
@@ -56,7 +57,8 @@ function arm(S, P, kind) {
   else t.traverse((o) => { if (o.isMesh && o.material === S.M.iron) { o.material = S.mat(S.tone('#cdd6de', { metalness: 0.35, roughness: 0.3, emissive: '#5c666e', emissiveIntensity: 0.6 })); o.scale.set(1.5, 1, 1); } }); // (bright steel and a broader blade: the kit's dark iron was a black stick at dusk)
   t.position.z = -0.1; // (made a little before the fist: through it)
   g.add(t); P.r.hand.add(g);
-  return (x, y, z) => { P.root.updateWorldMatrix(true, true); P.r.hand.getWorldQuaternion(q).invert(); g.quaternion.copy(q).multiply(P.root.getWorldQuaternion(p)).multiply(q.setFromUnitVectors(up, V(x, y, z).normalize())); };
+  const aim = (x, y, z) => { P.root.updateWorldMatrix(true, true); P.r.hand.getWorldQuaternion(q).invert(); g.quaternion.copy(q).multiply(P.root.getWorldQuaternion(p)).multiply(q.setFromUnitVectors(up, V(x, y, z).normalize())); };
+  aim.g = g; return aim;
 }
 
 /** The clearing: the trees round it, the road's edge, the rise the villagers come over. `state`: 'on' (they are here), 'gone' (cold and empty). */
@@ -128,15 +130,15 @@ export function buildCamp(args) {
 // ------------------------------------------------------------------ its end
 export function buildRaid(args) {
   const { won, loot = 25 } = args.story, S = clearing(args, { state: won ? 'on' : 'gone', phase: won ? 0.52 : 0.3, fog: won ? 0.008 : 0.012 });
-  if (won) evening(S);
+  if (won) { evening(S); const l = new THREE.PointLight('#ffd9a8', 17, 16, 1.4); l.position.copy(V(0.6, S.ground(0, 3) + 3.6, 3.4)); S.group.add(l); } // (and light on those who fight in front)
   const T = 9, { people, labels } = company(S, args.story, 5, { job: 'guard', ups: won ? [3.2, 2.52, 2.86, 2.86, 2.52, 3.2] : [2.72, 2.3, 2.95, 2.95, 2.24, 2.2] });
   const blades = people.map((P, i) => arm(S, P, ['guard', 'knight', 'cavalier', 'warrior'].includes(args.story.cast?.[i]?.job ?? 'guard') ? 'sword' : 'club'));
   const B = won ? Array.from({ length: 5 }, (_, i) => bandit(S, i)) : [];
   // where each comes from, the way round the chests (or into the empty camp), where he stands at last and which way he looks
   const WAYS = won
-    ? [[[-0.9, 3.6], [-2.25, -1.4], [-2.25, -3.6], [-0.42, -4.8]], [[0.95, 3.9], [2.35, -1.4], [2.35, -3.6], [0.42, -4.8]], [[-2.0, 4.5], [-2.95, -1.2], [-2.7, -3.8], [-1.22, -4.6]], [[2.05, 4.8], [3.05, -1.0], [2.75, -3.8], [1.25, -4.6]], [[-0.15, 5.0], [-1.5, 1.2], [-2.4, -0.8], [-1.95, -3.95]], [[1.0, 5.6], [1.9, 1.4], [2.5, -0.8], [1.98, -3.95]]]
+    ? [[[-0.9, 3.6], [-2.25, -1.4], [-2.25, -3.6], [-1.95, -3.95]], [[0.95, 3.9], [2.35, -1.4], [2.35, -3.6], [1.98, -3.95]], [[-2.0, 4.5], [-2.95, -1.2], [-2.7, -3.8], [-1.22, -4.6]], [[2.05, 4.8], [3.05, -1.0], [2.75, -3.8], [0.42, -4.8]], [[-3.1, 4.9], [-3.2, 2.2], [-3.1, -0.8], [-2.7, -3.9], [-0.42, -4.8]], [[1.0, 5.6], [1.9, 1.4], [2.9, -0.8], [2.4, -3.7], [1.25, -4.6]]]
     : [[[-0.35, 3.6], [-0.35, 0.5], [-0.1, -2.9]], [[0.9, 3.9], [1.0, 0.4], [1.2, -3.3]], [[-1.55, 4.4], [-2.35, 0.4], [-2.35, -3.9]], [[2.1, 4.8], [2.5, 0.2], [2.4, -4.5]], [[-0.45, 5.2], [-0.95, 2.0], [-0.85, -1.5]], [[1.1, 5.7], [1.6, 1.8], [1.85, -1.8]]];
-  const DUR = won ? [3.7, 3.9, 4.1, 4.3, 4.35, 4.5] : [3.2, 3.4, 3.6, 3.9, 3.4, 3.7];
+  const DUR = won ? [3.7, 3.9, 4.1, 4.3, 3.7, 4.5] : [3.2, 3.4, 3.6, 3.9, 3.4, 3.7];
   const runs = people.map((_, i) => route(S, WAYS[i], DUR[i]));
   // the bandits: where they sit or stand, then off round the tents into the trees
   const SEATS = [[-2.12, -6.4], [1.66, -6.75], [0.75, -8.0], [-0.05, -4.6], [3.0, -3.9]];
@@ -145,9 +147,29 @@ export function buildRaid(args) {
   // what they let fall: a tankard, a sack, a club
   const drops = !won ? [] : [[0, 'tankard', 1], [3, 'sack', 1], [4, 'sack', 1]].map(([i, kind]) => { const g = new THREE.Group(); g.add(toolGeo(kind, S.M)); S.group.add(g); held(g); return { i, g, kind }; });
   const DONE = 0.52, UP = 0.6;
+  // (the critic, 2026-12-24: nobody fought) the first three guards each meet a bandit before the chests and trade blows, until the bandits have enough
+  const FIGHT = 1.35, BREAK = 3.75, LATER = [0.5, 0.1, 0.2], AT = [[-0.62, 0.7], [0.85, -0.75], [-0.75, -1.9]], duels = won ? Math.min(3, people.length) : 0, clubs = B.map((P) => arm(S, P, 'club')), flash = won ? sparks(S.group, 3) : null;
+  people.forEach(bareBack);
+  const rush = AT.map(([x, z], i) => route(S, [WAYS[i][0], [x - 0.76, z]], FIGHT + 0.1)), charge = AT.map(([x, z], i) => won && route(S, [[[-2.3, -4.9], [2.1, -5.6], [1.9, -7.2]][i], [[-2.0, -1.6], [2.2, -2.6], [1.95, -4.6]][i], [x + 0.76, z]], FIGHT)), away = AT.map(([x, z], i) => won && route(S, [[x + 0.76, z], ...[[[-2.7, -1.2], [-3.3, -4.4]], [[3.2, -2.2], [4.95, -5.3]], [[2.5, -2.2], [4.8, -5.2]]][i], ...OFF[[0, 4, 1][i]].slice(-3)], 6.5, { stop: false, amp: 0.95 })), after = AT.map(([x, z], i) => won && route(S, [[x - 0.76, z], ...[[[-2.0, -1.2]], [[1.9, -1.9]], [[-2.3, -3.1]]][i], WAYS[i].at(-1)], 1.45));
+  const duel = (t, s) => {
+    for (let i = 0; i < duels; i++) {
+      const G = people[i], K = B[i], x = (s - FIGHT) / 0.92 + i * 0.41, n = Math.floor(x), f2 = x - n, mine = n % 2 === 0; let age = -1;
+      if (s < FIGHT) { rush[i].run(G, s + 0.05); hand(G, 'r', 0.42, 1.5, 0.24); blades[i](0.1, 1, 0.4); charge[i].run(K, s); hand(K, 'r', 0.42, 1.55, 0.2); clubs[i](0.1, 1, 0.3); }
+      else if (s < BREAK + LATER[i]) {
+        const [cx, cz] = AT[i], hit = metAt(f2), push = hit >= 0 ? 0.15 * Math.sin(Math.min(1, hit / 0.4) * Math.PI) : 0;
+        stand(S, G, cx - 0.76 - (mine ? 0 : push), cz, Math.PI / 2); stand(S, K, cx + 0.76 + (mine ? push : 0), cz, -Math.PI / 2); stance(G, mine ? 0 : push * 5, t); stance(K, mine ? push * 5 : 0, t + 1);
+        if (mine) blow(G, K, blades[i], clubs[i], f2, n); else blow(K, G, clubs[i], blades[i], f2, n); age = hit >= 0 ? hit * 0.92 : -1;
+      }
+      flash.burst(i, V(AT[i][0], S.ground(...AT[i]) + 1.42, AT[i][1]), age);
+    }
+    flash.end();
+  };
   S.onFrame((t, u) => {
     const s = u * T;
+    if (won) { for (let i = 0; i < duels; i++) for (const P of [people[i], B[i]]) P.body.rotation.set(0, 0, 0); duel(t, s); }
     people.forEach((P, i) => {
+      if (i < duels && s < BREAK + LATER[i]) return;
+      if (i < duels && s < BREAK + LATER[i] + 1.45) { after[i].run(P, s - BREAK - LATER[i]); hand(P, 'r', 0.42, 1.5 + 0.07 * Math.sin(s * 9 + i), 0.24); blades[i](0.1, 1, 0.3); return; }
       const R = runs[i], there = smooth(R.T - 0.1, R.T + 0.55, s), [ex, ez] = R.end;
       const yaw = R.run(P, s + 0.35), on = (f, g) => { // (they are already running when the shot begins)
         if (s + 0.35 < R.T) hand(P, 'r', 0.42, 1.5 + 0.07 * Math.sin(s * 9 + i), 0.24); else { stand(S, P, ex, ez, f(yaw)); g(); }
@@ -162,6 +184,7 @@ export function buildRaid(args) {
       else LOOKS[i](P, on, toward, t, u);
     });
     B.forEach((P, i) => {
+      if (i < duels) { const g = s - BREAK - LATER[i]; if (g >= 0) { away[i].run(P, g, { bend: 0.2 }); const a = Math.sin(s * 11 + i); hand(P, 'r', 0.46, 1.6 + 0.16 * a, 0.2); hand(P, 'l', -0.46, 1.6 - 0.16 * a, 0.2); clubs[i](0, 1, 0); clubs[i].g.visible = false; } else clubs[i].g.visible = true; P.root.visible = P.root.position.z > -31; return; }
       const go = GO[i], [x, z] = SEATS[i], f = smooth(0.1, go, s);
       if (s < go) { // the first moment: the hands go up in fright
         const yaw = YAW[i];
@@ -191,7 +214,7 @@ export function buildRaid(args) {
   const END = won ? `+${loot} gold\nto all who fought` : 'They got away!';
   return shot(S, S.done({ out: OUT }), {
     cast: people, labels, extras: B, bandits: B, call: true, banner: '', bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) > UP ? END : ''), focus: [0, 2, -5],
-    cam: won ? view(S, [0.9, 2.5, 10.4], [0.35, 2.5, 4.6], [0, 1.4, -4], [0.05, 2.15, -4]) : view(S, [0.9, 2.6, 10.4], [0.3, 3.0, 6.0], [0, 1.4, -4], [0.0, 1.65, -4]),
+    cam: won ? view(S, [0.7, 2.3, 7.2], [0.35, 2.5, 4.4], [0, 1.15, -1.6], [0.05, 1.9, -4]) : view(S, [0.9, 2.6, 10.4], [0.3, 3.0, 6.0], [0, 1.4, -4], [0.0, 1.65, -4]),
   });
 }
 
