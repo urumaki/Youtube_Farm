@@ -18,7 +18,7 @@ import { TRIAL_SENTENCES } from '../../sim/stories.js';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod, toolGeo, buildWorkScene } from './work.js';
 import { reach } from './stories/masterpiece.js';
-import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
+import { person, stride, legPose, castTag, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 import { chicken, goat } from './stories/quarrel.js';
 import { folded } from './stories/happeningKit.js';
 
@@ -37,7 +37,7 @@ const span = (u, a, b) => clamp01((u - a) / (b - a));
 const lerp = THREE.MathUtils.lerp;
 
 /** The room, its lights and its people's places. `toWorld(x, y, z)`: a room point in the world. */
-function courtroom(M) {
+function courtroom(M, { dock = true } = {}) {
   const group = new THREE.Group();
   group.position.copy(COURT_AT);
   group.visible = false;
@@ -75,10 +75,12 @@ function courtroom(M) {
   b.add('woodDark', boxGeo(1.2, 1.05, 0.05), WITNESS[0], 0.82, WITNESS[2] + 0.58);
   for (const s of [-1, 1]) b.add('woodDark', boxGeo(0.05, 1.05, 1.2), WITNESS[0] + s * 0.58, 0.82, WITNESS[2]);
   // the dock: a wooden pen open at the back
+  if (dock) {
   b.add('wood', boxGeo(1.5, 0.1, 1.1), DOCK[0], 0.05, DOCK[2]);
   b.add('woodDark', boxGeo(1.5, 1.0, 0.07), DOCK[0], 0.6, DOCK[2] - 0.55);
   b.add('wood', boxGeo(1.6, 0.08, 0.12), DOCK[0], 1.12, DOCK[2] - 0.55);
   for (const s of [-1, 1]) { b.add('woodDark', boxGeo(0.07, 1.0, 1.1), DOCK[0] + s * 0.75, 0.6, DOCK[2]); b.add('wood', boxGeo(0.12, 0.08, 1.15), DOCK[0] + s * 0.75, 1.12, DOCK[2]); }
+  }
   // the public benches, a seat and a back each
   for (const z of [2.6, 3.8, 5.0]) for (const s of [-1, 1]) {
     b.add('wood', boxGeo(3.0, 0.07, 0.42), s * 1.85, 0.44, z);
@@ -101,6 +103,7 @@ function courtroom(M) {
   const light = (color, i, d, x, y, z) => { const l = new THREE.PointLight(color, 0, d, 1.4); l.position.set(x, y, z); l.visible = false; l.userData.i = i; group.add(l); lights.push(l); return l; };
   light('#dfe6ee', 11, 13, -3.6, 3.6, 0.5); light('#dfe6ee', 11, 13, 3.6, 3.6, 0.5); light('#dfe6ee', 8, 12, 0, 3.8, 4.5); light('#ffe6c4', 9, 9, 1.6, 3.6, -1.2);
   light('#ffd9a8', 7, 11, 0, 5.4, 0.8); // (owner 2026-11-14: nearer the bench it burnt the Judge's face white)
+  light('#ffe9cf', 9, 2.7, 0.5, 2.3, -0.75); // (2026-12-24: on the one in the dock, seen from the bench)
   const flames = [-1.9, 1.9].map((x) => add(new THREE.ConeGeometry(0.035, 0.1, 6).translate(0, 0.05, 0), flameMaterial('#ffb347'), x, 1.76, -3.2));
   return {
     group, toWorld,
@@ -219,6 +222,33 @@ export function buildCourtJob({ variant, M, seed, id }) {
 }
 
 // ===== the trial =====
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const hands = (P, r, l) => { P.root.updateWorldMatrix(true, true); if (r) reach(P, 'r', r); if (l) reach(P, 'l', l); };
+/** The Judge's gavel and its block on the bench; `pose(J, k)`: 0 up by his ear, 1 on the block. */
+function gavelOf(M, R, J) {
+  const g = new THREE.Group(), add = (geo, mat, p) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; p.add(m); return m; };
+  add(cylGeo(0.022, 0.026, 0.4, 10).translate(0, 0.16, 0), M.wood, g); add(cylGeo(0.085, 0.085, 0.24, 18).rotateX(Math.PI / 2).translate(0, 0.38, 0), M.wood, g); for (const s of [-1, 1]) add(cylGeo(0.09, 0.09, 0.03, 18).rotateX(Math.PI / 2).translate(0, 0.38, s * 0.09), M.gold, g);
+  J.root.add(g);
+  add(cylGeo(0.14, 0.16, 0.08, 20), M.wood, R.group).position.set(0.4, 1.535, JUDGE[2] + 0.86);
+  return { g, pose(k) { const h = V(0.42, 1.72, 0.12).lerp(V(0.4, 1.12, 0.44), k); g.position.copy(h); g.rotation.x = lerp(-0.4, 1.5, k); hands(J, h, null); J.body.rotation.x = 0.16 * k; } };
+}
+/** How far down the gavel is (0..1) at time `t`, for blows at `times` (seconds). */
+const blow = (t, times) => Math.max(0, ...times.map((b) => (t < b ? span(t, b - 0.12, b) ** 2 : 1 - ease(span(t, b + 0.1, b + 0.3)))));
+/** What the one found guilty does down the aisle, by sentence: { update(A, t, step) }. */
+function penance(M, A, sentence) {
+  const g = new THREE.Group(), add = (geo, mat, x, y, z, p = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; }; A.root.add(g);
+  if (sentence === 'water') {
+    const blue = new THREE.MeshStandardMaterial({ color: '#7fb6d6', roughness: 0.2 }), drops = Array.from({ length: 16 }, () => add(new THREE.SphereGeometry(0.035, 10, 8), blue, 0, -5, 0)), pails = [-1, 1].map((q) => { const p = new THREE.Group(); p.position.set(q * 0.6, 1.44, 0); g.add(p); add(cylGeo(0.012, 0.012, 0.5, 6), M.iron, 0, -0.25, 0, p); add(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 18, 1, true), M.wood, 0, -0.66, 0, p).material = Object.assign(M.wood.clone(), { side: THREE.DoubleSide }); add(cylGeo(0.185, 0.185, 0.02, 18), blue, 0, -0.52, 0, p); for (const y of [-0.55, -0.76]) add(new THREE.TorusGeometry(y > -0.6 ? 0.195 : 0.17, 0.014, 6, 22).rotateX(Math.PI / 2), M.iron, 0, y, 0, p); return p; });
+    add(cylGeo(0.04, 0.04, 1.32, 10).rotateZ(Math.PI / 2), M.woodDark, 0, 1.46, 0);
+    return (t, w) => { g.rotation.z = 0.09 * Math.sin(w * 0.5); pails.forEach((p, i) => { p.rotation.set(0.2 * Math.sin(w + i), 0, 0.22 * Math.sin(w * 0.5 + i) - g.rotation.z); }); drops.forEach((d, i) => { const q = (t * 1.6 + i * 0.37) % 1, z = i % 2 ? 1 : -1; d.position.set(z * (0.6 + 0.32 * q * (1 + (i % 3))/2), 0.95 + 0.9 * q - 2.0 * q * q, 0.2 * Math.sin(i * 2.4)); }); hands(A, V(0.42, 1.5, 0.06), V(-0.42, 1.5, 0.06)); A.body.rotation.x = 0.14; };
+  }
+  if (sentence === 'sweep') { const br = toolGeo('broom', M); A.r.hand.add(br); return (t) => { const w = Math.sin(t * 6); A.body.rotation.set(0.22, 0.3 * w, 0); hands(A, V(0.2 + 0.18 * w, 1.0, 0.45), V(-0.05 + 0.18 * w, 1.25, 0.42)); }; }
+  if (sentence === 'song') return (t) => { const w = Math.sin(t * 3.2); A.body.rotation.set(-0.14, 0, 0.12 * w); nod(A, -0.3 - 0.1 * Math.abs(w)); hands(A, w > 0 ? V(0.62, 1.55, 0.35) : V(0.1, 1.12, 0.34), w > 0 ? V(-0.1, 1.12, 0.34) : V(-0.62, 1.55, 0.35)); };
+  // a tower of tankards, or of pies, up over the head, that leans one way and the other
+  const n = sentence === 'pies' ? 8 : 7, tower = Array.from({ length: n }, () => { const p = new THREE.Group(); g.add(p); if (sentence === 'pies') { add(cylGeo(0.24, 0.19, 0.1, 20), M.hay, 0, 0.05, 0, p); add(new THREE.SphereGeometry(0.21, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.35, 1), M.hay, 0, 0.1, 0, p); } else { add(cylGeo(0.13, 0.12, 0.2, 16), M.wood, 0, 0.1, 0, p); for (const y of [0.04, 0.16]) add(cylGeo(0.135, 0.135, 0.02, 16), M.iron, 0, y, 0, p); add(new THREE.TorusGeometry(0.06, 0.016, 6, 14), M.iron, 0.16, 0.1, 0, p); } return p; });
+  const H = sentence === 'pies' ? 0.17 : 0.205;
+  return (t, w) => { const lean = 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 5.3); tower.forEach((p, i) => { p.position.set(lean * i * i * 0.42, 1.02 + i * H, 0.46); p.rotation.set(0, i, -lean * i * 0.8); }); hands(A, V(0.16, 0.99, 0.45), V(-0.16, 0.99, 0.45)); A.body.rotation.set(-0.06, 0, -lean * 2.5); nod(A, -0.25); };
+}
 
 /** The trial (stories.js `trial`): the accusation (step 'trial') or the verdict (step 'verdict'), one shot each. */
 export function buildTrial({ story, M }) {
@@ -241,8 +271,7 @@ export function buildTrial({ story, M }) {
   const away = { accused: verdict && (likes.accused ?? null) === null, accuser: verdict && (likes.accuser ?? null) === null };
   if (away.accused) A.root.visible = false;
   if (Wt && away.accuser) Wt.root.visible = false;
-  // a sentence to sweep: he gets the broom at once
-  const broom = toolGeo('broom', M); broom.visible = false; A.r.hand.add(broom);
+  const gv = gavelOf(M, R, J);
   const labels = [
     ...(away.accused ? [] : [{ P: A, ...tagFor(story.accused, 'Accused', sub('Accused', 'accused')) }]),
     { P: J, ...tagFor(story.judge, 'The Judge', story.judge ? 'Judge' : ''), h: 2.5 },
@@ -250,7 +279,14 @@ export function buildTrial({ story, M }) {
     ...(story.bailiff ? [{ P: B, ...tagFor(story.bailiff, 'Bailiff', 'Bailiff') }] : []),
     ...pub.filter((P) => P.c).slice(0, 3).map((P) => ({ P, ...castTag(P.c), h: 1.6 })),
   ];
-  const guilty = !!story.guilty, REVEAL = 0.42;
+  const guilty = !!story.guilty, REVEAL = 0.42, there = !away.accused, act = guilty && there ? penance(M, A, story.sentence) : null;
+  if (act) for (const c of A.root.children) if (c !== A.body && c.isGroup && !A.legs.includes(c)) c.visible = false; // (its load only when it walks)
+  const load = act ? A.root.children[A.root.children.length - 1] : null;
+  // (2026-12-24, the critic: one still picture from behind a hat) pictures: the accuser shouts over the rail, the Judge bangs for order, the
+  // accused seen from the bench; the verdict: the accused bites his nails, the Judge gets up and strikes, then down the aisle with the sentence
+  const bees = !verdict && /bee/i.test(story.charge || '') ? Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8).scale(1, 0.85, 1.4), i % 2 ? M.gold : M.iron); R.group.add(m); return m; }) : [];
+  const front = (k) => ({ pos: R.toWorld(lerp(1.0, 0.7, k), 2.0, lerp(-1.95, -1.55, k)), look: R.toWorld(-0.05, 1.18, 0.7), fov: 50 }), judge = (k) => ({ pos: R.toWorld(0.75 - 0.2 * k, 2.15, lerp(-0.75, -1.05, k)), look: R.toWorld(0.02, lerp(1.95, 2.1, k), -3.7), fov: 50 });
+  const BANGS = [0.36, 0.41, 0.46], CUTS = [0.3, 0.52], WALK = 0.6;
   const why = dismissed ? 'Neither of them commented' : away.accused ? 'The accused never commented' : away.accuser ? 'The accuser never commented'
     : guilty ? `Accuser ${n(likes.accuser)} · Accused ${n(likes.accused)}` : `Accused ${n(likes.accused)} · Accuser ${n(likes.accuser)}`;
   return {
@@ -261,61 +297,50 @@ export function buildTrial({ story, M }) {
       ? `${why}${guilty && story.sentence ? ` · Sentence: ${TRIAL_SENTENCES[story.sentence]}` : ''}`
       : `Accused of ${story.charge}. You two, comment: most likes wins!`,
     focus: R.toWorld(0, 1.6, -1.2),
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => (verdict ? [REVEAL] : BANGS).map((b) => [t0 + b * (t1 - t0), 'chop']) },
     cam(u) {
-      const k = ease(u);
-      // (owner 2026-11-14: the accuser in the frame too) from the back of the room on the clerk's side, across the dock to the
-      // witness stand, the Judge behind them; the verdict lower and closer
-      return verdict
-        ? { pos: R.toWorld(lerp(-1.8, -1.4, k), lerp(3.0, 2.7, k), lerp(4.2, 3.3, k)), look: R.toWorld(1.0, 1.3, -1.6), fov: 57 }
-        : { pos: R.toWorld(lerp(-1.6, -1.1, k), lerp(3.1, 2.8, k), lerp(4.6, 3.6, k)), look: R.toWorld(1.2, 1.35, -1.4), fov: 60 };
+      if (!verdict) {
+        if (u >= CUTS[1]) return there ? front(ease(span(u, CUTS[1], 1))) : judge(1);
+        if (u >= CUTS[0]) return judge(span(u, CUTS[0], CUTS[1]));
+        const k = ease(u / CUTS[0]); return { pos: R.toWorld(lerp(-0.7, -0.45, k), 2.15, lerp(2.3, 1.95, k)), look: R.toWorld(1.75, 1.35, -1.1), fov: 54 };
+      }
+      if (!there || dismissed) { const k = ease(u); return u < REVEAL + 0.1 ? judge(k) : { pos: R.toWorld(lerp(-1.8, -1.4, k), lerp(3.0, 2.7, k), lerp(4.2, 3.3, k)), look: R.toWorld(1.0, 1.3, -1.6), fov: 57 }; }
+      if (u < 0.2) return front(u / 0.2);
+      if (u < REVEAL + 0.045) return judge(span(u, 0.2, REVEAL));
+      if (u < WALK) return front(0.4 + 0.6 * span(u, REVEAL, WALK));
+      const z = A.root.position.z; return { pos: R.toWorld(0.4 - 0.3 * span(u, WALK, 1), 2.35, z + 3.75), look: R.toWorld(0, 1.05, z), fov: 56 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       R.setOn(on, t);
       if (!on) return;
-      const u = clamp01((t - t0) / (t1 - t0));
+      const T = t1 - t0, u = clamp01((t - t0) / T), sec = t - t0;
       clerk.r.g.rotation.set(-0.95 + 0.06 * Math.sin(t * 7), 0, 0); clerk.l.g.rotation.set(-0.9, 0, 0); nod(clerk, 0.4);
-      B.r.g.rotation.set(-0.5, 0, 0); B.l.g.rotation.set(-0.3, 0, 0.1);
-      for (const P of [J, A, B, ...(Wt ? [Wt] : [])]) { P.body.rotation.set(0, 0, 0); stride(P, 0, 0); }
+      B.r.g.rotation.set(-0.5, 0, 0); B.l.g.rotation.set(-0.3, 0, 0.1); at(B, BAILIFF, Math.PI);
+      for (const P of [J, A, B, ...(Wt ? [Wt] : [])]) { P.body.rotation.set(0, 0, 0); stride(P, 0, 0); if (P.head) nod(P, 0); }
+      J.root.position.y = JUDGE[1]; const shake = 0.02 * Math.sin(t * 41);
       if (!verdict) {
-        // the Judge reads the charge, then leans in; the witness points at the accused; the accused shrugs, hands out
-        J.r.g.rotation.set(-1.25 - 0.75 * Math.abs(Math.sin(t * 5)) * (u < 0.2 || (u > 0.6 && u < 0.75) ? 1 : 0), 0, -0.1); J.l.g.rotation.set(-1.0, 0, 0.1); J.body.rotation.x = 0.1;
-        if (Wt) { const p = span(u, 0.2, 0.32); Wt.r.g.rotation.set(-1.5 * p, 0, -0.9 * p); Wt.l.g.rotation.set(-0.2, 0, 0.1); }
-        const shrug = span(u, 0.45, 0.55) * (1 - span(u, 0.85, 0.95));
-        A.r.g.rotation.set(-0.6 * shrug, 0, -0.9 * shrug); A.l.g.rotation.set(-0.6 * shrug, 0, 0.9 * shrug);
-        nod(A, -0.15 * shrug);
-        murmur(pub, t);
+        // the accuser shouts over the rail, jumps and points; at the gavel he is quiet, then mutters on
+        if (Wt) { const mad = u < CUTS[0] + 0.03 ? 1 : 0, b = Math.sin(t * 12), near = V(-2.2, 1.5, 1.6); Wt.root.position.y = WITNESS[1] + 0.13 * Math.max(0, b) * mad; Wt.root.rotation.y = -0.95; Wt.body.rotation.x = mad ? 0.24 + 0.08 * b : 0; hands(Wt, mad ? V(0.1, 1.5 + 0.09 * b, 0.68) : V(0.1, 1.05, 0.36), mad ? V(-0.4, 1.75 + 0.22 * b, 0.2) : V(-0.1, 1.05, 0.36)); }
+        const strike = blow(sec, BANGS.map((b) => b * T)); gv.pose(u < CUTS[0] - 0.05 ? 0.75 : strike); J.root.position.y += 0.06 * strike; hands(J, null, u < CUTS[1] ? V(-0.45, 1.5 + 0.06 * Math.sin(t * 9), 0.4) : V(-0.3, 1.05, 0.45));
+        // the accused: starts back; then, seen from the bench: "me? never!", points back at the accuser, wipes the brow
+        const v = span(u, CUTS[1], 1), one = v < 0.36, two = v >= 0.36 && v < 0.66; A.root.rotation.y = u < CUTS[1] ? Math.PI - 0.75 : Math.PI + (two ? 0.65 : 0) + 0.12 * Math.sin(t * 9) * (one ? 1 : 0); A.root.position.x = DOCK[0] + shake * (v > 0.66 ? 1 : 0);
+        if (u < CUTS[0]) { A.body.rotation.x = -0.16 - 0.05 * Math.sin(t * 12); hands(A, V(0.3, 1.45, 0.4), V(-0.3, 1.45, 0.4)); }
+        else if (one) { const w = Math.sin(t * 11); hands(A, V(0.42 + 0.1 * w, 1.35, 0.45), V(-0.42 + 0.1 * w, 1.35, 0.45)); A.body.rotation.y = 0.18 * w; } else if (two) { hands(A, V(0.2, 1.42 + 0.05 * Math.sin(t * 14), 0.7), V(-0.3, 0.95, 0.2)); A.body.rotation.x = 0.14; } else hands(A, V(0.12 + 0.1 * Math.sin(t * 8), 1.72, 0.24), V(-0.25, 1.05, 0.3));
+        bees.forEach((m, i) => { const a = t * (3.2 + 0.4 * (i % 4)) + i * 2.4, r = 0.36 + 0.12 * Math.sin(t * 5 + i); m.position.set(DOCK[0] + Math.cos(a) * r, 1.72 + 0.28 * Math.sin(t * 4 + i * 1.7), DOCK[2] + Math.sin(a) * r); m.rotation.y = -a; });
+        murmur(pub, t); if (v > 0) pub.forEach((P) => { P.body.rotation.x = P.i % 2 ? 0.14 * Math.abs(Math.sin(t * 9 + P.i)) : 0.05; if (P.i % 3 === 0) hands(P, V(0.1, 1.05, 0.6), null); });
       } else {
-        // the clerk hands up the count, the Judge rises and raises his hand; then the accused cheers, or hangs his head and
-        // is led out by the Bailiff to the sentence
-        const rise = span(u, 0.15, 0.35);
-        J.root.position.y = JUDGE[1] + 0.12 * rise;
-        J.r.g.rotation.set(-1.0 - 1.7 * rise, 0, -0.1); J.l.g.rotation.set(-0.4, 0, 0.1);
-        const after = span(u, REVEAL, REVEAL + 0.08);
-        if (dismissed) {
-          // nobody came: the Judge waves the case away, the public shrugs
-          J.r.g.rotation.set(-1.0 - 1.7 * rise + 0.9 * after * Math.abs(Math.sin(t * 2.5)), 0, -0.1 - 0.5 * after);
-          murmur(pub, t);
-        } else if (!guilty) {
-          A.root.position.y = DOCK[1] + 0.18 * after * Math.abs(Math.sin(t * 7));
-          A.r.g.rotation.set(-2.8 * after, 0, -0.3 * after); A.l.g.rotation.set(-2.7 * after, 0, 0.3 * after);
-          nod(A, -0.2 * after);
-          murmur(pub, t, { cheer: after });
-        } else {
-          nod(A, 0.45 * after);
-          A.r.g.rotation.set(-0.1, 0, -0.05); A.l.g.rotation.set(-0.1, 0, 0.05);
-          // (the critic, 2026-12-24: the room stood empty) the Bailiff comes to the dock and points to the door; the accused, head down, sweeps
-          // where they stand, or only sighs
-          const go = span(u, 0.62, 1);
-          if (go > 0) {
-            const near = ease(clamp01(go / 0.3)), sweep = story.sentence === 'sweep';
-            at(B, [lerp(BAILIFF[0], -1.05, near), 0, lerp(BAILIFF[2], 0.45, near)], lerp(Math.PI, 1.7, near)); stride(B, t * 6, near < 1 ? 0.35 : 0);
-            B.l.g.rotation.set(-1.45 * near, 0, 0.2 + 0.12 * Math.sin(t * 6)); B.r.g.rotation.set(-0.5, 0, 0);
-            broom.visible = sweep && go > 0.3; A.root.rotation.y = lerp(Math.PI, 0.35, near); // turned to us
-            if (sweep && go > 0.3) { const w = Math.sin(t * 5); A.body.rotation.set(0.22, 0.35 * w, 0); A.r.g.rotation.set(-0.85, 0, 0.35 * w); A.l.g.rotation.set(-0.95, 0, 0.35 * w - 0.2); }
-            else { const sigh = 0.5 + 0.5 * Math.sin(t * 2.4); A.r.g.rotation.set(-0.5 * sigh, 0, -0.6 * sigh); A.l.g.rotation.set(-0.5 * sigh, 0, 0.6 * sigh); }
-          }
-          murmur(pub, t, { gasp: after * (1 - span(u, 0.7, 0.85)) });
+        const after = span(u, REVEAL, REVEAL + 0.04), rise = ease(span(u, 0.24, 0.34)); J.root.position.y += 0.16 * rise * (1 - span(u, 0.6, 0.66)); gv.pose(blow(sec, [REVEAL * T])); hands(J, null, after ? V(-0.2, 1.4, 0.62) : V(-0.3, 1.05, 0.45)); if (Wt) { const w = Math.sin(t * 10); if (after && guilty) hands(Wt, V(0.35, 1.9 + 0.08 * w, 0.1), V(-0.35, 1.9 - 0.08 * w, 0.1)); else if (after) hands(Wt, V(0.14, 1.7, 0.2), V(-0.14, 1.7, 0.2)); else hands(Wt, V(0.1, 1.3, 0.4), V(-0.1, 1.3, 0.4)); }
+        if (dismissed) { const w = after * Math.sin(t * 6); hands(J, V(0.5 + 0.15 * w, 1.5, 0.45), null); murmur(pub, t); }
+        else if (there) {
+          const go = span(u, WALK, 1), zw = go > 0 ? 1.3 + 1.5 * go : DOCK[2]; if (load) load.visible = go > 0 && act;
+          if (!after) { at(A, [DOCK[0] + shake, DOCK[1], DOCK[2]], Math.PI); hands(A, V(0.05 + 0.02 * Math.sin(t * 26), 1.52, 0.27), V(-0.07, 1.5, 0.27)); for (const j of [0, 1]) legPose(A, j, 0, 0.14 + 0.14 * Math.sin(t * 24 + j)); }
+          else if (guilty) {
+            if (!go) { const w = Math.sin(t * 5); at(A, [DOCK[0], DOCK[1] - 0.22 * ease(after), DOCK[2]], Math.PI); for (const j of [0, 1]) legPose(A, j, -0.55 * after, 1.1 * after); hands(A, V(0.17, 1.66, 0.12), V(-0.17, 1.66, 0.12)); A.body.rotation.set(-0.12, 0.22 * w, 0); }
+            else { const w = go * T * 7; at(A, [0.1 * Math.sin(w * 0.5), 0, zw], 0.06 * Math.sin(w * 0.5)); stride(A, w, 0.4, { arms: false }); act(t, w); at(B, [-0.32, 0, zw - 1.15], 0); stride(B, w + 1, 0.4, { arms: false }); hands(B, V(0.3, 1.0, 0.3), V(-0.12, 1.5 + 0.05 * Math.sin(t * 8), 0.66)); }
+          } else { const h = Math.abs(Math.sin(t * 8)), w = go * T * 7; at(A, [go ? 0.15 * Math.sin(w * 0.4) : DOCK[0], (go ? 0 : DOCK[1]) + 0.2 * h * after, zw], go ? 0.5 * Math.sin(t * 4) : Math.PI); if (go) stride(A, w, 0.5, { arms: false }); hands(A, V(0.42, 1.95, 0.1 + 0.1 * h), V(-0.42, 1.95 - 0.1 * h, 0.1)); }
+          murmur(pub, t, guilty ? { gasp: after * (1 - span(u, 0.52, 0.58)) } : { cheer: after });
+          if (guilty && go > 0) pub.forEach((P) => { const q = Math.abs(Math.sin(t * 9 + P.i)); P.root.rotation.y = Math.PI + Math.sign(P.root.position.x) * 0.9; P.body.rotation.x = 0.1 * q; if (story.sentence === 'song') hands(P, V(0.2, 1.38, 0.02), V(-0.2, 1.38, 0.02)); else if (P.i % 2) hands(P, V(0.12, 1.0, 0.6), null); }); // (they laugh and point; at the song they hold their ears)
         }
       }
       placeTags(R, labels);
@@ -329,8 +354,8 @@ export function buildTrial({ story, M }) {
 export function buildCourtQuarrel({ story, M }) {
   const [a, b] = story.cast || [];
   if (!a || !b) return null;
-  const R = courtroom(M);
-  const J = standing(R, M, story.judge, JOBS.judge.color, JUDGE, 0);
+  const R = courtroom(M, { dock: false });
+  const J = standing(R, M, story.judge, JOBS.judge.color, JUDGE, 0), gv = gavelOf(M, R, J);
   const B = standing(R, M, null, JOBS.bailiff.color, BAILIFF, Math.PI);
   const cleaver = toolGeo('cleaver', M);
   B.r.hand.add(cleaver);
@@ -343,8 +368,7 @@ export function buildCourtQuarrel({ story, M }) {
   const halves = [];
   if (story.over === 'chicken' || story.over === 'goat') {
     const animal = story.over === 'chicken' ? chicken(M) : goat(M);
-    animal.rotation.y = Math.PI / 2;
-    item.add(animal);
+    item.add(animal); item.userData.animal = animal; animal.scale.setScalar(1.25);
   } else {
     const leaf = new THREE.MeshStandardMaterial({ color: '#6f9a3a', roughness: 0.9 });
     for (const s of [-1, 1]) {
@@ -360,46 +384,36 @@ export function buildCourtQuarrel({ story, M }) {
     ...two.map((P) => ({ P, ...castTag(P.c) })),
     { P: J, ...tagFor(story.judge, 'The Judge', story.judge ? 'Judge' : ''), h: 2.5 },
   ];
-  const CUT = 0.5, SHAKE = 0.68;
+  // (2026-12-24, the critic: two who stand still) back to back they sulk; the animal butts one, then the other, into turning round (the
+  // cabbage: the cleaver comes down, and they jump into each other's arms); they laugh, and shake hands on it
+  const CUT = 0.5, SHAKE = 0.66, BUTT = [0.17, 0.35], pet = item.userData.animal;
   return {
     group: R.group, labels, interior: true, low: true,
     banner: 'Order in the court!',
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'Order in the court!' : 'Case closed!'),
     focus: R.toWorld(0, 1.4, -1.6),
-    work: halves.length ? { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + (t1 - t0) * CUT, 'chop']] } : undefined,
-    cam(u) {
-      const k = ease(u);
-      return { pos: R.toWorld(lerp(1.0, 0.5, k), lerp(2.75, 2.5, k), lerp(2.5, 1.9, k)), look: R.toWorld(0, 1.05, -1.5), fov: 60 };
-    },
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => (halves.length ? [[CUT, 'chop']] : BUTT.map((b) => [b, 'thud'])).concat([[0.9, 'chop']]).map(([b, k]) => [t0 + (t1 - t0) * b, k]) },
+    cam(u) { const k = ease(u); return { pos: R.toWorld(lerp(0.9, 0.4, k), 2.0, lerp(2.9, 2.0, k)), look: R.toWorld(0, lerp(1.2, 1.25, k), -1.4), fov: 55 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       R.setOn(on, t);
       if (!on) return;
-      const u = clamp01((t - t0) / (t1 - t0));
-      // the Judge speaks, then points down at the thing they quarrel over
-      const point = span(u, 0.25, 0.35) * (1 - span(u, 0.6, 0.7));
-      J.r.g.rotation.set(-1.0 - 0.2 * Math.sin(t * 3) * (1 - point) - 0.4 * point, 0, -0.1); J.l.g.rotation.set(-0.9, 0, 0.1); J.body.rotation.x = 0.1 + 0.15 * point;
+      const T = t1 - t0, u = clamp01((t - t0) / T), sec = t - t0, b = Math.sin(t * 12);
+      J.body.rotation.set(0, 0, 0); gv.pose(blow(sec, [0.05 * T, 0.9 * T])); hands(J, null, u > SHAKE ? V(-0.35, 1.7, 0.2) : V(-0.2, 1.4 + 0.05 * b, 0.6));
       // the Bailiff steps up and cuts the cabbage in two (the chicken and the goat stay whole: shared)
-      const step = halves.length ? span(u, 0.3, 0.42) * (1 - span(u, 0.62, 0.74)) : 0;
-      at(B, [lerp(BAILIFF[0], -0.25, step), 0, lerp(BAILIFF[2], -0.45, step)], Math.PI);
-      stride(B, t * 6, step > 0 && step < 1 ? 0.35 : 0);
-      const chop = span(u, CUT - 0.06, CUT);
-      B.r.g.rotation.set(step > 0.9 ? -2.4 + 1.6 * chop : -0.4, 0, 0);
-      B.body.rotation.x = step > 0.9 ? 0.35 * chop : 0;
-      const apart = ease(span(u, CUT, CUT + 0.12));
-      for (const { h, s } of halves) h.position.x = s * (0.02 + 0.35 * apart);
-      // the two: arms crossed while they wait, then they turn to each other and shake hands
-      const turn = ease(span(u, SHAKE - 0.06, SHAKE));
+      const step = halves.length ? span(u, 0.26, 0.4) * (1 - span(u, 0.6, 0.7)) : 0, chop = span(u, CUT - 0.05, CUT);
+      at(B, [lerp(-1.9, 0, step), 0, lerp(0.95, -0.1, step)], Math.PI); stride(B, t * 6, step > 0 && step < 1 ? 0.35 : 0); B.body.rotation.x = step > 0.9 ? 0.4 * chop : 0; if (halves.length && step > 0.9) hands(B, V(0.05, lerp(2.0, 0.75, chop), lerp(0.1, 0.62, chop)), V(-0.05, lerp(1.95, 0.75, chop), lerp(0.15, 0.6, chop))); else { B.r.g.rotation.set(-0.4, 0, 0); B.l.g.rotation.set(-0.2, 0, 0); }
+      const apart = ease(span(u, CUT, CUT + 0.12)); for (const { h, s } of halves) h.position.x = s * (0.02 + 0.35 * apart);
+      // the animal: looks from one to the other, takes a run at each; at the end it hops about for joy
+      if (pet) { let x = 0, y = 0, ry = 0.5 * Math.sin(t * 2), z = 0.25; BUTT.forEach((h, i) => { const d = i ? 1 : -1, r = u < h ? span(u, h - 0.05, h) ** 2 : 1 - ease(span(u, h + 0.02, h + 0.08)), w = span(u, h - 0.12, h - 0.06) * (1 - span(u, h + 0.05, h + 0.1)); x += d * (0.34 * r - 0.22 * w * (1 - r)); if (w > 0) ry = lerp(ry, d * Math.PI / 2, w); z = lerp(z, 0, w); }); if (u > SHAKE) { y = 0.1 + 0.45 * Math.abs(Math.sin(t * 6)); ry = 0.5 * Math.sin(t * 5); z = -0.85; } item.position.set(x, y, -1.0 + z); item.rotation.y = ry; }
       two.forEach((P, i) => {
-        const s = i ? 1 : -1;
-        P.body.rotation.set(0, 0, 0);
-        stride(P, 0, 0);
-        P.root.rotation.y = Math.PI + s * (Math.PI / 2) * turn;
-        P.root.position.x = s * lerp(0.8, 0.45, turn);
-        [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0));
-        if (turn <= 0) folded(P); // (owner 2026-12-22: the arms pointed outward)
-        else if (turn < 1) { P.r.g.rotation.set(-0.5, 0, -0.1); P.l.g.rotation.set(-0.5, 0, 0.1); }
-        else { const pat = i ? 0 : 0.12 * Math.max(0, Math.sin(t * 9)); reach(P, 'r', new THREE.Vector3(0, 1.0 + 0.07 * Math.sin(t * 12), 0.45)); if (i) P.l.g.rotation.set(-0.2, 0, 0.1); else reach(P, 'l', new THREE.Vector3(-0.3, 1.32 + pat, 0.62)); P.body.rotation.x = 0.08; } // (one claps the other's shoulder)
+        const s = i ? 1 : -1, hit = pet ? BUTT[i] : CUT, since = (u - hit) * T, turn = ease(span(u, hit + 0.02, hit + 0.07)), close = ease(span(u, SHAKE - 0.07, SHAKE)), hug = halves.length ? ease(span(u, CUT, CUT + 0.03)) * (1 - ease(span(u, 0.6, 0.64))) : 0;
+        P.body.rotation.set(0, 0, 0); stride(P, t * 8, close > 0 && close < 1 ? 0.3 : 0, { arms: false }); [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0));
+        P.root.rotation.y = s * (Math.PI / 2) * lerp(1, -1, turn) + (turn < 1 ? 0.25 * s : 0); P.root.position.set(s * (lerp(0.7, 0.45, Math.max(close, hug)) + (since > 0 ? 0.22 * Math.sin(Math.PI * Math.min(1, since / 0.45)) : 0)), since > 0 ? 0.26 * Math.sin(Math.PI * Math.min(1, since / 0.35)) : 0, -1.0);
+        if (since <= 0) { folded(P); P.body.rotation.x = -0.05; legPose(P, 0, 0, 0, -0.45 * Math.max(0, Math.sin(t * 13 + i))); } // (sulking, one foot taps)
+        else if (hug > 0.1) { hands(P, V(0.2, 1.4, 0.6), V(-0.2, 1.3, 0.6)); P.root.position.x += 0.015 * Math.sin(t * 40); }
+        else if (close < 1) { const q = Math.abs(Math.sin(t * 9 + i)); if (pet && since < 1.1) { hands(P, V(0.18, 0.92, -0.22), V(-0.18, 0.92, -0.22)); P.body.rotation.x = -0.12; } else { P.body.rotation.x = 0.18 * q; hands(P, V(0.12, 0.98, 0.34), V(-0.12, 0.98, 0.34)); } } // (a hand on the sore place; then they laugh)
+        else { const up = u > 0.87; if (up) { hands(P, V(0.35, 1.95 + 0.05 * b, 0.05), V(-0.35, 1.95 - 0.05 * b, 0.05)); P.root.position.y = 0.12 * Math.abs(Math.sin(t * 8 + i)); } else { hands(P, V(0, 1.05 + 0.11 * Math.sin(t * 13), 0.45), i ? V(-0.25, 1.0, 0.2) : V(-0.3, 1.35 + 0.08 * Math.max(0, b), 0.62)); P.body.rotation.x = 0.08; } }
       });
       murmur(pub, t, { cheer: span(u, SHAKE + 0.05, SHAKE + 0.15) });
       placeTags(R, labels);

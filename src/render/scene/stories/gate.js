@@ -148,17 +148,17 @@ export function buildSiege(args) {
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
     cam: (u) => (u < CUT ? { pos: W(2.9 - 0.8 * u, 1.55, -1.3), look: W(-0.05, 1.0 - 0.15 * ease(span(u, 0.12, 0.3)), -7 + 3.0 * ease(span(u, 0.12, 0.3))), fov: 48 }
       : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -4.6), look: W(0, 1.15, -2.2), fov: 52 }
-      : u < OUT ? { pos: W(2.9 - 0.8 * (u - IN), 1.75, 7.2 - 1.6 * (u - IN)), look: W(-0.22, 1.3, 0.5), fov: 49 }
+      : u < OUT ? { pos: W(3.9 - 1.6 * (u - IN), 1.75, 4.3 - 1.4 * (u - IN)), look: W(-0.35, 1.2, 0.7), fov: 50 }
         : { pos: W(6.6 - 2.1 * ease(span(u, 0.8, 1)), 2.0 + 1.4 * ease(span(u, 0.8, 1)), -4.9 + 3.2 * ease(span(u, 0.8, 1))), look: W(0, 1.05 - 0.4 * ease(span(u, 0.8, 1)), -2.35 - 3.75 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
       labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 30 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 4.5); // (seconds since the last blow)
-      gate.set(0.08 * kick, 1.5 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = kick;
+      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.2 * burst : 0.08 * kick, 1.5 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
-      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : -0.4 - 2.3 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 2.3 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
@@ -174,10 +174,11 @@ export function buildSiege(args) {
       army.forEach(({ P, x, z }, i) => { const go = Math.max(0, (u - RUN - 0.03) * D - 0.3 * rand01(sn, 'go', i)); at(P, x, z - 4.6 * go, go > 0 ? Math.PI : 0); stride(P, go > 0 ? go * 11 + i : 0, go > 0 ? 0.8 : 0); P.r.g.rotation.set(go > 0 ? -0.8 : -0.9 - 0.55 * Math.max(0, Math.sin(t * 7)), 0, 0); });
       // the guards: thrown a step forward by each blow, and back against the doors, heels in the ground
       guards.forEach(({ P }, i) => {
-        const s = i - (guards.length - 1) / 2, j = jolt * (1 - 0.2 * (i % 2)); P.root.visible = inn; at(P, s * 0.92, 0.78 + 0.62 * j, 0);
-        P.root.position.y += 0.17 * Math.max(0, Math.sin(Math.min(Math.PI, since * 12))); stride(P, t * 5 + i * 2, 0.16 * (1 - j)); legPose(P, 0, -0.68 + 0.6 * j + 0.1 * Math.sin(t * 6 + i), 0.12); legPose(P, 1, -0.42 + 0.7 * j - 0.1 * Math.sin(t * 6 + i), 0.12);
-        P.body.rotation.x = -0.36 + 0.86 * j; P.body.rotation.z = 0.05 * Math.sin(t * 5 + i * 2);
-        nod(P, -0.38 * j); P.r.g.rotation.set(0.75 - 2.5 * j, 0, 0.34 - 0.1 * j); P.l.g.rotation.set(0.75 - 2.5 * j, 0, -0.34 + 0.1 * j);
+        // shoulder and both hands on the wood, feet sliding on the stones; at each blow all are thrown back, and heave it shut again
+        const s = i - (guards.length - 1) / 2, x = (s < 0 ? s - 0.12 : s + 0.12) * 0.85, j = jolt * (1 - 0.15 * (i % 2)), w = Math.sin(t * 7 + i * 1.7), slip = i === 1 && u > HITS[3] && u < HITS[4] ? Math.sin(Math.PI * clamp01((u - HITS[3]) / (HITS[4] - HITS[3]))) : 0; P.root.visible = inn;
+        const z = 0.98 + 0.75 * j; at(P, x, z, Math.PI + 0.18 * s * (1 - j)); P.root.position.y += 0.22 * Math.max(0, Math.sin(Math.min(Math.PI, since * 9))) - 0.4 * slip; P.body.rotation.set(0.42 * (1 - j) - 0.35 * j + 0.03 * w - 0.2 * slip, 0, 0.04 * w); nod(P, -0.2 + 0.25 * j);
+        const push = 0.22 * w * (1 - j); legPose(P, 0, (0.55 + push) * (1 - j) - 0.6 * j - 1.2 * slip, 0.2 + 0.3 * j); legPose(P, 1, (0.2 - push) * (1 - j) + 0.35 * j - 1.2 * slip, 0.35);
+        P.root.updateWorldMatrix(true, true); if (j > 0.45 || slip > 0.3) { reach(P, 'r', V(0.52, 1.5, 0.35)); reach(P, 'l', V(-0.52, 1.5, 0.35)); } else { reach(P, 'r', V(0.22, 1.38, z - 0.24)); reach(P, 'l', V(-0.22, 1.28, z - 0.24)); }
       });
       // dust and splinters off the doors at each blow
       dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9; if (!m.visible) return; if (!inn && (!snap || i % 2)) { const a = i * 2.4, s = (0.8 + 1.6 * rand01(sn, 'dz', i)) * q; m.position.set(0.24 * Math.cos(a) + Math.cos(a) * s, Math.max(0.03, 1.0 + 0.24 * Math.sin(a) + (1.4 + Math.sin(a)) * q - 4.9 * q * q), -0.35 - 0.9 * s); } /* (off the place it strikes) */ else m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.9 + 0.6 * rand01(sn, 'dy', i) + 0.6 * q - 5 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn && i % 2 === 0) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });
