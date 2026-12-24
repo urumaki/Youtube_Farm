@@ -56,17 +56,42 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
   const roofY = roofAt(0, 0);
   const spots = [[-W * 0.25, roofAt(-W * 0.25, -D * 0.15), -D * 0.15, 2.0], [W * 0.12, roofAt(W * 0.12, -D * 0.05), -D * 0.05, 2.4], [W * 0.33, roofAt(W * 0.33, -D * 0.25), -D * 0.25, 1.7],
     [-W * 0.25, 1.5, -D / 2 - 0.05, 0.6], [W * 0.22, 1.5, -D / 2 - 0.05, 0.55],
-    [-W * 0.3, wallH - 1.3, -D / 2 - 0.5, 0.95], [W * 0.02, wallH - 1.2, -D / 2 - 0.5, 1.15], [W * 0.32, wallH - 1.35, -D / 2 - 0.5, 0.85], [-W * 0.12, wallH + 0.1, -D / 2 - 0.45, 1.3], [W * 0.22, wallH + 0.15, -D / 2 - 0.45, 1.2]];
-  const flames = [];
+    [-W * 0.3, wallH - 1.3, -D / 2 - 0.5, 0.95], [W * 0.02, wallH - 1.2, -D / 2 - 0.5, 1.15], [W * 0.32, wallH - 1.35, -D / 2 - 0.5, 0.85]];
+  // (the critic and the owner, 2026-12-24: flat cones on the wall, no smoke, the water a few dots on the plaster, a house as new afterwards)
+  const wallAt = (x, y) => { // the front of the house at this place, in the house's own z
+    const from = st.toWorld(x, y, -D / 2 - 4); ray.set(from, st.toWorld(x, y, 0).sub(from).normalize());
+    const hit = ray.intersectObject(houses.group, true)[0]; return hit && hit.distance < 4.6 ? -D / 2 - 4 + hit.distance : -D / 2;
+  };
+  const tongue = (r, h) => { const g = new THREE.LatheGeometry([[0, 0], [0.7, 0.06], [1, 0.2], [0.86, 0.4], [0.52, 0.64], [0.2, 0.86], [0, 1]].map(([x, y]) => new THREE.Vector2(x * r, y * h)), 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + 0.22 * h * (p.getY(i) / h) ** 2); return g; };
+  const flames = [], mats = ['#ff5a14', '#ffa53a', '#ffe9a0'].map((c) => flameMaterial(c));
   spots.forEach(([x, y, z, s], i) => {
-    for (const [c, r, h] of [['#ff6a1a', 0.55, 1.6], ['#ffb347', 0.38, 1.15], ['#ffe08a', 0.2, 0.75]]) {
-      const f = new THREE.Mesh(new THREE.ConeGeometry(r * s, h * s, 9).translate(0, (h * s) / 2, 0), flameMaterial(c));
-      f.position.set(x + (c === '#ffb347' ? 0.15 : 0), y, z);
-      f.userData = { k: i * 3 + flames.length % 3, base: s };
+    const front = i > 2, zz = front ? wallAt(x, y + 0.3) - 0.08 : z;
+    for (let k = 0; k < 7; k++) {
+      const m = k < 3 ? 0 : k < 5 ? 1 : 2, dx = (((k * 0.37 + i * 0.21) % 1) - 0.5) * 0.95 * s * (1 - 0.25 * m), h = s * [1.5, 1.05, 0.62][m] * (0.75 + 0.5 * rand01(seed, 'fl', i, k));
+      const f = new THREE.Mesh(tongue(0.27 * s * (1 - 0.22 * m), h), mats[m]);
+      f.position.set(x + dx, y, zz - 0.05 * m); f.rotation.y = k % 2 ? Math.PI : 0;
+      f.userData = { k: i * 3 + k, base: s, spot: i };
       group.add(f);
       flames.push(f);
     }
   });
+  // soot over each window, smoke out of it, steam where the water strikes
+  const burning = spots.map((q, i) => i).filter((i) => i > 2); // (the windows, in the order they are put out)
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 96; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 66, 4, 32, 60, 34); gr.addColorStop(0, 'rgba(12,9,7,1)'); gr.addColorStop(0.6, 'rgba(16,12,9,0.88)'); gr.addColorStop(1, 'rgba(20,15,12,0)'); cx.setTransform(1, 0, 0, 1.0, 0, 0); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 96);
+  const sootMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false });
+  const soot = burning.map((i) => { const [x, y, , s] = spots[i], m = new THREE.Mesh(new THREE.PlaneGeometry(2.1 * s, 3.4 * s), sootMat); m.rotation.y = Math.PI; m.position.set(x, y + 1.35 * s, wallAt(x, y + 1.5 * s) - 0.09); group.add(m); return m; });
+  // smoke and steam: soft discs turned to the camera (balls read as bubbles)
+  const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 64; const c2 = cv2.getContext('2d'), g2 = c2.createRadialGradient(32, 32, 2, 32, 32, 31); g2.addColorStop(0, 'rgba(255,255,255,0.85)'); g2.addColorStop(0.5, 'rgba(255,255,255,0.42)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); c2.fillStyle = g2; c2.fillRect(0, 0, 64, 64);
+  const soft = new THREE.CanvasTexture(cv2), eye = story.raging ? new THREE.Vector3(W / 2 + 5, wallH + 5, -D / 2 - 3.8) : new THREE.Vector3(-W * 0.15 - 4.2, 2, -D / 2 - 4.5);
+  const face = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), eye.sub(new THREE.Vector3(0, wallH * 0.7, -D / 2)).normalize());
+  const cloud = (n, color, opacity) => { // (each disc with its own strength: `fade`)
+    const g = new THREE.PlaneGeometry(2, 2), fade = new THREE.InstancedBufferAttribute(new Float32Array(n), 1), mat = new THREE.MeshBasicMaterial({ color, map: soft, transparent: true, opacity, depthWrite: false }); g.setAttribute('fade', fade);
+    mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fade; varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = fade;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vFade;'); };
+    const m = new THREE.InstancedMesh(g, mat, n); m.userData.fade = fade; m.frustumCulled = false; group.add(m); return m;
+  };
+  const NS = 14, NJ = 150, fumes = cloud(NS * burning.length, '#2a2522', 0.8), steam = cloud(30, '#f2f5f6', 0.8);
+  const jet = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: '#b9def0', roughness: 0.08, emissive: '#4f8cab', emissiveIntensity: 0.4, transparent: true, opacity: 0.62 }), NJ * 2); jet.frustumCulled = false; group.add(jet);
+  const im = new THREE.Matrix4(), iq = new THREE.Quaternion(), iv = new THREE.Vector3(), ip = new THREE.Vector3(), idir = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), put = (mesh, i, x, y, z, k, a) => { mesh.setMatrixAt(i, im.compose(ip.set(x, y, z), face, iv.set(k, k, k))); mesh.userData.fade.setX(i, a); };
   const glow = new THREE.PointLight('#ff7a2a', 90, 26, 2);
   glow.position.set(0, wallH * 0.75, -D / 2 - 2.2);
   group.add(glow);
@@ -102,8 +127,6 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
   }
   const passers = chain.filter((m) => !throwers.includes(m));
   for (const m of [...throwers, ...passers]) m.P.r.hand.add(toolGeo('bucket', M));
-  const splash = particles(60, '#cfe6f2', 0.12, 0.85);
-  group.add(splash);
   const labels = throwers.filter((m) => m.c).map((m) => ({ m, ...castTag(m.c, 'Hero of the day') }));
   for (const m of chain) if (!m.c && m.n && !throwers.includes(m)) labels.push({ m, ...castTag(m.n) });
   const door = story.door && { ...castTag(story.door, 'Their home'), at: new THREE.Vector3(0, 2.7, -D / 2 - 0.15) };
@@ -122,7 +145,13 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
       if (!group.visible) return;
       const u = clamp01((t - t0) / (t1 - t0));
       const fire = story.raging ? 1 : 1 - 0.92 * clamp01((u - 0.3) / 0.6); // the buckets win
-      for (const f of flames) { flicker(f, t, f.userData.k); f.scale.multiplyScalar(Math.max(0.05, fire)); f.visible = fire > 0.06; }
+      // the throws, one every `step` seconds, the two heroes in turn; the first ones only damp the fire, then each puts a window out
+      const DUR = t1 - t0, T = story.raging ? t : u * DUR, step = Math.min(0.8, 0.09 * DUR), HIT = 1.62 * step, first = story.raging ? 1e9 : Math.ceil((0.45 * DUR - HIT) / step), last = first + burning.length - 1;
+      const left = (i) => 1 - clamp01((T - (first + i - 3) * step - HIT) / 0.35); // (how much of the fire is left at a window)
+      for (const f of flames) { const k = f.userData.spot < 3 ? fire : left(f.userData.spot); flicker(f, t, f.userData.k); f.scale.multiplyScalar(Math.max(0.05, k)); f.scale.y *= 1 + 0.22 * Math.sin(t * 9 + f.userData.k * 1.7); f.visible = k > 0.04; }
+      soot.forEach((m, n) => { const k = clamp01(0.55 + u * 0.9); m.scale.set(0.8 + 0.2 * k, k, 1); });
+      burning.forEach((i, n) => { const [x, y, , s] = spots[i], hot = left(i); for (let k = 0; k < NS; k++) { const q = (t * 0.45 + k / NS + n * 0.13) % 1, r = rand01(seed, 'fu', n, k); put(fumes, n * NS + k, x + (r - 0.5) * 0.7 * s + 0.5 * q * q, y + 0.9 * s + 3.4 * q, soot[n].position.z - 0.45 - 0.6 * q, (0.42 + 0.85 * q) * s, Math.min(1, q * 6) * Math.min(1, (1 - q) * 1.6) * (hot > 0.5 ? 0.85 : 0.3)); } });
+      fumes.instanceMatrix.needsUpdate = fumes.userData.fade.needsUpdate = true; fumes.material.color.set(fire > 0.4 ? '#2a2522' : '#6f6a66');
       glow.intensity = 90 * fire * (1 + 0.15 * Math.sin(t * 19));
       const sp = smoke.geometry.attributes.position.array;
       for (let i = 0; i < 140; i++) {
@@ -143,23 +172,28 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
         P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
       });
       // the throwers swing the bucket up at the fire
-      const arr = splash.geometry.attributes.position.array;
-      throwers.forEach(({ P }, k) => {
-        const c = (t * 0.9 + k * 0.5) % 1;
-        const a = c < 0.6 ? -0.4 - 0.5 * (c / 0.6) : -0.9 - 1.6 * Math.sin(((c - 0.6) / 0.4) * Math.PI);
-        P.r.g.rotation.set(a, 0, -0.2); P.l.g.rotation.set(a, 0, 0.2);
-        P.body.rotation.x = c > 0.6 ? -0.15 : 0.1;
-        P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
-        for (let i = 0; i < 30; i++) {
-          const j = (k * 30 + i) * 3, age = c - 0.75;
-          if (age < 0 || fire < 0.08) { arr[j] = arr[j + 1] = arr[j + 2] = 1e4; continue; }
-          const r = (q) => rand01(seed, 'spl', k, i, q);
-          arr[j] = P.root.position.x + (r(0) - 0.5) * 0.8;
-          arr[j + 1] = 1.6 + age * 7 * (0.6 + r(1)) - 9 * age * age;
-          arr[j + 2] = P.root.position.z + 0.5 + age * 7 * (0.6 + r(2) * 0.6); // up onto the front of the house
+      // each throw goes in one arc to its window, and steam comes off it; when the last flame is out, the buckets go up
+      let puff = -1, px = 0, py = 0, pz = 0;
+      throwers.slice(0, 2).forEach(({ P }, k) => {
+        const n = 2 * Math.floor((T / step - k) / 2) + k, c = (T / step - n) / 2, done = n > last, joy = done && !story.raging ? Math.min(1, (T - (last + 1) * step - HIT + step) * 3) : 0;
+        const i0 = burning[n >= first ? Math.min(burning.length - 1, Math.max(0, n - first)) : ((n % burning.length) + burning.length) % burning.length], [ax, ay, , as] = spots[i0], az = soot[i0 - 3].position.z;
+        const up = done ? 0 : c < 0.5 ? 0 : c < 0.62 ? (c - 0.5) / 0.12 : Math.max(0, 1 - (c - 0.68) / 0.24), back = done ? 0 : c < 0.5 ? Math.sin((c / 0.5) * Math.PI) : 0;
+        const arm = joy > 0 ? -0.7 - joy * (1.95 + 0.25 * Math.sin(t * 10 + k)) : -0.7 - 1.5 * up + 0.55 * back;
+        P.r.g.rotation.set(arm, 0, -0.2 + 0.4 * Math.max(0, joy)); P.l.g.rotation.set(arm, 0, 0.2 - 0.4 * Math.max(0, joy));
+        P.body.rotation.x = 0.16 * back - 0.16 * up; P.root.rotation.y = -2.1 * Math.max(0, joy); // (and they turn round, glad)
+        P.legs[0].rotation.x = -0.25 * up; P.legs[1].rotation.x = 0.2 * up;
+        const X = P.root.position.x, Z = P.root.position.z + 0.55, w = (c - 0.57) / 0.24;
+        for (let i = 0; i < NJ; i++) {
+          const r1 = rand01(seed, 'spl', k, i, 0), a = i * 2.4, wide = Math.sqrt(rand01(seed, 'spl', k, i, 1)), r3 = rand01(seed, 'spl', k, i, 2), f = w * 1.45 - 0.45 * r1, g = 1 - f;
+          const spread = (0.06 + 0.34 * f) * wide, on = !done && f > 0 && f < 1, rr = on ? (0.016 + 0.03 * r3) * (1.3 - 0.4 * f) : 0;
+          idir.set(ax - X, 2 * g * (ay - 0.05) + 2 * f * (0.35 * as - 1.9), az - Z).normalize();
+          jet.setMatrixAt(k * NJ + i, im.compose(ip.set(X * g + ax * f + Math.cos(a) * spread, 1.95 * g * g + 2 * f * g * (ay + 1.9) + f * f * (ay + 0.35 * as) + Math.sin(a) * spread, Z * g + az * f), iq.setFromUnitVectors(UP, idir), iv.set(rr, rr * 2.2, rr)));
         }
+        const q = (T - n * step - HIT * 0.96) / (0.9 * step + 0.2); if (!done && q > 0 && q < 1) { puff = q; px = ax; py = ay; pz = az; }
+        const old = (T - (n - 2) * step - HIT * 0.96) / (0.9 * step + 0.2); if (puff < 0 && n - 2 <= last && old > 0 && old < 1) { const j = burning[n - 2 >= first ? Math.max(0, Math.min(burning.length - 1, n - 2 - first)) : ((n - 2) % burning.length + burning.length) % burning.length]; puff = old; [px, py] = spots[j]; pz = soot[j - 3].position.z; }
       });
-      splash.geometry.attributes.position.needsUpdate = true;
+      for (let i = 0; i < 30; i++) { const r1 = rand01(seed, 'st', i, 0), r2 = rand01(seed, 'st', i, 1), q = Math.max(0, puff); put(steam, i, px + (r1 - 0.5) * (0.7 + 1.5 * q), py + 0.3 + 0.7 * r2 + 1.7 * q * (0.4 + r2), pz - 0.8 - 0.5 * r1 * q, 0.35 + 0.7 * q, puff < 0 ? 0 : 0.6 * Math.sin(Math.sqrt(q) * Math.PI)); }
+      steam.instanceMatrix.needsUpdate = steam.userData.fade.needsUpdate = jet.instanceMatrix.needsUpdate = true;
       for (const lb of labels) lb.pos.copy(lb.at ? tmp.copy(lb.at) : tmp.copy(lb.m.P.root.position).setY(2.3 + 0.45 * labels.indexOf(lb))).applyMatrix4(group.matrix);
     },
   };
