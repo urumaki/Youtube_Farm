@@ -51,7 +51,7 @@ export function buildStairs({ M, teller }) {
   const A = stair(M, tower, { n: 24, a0: -0.6, top: 1.4 });
   const L = lamps(tower, V(2.2, 6.4, 6.4), V(0, 2.2, 0), { power: 150, fill: 19, angle: 0.8 });
   // the enemy: a plain helmet over the eyes, no name
-  const enemy = (parent) => { const Q = rig(M, '#2f3a34'); parent.add(Q.root); Q.hat.clear(); /* not the plain cap under it */ mesh(new THREE.SphereGeometry(0.225, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.15, 1), M.iron, Q.hat, 0, 1.09, 0); mesh(cylGeo(0.235, 0.235, 0.06, 24), M.gear, Q.hat, 0, 1.09, 0); mesh(boxGeo(0.045, 0.17, 0.03), M.iron, Q.hat, 0, 1.0, 0.225); return Q; };
+  const enemy = (parent) => { const Q = rig(M, '#56744c'); parent.add(Q.root); Q.hat.clear(); /* not the plain cap under it */ mesh(new THREE.SphereGeometry(0.225, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.15, 1), M.iron, Q.hat, 0, 1.09, 0); mesh(cylGeo(0.235, 0.235, 0.06, 24), M.gear, Q.hat, 0, 1.09, 0); mesh(boxGeo(0.045, 0.17, 0.03), M.iron, Q.hat, 0, 1.0, 0.225); return Q; };
   const P = makeTeller(M, teller), E = enemy(tower); tower.add(P.root);
   const sP = sword(M, tower), sE = sword(M, tower), KE = 2.35, HITP = A.climb(KE, RN + 0.02).add(V(0, 1.62, 0)), clang = burst(tower, { at: HITP, n: 22, size: 0.028, speed: 2.4, spread: 1, life: 0.4, key: 'clang' });
   const HELM = V(), clang2 = burst(tower, { at: HELM, n: 22, size: 0.028, speed: 2.4, spread: 1, life: 0.4, key: 'clang2' });
@@ -119,18 +119,18 @@ export function buildStairs({ M, teller }) {
         // the climb goes round the front from right to left: the enemy lower on the right, the guard above on the left. The post is at the
         // enemy's right hand and at the guard's left
         const [b1, b2] = blows(line), kg = 5.6, w = ramp(u, 0, b1 - 0.07), ke = lerp(0.35, KE, w), walk = w > 0 && w < 1 ? 1 : 0;
-        on(E, ke, 1.12, A.face(ke) + 0.05); E.root.position.copy(A.climb(ke, 1.12)); on(P, kg, 1.12, A.face(kg) + Math.PI - 0.38);
+        on(E, ke, 1.12, lerp(A.face(ke), -1.12, ramp(w, 0.6, 1))); E.root.position.copy(A.climb(ke, 1.12)); on(P, kg, 1.12, 1.28);
         P.body.position.y = 0.56; E.body.position.y = 0.58; legIK(P, [[-0.15, 0.14], [0.15, -0.08]]); /* both feet seen, one before the other */ if (walk) legIK(E, [[-0.09, 0.13 * Math.sin(ke * Math.PI)], [0.09, -0.13 * Math.sin(ke * Math.PI)]]);
         // twice the enemy draws back across his body for a wide blow, and the blade strikes the post beside him and springs back; then the guard's own swing comes down free
         const swing = (b) => ramp(u, b - 0.045, b) ** 2 * (1 - ramp(u, b + 0.02, b + 0.08)), e = Math.max(swing(b1), swing(b2)), draw = (b) => ramp(u, b - 0.12, b - 0.05) * (1 - ramp(u, b - 0.045, b - 0.01)), c = Math.max(draw(b1), draw(b2));
         E.body.rotation.set(0.06, 0.5 * c - 0.45 * e, 0); E.root.updateMatrixWorld(true);
-        const h = V(-0.22, 1.2, 0.42).lerp(V(0.02, 1.42, 0.4), c).lerp(V(-0.4, 1.12, 0.2), e), to = E.root.worldToLocal(tower.localToWorld(HITP.clone())).sub(h).normalize();
+        const h = V(-0.22, 1.2, 0.42).lerp(V(0.02, 1.42, 0.4), c).lerp(V(-0.2, 1.0, 0.25), e), to = E.root.worldToLocal(tower.localToWorld(HITP.clone())).sub(h).normalize();
         hold(E, sE, h, V(0, 1, 0.25).lerp(V(0.9, 0.75, 0.1), c).lerp(to, e)); free(E, V(0.36, 1.05, 0.34));
         const s0 = strikeAt(line), g1 = ramp(u, s0 - 0.19, s0 - 0.09), g2 = Math.pow(span(u, s0 - 0.05, s0), 1.5), g3 = ramp(u, s0 + 0.07, s0 + 0.19);
         const strike = g2 * (1 - g3), lift = g1 * (1 - g2);
-        if (u > s0 - 0.04) { const duck = ramp(u, s0 - 0.04, s0 + 0.05); E.root.position.copy(A.climb(KE - 0.75 * ramp(u, s0 + 0.03, s0 + 0.12), 1.12)); E.body.position.y = 0.58 - 0.16 * duck; E.body.rotation.x = 0.06 + 0.4 * duck; legIK(E, [[-0.12, 0.06], [0.12, -0.08]]); hold(E, sE, h.clone().lerp(V(-0.3, 1.0, 0.4), duck), V(0, 1, 0.25).lerp(V(-0.2, 0.6, 0.6), duck)); free(E, V(0.36, 1.05, 0.34).lerp(V(0.62, 1.12, 0.15), duck)); }
-        E.root.updateMatrixWorld(true); const helm = tower.worldToLocal(E.hat.localToWorld(V(0, 1.38, 0))); if (u <= s0) HELM.copy(helm); { const s = (u - s0) * d; if (s > 0 && s < 0.4) clang2.at(s); } // the blade stops on top of the helmet, and he stumbles a step down
-        P.root.updateMatrixWorld(true); P.body.rotation.set(0.08 + 0.22 * strike, -0.35 * lift + 0.25 * strike, 0); hold(P, sP, V(-0.4 - 0.1 * lift + 0.08 * strike, 1.22 + 0.42 * lift - 0.12 * strike, 0.4 - 0.25 * lift + 0.14 * strike), V(-0.2 - 0.5 * lift, 1, 0.35 - 0.8 * lift).normalize().lerp(P.root.worldToLocal(tower.localToWorld(helm.clone())).sub(V(-0.32, 1.1, 0.54)).normalize(), strike)); free(P, V(0.36, 1.05, 0.34)); // down on the helmet
+        if (u > s0 - 0.01) { const back = ramp(u, s0 + 0.14, 1), duck = ramp(u, s0 - 0.01, s0 + 0.05) * (1 - 0.5 * back), kb = KE - 0.75 * ramp(u, s0 + 0.03, s0 + 0.12) - 1.5 * back; E.root.position.copy(A.climb(kb, 1.12)); E.root.rotation.y = -1.12 + 0.35 * back; /* and goes back down */ E.body.position.y = 0.58 - 0.16 * duck; E.body.rotation.x = 0.06 + 0.4 * duck; legIK(E, [[-0.12, 0.06 + 0.1 * Math.sin(kb * Math.PI) * back], [0.12, -0.08 - 0.1 * Math.sin(kb * Math.PI) * back]]); hold(E, sE, h.clone().lerp(V(-0.3, 1.0, 0.4), duck), V(0, 1, 0.25).lerp(V(-0.2, 0.6, 0.6), duck)); free(E, V(0.36, 1.05, 0.34).lerp(V(0.62, 1.12, 0.15), duck)); }
+        E.root.updateMatrixWorld(true); const helm = tower.worldToLocal(E.hat.localToWorld(V(0, 1.38, 0))); { const s = (u - s0) * d; if (s > 0 && s < 0.4) clang2.at(s); } // the blade stops on top of the helmet, and he stumbles a step down
+        P.root.updateMatrixWorld(true); P.body.rotation.set(0.08 + 0.22 * strike, -0.35 * lift + 0.25 * strike, 0); hold(P, sP, V(-0.4 - 0.1 * lift + 0.08 * strike, 1.22 + 0.42 * lift - 0.12 * strike, 0.4 - 0.25 * lift + 0.14 * strike), V(-0.2 - 0.5 * lift, 1, 0.35 - 0.8 * lift).normalize().lerp(P.root.worldToLocal(tower.localToWorld(helm.clone())).sub(V(-0.32, 1.1, 0.54)).normalize(), strike)); free(P, V(0.36, 1.05, 0.34)); /* down on the helmet */ HELM.copy(V(0, 0.8, 0).applyQuaternion(sP.quaternion).add(sP.position)); // the sparks are where the blade is
         for (const b of [b1, b2]) { const s = (u - b) * d; if (s > 0 && s < 0.4) clang.at(s); }
       },
       notes: [note('No room!', HITP.clone().add(V(0.1, 0.75, 0.2)), (l) => blows(l)[0], (l) => blows(l)[1] + 0.08, { kind: 'bad', free: true }), note('Plenty of room', () => P.root.position.clone().add(V(0, 1.95, 0)), (l) => strikeAt(l) - 0.17, 0.98, { kind: 'good', free: true })],
@@ -191,10 +191,10 @@ export function buildStairs({ M, teller }) {
         // while he talks the enemy walks in on the lowest steps, and the guard turns round to him
         show({ p: 1, e: 1, sp: 1, se: 1 });
         const w0 = line.word('bigger'), out = ramp(u, w0 - 0.22, w0), look = ramp(u, w0 + 0.05, w0 + 0.16), k = 1.75;
-        const b = A.climb(0.7, 1.5); on(E, k, 1, lerp(-1.9, -0.75, ramp(out, 0.7, 1))); E.root.position.set(2.75, 0, 1.3).lerp(b, out); E.body.position.y = 0.6; E.root.visible = sE.visible = out > 0; { const st = Math.sin(out * Math.PI * 4) * 0.11; legIK(E, [[-0.09, 0.02 + st], [0.09, -0.02 - st]]); } E.body.rotation.set(0, 0, 0);
+        const ks = lerp(-2.2, 0.7, out); on(E, k, 1, lerp(A.face(ks), -0.75, ramp(out, 0.75, 1))); E.root.position.copy(A.climb(ks, lerp(1.35, 1.5, out))); E.body.position.y = 0.6; E.root.visible = sE.visible = out > 0; { const st = Math.sin(out * Math.PI * 4) * 0.11; legIK(E, [[-0.09, 0.02 + st], [0.09, -0.02 - st]]); } E.body.rotation.set(0, 0, 0);
         const lift = ramp(u, line.word('problem') - 0.03, line.word('problem') + 0.07), shake = 0.04 * Math.sin(t * 16) * lift; E.body.rotation.x = 0.1 * lift; hold(E, sE, V(-0.3, 0.95, 0.3).lerp(V(-0.42 + shake, 1.62, 0.12), lift), V(0, 1, 0.1).lerp(V(0.25, 1, -0.25), lift)); free(E, V(0.34, lerp(0.85, 1.15, lift), 0.36)); // up goes the sword
         pose(t, { r: V(0.34, lerp(0.95, 1.38, lift), lerp(0.25, 0.34, lift)), l: V(-0.4, 0.95, 0.3) }); P.root.rotation.y = 0.12 + 1.25 * look; P.body.rotation.x -= 0.08 * look + 0.2 * lift; /* he leans away */ P.head.rotation.y = P.hat.rotation.y = 0.35 * look;
-        hold(P, sP, V(-0.42, 0.9, 0.34), V(-0.55, 1, 0.25));
+        hold(P, sP, V(-0.42, 0.9, 0.34).lerp(V(-0.56, 1.02, -0.04), look), V(-0.55, 1, 0.25).lerp(V(-0.35, 1, -0.55), look));
       },
     },
     end: { ...base, name: null, cam: near, update(t) { show({ p: 1 }); P.head.rotation.y = P.hat.rotation.y = 0; pose(t, { r: V(0.46 + 0.07 * Math.sin(t * 8), 1.62, 0.22), l: V(-0.4, 0.85, 0.25) }); } },
