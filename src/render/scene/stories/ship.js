@@ -6,7 +6,9 @@ import * as THREE from 'three';
 import { WATER_LEVEL } from '../../../sim/world.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { Builder, boxGeo, cylGeo } from '../kit.js';
-import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
+import { hen } from '../fowl.js';
+import { reach } from './masterpiece.js';
+import { person, legPose, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const BERTH = new THREE.Vector3(0, 0, 28.0); // off the end of the middle pier (its deck ends at z 25.5, 0.73 up)
 const DECK = 0.73;
@@ -74,6 +76,7 @@ export function buildShip({ story, M, buildings, seed }) {
   const xAt = step === 'arrive' ? (u) => 34 * (1 - ease(Math.min(1, u / 0.8))) : step === 'leave' ? (u) => -1.2 * clamp01(u / 0.3) - 26 * ease(clamp01((u - 0.2) / 0.8)) ** 1.3 : () => 0;
   const labels = [];
   const people = [];
+  let slip = null; const TRIP = 0.6; // 'unload': the share of the shot when he falls
   if (step === 'unload') {
     // the gangplank from the pier's end up to the deck, the pile growing on the pier near the quay
     const plank = new THREE.Mesh(boxGeo(1.0, 0.08, 2.4), M.wood);
@@ -107,6 +110,12 @@ export function buildShip({ story, M, buildings, seed }) {
       if (k) [M.clothRed, M.clothBlue, M.clothIvory, M.gold].forEach((m, i) => put(cylGeo(0.12, 0.12, 0.8, 14).rotateZ(Math.PI / 2), m, 0, 0.5 + (i > 2 ? 0.19 : 0), i > 2 ? 0 : (i - 1) * 0.21));
       else for (let i = 0; i < 17; i++) put(new THREE.SphereGeometry(0.095, 14, 10), fruit, i < 12 ? -0.3 + (i % 4) * 0.2 : -0.2 + ((i - 12) % 3) * 0.2, i < 12 ? 0.52 : 0.66, i < 12 ? (Math.floor(i / 4) - 1) * 0.2 : (Math.floor((i - 12) / 3) - 0.5) * 0.2);
     }
+    // "What is inside these crates?" (the critic, 2026-12-24: nobody ever saw): one of the crew trips on a plank, his crate bursts: silk, oranges, and a hen
+    const P = person(M, '#6b4a8a'); group.add(P.root); const box = new THREE.Mesh(boxGeo(0.62, 0.48, 0.52), M.wood); box.castShadow = true; group.add(box);
+    const boards = Array.from({ length: 6 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.62, 0.035, 0.24), M.wood); m.castShadow = true; group.add(m); return { m, a: i * 1.05 + 0.3, d: 0.75 + 0.3 * (i % 2) }; });
+    const goods = Array.from({ length: 17 }, (_, i) => { const roll = i < 5, m = new THREE.Mesh(roll ? cylGeo(0.1, 0.1, 0.62, 14).rotateZ(Math.PI / 2) : new THREE.SphereGeometry(0.095, 14, 10), roll ? [M.clothRed, M.clothBlue, M.gold, M.clothIvory, M.clothRed][i] : fruit); m.castShadow = true; group.add(m); return { m, a: i * 2.4, d: 0.3 + 0.11 * (i % 7), h: 0.6 + 0.12 * (i % 5), r: roll ? 0.1 : 0.095 }; });
+    const bird = hen({ color: '#f1ece2' }); bird.g.scale.setScalar(1.3); group.add(bird.g);
+    slip = { P, box, boards, goods, bird };
   } else {
     // the crowd at the end of the pier, waving
     story.cast.slice(0, 6).forEach((c, i) => {
@@ -173,13 +182,30 @@ export function buildShip({ story, M, buildings, seed }) {
       ship.flag.rotation.y = 0.25 * Math.sin(t * 5);
       if (step === 'unload') {
         for (const { P, load, i } of people) {
-          const { p, dir, loaded } = porter((t - t0) / 5.5 + i * 0.25);
+          const T = t1 - t0, since = t - t0 - (TRIP + 0.05) * T, { p, dir, loaded } = porter(Math.min(t - t0, (TRIP + 0.05) * T) / 5.5 + i * 0.25);
+          if (p.z < 18.8) p.z = 18.8; // (they put it down short of where he comes to grief)
           P.root.position.copy(p).add(new THREE.Vector3(i % 2 ? -0.35 : 0.35, 0, 0));
+          { const dz = Math.abs(P.root.position.z - (17.2 - 1.9 * Math.min(0, t - t0 - TRIP * T))), dx = P.root.position.x - 0.75, room = 0.75 * ease(clamp01((1.7 - dz) / 0.8)); if (Math.abs(dx) < room && P.root.position.z < 24.2) P.root.position.x = 0.75 + (i % 2 ? -1 : 1) * room; } // (they let the one who hurries by)
           P.root.rotation.y = Math.atan2(dir.x, dir.z);
           stride(P, (t - t0) * 8 + i, 0.5, { arms: false });
           load.visible = loaded;
+          if (since > 0) { // the others stand and laugh
+            const b = Math.abs(Math.sin(t * 9 + i)); P.root.rotation.y = Math.atan2(0.75 - P.root.position.x, 15.8 - P.root.position.z); stride(P, 0, 0); P.body.rotation.x = 0.16 * b;
+            if (loaded) { P.r.g.rotation.set(-2.7, 0, -0.3); P.l.g.rotation.set(-2.7, 0, 0.3); } else { P.root.updateWorldMatrix(true, true); reach(P, 'r', new THREE.Vector3(0.12, i % 2 ? 1.0 : 1.3, i % 2 ? 0.36 : 0.72)); reach(P, 'l', new THREE.Vector3(-0.12, 1.0, 0.36)); }
+            continue;
+          }
           // both hands up holding the load on the shoulders, or swinging when empty
           if (loaded) { P.r.g.rotation.set(-2.7, 0, -0.3); P.l.g.rotation.set(-2.7, 0, 0.3); } else { P.r.g.rotation.set(0.4 * Math.sin((t - t0) * 8 + i), 0, -0.1); P.l.g.rotation.set(-0.4 * Math.sin((t - t0) * 8 + i), 0, 0.1); }
+        }
+        if (slip) {
+          const T = t1 - t0, s = t - t0 - TRIP * T, { P, box, boards, goods, bird } = slip, x = 0.75, z = s < 0 ? 17.2 - 1.9 * s : 17.2 - 0.55 * Math.min(1, s / 0.35), down = ease(clamp01(s / 0.38)), sit = ease(clamp01((s - 1.1) / 0.35)), hit = s - 0.4, C0 = new THREE.Vector3(x, DECK, 15.7);
+          P.root.visible = z < 24; P.root.position.set(x, DECK + 0.16 * down * (1 - sit) - 0.4 * sit, z); P.root.rotation.set(1.4 * down * (1 - sit), Math.PI, 0, 'YXZ'); P.body.rotation.set(0, 0, 0);
+          if (s < 0) stride(P, t * 9, 0.6, { arms: false }); else for (const j of [0, 1]) legPose(P, j, -1.45 * sit - (1 - sit) * 0.3 * (j ? 1 : -1) * Math.min(1, s * 4), 0.35 * sit + 0.5 * (1 - sit) * Math.max(0, Math.sin(t * 14 + j * 3)) * Math.min(1, s * 4));
+          P.root.updateWorldMatrix(true, true); if (s < 0) { reach(P, 'r', new THREE.Vector3(0.3, 1.75, 0.18)); reach(P, 'l', new THREE.Vector3(-0.3, 1.75, 0.18)); } else if (sit < 0.5) { reach(P, 'r', new THREE.Vector3(0.24, 1.95, 0.2)); reach(P, 'l', new THREE.Vector3(-0.24, 1.95, 0.2)); } else { reach(P, 'r', new THREE.Vector3(0.24, 1.72, 0.1)); reach(P, 'l', new THREE.Vector3(-0.24, 1.72, 0.1)); } // (both hands to his head)
+          const f = clamp01(s / 0.4); box.visible = hit < 0 && z < 24; if (s < 0) box.position.set(x, DECK + 2.0 + 0.03 * Math.sin(t * 18), z - 0.12); else box.position.set(x, DECK + 0.24 + 1.76 * (1 - f * f) + 0.5 * f * (1 - f), 17.08 - 1.38 * f); box.rotation.x = s < 0 ? 0 : -2.2 * f;
+          boards.forEach(({ m, a, d }) => { const q = clamp01(hit / 0.5); m.visible = hit > 0; m.position.set(C0.x + Math.cos(a) * d * q, DECK + 0.03 + 2.4 * q * (1 - q), C0.z + Math.sin(a) * d * q); m.rotation.set(q < 1 ? hit * 13 : 0, a, 0); });
+          goods.forEach(({ m, a, d, h, r }) => { const q = clamp01(hit / (0.5 + 0.3 * h)); m.visible = hit > 0; m.position.set(C0.x + Math.cos(a) * d * (q + 0.25 * clamp01(hit - 0.6)), DECK + r + 4 * h * q * (1 - q), C0.z + 0.1 + Math.sin(a) * d * (q + 0.25 * clamp01(hit - 0.6))); m.rotation.set(0, a, q < 1 ? hit * 9 : 0); });
+          const fly = clamp01(hit / 1.1); bird.g.visible = hit > 0; bird.g.position.set(C0.x - 0.9 * fly - 0.8 * Math.max(0, hit - 1.1), DECK + 0.1 + 5.2 * fly * (1 - fly), C0.z + 0.2 * fly - 0.5 * Math.max(0, hit - 1.1)); bird.g.rotation.y = -1.9 + 0.3 * Math.sin(t * 5); bird.wings?.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (0.7 + 0.7 * Math.sin(t * 34)) * (fly < 1 ? 1 : 0.3); });
         }
       } else {
         for (const { P, i } of people) {

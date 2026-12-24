@@ -139,7 +139,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
       if (!on) return;
       const T = t - t0;
       // (level: metres over the foot of the wall)
-      const high = recede ? 0.5 - 0.95 * ease(clamp01((u - (story.split ? 0.57 : 0.3)) / 0.3)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
+      const high = recede ? 0.56 + 0.05 * Math.sin(t * 3.4) * (1 - clamp01((u - 0.55) * 9)) - 1.35 * ease(clamp01((u - (story.split ? 0.6 : 0.3)) / 0.32)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
       sheetAt(high, t);
       sheet.visible = high > -0.4;
       const plug = (i) => recede && story.split && u > LEAKS[i].at + 0.1;

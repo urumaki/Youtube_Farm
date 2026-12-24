@@ -337,3 +337,10 @@ Made again next (2026-12-24, 21:15-21:50), to be scored: bell_pour (the founder 
 and the bell in one picture), quarrel (both pull at the goat until it goes off with the rope), quarrel_peace (no light that burns the helmet, arms off
 the faces), passing (closer, three oranges in the air), raid_rescue (the rope pulled tight round tree, chief and mate), oath (the King walks away from
 the camera along the row; at the end the swords from the front).
+
+Scored at 21:50: explore 8.10 (done), bell_cool 7.80, quarrel 7.80, bell_raise 7.60, passing 7.30, bell_pour 7.20, raid_rescue 7.00, oath 6.90, trial_verdict 6.90,
+flood_recede 6.80, quarrel_peace 6.60, ship_unload 6.60, smugglers_chase 6.50.
+
+Corrected after it (22:00), to be scored again: ship_unload (one of the crew trips, his crate bursts: silk, oranges, a hen), flood_recede (the water
+laps the bags, then falls), quarrel_peace (the goat stays before the two), smugglers_chase (dusk instead of night, a light rope, a wider picture),
+raid_rescue (the chief runs at us from the first second), trial_verdict (a thick yoke of light wood).

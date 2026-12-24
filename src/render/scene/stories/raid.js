@@ -942,6 +942,7 @@ function chaseShot({ story, w, state, M, seed, yFn, nature }) {
     group, labels, banner: story.trap ? 'Hands up!' : 'The rescue', phase: MORNING + 0.05, focus: F.toWorld(X, g0 + 1.5, Z),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + HIT * (t1 - t0), 'crash'], [t0 + HIT * (t1 - t0) + 0.15, 'coins']] },
     cam(u) {
+      if (u < 0.17) { const k = 1 - u / HIT, x = X + 2.4 * k, z = Z - 0.6 - 8.6 * k; return { pos: F.toWorld(x - 1.5, F.ground(x, z) + 1.75, z + 2.5), look: F.toWorld(x - 0.1, F.ground(x, z) + 1.25, z - 0.6), fov: 52 }; } // (he runs at us, the camera backs away before him)
       if (u < CUT) return { pos: F.toWorld(X - 3.7 + 0.5 * u, g0 + 2.0, Z + 3.7 - 0.5 * u), look: F.toWorld(X + 0.1, g0 + 1.25, Z - 1.6 + 1.0 * ease(span(u, 0.1, HIT + 0.1))), fov: 54 };
       const k = ease(span(u, CUT, 1)); return { pos: F.toWorld(X - 3.4 + 0.3 * k, g0 + 1.9, Z + 3.6 - 0.3 * k), look: F.toWorld(X - 0.15, g0 + 1.15, Z + 0.1), fov: 52 };
     },

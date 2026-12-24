@@ -446,7 +446,7 @@ function mend(B, t) {
 }
 const gone = (B) => { for (const P of B.smugglers) P.root.visible = false; };
 const rope = (B, a, b, sag) => {
-  B.ropes ??= Array.from({ length: 14 }, () => { const m = new THREE.Mesh(cylGeo(0.035, 0.035, 1, 5), new THREE.MeshStandardMaterial({ color: '#7d6440', roughness: 1 })); B.group.add(m); return m; });
+  B.ropes ??= Array.from({ length: 14 }, () => { const m = new THREE.Mesh(cylGeo(0.035, 0.035, 1, 5), new THREE.MeshStandardMaterial({ color: '#c9a668', roughness: 1 })); B.group.add(m); return m; });
   const n = B.ropes.length, up = new THREE.Vector3(0, 1, 0), P = (k) => a.clone().lerp(b, k).add(new THREE.Vector3(0, -sag * 4 * k * (1 - k), 0));
   B.ropes.forEach((m, i) => { const p = P(i / n), q = P((i + 1) / n), d = q.clone().sub(p); m.visible = true; m.position.copy(p).lerp(q, 0.5); m.scale.y = d.length() * 1.05; m.quaternion.setFromUnitVectors(up, d.normalize()); });
 };
@@ -590,8 +590,8 @@ const CHASE2 = {
     },
   },
   tied: {
-    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], glow: [JX - 9.0, 7.5, JEND - 3.0, 190, '#c9d6ff'],
-    cam: (u) => (u < 0.5 ? [[JX - 4.4 + 0.3 * u, 1.9, JEND + 0.9 - 0.8 * u], [JX - 0.1, 0.05, JEND - 3.6]] : [[JX - 3.4, 1.6, JEND - 1.2 - 0.5 * u], [JX, 0.1, JEND - 4.6]]), // (the oars, the backs that pull; then closer on the faces, the rope taut)
+    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], phase: 0.84, deep: 0, fog: 0.012, glow: [JX - 9.0, 7.5, JEND - 3.0, 190, '#c9d6ff'],
+    cam: (u) => (u < 0.5 ? [[JX - 4.4 + 0.3 * u, 1.9, JEND + 0.9 - 0.8 * u], [JX - 0.1, 0.05, JEND - 3.6]] : [[JX - 7.6 + 0.5 * u, 2.3, JEND - 2.2], [JX + 0.5, 0.35, JEND - 3.3]]), // (the oars, the backs that pull; then closer on the faces, the rope taut)
     play(B, t, u) {
       B.guards.forEach((P) => { P.root.visible = false; });
       // away they go, the rope runs out... and that is as far as it goes
@@ -603,7 +603,7 @@ const CHASE2 = {
     },
   },
   haul: {
-    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, glow: [JX - 9.0, 7.5, JEND - 5.0, 420, '#c9d6ff'],
+    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, phase: 0.82, deep: 0, fog: 0.012, glow: [JX - 9.0, 7.5, JEND - 5.0, 260, '#c9d6ff'],
     cam: (u) => [[JX - 4.6 + 0.3 * u, 2.9, JEND - 9.2 + 0.4 * u], [JX, 0.35, JEND - 1.0]],
     play(B, t, u) {
       const pull = Math.sin(t * 4.2), z = lerp(JEND - 5.6, JEND - 3.3, u) + 0.12 * pull;
