@@ -1591,6 +1591,15 @@ Add new owner decisions here.
   stands (`JOB_UNTIL` in `scenes.js`; `sceneReady` takes the job); fishermen fish from the far end of the town's dock
   (`buildRiverbank(..., { dock })`, no jetty of their own) and row out a little downriver of it (`buildBoat(..., { shift })`).
   Test with `npm run render -- --real --subs 3100 --built tournament,apiary --gallery "baker:oven,beekeeper,knight:dummy,knight:sparring,fisherman:rod,fisherman:boat"`.
+- What happens in the tavern and in the church (owner 2026-12-24: "la scena della taverna e della chiesa si ripetono spesso crea delle scene
+  alternative sempre con taverna e chiesa cosi se ri escono ruotano tra piu scene"): `indooracts.js`. The tavern: `wrestle` (two arm-wrestle over a
+  barrel, the loser goes over backwards), `keg` (the tap flies out of the new keg, everybody under the jet), `dance` (a row of dancers, one slips and
+  they all go down), `tale` (a fish that grows with the story, until a friend brings the real one), `evening` (the quiet one of `tavern.js`). The
+  church: `snore` (one asleep in the front pew, the priest shuts the great book under his nose), `candles` (the light from hand to hand, a sneeze),
+  `dove` (it sits on the bishop's mitre, two try to catch it), `choir` (one sings a little longer), `prayer` (the quiet one of `church.js`). Each day
+  the one out of sight the longest (`indoorAct` in `scenes.js`, `state.sceneLog['tavern:wrestle']`, `diff.scenes.act`), its own banner and
+  narrator's lines (`MORE.act`). The first named villagers play it, the others stay at the tables or in the pews. Never under the coin card: on
+  those days a villager at work closes the video. Test with `--tavern wrestle` or `--church dove` (with `--real --subs 3270`).
 - Church interior (owner 2026-10-23, `church.js`): the Chapel, or the Cathedral once built, with pews both sides of a red
   carpet, villagers praying on them (hands together, heads bowed), stained glass, candles, the priest blessing from behind
   the altar (in the Cathedral always a bishop with mitre and crozier; another named cleric reads at the lectern). The

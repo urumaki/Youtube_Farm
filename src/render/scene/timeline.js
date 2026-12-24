@@ -279,8 +279,8 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     const patrons = idle.slice(0, 13);
     const musician = patrons.some((n) => n.job === 'bard') ? null : idle.find((n) => n.job === 'bard') || idle[13] || null;
     targets.push({
-      kind: 'tavern', id: 'tavern', pos: buildings.items.tavern.focus.clone(), radius: 10, front: 0, label: null, labels: [],
-      weight: 1.8, cut: true, // a hard cut inside (and out again): the camera never flies through the walls
+      kind: 'tavern', id: 'tavern', act: scenes?.act || null, pos: buildings.items.tavern.focus.clone(), radius: 10, front: 0, label: null, labels: [],
+      weight: scenes?.act && scenes.act !== 'evening' ? 2.4 : 1.8, cut: true, // a hard cut inside (and out again): the camera never flies through the walls
       patrons: patrons.map((n) => ({ id: n.id, name: n.name, job: n.job })), keepers: keepers.map((n) => ({ name: n.name, job: n.job })),
       musician: musician && { id: musician.id, name: musician.name, job: musician.job },
     });
@@ -289,8 +289,8 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     // the newest names in the front pews (the caravan's newcomers too: the church shows them again, seated)
     const worshippers = named.filter((n) => !clergy.includes(n) && !atWork.includes(n) && n.id !== ambient?.hero?.id).slice(0, church === 'cathedral' ? 16 : 12);
     targets.push({
-      kind: 'church', id: church, pos: buildings.items[church].focus.clone(), radius: 10, front: 0, label: null, labels: [],
-      weight: 1.8, cut: true, // a hard cut inside and out, as for the tavern
+      kind: 'church', id: church, act: scenes.act || null, pos: buildings.items[church].focus.clone(), radius: 10, front: 0, label: null, labels: [],
+      weight: scenes.act && scenes.act !== 'prayer' ? 2.4 : 1.8, cut: true, // a hard cut inside and out, as for the tavern
       clergy: clergy.map((n) => ({ name: n.name, job: n.job })), worshippers: worshippers.map((n) => ({ id: n.id, name: n.name, job: n.job })),
     });
   }
@@ -378,6 +378,9 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const start = lead.length || targets[0]?.kind === 'caravan' ? 0 : HOOK;
   // some shots have a fixed length (owner: the caravan lasts 4-5 s at most); the rest share the remaining
   // time by weight
+  // what happens in the tavern or in the church (indooracts.js, 2026-12-24) is never under the coin card: a villager at work goes last
+  const inside = targets.findIndex((tg) => tg.act && !QUIET.has(tg.act)), after = targets.findLastIndex((tg, i) => i > 0 && tg.kind === 'villager' && !tg.levelUp);
+  if (inside > after && after > 0) targets.push(targets.splice(after, 1)[0]);
   if (diff.pace) arrange(targets, diff, start);
   const fixedLen = (tg) => (targets.length < 2 ? null : fixedSeconds(tg));
   const fixedTotal = targets.reduce((a, tg) => a + (fixedLen(tg) ?? 0), 0);
@@ -409,6 +412,7 @@ const fixedSeconds = (tg) => tg.paced ?? (tg.kind === 'caravan' ? CARAVAN_SECOND
  * - The caravan is not the second shot; with fewer than SMALL_CARAVAN newcomers it passes in SMALL_SECONDS, before the ending.
  * - One more shot comes after the ending, under the coin card (21.5-24.9 s, overlay.js).
  */
+const QUIET = new Set(['evening', 'prayer']);
 const SMALL_CARAVAN = 10, SMALL_SECONDS = 2, TAIL_SECONDS = 3.6, LEAST = 1.9;
 function arrange(targets, diff, start) {
   const [opener, ...out] = targets, ofDay = (tg) => tg.kind === 'event' && diff.story && tg.story.id === diff.story.id;
@@ -431,7 +435,9 @@ function arrange(targets, diff, start) {
   if (idle >= 0 && loose().length > 1 && left() / loose().length < LEAST) out.splice(idle, 1);
   // the shot after the ending: the last villager or interior; when it is the only one left it stays before the ending, and the
   // caravan closes
-  const last = ending || caravan ? out.findLastIndex((tg) => ['villager', 'ambient', 'tavern', 'church'].includes(tg.kind) && !tg.levelUp) : -1;
+  // (the acts of the tavern and the church only when there is nothing else: the card would hide them)
+  const lastOf = (kinds) => out.findLastIndex((tg) => kinds.includes(tg.kind) && !tg.levelUp && !(tg.act && !QUIET.has(tg.act))), some = lastOf(['villager', 'ambient', 'tavern', 'church']);
+  const last = ending || caravan ? (some >= 0 ? some : out.findLastIndex((tg) => tg.act)) : -1;
   let tail = null;
   if (last >= 0 && out.length > 1) {
     const free = left(), n = loose().length - 1;

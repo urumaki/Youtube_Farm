@@ -273,3 +273,42 @@ Score, what is wrong, what would make it 8.50. A line is taken off (or its score
 Eleventh round (2026-12-24, 18:00), the scenes done again, score and what is still wanted:
 - the stage: football:announce 7.10 (two players in red and blue throw the ball hand to hand), pies:announce 6.60 (somebody steals a pie and bites; the table lower, less steam), guild:announce 6.20 (the works larger, held up one by one; the medal in the crier's hand), race:announce 7.00 (the lane before the dais free, guards jump back), joust:announce 7.20 (two riders, a lance that splinters), crusade:announce 6.50 (caption over the board; an empty cushion, swords raised), decree 6.40 (the old board thrown down; a guard tries on the plumed helmet), treasury 6.70 (coins from people's hands, the card higher), riddle:announce 5.90 (12 s of one picture: the scholars scratch their heads, one raises a hand and shakes it; the caption off the board), riddle:answer 7.00 (the winners get hammer and plan), vote:announce 7.00 (what is chosen shown live under each sign, the crowd in the picture), vote:result 7.10 (the table only at the reveal, the losing sign drops), proclaim 6.30 (a thing for the new building before the dais, such as a cage for the Dungeon).
 - regatta 5.90 (no finish: a rope, the winner's oar up, one boat gains), royal:feast 6.30 (a roast carried to the King, camera over the hat, warmer), smugglers 5.60 (nearly black: moon rim, porters in single file), fire 7.60 (thinner steam, water as drops out of the bucket), bandits 7.50 (two or three clear duels, one side gains ground), banditcamp:raid 7.60 (closer; the chest opened, coins spill), sleepyguard 8.10, siege 6.70 (the guards' shoulders on the gate, the ram's swing seen), archery:heats 7.60 (open on the face and the bow, a new gesture at the end).
+
+## Twelfth round (2026-12-24, 20:10)
+
+| Scene | Score | Still wrong |
+|---|---|---|
+| raid:rescue | 7.10 | opens on the bare trunk; the rope is three hoops, not tight; the parade keeps one framing |
+| rebel | 7.70 | the speech keeps one pose; the front pot hides the scrubbing hands |
+| pardon | 6.40 | the liar sinks into the carpet at the start; the King's back fills the ending |
+| trial:trial | 6.60 | the accused cut by the left edge; the gavel's bang not seen |
+| trial:verdict | 6.40 | the penance (water) is not acted, buckets small and half hidden |
+| quarrel:peace | 7.00 | raised arms cover the faces; the goat's blow hidden behind the two |
+| oath | 7.20 | the King hides the kneelers; the guards stand rigid at the end |
+| royal:feast | 7.40 | the King motionless behind the boar; the last picture small and crowded |
+| siege | 7.50 | the front bearers' hands are not on the ram; the doors do not shake |
+
+The seven stories, on the finished videos: sleepyguard 7.30, siege 7.10, honeyhunt 6.90 (the honeycomb hangs in the air), seastorm 6.70 (an oar
+held by nobody), appletheft 6.60 (the boot floats beside the guard), armsschool 6.20 (dropped swords stand on their points), lastvoyage 5.60
+(the old man never hands the oars over; his waving arm covers his face).
+
+The eight new indoor scenes, first drawing (made again since): wrestle 5.80, keg 6.20, dance 5.70, tale 7.40, snore 7.60, candles 6.90, dove 6.60,
+choir 7.50.
+
+Second drawing: wrestle 6.60, keg 7.20, dance 6.20, tale 7.50, snore 7.90, candles 6.80, dove 7.60, choir 7.30.
+
+## The eleven episodes on war and armour, finished videos (2026-12-24, 20:15)
+
+| Episode | Score | Still wrong |
+|---|---|---|
+| fullplate | 5.90 | 36.0-39.9 the dagger is in nobody's hand; 31.5-33.3 the front hand beside the blade; the smith's blank head; the hammer behind the title |
+| lance | 6.80 | 27-29 the rival frozen; 30-31 the oak lance across the horse's head; the knight flies before "fly"; the workshop dark |
+| shield | 6.80 | 42-44 the carpenter slides out of the frame; 45-52 nobody tries to lift it; 21-22 an arm presses the shield for no reason |
+| crossbow | 7.20 | 25.5-28 arrows hang in the air; 22-25 no bolt leaves at "it is gone"; a spider beside the mechanism |
+| linen | 7.30 | 9.0-9.7 the empty table; the layers bend and none is cut |
+| cannon | 7.40 | 38.6-39.4 the crucible hangs in the air; the barrel sinks into its cradle; iron bars through the candles |
+| gatetrap | 7.40 | the gates seen edge-on; no ceiling over the men; "came down on the baker" |
+| greatsword | 7.50 | 17-20 the label over the hands; the master seems to sit on nothing; the door given away early |
+| pigface | 7.60 | "he" reads as the dog; 10-13 the spear rests on the visor without a blow |
+| halberd | 7.90 | 32.5-35.5 the blades pass through the knights; half a log floats |
+| arrowout | 8.10 | 41-44 the slice of ham floats over the face; the bandage reads as rings |

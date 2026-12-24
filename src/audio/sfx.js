@@ -870,7 +870,7 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
     for (const ts of cue.strikes || []) place(hit(cue.strikeSound, r), ts - 0.005, cue.strikeSound === 'anvil' || cue.strikeSound === 'clang' ? 0.6 : 0.75, cue.pan ?? 0, 0.002, 0.3);
   }
   // story shots with hits of their own kinds at their own times (the pillory: tomatoes, the axe on the block)
-  for (const cue of cues.filter((c) => c.kind === 'event' && c.hits?.length)) {
+  for (const cue of cues.filter((c) => ['event', 'tavern', 'church'].includes(c.kind) && c.hits?.length)) {
     for (const [ts, kind] of cue.hits) place(hit(kind, r), ts - 0.005 - (kind === 'axe' ? AXE_LEAD : 0), ['axe', 'ram', 'crash'].includes(kind) ? 0.95 : 0.5, cue.pan ?? 0, 0.002, 0.3);
   }
   // wide shot (from 25 s, timeline.js UPDATE_END): a distant bell if the kingdom has one; the chime with the call to action

@@ -164,6 +164,15 @@ export function novelJob(state, job) {
  */
 export const rotaToday = (state, buildingShots = 0) => state.day % 3 !== 0 && buildingShots <= 1;
 
+// Owner 2026-12-24 ("la scena della taverna e della chiesa si ripetono spesso [...] cosi se ri escono ruotano tra piu scene"): what goes on
+// in there changes every time: the one out of sight the longest, those never shown first, in this order (src/render/scene/indooracts.js;
+// 'evening' and 'prayer' are the quiet ones of tavern.js and church.js). `state.sceneLog['tavern:<act>']`: the last day.
+export const TAVERN_ACTS = ['wrestle', 'keg', 'dance', 'tale', 'evening'], CHURCH_ACTS = ['snore', 'candles', 'dove', 'choir', 'prayer'];
+export function indoorAct(state, place) {
+  const list = place === 'tavern' ? TAVERN_ACTS : CHURCH_ACTS, seen = (a) => state.sceneLog?.[`${place}:${a}`] ?? -1;
+  return list.reduce((best, a) => (seen(a) < seen(best) ? a : best));
+}
+
 /** The tavern closes the video when it stands, but not again within SCENE_GAP days. */
 export function tavernToday(state) {
   return tavernScene(state) && !recentScene(state, 'tavern');
@@ -261,8 +270,9 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
   }
   state.sceneLog = { ...(state.sceneLog || {}) };
   if (pov) state.sceneLog.pov = day;
-  if (tavern) state.sceneLog.tavern = day;
-  if (church) state.sceneLog.church = day;
+  const act = tavern ? indoorAct(state, 'tavern') : church ? indoorAct(state, 'church') : null;
+  if (tavern) state.sceneLog.tavern = state.sceneLog[`tavern:${act}`] = day;
+  if (church) state.sceneLog.church = state.sceneLog[`church:${act}`] = day;
   for (const f of shots) {
     const n = state.names[f.id];
     state.sceneLog[sceneKey(f.job === 'apprentice' && n?.wants ? n.wants : f.job, variants[f.id])] = day;
@@ -270,5 +280,5 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
   if (ambient) state.sceneLog[ambientKey(ambient)] = day;
   const opening = pickOpening(state, { story, building: buildingShots > 0, caravan: arrivals > 0, villager: named && shots.length > 0 });
   state.sceneLog[`open:${opening}`] = day;
-  return { tavern, church, variants, ambient, pov, opening };
+  return { tavern, church, ...(act ? { act } : {}), variants, ambient, pov, opening };
 }

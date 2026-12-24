@@ -8,6 +8,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod, toolGeo, lute } from './work.js';
 import { reach } from './stories/masterpiece.js';
+import { TAVERN } from './indooracts.js';
 
 const F = 0.3; // floor top above the lot level (above the neighbouring bakery's pad)
 const HX = 6.3, HZ = 4.3, CEIL = 3.5; // inner half sizes and ceiling height
@@ -19,6 +20,9 @@ export const TABLES = [[-2.2, -1.2], [1.2, -1.0], [-1.0, 2.2], [1.8, 2.4]];
 const BAR_X = 3.5;
 const SITTERS = 14;
 
+/** The name tags of people who move (`P`: their rig, `h`: how high over the feet). */
+export function follow(labels, toWorld) { for (const l of labels) if (l.P) l.pos.copy(toWorld(l.P.root.position.x, l.P.root.position.y + l.h, l.P.root.position.z)); }
+
 /**
  * @param item     buildings.items.tavern (its group carries the lot transform)
  * @param patrons  [{ name, job }] named villagers drinking at the tables
@@ -29,9 +33,11 @@ const SITTERS = 14;
  *                 name tags, a camera on them
  * @param musician { name, job }: the named villager who plays the lute in the corner when no named bard drinks here
  *                 (owner 2026-10-23: the one playing has a name too)
+ * @param act       what goes on tonight (indooracts.js TAVERN: 'wrestle', 'dance'...); null: the quiet evening
  * @param freeTable the index of a table (TABLES) left empty for a story (the pie eating contest, stories/pies.js)
  */
-export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [], bar = false, guest = null, minstrel = null, musician = null, freeTable = -1 }) {
+export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [], bar = false, guest = null, minstrel = null, musician = null, freeTable = -1, act = null }) {
+  const A = TAVERN[act] || null, skip = A?.skip || [], cast = [];
   if (minstrel) patrons = [{ name: minstrel.name, job: 'bard' }];
   const group = new THREE.Group();
   item.group.add(group);
@@ -110,7 +116,8 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
 
   // tables, benches, candles
   const candles = [];
-  for (const [tx, tz] of TABLES) {
+  for (const [k, [tx, tz]] of TABLES.entries()) {
+    if (skip.includes(k)) continue; // (the floor is clear for tonight's act)
     b.add('wood', boxGeo(1.9, 0.09, 0.95), tx, F + 0.78, tz);
     for (const s of [-1, 1]) {
       b.add('woodDark', boxGeo(0.1, 0.74, 0.7), tx + s * 0.75, F + 0.37, tz);
@@ -159,6 +166,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     { l: new THREE.PointLight('#ffb866', 0, 8, 1.6), p: [BAR_X + 0.2, CEIL - 0.6, -0.2], i: 12 },
     ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X - 1.0, F + 2.5, -2.6], i: 13 }] : []) // the barkeeper's own shot: he and his hands in the light,
   ];
+  if (A) lights.push({ l: new THREE.PointLight('#ffdcae', 0, 8, 1.3), p: [0.2, F + 2.5, -3.0], i: 15 }); // tonight's act seen from the front
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; group.add(l); }
 
   // ---------------------------------------------------------------- people
@@ -166,15 +174,16 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   const people = [];
   // seats: far benches (facing the camera) first, then the near ones
   const seats = [];
-  for (const side of [1, -1]) for (const [k, [tx, tz]] of TABLES.entries()) for (const dx of [-0.45, 0.45]) if (k !== freeTable) seats.push({ x: tx + dx, z: tz + side * 0.78, face: side > 0 ? Math.PI : 0 });
+  for (const side of [1, -1]) for (const [k, [tx, tz]] of TABLES.entries()) for (const dx of [-0.45, 0.45]) if (k !== freeTable && !skip.includes(k)) seats.push({ x: tx + dx, z: tz + side * 0.78, face: side > 0 ? Math.PI : 0 });
   // a bard plays in the corner by the fireplace: a named bard when one is among the patrons, else `musician`, else a
   // travelling one
   const bardIdx = patrons.findIndex((p) => p.job === 'bard');
   const bard = bardIdx >= 0 ? patrons[bardIdx] : musician;
   if (bardIdx >= 0) patrons = patrons.filter((p, i) => i !== bardIdx);
+  if (A) { cast.push(...patrons.slice(0, A.cast)); patrons = patrons.slice(cast.length); } // the first ones play tonight's act
   // owner 2026-10-23: more names at the tables (14 of the 16 seats taken)
-  const nAnon = SITTERS - Math.min(patrons.length, SITTERS);
-  const sitters = [...patrons.slice(0, SITTERS).map((p) => ({ ...p, named: true }))];
+  const total = Math.min(SITTERS, seats.length), nAnon = total - Math.min(patrons.length, total);
+  const sitters = [...patrons.slice(0, total).map((p) => ({ ...p, named: true }))];
   for (let i = 0; i < nAnon; i++) sitters.push({ name: null, job: null });
   // spread the anonymous drinkers over the free seats, deterministically
   const free = seats.map((s, i) => i).slice(patrons.length);
@@ -193,12 +202,13 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   });
   {
     const B = rig(M, JOBS.bard.color);
-    B.root.position.set(-4.2, F, 2.9);
-    B.root.rotation.y = 2.5; // facing the door corner, where the camera ends up
+    const at = A?.bardAt || [-4.2, 0, 2.9];
+    B.root.position.set(at[0], F + at[1], at[2]);
+    B.root.rotation.y = A?.bardAt ? Math.PI : 2.5; // facing the door corner, where the camera ends up
     B.body.add(lute(M));
     group.add(B.root);
-    people.push({ P: B, kind: 'bard' });
-    if (bard && !minstrel) labels.push({ pos: toWorld(-4.2, F + 2.3, 2.9), title: bard.name, sub: bard.job === 'bard' ? JOBS.bard.label : 'Bard tonight' });
+    people.push({ P: B, kind: 'bard', y: F + at[1] });
+    if (bard && !minstrel) labels.push({ pos: toWorld(at[0], F + at[1] + 2.3, at[2]), title: bard.name, sub: bard.job === 'bard' ? JOBS.bard.label : 'Bard tonight' });
   }
   // barkeepers behind the counter, facing the room: one pours from the tap, one wipes the counter
   const barSpots = [{ z: -1.5, kind: 'pour' }, { z: 1.3, kind: 'wipe' }];
@@ -236,6 +246,9 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     people.push({ P: G, kind: 'guest' });
   }
 
+  // tonight's act on the clear floor (indooracts.js)
+  const play = A?.build({ group, M, F, seed, cast, labels, people }) || null;
+
   // ---------------------------------------------------------------- camera
   // along the front wall from the door corner: first the bar and the barkeepers, then a slow turn
   // over the tables toward the fireplace
@@ -258,11 +271,12 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     labels,
     door, // the front door (the brawl hides it while its own leaf swings open)
     people, // the rigs and what they do ({ P, kind: 'drinker' | 'bard' | 'guest' | 'pour' | 'wipe' }): a story may pose them after update (the brawl)
-    cam: minstrel ? bardCam : bar ? barCam : cam,
+    work: play ? { strikeTimes: () => [], sound: null, hits: (t0, t1) => play.hits.map(([u, k]) => [t0 + u * (t1 - t0), k]) } : null,
+    cam: play ? (u) => { const c = play.cam(u); return { ...c, pos: toWorld(...c.pos.toArray()), look: toWorld(...c.look.toArray()) }; } : minstrel ? bardCam : bar ? barCam : cam,
     focus: minstrel ? toWorld(-4.2, F + 1.0, 2.9) : bar ? toWorld(BAR_X + 0.75, F + 1.2, barSpots[0].z) : toWorld(0, 1.2, 0),
     labelPos: minstrel ? toWorld(-4.2, F + 2.3, 2.9) : toWorld(BAR_X + 0.75, F + 2.45, barSpots[0].z),
     labelPos2: guest ? toWorld(BAR_X - 0.75, F + 2.15, -0.85) : null,
-    update(t, inside) {
+    update(t, inside, t0 = 0, t1 = 1) {
       for (const { l, i } of lights) {
         l.visible = inside; // a light count change recompiles shaders once, only on the cut in and out
         l.intensity = inside ? i * (0.85 + 0.1 * Math.sin(t * 9.1) + 0.05 * Math.sin(t * 23.7)) : 0;
@@ -288,7 +302,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.r.g.rotation.set(-0.75 + 0.12 * Math.sin(t * 13), 0, -0.45 + 0.1 * Math.sin(t * 13));
           P.l.g.rotation.set(-1.35 + 0.08 * Math.sin(t * 2.1), 0, -0.25);
           P.body.rotation.set(-0.05, 0.12 * Math.sin(t * 1.3), 0.05 * Math.sin(t * 2.6));
-          P.root.position.y = F + 0.03 * Math.abs(Math.sin(t * 4.2)); // tapping along
+          P.root.position.y = p.y + (A ? 0.1 : 0.03) * Math.abs(Math.sin(t * (A ? 9.5 : 4.2))); // tapping along
         } else if (p.kind === 'guest') { // leans on the counter, a swig now and then
           const u = (t / 3.6) % 1, lift = u < 0.15 ? ease(u / 0.15) : u < 0.35 ? 1 : u < 0.45 ? 1 - ease((u - 0.35) / 0.1) : 0;
           P.r.g.rotation.set(THREE.MathUtils.lerp(-1.0, -2.1, lift), 0, 0);
@@ -308,6 +322,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.root.position.z = 1.3 + 0.12 * Math.sin(t * 1.8);
         }
       }
+      if (play && inside) { play.update(t, Math.max(0, Math.min(1, (t - t0) / (t1 - t0))), t1 - t0); follow(labels, toWorld); }
     },
   };
 }

@@ -479,9 +479,11 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const amb = shots.find((c) => c.kind === 'ambient');
   if (amb && L.ambient[amb.id]) addT(L.ambient[amb.id], [], 'ambient', 4); // the other line as an alt (a shorter one fits)
   const tavernToday = diff.scenes ? diff.scenes.tavern : tavernScene(state);
-  if (tavernToday && !v2) add(pick(L.tavern), 'tavern', 6);
+  const act = v2 && MORE.act[diff.scenes?.act];
+  if (act) addR(act, [], tavernToday ? 'tavern' : 'church', 6, 7);
+  else if (tavernToday && !v2) add(pick(L.tavern), 'tavern', 6);
   else if (tavernToday) addR([...L.tavern, ...MORE.tavern], [], 'tavern', 6, 6);
-  if (diff.scenes?.church && !v2) add(pick(L.church[diff.scenes.church]), 'church', 6);
+  if (act) { /* (told above) */ } else if (diff.scenes?.church && !v2) add(pick(L.church[diff.scenes.church]), 'church', 6);
   else if (diff.scenes?.church) addR([...L.church[diff.scenes.church], ...MORE.church[diff.scenes.church]], [], 'church', 6, 7);
   const nb = diff.housesBuilt.length;
   if (nb === 1) addT(L.houses1, [], 'houses', 5);

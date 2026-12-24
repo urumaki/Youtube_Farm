@@ -8,6 +8,8 @@ import { rand01 } from '../../sim/prng.js';
 import { JOBS } from '../../sim/tiers.js';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig } from './work.js';
+import { CHURCH } from './indooracts.js';
+import { follow } from './tavern.js';
 
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const COLORS = ['#7b3b2a', '#3f5a7a', '#5d6b35', '#8a6a3a', '#6a4a6e', '#9a8a6a', '#4a6a64', '#a0522d', '#56606e', '#7a5a4a'];
@@ -44,8 +46,10 @@ function glassWindow(b, cx, cy, cz, w, h, alongX, seed, k) {
  * @param item         buildings.items.chapel or .cathedral (its group carries the lot transform)
  * @param clergy       [{ name, job }] named priests and bishops: the first at the altar, the second at the lectern
  * @param worshippers  [{ name, job }] named villagers in the front pews (name tags)
+ * @param act          what happens today (indooracts.js CHURCH: 'choir', 'snore'...); null: the quiet prayer
  */
-export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshippers = [] }) {
+export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshippers = [], act = null }) {
+  const A = CHURCH[act] || null, cast = A ? worshippers.slice(0, A.cast) : []; worshippers = worshippers.slice(cast.length);
   const K = KINDS[kind];
   const group = new THREE.Group();
   item.group.add(group);
@@ -158,17 +162,19 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
   const people = [];
   // the named in the front rows, on the side the camera looks at, then the rest at random in about half the free seats
   const order = [...seats].sort((a, c) => a.row - c.row || a.side - c.side || (a.side < 0 ? c.i - a.i : a.i - c.i));
-  const named = worshippers.slice(0, seats.length);
-  const used = new Set(order.slice(0, named.length));
-  const rest = seats.filter((s) => !used.has(s) && rand01(seed, 'pew', s.row, s.side, s.i) < 0.55);
-  const sitters = [...named.map((p, i) => ({ s: order[i], p })), ...rest.map((s) => ({ s, p: null }))];
+  const own = (A?.seats || []).map(([row, side, i]) => seats.find((q) => q.row === row && q.side === side && q.i === i)); // (the pew of the one who snores)
+  for (const q of own) order.splice(order.indexOf(q), 1);
+  const named = worshippers.slice(0, order.length);
+  const used = new Set([...own, ...order.slice(0, named.length)]);
+  const rest = seats.filter((s) => !used.has(s) && rand01(seed, 'pew', s.row, s.side, s.i) < (A?.dark ? 0.85 : 0.55));
+  const sitters = [...own.map((q, i) => ({ s: q, p: cast[i] || null })), ...named.map((p, i) => ({ s: order[i], p })), ...rest.map((s) => ({ s, p: null }))];
   sitters.forEach(({ s, p }, n) => {
     const color = p ? JOBS[p.job]?.color || '#7a6a55' : COLORS[Math.floor(rand01(seed, 'pew-color', n) * COLORS.length)];
     const P = rig(M, color, { seated: true });
     P.root.position.set(s.x, 0, s.z);
     P.root.rotation.y = Math.PI; // facing the altar
     group.add(P.root);
-    people.push({ P, kind: 'pray', off: rand01(seed, 'pray', n) * 6, look: rand01(seed, 'look', n) });
+    P.root.position.y = 0; people.push({ P, kind: n < own.length ? 'act' : 'pray', off: rand01(seed, 'pray', n) * 6, look: rand01(seed, 'look', n) });
     if (p) labels.push({ pos: toWorld(s.x, 1.95, s.z), title: p.name, sub: JOBS[p.job]?.label || p.job });
   });
   // the clerics: a bishop (always in the cathedral) or else the priest blesses from behind the altar, another named
@@ -179,13 +185,12 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
     { p: lead, x: 0, z: K.altarZ - 0.85, yaw: 0, kind: 'bless' },
     ...(second ? [{ p: second, x: lectern[0] + 0.15, z: lectern[2] - 0.65, yaw: -0.25, kind: 'read' }] : []),
   ];
+  const robe = (P) => { const stole = new THREE.Mesh(boxGeo(0.16, 0.85, 0.04), M.clothRed); stole.position.set(0, 0.42, 0.29); P.body.add(stole); };
   for (const sp of spots) {
     const P = rig(M, JOBS[sp.p.job]?.color || '#e8e2d0');
     P.root.position.set(sp.x, floor, sp.z);
     P.root.rotation.y = sp.yaw;
-    const stole = new THREE.Mesh(boxGeo(0.16, 0.85, 0.04), M.clothRed);
-    stole.position.set(0, 0.42, 0.29);
-    P.body.add(stole);
+    robe(P);
     if (sp.p.job === 'bishop') {
       const mitre = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.62, 4).scale(1, 1, 0.7).translate(0, 1.47, 0), M.clothIvory);
       const band = new THREE.Mesh(cylGeo(0.215, 0.225, 0.07, 12), M.gold);
@@ -198,7 +203,7 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
       sp.crozier = crozier;
     }
     group.add(P.root);
-    people.push({ P, kind: sp.kind, crozier: sp.crozier });
+    people.push({ P, kind: sp.kind, crozier: sp.crozier, tall: sp.p.job === 'bishop' });
     if (sp.p.name) labels.push({ pos: toWorld(sp.x, floor + (sp.p.job === 'bishop' ? 2.45 : 2.2), sp.z), title: sp.p.name, sub: JOBS[sp.p.job]?.label || sp.p.job });
   }
 
@@ -208,20 +213,26 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
   const camFrom = toWorld(...c.from), camTo = toWorld(...c.to), lookFrom = toWorld(...c.lookFrom), lookTo = toWorld(...c.lookTo);
   const cam = (u) => ({ pos: camFrom.clone().lerp(camTo, ease(u)), look: lookFrom.clone().lerp(lookTo, ease(Math.max(0, (u - 0.3) / 0.7))) });
 
+  // today's act (indooracts.js)
+  const lamps = [], play = A?.build({ group, M, K, seed, floor, aw, edge: z0 + (big ? 4.6 : 2.9), cast, labels, people, flames, lamps, robe, wax: mats.candle, lead: people.find((p) => p.kind === 'bless'), seated: people.filter((p) => p.kind === 'act').map((p) => p.P) }) || null;
+  if (A?.dark) GLASS.forEach((c, i) => mats['glass' + i].color.multiplyScalar(0.12)); // (evening: the windows are dark)
+
   const lerp = THREE.MathUtils.lerp;
   return {
     group,
     labels,
-    cam,
+    work: play ? { strikeTimes: () => [], sound: null, hits: (t0, t1) => play.hits.map(([u, k]) => [t0 + u * (t1 - t0), k]) } : null,
+    cam: play ? (u) => { const q = play.cam(u); return { ...q, pos: toWorld(...q.pos.toArray()), look: toWorld(...q.look.toArray()) }; } : cam,
     focus: toWorld(0, 1.2, K.pz),
-    update(t, inside) {
+    update(t, inside, t0 = 0, t1 = 1) {
       // the outside of the building (the cathedral's transept and aisles are solid boxes across the nave) is hidden
       // while the camera is in; the interior is a closed room of its own
       item.body.visible = !inside;
       for (const { l, i } of lights) {
         l.visible = inside; // a light count change recompiles shaders once, only on the cut in and out
-        l.intensity = inside ? i * (0.94 + 0.04 * Math.sin(t * 7.3)) : 0;
+        l.intensity = inside ? i * (A?.dark ? 0.22 : A?.soft ?? 1) * (0.94 + 0.04 * Math.sin(t * 7.3)) : 0;
       }
+      for (const l of lamps) l.visible = inside;
       for (const f of flames) f.m.scale.set(0.9 + 0.1 * Math.sin(t * 7 + f.k), 0.85 + 0.15 * Math.sin(t * 11 + f.k * 1.7), 1);
       for (const p of people) {
         const { P } = p;
@@ -246,6 +257,7 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
           P.body.rotation.set(0.15, 0, 0);
         }
       }
+      if (play && inside) { play.update(t, Math.max(0, Math.min(1, (t - t0) / (t1 - t0))), t1 - t0); follow(labels, toWorld); }
     },
   };
 }

@@ -9,6 +9,17 @@ export const MORE = {
   comment: ['Comment, and a villager gets your name.', 'Want a villager named after you? Comment!', 'Your name could be next. Leave a comment.', 'Comment below to join the kingdom.'],
   cta: ['Subscribe, and a house waits for you.', 'Subscribe to live in the kingdom.', 'Subscribe, and walk in tomorrow.'],
   goal: [(n, g) => `${n} villagers more, and ${g}.`, (n, g) => `${n} to go, then ${g}.`],
+  // owner 2026-12-24: what goes on in the tavern and in the church changes every time (sim/scenes.js indoorAct)
+  act: {
+    wrestle: ['Arm wrestling at the tavern! Who is stronger?', 'Two arms, one barrel, and a crowd that shouts!', 'He almost lost... almost!'],
+    keg: ['A new keg at the tavern. Careful with the tap!', 'Three blows of the mallet, and everyone gets wet!', 'Quick, bring anything that holds ale!'],
+    dance: ['Tonight, the whole tavern dances!', 'Hand in hand, round and round, until someone falls!', 'The bard plays faster, and faster!'],
+    tale: ['The fish was this big. No, this big!', 'Every time they tell it, the fish grows.', 'And then a friend brings the real fish.'],
+    snore: ['Someone snores in the front pew. Not for long!', 'The priest has a cure for sleepy villagers.', 'Shh... the priest is coming, with the big book.'],
+    candles: ['One candle lights the whole church.', 'From hand to hand, the light reaches everyone.', 'Please, nobody sneeze!'],
+    dove: ['A dove flies into the church, and picks a hat!', 'Nobody move. The dove likes it there.', 'Two villagers, one dove, no luck.'],
+    choir: ['The choir stops. Well, almost all of it.', 'Four voices, and one that never stops!', 'Everyone is quiet. Except one.'],
+  },
   tavern: ['Over at the tavern, every stool is taken!', 'The tavern roars with songs tonight!'],
   church: {
     chapel: ['A quiet prayer in the little chapel.', 'Candles flicker in the chapel.'],

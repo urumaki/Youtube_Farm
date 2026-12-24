@@ -7,6 +7,7 @@ import { ZONES, withExplore } from './sim/explore.js';
 import { HAPPENING, beginHappening, happeningCard } from './sim/happenings.js';
 import { pickFeatured, shownJobs } from './sim/featured.js';
 import { churchScene } from './sim/tiers.js';
+import { indoorAct } from './sim/scenes.js';
 import { AWAY_VARIANTS } from './sim/scenes.js';
 import { baseStateFor, saveDay, lastKnownCount, migrate, STATE_DIR } from './sim/state.js';
 import { getSubscriberCount } from './fetch/youtube.js';
@@ -55,7 +56,7 @@ export function parseArgs(argv) {
     else if (k === '--howto') a.howto = v(); // test renders: a "how it works" episode (src/sim/howto.js), with the villagers of the real state/ (read only)
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
-    else if (k === '--church') a.church = true; // test renders: the church interior closes the video (not the tavern)
+    else if (k === '--church' || k === '--tavern') a[k.slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? v() : true; // test renders: the church (or the tavern) closes the video, with this act (sim/scenes.js CHURCH_ACTS, TAVERN_ACTS)
     else if (k === '--patron') a.patron = v(); // test renders: this building was paid for by the Treasury (owner 2026-12-01)
     else if (k === '--level') a.level = v(); // test renders: "6" or "6:fisherman", a level bought yesterday, its shot today (owner 2026-12-02)
     else if (k === '--signs') a.signs = Number(v()); // test renders: N named villagers bought a sign, shown today (owner 2026-12-01)
@@ -225,7 +226,7 @@ export async function testRender(args, log = console) {
     else state.buildings.push({ id, tier: 'test', status: 'done', startedDay: state.day, doneDay: state.day, daysTotal: 0 });
     state.pendingConstruction = state.pendingConstruction.filter((p) => p.building !== id);
   }
-  if (args.church) diff.scenes = state.scenes = { ...(diff.scenes || { variants: {}, ambient: null }), tavern: false, church: churchScene(state) };
+  if (args.church || args.tavern) diff.scenes = state.scenes = { ...(diff.scenes || { variants: {}, ambient: null }), tavern: !args.church, church: args.church ? churchScene(state) : null, act: [args.church, args.tavern].find((x) => typeof x === 'string') || indoorAct(state, args.church ? 'church' : 'tavern') };
   // the Dungeon escape before anyone has asked to be a prisoner: three named villagers play them (a test render, never saved)
   if (args.story?.split(':')[0] === 'escape') {
     const free = Object.keys(state.names || {}).map(Number).filter((id) => id < state.villagers.length && !['guard', 'knight', 'cavalier'].includes(state.villagers[id].job));
@@ -315,7 +316,7 @@ export async function testRender(args, log = console) {
   }
   if (args.stills) {
     const times = args.stills.split(',').map(Number);
-    const r = await renderStills({ mode: 'video', state, diff, quality: args.quality, hook: hookOn(state.date) }, times, path.join("output", `stills_${args.day || args.subs}${args.story ? `_${args.story.replace(/\W+/g, "_")}` : ""}`));
+    const r = await renderStills({ mode: 'video', state, diff, quality: args.quality, hook: hookOn(state.date) }, times, path.join("output", `stills_${args.day || args.subs}${args.story ? `_${args.story.replace(/\W+/g, "_")}` : ""}${args.church || args.tavern ? `_${diff.scenes.act}` : ""}`));
     log.log('[shots] ' + (r.stats.cues || []).map((c) => `${c.kind}:${c.id ?? ''} ${c.t0.toFixed(1)}-${c.t1.toFixed(1)}`).join(' | '));
     if (r.errors.length) log.error('[render] browser errors: ' + r.errors.join(' | '));
     log.log(r.files.join('\n'));

@@ -538,15 +538,17 @@ async function setup(data) {
       tg.banner = `The caravan: ${caravan.count} newcomer${caravan.count === 1 ? '' : 's'}`;
       tg.caravan = caravan;
     } else if (tg.kind === 'tavern') {
-      tavern = buildTavernInterior({ item: buildings.items.tavern, M, seed: state.seed, patrons: tg.patrons, keepers: tg.keepers, musician: tg.musician });
+      tavern = buildTavernInterior({ item: buildings.items.tavern, M, seed: state.seed, patrons: tg.patrons, keepers: tg.keepers, musician: tg.musician, act: tg.act });
+      tavern.tg = tg; tg.work = tavern.work;
       tg.labels = tavern.labels;
       tg.cam = tavern.cam;
-      tg.banner = 'The Tavern';
+      tg.banner = { wrestle: 'Who is stronger?', keg: 'The new keg!', dance: 'Dance night at the tavern', tale: 'The one that got away' }[tg.act] || 'The Tavern';
     } else if (tg.kind === 'church') {
-      church = buildChurchInterior({ item: buildings.items[tg.id], kind: tg.id, M, seed: state.seed, clergy: tg.clergy, worshippers: tg.worshippers });
+      church = buildChurchInterior({ item: buildings.items[tg.id], kind: tg.id, M, seed: state.seed, clergy: tg.clergy, worshippers: tg.worshippers, act: tg.act });
+      church.tg = tg; tg.work = church.work;
       tg.labels = church.labels;
       tg.cam = church.cam;
-      tg.banner = tg.id === 'cathedral' ? 'The Cathedral' : 'The Chapel';
+      tg.banner = { snore: 'Asleep in the front pew', candles: 'A light for everyone', dove: 'A dove in the church', choir: 'One sings a little longer' }[tg.act] || (tg.id === 'cathedral' ? 'The Cathedral' : 'The Chapel');
     } else if (tg.kind === 'event') {
       // the event in two parts (split.js): one scene, built with its first shot, that both its shots film
       const second = tg.part === 'a' ? plan.targets.find((x) => x.part === 'b') : null;
@@ -730,8 +732,8 @@ function applyFrame(ctx, t) {
   const ev = evaluate(plan, t);
   const indoor = ev.active?.interiorAt ? ev.active.interiorAt(ev.activeU) : ev.active?.kind === 'tavern' || ev.active?.kind === 'church' || ev.active?.interior ? 1 : 0;
   const inside = indoor > 0;
-  if (ctx.tavern) ctx.tavern.update(t, ev.active?.kind === 'tavern');
-  if (ctx.church) ctx.church.update(t, ev.active?.kind === 'church');
+  if (ctx.tavern) ctx.tavern.update(t, ev.active?.kind === 'tavern', ctx.tavern.tg.t0, ctx.tavern.tg.t1);
+  if (ctx.church) ctx.church.update(t, ev.active?.kind === 'church', ctx.church.tg.t0, ctx.church.tg.t1);
   for (const { ws, tg } of ctx.interiors || []) ws.update(t, ev.active === tg);
   // flights between shots can dip into a hill: keep the camera a few metres above the ground (less in the
   // villager shots, which film people from eye level and below)

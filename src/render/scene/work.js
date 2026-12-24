@@ -2137,7 +2137,7 @@ export function lute(M) {
 }
 
 /** A white letter Z on a sprite (browser only). */
-function zSprite() {
+export function zSprite() {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = c.height = 64;
