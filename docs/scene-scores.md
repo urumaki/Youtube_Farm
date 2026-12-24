@@ -376,3 +376,13 @@ nearer), merchants 6.90 (from three quarters, the goods seen, one clear throw an
 
 Events scored at 23:26: armsschool 8.15, vote_result 8.10, haycart 8.05, wolves 7.90, smugglers_chase 7.75, christmas 7.70, regatta 7.45, vote_announce 7.35 (each sign lifted in turn), flood_recede 7.20 (the level
 must drop earlier), oath 7.15 (the King seen from the front as he dubs each one), merchants 6.40 (the ox whole in the picture).
+
+Events scored at 23:40: fire 8.10, raid_attack 8.05, bandits 7.90 (two or three clear duels), decree 7.90 (smaller helmet, a strut and a bow), payday 7.85 (queue spaced, sack in both hands), trial_verdict 7.70 (ropes from
+the yoke to the buckets), regatta 7.60 (a finish ribbon the winner crosses), merchants 7.60 (an orange from hand to hand), trial 7.55 (bees with wings, back to the jester), guild 7.50 (four in an arc, one steps
+forward at a time), oath 7.30 (no spear in front, each rises after the tap), flood_recede 7.10 (cheerers in the middle, sacks heaved).
+
+Finished stories at 23:45: sleepyguard 7.85, appletheft 7.55 (the pot seen from below is a grey ball at 4.5-5.5; the thief's face too bright), siege 7.40 (the doors must jump at every blow), seastorm 7.30 (the jump
+ends in the rail at 7.4-7.9), lastvoyage 6.60 (the fish trap goes through the hull at 2.5-5; oars before the face at 6.5-9.5).
+
+Finished episodes at 23:45: greatsword 6.90 (the crowd must jump back at 25-33; label at 17 away from the hands; the door joke unclear), lance 6.85 (serious: "almost nothing" stands on the wrong lance at 36-40; the
+rival's lance vanishes at 31), crossbow 6.40 (serious: the spanning at 13-15.5 is not readable; the string red on the wheel and white on the bow; the label "the trigger" on the wheel).

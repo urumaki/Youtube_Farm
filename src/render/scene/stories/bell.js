@@ -96,7 +96,7 @@ function pourScene({ group, add, gy, bell, founder, crew, M, seed }) {
   const p = V(0, 0, 0);
   return {
     light, focus: V(C.x - 0.8, g0 + 1.2, C.z), hits: [[KNOCKS[0], 'anvil'], [KNOCKS[1], 'anvil'], [0.8, 'whoosh']],
-    cam(u) { const k = ease(span(u, 0.2, 1)); return [V(C.x + 0.4 + 0.2 * k, g0 + 3.9 - 0.7 * k, C.z + 7.4 - 1.4 * k), V(C.x - 1.35 + 0.12 * k, g0 + 1.45 - 0.2 * k, C.z - 0.5), 52 - 3 * k]; },
+    cam(u) { const k = ease(span(u, 0.2, 1)); return [V(C.x + 0.4 + 0.2 * k, g0 + 3.9 - 0.7 * k, C.z + 7.4 - 1.4 * k), V(C.x - 1.35 + 0.12 * k, g0 + 1.45 - 0.2 * k, C.z - 0.5), 52 - 3 * k + 5 * ease(span(u, 0.74, 0.84))]; },
     update(t, u, T) {
       const run = ease(span(u, POP, POP + 0.12)), up = span(u, POP + 0.1, 0.78), full = u > 0.78, s = (u - POP) * T, over = clamp01((u - 0.78) / 0.05);
       // two thrusts of the rod; the plug flies out, and the founder leaps back from the bronze
@@ -133,7 +133,7 @@ function coolScene({ group, add, gy, bell, founder, crew, M, seed }) {
   const BUMP = 0.625;
   return {
     light: null, focus: V(C.x, g0 + 1.6, C.z), hits: [...BREAKS.map((u) => [u, 'thud']), ...STRIKES.map((u) => [u, 'bell']), [BUMP + 0.035, 'thud']],
-    cam(u) { const k = ease(u); return [V(C.x - 1.7 + 1.1 * k, g0 + 2.4 - 0.1 * k, C.z + 7.9 + 0.5 * k), V(C.x + 0.55 + 0.95 * ease(span(u, 0.4, 0.62)), g0 + 1.45, C.z)]; },
+    cam(u) { const k = ease(u); return [V(C.x - 1.7 + 1.1 * k, g0 + 2.4 - 0.1 * k, C.z + 7.9 + 0.5 * k), V(C.x + 0.55 + 0.95 * ease(span(u, 0.4, 0.62)) - 1.0 * ease(span(u, 0.76, 0.86)), g0 + 1.45 + 0.25 * ease(span(u, 0.76, 0.86)), C.z)]; },
     update(t, u, T) {
       // the mallet: raised high before each blow, then round
       let wind = 0, hit = 0; for (const s of all) { const d = (u - s) * T; if (d > -0.5 && d < 0) { wind = Math.max(wind, d < -0.12 ? ease((d + 0.5) / 0.38) : 1 - (d + 0.12) / 0.12); hit = Math.max(hit, d > -0.12 ? (d + 0.12) / 0.12 : 0); } else if (d >= 0 && d < 0.3) hit = Math.max(hit, 1 - ease(d / 0.3)); }
@@ -171,9 +171,9 @@ function raiseScene({ group, add, gy, bell, founder, crew, M, seed, tower }) {
   return {
     light: null, focus: V(B.x, g0 + 3, B.face + 5), hits: [[SLIP, 'rope'], [SLIP + 0.07, 'thud'], [0.84, 'bell'], [0.93, 'bell']],
     cam(u) {
-      if (u < 0.24) { const k = u / 0.24; return [V(B.x + 3.9 - 0.3 * k, g0 + 1.7, Zh - 3.4 + 0.3 * k), V(B.x + 0.1, g0 + 1.2, Zh + 1.2 + 0.4 * k)]; }
+      if (u < 0.24) { const k = u / 0.24; return [V(B.x + 4.7 - 0.3 * k, g0 + 1.8, Zh - 4.0 + 0.3 * k), V(B.x + 0.1, g0 + 1.15, Zh + 1.3 + 0.4 * k), 52]; }
       if (u < HAUL - 0.01) { const k = span(u, 0.24, HAUL); return [V(B.x + 5.4 - 0.4 * k, g0 + 0.9, Zh + 8.6), V(B.x - 0.9, g0 + 3.1 + 0.5 * k, zb + 1.6), 60]; } // (from low down: those who pull and the bell that goes up, together)
-      if (u < CREW) { const k = span(u, HAUL, CREW); return [V(B.x + 3.9, g0 + 1.6 + 0.2 * k, Zh - 3.2 + 0.8 * k), V(B.x + 0.1, g0 + 1.1, Zh + 1.0 + 1.2 * k)]; }
+      if (u < CREW) { const k = span(u, HAUL, CREW); return [V(B.x + 4.7, g0 + 1.7 + 0.2 * k, Zh - 3.8 + 0.8 * k), V(B.x + 0.1, g0 + 1.05, Zh + 1.2 + 1.2 * k), 52]; }
       const k = ease(span(u, CREW, 1)); return [V(B.x + 3.6 - 0.9 * k, g0 + H + 0.2 + 0.5 * k, zb + 5.6 - 0.4 * k), V(B.x, g0 + H + 1.25, zb - 0.3)];
     },
     update(t, u, T) {

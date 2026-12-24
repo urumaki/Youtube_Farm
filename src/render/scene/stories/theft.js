@@ -179,7 +179,7 @@ export function buildTheft(args) {
       });
       // G2: looks into the jug... and it is over his head; he staggers, then sits and pulls, and it never comes off
       const sit = u >= CHEST, w2 = span(u, GONE, CHEST), stuck = ease(span(w2, 0.34, 0.5)), tug = sit || w2 > 0.6 ? Math.max(0, Math.sin(t * 9)) : 0, P2 = G2.P, peer = 1 - stuck;
-      jug.position.set(0, 1.1 + 0.035 * tug + 0.06 * peer, 0.62 * peer); jug.rotation.set(Math.PI / 2 * peer, 0, 0.07 * Math.sin(t * 9) * stuck); if (P2.hat) P2.hat.visible = !sit && stuck < 0.2;
+      jug.position.set(0, 1.1 + 0.035 * tug + 0.2 * peer, 0.5 * peer); jug.rotation.set(0.95 * peer, /* (tilted, not end on: from the bottom it was a grey ball) */ 0, 0.07 * Math.sin(t * 9) * stuck); if (P2.hat) P2.hat.visible = !sit && stuck < 0.2;
       if (!sit) { const wob = span(w2, 0.55, 0.65); P2.root.position.set(-0.7 + 0.35 * stuck + 0.12 * wob * Math.sin(t * 7), 0, -3.6 + 0.1 * wob * Math.sin(t * 5)); P2.root.rotation.y = 1.25 - 0.55 * stuck + 0.3 * wob * Math.sin(t * 5); stride(P2, t * 9, 0.4 * wob); P2.body.rotation.x = 0.22 * peer - 0.12 * tug + 0.2 * Math.sin(Math.PI * stuck); P2.body.rotation.z = 0.12 * wob * Math.sin(t * 5); }
       else { P2.root.position.set(-0.85, -0.52, -4.5); P2.root.rotation.y = 0.45; stride(P2, 0, 0); legPose(P2, 0, -1.45 + 0.12 * tug, 0.1); legPose(P2, 1, -1.45 - 0.12 * tug, 0.1); P2.body.rotation.x = shrug ? 0.12 : -0.05 - 0.12 * tug; P2.body.rotation.z = 0; }
       for (const [k, sx] of [['r', 1], ['l', -1]]) { if (shrug) reach(P2, k, V(sx * 0.55, 0.85, 0.35)); else reach(P2, k, V(sx * 0.36, 1.72 - 0.12 * peer + 0.03 * tug, 0.05 + 0.42 * peer)); }

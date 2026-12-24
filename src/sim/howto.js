@@ -42,11 +42,11 @@ export const EPISODES = [
       { id: 'wrestle', say: ['And if nothing works, pull him over. On his back, with a dagger at his nose, every knight becomes very polite.'], hold: 1 },
       { id: 'joke', say: ['In twenty years, nobody has come back to complain about my armour. I hope that is a good sign.'], hold: 1.5 },
     ] },
-  { id: 'lance', jobs: ['knight', 'cavalier', 'guard'], draft: true, title: 'Why was a joust\'s lance made to break?',
+  { id: 'lance', jobs: ['knight', 'cavalier', 'guard'], draft: true, title: 'Why was a jousting lance made to break?',
     video: 'Why Jousting Lances Were Made to Break', tags: '#jousting #knight #medieval #history #shorts',
     answer: 'A weak lance takes the blow by breaking, so the riders live, and every broken lance gave points.',
     shots: [
-      { id: 'ask', say: ['Why was a joust\'s lance made to break?'], hold: 0.5 },
+      { id: 'ask', say: ['Why was a jousting lance made to break?'], hold: 0.5 },
       { id: 'teller', say: ['For war, I want a lance that never breaks. For the joust, I want a bad one. A very bad one.'], hold: 0.4 },
       { id: 'wood', say: ['So we take light, soft wood. We cut grooves all along it. Some lances were even hollow.'], hold: 0.7 },
       { id: 'crown', say: ['And no sharp point. A little crown, with three blunt teeth. They hold on to the steel, and share the blow.'], hold: 0.7 },
