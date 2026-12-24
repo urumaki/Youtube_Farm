@@ -386,3 +386,10 @@ ends in the rail at 7.4-7.9), lastvoyage 6.60 (the fish trap goes through the hu
 
 Finished episodes at 23:45: greatsword 6.90 (the crowd must jump back at 25-33; label at 17 away from the hands; the door joke unclear), lance 6.85 (serious: "almost nothing" stands on the wrong lance at 36-40; the
 rival's lance vanishes at 31), crossbow 6.40 (serious: the spanning at 13-15.5 is not readable; the string red on the wheel and white on the bow; the label "the trigger" on the wheel).
+
+Events scored at 00:25 on December 25: bell_raise 8.25, race_announce 8.15, joust_announce 8.10, bell_cool 8.10, treasury 8.05, trial 8.00, football_announce 8.00, pies_announce 8.00, guild 7.90, riddle_answer 7.90,
+vote_announce 7.85 (simpler tug-of-war picture), crusade_announce 7.70, oath 7.60 (serious: the King's sword crosses faces; the recruits' swords not in their hands), decree 7.50 (bigger sign), bell_pour 7.40
+(founder and guard idle while the metal runs).
+
+Finished videos at 00:25: honeyhunt 7.40 (the comb hangs in the air at 5.7-6.8; the jester half sunk after the fall), armsschool 7.00 (tags away from the ones doing push-ups), lastvoyage 6.60 (the net before his
+face at 3.5-4.2), gatetrap 6.90 (serious: at 30.5-34 no holes are seen in the ceiling; the bolt tips in the slits look like eyes; the crooked street not readable).

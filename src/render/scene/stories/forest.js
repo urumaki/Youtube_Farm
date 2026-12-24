@@ -112,7 +112,7 @@ export function buildArmsSchool(args) {
       flash.burst(0, v.set(X + 0.3, top, Z - TIGHT[1] + 0.05), sec(OW[0])); flash.burst(1, v.set(X + 0.3, top, Z - TIGHT[0] - 0.05), sec(OW[1])); flash.burst(2, v.set(X + 0.75, top + 0.1, Z - KX - 0.05), sec(HIT)); flash.end();
       labels.push(kTag, ...recruits.map((r) => r.tag));
       follow(labels);
-      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + [1.7, 1.15, 0.85][r.i], Z - 0.35)); r.tag.pos.copy(v); }
+      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + [0.95, 0.85, 0.8][r.i], Z - 0.35)); r.tag.pos.copy(v); }
     },
   };
 }

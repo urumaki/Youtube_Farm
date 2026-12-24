@@ -121,7 +121,7 @@ export function buildHoneyHunt(args) {
       } else if (fall < 1) {
         // backwards off the ladder, arms and legs in the air, onto his seat in the grass; there he sits, sees them come, and is up and away
         const air = span(fall, 0, 0.3), land = fall >= 0.3 ? (fall - 0.3) * (FALL[1] - FALL[0]) * (t1 - t0) : 0, off = ease(span(fall, 0.8, 1)), [x0, y0] = rung(UPTO), [x1, z1] = on2(RING.a), sx = x1 + 0.35, g = g0(sx, z1), hop = land > 0 && land < 0.3 ? 0.16 * Math.sin((land / 0.3) * Math.PI) : 0, sit = 1 - off;
-        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.5 - y0) * air * air + 0.5 * Math.sin(Math.PI * air) : g - 0.5 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
+        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.4 - y0) * air * air + 0.5 * Math.sin(Math.PI * air) : g - 0.4 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
         C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.4)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -0.16 * sit;
         const w = Math.sin(t * 20), look = span(fall, 0.5, 0.6);
         if (sit > 0.3) for (const k of [0, 1]) legPose(C, k, -1.45 + (air < 1 ? 0.3 * (k ? w : -w) : 0), air < 1 ? 0.5 : 0.12); else stride(C, 1.2, 0.5 * off);

@@ -146,11 +146,11 @@ export const EPISODES = [
       { id: 'bell', say: ['So who saved us? The men who make the bells. They poured our cannon in bronze, all in one piece. No joints at all.'], hold: 0.9 },
       { id: 'joke', say: ['Did our cannon work? What? Speak louder. I cannot hear you.'], hold: 1.6 },
     ] },
-  { id: 'gatetrap', jobs: ['stonemason'], draft: true, title: 'Why was it a trap to walk through a castle gate?',
+  { id: 'gatetrap', jobs: ['stonemason'], draft: true, title: 'Why was walking through a castle gate a trap?',
     video: 'Why a Castle Gate Was a Deadly Trap', tags: '#castle #medieval #architecture #history #shorts',
     answer: 'Behind the gate lay a passage with a second gate, holes in the ceiling and slits in the walls: whoever ran in was shut in a box.',
     shots: [
-      { id: 'ask', say: ['Why was it a trap to walk through a castle gate?'], hold: 0.5 },
+      { id: 'ask', say: ['Why was walking through a castle gate a trap?'], hold: 0.5 },
       { id: 'teller', say: ['A gate is a hole in my wall. It is the weakest place of all. So I made it the worst place to be.'], hold: 0.4 },
       { id: 'turn', say: ['In some castles, the way in turns. So you cannot run at the door with a ram. And your side is open to my archers.'], hold: 0.8 },
       { id: 'passage', say: ['Behind the door, a long passage. The first men run in. They shout. They think they have won.'], hold: 0.6 },
