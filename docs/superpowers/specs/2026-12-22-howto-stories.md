@@ -331,7 +331,7 @@ Sources: about 1.4 to 3.2 kg, heavier ones for parades, the lever and the swing 
 - `holes` And it is full of holes, to breathe. But most are on the right. The left side is the one the enemy hits.
 - `lift` Too hot? Too dark? It opens like a door. And if I pull out two little pins, the whole face comes off.
 - `dog` And we never called it a pig. The Germans called it the hound's hood. So please. It is a dog.
-- `joke` But he is quite sure that we are family.
+- `joke` But the pig is quite sure that we are family.
 
 Sources: the muzzle turns blows away, breathing holes mostly on the right, hinged and removable visor: [Musee de l'Armee](https://www.musee-armee.fr/en/collections/museum-treasures/hounskull-bascinet.html), [Bascinet](https://en.wikipedia.org/wiki/Bascinet), [myArmoury](https://myarmoury.com/feature_spot_bascinet.html); Hundsgugel, hound's hood: the same pages.
 
@@ -351,7 +351,7 @@ Sources: two to four bolts a minute against ten or more arrows, weeks against ye
 - `ask` How did one weapon do the work of three?
 - `teller` This is a halberd. A long stick, with some iron on top. And knights were afraid of it.
 - `point` One. The point. Put ten of us in a row, and no horse wants to come any closer.
-- `axe` Two. The axe. On a stick this long, it comes down much faster than any sword.
+- `axe` Two. The axe. On a stick this long, it hits much harder than any sword.
 - `guess` And three, this thing at the back. What is it for? No, not for my hat.
 - `hook` It is a hook. It catches the rider from behind. One good pull, and he walks home.
 - `farmer` It is cheap, and any farmer can learn it. With this, Swiss farmers beat an army of knights.
@@ -403,6 +403,6 @@ Sources: bars and hoops, powder chamber and wedge, stone balls, gas that leaks, 
 - `shut` Then an iron gate falls in front of them. And another one falls behind. Now they are in a box.
 - `holes` Look at the walls. Little slits. Now look up. Holes in the ceiling. And we have a lot of stones up there.
 - `streets` And the crooked streets of the town? People say that they were a trap too. No. We just cannot build straight.
-- `joke` Last week, both gates came down on the baker. We had fresh bread all night.
+- `joke` Last week, both gates shut the baker in. We had fresh bread all night.
 
 Sources: several portcullises, holes above, slits at the sides: [PBS](https://www.pbs.org/wgbh/nova/lostempires/trebuchet/gatehouse.html), [HowStuffWorks](https://history.howstuffworks.com/historical-figures/castle3.htm); the way in that turns: [Bent entrance](https://en.wikipedia.org/wiki/Bent_entrance). Crooked streets as a planned trap: not confirmed, said to be only houses.

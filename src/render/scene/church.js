@@ -204,7 +204,7 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
     }
     group.add(P.root);
     people.push({ P, kind: sp.kind, crozier: sp.crozier, tall: sp.p.job === 'bishop' });
-    if (sp.p.name) labels.push({ pos: toWorld(sp.x, floor + (sp.p.job === 'bishop' ? 2.45 : 2.2), sp.z), title: sp.p.name, sub: JOBS[sp.p.job]?.label || sp.p.job });
+    if (sp.p.name) labels.push({ pos: toWorld(sp.x, floor + (sp.p.job === 'bishop' ? 2.45 : 2.2), sp.z), title: sp.p.name, sub: JOBS[sp.p.job]?.label || sp.p.job, kind: sp.kind });
   }
 
   // ---------------------------------------------------------------- camera

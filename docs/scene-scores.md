@@ -297,9 +297,14 @@ choir 7.50.
 
 Second drawing: wrestle 6.60, keg 7.20, dance 6.20, tale 7.50, snore 7.90, candles 6.80, dove 7.60, choir 7.30.
 
+Third: wrestle 5.00 (the hands never met: one used the arm on the far side), keg 6.20 (the jet across the keeper's hat), dance 6.40 (a straw hat
+in front of the lamp: a white disc), tale 7.30, snore 7.10, candles 6.30 (the sneeze did not read), dove 7.40, choir 7.20. All corrected after it.
+
 ## The eleven episodes on war and armour, finished videos (2026-12-24, 20:15)
 
-| Episode | Score | Still wrong |
+Corrected after these scores (20:35), to be looked at again on the new videos.
+
+| Episode | Score | Was wrong |
 |---|---|---|
 | fullplate | 5.90 | 36.0-39.9 the dagger is in nobody's hand; 31.5-33.3 the front hand beside the blade; the smith's blank head; the hammer behind the title |
 | lance | 6.80 | 27-29 the rival frozen; 30-31 the oak lance across the horse's head; the knight flies before "fly"; the workshop dark |
