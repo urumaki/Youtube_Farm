@@ -67,7 +67,8 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
   const fC = story.fisher || { name: null, job: 'fisherman' };
   const B = boatWith(M, fC);
   group.add(B.boat);
-  const bl = lantern(M); bl.g.position.set(0, 1.4, -1.3); B.boat.add(bl.g);
+  const bl = lantern(M); bl.g.position.set(0, 1.62, -1.12); bl.g.scale.setScalar(1.3); B.boat.add(bl.g);
+  for (const g of [cylGeo(0.028, 0.035, 1.75, 6).translate(0, 1.13, -1.4), cylGeo(0.022, 0.022, 0.34, 6).rotateX(Math.PI / 2).translate(0, 1.98, -1.25)]) { const m = new THREE.Mesh(g, M.woodDark); m.castShadow = true; B.boat.add(m); } // (its pole at the stern)
   const boatLight = new THREE.PointLight('#ffb066', 0, 10, 1.5); bl.g.add(boatLight);
   // the bell on a post at the end of the pier
   const post = new THREE.Mesh(cylGeo(0.06, 0.07, 2.6, 6).translate(0, 1.3, 0), M.woodDark); post.position.copy(at(-0.2, 0.9, deckY)); group.add(post);
@@ -78,10 +79,12 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
     P.root.position.copy(at(-0.7 - (i % 2) * 1.0, -1.4 + Math.floor(i / 2) * 1.2, deckY));
     P.root.lookAt(at(10, 6, deckY));
     group.add(P.root);
-    const L = lantern(M); L.g.position.set(0, 0.24, 0); L.g.rotation.x = Math.PI; P.r.hand.add(L.g); // (the arm is raised: it hangs down from the fist)
+    const L = lantern(M); L.g.scale.setScalar(1.5); group.add(L.g); // (hung from the fist: update())
     return { P, L, tag: { ...castTag(c), P } };
   });
-  const pierLight = new THREE.PointLight('#ffb066', 0, 14, 1.5); pierLight.position.copy(at(-0.8, 0, deckY + 2.2)); group.add(pierLight);
+  // one of them rings: a rope from the bell to the hands
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 6).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#b89a68', roughness: 1 })); group.add(rope);
+  const pierLight = new THREE.PointLight('#ffb066', 0, 14, 1.5); pierLight.position.copy(at(1.5, -1.9, deckY + 1.9)); group.add(pierLight);
   // the heaving water, over the river's own; the boat rides on it
   const swell = (x, z, t) => 0.5 + 0.25 * Math.sin(0.5 * x + 0.25 * z + t * 1.9) + 0.18 * Math.sin(0.75 * z - 0.2 * x - t * 1.6 + 1) + 0.07 * Math.sin(1.7 * x + 1.4 * z + t * 2.7);
   const mid = at(4, 9, WATER_LEVEL), seaGeo = new THREE.PlaneGeometry(56, 56, 90, 90).rotateX(-Math.PI / 2), seaCol = new Float32Array(seaGeo.attributes.position.count * 3); seaGeo.setAttribute('color', new THREE.BufferAttribute(seaCol, 3));
@@ -91,15 +94,15 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
   const NC = 46, caps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: '#e3ebef', roughness: 0.6 }), NC); caps.frustumCulled = false; group.add(caps);
   const mt = new THREE.Matrix4(), qt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, 0, 0.32)), one = new THREE.Vector3(1, 1, 1), sc = new THREE.Vector3(), lostOar = oarMesh(M); group.add(lostOar);
   const tag = { ...castTag(fC, 'Out in the storm'), P: B.R, h: 1.7 };
-  const labels = [];
-  const LOST = 0.35, HOME = 0.8;
+  const labels = [], RING = crowd.length > 1 ? 0 : -1, DOWN = new THREE.Vector3(0, -1, 0);
+  const LOST = 0.33, HOME = 0.8;
   const tmp = new THREE.Vector3();
   return {
     group, labels, banner: null, phase: 0.74, fog: 0.02,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < HOME ? 'A storm on the water!' : 'Home safe!'),
     focus: at(6, 8, WATER_LEVEL + 0.8),
     // low over the water beside the pier, the crowd at the side of the frame, the boat coming at us
-    cam: (u) => ({ pos: at(3.9 - 0.4 * u, -7 + 0.4 * u, WATER_LEVEL + 2.4), look: at(3.1 - 3.2 * ease(u), 6 - 5.7 * ease(u), WATER_LEVEL + 1.1 + 0.85 * ease(u)), fov: 46 + 5 * ease(u) }),
+    cam: (u) => ({ pos: at(3.9 - 0.4 * u, -7 + 0.4 * u, WATER_LEVEL + 2.4), look: (() => { const k = ease(span(u, 0.05, HOME)), m = ease(span(u, LOST + 0.04, 0.72)); return at(3.7 - 3 * k, 10 - 9 * k, WATER_LEVEL + 1.35).lerp(at(3.1 - 3.2 * ease(u), 6 - 5.7 * ease(u), WATER_LEVEL + 1.1 + 0.85 * ease(u)), m); })(), fov: 31 + 20 * ease(span(u, LOST + 0.04, 0.72)) }),
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) { boatLight.intensity = 0; pierLight.intensity = 0; return; }
@@ -109,34 +112,36 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       const k = ease(span(u, 0.05, HOME));
       const calm = 1 - 0.45 * k;
       const p = at(4 - 3 * k + 0.8 * Math.sin(t * 0.9) * (1 - k), 10 - 9 * k, WATER_LEVEL);
-      const hAt = (dx, dz) => calm * swell(p.x + dx, p.z + dz, t), bump = u > HOME ? 0.14 * Math.exp(-(u - HOME) * 40) : 0; p.y += 0.16 + hAt(0, 0); B.boat.position.copy(p);
+      const hAt = (dx, dz) => calm * swell(p.x + dx, p.z + dz, t), bump = u > HOME ? 0.14 * Math.exp(-(u - HOME) * 40) : 0; const hit = Math.exp(-(((u - LOST) * 34) ** 2)); p.y += 0.16 + hAt(0, 0) + 0.4 * hit; B.boat.position.copy(p);
       const q = at(4 - 3 * k, 10 - 9 * k - 1, WATER_LEVEL);
-      const yaw = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(yaw), fz = Math.cos(yaw); B.boat.rotation.order = 'YXZ'; B.boat.rotation.set(-1.1 * Math.atan2(hAt(fx, fz) - hAt(-fx, -fz), 2) - bump, yaw, 1.1 * Math.atan2(hAt(fz, -fx) - hAt(-fz, fx), 2) + bump);
+      const yaw = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(yaw), fz = Math.cos(yaw); B.boat.rotation.order = 'YXZ'; B.boat.rotation.set(-1.1 * Math.atan2(hAt(fx, fz) - hAt(-fx, -fz), 2) - bump, yaw, 1.1 * Math.atan2(hAt(fz, -fx) - hAt(-fz, fx), 2) + bump + 0.55 * hit);
       // he rows: the hands go forward and back, each oar runs from its hand through its place on the side into the water; one is torn away
       const home = ease(span(u, HOME, HOME + 0.05)), r = Math.sin(t * 5.2), dip = Math.cos(t * 5.2);
-      B.R.r.g.rotation.set(-1.15 + 0.35 * r - 1.5 * home, 0, -0.28); B.R.l.g.rotation.set(u > LOST ? -0.75 - 1.9 * home : -1.15 + 0.35 * r, 0, 0.28);
+      B.R.r.g.rotation.set(-1.15 + 0.35 * r - 1.5 * home, 0, -0.28); const grasp = span(u, LOST, LOST + 0.03) * (1 - span(u, LOST + 0.12, LOST + 0.18)); B.R.l.g.rotation.set(u > LOST ? -0.75 - 1.9 * home - 1.3 * grasp : -1.15 + 0.35 * r, 0, 0.28 + 0.9 * grasp); // (he reaches after it)
       B.R.body.rotation.x = 0.12 - 0.26 * r * (1 - home);
-      oarsFollow(B, group, dip); B.oars[1].visible = u < LOST; B.oars[0].visible = u < HOME;
-      const gone = (u - LOST) * (t1 - t0); lostOar.visible = gone > 0; if (gone > 0) { const l = at(3.1 + 1.3 * gone, 7.4 + 0.7 * gone, WATER_LEVEL); l.y += 0.08 + calm * swell(l.x, l.z, t); lostOar.position.copy(l); lostOar.rotation.set(Math.PI / 2, 0, 0.8 + 0.5 * gone); }
+      oarsFollow(B, group, dip); B.oars[1].visible = u < LOST; B.oars[0].visible = true; if (u > HOME) { B.oars[0].position.set(0.95, 0.52, 0.35); B.oars[0].rotation.set(0, 0, Math.PI / 2 - 0.08); } // (home: laid across the boat)
+      const gone = (u - LOST) * (t1 - t0); lostOar.visible = gone > 0; if (gone > 0 && gone < 0.9) { const g = gone / 0.9, a = at(4 - 3 * ease(span(LOST, 0.05, HOME)) + 0.2, 9.6 - 9 * ease(span(LOST, 0.05, HOME)), WATER_LEVEL + 1.1), b = at(-0.2, 6.0, WATER_LEVEL + 0.3); lostOar.position.lerpVectors(a, b, g); lostOar.position.y += 4.4 * g * (1 - g); lostOar.rotation.set(Math.PI / 2 + 2 * Math.PI * g, 0, 0.8 + 0.45 * g); } else if (gone > 0) { const l = at(-0.2 - 0.3 * (gone - 0.9), 6.0 - 0.1 * (gone - 0.9), WATER_LEVEL); l.y += 0.08 + calm * swell(l.x, l.z, t); lostOar.position.copy(l); lostOar.rotation.set(Math.PI / 2, 0, 0.8 + 0.5 * gone); }
       { const sp = seaGeo.attributes.position; for (let i = 0; i < sp.count; i++) { const h = calm * swell(sp.getX(i) + mid.x, sp.getZ(i) + mid.z, t), c = clamp01((h - 0.02 * calm) / (0.96 * calm)), w2 = c > 0.86 ? (c - 0.86) * 4 : 0; sp.setY(i, h); seaCol[3 * i] = 0.018 + 0.06 * c + 0.5 * w2; seaCol[3 * i + 1] = 0.05 + 0.12 * c + 0.5 * w2; seaCol[3 * i + 2] = 0.08 + 0.15 * c + 0.48 * w2; } sp.needsUpdate = true; seaGeo.attributes.color.needsUpdate = true; seaGeo.computeVertexNormals(); }
       flicker(bl.f, t, 2);
       bl.g.rotation.z = 0.5 * Math.sin(t * 3);
       boatLight.intensity = 6 * (1 - 0.6 * k); // (faint by the pier: its posts would glare)
       pierLight.intensity = 7 * (1 + 0.1 * Math.sin(t * 11));
-      bell.rotation.z = 0.5 * Math.sin(t * 7);
+      bell.rotation.z = 0.85 * Math.sin(t * 7);
       // the crowd: lanterns high, waving
       crowd.forEach(({ P, L }, i) => {
         const wave = Math.sin(t * 4 + i);
-        P.root.position.y = deckY + (u > HOME ? 0.16 * Math.abs(Math.sin(t * 7 + i)) : 0); P.r.g.rotation.set(-2.7 + 0.2 * wave, 0, -0.2);
-        P.l.g.rotation.set(u > HOME ? -2.5 : -0.4, 0, 0.3);
+        P.root.position.y = deckY + (u > HOME ? 0.16 * Math.abs(Math.sin(t * 7 + i)) : 0); P.r.g.rotation.set(-0.35 + 0.15 * wave, 0, -2.05 - 0.12 * wave); if (i === RING && u < HOME) { const pull = 0.5 + 0.5 * Math.sin(t * 7); reach(P, 'r', new THREE.Vector3(0.1, 1.75 - 0.45 * pull, 0.38)); reach(P, 'l', new THREE.Vector3(-0.1, 1.6 - 0.45 * pull, 0.38)); }
+        if (i !== RING || u > HOME) P.l.g.rotation.set(u > HOME ? -2.5 : -0.4, 0, 0.3);
+        L.g.visible = i !== RING; P.root.updateWorldMatrix(true, true); P.r.hand.getWorldPosition(tmp); group.worldToLocal(tmp); L.g.position.copy(tmp).y -= 0.36; L.g.rotation.z = 0.2 * wave;
+        if (i === RING) { rope.position.copy(bell.position); rope.position.y -= 0.12; tmp.sub(rope.position); rope.visible = u < HOME; rope.scale.y = tmp.length(); rope.quaternion.setFromUnitVectors(DOWN, tmp.normalize()); }
         flicker(L.f, t, i);
       });
       // rain and whitecaps
       for (let i = 0; i < NR; i++) { const a = rand01(sn, 'sr', i), b = rand01(sn, 'sr', i, 1), y = ((rand01(sn, 'sr', i, 2) * 8 - t * 13) % 8 + 8) % 8; tmp.copy(at(-4 + a * 14, -5.5 + b * 22, WATER_LEVEL + y)); tmp.x += 0.33 * y; rain.setMatrixAt(i, mt.compose(tmp, qt, one)); }
       rain.instanceMatrix.needsUpdate = true;
-      for (let i = 0; i < NC; i++) { const a = rand01(sn, 'sc', i) * Math.PI * 2, f = (t * 1.5 + rand01(sn, 'sc', i, 2)) % 1, rr = 0.75 + (0.4 + rand01(sn, 'sc', i, 1)) * f; tmp.set(p.x + Math.cos(a) * rr, 0, p.z + Math.sin(a) * rr); tmp.y = WATER_LEVEL + calm * swell(tmp.x, tmp.z, t) + (0.2 + 0.7 * rand01(sn, 'sc', i, 3)) * 4 * f * (1 - f) * calm; caps.setMatrixAt(i, mt.compose(tmp, qt, sc.setScalar((0.5 + rand01(sn, 'sc', i, 4)) * (1 - f)))); }
+      for (let i = 0; i < NC; i++) { const a = rand01(sn, 'sc', i) * Math.PI * 2, f = (t * 1.5 + rand01(sn, 'sc', i, 2)) % 1, rr = 0.75 + (0.4 + rand01(sn, 'sc', i, 1)) * f; tmp.set(p.x + Math.cos(a) * rr, 0, p.z + Math.sin(a) * rr); tmp.y = WATER_LEVEL + calm * swell(tmp.x, tmp.z, t) + (0.2 + 0.7 * rand01(sn, 'sc', i, 3)) * 4 * f * (1 - f) * (calm + 1.6 * hit); caps.setMatrixAt(i, mt.compose(tmp, qt, sc.setScalar((0.5 + rand01(sn, 'sc', i, 4)) * (1 - f) * (1 + 1.2 * hit)))); }
       caps.instanceMatrix.needsUpdate = true;
-      tag.sub = u > HOME ? 'Home safe!' : u > LOST ? 'One oar left!' : 'Out in the storm';
+      tag.h = 2.45; tag.sub = u > HOME ? 'Home safe!' : u > LOST ? 'One oar left!' : 'Out in the storm';
       labels.push(tag, ...crowd.slice(0, 2).map((c) => c.tag));
       group.updateMatrixWorld(true);
       for (const l of labels) { l.P.root.getWorldPosition(l.pos); l.pos.y += l.h ?? 2.3; }
