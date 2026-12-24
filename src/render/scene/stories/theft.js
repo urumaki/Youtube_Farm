@@ -161,7 +161,7 @@ export function buildTheft(args) {
       if (G3.P.hat) G3.P.hat.visible = false;
       // G3: fallen head first into the chest, his legs in the air
       lid.rotation.x = -1.6; G3.P.root.rotation.order = 'YXZ';
-      { const alive = 1 - ease(span(u, SHRUG - 0.02, SHRUG + 0.03)); /* (at the end he gives up in there: the legs hang still) */ G3.P.root.position.set(1.9, 2.42 + 0.04 * alive * Math.sin(t * 12), -6.9); G3.P.root.rotation.set(Math.PI - 0.12, Math.PI, 0.05 * alive * Math.sin(t * 7)); stride(G3.P, t * 13, 0.75 * alive); G3.P.r.g.rotation.set(-0.3 + 0.2 * Math.sin(t * 9), 0, -0.5); G3.P.l.g.rotation.set(-0.3 - 0.2 * Math.sin(t * 9), 0, 0.5); }
+      { const alive = 1 - ease(span(u, SHRUG - 0.02, SHRUG + 0.03)); /* (at the end he gives up in there: the legs hang still) */ G3.P.root.position.set(1.9, 2.55 + 0.04 * alive * Math.sin(t * 12), -6.9); G3.P.root.rotation.set(Math.PI - 0.12, Math.PI, 0.05 * alive * Math.sin(t * 7)); stride(G3.P, t * 13, 0.75 * alive); G3.P.r.g.rotation.set(-0.3 + 0.2 * Math.sin(t * 9), 0, -0.5); G3.P.l.g.rotation.set(-0.3 - 0.2 * Math.sin(t * 9), 0, 0.5); }
       linen.forEach((m, k) => { const q = (t * 1.15 + k / 4) % 1; m.visible = s && !shrug; m.position.set(1.9 + (k % 2 ? 0.75 : -0.85) * q, 1.05 + 4.6 * q * (1 - q) - 0.42 * q, -6.75 + (0.9 + 0.2 * k) * q); m.rotation.set(q * 6, k, q * 4); }); // (out it all flies)
       for (const g of [G0, G1, G2, G3]) {
         g.P.root.visible = s; // they come in for the search

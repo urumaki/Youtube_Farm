@@ -173,3 +173,15 @@ Still weak: farmer:wheat, explorer:mule, prisoner:cell, merchant and philosopher
 armsschool 7.30, sleepyguard 7.10, seastorm 7.00, siege 6.20. Fixed after it, no new score yet: the ram swings back and in without a rest and the chips come off the place it strikes,
 the attackers are thrown back when it breaks, no spears on the backs against the doors; the sergeant's water in lumps and drops, his bucket thrown down; the lost oar is soon gone;
 the push-ups go up and down together, their tags apart.
+honeyhunt 7.40, appletheft 6.70, lastvoyage 6.30. Fixed after it, no new score yet: a round-bottomed comb with cells and drips; the one in the chest no longer sticks out under it;
+the new fisherman's name over their own head, the two oars crossed, the net lifted over the oar.
+
+## Seventh round (2026-12-24): levels and the reworked scenes
+
+Reworked scenes: farmer:wheat 7.90 (was 5.75), miner:adit 7.20 (5.25), judge:verdict 7.00 (6.00), carpenter:saw 7.00 (4.25), baker+miller 7.00 (5.00), crier+baker 6.60 (3.50), judge:hearing 6.50 (4.75),
+innkeeper+fisherman 6.50 (4.50), stablehand:lunge 6.40 (5.75), brewer:inside 6.20 (4.75), executioner+baker 6.20 (3.75), guard+blacksmith 5.80 (3.50), peasant:laundry 5.60 (4.50), philosopher+baker 5.50,
+butcher:stall 5.20, hunter:stag 5.20, cook:stall 4.80, explorer:mule 4.70, taxcollector:counting 4.70, hunter:boar 4.60. After it the hunter's animals stand nearer and the arrow is thicker.
+
+Levels, on the plain scene of each trade (the video shows a level in the trade's own scenes, not here): miner@5 7.40, farmer@5 7.00, tailor@5 6.90, cook@5 6.80, farmer@10 6.80, beekeeper@5 6.60, blacksmith@5 6.50,
+taxcollector@5 6.40, physician@5 6.30, blacksmith@10 6.30, potter@10 6.20, baker@5 5.80, woodcutter@5 5.80, baker@10 5.30, fisherman@5 5.20, hunter@5 5.00, fisherman@10 5.00, shepherd@5 4.80, knight@10 4.80,
+innkeeper@10 4.60, guard@10 4.50, guard@5 4.20, merchant@5 4.00, stablehand@5 3.60. For the next check give the gallery `trade@level:scene`, with a scene the video uses (`VARIANTS`, `src/sim/scenes.js`).

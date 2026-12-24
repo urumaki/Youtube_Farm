@@ -416,8 +416,8 @@ export const JOB_SCENES = {
   'chimneysweep:house': { period: 1.2, hit: 0.5, raise: -2.75, down: -2.35, bend: 0, fx: 'soot', sound: 'none', tool: 'brush', props: 'hearth', push: true, left: -0.35 },
   'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', arc: [0.42, 0.1], radius: 5.3 },
   'butcher:stall': { period: 1.3, hit: 0.72, raise: -1.95, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', arc: [0.3, 0.0], radius: 5.6 },
-  'hunter:boar': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
-  'hunter:stag': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
+  'hunter:boar': { period: 3.4, hit: 0.65, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
+  'hunter:stag': { period: 3.4, hit: 0.65, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
   'shepherd:pen': { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'crook', props: 'pen', left: -0.6, look: true, turn: 1.9, radius: 8 },
   'engineer:site': { period: 2.0, hit: 0.5, raise: -1.1, down: -1.1, bend: 0.15, sound: 'none', tool: null, props: 'none', read: true, turn: 2.0, radius: 7.4 },
   // owner 2026-10-22: the tailor sews at a table, the physician grinds a remedy, the tax collector counts coins
@@ -782,8 +782,10 @@ export function toolGeo(kind, town) {
     for (let i = 0; i < 3; i++) { const f = fish().g; f.scale.setScalar(0.17); f.position.set(-0.4 + 0.12 * i, 0.12 + 0.03 * (i % 2), 0.03 + 0.05 * i); f.rotation.set(0.2 * (i - 1), 0.3 * (i - 1), Math.PI / 2 + 0.5 * (i - 1)); g.add(f); } // the fish stand out of it
   } else if (kind === 'comb') { // a honeycomb cut from the skep on its wooden bar, honey running off it (owner 2026-11-17)
     add(boxGeo(0.3, 0.035, 0.05).translate(0, -0.02, 0.1), wood);
-    add(boxGeo(0.26, 0.22, 0.04).translate(0, -0.15, 0.1), honeyMat());
-    for (let i = 0; i < 6; i++) add(cylGeo(0.022, 0.022, 0.045, 6).rotateX(Math.PI / 2).translate(-0.08 + (i % 3) * 0.08, -0.1 - Math.floor(i / 3) * 0.08, 0.1), M.gold);
+    add(new THREE.SphereGeometry(0.145, 18, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 1.75, 0.13).translate(0, -0.03, 0.1), honeyMat()); // (the round-bottomed comb bees hang)
+    const wax = (waxMat ??= new THREE.MeshStandardMaterial({ color: '#9a5f12', roughness: 0.6 }));
+    for (let r = 0; r < 5; r++) for (let k = -3; k <= 3; k++) { const x = k * 0.04 + (r % 2 ? 0.02 : 0), y = -0.055 - r * 0.036, w = 0.145 * Math.sqrt(Math.max(0, 1 - ((y + 0.03) / 0.254) ** 2)); if (Math.abs(x) < w - 0.02) add(cylGeo(0.015, 0.015, 0.05, 6).rotateX(Math.PI / 2).translate(x, y, 0.1), wax); }
+    for (const [x, y, l] of [[-0.05, -0.27, 0.05], [0.02, -0.29, 0.08], [0.075, -0.24, 0.04]]) add(new THREE.SphereGeometry(0.013, 8, 6).scale(1, l / 0.013, 1).translate(x, y, 0.1), honeyMat()); // drips
   } else if (kind === 'smoker') { // a small tin can with a spout, smoke comes out of it
     add(cylGeo(0.08, 0.08, 0.2, 10).rotateX(Math.PI / 2).translate(0, -0.05, 0.12), iron);
     add(new THREE.ConeGeometry(0.06, 0.12, 8).rotateX(Math.PI / 2).translate(0, -0.05, 0.28), iron);
@@ -835,7 +837,7 @@ function potatoHeap(add, M, x, y, z, rows = 3, cols = 4, r = 0.055) {
   }
 }
 
-let clayMat = null, ovenGlow = null;
+let waxMat = null, clayMat = null, ovenGlow = null;
 function buildProps(kind, town, add, anim = [], holder = null, { onField = false, goods = null } = {}) {
   const M = propMats(town);
   const potatoes = goods === 'potatoes';
@@ -2020,7 +2022,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
     case 'boar':
     case 'stag': { // an animal at the edge of the trees: it grazes, looks up, the arrow hits it behind the shoulder, it goes down
       const d = new THREE.Vector3(-Math.cos(1.3), 0, Math.sin(1.3));
-      const c = new THREE.Vector3(-0.26, 0, 0.92).addScaledVector(d, 5.4);
+      const c = new THREE.Vector3(-0.26, 0, 0.92).addScaledVector(d, 4.2); // (nearer 2026-12-24: it was a small dark thing at the edge)
       const beast = new THREE.Group();
       beast.position.copy(c);
       beast.rotation.order = 'YXZ';
@@ -2031,7 +2033,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       beast.add(B.g);
       // Owner 2026-12-16 (it used to land short and the animal bolted: two viewers asked how he could miss from there): the
       // arrow hits it behind the shoulder and stays there; its legs give way and it rolls on its side, away from the hunter
-      const hit = 0.62, SX = boarish ? -0.22 : -0.28, SY = boarish ? 0.6 : 1.04, SIDE = boarish ? 0.24 : 0.2;
+      const hit = 0.65, SX = boarish ? -0.22 : -0.28, SY = boarish ? 0.6 : 1.04, SIDE = boarish ? 0.24 : 0.2;
       const stuck = arrowGroup(M);
       stuck.rotation.y = Math.PI / 2; // along the shot (+z, away from the hunter)
       stuck.position.set(SX, SY, -SIDE - 0.62);
@@ -2285,7 +2287,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     P.body.add(string);
     const nocked = arrowGroup(M), flying = arrowGroup(M);
     P.body.add(nocked);
-    flying.rotation.y = 1.3;
+    flying.rotation.y = 1.3; if (cfg.once) { flying.scale.set(1.15, 2.2, 2.2); nocked.scale.set(1, 1.6, 1.6); } // (thick enough to be followed by the eye)
     group.add(flying);
     archer = { string, tipTop, tipLow, nocked, flying };
   }

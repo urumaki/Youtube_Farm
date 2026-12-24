@@ -173,7 +173,7 @@ export function buildLastVoyage({ story, w, M, buildings }) {
   const warm = new THREE.DirectionalLight('#ff9a4d', 1.5); warm.position.copy(at(30, 60, WATER_LEVEL + 22)); warm.target.position.copy(at(1, 1, WATER_LEVEL)); group.add(warm, warm.target);
   const fill = new THREE.DirectionalLight('#ffc890', 0.9); fill.position.copy(at(12, -30, WATER_LEVEL + 14)); fill.target = warm.target; group.add(fill);
   const pair = new THREE.Group(); group.add(pair); // the two oars, one against the other, their middle at the origin
-  for (const k of [-1, 1]) { const o = oarMesh(M); o.position.set(k * 0.035, -1.1, 0); pair.add(o); }
+  for (const k of [-1, 1]) { const o = oarMesh(M), qk = new THREE.Quaternion().setFromAxisAngle(along, k * 0.085); o.quaternion.copy(qk); o.position.set(0, -1.1, 0).applyQuaternion(qk).addScaledVector(along, k * 0.03); pair.add(o); } // (crossed at the hands, the blades apart: as one they were a post)
   const crowd = (story.crowd || []).slice(0, 3).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#6a5a4a', c); group.add(P.root);
     return { P, at: at([-1.0, -1.75, -1.9][i], [1.0, 0.5, 1.35][i], deckY), tag: { ...castTag(c), P } };
@@ -200,7 +200,7 @@ export function buildLastVoyage({ story, w, M, buildings }) {
       B.boat.position.copy(p); B.boat.rotation.set(0, Math.atan2(along.x, along.z), 0.03 * Math.sin(t * 2.5));
       const busy = u < ROW - 0.01, side = Math.sign(tmp.copy(out).applyAxisAngle(UP, -Math.atan2(along.x, along.z)).x) || 1, up = ease(span(u, 0, SWING)), sw = ease(span(u, SWING, ROW - 0.02)), tug = busy && u < SWING ? 0.05 * Math.sin(t * 9) : 0;
       // hand over hand he hauls the net up over the side, full, and swings it into the boat
-      net.position.set(side * (1.0 - 0.82 * sw), 0.52 + 0.55 * up + tug + 0.45 * Math.sin(Math.PI * Math.min(1, sw * 1.15)) - 0.42 * ease(span(sw, 0.5, 1)), -0.95 + 0.05 * sw); net.scale.set(1 + 0.25 * sw, 1 - 0.55 * ease(span(sw, 0.4, 1)), 1 + 0.25 * sw); net.rotation.z = 0.05 * Math.sin(t * 5);
+      net.position.set(side * (1.0 - 0.82 * sw), 0.52 + 0.55 * up + tug + 0.75 * Math.sin(Math.PI * Math.min(1, sw * 1.15)) - 0.42 * ease(span(sw, 0.5, 1)), -0.95 + 0.05 * sw); net.scale.set(1 + 0.25 * sw, 1 - 0.55 * ease(span(sw, 0.4, 1)), 1 + 0.25 * sw); net.rotation.z = 0.05 * Math.sin(t * 5);
       fish.forEach((m, i) => { m.rotation.set(0.7 * Math.sin(t * (11 + i) + i), i * 1.9, 0.5 * Math.sin(t * (13 - i) + i * 2)); });
       if (busy) { B.R.body.rotation.x = 0.12 + 0.08 * Math.sin(t * 9) * (1 - sw); B.boat.updateWorldMatrix(true, true); for (const [k, dy] of [['r', 1], ['l', -1]]) { const near = (k === 'l') === (side > 0); reach(B.R, k, B.R.root.worldToLocal(B.boat.localToWorld(near ? tmp.copy(net.position).add(tmp2.set(0, 0.02 + dy * tug, 0)) : tmp.set(-side * 0.42, 0.56, -0.72))).clone()); } } // (the near hand hauls, the other holds on to the side) else { B.R.l.elbow.rotation.set(0, 0, 0); B.R.r.elbow.rotation.set(0, 0, 0); const r = Math.sin(t * 4.2); B.R.r.g.rotation.set(-1.15 + 0.35 * r, 0, -0.28); B.R.l.g.rotation.set(-1.15 + 0.35 * r, 0, 0.28); B.R.body.rotation.x = 0.12 - 0.26 * r; }
       oarsFollow(B, group, busy ? 0 : Math.cos(t * 4.2), busy);
@@ -218,10 +218,10 @@ export function buildLastVoyage({ story, w, M, buildings }) {
         standing(Y, { at: youngAt, yaw: yawOut, lean: 0.26 * bend, r: Yr, l: Yl }); standing(O, { at: oldAt, yaw: yawTo, lean: 0.08 + 0.18 * ease(span(u, 0.9, 0.96)), r: Or, l: Ol });
       } else standing(Y, { at: at(0.2, 1, deckY), yaw: Math.atan2(p.x - Y.root.position.x, p.z - Y.root.position.z) });
       crowd.forEach(({ P, at: c }, i) => { const T = new THREE.Vector3(0.37, 0.85, 0.1).lerp(new THREE.Vector3(0.36, 1.72, 0.72 + 0.14 * Math.sin(t * 8 + i)), sea ? 0 : ease(span(u, 0.8 + 0.03 * i, 0.87 + 0.03 * i))); standing(P, { at: c, yaw: Math.atan2(p.x - c.x, p.z - c.z), lean: sea ? 0 : 0.12 * ease(span(u, 0.7, 0.8)), r: T }); });
-      oTag.P = sea ? B.R : O; oTag.h = sea ? 2.0 + 0.09 * far : 2.2; oTag.sub = sea ? 'Fifty years on the water' : 'Home for good';
+      oTag.P = sea ? B.R : O; oTag.h = sea ? 2.0 + 0.09 * far : 2.02; oTag.sub = sea ? 'Fifty years on the water' : 'Home for good';
       if (sea) labels.push(oTag); else labels.push(yTag, oTag);
       group.updateMatrixWorld(true);
-      for (const l of labels) { l.P.root.getWorldPosition(l.pos); l.pos.y += l.h ?? 2.3; if (l === yTag) l.pos.addScaledVector(out, -0.6); }
+      for (const l of labels) { l.P.root.getWorldPosition(l.pos); l.pos.y += l.h ?? 2.3; if (l === yTag) l.pos.addScaledVector(out, -0.12); }
     },
   };
 }
