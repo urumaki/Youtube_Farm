@@ -191,3 +191,4 @@ innkeeper@10 4.60, guard@10 4.50, guard@5 4.20, merchant@5 4.00, stablehand@5 3.
 lance 6.80 (first 6.20): the struck knight wore the rival's colours, the forty lances stood like a palisade with sharp points, the point was a brown disc;
 cannon 7.10: the gas ran past the stone, the rings hung loose, the bronze cannon looked like a vase, the two faults were too small. All reworked after it.
 linen 6.40: the arrow hung in the air behind the dummy, the knight took his breastplate off instead of putting it on, legs through the coat, the chase too small; reworked after it.
+pigface 7.10: the lifted visor read as a second hat, the lance slid down over the mail, the seated knight had no legs; reworked after it.
