@@ -2234,6 +2234,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   const LIVE = !cfg.once && !cfg.archer && !cfg.errand && !cfg.adit && !cfg.sleep && !cfg.carry && !cfg.dance && !cfg.juggle && !cfg.net
     && !cfg.lute && !cfg.flute && !cfg.read && !cfg.drink && !cfg.wave && !cfg.haul && !cfg.look && !cfg.pack && !cfg.lookout;
   const STRIKE = LIVE && !cfg.push && !cfg.smooth && !cfg.stir && !cfg.sweep;
+  // owner 2026-12-24 (the critic saw hammers that stop short): the tool stays on the work for a moment, or the blow is one frame long and nobody sees it
+  const DWELL = STRIKE ? Math.min(0.1 / cfg.period, 0.9 - cfg.hit) : 0;
   let cyc = null;
   if (LIVE) {
     cyc = [];
@@ -2273,7 +2275,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     else if (cfg.push) a = THREE.MathUtils.lerp(down, R, 0.5 + 0.5 * Math.sin(c * Math.PI * 2));
     else if (u < cfg.hit - 0.12) a = THREE.MathUtils.lerp(down, R, ease(u / (cfg.hit - 0.12)));
     else if (u < cfg.hit) a = THREE.MathUtils.lerp(R, down, ((u - cfg.hit + 0.12) / 0.12) ** 2);
-    else a = down - 0.12 * Math.sin(Math.min(1, (u - cfg.hit) / 0.15) * Math.PI); // small rebound
+    else a = down - 0.12 * Math.sin(Math.min(1, Math.max(0, u - cfg.hit - DWELL) / 0.15) * Math.PI); // small rebound
     return { a, k, u };
   };
   const strikeTimes = (t0, t1) => {
@@ -2324,8 +2326,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       let strike = 0, pull = 0;
       if (STRIKE) {
         const h0 = cfg.hit - 0.12, back = 1 - s01;
-        pull = u > cfg.hit ? ease(Math.min(1, (u - cfg.hit) / 0.12)) : u < h0 ? 1 - ease(Math.min(1, u / Math.max(0.05, h0))) : 0;
-        strike = u >= h0 && u <= cfg.hit ? f0 + (f1 - f0) * Math.sqrt(back) : f0 + (f1 - f0) * back + 0.45 * pull;
+        pull = u > cfg.hit ? ease(Math.min(1, Math.max(0, u - cfg.hit - DWELL) / 0.12)) : u < h0 ? 1 - ease(Math.min(1, u / Math.max(0.05, h0))) : 0;
+        strike = u >= h0 && u <= cfg.hit + DWELL ? f0 + (f1 - f0) * Math.sqrt(back) : f0 + (f1 - f0) * back + 0.45 * pull;
       }
       const flex = STRIKE ? strike : cfg.push ? 0.75 * (1 - push) + 0.1 : cfg.smooth ? 0.35 + (cfg.flexAmp ?? 0.2) * Math.sin(c * Math.PI * 2 - 0.7) : cfg.stir ? 0.45 + 0.12 * Math.cos(c * Math.PI * 2) : 0.25;
       P.r.elbow.rotation.x = -flex;
@@ -2336,7 +2338,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       P.l.elbow.rotation.x = cfg.both ? -flex : -(0.3 + 0.05 * br);
       if (STRIKE) {
         P.body.rotation.x -= 0.09 * (1 - s01) + 0.1 * pull; // leans back on the backswing and after the blow, drives through the stroke
-        const after = (u - cfg.hit) * cfg.period;
+        const after = (u - cfg.hit - DWELL) * cfg.period;
         if (after > 0 && after < 0.35) dip = 0.045 * Math.sin((after / 0.35) * Math.PI); // the knees give after the blow
       }
       if (cfg.push) { pz = 0.13 * Math.sin(c * Math.PI * 2); P.body.rotation.x += 0.12 * push; dip = 0.03 * push; }
