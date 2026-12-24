@@ -192,3 +192,4 @@ lance 6.80 (first 6.20): the struck knight wore the rival's colours, the forty l
 cannon 7.10: the gas ran past the stone, the rings hung loose, the bronze cannon looked like a vase, the two faults were too small. All reworked after it.
 linen 6.40: the arrow hung in the air behind the dummy, the knight took his breastplate off instead of putting it on, legs through the coat, the chase too small; reworked after it.
 pigface 7.10: the lifted visor read as a second hat, the lance slid down over the mail, the seated knight had no legs; reworked after it.
+fullplate 6.90: the back of the knee shown from the front, the hammer without a hand, the dagger too small and far away; reworked after it.
