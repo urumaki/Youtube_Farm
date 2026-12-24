@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
-import { cylGeo } from '../kit.js';
+import { boxGeo, cylGeo } from '../kit.js';
+import { reach } from './masterpiece.js';
 import { donkey } from '../levelKit.js';
 import { toolGeo } from '../work.js';
 import { person, castPerson, castTag, ease, clamp01, stage, stride, legPose } from './common.js';
@@ -41,6 +42,45 @@ function people({ story, M, buildings }) {
     place(labels) {
       group.updateMatrixWorld(true);
       for (const l of labels) l.pos.copy((l.body ? l.P.body : l.P.root).getWorldPosition(tmp)).setY(tmp.y + l.up);
+    },
+  };
+}
+
+/**
+ * What comes before any of the three (2026-12-24, the critic: nobody sees what the rebel did): on a crate in the square, a paper crown on
+ * the head, the rebel shouts against the King, a fist at the castle. The executioner comes up behind; the listeners see it, point and slip
+ * away; a finger taps the rebel's shoulder, and the rebel turns round.
+ */
+export function buildSpeech(args) {
+  const B = people(args);
+  if (!B) return null;
+  const { group, C, R, E } = B, { M } = args, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const hands = (P, r, l) => { P.root.updateWorldMatrix(true, true); if (r) reach(P, 'r', r); if (l) reach(P, 'l', l); };
+  const add = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const H = 0.62; // the crate
+  add(boxGeo(0.86, H, 0.76), M.wood, C.x, H / 2, C.z); for (const y of [0.07, H - 0.07]) for (const z of [-0.39, 0.39]) add(boxGeo(0.9, 0.1, 0.04), M.woodDark, C.x, y, C.z + z); for (const x of [-0.41, 0.41]) add(boxGeo(0.08, H, 0.05), M.woodDark, C.x + x, H / 2, C.z - 0.39);
+  group.add(R.root); R.hat.visible = false;
+  const paper = std('#f1e3b4', 0.9, { side: THREE.DoubleSide }), crown = new THREE.Group(); crown.position.set(0, 1.13, 0); R.body.add(crown); add(new THREE.CylinderGeometry(0.2, 0.18, 0.12, 20, 1, true), paper, 0, 0, 0, crown); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; add(new THREE.ConeGeometry(0.07, 0.16, 3), paper, Math.cos(a) * 0.195, 0.12, Math.sin(a) * 0.195, crown).scale.z = 0.35; }
+  const axe = toolGeo('axe', M); E.l.hand.add(axe);
+  const crowd = B.folk(5), HOME = [[-1.35, 0.05], [1.4, -0.5], [-1.55, 0.35], [1.7, 0.45], [-1.0, -1.35]], labels = B.label(crowd);
+  const SEEN = 0.5, TAP = 0.84, lamp = new THREE.PointLight('#fff0d8', 16, 11, 1.3); lamp.position.set(C.x - 1.6, 3.4, C.z - 3.2); group.add(lamp);
+  return {
+    group, labels, focus: B.st.toWorld(C.x, 1.6, C.z), work: { strikeTimes: () => [], sound: null, hits: () => [] },
+    cam(u) { return { pos: B.st.toWorld(C.x - 0.9 + 0.55 * u, 1.75, C.z - 5.7 + 1.1 * ease(u)), look: B.st.toWorld(C.x + 0.2, 1.62, C.z), fov: 50 }; },
+    update(t, t0, t1) {
+      const u = clamp01((t - t0) / (t1 - t0)), tap = span(u, TAP, TAP + 0.05), turn = ease(span(u, TAP + 0.06, TAP + 0.13)), b = Math.sin(t * 13), jump = Math.sin(Math.PI * span(u, TAP + 0.1, 1));
+      // the rebel: one fist going up and down, the other hand at the castle, a stamp on the crate; then stiff, and round
+      R.root.position.set(C.x, H + 0.05 * Math.max(0, b) * (1 - tap) + 0.22 * jump, C.z); R.root.rotation.y = Math.PI + 0.35 * Math.sin(t * 2.6) * (1 - tap) - 2.4 * turn; R.body.rotation.set(tap ? 0 : 0.1 + 0.1 * b, 0, 0); legPose(R, 0, tap ? 0 : -0.35 * Math.max(0, b), tap ? 0 : 0.6 * Math.max(0, b)); legPose(R, 1, 0, 0);
+      if (!tap) hands(R, V(0.3, 1.72 + 0.2 * b, 0.28), V(-0.42, 1.45 + 0.05 * b, 0.5)); else hands(R, V(0.3, lerp(1.3, 1.8, turn), 0.25), V(-0.3, lerp(1.3, 1.8, turn), 0.25)); crown.rotation.z = 0.12 * Math.sin(t * 6.5); crown.position.y = 1.13 + 0.16 * jump;
+      // the executioner: slow steps from behind, stands there, taps
+      const e = ease(span(u, 0.22, 0.66)), step = span(u, 0.22, 0.66); E.root.position.set(lerp(C.x + 2.4, C.x + 0.92, e), 0, lerp(C.z + 4.2, C.z + 0.72, e)); E.root.rotation.y = lerp(Math.PI + 0.5, Math.PI + 0.85, e); E.root.scale.setScalar(1.12); stride(E, step * 13, step > 0 && step < 1 ? 0.4 : 0, { arms: false });
+      const poke = u > TAP - 0.06 ? Math.sin(Math.PI * span(u, TAP - 0.06, TAP + 0.05)) : 0; hands(E, V(0.3 - 0.05 * poke, lerp(0.95, 1.72, Math.min(1, poke * 1.6)), 0.3 + 0.25 * poke), V(-0.3, 1.2, 0.3)); E.body.rotation.x = 0.05 + 0.1 * poke;
+      // the listeners laugh and shake their heads; they see who is there, point, and are off
+      crowd.forEach((P, i) => {
+        const [x, z] = HOME[i], seen = SEEN + 0.03 * i, go = ease(span(u, seen + 0.14, 1.05)), s = Math.sign(x), q = Math.abs(Math.sin(t * 9 + i)); P.root.position.set(C.x + x + s * 1.9 * go, 0.05 * q * (u < seen ? 1 : 0), C.z + z - 0.9 * go); P.root.rotation.y = Math.atan2(-x, -z) - 0; P.body.rotation.set(0, 0, 0); stride(P, -go * 11, go > 0 && go < 1 ? 0.5 : 0, { arms: false }); // (backward, step by step)
+        if (u < seen) { P.body.rotation.x = 0.16 * q; if (i % 2) hands(P, V(0.12, 0.98, 0.34), V(-0.12, 0.98, 0.34)); else hands(P, V(0.12, 1.25, 0.72), V(-0.12, 1.0, 0.34)); } else if (go < 0.2) { P.body.rotation.x = -0.12; hands(P, V(0.12, 1.62, 0.66), V(-0.1, 1.55, 0.24)); } else hands(P, V(0.3, 1.45, 0.35), V(-0.3, 1.45, 0.35));
+      });
+      B.place(labels);
     },
   };
 }
@@ -257,7 +297,7 @@ export function buildPotWash(args) {
   return {
     group, labels, banner: "Wash them. All of them!", focus: B.st.toWorld(C.x, 1.4, C.z),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + SLIDE * (t1 - t0) + 0.12, 'clang'], [t0 + LAND * (t1 - t0), 'clang']] },
-    cam(u) { return { pos: B.st.toWorld(C.x - 0.6 + 0.5 * u, 2.1, C.z - 7.0 + 0.9 * ease(u)), look: B.st.toWorld(C.x - 0.02, 1.6, C.z + 0.2) }; },
+    cam(u) { return { pos: B.st.toWorld(C.x - 0.6 + 0.6 * u, 1.95, C.z - 6.1 + 1.2 * ease(u)), look: B.st.toWorld(C.x + 0.05, lerp(1.5, 1.2, ease(u)), C.z + 0.2) }; },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;

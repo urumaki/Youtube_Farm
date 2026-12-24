@@ -12,7 +12,7 @@ export const SPLIT = {
   pig: USUAL, chicken: USUAL, windmill: USUAL, tugofwar: USUAL, wolves: USUAL, regatta: USUAL, fogboat: USUAL,
   haycart: USUAL, bandits: USUAL,
   fire: { len: 8, a: 0.42, b: 0.4 },
-  rebel: USUAL, 'rebel@1': { len: 8.5, a: 0.41, b: 0.36 }, // (the second punishment: a tomato in the air at 0.42)
+  rebel: { len: 9, a: 0.44, b: 0.44 }, // (its own hard cut: the speech on the crate, then the punishment; rebel.js)
   royal_feast: USUAL, bigfish: { len: 7.5, a: 0.48, b: 0.42 },
   ship: USUAL, ship_unload: USUAL, ship_leave: USUAL,
   flood_recede: USUAL,

@@ -10,7 +10,7 @@ import { JOBS } from '../../../sim/tiers.js';
 import { toolGeo } from '../work.js';
 import { versionOf } from '../../../sim/stories.js';
 import { person, castTag, ease, clamp01, castPerson } from './common.js';
-import { buildDonkeyRide, buildPotWash } from './punishments.js';
+import { buildDonkeyRide, buildPotWash, buildSpeech } from './punishments.js';
 
 const PL = 1.07; // the platform's top
 const BEND = 0.94; // the rebel bent forward at the hips, so the head is at the board's height
@@ -22,7 +22,30 @@ const HIT = 0.6; // the share of the shot when the axe falls
 const OOPS = 0.74; // owner 2026-12-21: ...and when a tomato hits the executioner (`gag`: the stories that carry their turn)
 const PERIOD = 1.5, FLIGHT = 0.5; // seconds between one villager's throws, a tomato's time in the air
 
+const SPEECH = 0.44; // the share of the shot for the speech on the crate (split.js cuts there)
+
+/** The speech on the crate, then the punishment of the day: two scenes in one shot. */
 export function buildRebel(args) {
+  const main = buildPunishment(args), speech = main && buildSpeech(args);
+  if (!speech) return main;
+  const group = new THREE.Group(), labels = [], cut = (t0, t1) => t0 + SPEECH * (t1 - t0);
+  group.add(main.group, speech.group);
+  return {
+    ...main, group, labels,
+    setWindow(t0, t1) { main.setWindow?.(cut(t0, t1), t1); },
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => main.work.hits(cut(t0, t1), t1) },
+    cam: (u) => (u < SPEECH ? speech.cam(u / SPEECH) : main.cam((u - SPEECH) / (1 - SPEECH))),
+    update(t, t0, t1) {
+      const c = cut(t0, t1), first = t < c;
+      group.visible = t >= t0 - 0.2 && t <= t1 + 0.2; speech.group.visible = group.visible && first; main.group.visible = false;
+      if (!group.visible) return;
+      if (first) speech.update(t, t0, c); else main.update(t, c, t1);
+      labels.length = 0; labels.push(...(first ? speech : main).labels);
+    },
+  };
+}
+
+function buildPunishment(args) {
   const { story, M, buildings, seed } = args;
   // owner 2026-12-21: three punishments in turn; the pillory when the other two have no square to stand on
   const other = [null, buildDonkeyRide, buildPotWash][versionOf(story)]?.(args);
