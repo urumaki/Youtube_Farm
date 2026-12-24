@@ -195,3 +195,4 @@ pigface 7.10: the lifted visor read as a second hat, the lance slid down over th
 fullplate 6.90: the back of the knee shown from the front, the hammer without a hand, the dagger too small and far away; reworked after it.
 greatsword 6.40: the man seemed to walk backwards into the door, teller and friend dressed the wrong way round, the blade ran through the master; reworked after it.
 gatetrap 6.90: the gates cut through the guards, stones came out of the throwers' chests, bows seen as sticks, nothing behind the slits; reworked after it.
+arrowout 6.90: the hooks lay outside the reeds under "Covered", the label of the point on the barrel, no man at "The man is fine", honey in corks; reworked after it.
