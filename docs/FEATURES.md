@@ -1933,7 +1933,7 @@ Add new owner decisions here.
         - `armsschool`: the school of arms; three recruits too close hit one another, a wooden sword lands on the knight's helmet, he sends them apart, then push-ups.
       - Second Wall gate (stories/gate.js, the raid's `gateFrame`):
         - `sleepyguard`: a guard asleep on watch gets the sergeant's bucket of water.
-        - `siege`: a volley of arrows, shields up, one guard hit.
+        - `siege`: eight men with a ram; inside, the named guards hold the doors with their backs; the ram breaks (told anew 2026-12-24).
       - Dock (stories/sea.js, the regatta's `pierFrame`):
         - `seastorm`: a fisherman out in a storm is guided home by lanterns and the bell.
         - `lastvoyage`: the oldest named fisherman's last trip; his oars go to the newest.

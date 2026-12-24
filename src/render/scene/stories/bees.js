@@ -13,7 +13,7 @@ import { reach } from './masterpiece.js';
 import { rand01 } from '../../../sim/prng.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
-const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.3], PULL = 0.56, FALL = [0.65, 0.71], CATCH = 0.74, UPTO = 1.5, LEAN = 0.36;
+const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.3], PULL = 0.56, FALL = [0.65, 0.71], CATCH = 0.72, UPTO = 1.5, LEAN = 0.36, LATE = 0.86;
 
 export function buildHoneyHunt(args) {
   const { story, M, seed } = args;
@@ -101,7 +101,7 @@ export function buildHoneyHunt(args) {
       // the beekeeper: puffs smoke up at the hollow, then catches the comb and holds it up
       const puff = u >= SMOKE[0] && u < SMOKE[1];
       const caught = u >= CATCH;
-      if (caught) { K.r.g.rotation.set(-2.9 + 0.12 * Math.sin(t * 6), 0, -0.2); K.l.g.rotation.set(-2.6, 0, 0.2); }
+      if (caught) { const yy = 1.12 + 0.03 * Math.sin(t * 6); reach(K, 'r', new THREE.Vector3(0.13, yy, 0.46)); reach(K, 'l', new THREE.Vector3(-0.13, yy, 0.46)); }
       else if (puff) { K.r.g.rotation.set(-2.2 + 0.15 * Math.sin(t * 10), 0, 0); K.l.g.rotation.set(-0.3, 0, 0.2); }
       else { K.r.g.rotation.set(-0.4, 0, 0); K.l.g.rotation.set(-0.2, 0, 0.2); }
       smoker.visible = !caught;
@@ -133,9 +133,9 @@ export function buildHoneyHunt(args) {
         const f = span(u, FALL[0], CATCH);
         const a = new THREE.Vector3(rung(UPTO)[0] - 0.35, rung(UPTO)[1] + 1.8, LB.z + 0.55);
         K.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp);
-        comb.position.copy(a.lerp(tmp, f)).add(new THREE.Vector3(0, 1.4 * Math.sin(f * Math.PI), 0));
+        comb.position.copy(a.lerp(tmp, f)).add(new THREE.Vector3(0, 0.35 * Math.sin(f * Math.PI), 0));
         comb.rotation.z = f * 6;
-      } else { K.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp).add(new THREE.Vector3(0, 0.15, 0)); comb.rotation.set(0, 0, 0); }
+      } else { K.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp); K.l.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.lerp(tmp, 0.5).add(v.set(0, 0.06, 0)); comb.rotation.set(0, 0, 0); }
       // the bees: a few round the hollow, then a cloud out after the climber's head, then drifting home
       C.root.updateWorldMatrix(true, true);
       head.set(0, 1.25, 0); C.body.localToWorld(head); F.group.worldToLocal(head);
@@ -143,6 +143,7 @@ export function buildHoneyHunt(args) {
       for (let i = 0; i < NB; i++) {
         const a = rand01(sn, 'bee', i) * 6.283 + t * (2.4 + rand01(sn, 'bee', i, 1) * 3), stay = i < 14, r = (0.28 + rand01(sn, 'bee', i, 2) * 0.5) * (stay ? 0.8 : 1), late = 0.35 * rand01(sn, 'bee', i, 3), go = stay ? 0 : ease(clamp01(out * 1.35 - late));
         v.copy(HOLE); v.x -= 0.25; v.lerp(head, go); if (go === 1 && u > FALL[1]) { const [bx, bz] = on2(ph - 0.25 - 1.0 * late); v.x += bx - C.root.position.x; v.z += bz - C.root.position.z; } // (the swarm trails behind him)
+        if (u > LATE - 0.03 && i % 3 === 0 && !stay) { const w = ease(span(u, LATE - 0.03, LATE + 0.03)), fx = STAND[2].x - 3.6 * Math.max(0, u - LATE) * (t1 - t0) + 0.5; v.lerp(tmp.set(fx, g0(fx, STAND[2].z) + 1.9, STAND[2].z), w); }
         v.x += Math.cos(a) * r; v.y += Math.sin(a * 1.7) * r * 0.7; v.z += Math.sin(a) * r;
         qt.setFromEuler(eu.set(0, -a - Math.PI / 2, 0)); mt.compose(v, qt, one.setScalar(stay || out > 0 ? 1 : 0)); bees.setMatrixAt(i, mt); bands.setMatrixAt(i, mt);
         qt.setFromEuler(eu.set(0.5 * Math.sin(t * 60 + i), -a - Math.PI / 2, 0)); mt.compose(v, qt, one); wings.setMatrixAt(i, mt);
@@ -161,10 +162,13 @@ export function buildHoneyHunt(args) {
       L.body.rotation.x = laugh ? 0.35 + 0.12 * Math.sin(t * 14) : 0;
       if (laugh) { L.r.g.rotation.set(-0.6 + 0.4 * Math.sin(t * 14), 0, -0.3); L.l.g.rotation.set(-1.2, 0, 0.6); }
       else { L.r.g.rotation.set(-0.2, 0, 0); L.l.g.rotation.set(-0.2, 0, 0); }
+      // ...until the bees find him too: he runs for it, out of the picture
+      const flee = Math.max(0, u - LATE) * (t1 - t0);
+      if (flee > 0) { at(L, STAND[2].x - 3.6 * flee, STAND[2].z - 0.5 * flee); L.root.rotation.y = -Math.PI / 2; L.body.rotation.x = 0.2; stride(L, t * 13, 0.95); L.r.g.rotation.set(-2.7 + 0.4 * Math.sin(t * 21), 0, -0.4); L.l.g.rotation.set(-2.7 - 0.4 * Math.sin(t * 21), 0, 0.4); }
       // the tags
       tags[1].sub = u > FALL[1] ? 'Ouch!' : u > PULL ? 'Bees!' : tags[1].sub0;
-      tags[2].sub = laugh ? 'Ha ha ha!' : tags[2].sub0;
-      for (const tg of tags) { tg.P.root.updateWorldMatrix(true, false); tg.P.root.getWorldPosition(tmp); tg.pos.set(tmp.x, tmp.y + 2.4, tmp.z); if (tg.P !== L || u > FALL[0]) labels.push(tg); }
+      tags[2].sub = u > LATE ? 'Not me!' : laugh ? 'Ha ha ha!' : tags[2].sub0;
+      for (const tg of tags) { tg.P.root.updateWorldMatrix(true, false); tmp.set(0, 1.0, 0); tg.P.body.localToWorld(tmp); tg.pos.set(tmp.x, tmp.y + 0.75, tmp.z); if (tg.P !== L || u > FALL[0]) labels.push(tg); }
     },
   };
 }

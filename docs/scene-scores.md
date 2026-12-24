@@ -1,0 +1,68 @@
+# The critic's scores of the work scenes (2026-12-24, first round)
+
+Owner 2026-12-24: the critic looks at every animation of the kingdom, so they get better. Each scene was judged from 8 moments
+over its 3 s (a sheet from `--gallery`): how clear and pleasant it is for an average viewer, out of 10. Worst first is the
+worklist; a scene that was reworked gets its new score in the last column.
+
+Faults that come back, to be fixed once for all scenes that share them:
+- a hammer or an axe stops short of the work, and the sparks fly without a hit (anvils, bell founder, carpenter's bench, cobbler,
+  cooper, trebuchet, stonemason, chopping, felling, the executioner's grindstone);
+- a bow without a string, a fishing rod without a line; the hunter cut by the right edge;
+- the guard on the wall (`walls`, `wallnight`) hidden behind the parapet and pushed to the right edge;
+- the smith's bellows are not recognised, the hands pump air; smoke puffs appear away from the smoker;
+- a priest or a bishop who blesses an empty field, preaches with the listeners behind him;
+- indoors too dark (inn, brewer inside, library, counting house); the customer in front of the one who works.
+
+| Scene | Score | Main defect | After |
+|---|---|---|---|
+| ratcatcher:alley | 2.00 | from behind, tiny, in the wall; no rat, trap or tool | |
+| barber | 2.00 | the client hides the barber; no cutting | |
+| chimneysweep:house | 2.25 | black on black; no brush | |
+| engineer:site | 2.75 | back to us, plan hidden, nothing moves | |
+| mercenary:escort | 3.00 | stands by a parked cart | |
+| taxcollector:counting | 3.00 | hidden behind queue and bars, dark | |
+| carpenter:saw | 3.00 | no plank, no sawing, dark | |
+| woodcutter:fell | 3.20 | tree cut off at the right edge, axe falls short | |
+| bailiff:doorway | 3.25 | waves a stick at a blank wall | |
+| bellfounder | 3.25 | bell cut by the edge, hammer strikes air | |
+| butcher:stall | 3.25 | customer and hams hide the butcher | |
+| blacksmith:bellows | 3.25 | bellows not recognised, hands in the air | |
+| bailiff:drill | 3.50 | drills nobody | |
+| beggar:collapsed | 3.50 | tiny, cut at bottom left, still | |
+| engineer:trebuchet | 3.50 | no trebuchet can be read | |
+| innkeeper:inside | 3.50 | dark, tiny, still | |
+| philosopher | 3.50 | nothing tells the trade | |
+| toolsmith:bellows | 3.60 | as the blacksmith's | |
+| bishop:bless | 3.75 | an empty field | |
+| clockmaker | 3.75 | no clock | |
+| peasant:spade | 3.80 | bare pole swung overhead; no earth | |
+| priest:bless | 3.80 | an empty field | |
+| bard:square | 4.00 | a thin dark stick at the face | |
+| cobbler | 4.00 | hammer beside the last | |
+| executioner:grind | 4.00 | axe never on the wheel | |
+| farmer:scythe | 4.00 | blade out of the picture; no crop falls | |
+| judge:hearing | 4.00 | tiny at the back, heads in front | |
+| judge:verdict | 4.00 | no gavel seen, no strike | |
+| shepherd:pen | 4.00 | from behind, still | |
+| stablehand:stable | 4.20 | points at nothing | |
+| woodcutter:chop | 4.20 | axe a head above the log | |
+| bishop:shrine | 4.25 | arms at thin air | |
+| carpenter:bench | 4.25 | nothing under the hammer | |
+| tailor | 4.40 | cloth hides the hands, no needle | |
+| tanner | 4.40 | the beam through the legs, no scraper | |
+| fletcher:fletch | 4.50 | no arrow in the hands | |
+| guard:walls, knight:walls | 4.50 | behind the parapet, at the edge | |
+| jester:square | 4.50 | clubs behind the head | |
+| mercenary:dummy | 4.50 | brown on brown, sword not seen | |
+| sailor:haul | 4.60 | hauls a stick, not the rope | |
+| blacksmith:anvil, brewer:inside, bishop:preach, cavalier:walls | 4.75 | see the shared faults | |
+| guard:shoot, guard:wallnight, judge:library, physician:booth, stablehand:lunge | 4.80 | target is a passer-by; parapet; reads as a librarian; crowded; tiny | |
+| bard:inn, beggar:hat, brewer:barrel, explorer:lookout, explorer:mule, farmer:wheat, fletcher:shoot, innkeeper:barrel, mercenary:grind, merchant:stall, priest:shrine, warrior:walls | 5.00 | little happens, or small | |
+| miller:sacks, physician:remedies, shepherd:pasture | 5.20 | sacks like potatoes; mixing not seen; back view | |
+| apothecary:shop, baker:knead, cook:stall, executioner:chop | 5.25 | cut; hands above the dough; hidden; axe beside the cabbage | |
+| miner:face, priest:preach, teacher | 5.40 | rock out of the picture; listeners cut | |
+| brewer:delivery, brewer:tavern, cooper, farmer:sow, fisherman:boat, fisherman:rod, guard:dummy, guard:wall2, hunter:boar, innkeeper:delivery, judge:study, knight:dummy | 5.50 | see the shared faults | |
+| peasant:laundry, physicist:ramp, scholar:desk, stonemason:block | 5.60 | | |
+| adviser, beekeeper:honey, beekeeper:smoke, beggar:wall | 5.75 | | |
+| miller:quern, toolsmith:anvil | 5.80 | | |
+| the other 48 | 6.00-8.00 | small things only | |

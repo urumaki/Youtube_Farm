@@ -2,15 +2,16 @@
 // frame, raid.js `gateFrame`: x along the wall, z into the town, the gate at the origin; src/sim/stories.js, `draft`):
 //  - sleepyguard: night, a torch by the gate; a named guard on watch sleeps sitting against a crate, snoring (great Zs go up); the
 //    named sergeant comes up from the town with a bucket and empties it over his head; he leaps up, dripping: double watch.
-//  - siege: dusk, an army camped before the gate (tents, black and green banners, ranks of soldiers with nobody's names);
-//    a volley of arrows; the named guards before the shut doors raise their shields, arrows thud into them, one guard is hit in
-//    the shoulder and sits down against the gate; "Hold the gate!"; the army turns and runs.
+//  - siege: dusk, an army camped before the gate (tents, black and green banners, ranks of soldiers with nobody's names); eight of
+//    them run at the doors with a ram; inside, the named guards hold the doors with their backs, thrown forward at each blow;
+//    at the last the ram breaks in two, and the army runs (told anew 2026-12-24: the volley of arrows read as nothing at all).
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo, particles } from '../work.js';
 import { person, stride, legPose, castTag, ease, clamp01, castPerson, flameMaterial, flicker } from './common.js';
 import { gateFrame, doors } from './raid.js';
+import { reach } from './masterpiece.js';
 import { rand01 } from '../../../sim/prng.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
@@ -45,8 +46,9 @@ export function buildSleepyGuard(args) {
   const crate = new THREE.Mesh(boxGeo(0.95, 0.95, 0.6), M.wood); crate.position.set(2.5, F.ground(2.5, 0.42) + 0.47, 0.42); crate.castShadow = true; F.group.add(crate);
   // the water: a thick stream out of the bucket, the splash on the helmet, a puddle; drops off him afterwards
   const blue = new THREE.MeshStandardMaterial({ color: '#9fd0ea', roughness: 0.1, emissive: '#3a6f8f', emissiveIntensity: 0.55, transparent: true, opacity: 0.85 });
-  const stream = new THREE.Mesh(cylGeo(0.13, 0.2, 1, 12).translate(0, 0.5, 0), blue), crown = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 22).rotateX(Math.PI / 2), blue), puddle = new THREE.Mesh(new THREE.CircleGeometry(0.75, 26).rotateX(-Math.PI / 2), blue); F.group.add(stream, crown, puddle);
-  const NW = 60, drops = Array.from({ length: NW }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + 0.03 * rand01(5, 'sg', i), 8, 6), blue); F.group.add(m); return m; });
+  const wetGround = new THREE.MeshStandardMaterial({ color: '#33444c', roughness: 0.08, transparent: true, opacity: 0.55, depthWrite: false });
+  const stream = new THREE.Mesh(cylGeo(0.05, 0.15, 1, 12).translate(0, 0.5, 0), blue), crown = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 22).rotateX(Math.PI / 2), blue), puddle = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 6.2832, r = 0.72 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5); return new THREE.Vector2(r * 1.25 * Math.cos(a), r * 0.8 * Math.sin(a)); }))).rotateX(-Math.PI / 2), wetGround); F.group.add(stream, crown, puddle);
+  const NW = 110, drops = Array.from({ length: NW }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + 0.03 * rand01(5, 'sg', i), 8, 6), blue); F.group.add(m); return m; });
   // the snores
   const ivory = new THREE.MeshBasicMaterial({ color: '#a89c78', transparent: true }), zs = Array.from({ length: 3 }, () => { const g = new THREE.Group(), m = ivory.clone(), bar = (x, y, w, r) => { const b = new THREE.Mesh(boxGeo(w, 0.07, 0.04), m); b.position.set(x, y, 0); b.rotation.z = r; g.add(b); }; bar(0, 0.17, 0.36, 0); bar(0, -0.17, 0.36, 0); bar(0, 0, 0.44, 0.82); g.userData.m = m; F.group.add(g); return g; });
   const gTag = { ...castTag(gC, 'On watch'), P: G }, sTag = { ...castTag(sC, 'Sergeant'), P: S };
@@ -72,9 +74,9 @@ export function buildSleepyGuard(args) {
       const breath = Math.sin(T * 2.6), up = wet ? Math.max(0, 1 - Math.max(0, since - 0.9) / 0.4) : 0, cold = wet && since > 1 ? 1 : 0;
       G.body.rotation.x = wet ? -0.12 * up : 0.12 + 0.1 * breath; G.body.rotation.z = wet ? 0.05 * Math.sin(t * 34) * cold : 0.1 + 0.05 * breath;
       G.r.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.35, 0, wet ? 0.5 * up + 0.35 * (1 - up) : -0.1); G.l.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.3, 0, wet ? -0.5 * up - 0.35 * (1 - up) : 0.15);
-      zs.forEach((z, i) => { const q = (T * 0.42 + i / 3) % 1; z.visible = u < POUR; z.position.set(2.75 + 0.75 * q + 0.09 * Math.sin(q * 9), F.ground(2.5, 1) + 1.15 + 1.25 * q, 1.35); z.scale.setScalar(0.4 + 0.55 * q); z.rotation.z = 0.25 * Math.sin(q * 7 + i); z.userData.m.opacity = Math.min(1, q * 6) * Math.min(1, (1 - q) * 3); });
+      zs.forEach((z, i) => { const q = (T * 0.42 + i / 3) % 1; z.visible = u < POUR; z.position.set(2.42 - 0.5 * q + 0.09 * Math.sin(q * 9), F.ground(2.5, 1) + 1.15 + 1.25 * q, 1.35); z.scale.setScalar(0.4 + 0.55 * q); z.rotation.z = 0.25 * Math.sin(q * 7 + i); z.userData.m.opacity = Math.min(1, q * 6) * Math.min(1, (1 - q) * 3); });
       // the sergeant: up from the right on tiptoe, the bucket raised over the helmet and tipped; then down, and a finger in his face
-      const come = ease(span(u, COME[0], COME[1])), raise = ease(span(u, COME[1], RAISE)), tip = ease(span(u, POUR - 0.02, POUR + 0.04)), down = ease(span(u, JUMP + 0.06, JUMP + 0.13));
+      const come = ease(span(u, COME[0], COME[1])), raise = ease(span(u, COME[1], RAISE)), tip = ease(span(u, POUR - 0.02, POUR + 0.04)), down = ease(span(u, JUMP - 0.01, JUMP + 0.04));
       at(S, 6.4 - 3.02 * come, 3.6 - 2.5 * come, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
       stride(S, come > 0 && come < 1 ? t * 7 : 0, come > 0 && come < 1 ? 0.35 : 0);
       S.r.g.rotation.set(-0.5 - 1.75 * raise + 1.9 * down, 0, 0); S.l.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
@@ -82,9 +84,9 @@ export function buildSleepyGuard(args) {
       // the water
       const g0 = F.ground(2.5, 1.0), w = (u - POUR) * D, HEAD = V(2.5, g0 + 0.95, 1.08); F.group.updateMatrixWorld(true); const lip = F.group.worldToLocal(bucket.getWorldPosition(V(0, 0, 0)));
       const flow = w > 0 && u < JUMP; stream.visible = flow; if (flow) { const f0 = Math.min(1, w / 0.18), to = lip.clone().lerp(HEAD, f0), d = lip.clone().sub(to), l = Math.max(0.05, d.length()); stream.position.copy(to); stream.scale.set(1, l, 1); stream.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
-      const land = w - 0.18; crown.visible = land > 0 && flow; crown.position.copy(HEAD).add(V(0, 0.05, 0)); crown.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37));
+      const land = w - 0.18; crown.visible = false; crown.position.copy(HEAD).add(V(0, 0.05, 0)); crown.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37));
       puddle.visible = land > 0; puddle.position.set(2.55, g0 + 0.03, 1.35); puddle.scale.setScalar(Math.min(1, 0.2 + Math.max(0, land)));
-      drops.forEach((m, i) => { const fast = i < 44, cyc = 0.7, q = fast ? land - (i / 44) * 0.75 : ((T * 1.4 + i / 16) % 1) * 0.6; m.visible = fast ? q > 0 && q < cyc : wet && since > 0.3; if (!m.visible) return; const a2 = i * 2.4, sp = fast ? 1.1 + 1.1 * rand01(6, 'sg', i) : 0.2; const y0 = fast ? 1.0 : 1.35 - 0.5 * rand01(7, 'sg', i), y = y0 + (fast ? 1.9 : 0) * q - 4.9 * q * q; m.position.set(2.5 + Math.cos(a2) * (0.2 + sp * q), g0 + Math.max(0.03, y), 1.05 + Math.sin(a2) * (0.2 + sp * q)); });
+      drops.forEach((m, i) => { const fast = i < 100, cyc = 0.6, q = fast ? land - (i / 100) * 0.75 : ((T * 1.4 + i / 10) % 1) * 0.6; m.visible = fast ? q > 0 && q < cyc : wet && since > 0.3 && since < 1.9; if (!m.visible) return; const a2 = i * 2.4, sp = fast ? 1.1 + 1.1 * rand01(6, 'sg', i) : 0.2; const y0 = fast ? 1.0 : 1.35 - 0.5 * rand01(7, 'sg', i), y = y0 + (fast ? 1.9 : 0) * q - 4.9 * q * q; m.position.set(2.5 + Math.cos(a2) * (0.2 + sp * q), g0 + Math.max(0.03, y), 1.05 + Math.sin(a2) * (0.2 + sp * q)); });
       gTag.sub = wet ? 'Wide awake now!' : 'Zzz...';
       labels.push(gTag, ...(come > 0.45 ? [sTag] : []));
       follow(labels);
@@ -97,90 +99,65 @@ export function buildSiege(args) {
   const { story, M, seed } = args;
   if (!args.story.gate) return null;
   const { F, at, follow, on, W } = setUp(args);
-  const sn = Number(seed || 1);
+  const sn = Number(seed || 1), add = (m, p = F.group) => { m.castShadow = true; p.add(m); return m; };
   // the enemy's camp in the field before the gate: tents, banners, ranks of soldiers
-  const green = new THREE.MeshStandardMaterial({ color: '#24402a', roughness: 0.9 }), black = new THREE.MeshStandardMaterial({ color: '#16181a', roughness: 0.9, side: THREE.DoubleSide });
+  const green = new THREE.MeshStandardMaterial({ color: '#2f5a38', roughness: 0.9 }), black = new THREE.MeshStandardMaterial({ color: '#16181a', roughness: 0.9, side: THREE.DoubleSide }), cream = new THREE.MeshStandardMaterial({ color: '#d9cfb8', roughness: 0.9 });
   for (let i = 0; i < 9; i++) {
-    const x = -16 + i * 4 + rand01(sn, 'st', i) * 1.5, z = -34 - rand01(sn, 'st', i, 1) * 8;
-    const tent = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.4, 6).translate(0, 1.2, 0), i % 2 ? green : new THREE.MeshStandardMaterial({ color: '#d9cfb8', roughness: 0.9 }));
-    tent.position.set(x, F.ground(x, z), z); F.group.add(tent);
-    if (i % 3 === 0) { const pole = new THREE.Mesh(cylGeo(0.04, 0.04, 4, 5).translate(0, 2, 0), M.woodDark); pole.position.set(x + 2, F.ground(x + 2, z), z); F.group.add(pole); const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7).translate(0.5, 3.6, 0), black); pole.add(flag); }
+    const x = -12 + i * 3 + rand01(sn, 'st', i) * 1.5, z = -27 - rand01(sn, 'st', i, 1) * 8;
+    const tent = add(new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.4, 6).translate(0, 1.2, 0), i % 2 ? green : cream)); tent.position.set(x, F.ground(x, z), z);
+    if (i % 2 === 0) { const pole = add(new THREE.Mesh(cylGeo(0.05, 0.05, 4.6, 5).translate(0, 2.3, 0), M.wood)); pole.position.set(x + 1.6, F.ground(x + 1.6, z), z); add(new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9).translate(0.65, 4.1, 0), i % 4 ? black : green), pole); }
   }
   const army = [];
   for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) {
-    const P = person(M, r === 0 ? '#16181a' : '#24402a');
-    const x = -8 + k * 2.2 + (r % 2) * 1.1, z = -11 - r * 1.8;
-    at(P, x, z, 0);
-    if (r === 0) { const b = toolGeo('bow', M); P.l.hand.add(b); }
-    else { const s = toolGeo('spear', M); P.r.hand.add(s); }
-    F.group.add(P.root);
-    army.push({ P, r, k });
+    const P = person(M, r === 1 ? '#3a3f44' : '#2f5a38'), s = toolGeo('spear', M); P.r.hand.add(s); F.group.add(P.root); army.push({ P, x: -5.6 + k * 1.6 + (r % 2) * 0.8, z: -14.5 - r * 1.9 });
   }
-  // the named guards in the gateway, shields up
-  const paint = new THREE.MeshStandardMaterial({ color: '#c79a2e', roughness: 0.7 });
-  const torch = new THREE.PointLight('#ffb878', 0, 16, 1.3); torch.position.set(1.4, 3.4, -4.2); F.group.add(torch); // (the gate's torches, on the guards' faces)
-  const guards = (story.guards || []).slice(0, 4).map((c, i) => {
-    const P = castPerson(M, JOBS.guard.color, c);
-    const shield = new THREE.Group(); shield.position.set(-0.12, -0.1, 0.12); P.l.hand.add(shield); // (the arm held forward: the hand's y points at the enemy, its z up)
-    shield.add(new THREE.Mesh(boxGeo(0.6, 0.05, 0.74), M.woodDark), new THREE.Mesh(boxGeo(0.52, 0.05, 0.66).translate(0, -0.012, 0), paint), new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8).scale(1, 0.6, 1).translate(0, -0.04, 0), M.iron));
-    for (const m of shield.children) m.castShadow = true;
-    F.group.add(P.root);
-    return { P, shield, tag: { ...castTag(c), P }, i, stuck: [] };
-  });
-  // the arrows: a volley in the air, then stuck in the shields (and one in a guard's shoulder)
-  const shaft = cylGeo(0.02, 0.02, 0.75, 6).rotateX(Math.PI / 2), feather = boxGeo(0.012, 0.13, 0.2).translate(0, 0, -0.3), pale = new THREE.MeshStandardMaterial({ color: '#c9a25e', roughness: 0.8 }), white = new THREE.MeshStandardMaterial({ color: '#e9e2d0', roughness: 0.9 });
-  const newArrow = () => { const g = new THREE.Group(); g.add(new THREE.Mesh(shaft, pale)); for (const q of [0, Math.PI / 2]) { const m = new THREE.Mesh(feather, white); m.rotation.z = q; g.add(m); } for (const m of g.children) m.castShadow = true; return g; }; // (flies along +z, its feathers behind)
+  // the ram: a trunk with an iron head, in two halves (it breaks), four men on each side
+  const R = 0.21, half = (z) => { const g = new THREE.Group(); add(new THREE.Mesh(cylGeo(R, R, 2.5, 14).rotateX(Math.PI / 2).translate(0, 0, z), M.wood), g); for (const q of [-0.6, 0.6]) add(new THREE.Mesh(cylGeo(R + 0.025, R + 0.025, 0.12, 14).rotateX(Math.PI / 2).translate(0, 0, z + q), M.iron), g); for (let i = 0; i < 5; i++) add(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.4, 5).rotateX((z > -2 ? -1 : 1) * Math.PI / 2).translate(0.11 * Math.cos(i * 1.26), 0.11 * Math.sin(i * 1.26), z > -2 ? -2.65 : -2.35), cream), g); F.group.add(g); return g; };
+  const front = half(-1.25), back = half(-3.75); add(new THREE.Mesh(cylGeo(0.2, 0.27, 0.5, 14).rotateX(Math.PI / 2).translate(0, 0, -0.2), M.iron), front); // (the origin: its tip)
+  const crew = Array.from({ length: 8 }, (_, i) => { const P = person(M, i % 3 ? '#2f5a38' : '#3a3f44'); F.group.add(P.root); return { P, sx: i % 2 ? 1 : -1, z: -0.95 - Math.floor(i / 2) * 1.05 }; });
+  // the named guards inside, their backs against the doors
+  const outside = new THREE.PointLight('#ffb878', 0, 22, 1.2), inside = new THREE.PointLight('#ffc080', 0, 18, 1.2); outside.position.set(1.5, 4.2, -2.5); inside.position.set(1.8, 3.2, 6.4); F.group.add(outside, inside);
+  const guards = (story.guards || []).slice(0, 4).map((c) => { const P = castPerson(M, JOBS.guard.color, c); F.group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
   const gate = doors(M); F.group.add(gate.group); gate.set(0);
-  const NA = 24, arrows = Array.from({ length: NA }, (_, i) => { const a = newArrow(); F.group.add(a); return { a, i, x0: -7 + rand01(sn, 'ar', i) * 14, x1: -1.6 + rand01(sn, 'ar', i, 1) * 3.2, z1: -0.2 + rand01(sn, 'ar', i, 2) * 2 }; });
-  guards.forEach((g) => { for (let k = 0; k < 3; k++) { const s = newArrow(); s.position.set(-0.17 + k * 0.16, -0.3, 0.16 - 0.17 * ((k * 2) % 3)); s.rotation.set(-Math.PI / 2 - 0.3 + 0.12 * k, 0, 0.1 * k); g.shield.add(s); s.visible = false; g.stuck.push(s); } });
-  const hit = newArrow();
-  const labels = [];
-  const CUT = 0.36, VOLLEY = [0.3, 0.52], HIT = 0.5, FALL = 0.6, BACK = 0.8;
-  const wounded = guards[1] || guards[0];
-  if (wounded) { hit.position.set(-0.24, 0.8, 0.4); hit.rotation.set(0.35, Math.PI + 0.25, 0); wounded.P.body.add(hit); hit.visible = false; }
+  const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.03 + 0.04 * rand01(sn, 'du', i), 8, 6), new THREE.MeshStandardMaterial({ color: i % 3 ? '#b8a88c' : '#6b4a2c', roughness: 1 })); F.group.add(m); return m; });
+  const labels = [], CUT = 0.33, OUT = 0.68, HITS = [0.3, 0.41, 0.51, 0.61, 0.72], SNAP = HITS[4], RUN = 0.82;
   return {
-    group: F.group, labels, banner: null, phase: 0.8,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < VOLLEY[0] ? 'An army at the gates' : (t - t0) / (t1 - t0) < BACK + 0.03 ? 'Hold the gate!' : 'The gate holds!'),
-    focus: W(0, 1.5, -10),
-    // first over the heads of the army to the shut gate and the few guards before it, then (as the arrows fly) the guards' faces, then the army runs
-    cam: (u) => (u < CUT ? { pos: W(3.4 - 1.5 * u, 4.6 - 1.2 * u, -21.5 + 5 * u), look: W(0, 2.3, -2), fov: 46 }
-      : u < BACK ? { pos: W(1.5 - 0.6 * (u - CUT), 1.85, -7.5 + 1.3 * (u - CUT)), look: W(0, 1.15, -1), fov: 46 }
-        : { pos: W(2.6, 3.9, -20.5 - 3 * (u - BACK)), look: W(0, 2.0, -2), fov: 46 }),
+    group: F.group, labels, banner: null, phase: 0.76,
+    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
+    focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
+    // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
+    cam: (u) => (u < CUT ? { pos: W(1.9 - 0.8 * u, 3.3 - 0.8 * u, -0.7), look: W(-0.1, 1.0 - 0.5 * ease(span(u, 0.15, 0.3)), -9 + 4.2 * ease(span(u, 0.15, 0.3))), fov: 48 }
+      : u < OUT ? { pos: W(0.7 - 0.8 * (u - CUT), 1.75, 6.9 - 1.6 * (u - CUT)), look: W(0, 1.35, 0.5), fov: 46 }
+        : { pos: W(3.3, 4.7, -0.6), look: W(-0.2, 0.5, -5.2 - 2.5 * ease(span(u, RUN, 1))), fov: 50 }),
     update(t, t0, t1) {
-      if (!on(t, t0, t1)) { torch.intensity = 0; return; }
-      const u = clamp01((t - t0) / (t1 - t0));
-      labels.length = 0;
-      torch.intensity = u < CUT ? 10 : 9;
-      // the archers draw and loose; the spearmen stamp
-      const run = Math.max(0, (u - BACK - 0.01) * (t1 - t0));
-      army.forEach(({ P, r, k }, i) => {
-        const go = Math.max(0, run - 0.25 * rand01(sn, 'go', i)), x = -8 + k * 2.2 + (r % 2) * 1.1; at(P, x, -11 - r * 1.8 - 4.6 * go, go > 0 ? Math.PI : 0); stride(P, go * 11 + i, go > 0 ? 0.8 : 0);
-        if (r === 0) { const draw = span(u, 0.18, 0.28) * (1 - span(u, VOLLEY[0], VOLLEY[0] + 0.03)); P.l.g.rotation.set(-1.6 - 0.3 * draw, 0, 0); P.r.g.rotation.set(-1.6, 0, -0.6 * draw); }
-        else { P.r.g.rotation.set(-0.5 + 0.1 * Math.sin(t * 4 + i), 0, 0); }
+      if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
+      const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= CUT && u < OUT;
+      labels.length = 0; outside.intensity = inn ? 0 : 16; inside.intensity = inn ? 15 : 0;
+      const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 4.5); // (seconds since the last blow)
+      gate.set(0.015 * kick, kick, t);
+      // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
+      const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h, h + 0.05)))));
+      const tip = u < HITS[0] ? -13 + 12.6 * span(u, -0.06, HITS[0]) : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : -0.4 - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.38) ** 2);
+      const gy = F.ground(0, tip - 2);
+      front.position.set(0, gy + h - (h - R) * fall, tip); front.rotation.set(snap ? 0.12 * Math.sin(Math.min(1, broken * 2) * Math.PI) : 0, 0.25 * fall, 0); back.position.set(0, gy + h - (h - R) * fall, tip - 0.35 * fall); back.rotation.set(0, -0.16 * fall, 0);
+      crew.forEach(({ P, sx, z }, i) => {
+        const go = Math.max(0, (u - RUN) * D - 0.16 * rand01(sn, 'cr', i)), zz = tip + z - 4.8 * go, x = sx * (0.52 + 0.35 * fall) + sx * 0.25 * go; at(P, x, zz, go > 0 ? Math.PI : snap && fall === 1 ? -sx * 0.9 : 0);
+        stride(P, run ? t * 12 + i : go > 0 ? go * 12 + i : t * 5, run ? 0.75 : go > 0 ? 0.9 : snap ? 0 : 0.25); P.body.rotation.x = run ? 0.16 : go > 0 ? 0.22 : 0.08;
+        if (fall < 1) for (const [k, q] of [['r', 0.14], ['l', -0.14]]) reach(P, k, V(-sx * (0.52 - R) + q * 0.4, 0.98 + (h - 0.98) - 0.08, 0.3 + q)); // (hands under the trunk)
+        else if (go > 0) { P.r.g.rotation.set(-2.7 + 0.35 * Math.sin(t * 17 + i), 0, -0.35); P.l.g.rotation.set(-2.7 - 0.35 * Math.sin(t * 17 + i), 0, 0.35); P.r.elbow?.rotation.set(0, 0, 0); P.l.elbow?.rotation.set(0, 0, 0); }
+        else for (const [k, q] of [['r', 1], ['l', -1]]) reach(P, k, V(q * 0.26, 1.62, 0.16)); // (hands to their heads: broken!)
       });
-      // the arrows fly in an arc from the archers' line to the gateway
-      arrows.forEach(({ a, i, x0, x1, z1 }) => {
-        const f = span(u, VOLLEY[0] + (i % 6) * 0.01, VOLLEY[1] - (i % 4) * 0.01);
-        a.visible = f > 0 && f < 1;
-        if (!a.visible) return;
-        const z = -11 + (z1 + 11) * f, x = x0 + (x1 - x0) * f, y = 2 + 7 * Math.sin(f * Math.PI) - 1.2 * f;
-        a.position.set(x, F.ground(x, z) + y, z);
-        const dz = (z1 + 11), dy = 7 * Math.PI * Math.cos(f * Math.PI);
-        a.rotation.set(-Math.atan2(dy, dz), 0, 0);
+      army.forEach(({ P, x, z }, i) => { const go = Math.max(0, (u - RUN - 0.03) * D - 0.3 * rand01(sn, 'go', i)); at(P, x, z - 4.6 * go, go > 0 ? Math.PI : 0); stride(P, go > 0 ? go * 11 + i : 0, go > 0 ? 0.8 : 0); P.r.g.rotation.set(go > 0 ? -0.8 : -0.9 - 0.55 * Math.max(0, Math.sin(t * 7)), 0, 0); });
+      // the guards: thrown a step forward by each blow, and back against the doors, heels in the ground
+      guards.forEach(({ P }, i) => {
+        const s = i - (guards.length - 1) / 2, j = jolt * (1 - 0.25 * (i % 2)); P.root.visible = inn; at(P, s * 0.67, 0.62 + 0.42 * j + 0.05 * (i % 2), 0);
+        P.root.position.y += 0.1 * Math.max(0, Math.sin(Math.min(Math.PI, since * 14))); stride(P, t * 5 + i * 2, 0.16 * (1 - j)); legPose(P, 0, -0.5 + 0.35 * j + 0.1 * Math.sin(t * 6 + i), 0.12); legPose(P, 1, -0.34 + 0.35 * j - 0.1 * Math.sin(t * 6 + i), 0.12);
+        P.body.rotation.x = -0.2 + 0.52 * j; P.body.rotation.z = 0.05 * Math.sin(t * 5 + i * 2);
+        P.r.g.rotation.set(0.45 - 1.9 * j, 0, 0.55 + 0.3 * j); P.l.g.rotation.set(0.45 - 1.9 * j, 0, -0.55 - 0.3 * j);
       });
-      // the guards: shields up over their heads at the volley, arrows stuck in them; one hit and pulled back
-      guards.forEach(({ P, stuck, i }) => {
-        const s = i - (guards.length - 1) / 2, mine = P === wounded?.P, h = mine && u > HIT, down = mine ? ease(span(u, FALL, FALL + 0.1)) : 0;
-        at(P, s * 0.78, (i % 2 ? -1.75 : -1.2) + (mine ? 0.95 * down : 0), Math.PI);
-        stride(P, 0, 0);
-        const up = span(u, VOLLEY[0] - 0.08, VOLLEY[0]), jolt = Math.max(0, 1 - Math.abs(u - HIT) / 0.02) * 0.12;
-        P.l.g.rotation.set(h ? -0.35 : -1.0 - 0.32 * up + jolt, 0, h ? -0.35 : 0.12); // (shield up to the chin: the faces are seen over it)
-        P.r.g.rotation.set(-0.5, 0, 0);
-        stuck.forEach((a, k) => { a.visible = u > HIT - 0.04 + k * 0.01 && !mine; });
-        if (mine) { legPose(P, 0, -1.5 * down, 0.2 * down); legPose(P, 1, -1.5 * down, 0.2 * down); P.root.position.y -= 0.62 * down; P.body.rotation.x = h ? -0.22 + 0.1 * down : 0; }
-      });
-      if (wounded) { hit.visible = u > HIT; wounded.tag.sub = u > HIT ? 'Hit in the shoulder!' : 'Guard'; }
-      if (u > CUT && u < BACK) labels.push(...guards.map((g) => g.tag));
+      // dust and splinters off the doors at each blow
+      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9; if (!m.visible) return; m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.9 + 0.6 * rand01(sn, 'dy', i) + 0.6 * q - 5 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); });
+      if (inn) labels.push(...guards.map((g) => { g.tag.sub = since < 0.45 ? 'Boom!' : 'Pushing back'; return g.tag; }));
       follow(labels);
     },
   };

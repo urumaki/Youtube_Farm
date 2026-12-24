@@ -143,7 +143,7 @@ export const EPISODES = [
       { id: 'load', say: ['The powder goes in its own pot, at the back. A wooden wedge keeps it shut. And a round stone goes in at the front.'], hold: 0.7 },
       { id: 'fire', say: ['Touch it with fire, and the powder turns into hot gas. It wants to get out. And the only way out is behind the stone.'], hold: 1 },
       { id: 'burst', say: ['But one bad joint between two bars, or a stone that gets stuck, and the gas finds another way out.'], hold: 1.1 },
-      { id: 'bell', say: ['So who saved us? The men who make the bells. They poured it in bronze, all in one piece. No joints at all.'], hold: 0.9 },
+      { id: 'bell', say: ['So who saved us? The men who make the bells. They poured our cannon in bronze, all in one piece. No joints at all.'], hold: 0.9 },
       { id: 'joke', say: ['Did our cannon work? What? Speak louder. I cannot hear you.'], hold: 1.6 },
     ] },
   { id: 'gatetrap', jobs: ['stonemason'], draft: true, title: 'Why was it a trap to walk through a castle gate?',

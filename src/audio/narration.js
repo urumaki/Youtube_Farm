@@ -134,9 +134,9 @@ const L = {
     // owner 2026-12-14: six stories in the throne room
     seastorm: ['A storm on the water, and one boat is still out there! Lanterns on the pier, ring the bell... row, row!', 'Thunder and waves. A fisherman fights his way home, and the whole pier lights the way.'],
     lastvoyage: ["Fifty years on the water. Today the old fisherman rows out one last time... and then the oars pass on.", "One last net, one last sunset. The old fisherman hands his oars to the youngest."],
-    sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him.'],
-    siege: ['An army at the gates! Tents, banners, archers... and here comes the first volley. Shields up! Hold the gate!', 'The kingdom is under siege! Arrows rain on the gate, and the guards hold the line.'],
-    armsschool: ['The school of arms! Wooden swords, new recruits... and ouch! The knight is not impressed. Twenty push-ups!', 'Three new recruits, three wooden swords... and one sore knight. Spread out! Twenty push-ups!'],
+    sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket. Splash! Good morning, soldier.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him. Double watch, all week!'],
+    siege: ['An army at the gates! And they have brought a ram. Boom! Backs to the doors... hold the gate! And the ram breaks first.', 'The kingdom is under siege! The ram strikes, the guards push back... and the gate holds.'],
+    armsschool: ['The school of arms! Wooden swords, new recruits... and ouch! The knight is not impressed. Spread out! Twenty push-ups... and no cheating!', 'Three new recruits, three wooden swords... and one sore knight. Spread out! Twenty push-ups... one of them is already tired.'],
     dream: ['The King sleeps, and in his dream the castle crumbles... until he wakes with a start!', 'A nightmare in the royal bed: the towers are falling! Only a dream.'],
     oath: ['Night in the throne room. The new guards keep their vigil... and at dawn they swear to defend the kingdom.', 'Candles, swords and a vow: the new guards swear their oath to the kingdom.'],
     lesson: ['School day: the story of the Founder!', 'A history lesson: how the kingdom began!'], // (its own script: EVENT_LINES)

@@ -267,7 +267,7 @@ export const STORIES = {
   // (The serious ones in the market square, the plague doctor, the hungry winter, the granary fire and the old knight's
   // funeral, were all dropped by the owner 2026-12-15.)
   // owner 2026-12-14, two at the Second Wall's gate (stories/gate.js), `draft`: a named guard asleep on watch and the named
-  // sergeant's bucket of water; the siege (an army camped before the gate, a volley, a named guard hit in the shoulder)
+  // sergeant's bucket of water; the siege (an army camped before the gate, a ram, the named guards' backs against the doors)
   sleepyguard: { minPop: 300, cooldown: 30, weight: 2, draft: true, needs: (s) => built(s, 'wall2') && teamOf(s, ['guard']).length >= 2 },
   siege: { minPop: 1000, cooldown: 60, weight: 1, draft: true, needs: (s) => built(s, 'wall2') && teamOf(s, ['guard']).length >= 4 && !['rain', 'snow'].includes(s.weather) },
   // owner 2026-12-14, two serious ones at the dock (stories/sea.js), `draft`: a named fisherman caught out in a storm, guided

@@ -36,7 +36,7 @@ export function buildArmsSchool(args) {
   const sun = new THREE.PointLight('#ffe9c4', 60, 22, 1.4); sun.position.set(X + 4.5, F.ground(X, Z) + 5, Z + 1.5); F.group.add(sun); // (the sun through the leaves)
   const kTag = { ...castTag(kC, kC.name ? 'Knight' : 'Master-at-arms'), P: K };
   // where each one stands, from the left of the picture to the right (-z): too close, then apart
-  const TIGHT = [-0.15, 0.55, 1.25], WIDE = [-0.5, 0.5, 1.5], KX = -1.5;
+  const TIGHT = [-0.15, 0.55, 1.25], ROW = [-2.1, 0, 1.9], KX = -1.5; // (then one behind the other, side on: their push-ups are seen)
   const sword = () => { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: '#d9a860', roughness: 0.8 }); for (const geo of [boxGeo(0.07, 0.035, 0.85).translate(0, 0, 0.55), boxGeo(0.3, 0.05, 0.05).translate(0, 0, 0.12), boxGeo(0.045, 0.045, 0.26)]) { const o = new THREE.Mesh(geo, w); o.castShadow = true; g.add(o); } return g; };
   const recruits = (story.recruits || []).slice(0, 3).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c), stick = sword();
@@ -44,14 +44,15 @@ export function buildArmsSchool(args) {
     return { P, stick, tag: { ...castTag(c, 'Recruit'), P, h: i === 1 ? 2.75 : 2.35 }, i };
   });
   const loose = sword(); F.group.add(loose);
+  const thrown = recruits.slice(0, 2).map(() => { const g = sword(); F.group.add(g); return g; }); // (the others throw theirs down)
   const labels = [], v = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3();
-  const OW = [0.13, 0.34], SLIP = 0.42, HIT = 0.49, ROAR = 0.57, SPREAD = [0.64, 0.73], PUSH = 0.76, FLAT = 0.9;
+  const OW = [0.13, 0.34], SLIP = 0.4, HIT = 0.47, OFF = 0.545, ROAR = 0.58, SPREAD = [0.63, 0.73], PUSH = 0.76, FLAT = 0.9;
   const hand = (P, side, x, y, z) => { P.root.updateWorldMatrix(true, true); reach(P, side, P.root.worldToLocal(F.group.localToWorld(v.set(x, y, z))).clone()); };
   return {
     group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < ROAR ? 'The school of arms' : u < PUSH - 0.02 ? 'Spread out!' : 'Twenty push-ups!'; },
     focus: F.W(X, 1.2, Z),
-    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 7.9 + 1.0 * k, 1.9 + 1.5 * k, Z + 0.1), look: F.W(X + 0.3 * k, 1.3 - 0.45 * k, Z + 0.1 - 0.1 * k), fov: 47 }; },
+    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 7.9 + 1.0 * k, 1.9 + 3.0 * k, Z + 0.1), look: F.W(X + 0.3 * k, 1.3 - 0.75 * k, Z + 0.1), fov: 47 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);
@@ -64,17 +65,18 @@ export function buildArmsSchool(args) {
       stride(K, 0, 0);
       const shake = roar * 0.12 * Math.sin(t * 30), sweep = u > SPREAD[0] && u < SPREAD[1] ? 0.35 * Math.sin(t * 9) : 0, count = push ? Math.sin(t * 5.5) : 0;
       K.body.rotation.x = 0.22 * bonk - 0.1 * roar + (push ? 0.12 : 0);
-      K.r.g.rotation.set(calm ? -0.12 : -0.12 - 2.3 * roar - (push ? 0.9 + 0.35 * count : 0), 0, -0.12 - (0.35 + sweep) * roar + shake); K.l.g.rotation.set(-0.12 - 2.3 * roar, 0, 0.12 + (0.35 + sweep) * roar - shake);
+      K.r.g.rotation.set(calm ? -0.12 : -0.12 - 1.5 * roar - (push ? 0.9 + 0.35 * count : 0) + shake, 0, -0.12 + (0.1 + sweep) * roar); K.l.g.rotation.set(-0.12 - 0.5 * roar, 0, 0.12 + 0.35 * roar); // (he points at them: apart!)
       for (const r of recruits) {
-        const { P, i } = r, go = ease(span(u, SPREAD[0] + 0.01 * i, SPREAD[1])), z = Z - (TIGHT[i] + (WIDE[i] - TIGHT[i]) * go), down = ease(span(u, PUSH, PUSH + 0.035)), scared = ease(span(u, HIT, HIT + 0.03));
-        place(P, X - 0.7 * down, z); P.root.rotation.set(0, Math.PI / 2, 0); P.body.rotation.set(0, 0, 0);
+        const { P, i } = r, go = ease(span(u, SPREAD[0] + 0.01 * i, SPREAD[1])), z0 = Z - TIGHT[i], z = z0 + (Z + 0.55 - z0) * go, x0 = X + ROW[i] * go, yaw = Math.PI / 2 + (Math.PI / 2) * ease(span(u, SPREAD[1] - 0.02, PUSH)), down = ease(span(u, PUSH, PUSH + 0.035)), scared = ease(span(u, HIT, HIT + 0.03));
+        place(P, x0, z); P.root.rotation.set(0, yaw, 0); P.body.rotation.set(0, 0, 0);
         const walking = go > 0 && go < 1; stride(P, walking ? t * 9 + i : 0, walking ? 0.35 : 0);
-        r.stick.visible = !(i === 2 && u > SLIP) && u < SPREAD[1]; r.stick.rotation.set(0, 0, 0);
+        r.stick.visible = !(i === 2 && u > SLIP) && u < SPREAD[0]; r.stick.rotation.set(0, 0, 0);
+        if (thrown[i]) { const q = (u - SPREAD[0]) * (t1 - t0), gx = X + 1.0 + 0.5 * i, gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 1.0 - 4.9 * q * q), gz); thrown[i].rotation.set(0, 0.7 + i * 1.4 + Math.min(q, 0.45) * 3, 0); }
         if (down > 0) {
           // the body stiff from the feet, the hands on the ground under the shoulders; the last one gives up
           const flat = i === 2 ? ease(span(u, FLAT - 0.03, FLAT)) : 0, k = (0.5 - 0.5 * Math.cos(t * 5.5 + i * 0.35)) * (1 - flat), tilt = (0.04 + 0.27 * k) * (1 - 0.7 * flat);
-          P.root.rotation.set((Math.PI / 2 - tilt) * down, Math.PI / 2, 0); P.root.position.y += (0.27 - 0.06 * flat) * down;
-          const gx = X - 0.7 + 1.42, gy = F.ground(gx, z) + 0.05; hand(P, 'r', gx + 0.35 * flat, gy, z - 0.36 - 0.12 * flat); hand(P, 'l', gx + 0.35 * flat, gy, z + 0.36 + 0.12 * flat);
+          P.root.rotation.set((Math.PI / 2 - tilt) * down, yaw, 0); P.root.position.y += (0.27 - 0.06 * flat) * down;
+          const gz = z - 1.42 - 0.35 * flat, gy = F.ground(x0, gz) + 0.05; hand(P, 'r', x0 - 0.36 - 0.12 * flat, gy, gz); hand(P, 'l', x0 + 0.36 + 0.12 * flat, gy, gz);
         } else if (scared > 0) {
           // all of them still, at attention
           P.r.g.rotation.set(-0.35, 0, 0); P.l.g.rotation.set(-0.05, 0, 0.05); r.stick.rotation.x = 1.0; P.body.rotation.x = -0.06 * scared;
@@ -90,12 +92,12 @@ export function buildArmsSchool(args) {
       // the wooden sword: out of the last one's hand, over the others, onto the helmet, to the ground
       const last = recruits.at(-1); loose.visible = !!last && u > SLIP;
       if (loose.visible) {
-        const g = F.ground(X, Z), fly = span(u, SLIP, HIT), drop = span(u, HIT, HIT + 0.05); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 2.08, Z - KX - 0.1);
-        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 1.7 * fly * (1 - fly) * 1.6; loose.rotation.set(fly * 15, 0, 0); } else { loose.position.set(X + 0.6 + 0.65 * drop, g + 0.05 + (2.03) * (1 - drop * drop) + 0.5 * drop * (1 - drop), Z - KX - 0.1 - 0.35 * drop); loose.rotation.set(15 + 0.7 * drop > 15.7 ? 15.7 : 15 + 0.708 * drop, 0.6 * drop, 0); }
+        const g = F.ground(X, Z), fly = span(u, SLIP, HIT), drop = span(u, OFF, OFF + 0.05); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 2.08, Z - KX - 0.1);
+        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 1.7 * fly * (1 - fly) * 1.6; loose.rotation.set(fly * 15, 0, 0); } else { const rock = drop > 0 ? 0 : 0.16 * Math.sin((u - HIT) * 95) * (1 - 0.6 * span(u, HIT, OFF)); loose.position.set(X + 0.6 + 0.65 * drop, g + 0.05 + 2.05 * (1 - drop * drop), Z - KX - 0.4 - 0.2 * drop); loose.rotation.set(rock + 6.283 * drop, 0.6 * drop, 0); } // (it lies across his head a moment, rocking, then slides off)
       }
       labels.push(kTag, ...recruits.map((r) => r.tag));
       follow(labels);
-      if (u > PUSH) for (const r of recruits) { r.tag.pos.x += r.P.root.parent.localToWorld(v.set(X + 1.0, 0, 0)).x - r.P.root.parent.localToWorld(to.set(X - 0.7, 0, 0)).x; r.tag.pos.z += v.z - to.z; r.tag.pos.y += 0.95 - (r.tag.h ?? 2.35); }
+      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + 1.0, Z - 0.35)); r.tag.pos.copy(v); }
     },
   };
 }
