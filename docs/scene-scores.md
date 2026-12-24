@@ -167,3 +167,9 @@ innkeeper+fisherman 4.50, executioner 3.75, crier 3.50, guard+blacksmith 3.50.
 Reworked after it, no new score yet: judge (both), brewer:inside, peasant:laundry, taxcollector:counting, carpenter:saw, stablehand:lunge, hunter (both), miner:adit, butcher:stall, cook:stall;
 the guard's post, the crier's board and the inn's barrel stand behind their villager; bright sword blades everywhere; the executioner's axe hangs down while he greets.
 Still weak: farmer:wheat, explorer:mule, prisoner:cell, merchant and philosopher with a visitor.
+
+## Sixth round (2026-12-24): the stories as finished videos
+
+armsschool 7.30, sleepyguard 7.10, seastorm 7.00, siege 6.20. Fixed after it, no new score yet: the ram swings back and in without a rest and the chips come off the place it strikes,
+the attackers are thrown back when it breaks, no spears on the backs against the doors; the sergeant's water in lumps and drops, his bucket thrown down; the lost oar is soon gone;
+the push-ups go up and down together, their tags apart.

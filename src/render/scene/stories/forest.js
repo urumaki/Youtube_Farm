@@ -76,7 +76,7 @@ export function buildArmsSchool(args) {
         if (thrown[i]) { const q = (u - SPREAD[0]) * (t1 - t0), gx = X + (i ? 3.1 : 1.0), gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 1.0 - 4.9 * q * q), gz); thrown[i].rotation.set(0, 0.7 + i * 1.4 + Math.min(q, 0.45) * 3, 0); }
         if (down > 0) {
           // the body stiff from the feet, the hands on the ground under the shoulders; the last one lies there and rests... until the knight sees it
-          const flat = i === 2 ? 1 - ease(span(u, FLAT - 0.01, FLAT + 0.015)) : 0, k = (0.5 - 0.5 * Math.cos(t * (i === 2 ? 15 : 7.5) + i * 0.35)) * (1 - flat), tilt = (0.05 + 0.42 * k) * (1 - 0.7 * flat);
+          const flat = i === 2 ? 1 - ease(span(u, FLAT - 0.01, FLAT + 0.015)) : 0, k = (0.5 - 0.5 * Math.cos(t * (i === 2 ? 15 : 7.5))) * (1 - flat), tilt = (0.03 + 0.5 * k) * (1 - 0.7 * flat);
           P.root.rotation.set((Math.PI / 2 - tilt) * down, yaw, 0); P.root.position.y += (0.27 - 0.06 * flat) * down;
           const gz = z - 1.42 - 0.35 * flat, gy = F.ground(x0, gz) + 0.05; hand(P, 'r', x0 - 0.36 - 0.12 * flat, gy, gz); hand(P, 'l', x0 + 0.36 + 0.12 * flat, gy, gz);
         } else if (scared > 0) {
@@ -99,7 +99,7 @@ export function buildArmsSchool(args) {
       }
       labels.push(kTag, ...recruits.map((r) => r.tag));
       follow(labels);
-      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + 1.0, Z - 0.35)); r.tag.pos.copy(v); }
+      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + [1.7, 1.15, 0.85][r.i], Z - 0.35)); r.tag.pos.copy(v); }
     },
   };
 }
