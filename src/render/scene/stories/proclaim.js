@@ -5,6 +5,8 @@
 // scroll and he shouts the rest by heart; 1, he opens his mouth and has no voice, everybody leans in, a sip and out it comes;
 // 2, the scroll is so long that it rolls off the dais and through the crowd. Behind them the masons are already at work on
 // the new building (`site`).
+// 2026-12-24 (the critic): the people stand at the two sides, turned to the dais, the lane between them open for what the news is about
+// (stageProps.js); no spear before the crier; caps fly up and come down; the camera nearer, over the heads.
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
@@ -12,6 +14,7 @@ import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo } from '../work.js';
 import { TIERS, BUILDINGS } from '../../../sim/tiers.js';
 import { versionOf } from '../../../sim/stories.js';
+import { stageShow, DRAW, fitText } from './stageProps.js';
 import { person, stage, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
@@ -47,18 +50,20 @@ export function buildProclaim({ story, M, buildings, seed }) {
   K.body.add(scroll);
   // the crowd in front of the dais, the named villagers in the front row
   const named = story.cast.filter((c) => c.id !== crier?.id);
+  const aside = story.flags || (story.heroes || []).length ? 2.1 : 1.42; // (beside the dais, their faces to us)
   const crowd = Array.from({ length: Math.max(8, named.length + 3) }, (_, i) => {
-    const c = named[i] || null, row = i < 5 ? 0 : 1, k = row ? i - 5 : i, n = row ? 6 : 5;
+    const c = named[i] || null, up0 = i % 4 > 1 ? 2.12 : 2.4; let up = up0;
     const P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i % 6] : CROWD[i % 6], c);
-    // two arcs between the camera and the dais: the camera looks at the crier over their heads
-    const a = Math.PI + (k - (n - 1) / 2) * 0.32;
-    const r = 2.4 + row * 1.0;
-    P.root.position.set(C.x + Math.sin(a) * r * 1.3, 0, C.z + 1.5 + Math.cos(a) * r);
-    P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + 1.5 - P.root.position.z);
+    // two wings, left and right of the lane
+    const [wx, wz] = [[aside, 0.98], [1.32, -1.5], [aside + 0.62, 1.55], [2.0, -0.98], [aside + 0.95, 0.75], [2.2, -2.2]][Math.floor(i / 2) % 6], side = i % 2 ? 1 : -1;
+    P.root.position.set(C.x + side * wx, 0, C.z + wz - (i % 2) * 0.12);
+    for (const g of [...P.body.children, ...P.r.hand.children]) if (g.isGroup && (g.position.z < -0.2 || g.parent === P.r.hand)) g.visible = false; // (a spear on the back or in the hand)
+    P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + (wz > 0 ? -1.4 : 1.5) - P.root.position.z);
     const h = c ? (story.heroes || []).indexOf(c.id) : -1;
     if (h >= 0) { P.root.position.set(C.x + (h ? -1.36 : 1.36), 0.78, C.z + 1.3); P.root.rotation.y = Math.PI; add(boxGeo(0.86, 0.78, 0.9), M.wood, P.root.position.x, 0.39, P.root.position.z); } // beside the dais, turned to the people
     group.add(P.root);
-    return { P, c, hero: h >= 0, ph: rand01(seed, 'proc', i) * 6 };
+    if (h >= 0) up = 2.3;
+    return { P, c, up, side: P.root.position.x < C.x ? -1 : 1, hero: h >= 0, ph: rand01(seed, 'proc', i) * 6 };
   });
   const gag = story.id === 'proclaim' && story.nth !== undefined ? versionOf(story) : -1;
   const works = gag >= 0 ? site({ group, M, C, tier: story.tier }) : null;
@@ -71,16 +76,19 @@ export function buildProclaim({ story, M, buildings, seed }) {
   if (mug) { mug.visible = false; K.l.hand.add(mug); }
   // the two flags of a vote (the critic, 2026-12-24: nobody saw what was chosen): A and B on their poles, each as high as its share
   const flags = story.flags && typeof document !== 'undefined' ? ['a', 'b'].map((k, i) => {
-    const x = C.x + (i ? -1.32 : 1.32), z = C.z + 1.5, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    const x = C.x + (i ? -1.14 : 1.14), z = C.z + 1.5, cv = document.createElement('canvas'), g = cv.getContext('2d');
     add(cylGeo(0.05, 0.06, 4.2, 8), M.woodDark, x, 2.1, z); add(new THREE.SphereGeometry(0.1, 12, 8), M.gold || M.iron, x, 4.25, z);
     cv.width = cv.height = 256; g.fillStyle = i ? '#1f4f9a' : '#a8241f'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#f2d27a'; g.lineWidth = 14; g.strokeRect(12, 12, 232, 232);
-    g.fillStyle = '#fff3d0'; g.font = 'bold 190px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k.toUpperCase(), 128, 138);
+    g.fillStyle = '#fff3d0'; const what = story.flags.what?.[k]; if (DRAW[what]) { fitText(g, k.toUpperCase(), 62, 66, 90, 92, '#fff3d0'); DRAW[what](g, 138, 150, 168); } else fitText(g, k.toUpperCase(), 128, 138, 200, 190, '#fff3d0');
     const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
     const m = add(new THREE.PlaneGeometry(0.85, 0.85, 10, 1).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }), x, 2, z - 0.12);
     return { m, k };
   }) : [];
   const long = gag === 2 ? longScroll(group, M, paper, C) : null;
-  const labels = [...(crier ? [{ ...castTag(crier), P: K }] : []), ...crowd.filter((g) => g.c).map((g) => ({ ...castTag(g.c), P: g.P }))];
+  const lamp = new THREE.PointLight('#ffe4bd', 20, 13, 1.4); lamp.position.set(C.x - 1.4, 3.5, C.z - 2.3); group.add(lamp); // (a grey day: some light on the faces)
+  const show = stageShow(story.show || (story.step === 'announce' || ['decree', 'treasury'].includes(story.id) ? story.id : ''), { group, M, C, seed, story, answer: story.answer });
+  const bands = story.id === 'football' ? crowd.map((g) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 8, 26).rotateX(Math.PI / 2), g.side < 0 ? M.clothRed : M.clothBlue); m.position.y = 0.5; g.P.body.add(m); return m; }) : []; // (Reds on one side, Blues on the other)
+  const labels = [...(crier ? [{ ...castTag(crier), P: K }] : []), ...crowd.filter((g) => g.c).map((g) => ({ ...castTag(g.c), P: g.P, up: g.up }))];
   const title = story.title || '';
   return {
     group,
@@ -90,7 +98,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
     cam(u) {
       // low over the crowd's heads, looking up at the crier, drifting in
       const k = ease(u);
-      return { pos: st.toWorld(C.x - 1.2 + 0.9 * k, 3.4, C.z - 6.8 + 1.0 * k), look: st.toWorld(C.x, 1.5, C.z + 1.2) };
+      return { pos: st.toWorld(C.x - 0.55 + 0.8 * k, 2.85, C.z - 6.1 + 0.7 * k), look: st.toWorld(C.x, 1.42, C.z + 0.6) };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -98,6 +106,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
       const u = clamp01((t - t0) / (t1 - t0));
       const ringing = u < READ, cheer = u > (gag < 0 ? DONE : 0.7);
       works?.(t);
+      show?.(t, u, cheer);
       for (const { m, k } of flags) { // they climb while he reads the count; the one that wins to the top
         const p = m.geometry.attributes.position, up = story.flags.count ? ease(clamp01((u - 0.28) / 0.34)) : 0.62 + 0.03 * Math.sin(t * 2);
         m.position.y = 1.75 + 1.95 * (story.flags.count ? story.flags[k] * up : up);
@@ -157,15 +166,15 @@ export function buildProclaim({ story, M, buildings, seed }) {
           if (up > 0) { K.r.g.rotation.x = lerp(-1.25, -2.75, up); K.l.g.rotation.set(-1.25, 0, 0.12); }
         }
       } else if (long) long(-1, t);
-      crowd.forEach(({ P, ph, hero }, i) => {
+      crowd.forEach(({ P, ph, hero, side }, i) => {
         const b = t * 8 + ph;
         P.body.rotation.set(0, 0, 0);
         if (gag === 2) {
           // the middle ones step out of its way and look down at it
-          const x = P.root.position.x - C.x, hx = (P.root.userData.x0 ??= P.root.position.x), side = hx - C.x >= 0 ? 1 : -1, step = Math.max(0, 0.75 - Math.abs(hx - C.x));
+          const x = P.root.position.x - C.x, hx = (P.root.userData.x0 ??= P.root.position.x), way = hx - C.x >= 0 ? 1 : -1, step = Math.max(0, 0.75 - Math.abs(hx - C.x));
           const k = ease(clamp01((u - 0.4 - (i < 5 ? 0 : 0.06)) / 0.09));
-          P.root.position.x = hx + side * step * k;
-          if (u > 0.42 && !cheer && Math.abs(x) < 1.6) P.body.rotation.set(0.3, side * -0.5, 0);
+          P.root.position.x = hx + way * step * k;
+          if (u > 0.42 && !cheer && Math.abs(x) < 1.6) P.body.rotation.set(0.3, way * -0.5, 0);
         }
         if (cheer) { P.r.g.rotation.set(-2.7 + 0.3 * Math.sin(b), 0, -0.2); P.l.g.rotation.set(i % 2 ? -2.6 : -0.3, 0, 0.2); P.root.position.y = 0.1 * Math.abs(Math.sin(b)); }
         else if (gag === 0 && u > 0.42) { P.r.g.rotation.set(-2.3 + 0.2 * Math.sin(b), 0, 0.15); P.l.g.rotation.set(-0.2, 0, 0.05); P.body.rotation.x = -0.18; P.root.position.y = 0; } // "there it goes!"
@@ -173,14 +182,15 @@ export function buildProclaim({ story, M, buildings, seed }) {
         else { P.r.g.rotation.set(-0.2, 0, -0.05); P.l.g.rotation.set(-0.2, 0, 0.05); P.root.position.y = 0; }
         if (hero) P.root.position.y = 0.78 + (u > 0.3 ? 0.08 * Math.abs(Math.sin(t * 7)) : 0);
         if (hero && !cheer) { const k = ease(clamp01((u - 0.3) / 0.08)), w = 0.25 * Math.sin(t * 9); P.r.g.rotation.set(-0.2 - 2.5 * k, 0, -0.35 * k + w * k); P.l.g.rotation.set(-0.2, 0, 0.9 * k); } // a hand on the hip, the other waves
-        if (P.hat) P.hat.position.y = (P.hat.userData.y0 ??= P.hat.position.y) + (cheer && i % 3 === 0 ? 0.6 * Math.abs(Math.sin(b * 0.5)) : 0); // a cap thrown up
+        if (P.hat && i % 4 < 2) { /* (those beside the dais: a hat near the camera is a grey disc) */ const T = 1.15, q = cheer ? ((t + ph) % T) / T : 0, a = clamp01((u - (gag < 0 ? DONE : 0.7)) / 0.04) * (1 - clamp01((u - 0.96) / 0.03)); P.hat.position.y = (P.hat.userData.y0 ??= P.hat.position.y) + a * 5.2 * q * (1 - q); P.hat.rotation.x = a * TAU * q; } // a cap thrown up, turning over, and caught
+        const got = show?.catcher?.(t); if (got && got.side === side && i < 2) { P.r.g.rotation.set(-2.9, 0, -0.1); P.l.g.rotation.set(-2.9, 0, 0.1); P.root.position.y = 0.28 * Math.sin(got.k * Math.PI / 2); }
       });
-      for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + 2.3).applyMatrix4(group.matrix);
+      for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + (l.up ?? 2.3)).applyMatrix4(group.matrix);
     },
   };
 }
 
-const lerp = THREE.MathUtils.lerp;
+const lerp = THREE.MathUtils.lerp, TAU = Math.PI * 2;
 
 /** The new building's site behind the dais: a wall half up, the scaffold, a block on the crane, two masons, a board with its name. */
 function site({ group, M, C, tier }) {

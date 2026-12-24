@@ -12,7 +12,8 @@ export function buildVote(args) {
   if (!q) return null;
   const n = story.tally || { a: 0, b: 0 }, top = Math.max(1, n.a, n.b), won = voteWinner(n);
   const flags = story.step === 'result' ? { count: true, a: won === 'a' ? 1 : Math.min(0.8, n.a / top), b: won === 'b' ? 1 : Math.min(0.8, n.b / top) } : { a: 1, b: 1 };
-  const st = buildProclaim({ ...args, story: { ...story, title: 'The people decide', flags } });
+  flags.what = { a: q.a.story, b: q.b.story }; // (each sign shows what it stands for)
+  const st = buildProclaim({ ...args, story: { ...story, title: 'The people decide', flags, show: story.step === 'result' && won ? { pies: 'pies' }[q[won].story] || 'none' : 'none' } });
   if (!st) return null;
   if (story.step === 'result') {
     const t = story.tally || { a: 0, b: 0 }, w = voteWinner(t), l = w === 'a' ? 'b' : 'a';

@@ -56,7 +56,7 @@ export function mount(M, color, coat) {
 }
 
 /** A two-wheeled racing chariot with its driver standing in it, drawn by one horse (faces +z). */
-function chariot(M, color, coat) {
+export function chariot(M, color, coat) {
   const g = new THREE.Group();
   const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); return o; };
   const h = horse(M, { coat, cloth: color });
