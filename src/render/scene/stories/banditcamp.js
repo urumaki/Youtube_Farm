@@ -96,35 +96,61 @@ const evening = (S) => { // the evening's light on the villagers in front, so th
 };
 
 // ------------------------------------------------------------------ the camp found
+// (The critic, 2026-12-24: eight seconds of one far, dark picture.) Three pictures: by their fire, gold thrown in the air and a sack from hand to
+// hand; the villagers' faces among the leaves, until one sneezes; and from behind them the watch who comes with a torch, all heads down.
+const CUT1 = 0.36, CUT2 = 0.64, SNEEZE = 0.55;
 export function buildCamp(args) {
-  const S = clearing(args, { phase: 0.72 });
-  evening(S);
+  const S = clearing(args, { phase: 0.7 }), T = 8.5;
+  const sky = new THREE.HemisphereLight('#b9c8ea', '#4a3b28', 1.9); S.group.add(sky);
+  const glow = new THREE.PointLight('#ffb066', 16, 14, 1.6); glow.position.set(1.2, S.ground(1.2, -1.6) + 2.6, -1.6); S.group.add(glow); // the fire on whoever looks at it
   const { people, labels } = company(S, args.story, 4, { hats: true, ups: [2.0] }), B = Array.from({ length: 5 }, (_, i) => bandit(S, i));
   const tankard = toolGeo('tankard', S.M); B[0].r.hand.add(tankard);
-  const gold = held(S.mesh(cylGeo(0.11, 0.11, 0.03, 16), coinMat(S))), AT = [[-1.15, 4.5], [-0.24, 4.75], [0.7, 4.65], [1.6, 4.45]];
+  const AT = [[-1.15, 4.5], [-0.24, 4.75], [0.7, 4.65], [1.6, 4.45]], who = Math.min(3, people.length - 1);
+  const coins = Array.from({ length: 26 }, () => held(S.mesh(cylGeo(0.075, 0.075, 0.022, 14), coinMat(S))));
+  const sack = new THREE.Group(); { const m = S.mat(S.tone('#b39a66', { roughness: 0.95 })), put = (g, y) => { const o = new THREE.Mesh(g, m); o.position.y = y; o.castShadow = true; sack.add(o); }; put(new THREE.SphereGeometry(0.24, 18, 12).scale(1, 0.95, 0.9), 0); put(new THREE.CylinderGeometry(0.1, 0.05, 0.12, 12), 0.25); } S.group.add(sack); held(sack);
+  const torch = new THREE.Group(), fl = []; torch.add(new THREE.Mesh(cylGeo(0.03, 0.025, 0.7, 8).translate(0, 0.2, 0), S.M.woodDark));
+  for (const [c, r, h] of [['#ff7a1a', 0.13, 0.42], ['#ffe08a', 0.07, 0.26]]) { const o = new THREE.Mesh(new THREE.ConeGeometry(r, h, 12).translate(0, h / 2 + 0.5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })); torch.add(o); fl.push(o); }
+  const beam = new THREE.PointLight('#ffa050', 0, 13, 1.5); beam.position.y = 0.9; torch.add(beam); S.group.add(torch); held(torch);
+  const walk = route(S, [[1.35, -4.65], [2.75, -3.9], [2.5, -2.2], [1.5, -0.9]], 2.0);
   S.onFrame((t, u) => {
-    people.forEach((P, i) => { // low behind the bushes, now and then a head comes up to see
-      const [x, z] = AT[i] ?? [0, 5.8], peek = 0.5 + 0.5 * Math.sin(t * 0.9 + i * 1.9);
-      kneel(S, P, x, z, Math.PI - x * 0.14, { bend: 0.46 - 0.16 * peek });
-      hand(P, 'r', 0.24, 0.86, 0.46); hand(P, 'l', -0.24, 0.86, 0.46); nod(P, -0.2 + 0.08 * (1 - peek));
+    const s = u * T, sneeze = smooth(SNEEZE - 0.03, SNEEZE, u) * (1 - smooth(SNEEZE + 0.012, SNEEZE + 0.03, u)), hush = smooth(SNEEZE + 0.02, SNEEZE + 0.05, u);
+    people.forEach((P, i) => { // low behind the bushes: the heads come up one after another; a sneeze, and they are gone
+      const [x, z] = AT[i] ?? [0, 5.8], up = bump(CUT1 + 0.02 + 0.03 * i, SNEEZE + 0.03, u, 0.035), late = smooth(0.88 + 0.02 * i, 0.93 + 0.02 * i, u), low = Math.max(1 - up, 0) * (1 - 0.8 * late);
+      kneel(S, P, x, z, Math.PI - x * 0.14 + (i === who ? 0 : 0.5 * Math.sign(AT[who][0] - x) * bump(SNEEZE, SNEEZE + 0.04, u, 0.015)), { bend: 0.16 + 0.5 * low + (i === who ? 0.35 * sneeze : 0) });
+      nod(P, -0.05 - 0.25 * low * (1 - hush) + (i === who ? -0.45 * bump(SNEEZE - 0.07, SNEEZE - 0.02, u, 0.03) + 0.4 * sneeze : 0));
+      if (hush > 0.3 && late < 0.5) { hand(P, 'r', 0.13, 1.52 - 0.1 * low, 0.24); hand(P, 'l', -0.13, 1.52 - 0.1 * low, 0.24); } // hands on their mouths
+      else { hand(P, 'r', 0.24, 0.9, 0.46); hand(P, 'l', -0.24, 0.9, 0.46); }
+      if (i === 1 && u > CUT1 && !hush) { const k = bump(0.43, 0.52, u); hand(P, 'l', -0.2, lerp(0.9, 1.5, k), lerp(0.46, 0.7, k)); } // "look at that!"
     });
-    const point = bump(0.16, 0.6, u);
-    hand(people[1], 'l', -0.16, lerp(0.86, 1.22, point), lerp(0.46, 0.72, point)); // one points at the chests
-    people[2].body.rotation.y = 0.55 * bump(0.62, 0.92, u); // another turns to his neighbour
-    // round the fire: one drinks, one warms his hands, one tells how it went; one counts the gold, one keeps watch
-    const [fx, fz] = FIRE, face = (x, z) => Math.atan2(fx - x, fz - z);
-    sit(S, B[0], -2.12, -6.4, face(-2.12, -6.4), { bend: 0.1 }); const sip = bump(0.3, 0.45, u) + bump(0.75, 0.85, u);
-    hand(B[0], 'r', lerp(0.3, 0.12, sip), lerp(0.9, 1.34, sip), lerp(0.42, 0.34, sip)); hand(B[0], 'l', -0.26, 0.72, 0.36);
-    sit(S, B[1], 1.66, -6.75, face(1.66, -6.75), { bend: 0.24 }); hand(B[1], 'r', 0.16, 0.95, 0.58); hand(B[1], 'l', -0.16, 0.97 + 0.03 * Math.sin(t * 2), 0.58); nod(B[1], 0.1);
-    stand(S, B[2], 0.75, -8.0, face(0.75, -8.0), { bend: -0.04 }); hand(B[2], 'r', 0.5, 1.3 + 0.16 * Math.sin(t * 2.6), 0.36); hand(B[2], 'l', -0.5, 1.2 + 0.16 * Math.sin(t * 2.6 + 1.4), 0.36); nod(B[2], -0.12 + 0.08 * Math.sin(t * 2.6));
-    const cx = HOARD[0] - 0.12, cz = HOARD[1] - 1.45, y = S.ground(cx, cz), toss = (t * 0.8) % 1;
-    stand(S, B[3], cx, cz, 0.1, { bend: 0.2 }); nod(B[3], -0.1 * Math.sin(Math.PI * toss)); hand(B[3], 'l', -0.24, 0.82, 0.42);
-    const palm = V(cx + 0.28, y + 1.22, cz + 0.46); hold(S, B[3], 'r', palm); gold.position.copy(palm).add(V(0, 0.1 + 2.6 * toss * (1 - toss), 0)); gold.rotation.set(Math.PI / 2 + t * 11, 0, 0);
-    stand(S, B[4], 3.0, -3.9, -0.35 + 0.5 * Math.sin(t * 0.7)); hand(B[4], 'r', 0.34, 1.02, 0.36); hand(B[4], 'l', -0.36, 0.82, 0.05);
+    // round the fire: one drinks to the last drop, one slaps his knees; two throw a sack from hand to hand; one flings gold in the air
+    const [fx, fz] = FIRE, face = (x, z) => Math.atan2(fx - x, fz - z), stop = smooth(CUT2 - 0.02, CUT2, u);
+    sit(S, B[0], -2.12, -6.4, face(-2.12, -6.4) - 0.5, { bend: 0.1 - 0.42 * bump(0.06, 0.2, u, 0.06) }); const sip = bump(0.06, 0.22, u) + bump(0.72, 0.8, u) * (1 - stop);
+    hand(B[0], 'r', lerp(0.3, 0.12, sip), lerp(0.9, 1.42, sip), lerp(0.42, 0.34, sip)); hand(B[0], 'l', -0.26, 0.72, 0.36); nod(B[0], -0.35 * sip);
+    const laugh = (1 - stop) * Math.abs(Math.sin(t * 9)); sit(S, B[1], 1.66, -6.75, face(1.66, -6.75) + 0.4, { bend: -0.1 + 0.3 * laugh }); hand(B[1], 'r', 0.2, 0.68 + 0.2 * laugh, 0.42); hand(B[1], 'l', -0.2, 0.68 + 0.2 * laugh, 0.42);
+    const beat = 0.95, n = Math.floor(s / beat), q = s / beat - n, from = n % 2, A = [[-1.45, -4.75], [1.35, -4.65]], fly = smooth(0, 1, Math.min(1, Math.max(0, (q - 0.35) / 0.6)));
+    const grip = (j) => V(A[j][0] * 0.66, S.ground(...A[j]) + 1.18, A[j][1] + 0.18), keep = [2, 4].map((k) => B[k]);
+    keep.forEach((P, j) => {
+      const away = j === 1 && u > CUT2; // (the watch, later on: below)
+      if (away) return;
+      const mine = j === from, swing = mine ? Math.sin(Math.PI * Math.min(1, q / 0.35)) : 0, got = !mine && q > 0.9 ? 1 : 0;
+      stand(S, P, ...A[j], (j ? -1 : 1) * (Math.PI / 2 - 0.45), { bend: 0.22 * swing + 0.12 * got }); const h = grip(j), y = h.y - 0.3 * swing + (mine && q > 0.35 ? 0.35 * (1 - smooth(0.35, 0.7, q)) : 0);
+      hold(S, P, 'r', V(h.x, y, h.z + 0.13)); hold(S, P, 'l', V(h.x, y, h.z - 0.13)); nod(P, mine ? 0.1 : -0.1);
+    });
+    const g0 = grip(from), g1 = grip(1 - from); sack.position.lerpVectors(g0, g1, fly); sack.position.y += (q < 0.35 ? -0.3 * Math.sin(Math.PI * (q / 0.35)) : 0) + 1.1 * 4 * fly * (1 - fly) * 0.6; sack.rotation.set(0, 0, (from ? 1 : -1) * fly * TAU); sack.visible = u < CUT2;
+    const cx = HOARD[0] - 0.12, cz = HOARD[1] - 1.45, y = S.ground(cx, cz), c = (t * 0.62) % 1, dip = 1 - smooth(0.12, 0.3, c) + smooth(0.85, 1, c), up2 = (1 - dip) * (1 - stop);
+    stand(S, B[3], cx, cz, 0.05, { bend: 0.42 * dip * (1 - stop) - 0.1 * up2 }); nod(B[3], -0.35 * up2);
+    hand(B[3], 'r', lerp(0.2, 0.5, up2), lerp(0.85, 1.95, up2), 0.42); hand(B[3], 'l', -lerp(0.2, 0.5, up2), lerp(0.85, 1.95, up2), 0.42);
+    coins.forEach((m, i) => { const r = (k) => S.r('coin', i, k), a = (c - 0.24 - 0.05 * r(0)) / 0.62; m.visible = a > 0 && a < 1 && u < CUT2; const v = a * 1.0; m.position.set(cx + (r(1) - 0.5) * (0.5 + 1.5 * v), y + 1.7 + (2.4 + 1.2 * r(2)) * v - 4.9 * v * v, cz + 0.5 + (r(3) - 0.35) * 0.9 * v); m.rotation.set(t * 9 + i, i, t * 7); if (m.position.y < y + 0.1) m.visible = false; });
+    // the watch: he heard something; the torch high, he comes to look, turns it to and fro, and shrugs
+    const W = B[4], g = (u - CUT2 - 0.01) * T;
+    if (u > CUT2) { if (g < 2) walk.run(W, Math.max(0, g)); else stand(S, W, 1.5, -0.9, 0.1 + 0.55 * Math.sin((g - 2) * 3), { bend: 0.12 }); hand(W, 'l', -0.36, 0.85, 0.1); }
+    torch.visible = u > CUT2; beam.intensity = u > CUT2 ? 26 * (1 + 0.12 * Math.sin(t * 19)) : 0;
+    if (torch.visible) { const p = W.root.localToWorld(V(0.42, 1.75, 0.45)); S.group.worldToLocal(p); hold(S, W, 'r', p); torch.position.copy(p); fl.forEach((o, i) => o.scale.set(1 + 0.12 * Math.sin(t * 21 + i), 1 + 0.2 * Math.sin(t * 17 + i * 2), 1)); }
+    if (u > CUT2) [B[0], B[1], B[2], B[3]].forEach((P, i) => { if (i > 1) stand(S, P, ...(i === 2 ? A[0] : [cx, cz]), 0.1 - 0.1 * i); hand(P, 'r', 0.3, 0.9, 0.25); hand(P, 'l', -0.3, 0.9, 0.25); }); // all quiet, all look this way
   });
-  const staff = new THREE.Group(); staff.add(toolGeo('staff', S.M)); B[4].r.hand.add(staff);
-  S.onFrame(() => { B[4].root.updateWorldMatrix(true, true); staff.quaternion.copy(B[4].r.hand.getWorldQuaternion(new THREE.Quaternion())).invert().multiply(S.group.getWorldQuaternion(new THREE.Quaternion())); }); // (it stands on the ground, upright)
-  return shot(S, S.done(), { cast: people, labels, extras: B, bandits: B, banner: 'Comment !fight\n4 days', focus: [0, 2, -5], cam: view(S, [0.9, 4.2, 11.3], [0.4, 4.2, 10.4], [0, 2.0, -2], [0, 2.05, -2]) });
+  const one = view(S, [1.0, 1.85, 0.5], [0.35, 1.7, -0.5], [0, 1.15, -4.8], [0, 1.25, -4.8]), two = view(S, [0.6, 1.95, -2.0], [0.4, 1.9, -1.4], [0.22, 1.75, 4.6], [0.22, 1.7, 4.6]), three = view(S, [0.9, 3.9, 10.4], [0.75, 3.8, 9.9], [0.1, 1.75, -1], [0.1, 1.7, -1]);
+  const cam = (u) => (u < CUT1 ? one(u / CUT1) : u < CUT2 ? two((u - CUT1) / (CUT2 - CUT1)) : three((u - CUT2) / (1 - CUT2)));
+  return shot(S, S.done(), { cast: people, labels, extras: B, bandits: B, cuts: [CUT1, CUT2], banner: 'Comment !fight\n4 days', focus: [0, 2, -5], cam });
 }
 
 // ------------------------------------------------------------------ its end

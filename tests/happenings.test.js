@@ -227,7 +227,7 @@ for (const id of Object.keys(SHOTS)) {
         });
         const c = st.cam(u), p = set.toLocal(c.pos);
         assert.ok(p.y > set.ground(p.x, p.z) + 0.8 && c.pos.y > heightAt(w, c.pos.x, c.pos.z) + 0.6, `the camera at ${at}`);
-        if (before) assert.ok(before.distanceTo(c.pos) < 0.6, `the camera jumps at ${at}`);
+        if (before && !(st.cuts || []).some((x) => x > u - 1 / 54 - 1e-9 && x <= u + 1e-9)) assert.ok(before.distanceTo(c.pos) < 0.6, `the camera jumps at ${at}`);
         before = c.pos.clone();
         for (const P of people) assert.ok(P.root.getWorldPosition(V(0, 0, 0)).setY(c.pos.y).distanceTo(c.pos) > 1.2, `somebody at the camera at ${at}`);
         for (let a = 0; a < 14; a++) {
