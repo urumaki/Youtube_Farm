@@ -5,8 +5,12 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { FLOOR_H } from '../houseKit.js';
+import { boxGeo, cylGeo } from '../kit.js';
 import { toolGeo, roundDot } from '../work.js';
-import { person, flameMaterial, flicker, castTag, clamp01, castPerson } from './common.js';
+import { person, flameMaterial, flicker, castTag, clamp01, ease, castPerson, legPose } from './common.js';
+import { bareBack } from './fight.js';
+import { reach } from './masterpiece.js';
+import { softCloud } from './soft.js';
 
 const NEIGHBOURS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
 
@@ -199,69 +203,65 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
   };
 }
 
+// The house rebuilt, the day after the fire (made again on 2026-12-24: the critic saw a whole house and poles across the faces). The front
+// is a black, smoking shell; from two ladders the carpenters knock the burnt boards off and the house comes out new behind them. In the
+// street one of them turns round with a long plank on the shoulder: the mate ducks the first time, not the second, and sits in the lime tub.
 export function buildRebuild({ story, M, houses, seed }) {
   const st = houseStage(houses, story.house);
   if (!st) return null;
-  const { group, W, D, wallH } = st;
+  const { group, W, D, wallH } = st, V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a)), fz = -D / 2 - 0.62;
   group.visible = false;
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
-  // scaffolding along the front, a plank on it, a cart of fresh timber and a sawhorse; (owner 2026-11-08: day 24's carpenters
-  // stood inside the wall) clear of the upper floors, which oversail the street by up to 0.45 m (houseKit.js `jetty`)
-  const J = 0.5, fz = -D / 2 - 1.1 - J;
-  for (let x = -W / 2; x <= W / 2 + 0.01; x += W / 3) for (const z of [fz, -D / 2 - 0.15 - J]) add(new THREE.CylinderGeometry(0.08, 0.08, wallH + 1.5, 6), M.wood, x, (wallH + 1.5) / 2, z);
-  add(new THREE.BoxGeometry(W + 0.6, 0.1, 1.0), M.wood, 0, 2.6, fz + 0.45);
-  add(new THREE.BoxGeometry(W + 0.6, 0.08, 0.08), M.woodDark, 0, 3.6, fz);
-  for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(3.2, 0.12, 0.3), M.wood, W / 2 + 4.2, 0.5 + Math.floor(i / 3) * 0.13, -D / 2 - 4 + (i % 3) * 0.32);
-  add(new THREE.BoxGeometry(0.2, 0.7, 1.6), M.woodDark, W / 2 + 4.2, 0.35, -D / 2 - 3.7);
-  add(new THREE.BoxGeometry(1.4, 0.08, 0.3), M.wood, -W / 2 - 2.5, 0.8, -D / 2 - 3);
-  for (const x of [-0.55, 0.55]) add(new THREE.BoxGeometry(0.08, 0.8, 0.5), M.woodDark, -W / 2 - 2.5 + x, 0.4, -D / 2 - 3);
-  // the burnt front (the critic, 2026-12-24: the house stood whole): charred boards, gaps between them, and fresh pale ones nailed over them
-  // one after another, from the two on the scaffold outward
-  const char = new THREE.MeshStandardMaterial({ color: '#17110d', roughness: 1 }), fresh = new THREE.MeshStandardMaterial({ color: '#d9ab6c', roughness: 0.8 });
-  const nCol = Math.round(W / 0.42), bw = W / nCol, y0 = 2.7, bh = Math.max(1.2, wallH - y0), boards = [];
-  for (let i = 0; i < nCol; i++) {
-    const r = (k) => rand01(seed, 'char', i, k), x = -W / 2 + (i + 0.5) * bw, h = bh * (0.55 + 0.45 * r(0));
-    const old = add(new THREE.BoxGeometry(bw * 0.86, h, 0.07), char, x, y0 + h / 2, -D / 2 - J - 0.02); old.rotation.z = 0.1 * (r(1) - 0.5);
-    const board = add(new THREE.BoxGeometry(bw * 0.95, bh, 0.07), fresh, x, y0 + bh / 2, -D / 2 - J - 0.06);
-    boards.push({ old, board, at: 0.05 + 0.85 * ((Math.min(Math.abs(x + W * 0.2), Math.abs(x - W * 0.25)) / (W * 0.45)) * 0.9 + 0.1 * r(2)) });
-  }
-  // the crew: one on the scaffold hammering at the wall, one at the sawhorse, one carrying a plank
-  const cast = story.cast || [];
-  const spots = [[-W * 0.2, 2.65, fz + 0.45, 1.0], [-W / 2 - 2.5, 0, -D / 2 - 2.35, Math.PI], [W * 0.25, 2.65, fz + 0.45, -1.0]];
-  const crew = spots.map(([x, y, z, ry], i) => {
-    const c = cast[i] || null;
-    const P = castPerson(M, c ? JOBS[c.job]?.color || '#9c6b3c' : JOBS.carpenter.color, c);
-    P.root.position.set(x, y, z);
-    P.root.rotation.y = ry;
-    P.r.hand.add(toolGeo('hammer', M));
-    group.add(P.root);
-    return { P, c };
+  const add = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const paint = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, ...extra }), pale = paint('#e3bb7c'), oak = paint('#7a4f2b'), lime = paint('#f4f1e8'), ember = paint('#2a0f06', { emissive: '#ff4a10', emissiveIntensity: 1.1 });
+  const chars = ['#14100d', '#1d1713', '#0e0c0b'].map((c) => paint(c));
+  // the burnt boards over the whole front, broken at the top, cracks between them; the last ones still glow at an edge
+  const n = Math.max(12, Math.round((W + 0.7) / 0.34)), bw = (W + 0.7) / n, boards = Array.from({ length: n }, (_, k) => {
+    const r = (q) => rand01(seed, 'char', k, q), h = wallH * (0.8 + 0.26 * r(0)), g = new THREE.Group(), x = -W / 2 - 0.35 + (k + 0.5) * bw;
+    add(boxGeo(bw * 0.97, h, 0.09), chars[k % 3], 0, h / 2, 0, g); add(boxGeo(bw * 0.5, 0.35 + 0.4 * r(1), 0.09), chars[(k + 1) % 3], (r(2) - 0.5) * bw * 0.5, h + 0.12, 0, g); if (r(3) > 0.55) add(boxGeo(0.025, 0.3 + 0.7 * r(4), 0.02), ember, bw * (r(5) - 0.5) * 0.7, h * (0.35 + 0.5 * r(6)), -0.05, g);
+    g.position.set(x, 0, fz); g.rotation.z = 0.05 * (r(7) - 0.5); group.add(g); return { g, x, h, tilt: g.rotation.z, r: r(8) };
   });
-  const labels = crew.filter((m) => m.c).map((m) => ({ m, ...castTag(m.c) }));
-  const tmp = new THREE.Vector3();
-  const offset = (i) => rand01(seed, 'reb', i) * 0.6;
+  const LX = [-W * 0.3, W * 0.3]; boards.forEach((b) => { const near = Math.min(Math.abs(b.x - LX[0]), Math.abs(b.x - LX[1])) / (W * 0.3); b.at = 0.1 + 0.6 * Math.min(1, near * 0.85 + 0.15 * b.r); });
+  // two ladders and a carpenter with a mallet on each; the timber, the tub of lime
+  const cast = story.cast || [], mk = (i) => { const c = cast[i] || null, P = bareBack(castPerson(M, c && i !== 1 ? JOBS[c.job]?.color || '#b0733a' : ['#b0733a', '#4f7a8a', '#9b5a3c', '#6f7d4a'][i], c)); for (const g of P.r.hand.children) if (g.isGroup) g.visible = false; group.add(P.root); return { P, c }; };
+  const lean = 0.2, ladders = LX.map((x) => { const g = new THREE.Group(); for (const s of [-1, 1]) add(boxGeo(0.07, 4.3, 0.07), pale, s * 0.27, 2.15, 0, g); for (let k = 0; k < 13; k++) add(cylGeo(0.028, 0.028, 0.54, 7).rotateZ(Math.PI / 2), oak, 0, 0.3 + k * 0.31, 0, g); g.position.set(x, 0, fz - 1.05); g.rotation.x = lean; group.add(g); return g; });
+  const men = [mk(0), mk(1), mk(2), mk(3)], [A, B, L1, L2] = men, up = [[L1, LX[0]], [L2, LX[1]]];
+  for (const [m] of up) { const h = toolGeo('mallet', M); m.P.r.hand.add(h); }
+  const zS = fz - 3.0, ax = 0.45; // (the street, the man with the plank)
+  const plank = new THREE.Group(); add(boxGeo(0.3, 0.07, 3.7), pale, 0, 0, 0, plank); A.P.root.add(plank); plank.position.set(0.27, 1.53, 0.05);
+  const tub = new THREE.Group(); tub.position.set(ax - 2.0, 0, zS - 0.75); group.add(tub); add(cylGeo(0.62, 0.52, 0.5, 26, 1, true), Object.assign(oak.clone(), { side: THREE.DoubleSide }), 0, 0.25, 0, tub); for (const y of [0.12, 0.4]) add(new THREE.TorusGeometry(0.545 + 0.2 * (y - 0.12), 0.022, 6, 34).rotateX(Math.PI / 2), M.iron, 0, y, 0, tub); const soup = add(cylGeo(0.57, 0.57, 0.02, 26), lime, 0, 0.38, 0, tub);
+  for (let k = 0; k < 7; k++) add(boxGeo(2.6, 0.09, 0.28), pale, W / 2 + 0.4, 0.06 + Math.floor(k / 3) * 0.1, fz - 1.9 + (k % 3) * 0.32);
+  const drops = Array.from({ length: 60 }, () => { const m = add(new THREE.SphereGeometry(0.03, 8, 6), lime, 0, 0, 0); m.visible = false; return m; });
+  const smoke = softCloud(group, 40, '#a39a92', 0.4), dust = softCloud(group, 48, '#6a5f55', 0.55), lamp = new THREE.PointLight('#ffdcae', 14, 14, 1.2); lamp.position.set(0.5, 3.6, zS - 1.6); group.add(lamp);
+  const labels = men.filter((m) => m.c).map((m) => ({ m, ...castTag(m.c) })), p = V(0, 0, 0);
+  const T1 = [0.24, 0.4], T2 = [0.58, 0.72], BONK = 0.655; // (the two turns of the plank; the second finds the mate standing)
   return {
     group,
     labels,
     banner: 'Rebuilding the house',
-    focus: st.toWorld(0, wallH, 0),
-    cam: (u) => ({ pos: st.toWorld(1.2 - 1.6 * u, 3.9, -D / 2 - 7.6 + 0.6 * u), look: st.toWorld(0, 3.35, -D / 2), fov: 56 }),
-    strikePeriod: 0.6,
+    focus: st.toWorld(0, wallH * 0.5, fz),
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [...[0.1, 0.24, 0.38, 0.52].map((u) => [u, 'thud']), [BONK, 'axe'], [BONK + 0.09, 'splash']].map(([u, k]) => [t0 + u * (t1 - t0), k]) },
+    cam: (u) => { const k = ease(u); return { pos: st.toWorld(0.3 - 0.75 * k, 2.35, zS - 5.7 + 0.35 * k), look: st.toWorld(-0.45 - 0.45 * k, 2.0, fz), fov: 54 }; },
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
       if (!group.visible) return;
-      const u = clamp01((t - t0) / (t1 - t0));
-      for (const { board, at } of boards) { const k = clamp01((u - at) / 0.05); board.visible = k > 0; board.position.z = -D / 2 - J - 0.06 - 0.5 * (1 - k); board.rotation.x = -0.35 * (1 - k); }
-      crew.forEach(({ P }, i) => {
-        const c = ((t + offset(i)) / 0.6) % 1;
-        const a = c < 0.6 ? -1.0 - 0.9 * (c / 0.6) : -1.9 + 0.9 * ((c - 0.6) / 0.4) ** 2;
-        P.r.g.rotation.set(a, 0, 0);
-        P.l.g.rotation.set(-1.0, 0, 0.2);
-        P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
-        // leaning into each blow, and now and then turning to look along the wall
-        P.body.rotation.set(0.12 * Math.max(0, -Math.sin(c * Math.PI * 2)), 0.25 * Math.sin(t * 0.7 + i * 2), 0);
-      });
-      for (const lb of labels) lb.pos.copy(tmp.copy(lb.m.P.root.position).add(new THREE.Vector3(0, 2.3, 0))).applyMatrix4(group.matrix);
+      const T = t1 - t0, u = clamp01((t - t0) / T);
+      boards.forEach((b, k) => { const s = (u - b.at) * T, g = b.g; g.visible = s < 0.95; g.position.set(b.x, s > 0 ? -5.2 * s * s : 0, fz - (s > 0 ? 0.35 * s : 0)); g.rotation.z = b.tilt + (s > 0 ? (b.r - 0.5) * 0.7 * s : 0.012 * Math.sin(t * 40) * (s > -0.25 ? 1 : 0)); for (let j = 0; j < 2; j++) { const q = clamp01((s - 0.12) / 1.0); p.set(b.x + (j - 0.5) * 0.7 * q, 0.25 + 0.75 * q * (0.5 + b.r), fz - 0.4 - 0.7 * q * (j + 0.4)); if (k * 2 + j < 48) dust.put(k * 2 + j, p, 0.2 + 0.5 * q, s > 0.12 && q < 1 ? 1 - q : 0); } });
+      dust.end();
+      for (let i = 0; i < 40; i++) { const q = (t * 0.3 + i / 40) % 1, b = boards[(i * 7) % n], on = u < b.at + 0.05; p.set(b.x + 0.25 * Math.sin(q * 5 + i), wallH * (0.5 + 0.35 * rand01(seed, 'smk', i)) + 2.0 * q, fz - 0.25 - 0.3 * q); smoke.put(i, p, 0.2 + 0.6 * q, on ? Math.min(1, q * 6) * (1 - q) : 0); }
+      smoke.end();
+      // on the ladders: a blow every half second, leaning toward the next board
+      up.forEach(([m, x], i) => { const P = m.P, c = ((t + i * 0.27) / 0.55) % 1, high = c < 0.65 ? ease(c / 0.65) : 1 - ((c - 0.65) / 0.35) ** 2, y = 1.5; P.root.position.set(x, y, fz - 1.05 + y * Math.sin(lean) - 0.2); P.root.rotation.y = 0; P.body.rotation.set(0.1, (i ? -0.25 : 0.25) - 0.3 * high, 0); P.legs[0].rotation.set(-0.35, 0, 0); P.legs[1].rotation.set(0.05, 0, 0); reach(P, 'r', V(0.42, lerp(1.45, 1.85, high), lerp(0.55, 0.05, high))); reach(P, 'l', V(-0.24, 1.35, 0.32)); });
+      // the man with the plank: he is called from one side, then from the other
+      const turn = ease(span(u, ...T1)) - ease(span(u, ...T2)), bonk = (u - BONK) * T, jolt = bonk > 0 ? Math.exp(-bonk * 7) * Math.sin(bonk * 30) : 0, oops = ease(span(u, 0.8, 0.86));
+      A.P.root.position.set(ax, 0, zS); A.P.root.rotation.y = -Math.PI / 2 + 0.1 - Math.PI * turn + 0.12 * jolt; A.P.body.rotation.set(0, 0, 0.04); const w = u < 0.16 || (u > T1[1] && u < T1[1] + 0.1); for (const [k, l] of A.P.legs.entries()) l.rotation.set((turn > 0.02 && turn < 0.98 ? 0.35 * Math.sin(t * 13 + k * Math.PI) : 0), 0, 0);
+      reach(A.P, 'r', V(0.3, 1.5, 0.42)); if (oops > 0.1) reach(A.P, 'l', V(lerp(-0.4, -0.1, oops), lerp(1.0, 1.55, oops), 0.3)); else reach(A.P, 'l', V(w ? -0.5 : -0.36, w ? 1.75 + 0.12 * Math.sin(t * 14) : 0.95, 0.15)); plank.rotation.set(0.03 * Math.sin(t * 6), 0, 0);
+      // the mate: busy at the tub, down just in time; then he stands and grins, and is swept into the lime
+      const duck = ease(span(u, 0.26, 0.31)) * (1 - ease(span(u, 0.41, 0.46))), f = ease(span(u, BONK, BONK + 0.09)), sat = f, s = (u - BONK - 0.085) * T, bx = ax - 1.05, bz = zS - 0.75;
+      B.P.root.position.set(lerp(bx, tub.position.x, f), 0.35 * Math.sin(Math.PI * f) - 0.55 * duck - 0.28 * sat, lerp(bz, tub.position.z, f)); B.P.root.rotation.y = lerp(lerp(-0.6, Math.PI - 0.5, ease(span(u, 0.44, 0.5))), Math.PI + 0.25, f); B.P.body.rotation.set(0.55 * duck - 0.35 * sat * (1 - ease(clamp01((s - 0.2) / 0.3))), 0, 0.12 * jolt);
+      if (sat > 0.3) { legPose(B.P, 0, -1.55, 0.3); legPose(B.P, 1, -1.45, 0.4); } else if (duck > 0.05) { legPose(B.P, 0, -1.25 * duck, 1.9 * duck); legPose(B.P, 1, -1.25 * duck, 1.9 * duck); } else { legPose(B.P, 0, 0, 0); legPose(B.P, 1, 0, 0); }
+      const laugh = u > 0.47 && u < BONK; if (sat > 0.05) { reach(B.P, 'r', V(0.62, 1.5 + 0.1 * Math.sin(t * 15) * (1 - clamp01(s)), 0.2)); reach(B.P, 'l', V(-0.62, 1.5 - 0.1 * Math.sin(t * 15) * (1 - clamp01(s)), 0.2)); } else if (duck > 0.3) { reach(B.P, 'r', V(0.16, 1.85, 0.05)); reach(B.P, 'l', V(-0.16, 1.85, 0.05)); } else if (laugh) { reach(B.P, 'r', V(0.62, 1.2 + 0.05 * Math.sin(t * 16), 0.4)); reach(B.P, 'l', V(-0.14, 1.05, 0.34)); } else { reach(B.P, 'r', V(0.16 + 0.12 * Math.sin(t * 8), 0.95, 0.42)); reach(B.P, 'l', V(-0.1 + 0.12 * Math.sin(t * 8), 1.0, 0.42)); }
+      drops.forEach((m, i) => { const r = (k) => rand01(seed, 'lime', i, k), a = i * 2.4; m.visible = s > 0 && s < 1.1; const y = 0.5 + (2.2 + 2.4 * r(0)) * s - 4.9 * s * s; m.position.set(tub.position.x + Math.cos(a) * (0.35 + (0.6 + 1.2 * r(1)) * s), Math.max(0.03, y), tub.position.z + Math.sin(a) * (0.35 + (0.6 + 1.2 * r(2)) * s)); m.scale.setScalar(0.7 + 1.1 * r(3)); }); soup.position.y = 0.38 + 0.05 * f;
+      for (const lb of labels) lb.pos.copy(lb.m.P.root.position).setY(lb.m.P.root.position.y + 2.4).applyMatrix4(group.matrix);
     },
   };
 }

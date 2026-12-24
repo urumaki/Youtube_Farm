@@ -268,3 +268,4 @@ Score, what is wrong, what would make it 8.50. A line is taken off (or its score
 - escape 8.30, lesson 8.20, noble 8.10, treasure:gold 8.05, dayinlife 8.05: enough (white balls over the blackboard and at the manor; the first picture of dayinlife is white).
 - not scored: regatta, royal:feast (their sheets failed while theft.js was being changed), smugglers:watch (its step name is another).
 - appletheft, lastvoyage, armsschool, honeyhunt, seastorm, bandits, banditcamp:raid: done again on 2026-12-24, to be scored again.
+- done again on 2026-12-24 after these scores (to be scored again): the herald's stage and every announcement on it (stageProps.js), archery (both), bell (all three), wolves, rebuild, flood:rise. Shared pieces for the next ones: `stageProps.js` (things shown before the dais, `DRAW` for boards), `soft.js` (`softCloud`, `softFlames`), `fight.js`, `masterpiece.js` `reach`.
