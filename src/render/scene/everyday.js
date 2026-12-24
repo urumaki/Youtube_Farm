@@ -132,7 +132,7 @@ export function buildLaundry({ w, M, hero }) {
     focus,
     cam(u) {
       // from along the bank, the river on one side and the washing line on the other
-      const pos = frame.localToWorld(new THREE.Vector3(7.0 - 0.9 * u, 0, -5.8 + 0.6 * u));
+      const pos = frame.localToWorld(new THREE.Vector3(6.4 - 0.8 * u, 0, -5.2 + 0.5 * u));
       pos.y = Math.max(focus.y + 1.7, heightAt(w, pos.x, pos.z) + 1.6); // above the rising bank
       return { pos, look: focus };
     },

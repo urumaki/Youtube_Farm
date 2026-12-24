@@ -334,7 +334,7 @@ const MERCHANT = [
     for (const [y, c] of [[0.5, '#7b2f8f'], [0.85, '#2f6f8f'], [1.2, '#c9a13b']]) mesh(cylGeo(0.12, 0.12, 1.0, 10).rotateZ(Math.PI / 2).translate(0, y, 0.08), mat(M, c), g);
   } },
   { name: 'a striped awning', kind: 'S', at: [0.2, -1.2, 0], build(M, g) {
-    posts(M, g, [[-1.3, -0.4], [1.3, -0.4], [-1.3, 1.6], [1.3, 1.6]], 2.4);
+    posts(M, g, [[-1.3, -0.4], [1.3, -0.4], [1.3, 1.6]], 2.4); // (none at the corner toward the camera: it stood before his face)
     for (let i = 0; i < 6; i++) mesh(boxGeo(0.44, 0.03, 2.1).rotateX(-0.12).translate(-1.1 + i * 0.44, 2.45, 0.6), mat(M, i % 2 ? '#f0e6d2' : '#b8262b'), g);
   } },
   { name: 'a pack donkey', kind: 'S', at: [3.2, 0.2, -0.8], build(M, g) {
@@ -452,6 +452,7 @@ export function wearLevel(P, who, M, { crowd = false } = {}) {
  * wall behind), lifted y and, with `stand`, on a plank stand that high. Returns { group, update(t), boat } (boat: the
  * boat piece in force, or null).
  */
+const ROOF = /awning|stall roof/;
 export function setPieces(parent, job, level, frame, M, ctx) {
   const g = new THREE.Group();
   g.userData.levelPieces = true;
@@ -460,6 +461,7 @@ export function setPieces(parent, job, level, frame, M, ctx) {
   let boat = null;
   for (const p of piecesAt(job, level)) {
     if (p.kind !== 'S' || (p.frame || 'work') !== frame) continue;
+    if (ctx?.stall && ROOF.test(p.name)) continue; // (a market stall has its own roof: the posts of a second one stood before the seller's face)
     if (p.boat) { boat = p; continue; }
     const at = ctx?.shop && frame === 'work' ? p.shop : p.at;
     if (!at) continue;
@@ -485,7 +487,8 @@ export function levelVariant(job, level, ready = () => true) {
   const boat = job === 'fisherman' && LADDERS.fisherman[level - 1]?.boat && LADDERS.fisherman[level - 1].boat !== 'row';
   const PREFER = { guard: ['walls', 'wall2', 'dummy'], blacksmith: ['anvil', 'quench'], farmer: ['hoe', 'sow', 'scythe'], baker: ['knead', 'oven'],
     merchant: ['stall', 'cart'], fisherman: boat ? ['boat', 'rod'] : ['rod', 'net'], ...PREFER2, ...PREFER3, ...PREFER4, ...PREFER5, ...PREFER6, ...PREFER7 };
-  return (PREFER[job] || []).find((v) => ready(v)) ?? null;
+  const roof = ROOF.test(LADDERS[job]?.[level - 1]?.name || ''); // (not seen at the market, see setPieces)
+  return (PREFER[job] || []).find((v) => ready(v) && !(roof && v === 'stall')) ?? null;
 }
 
 /** The boat of a fisherman's level in the boat scene: 'row' (the rowing boat, as before), 'sail', 'cog'; null below 5. */

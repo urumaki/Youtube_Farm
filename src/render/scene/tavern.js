@@ -208,7 +208,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     P.root.position.set(BAR_X + 0.75, F, spot.z);
     P.root.rotation.y = -Math.PI / 2;
     if (spot.kind === 'pour' && !bar) P.r.hand.add(toolGeo('tankard', M));
-    else P.r.hand.add(new THREE.Mesh(boxGeo(0.22, 0.04, 0.16), M.clothIvory)); // the rag
+    else if (spot.kind !== 'pour') P.r.hand.add(new THREE.Mesh(boxGeo(0.22, 0.04, 0.16), M.clothIvory)); // the rag
     group.add(P.root);
     people.push({ P, kind: spot.kind });
     if (bar && spot.kind === 'pour') { // his own shot: he stands at the barrel, the ale runs into the mug, the mug goes over the counter (2026-12-24: he held a mug, nothing was poured)
@@ -219,8 +219,8 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
       people[people.length - 1].pose = (t) => {
         const c = (t / 3.0) % 1, on = c < 0.5, give = c < 0.5 ? 0 : c < 0.66 ? ease((c - 0.5) / 0.16) : c < 0.9 ? 1 : 1 - ease((c - 0.9) / 0.1);
         const at = new THREE.Vector3(0.55, 1.27, 0.53).lerp(new THREE.Vector3(-0.12, 1.27, 0.62), give); at.y += 0.12 * Math.sin(Math.PI * give);
-        P.body.rotation.set(0.08 + 0.14 * give, -0.15 * (1 - give), 0); reach(P, 'r', at); mug.position.copy(at); mug.rotation.set(0, 0, 0);
-        reach(P, 'l', new THREE.Vector3(0.44, 1.62, 0.58).lerp(new THREE.Vector3(-0.4, 1.18, 0.45), give)); // the other hand on the tap
+        P.body.rotation.set(0.08 + 0.14 * give, -0.15 * (1 - give), 0); reach(P, 'l', at); mug.position.copy(at); mug.rotation.set(0, 0, 0);
+        reach(P, 'r', new THREE.Vector3(0.5, 1.6, 0.56).lerp(new THREE.Vector3(0.42, 1.18, 0.45), give)); // the hand on the tap's side turns it (the other one, across, was a bar before the face)
         nod(P, 0.2 * (1 - give)); ale.visible = on; ale.scale.y = 0.24 - 0.12 * Math.min(1, c / 0.5); if (foam) foam.visible = !on || c > 0.3;
       };
     }

@@ -508,7 +508,7 @@ Object.assign(JOB_SCENES, {
   // sick and the lame, the merchant behind a market stall weighing goods for a haggling customer
   'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', arc: [0.8, 0.5], radius: 6.0 },
   apothecary: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
-  'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 8.2 },
+  'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 6.6 },
   'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 6.4 },
   // owner 2026-10-25, a second scene for the jobs that had one: the tax collector goes door to door, his tally in hand,
   // a householder holding out a purse at the door; the merchant unloads sacks of goods from a cart onto a stack; the
@@ -517,7 +517,7 @@ Object.assign(JOB_SCENES, {
   // bishop) blesses the fields with holy water, preaches in the square, or prays at a wayside cross by the house
   'taxcollector:rounds': { period: 2.0, raise: -1.1, down: -1.1, bend: 0.1, sound: 'none', tool: null, props: 'doorstep', read: true, smooth: true, turn: 1.1, radius: 6.4 },
   'merchant:cart': { period: 2.3, hit: 0.5, raise: -1.45, down: -0.7, bend: 0.45, fx: null, sound: 'none', tool: 'sack', props: 'goodscart', smooth: true, both: true, carry: true },
-  'physician:booth': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 8.2 },
+  'physician:booth': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 6.6 },
   'executioner:grind': { period: 1.2, wrist: -0.8, flexAmp: 0.03, raise: -0.99, down: -0.95, bend: 0.03, fx: 'sparks', sound: 'none', tool: 'axe', props: 'grindstone', smooth: true, both: true, hood: true },
   'jester:kids': { period: 0.9, raise: -1.2, down: -0.8, bend: 0, sound: 'none', tool: null, props: 'kids', juggle: true, turn: 0.45, radius: 6.2 },
   'crier:proclaim': { period: 2.6, raise: -1.15, down: -1.15, bend: -0.05, sound: 'none', tool: null, props: 'crowd', read: true, smooth: true, turn: 0.45, radius: 6.8 },
@@ -2812,7 +2812,7 @@ function withLevel(ws, job, ladder, level, M, toCam, variant = null, shop = fals
   // the work place's pieces only in the trade's own scene (an apprentice wears the pieces, the yard stays his master's),
   // and only in the scenes that have room for them (levels2.js SET_SCENES: not out in the square or on a round of doors)
   const home = ladder === job && setsIn(ladder, variant);
-  const set = setPieces(ws.props, ladder, home ? level : 0, 'work', M, { rig, shop });
+  const set = setPieces(ws.props, ladder, home ? level : 0, 'work', M, { rig, shop, stall: variant === 'stall' });
   set.group.position.copy(ws.props.position).negate();
   // at a shop front the pieces stand along the front, in the worker's own frame (levels.js `shop` spots); from level 3
   // the camera steps back to take them in
