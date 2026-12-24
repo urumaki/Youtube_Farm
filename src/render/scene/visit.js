@@ -7,6 +7,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { visitItem } from '../../sim/featured.js';
 import { toolGeo } from './work.js';
 import { sword } from './drills.js';
+import { reach as reachTo } from './stories/masterpiece.js';
 import { person, gait, stride, strideLength, ease, clamp01 } from './stories/common.js';
 
 const lerp = THREE.MathUtils.lerp;
@@ -44,6 +45,17 @@ function clearOf(host) {
   };
 }
 
+// what the guest does with it once it is theirs: a drink is drunk, a tool or a sword is held up in front (they are seen from the side: beside the head is behind it),
+// the bow at the side (the critic, 2026-12-24: arms went up behind the helmets, the greeting hand lay on the host's own face)
+const SHOW = { tankard: [0.1, 1.44, 0.4], bow: [0.32, 1.2, 0.62], hoe: [0.36, 1.2, 0.6], spade: [0.36, 1.2, 0.6], rod: [0.36, 1.2, 0.6] };
+const wave = (t, out) => out.set(0.34 + 0.12 * Math.sin(t * 9), 1.84, 0.62 + 0.08 * Math.sin(t * 9));
+/** The host's or the guest's right hand to a point in front of them, `k` of the way from where the pose has it. */
+const handTo = (P, target, k) => {
+  if (k <= 0) return;
+  P.root.updateMatrixWorld(true);
+  reachTo(P, 'r', P.root.worldToLocal(P.r.hand.getWorldPosition(new THREE.Vector3())).lerp(target, k));
+};
+
 // the parts of the shot, as fractions of its length
 const ARRIVE = 0.33, GIVE = 0.42, PASS = 0.54, BACK = 0.68;
 
@@ -80,7 +92,8 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   const dropped = brought ? item(broughtKind, M) : null; // the same thing, put down on the ground
   if (dropped) { dropped.visible = false; group.add(dropped); }
   const labelPos2 = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+  let bentTo = null; // (the greeting bends the host's elbow: given back after, unless the work sets it itself)
   const span = t1 - t0;
   const inHandover = (t) => t > t0 + (GIVE - 0.04) * span && t < t0 + (BACK + 0.04) * span;
   return {
@@ -105,6 +118,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
       // they shorten as the guest slows to a stop instead of ending mid-stride
       const x = clamp01(u / ARRIVE), pace = Math.min(1, 1.6 * 4 * x * (1 - x));
       stride(G, ((walk * start.distanceTo(stand)) / strideLength(0.5)) * Math.PI * 2, u < ARRIVE ? 0.5 * pace : 0, { arms: !brought, ground: yFn });
+      if (brought || u >= ARRIVE) G.r.elbow.rotation.x = 0;
       if (brought) {
         // carried in front with both hands, then put down at the host's feet
         const down = clamp01((u - GIVE) / (PASS - GIVE));
@@ -119,7 +133,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
           dropped.rotation.set(0, toHost, 0);
           dropped.userData.placed = true;
         }
-        if (u > BACK) { G.r.g.rotation.set(-2.7 + 0.35 * Math.sin(t * 8), 0, 0.3); G.l.g.rotation.set(0, 0, 0.1); } // a wave goodbye
+        if (u > BACK) { G.r.g.rotation.set(0, 0, 0); G.l.g.rotation.set(0, 0, 0.1); handTo(G, wave(t, tmp2), ease(clamp01((u - BACK) / 0.07))); } // a wave goodbye
       } else if (u >= ARRIVE) {
         // reach out for it, then show it off (or wave, after a chat)
         const reach = clamp01((u - GIVE) / 0.06) * (1 - clamp01((u - PASS - 0.04) / 0.06));
@@ -127,10 +141,15 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         G.l.g.rotation.set(0, 0, 0);
         // (a bulky gift, the sheaf or a sack, is held out in front, not over the head: the sheaf went through it, owner
         // 2026-12-14)
-        if (u > PASS + 0.08) G.r.g.rotation.set(given ? (BULKY.has(givenKind) ? -1.3 : -2.5) : -2.7 + 0.35 * Math.sin(t * 8), 0, given ? 0 : 0.3);
+        if (u > PASS + 0.04) {
+          if (BULKY.has(givenKind)) G.r.g.rotation.set(-1.3, 0, 0);
+          else handTo(G, given ? tmp2.fromArray(SHOW[givenKind] ?? [0.34, 1.66, 0.6]) : wave(t, tmp2), ease(clamp01((u - PASS - 0.04) / 0.1)));
+        }
       } else { G.r.g.rotation.set(0, 0, 0); G.l.g.rotation.set(0, 0, 0); }
       // the host stops work, turns to the guest and hands it over
       const P = host.rig;
+      if (bentTo !== null && P.r.elbow.rotation.x === bentTo) P.r.elbow.rotation.x = 0;
+      bentTo = null;
       const h = clamp01((u - GIVE + 0.05) / 0.06) * (1 - clamp01((u - BACK) / 0.08));
       if (h > 0) {
         const local = host.group.worldToLocal(tmp.copy(stand));
@@ -140,10 +159,12 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         P.body.rotation.x = lerp(P.body.rotation.x, 0, h);
         P.body.rotation.y = lerp(P.body.rotation.y, 0, h);
         P.r.g.position.x = 0.3;
-        P.r.g.rotation.set(lerp(P.r.g.rotation.x, given ? -1.25 : pair === 'visit' ? -2.6 + 0.3 * Math.sin(t * 8) : -0.2, h), 0, lerp(P.r.g.rotation.z, given ? 0 : 0.3, h));
-        P.l.g.rotation.set(lerp(P.l.g.rotation.x, -0.15, h), 0, lerp(P.l.g.rotation.z, 0.1, h));
+        P.r.g.rotation.set(lerp(P.r.g.rotation.x, given ? -1.25 : -0.2, h), 0, lerp(P.r.g.rotation.z, given ? 0 : 0.3, h));
+        if (!given && pair === 'visit') { handTo(P, wave(t, tmp2), h); bentTo = P.r.elbow.rotation.x; } // a greeting, the arm up in front
+        P.l.g.rotation.set(lerp(P.l.g.rotation.x, host.tool ? -0.45 : -0.15, h), 0, lerp(P.l.g.rotation.z, 0.1, h));
       }
-      if (host.tool) host.tool.visible = h < 0.5;
+      // the tool goes to the other hand meanwhile (2026-12-24: it vanished and came back)
+      if (host.tool) { const to = h < 0.5 ? P.r.hand : P.l.hand; if (host.tool.parent !== to && (host.tool.parent === P.r.hand || host.tool.parent === P.l.hand)) to.add(host.tool); else if (host.tool.parent !== to) host.tool.visible = h < 0.5; }
       // owner 2026-12-04: a juggler who stops to greet catches what was in the air (the torches went on turning over in the
       // empty air): held together in the left hand, upright in front of the forearm, until the juggling starts again
       if (host.juggled?.length) {

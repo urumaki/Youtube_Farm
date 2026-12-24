@@ -99,7 +99,7 @@ export function buildLaundry({ w, M, hero }) {
   }
   put(new THREE.Mesh(cylGeo(0.32, 0.26, 0.32, 10), M.wood), 2.3, -0.8, 0.16);
   put(new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8).scale(1, 0.5, 1), M.clothIvory), 2.3, -0.8, 0.33);
-  const L0 = -2.6, L1 = 1.2, LZ = -2.2;
+  const L0 = -2.9, L1 = 0.82, LZ = -2.2; // (its near post stood in front of the one at the first tub: the critic, 2026-12-24)
   for (const x of [L0, L1]) put(new THREE.Mesh(cylGeo(0.04, 0.05, 1.9, 6), M.woodDark), x, LZ, 0.95);
   const a = ground(L0, LZ), b = ground(L1, LZ);
   a.y += 1.8; b.y += 1.8;
@@ -107,7 +107,7 @@ export function buildLaundry({ w, M, hero }) {
   const sheets = ['#f1ece0', '#b5476b', '#e9e3d2', '#3f6b8a', '#e3b23c'].map((c, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.75).translate(0, -0.37, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.9 }));
     // (a gap in the line between the camera and the one hanging it: owner 2026-12-16, a sheet hung over her face)
-    m.position.copy(a).lerp(b, [0.1, 0.25, 0.4, 0.55, 0.91][i]);
+    m.position.copy(a).lerp(b, [0.07, 0.21, 0.35, 0.49, 0.62][i]);
     m.rotation.y = frame.rotation.y;
     m.castShadow = true;
     group.add(m);

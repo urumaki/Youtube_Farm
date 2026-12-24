@@ -527,7 +527,7 @@ async function setup(data) {
         tg.labelPos2 = visit.labelPos2;
         if (visit.work) tg.work = visit.work;
         tg.pos.lerp(visit.stand.clone().setY(visit.stand.y + 1.1), 0.4);
-        tg.radius = 7.8;
+        tg.radius = visitRadius(ws, visit);
       }
     } else if (tg.kind === 'caravan') {
       caravan = buildCaravan({ w, named: diff.named.map((n) => ({ name: n.name, job: n.job })), M, seed: state.seed, yFn });
@@ -696,6 +696,10 @@ function setFov(camera, fov) {
   if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
 }
 
+// the two of them fill the picture whatever the distance they stand at (7.8 m always, until 2026-12-24: small figures, and at the
+// University a column of the arcade went by in front)
+const visitRadius = (ws, visit) => Math.min(7.8, Math.max(6.2, (0.6 * Math.hypot(visit.stand.x - ws.group.position.x, visit.stand.z - ws.group.position.z) + 0.5) / 0.216, (ws.radius ?? 0) > 7 ? 7.4 : 0));
+
 const povEye = new THREE.Vector3(), povHand = new THREE.Vector3();
 
 function applyFrame(ctx, t) {
@@ -815,7 +819,7 @@ async function galleryShot(i, t, turn = 0.25) {
     return shot(c.pos.toArray(), c.look.toArray(), 10, undefined, 1, c.fov);
   }
   // as the video films it (timeline.js orbitPose): the same distance, the same slow turn over the shot's 3 s
-  const R = g.visit ? 7.8 : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), [a0, a1] = g.ws.arc ?? [0.45, -0.45], a = angle - turn + a0 + (a1 - a0) * Math.min(1, t / 3);
+  const R = g.visit ? visitRadius(g.ws, g.visit) : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), [a0, a1] = g.ws.arc ?? [0.45, -0.45], a = angle - turn + a0 + (a1 - a0) * Math.min(1, t / 3);
   const pos = [g.focus.x + Math.cos(a) * R, g.focus.y + 1.7, g.focus.z + Math.sin(a) * R];
   return shot(pos, [g.focus.x, g.focus.y - 0.1, g.focus.z], 10);
 }

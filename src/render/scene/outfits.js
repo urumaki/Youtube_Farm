@@ -68,15 +68,15 @@ const HATS = {
 };
 
 // on the body: aprons, tabards, robes, capes and the things of the trade
+// (2026-12-24, the critic: a flat board stood off the round tunic and looked like a sign held in front: the cloth goes round it)
+const wrapped = (top, bottom, half, turn = 0) => cylGeo(tunicR(top) + 0.014, tunicR(bottom) + 0.02, top - bottom, 12, 1, true, turn - half, half * 2).translate(0, (top + bottom) / 2, 0);
 function apron(mat, top = 0.68, bottom = -0.06, w = 0.42) {
-  const tilt = Math.atan2(tunicR(bottom) - tunicR(top), top - bottom);
-  const g = boxGeo(w, top - bottom, 0.025).rotateX(-tilt).translate(0, (top + bottom) / 2, (tunicR(top) + tunicR(bottom)) / 2 + 0.025);
+  const g = wrapped(top, bottom, w * 1.4);
   return [[g, mat], [cylGeo(0.012, 0.012, 0.4, 4).rotateZ(Math.PI / 2).translate(0, top - 0.02, tunicR(top) + 0.01), mat]];
 }
 const tabard = (mat, front = true) => {
-  const top = 0.78, bottom = 0.02, tilt = Math.atan2(tunicR(bottom) - tunicR(top), top - bottom), z = (tunicR(top) + tunicR(bottom)) / 2 + 0.02;
-  return [[boxGeo(0.36, top - bottom, 0.02).rotateX(-tilt).translate(0, (top + bottom) / 2, z), mat],
-    ...(front ? [[boxGeo(0.36, top - bottom, 0.02).rotateX(tilt).translate(0, (top + bottom) / 2, -z), mat]] : [])];
+  const top = 0.78, bottom = 0.02;
+  return [[wrapped(top, bottom, 0.68), mat], ...(front ? [[wrapped(top, bottom, 0.68, Math.PI), mat]] : [])];
 };
 // a long robe from the belt to the ground (standing only: sitting, the tunic is enough)
 // (wider than the tunic all the way down, so the tunic's hem never shows through)

@@ -339,7 +339,7 @@ export const ACTS = {
     const cord = K.line(0.007, M.clothIvory);
     return { at: V(-0.05, 0.3, 1.0), update({ t, s }) {
       const c = s % 6.2, inn = ramp(c, 0.1, 1.25), shut = clamp01((c - 1.35) / 0.12), up = ramp(c, 1.95, 2.55) * (1 - ramp(c, 5.6, 6.1)), crouch = 1 - up;
-      const j = up > 0.9 ? 0.05 * Math.abs(Math.sin(t * 9)) : 0; door.position.y = 0.3 * (1 - shut); C.position.set(lerp(-0.05, -0.02, up), lerp(0, 1.42, up) + j, lerp(0.95, 0.5, up)); C.rotation.z = 0.1 * Math.sin(t * 8) * up;
+      const j = up > 0.9 ? 0.05 * Math.abs(Math.sin(t * 9)) : 0; door.position.y = 0.3 * (1 - shut); C.position.set(lerp(-0.05, -0.02, up), lerp(0, 1.02, up) + j, lerp(0.95, 0.52, up)); C.rotation.z = 0.1 * Math.sin(t * 8) * up;
       const inside = V(0.02, 0.045, -0.02); rats[0].position.copy(inn < 1 ? V(lerp(-0.7, C.position.x, inn), 0.02 + 0.02 * Math.abs(Math.sin(t * 24)), lerp(2.7, C.position.z + 0.02, inn)) : C.position.clone().add(inside)); rats[0].rotation.y = inn < 1 ? Math.PI + 0.3 * (inn - 1) : Math.PI + (c > 1.5 ? 1.4 * Math.sin(t * 5) : 0);
       rats.slice(1).forEach((r, i) => { const a = clamp01((c - 1.5 - 0.2 * i) / 1.6); r.position.set(lerp(-0.5 + 0.75 * i, -1.3 + 2.4 * i, a), 0.02 + 0.02 * Math.abs(Math.sin(t * 22 + i)) * (a > 0 ? 1 : 0), lerp(1.75, 2.6, a)); r.rotation.y = a > 0 ? (i ? 0.9 : -0.7) : Math.PI + 0.3 * Math.sin(t * 3 + i); });
       K.body(0.3 * crouch - 0.04, 0.05 * Math.sin(t * 3)); if (P.legs2) P.body.position.y = 0.62 - 0.16 * crouch; eyesUp(P, 0.35 * crouch - 0.2 * up);
