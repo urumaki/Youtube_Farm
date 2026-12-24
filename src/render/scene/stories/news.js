@@ -9,10 +9,10 @@ import { castPerson, castTag, ease, clamp01 } from './common.js';
 // for each place, in the lot's frame (+z its front): where the villager stands (y: 'ground' or metres over the lot's base),
 // the camera's start and end, where it looks
 const SPOTS = {
-  observatory: { at: [2.2, 'ground', 5.4], from: [10, 4, 25], to: [7, 4, 18], look: [0, 4.6, 0] },
-  mine: { at: [2.2, 0.05, 7.5], from: [9, 4, 18], to: [6, 3.2, 13], look: [0, 2.2, 2] }, // close: the Mine is small
+  observatory: { at: [2.2, 'ground', 5.4], from: [7.5, 3.4, 19], to: [5.2, 2.6, 12.5], look: [1.0, 3.6, 3] },
+  mine: { at: [2.2, 0.05, 7.5], from: [7, 3.4, 15.5], to: [4.6, 2.6, 12], look: [1.0, 1.9, 4] }, // close: the Mine is small
   harbor: { at: [1.0, 0.73, 15], from: [-15, 5, 5], to: [-10, 4, 8], look: [1, 1.5, 16] }, // from the quay, out over the water
-  dock: { at: [0, 0.75, 4], from: [10, 4, 22], to: [7, 3.5, 16], look: [0, 1.5, 3] },
+  dock: { at: [0, 0.75, 4], from: [8, 3.6, 17], to: [5, 2.9, 11.5], look: [0, 1.6, 3.5] },
 };
 
 export function buildNews({ story, M, buildings, yFn }) {

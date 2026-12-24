@@ -50,7 +50,7 @@ All eleven are built (2026-12-24), `draft` until the owner has seen the videos.
 | 25 | What could stop a man in full armour? | the sword slides, the hammer dents, the dagger finds the gap | blacksmith | [axe against armour](https://www.youtube.com/shorts/8iPri--1VFE) | 101 |
 | 26 | Why was a joust's lance made to break? | the thin wood, the crown at the tip, the points given for a broken lance | knight | [broken lance](https://www.youtube.com/shorts/Fdzgp5vKNdc) | 83 |
 | 27 | How fast was a sword as long as a man? | its real weight, two hands as a lever, the circle that keeps five men away | guard | [greatsword](https://www.youtube.com/shorts/ULAwSbzSLgM) | 35 |
-| 28 | Why did this helmet have a pig's face? | the snout with the holes, the slope that turns points away, the visor up to breathe | knight | [pig-faced helmet](https://www.youtube.com/shorts/wbgneex9k5Q) | 9.6 |
+| 28 | Why does this helmet have a pig's face? | the snout with the holes, the slope that turns points away, the visor up to breathe | knight | [pig-faced helmet](https://www.youtube.com/shorts/wbgneex9k5Q) | 9.6 |
 | 29 | Why was the crossbow so slow and so feared? | the foot in the stirrup, the belt hook, the nut that lets go, two shots against ten | fletcher | [crossbow](https://www.youtube.com/shorts/gOw1otp4tZs) | 8.8 |
 | 30 | Three weapons on one pole: how did a halberd work? | the point, the axe, the hook that pulls a rider down | guard | [halberd](https://www.youtube.com/shorts/Wh-7S7U1eW8) | 12 |
 | 31 | Could armour made of cloth stop an arrow? | twenty layers of linen, how each one brakes the point, why it was cheap | tailor | [better than Kevlar](https://www.youtube.com/shorts/W9dL2YoAyU8) | 8.4 |

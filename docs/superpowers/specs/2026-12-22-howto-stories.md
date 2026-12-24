@@ -323,8 +323,8 @@ Sources: light wood, fluted or hollow, crown of three or four points: [World His
 
 Sources: about 1.4 to 3.2 kg, heavier ones for parades, the lever and the swing kept going: [ARMA](https://thearma.org/essays/twohandedgreatsword.html), [Zweihander](https://en.wikipedia.org/wiki/Zweih%C3%A4nder); one against many, bodyguards: [Iberian montante](https://ageaeditora.com/en/an-overview-of-the-iberian-montante).
 
-## pigface (knight, cavalier, guard): Why did this helmet have a pig's face?
-- `ask` Why did this helmet have a pig's face?
+## pigface (knight, cavalier, guard): Why does this helmet have a pig's face?
+- `ask` Why does this helmet have a pig's face?
 - `teller` Go on, laugh. Everybody laughs. But this nose has saved my own nose many times.
 - `flat` This one is flat. The point comes straight at it, and the whole blow goes into my face.
 - `slope` Now the nose. There is nothing flat to hit. The same point slides off to the side, and it is gone.

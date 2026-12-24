@@ -81,7 +81,7 @@ export function buildFeast({ story, M, buildings, seed }) {
       // from the foot of the table, a little to the side: both benches and the King at the far end,
       // moving slowly toward him (a narrow, tall frame needs the length of the table in depth)
       const e = ease(u);
-      return { pos: st.toWorld(C.x - LEN / 2 - 6.5 + 2.0 * e, 3.4 - 0.4 * e, C.z - 2.6 + 0.6 * e), look: st.toWorld(C.x + 1.0, 0.9, C.z) };
+      return { pos: st.toWorld(C.x - LEN / 2 - 4.2 + 2.2 * e, 3.3 - 0.5 * e, C.z - 2.3 + 0.7 * e), look: st.toWorld(C.x + 1.0, 1.15, C.z), fov: 48 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;

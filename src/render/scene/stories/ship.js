@@ -97,6 +97,16 @@ export function buildShip({ story, M, buildings, seed }) {
       m.castShadow = true;
       group.add(m);
     }
+    // two of the crates are open: oranges in one, rolls of cloth in the other ("What is inside these crates?")
+    const fruit = new THREE.MeshStandardMaterial({ color: '#e8871e', roughness: 0.6 });
+    for (const [x, z, k] of [[1.35, 17.2, 0], [1.4, 18.5, 1]]) {
+      const c = new THREE.Group(); c.position.set(x, DECK, z); c.rotation.y = 0.2 - 0.35 * k; group.add(c);
+      const put = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; c.add(o); return o; };
+      for (const s of [-1, 1]) { put(boxGeo(0.9, 0.55, 0.05), M.wood, 0, 0.28, s * 0.33); put(boxGeo(0.05, 0.55, 0.62), M.wood, s * 0.43, 0.28, 0); }
+      put(boxGeo(0.84, 0.04, 0.62), M.woodDark, 0, 0.04, 0);
+      if (k) [M.clothRed, M.clothBlue, M.clothIvory, M.gold].forEach((m, i) => put(cylGeo(0.12, 0.12, 0.8, 14).rotateZ(Math.PI / 2), m, 0, 0.5 + (i > 2 ? 0.19 : 0), i > 2 ? 0 : (i - 1) * 0.21));
+      else for (let i = 0; i < 17; i++) put(new THREE.SphereGeometry(0.095, 14, 10), fruit, i < 12 ? -0.3 + (i % 4) * 0.2 : -0.2 + ((i - 12) % 3) * 0.2, i < 12 ? 0.52 : 0.66, i < 12 ? (Math.floor(i / 4) - 1) * 0.2 : (Math.floor((i - 12) / 3) - 0.5) * 0.2);
+    }
   } else {
     // the crowd at the end of the pier, waving
     story.cast.slice(0, 6).forEach((c, i) => {
@@ -141,7 +151,7 @@ export function buildShip({ story, M, buildings, seed }) {
     banner,
     focus: toWorld(0, 3, 24),
     cam(u) {
-      if (step === 'unload') return { pos: toWorld(6.5 - 1.5 * u, 4.4, 9.5 + 1.5 * u), look: toWorld(0, 2.6, 24.5) };
+      if (step === 'unload') return { pos: toWorld(4.4 - 0.9 * u, 3.3, 11.2 + 1.2 * u), look: toWorld(0.1, 2.1, 22.5), fov: 50 };
       // from the quay, off to the side the ship comes from (or goes to): the crowd at the end of the pier, the ship following
       const x = xAt(u), side = step === 'leave' ? 1 : -1;
       if (step === 'leave') return { pos: toWorld(8.6 - 1.2 * u, 4.3, 14.6), look: toWorld(0.45 * x - 0.4, 2.7 + 1.2 * u, 26), fov: 52 };

@@ -15,46 +15,46 @@ Faults that come back, to be fixed once for all scenes that share them:
 
 | Scene | Score | Main defect | After |
 |---|---|---|---|
-| ratcatcher:alley | 2.00 | from behind, tiny, in the wall; no rat, trap or tool | |
-| barber | 2.00 | the client hides the barber; no cutting | |
-| chimneysweep:house | 2.25 | black on black; no brush | |
-| engineer:site | 2.75 | back to us, plan hidden, nothing moves | |
-| mercenary:escort | 3.00 | stands by a parked cart | |
-| taxcollector:counting | 3.00 | hidden behind queue and bars, dark | |
-| carpenter:saw | 3.00 | no plank, no sawing, dark | |
-| woodcutter:fell | 3.20 | tree cut off at the right edge, axe falls short | |
-| bailiff:doorway | 3.25 | waves a stick at a blank wall | |
-| bellfounder | 3.25 | bell cut by the edge, hammer strikes air | |
-| butcher:stall | 3.25 | customer and hams hide the butcher | |
-| blacksmith:bellows | 3.25 | bellows not recognised, hands in the air | |
-| bailiff:drill | 3.50 | drills nobody | |
-| beggar:collapsed | 3.50 | tiny, cut at bottom left, still | |
-| engineer:trebuchet | 3.50 | no trebuchet can be read | |
-| innkeeper:inside | 3.50 | dark, tiny, still | |
-| philosopher | 3.50 | nothing tells the trade | |
-| toolsmith:bellows | 3.60 | as the blacksmith's | |
-| bishop:bless | 3.75 | an empty field | |
-| clockmaker | 3.75 | no clock | |
-| peasant:spade | 3.80 | bare pole swung overhead; no earth | |
-| priest:bless | 3.80 | an empty field | |
-| bard:square | 4.00 | a thin dark stick at the face | |
-| cobbler | 4.00 | hammer beside the last | |
-| executioner:grind | 4.00 | axe never on the wheel | |
-| farmer:scythe | 4.00 | blade out of the picture; no crop falls | |
-| judge:hearing | 4.00 | tiny at the back, heads in front | |
-| judge:verdict | 4.00 | no gavel seen, no strike | |
-| shepherd:pen | 4.00 | from behind, still | |
-| stablehand:stable | 4.20 | points at nothing | |
-| woodcutter:chop | 4.20 | axe a head above the log | |
-| bishop:shrine | 4.25 | arms at thin air | |
-| carpenter:bench | 4.25 | nothing under the hammer | |
-| tailor | 4.40 | cloth hides the hands, no needle | |
-| tanner | 4.40 | the beam through the legs, no scraper | |
-| fletcher:fletch | 4.50 | no arrow in the hands | |
+| ratcatcher:alley | 2.00 | from behind, tiny, in the wall; no rat, trap or tool | 5.00 |
+| barber | 2.00 | the client hides the barber; no cutting | 6.10 |
+| chimneysweep:house | 2.25 | black on black; no brush | 6.00 |
+| engineer:site | 2.75 | back to us, plan hidden, nothing moves | 6.60 |
+| mercenary:escort | 3.00 | stands by a parked cart | 6.10 |
+| taxcollector:counting | 3.00 | hidden behind queue and bars, dark | 5.00 |
+| carpenter:saw | 3.00 | no plank, no sawing, dark | 4.20 |
+| woodcutter:fell | 3.20 | tree cut off at the right edge, axe falls short | 6.80 |
+| bailiff:doorway | 3.25 | waves a stick at a blank wall | 6.00 |
+| bellfounder | 3.25 | bell cut by the edge, hammer strikes air | 7.10 |
+| butcher:stall | 3.25 | customer and hams hide the butcher | 4.40 |
+| blacksmith:bellows | 3.25 | bellows not recognised, hands in the air | 6.80 |
+| bailiff:drill | 3.50 | drills nobody | 6.60 |
+| beggar:collapsed | 3.50 | tiny, cut at bottom left, still | 5.50 |
+| engineer:trebuchet | 3.50 | no trebuchet can be read | 5.40 |
+| innkeeper:inside | 3.50 | dark, tiny, still | 6.00 |
+| philosopher | 3.50 | nothing tells the trade | 6.60 |
+| toolsmith:bellows | 3.60 | as the blacksmith's | 6.60 |
+| bishop:bless | 3.75 | an empty field | 7.00 |
+| clockmaker | 3.75 | no clock | 7.20 |
+| peasant:spade | 3.80 | bare pole swung overhead; no earth | 7.00 |
+| priest:bless | 3.80 | an empty field | 7.00 |
+| bard:square | 4.00 | a thin dark stick at the face | 6.50 |
+| cobbler | 4.00 | hammer beside the last | 5.90 |
+| executioner:grind | 4.00 | axe never on the wheel | 4.90 |
+| farmer:scythe | 4.00 | blade out of the picture; no crop falls | 6.60 |
+| judge:hearing | 4.00 | tiny at the back, heads in front | 5.20 |
+| judge:verdict | 4.00 | no gavel seen, no strike | 3.60 |
+| shepherd:pen | 4.00 | from behind, still | 6.60 |
+| stablehand:stable | 4.20 | points at nothing | 6.10 |
+| woodcutter:chop | 4.20 | axe a head above the log | 6.80 |
+| bishop:shrine | 4.25 | arms at thin air | 6.50 |
+| carpenter:bench | 4.25 | nothing under the hammer | 5.00 |
+| tailor | 4.40 | cloth hides the hands, no needle | 6.50 |
+| tanner | 4.40 | the beam through the legs, no scraper | 6.60 |
+| fletcher:fletch | 4.50 | no arrow in the hands | 6.60 |
 | guard:walls, knight:walls | 4.50 | behind the parapet, at the edge | |
-| jester:square | 4.50 | clubs behind the head | |
-| mercenary:dummy | 4.50 | brown on brown, sword not seen | |
-| sailor:haul | 4.60 | hauls a stick, not the rope | |
+| jester:square | 4.50 | clubs behind the head | 5.90 |
+| mercenary:dummy | 4.50 | brown on brown, sword not seen | 5.80 |
+| sailor:haul | 4.60 | hauls a stick, not the rope | 6.80 |
 | blacksmith:anvil, brewer:inside, bishop:preach, cavalier:walls | 4.75 | see the shared faults | |
 | guard:shoot, guard:wallnight, judge:library, physician:booth, stablehand:lunge | 4.80 | target is a passer-by; parapet; reads as a librarian; crowded; tiny | |
 | bard:inn, beggar:hat, brewer:barrel, explorer:lookout, explorer:mule, farmer:wheat, fletcher:shoot, innkeeper:barrel, mercenary:grind, merchant:stall, priest:shrine, warrior:walls | 5.00 | little happens, or small | |
@@ -110,3 +110,24 @@ sheets showed the wrong place and are to be judged again).
 | pardon 5.30, news 5.40, royal:feast 5.40, explore 5.50, banditcamp:camp 5.60, vote:announce 5.60, riddle:announce 5.70, crusade:quest 5.75, decree 5.80 | | | |
 | 6.00 to 6.90: football:announce, payday, race:announce, ambush (both), pies:announce, ship:arrive, guild:announce, crusade:announce, crusade:home, christmas, smugglers (both), joust:announce, traders, passing, martinmas, flood:rise, bell:raise, bigfish:roast, joust:results, royal:arrive, brawl, windmill, newyear, oath, lesson | | | |
 | 7.00 and more: rebel, dayinlife, football:match, quarrel, halloween, island, pies:contest, merchants:camp, tourney:final, royal:leave, guild:contest, pig, escape, dream | | | |
+
+## Second round (2026-12-24), scenes that were not in the first worklist
+
+The 39 reworked work scenes went from 3.65 to 6.07 on average. The others, with the critic's score, weakest to be reworked first:
+
+fletcher:shoot 3.90; guard:shoot 3.90; miner:adit 4.40; prisoner:cell 4.60; brewer:inside 4.80; stablehand:lunge 4.80; farmer:wheat 4.90;
+hunter:boar 5.00; beggar:wall 5.20; executioner:chop 5.20; hunter:stag 5.40; taxcollector:rounds 5.40; explorer:mule 5.50; cook:stall 5.60;
+falconer:meadow 5.60; peasant:laundry 5.60; teacher 5.60; fisherman:rod 5.80; merchant:stall 5.80; scholar:desk 5.80; bard:inn 5.90;
+guard:change 5.90; innkeeper:delivery 5.90; physician:booth 5.90; stonemason:block 5.90; apothecary:shop 6.00; baker:oven 6.00;
+explorer:lookout 6.00; guard:night 6.00; guard:wall2change 6.00; judge:library 6.00; librarian:library 6.00; miner:gallery 6.00;
+scholar:lecture 6.00; brewer:stir 6.10; beekeeper:apiary 6.20; beekeeper:smoke 6.20; bishop:preach 6.20; brewer:barrel 6.20;
+brewer:delivery 6.20; cavalier:walls 6.20; farmer:fields 6.20; guard:dungeon 6.20; miller:quern 6.20; potter 6.20; baker:knead 6.30;
+blacksmith:anvil 6.30; farmer:sow 6.30; guard:dummy 6.40; guard:wall2 6.40; sailor:coil 6.40; beggar:hat 6.50; brewer:tavern 6.50;
+cook:cauldron 6.50; fisherman:boat 6.50; fisherman:net 6.50; knight:walls 6.50; peasant:sow 6.50; physicist:ramp 6.50; priest:preach 6.50;
+shepherd:pasture 6.50; stonemason:stack 6.50; warrior:walls 6.50; weirdo 6.50; carpenter:cart 6.60; cooper 6.60; farmer:hoe 6.60;
+guard:sparring 6.60; guard:wall2night 6.60; guard:wallnight 6.60; guard:walls 6.60; innkeeper:barrel 6.60; judge:study 6.60; miller:sacks
+6.60; physician:remedies 6.60; priest:shrine 6.60; toolsmith:anvil 6.60; woodcutter:cart 6.60; adviser 6.70; astronomer 6.70;
+blacksmith:quench 6.70; crier:stand 6.70; innkeeper:tavern 6.70; jester:kids 6.70; miner:windlass 6.70; toolsmith:quench 6.70;
+beekeeper:honey 6.80; beekeeper:swarm 6.80; crier:proclaim 6.80; diplomat:treaty 6.80; knight:dummy 6.80; merchant:cart 6.80;
+physician:herbs 6.80; sweeper:street 6.80; warrior:dummy 6.80; cavalier:sparring 6.90; knight:sparring 6.90; miner:face 6.90;
+sweeper:square 6.90; warrior:sparring 6.90; cavalier:dummy 7.00; explorer:chart 7.00; mercenary:grind 7.00; messenger:letter 7.10;

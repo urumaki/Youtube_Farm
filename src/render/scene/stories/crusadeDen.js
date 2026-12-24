@@ -164,7 +164,9 @@ function den(args, { chiefAsleep = true, night = 1 } = {}) {
   for (const s of [-1, 1]) for (let x = -CAGE.w / 2; x <= CAGE.w / 2 + 0.01; x += 0.36) mesh(cylGeo(0.035, 0.04, CAGE.h, 6), M.woodDark, cage, x, CAGE.h / 2, s * CAGE.d / 2);
   for (const s of [-1, 1]) for (let z = -CAGE.d / 2 + 0.36; z < CAGE.d / 2 - 0.1; z += 0.36) mesh(cylGeo(0.035, 0.04, CAGE.h, 6), M.woodDark, cage, s * CAGE.w / 2, CAGE.h / 2, z);
   for (const y of [0.12, CAGE.h]) { for (const s of [-1, 1]) { mesh(boxGeo(CAGE.w + 0.15, 0.1, 0.1), M.wood, cage, 0, y, s * CAGE.d / 2); mesh(boxGeo(0.1, 0.1, CAGE.d + 0.15), M.wood, cage, s * CAGE.w / 2, y, 0); } }
-  mesh(boxGeo(0.2, 0.26, 0.12), M.iron, cage, -0.18, 1.05, CAGE.d / 2 + 0.07); // the lock
+  // the lock: a brass padlock with its hoop and keyhole on an iron band (the critic, 2026-12-24: it was a black box in the air)
+  mesh(boxGeo(0.62, 0.09, 0.05), M.iron, cage, -0.18, 1.2, CAGE.d / 2 + 0.05); mesh(new THREE.TorusGeometry(0.065, 0.018, 8, 18, Math.PI), M.iron, cage, -0.18, 1.12, CAGE.d / 2 + 0.11);
+  mesh(cylGeo(0.12, 0.12, 0.07, 20).rotateX(Math.PI / 2), M.gold, cage, -0.18, 1.02, CAGE.d / 2 + 0.11); mesh(cylGeo(0.024, 0.024, 0.08, 10).rotateX(Math.PI / 2), M.iron, cage, -0.18, 1.04, CAGE.d / 2 + 0.115); mesh(boxGeo(0.022, 0.08, 0.08), M.iron, cage, -0.18, 1.0, CAGE.d / 2 + 0.115);
   const co = company(M, story, { banner: false });
   for (const P of co.all) { g.add(P.root); if (P.shield) P.shield.visible = false; }
   const bs = Array.from({ length: 7 }, () => { const P = bandit(M); g.add(P.root); return P; });
