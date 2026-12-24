@@ -16,7 +16,9 @@ import { FLOOR_H } from '../houseKit.js';
 import { BANDIT } from '../outfits.js';
 import { toolGeo } from '../work.js';
 import { boxGeo, cylGeo } from '../kit.js';
-import { person, stride, torch, flicker, flameMaterial, castTag, ease, clamp01, castPerson } from './common.js';
+import { reach } from './masterpiece.js';
+import { softCloud } from './soft.js';
+import { person, legPose, stride, torch, flicker, flameMaterial, castTag, ease, clamp01, castPerson } from './common.js';
 import { houseStage, buildFire, buildRebuild } from './house.js';
 import { buildProclaim } from './proclaim.js';
 import { stepKey } from '../../../sim/stories.js';
@@ -885,201 +887,144 @@ function clearing(F, M, seed, C, lanes) {
   return g;
 }
 
+const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a)), TAU = Math.PI * 2;
+const hands = (P, r, l) => { P.root.updateWorldMatrix(true, true); if (r) reach(P, 'r', r); if (l) reach(P, 'l', l); };
+/** The hat tilted where it sits on the head (its own origin is far below). */
+const tilt = (P, x, z) => { const h = P.hat; h.userData.p0 ??= h.position.clone(); h.rotation.set(x, 0, z); h.position.copy(h.userData.p0).add(V(0, 1.2, 0)).sub(V(0, 1.2, 0).applyEuler(h.rotation)); };
+const HIT = 0.3, CUT = 0.55, LAPS = 3; // the runner meets the tree; the second picture; the turns of the rope
+
 /**
- * 5-12 s: the bandits' camp in a clearing deep in the woods; five named guards charge, two of them shoot arrows at the
- * ground behind the bandits as they run off (nobody hurt), the missing villager is untied.
+ * 0-7 s: the bandits' camp in a clearing deep in the woods, two pictures (made again on 2026-12-24: the critic saw tiny people far off).
+ * Two named guards run after the one with the sack (the chief on the second raid), who looks back over his shoulder and runs into a tree;
+ * the others chase the rest away. Then: the chief is tied to the tree, and the guard who runs round it with the rope ties his mate to it
+ * too; on the first raid it is the missing villager who is tied there, and is cut free.
  */
 function chaseShot({ story, w, state, M, seed, yFn, nature }) {
-  const F = gateFrame(w, story, yFn);
-  const { group } = F;
-  const obs = obstacles(F, state, nature, 420, -560);
-  const site = campSite(F, w, obs, nature);
-  const C = new THREE.Vector3(site?.x ?? 0, 0, site?.z ?? WOODS + 2);
-  const lanes = site?.lanes ?? clearLanes(obs, C.z - 40, C.z - 1, 9, 1.1, 0.8, C.x);
+  const F = gateFrame(w, story, yFn), { group } = F, obs = obstacles(F, state, nature, 420, -560), site = campSite(F, w, obs, nature);
+  const C = V(site?.x ?? 0, 0, site?.z ?? WOODS + 2), lanes = site?.lanes ?? clearLanes(obs, C.z - 40, C.z - 1, 9, 1.1, 0.8, C.x);
   group.add(site ? clearing(F, M, seed, C, lanes) : treeLine(F, M, seed, WOODS - 4, lanes));
   const add = (geo, mat, x, z, dy = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, F.ground(x, z) + dy, z); m.castShadow = true; group.add(m); return m; };
-  const canvas = new THREE.MeshStandardMaterial({ color: '#5a4a3a', roughness: 0.95 });
-  add(new THREE.ConeGeometry(2.2, 2.6, 4).translate(0, 1.3, 0), canvas, C.x - 6, C.z - 3);
-  add(new THREE.ConeGeometry(2.0, 2.4, 4).translate(0, 1.2, 0), canvas, C.x + 6.5, C.z - 4);
+  const canvas = new THREE.MeshStandardMaterial({ color: '#7a6248', roughness: 0.95 });
+  add(new THREE.ConeGeometry(2.2, 2.6, 4).translate(0, 1.3, 0), canvas, C.x - 5, C.z - 3); add(new THREE.ConeGeometry(2.0, 2.4, 4).translate(0, 1.2, 0), canvas, C.x + 6.5, C.z - 4);
   add(cylGeo(0.7, 0.8, 0.15, 10), M.stoneDark, C.x + 2.5, C.z + 2, 0.07);
   const fire = add(new THREE.ConeGeometry(0.45, 1.0, 8).translate(0, 0.5, 0), flameMaterial('#ff8a2a'), C.x + 2.5, C.z + 2, 0.1);
-  add(cylGeo(0.12, 0.14, 2.2, 6).translate(0, 1.1, 0), M.woodDark, C.x, C.z); // the post the captive is tied to
-  // (owner 2026-12-21, the second raid, `story.trap`: nobody was taken; the chief gives up by the heap of what he stole, and is tied)
-  if (story.trap) lootHeap(F, M, C.x - 2.6, C.z + 0.4);
-  const captive = story.trap ? chief(M, false) : castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing);
-  put(F, captive, C.x, C.z + 0.45, 0, 1);
-  group.add(captive.root);
-  const rope = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 6, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b59a62', roughness: 0.9 }));
-  rope.position.set(C.x, F.ground(C.x, C.z) + 1.0, C.z + 0.2);
-  group.add(rope);
-  // the bandits: each runs straight off down a lane clear of the trees
-  const crew = Array.from({ length: 10 }, (_, i) => {
-    const P = bandit(M, i, i % 3 === 0 ? 'sack' : 'club');
-    const r = (q) => rand01(seed, 'raidcamp', i, q);
-    P.x = lanes.length ? lanes[(i * 3) % lanes.length] : C.x + (r(0) - 0.5) * 18;
-    P.z = C.z - 1.5 - r(1) * 5; P.lag = r(2) * 0.08;
-    group.add(P.root);
-    return P;
-  });
-  const flee = (P, u) => { const k = clamp01((u - 0.22 - P.lag) / 0.5); return { k, z: P.z - 34 * k }; };
-  // the five named guards: the first runs to the captive, two charge with spears, two stop and shoot
-  const ARCHERS = new Set([3, 4]);
-  const guards = Array.from({ length: 5 }, (_, i) => {
-    const c = story.guards?.[i] || null;
-    const P = ARCHERS.has(i) ? castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c) : guardRig(M, c, i === 0);
-    if (ARCHERS.has(i)) P.l.hand.add(bowGeo(M));
-    P.c = c;
-    P.x = C.x + [0.6, -2.2, 2.6, -4.4, 4.8][i];
-    group.add(P.root);
-    return P;
-  });
-  // the arrows: loosed at set times (fractions of the shot) at the ground just behind a running bandit
-  const FLY = 0.5, shots = [];
-  for (const i of ARCHERS) for (let j = 0; j < 3; j++) {
-    const a = arrowGeo(M);
-    a.visible = false;
-    group.add(a);
-    shots.push({ a, guard: guards[i], at: 0.34 + j * 0.1 + (i === 4 ? 0.05 : 0), target: crew[(i * 3 + j * 4) % crew.length] });
-  }
-  nightLights(group, 0.5);
-  const labels = [...guards.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) })), ...(story.missing ? [{ P: captive, ...castTag(story.missing, 'Free!') }] : [])];
-  const tmp = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3(), fwd = new THREE.Vector3(0, 0, 1);
-  const FREE = 0.6;
+  lootHeap(F, M, C.x + 0.2, C.z + 3.5);
+  // the tree (a broad trunk, the leaves high up)
+  const X = C.x - 3, Z = C.z + 15, g0 = F.ground(X, Z), bark = new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }), leaf = new THREE.MeshStandardMaterial({ color: '#2f5a30', roughness: 0.95 }), tree = new THREE.Group();
+  tree.position.set(X, g0, Z); group.add(tree);
+  const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; tree.add(m); return m; };
+  part(cylGeo(0.25, 0.34, 4.6, 16), bark, 0, 2.2, 0); for (let i = 0; i < 5; i++) part(cylGeo(0.05, 0.13, 0.6, 8).translate(0, 0.45, 0).rotateZ(1.25), bark, 0, 0.08, 0).rotation.y = i * 1.26;
+  for (let i = 0; i < 9; i++) part(new THREE.IcosahedronGeometry(0.9 + 0.35 * rand01(seed, 'rtree', i), 2), leaf, Math.cos(i * 2.4) * (i ? 1.2 : 0), 4.4 + 1.6 * rand01(seed, 'rtree', i, 1), Math.sin(i * 2.4) * (i ? 1.2 : 0));
+  // the one with the sack
+  const R = story.trap ? chief(M, false) : person(M, BANDIT), sack = toolGeo('sack', M); sack.scale.setScalar(1.3); group.add(R.root); group.add(sack);
+  const coins = Array.from({ length: 46 }, (_, i) => { const m = new THREE.Mesh(cylGeo(0.055, 0.055, 0.016, 12), M.gold); m.castShadow = true; group.add(m); const r = (q) => rand01(seed, 'rcoin', i, q); return { m, a: r(0) * TAU, d: 0.5 + 1.7 * r(1), h: 0.7 + 1.0 * r(2), s: 0.55 + 0.3 * r(3) }; });
+  const crew = Array.from({ length: 9 }, (_, i) => { const P = bandit(M, i, i % 3 === 0 ? 'sack' : 'club'), r = (q) => rand01(seed, 'raidcamp', i, q); P.x = lanes.length ? lanes[(i * 3) % lanes.length] : C.x + (r(0) - 0.5) * 18; P.z = C.z - 1.5 - r(1) * 5; P.lag = r(2) * 0.08; group.add(P.root); return P; });
+  const guards = Array.from({ length: 5 }, (_, i) => { const c = story.guards?.[i] || null, P = guardRig(M, c, i > 2); P.c = c; group.add(P.root); return P; }), [G0, G1] = guards;
+  const captive = story.trap ? null : castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing); if (captive) group.add(captive.root);
+  // the rope: round and round the tree, a piece at a time
+  const hemp = new THREE.MeshStandardMaterial({ color: '#d0b478', roughness: 0.9 }), SEG = 30, RR = captive ? 1.02 : 1.1, coil = Array.from({ length: SEG * LAPS }, (_, i) => { const a = (i / SEG) * TAU, m = part(cylGeo(0.035, 0.035, (RR * TAU) / SEG + 0.03, 7).rotateX(Math.PI / 2), hemp, Math.cos(a) * RR, 0.62 + 0.17 * (i / SEG), Math.sin(a) * RR); m.rotation.y = -a; return m; });
+  const tight = new THREE.Mesh(cylGeo(0.03, 0.03, 1, 7), hemp), up = V(0, 1, 0), v = V(0, 0, 0), q = V(0, 0, 0); group.add(tight);
+  nightLights(group, 0.6); const sun = new THREE.PointLight('#fff0d4', 0, 16, 1.3); sun.position.set(X - 2.5, g0 + 3.6, Z + 3.5); group.add(sun);
+  const labels = [...guards.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) })), ...(story.missing && captive ? [{ P: captive, ...castTag(story.missing, 'Free!') }] : [])];
+  const at = (P, x, z, dx, dz, dy = 0) => put(F, P, X + x, Z + z, dx, dz, dy);
   return {
-    group,
-    labels,
-    banner: story.trap ? 'Hands up!' : 'The rescue',
-    phase: MORNING + 0.05,
-    focus: F.toWorld(C.x, F.ground(C.x, C.z) + 1.5, C.z),
-    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => shots.map((s) => [t0 + s.at * (t1 - t0) + FLY, 'chop']) },
+    group, labels, banner: story.trap ? 'Hands up!' : 'The rescue', phase: MORNING + 0.05, focus: F.toWorld(X, g0 + 1.5, Z),
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + HIT * (t1 - t0), 'crash'], [t0 + HIT * (t1 - t0) + 0.15, 'coins']] },
     cam(u) {
-      // (the camp is far out, on its own ground: heights from the ground there, not the gate's)
-      const x = C.x + 5.5 - 2.5 * u, z = C.z + 16.5 - 7.5 * ease(u), g = Math.max(F.ground(x, z), F.ground(C.x, C.z));
-      return { pos: F.toWorld(x, g + 3.0, z), look: F.toWorld(C.x, F.ground(C.x, C.z) + 1.4, C.z + 1) };
+      if (u < CUT) return { pos: F.toWorld(X - 3.7 + 0.5 * u, g0 + 2.0, Z + 3.7 - 0.5 * u), look: F.toWorld(X + 0.1, g0 + 1.25, Z - 1.6 + 1.0 * ease(span(u, 0.1, HIT + 0.1))), fov: 54 };
+      const k = ease(span(u, CUT, 1)); return { pos: F.toWorld(X - 3.4 + 0.3 * k, g0 + 1.9, Z + 3.6 - 0.3 * k), look: F.toWorld(X - 0.15, g0 + 1.15, Z + 0.1), fov: 52 };
     },
     update(t, t0, t1) {
-      group.visible = t >= t0 && t <= t1;
+      group.visible = t >= t0 && t <= t1; sun.intensity = group.visible ? 26 : 0;
       if (!group.visible) return;
-      const u = (t - t0) / (t1 - t0);
-      flicker(fire, t, 0);
-      guards.forEach((P, i) => {
-        const archer = ARCHERS.has(i);
-        const k = clamp01(u / (archer ? 0.3 : 0.5));
-        const z = archer ? C.z + 34 - 18 * ease(k) : C.z + 34 - 34 * ease(k) + (i === 0 ? 0 : 1.2 + (i % 2) * 0.8);
-        const x = i === 0 ? C.x + 0.9 * k : P.x;
-        put(F, P, x, z, 0, -1);
-        stride(P, z * 3 + i, k < 1 ? 0.9 : 0, { arms: false });
-        const cheer = u > FREE + 0.08 && !(archer && u < 0.72);
-        if (archer && !cheer && k >= 1) {
-          // bow arm out toward the woods, the string drawn back before each arrow
-          const next = shots.find((s) => s.guard === P && s.at > u - 0.02);
-          const draw = next ? clamp01(1 - (next.at - u) * 12) : 0;
-          P.l.g.rotation.set(-1.5, 0, 0.05);
-          P.r.g.rotation.set(-1.5 + 0.2 * draw, 0, -0.3 - 0.4 * draw);
-          return;
-        }
-        P.r.g.rotation.x = cheer ? -2.8 + 0.2 * Math.sin(t * 9 + i) : k < 1 ? -1.4 : -0.9;
-        P.l.g.rotation.x = cheer ? -2.5 : 0.4 * Math.sin(z * 3);
+      const u = (t - t0) / (t1 - t0), sec = t - t0; flicker(fire, t, 0);
+      for (const P of [R, ...guards, captive].filter(Boolean)) { P.body.rotation.set(0, 0, 0); if (P.hat) tilt(P, 0, 0); for (const j of [0, 1]) legPose(P, j, 0, 0); }
+      // the runner: looks back, meets the tree, turns on his heels and slides down it
+      const k = span(u, 0, HIT), way = V(2.4, 0, -8.6), n = way.clone().normalize(), down = ease(span(u, HIT + 0.02, HIT + 0.09)), after = (u - HIT) * (t1 - t0);
+      if (u < HIT) { const p = way.clone().multiplyScalar(1 - k); at(R, p.x + 0.05, p.z - 0.62, -n.x, -n.z); stride(R, sec * 15, 0.95, { arms: true }); R.body.rotation.set(0.2, k > 0.45 ? 0.9 * Math.sin(Math.min(1, (k - 0.45) * 5) * Math.PI / 2) : 0, 0); hands(R, V(0.22, 1.62, -0.05), null); v.set(0.1, 1.15, -0.55).applyAxisAngle(up, R.root.rotation.y).add(R.root.position); sack.position.copy(v); }
+      else { at(R, lerp(0.02, -0.76, down), lerp(-0.62, 0.12, down), -1, lerp(-1.6, 0.55, down), -0.44 * down); for (const j of [0, 1]) legPose(R, j, -1.45 * down + (u > CUT ? 0.12 * Math.sin(t * 13 + j * 2) : 0), 0.35 * down); R.body.rotation.set(0.08 * Math.sin(t * 5) * down, 0, 0.14 * Math.sin(t * 6.2) * down); tilt(R, 0.3 * down, 0.3 * down);
+        if (u > 0.45 && u < CUT + 0.08) hands(R, V(0.4, 1.95, 0.2), V(-0.4, 1.95, 0.2)); else if (u >= CUT) hands(R, V(0.32, 0.85, 0.2), V(-0.32, 0.85, 0.2)); else hands(R, V(0.14, 1.75, 0.15), V(-0.3, 0.8, 0.3));
+        const f = Math.min(1, after / 0.4); sack.position.set(X - 0.3 - 0.9 * f, g0 + 1.2 * (1 - f * f) + 0.24, Z - 0.9 - 0.6 * f); sack.rotation.z = 1.3 * f; }
+      for (const c of coins) { const w = after / c.s; c.m.visible = w > 0; const f = Math.min(1, w), x = X - 0.5 + Math.cos(c.a) * c.d * f, z = Z - 0.6 + Math.sin(c.a) * c.d * f; c.m.position.set(x, F.ground(x, z) + 0.03 + 4 * c.h * f * (1 - f) + 1.1 * (1 - f), z); c.m.rotation.set(f < 1 ? t * 17 + c.a : 0, 0, f < 1 ? t * 11 : 0); }
+      // the two after him: spears level, one on each side of him
+      [[G0, -1.5, -1.55, 3.2], [G1, -2.9, -0.55, 4.8]].forEach(([P, x, z, behind], i) => {
+        const g = span(u, 0, 0.42 + 0.03 * i), e = g < 0.8 ? g : 0.8 + 0.2 * ease((g - 0.8) / 0.2), sx = way.x + n.x * behind, sz = way.z + n.z * behind, px = lerp(sx, x, e), pz = lerp(sz, z, e); at(P, px, pz, g < 1 ? x - sx : -0.8 - x, g < 1 ? z - sz : 0.1 - z);
+        if (g < 1) stride(P, sec * 14 + i, 0.9, { arms: true }); hands(P, V(0.2, g < 1 ? 1.25 : 1.05, 0.5), g < 1 ? null : V(-0.05, 1.0, 0.62)); if (g >= 1) P.body.rotation.x = 0.12 + 0.08 * Math.sin(t * 9 + i);
       });
-      crew.forEach((P, i) => {
-        // they jump up when the guards come and run off into the trees
-        const { k, z } = flee(P, u);
-        put(F, P, P.x, z, 0, k > 0 ? -1 : 1);
-        stride(P, z * 3 + i, k > 0 ? 0.95 : 0, { arms: false });
-        P.r.g.rotation.x = k > 0 ? -2.7 : -0.5;
-        P.l.g.rotation.x = k > 0 ? -2.5 : -0.3;
-        P.root.visible = k < 0.98;
-      });
-      for (const s of shots) {
-        const k = ((u - s.at) * (t1 - t0)) / FLY;
-        s.a.visible = k >= 0;
-        if (!s.a.visible) continue;
-        const g = s.guard.root.position;
-        from.set(g.x, g.y + 1.5, g.z - 0.5);
-        // where it lands: the ground 1.5 m behind where its bandit is when it comes down
-        const { z } = flee(s.target, s.at + FLY / (t1 - t0));
-        to.set(s.target.x, 0, z + 1.5);
-        to.y = F.ground(to.x, to.z) + 0.35;
-        const kk = Math.min(1, k);
-        s.a.position.lerpVectors(from, to, kk);
-        s.a.position.y += Math.sin(Math.PI * kk) * 2.5;
-        s.a.quaternion.setFromUnitVectors(fwd, tmp.copy(to).sub(from).normalize());
+      // the other three after the rest of them
+      guards.slice(2).forEach((P, i) => { const z = C.z + 9 - 2.2 * i - 13 * span(u, 0, 0.6), x = C.x + [1.2, 4.2, -1.8][i]; put(F, P, x, z, 0, -1); stride(P, z * 2.6 + i, 0.9, { arms: false }); hands(P, V(0.3, 1.95, 0.2), V(-0.3, 1.8 + 0.1 * Math.sin(t * 9), 0.25)); });
+      crew.forEach((P, i) => { const f = span(u, 0.03 + P.lag, 0.55 + P.lag), z = P.z - 34 * f; put(F, P, P.x, z, 0, f > 0 ? -1 : 1); stride(P, z * 3 + i, f > 0 ? 0.95 : 0, { arms: false }); P.r.g.rotation.x = f > 0 ? -2.7 : -0.5; P.l.g.rotation.x = f > 0 ? -2.5 : -0.3; P.root.visible = f < 0.98; });
+      let shown = 0; tight.visible = false;
+      if (captive) { // tied to the other side of the tree; laughs at the bang; the rope is cut, and up he jumps
+        const cut = span(u, 0.68, 0.71), go = ease(span(u, 0.72, 0.8)), hop = go * Math.abs(Math.sin(t * 7.5)); shown = cut > 0 ? 0 : SEG * LAPS; at(captive, lerp(-0.12, -0.35, go), lerp(0.72, 1.3, go), lerp(-0.25, -0.8, go), 1, 0.28 * hop);
+        if (!cut) { hands(captive, V(0.24, 0.88, 0.2), V(-0.24, 0.88, 0.2)); captive.body.rotation.z = after > 0 ? 0.1 * Math.sin(t * 15) : 0.06 * Math.sin(t * 5); } else { const w = 0.12 * Math.sin(t * 12); hands(captive, V(0.42, 1.95 + w, 0.1), V(-0.42, 1.95 - w, 0.1)); for (const j of [0, 1]) legPose(captive, j, -0.5 * hop, 0.9 * hop); }
+        if (u > CUT) { const w = span(u, CUT, 0.62); at(G1, lerp(-2.9, 1.25, w > 0 ? 1 : 0), 1.55, -1.1, -0.75); const saw = u < 0.7 ? Math.sin(t * 22) : 0; if (u < 0.74) hands(G1, V(0.05, 1.02, 0.55 + 0.1 * saw), V(-0.2, 1.05, 0.5)); else { hands(G1, V(0.4, 1.9 + 0.1 * Math.sin(t * 10), 0.1), V(-0.4, 1.8, 0.15)); } }
+      } else if (u > CUT) { // round the tree with the rope; the third turn catches the mate as well
+        const e = span(u, CUT + 0.02, 0.86), A0 = Math.atan2(-1.35, -1.3), turn = e * LAPS * TAU, a = A0 + turn, r = 1.85, caught = ease(span(e, 0.6, 0.72)); shown = Math.max(0, (turn / TAU) * SEG);
+        at(G0, Math.cos(a) * r, Math.sin(a) * r, e < 1 ? -Math.sin(a) : 1.3, e < 1 ? Math.cos(a) : 1.6); if (e < 1) stride(G0, sec * 15, 0.85, { arms: true }); if (e < 1) hands(G0, V(0.05, 1.05, 0.35), V(-0.25, 1.05, 0.4)); else { G0.body.rotation.y = 0.5; hands(G0, V(0.12, 1.72, 0.22), V(-0.36, 1.0, 0.15)); } // a hand to his head: oh
+        at(G1, lerp(0.95, 0.42, caught), lerp(1.35, 0.62, caught), -0.35, 1); if (!caught) { hands(G1, V(0.2, 1.45, 0.62), V(-0.13, 0.98, 0.34)); G1.body.rotation.x = 0.14 * Math.abs(Math.sin(t * 9)); } else { hands(G1, V(0.26, 0.86, 0.12), V(-0.26, 0.86, 0.12)); G1.body.rotation.z = 0.16 * Math.sin(t * 14) * caught; G1.body.rotation.y = 0.25 * Math.sin(t * 9); for (const j of [0, 1]) legPose(G1, j, 0.35 * Math.sin(t * 14 + j * Math.PI), 0.4 * Math.max(0, Math.sin(t * 14 + j * Math.PI))); }
+        if (e < 1) { G0.root.updateWorldMatrix(true, true); const i = Math.min(coil.length - 1, Math.floor(shown)), from = coil[i].position.clone().add(tree.position), to = G0.root.position.clone().add(V(0, 1.05, 0)); q.subVectors(to, from); tight.scale.y = q.length(); tight.position.lerpVectors(from, to, 0.5); tight.quaternion.setFromUnitVectors(up, q.normalize()); tight.visible = true; }
       }
-      const free = u > FREE;
-      rope.visible = story.trap ? u > FREE + 0.16 : !free;
-      captive.r.g.rotation.x = free ? -2.8 + 0.2 * Math.sin(t * 8) : 0.3;
-      captive.l.g.rotation.x = free ? -2.6 : 0.3;
-      captive.r.g.rotation.z = free ? 0 : 0.4;
-      captive.l.g.rotation.z = free ? 0 : -0.4;
-      captive.root.position.y = F.ground(C.x, C.z + 0.45) + (free ? 0.05 * Math.abs(Math.sin(t * 7)) : 0);
-      for (const lb of labels) lb.pos.copy(tmp.copy(lb.P.root.position).setY(lb.P.root.position.y + 2.3)).applyMatrix4(group.matrix);
+      coil.forEach((m, i) => { m.visible = i < shown; });
+      for (const lb of labels) lb.pos.copy(v.copy(lb.P.root.position).setY(lb.P.root.position.y + 2.3)).applyMatrix4(group.matrix);
     },
   };
 }
 
-/** 12-19 s: through the gate the guards bring the freed villager home; named villagers line the street and cheer. */
+/**
+ * 12-19 s: through the gate and up the street, the camera backing away before them. The chief walks in front, tied, large in the picture,
+ * and the villagers throw cabbages; on the first raid two guards carry the freed villager on their shoulders under a rain of petals.
+ */
 function returnShot({ story, w, M, seed, yFn }) {
-  const F = gateFrame(w, story, yFn);
-  const { group } = F;
-  const gate = doors(M);
-  gate.set(1, 0, 0);
-  group.add(gate.group);
-  const walkers = [...(story.guards || []).slice(0, 5)];
-  const party = Array.from({ length: Math.max(5, walkers.length) + 1 }, (_, i) => {
-    const freed = i === 0;
-    const c = freed ? story.missing : walkers[i - 1] || null;
-    const P = freed ? (story.trap ? chief(M, false) : castPerson(M, c ? JOBS[c.job]?.color || '#8a6d4f' : '#8a6d4f', c)) : guardRig(M, c);
-    if (story.trap && !freed && i % 2) { const k = new THREE.Mesh(boxGeo(0.62, 0.4, 0.42).translate(0, -0.1, 0.32), M.woodDark); k.castShadow = true; P.l.hand.add(k); } // the stolen chests come home
-    P.c = c; P.freed = freed;
-    P.x = freed ? 0 : [-1.6, 1.6, -2.4, 2.4, 0][(i - 1) % 5];
-    P.dz = freed ? 0 : [-0.8, -0.8, -2.4, -2.4, -3.4][(i - 1) % 5];
-    group.add(P.root);
-    return P;
+  const F = gateFrame(w, story, yFn), { group } = F, gate = doors(M);
+  gate.set(1, 0, 0); group.add(gate.group);
+  const star = story.trap ? chief(M, false) : castPerson(M, story.missing ? JOBS[story.missing.job]?.color || '#8a6d4f' : '#8a6d4f', story.missing); group.add(star.root);
+  const guards = Array.from({ length: 5 }, (_, i) => {
+    const c = story.guards?.[i] || null, carries = story.trap ? i > 1 : i < 2, P = carries ? castPerson(M, c ? JOBS[c.job]?.color || GUARD : GUARD, c) : guardRig(M, c); P.c = c;
+    if (story.trap && carries) { const g = new THREE.Group(); g.position.set(0, 0.42, 0.5); P.body.add(g); for (const [geo, mat, y] of [[boxGeo(0.7, 0.4, 0.42), M.woodDark, 0], [boxGeo(0.72, 0.06, 0.44), M.gold, 0.06], [boxGeo(0.6, 0.1, 0.34), M.gold, 0.22]]) { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; g.add(m); } } // the stolen chests come home
+    group.add(P.root); return P;
   });
-  const crowd = Array.from({ length: Math.max(12, (story.crowd || []).length + 4) }, (_, i) => {
-    const c = story.crowd?.[i] || null;
-    const P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6], c);
-    P.c = c;
-    const side = i % 2 ? 1 : -1;
-    P.x = side * (4.6 + (Math.floor(i / 2) % 2) * 0.9);
-    P.z = 7 + Math.floor(i / 2) * 1.6;
-    put(F, P, P.x, P.z, -side, 0);
-    P.ph = rand01(seed, 'raidclap', i) * 6;
-    group.add(P.root);
-    return P;
-  });
-  nightLights(group, 0.4);
-  const labels = [...party.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c, P.freed ? 'Home again' : undefined) })), ...crowd.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) }))];
-  const tmp = new THREE.Vector3();
+  const SPOT = story.trap ? [[-0.8, -1.0], [0.8, -1.0], [-0.85, -2.6], [0.85, -2.6], [0, -3.8]] : [[0.4, 0], [-0.4, 0], [-1.0, -1.4], [1.0, -1.4], [0, -2.4]];
+  const crowd = Array.from({ length: Math.max(16, (story.crowd || []).length + 4) }, (_, i) => { const c = story.crowd?.[i] || null, P = castPerson(M, c ? JOBS[c.job]?.color || FOLK[i % 6] : FOLK[i % 6], c), side = i % 2 ? 1 : -1; P.c = c; P.x = side * (2.15 + (Math.floor(i / 2) % 2) * 0.7); P.z = 3.4 + Math.floor(i / 2) * 1.25; put(F, P, P.x, P.z, -side, 0); P.ph = rand01(seed, 'raidclap', i) * 6; group.add(P.root); return P; });
+  const rope = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.035, 8, 22).rotateX(Math.PI / 2).scale(1, 1, 0.9), new THREE.MeshStandardMaterial({ color: '#d0b478', roughness: 0.9 })), ropes = [0.28, 0.39, 0.5].map((y) => { const m = rope.clone(); m.position.y = y; star.body.add(m); m.visible = !!story.trap; return m; });
+  // cabbages: when each lands on him, from which side (the last one stays on his hat)
+  const green = new THREE.MeshStandardMaterial({ color: '#86b04a', roughness: 0.8 }), dark = new THREE.MeshStandardMaterial({ color: '#4f7d34', roughness: 0.85 }), HITS = story.trap ? [[0.24, 1], [0.45, -1], [0.62, 1], [0.8, -1]] : [], heads = HITS.map(() => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), i % 2 ? green : dark); m.position.set(0.035 * Math.cos(i * 1.9), 0.02 * (i % 3), 0.035 * Math.sin(i * 1.9)); m.scale.setScalar(0.9 + 0.04 * i); m.castShadow = true; g.add(m); } group.add(g); return g; });
+  const petals = story.trap ? null : softCloud(group, 90, '#f2a7b8', 0.95), v = V(0, 0, 0);
+  nightLights(group, 0.45); const sun = new THREE.PointLight('#ffeccc', 0, 16, 1.3); group.add(sun);
+  const labels = [...(story.missing && !story.trap ? [{ P: star, ...castTag(story.missing, 'Home again') }] : []), ...guards.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) })), ...crowd.filter((P) => P.c).map((P) => ({ P, ...castTag(P.c) }))];
+  const head = (u) => -3 + 14 * (u < 0.9 ? u : 0.9 + 0.1 * ease((u - 0.9) / 0.1));
   return {
-    group,
-    labels,
-    banner: story.trap ? 'The chief is caught!' : 'Welcome home!',
-    phase: MORNING,
-    focus: F.toWorld(0, 1.6, 6),
-    cam(u) {
-      return { pos: F.toWorld(1.6 - 0.8 * u, 2.6, 20.5 - 1.5 * u), look: F.toWorld(0, 1.6, 6) };
-    },
+    group, labels, banner: story.trap ? 'The chief is caught!' : 'Welcome home!', phase: MORNING, focus: F.toWorld(0, 1.6, 6),
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => HITS.map(([h]) => [t0 + h * (t1 - t0), 'splat']) },
+    cam(u) { const z = head(u); return { pos: F.toWorld(1.5 - 0.9 * u, F.ground(0, z + 4.6) + 2.15, z + 4.9 - 0.7 * ease(u)), look: F.toWorld(0, F.ground(0, z) + (story.trap ? 1.3 : 1.85), z - 0.5), fov: 54 }; },
     update(t, t0, t1) {
-      group.visible = t >= t0 && t <= t1;
+      group.visible = t >= t0 && t <= t1; sun.intensity = group.visible ? 12 : 0;
       if (!group.visible) return;
-      const u = (t - t0) / (t1 - t0);
-      const head = -10 + 22 * ease(Math.min(1, u / 0.85));
-      party.forEach((P, i) => {
-        const z = head + P.dz;
-        put(F, P, P.x, z, 0, 1);
-        stride(P, z * 3 + i, u < 0.85 ? 0.6 : 0, { arms: !P.freed });
-        if (P.freed && story.trap) { P.r.g.rotation.set(0.55, 0, 0.45); P.l.g.rotation.set(0.55, 0, -0.45); P.body.rotation.x = 0.25; } // the hands tied behind the back
-        else if (P.freed) { P.r.g.rotation.x = -2.7 + 0.25 * Math.sin(t * 7); P.l.g.rotation.x = -2.5 + 0.25 * Math.cos(t * 7); }
+      const u = (t - t0) / (t1 - t0), z = head(u), step = z * 3.4; sun.position.set(1.5, F.ground(0, z) + 3.4, z + 3);
+      guards.forEach((P, i) => {
+        P.body.rotation.set(0, 0, 0); put(F, P, SPOT[i][0], z + SPOT[i][1], 0, 1); stride(P, step + i, 0.55, { arms: true });
+        if (story.trap && i > 1) hands(P, V(0.36, 1.0, 0.5), V(-0.36, 1.0, 0.5)); else if (!story.trap && i < 2) hands(P, V(0.15, 1.72, 0.3), V(-0.15, 1.72, 0.3));
       });
-      crowd.forEach((P) => {
-        // clapping, and now and then an arm up
-        const c = Math.sin(t * 11 + P.ph);
-        P.r.g.rotation.set(-1.3, 0, -0.35 - 0.25 * c);
-        P.l.g.rotation.set(-1.3, 0, 0.35 + 0.25 * c);
-        if (Math.sin(t * 1.7 + P.ph) > 0.8) P.r.g.rotation.set(-2.9, 0, 0);
+      star.body.rotation.set(0, 0, 0); tilt(star, 0, 0); let knock = 0;
+      if (story.trap) { // hangs his head; each cabbage knocks him
+        put(F, star, 0, z, 0, 1); stride(star, step, 0.45, { arms: false }); hands(star, V(0.14, 0.86, -0.24), V(-0.14, 0.86, -0.24)); star.body.rotation.x = 0.16;
+        HITS.forEach(([h, side], i) => {
+          const s = (u - h) * (t1 - t0), g = heads[i], last = i === HITS.length - 1, zh = head(h); g.visible = s > -0.55 && (last || s < 1.6);
+          if (s < 0) { const f = clamp01(1 + s / 0.55); g.position.set(lerp(side * 3, last ? 0 : side * 0.18, f), F.ground(0, zh) + lerp(1.8, last ? 2.02 : 1.72, f) + 1.6 * f * (1 - f) * (last ? 2 : 1), lerp(zh + 1.6, zh + 0.12, f)); g.rotation.set(t * 11, 0, t * 9); }
+          else if (last) { star.root.updateWorldMatrix(true, true); g.position.copy(group.worldToLocal(star.hat.localToWorld(V(0, 1.47 + 0.18 * Math.sin(Math.min(1, s / 0.25) * Math.PI), 0)))); g.rotation.set(0.2, 0, 0.12 * Math.sin(t * 7)); }
+          else { const y = F.ground(0, zh); g.position.set(side * (0.2 + 1.1 * s), Math.max(y + 0.15, y + 1.72 + 1.5 * s - 5 * s * s), zh + 0.3 + 0.5 * s); g.rotation.set(t * 8, 0, 0); }
+          if (s > 0 && s < 0.5) { const d = Math.sin((s / 0.5) * Math.PI); star.body.rotation.z += side * 0.42 * d; knock += side * 0.35 * d; }
+        });
+        tilt(star, 0, knock);
+      } else { // on their shoulders, both arms up
+        put(F, star, 0, z, 0, 1, 0.98 + 0.05 * Math.abs(Math.sin(step))); for (const j of [0, 1]) legPose(star, j, -1.4, 1.35); const w = 0.14 * Math.sin(t * 9); hands(star, V(0.45, 1.95 + w, 0.1), V(-0.45, 1.95 - w, 0.1)); star.body.rotation.z = 0.08 * Math.sin(t * 4.5);
+        for (let i = 0; i < 90; i++) { const r = (q) => rand01(seed, 'petal', i, q), f = (t * 0.28 + r(0)) % 1; petals.put(i, v.set((r(1) - 0.5) * 6 + 0.3 * Math.sin(t * 2 + i), F.ground(0, z) + 5 * (1 - f), z - 4 + 7 * r(2)), 0.045 + 0.03 * r(3), 1); } petals.end();
+      }
+      crowd.forEach((P, i) => { // toward them as they pass; fists and thrown cabbages, or hats and clapping
+        const b = Math.abs(Math.sin(t * 5 + P.ph)), c = Math.sin(t * 11 + P.ph); put(F, P, P.x, P.z, -P.x, (z - P.z) * 0.9, 0.12 * b); P.body.rotation.set(0.08 * b, 0, 0);
+        if (i % 3 === 0) hands(P, V(0.3, 1.75 + 0.2 * b, 0.35), V(-0.3, 1.1, 0.3)); else if (i % 3 === 1) hands(P, V(0.12 + 0.12 * Math.abs(c), 1.35, 0.5), V(-0.12 - 0.12 * Math.abs(c), 1.35, 0.5)); else hands(P, V(0.38, 1.9 + 0.1 * c, 0.1), V(-0.38, 1.9 - 0.1 * c, 0.1));
       });
-      for (const lb of labels) lb.pos.copy(tmp.copy(lb.P.root.position).setY(lb.P.root.position.y + 2.3)).applyMatrix4(group.matrix);
+      for (const lb of labels) lb.pos.copy(v.copy(lb.P.root.position).setY(lb.P.root.position.y + 2.3)).applyMatrix4(group.matrix);
     },
   };
 }
@@ -1094,10 +1039,10 @@ function crierShot({ story, M, buildings, seed }) {
 export const RAID_SHOTS = {
   attack: [['arrow', 0, 2, arrowShot], ['woods', 2, 6, woodsShot], ['guard', 6, 11, guardShot], ['fight', 11, 15, fightShot], ['breach', 15, 18, breachShot],
     ['house', 18, 24, houseShot], ['smoke', 24, 30, smokeShot]],
-  rescue: [['repair', 0, 5, repairShot], ['chase', 5, 12, chaseShot], ['return', 12, 19, returnShot], ['crier', 19, 23.5, crierShot]],
+  rescue: [['chase', 0, 7, chaseShot], ['repair', 7, 12, repairShot], ['return', 12, 19, returnShot], ['crier', 19, 23.5, crierShot]],
   // owner 2026-12-21: the second raid, the trap at the gate (raidTrap.js)
   attack2: [['woods', 0, 4.5, woodsShot], ['hush', 4.5, 9, hushShot], ['fight', 9, 13.5, fightShot], ['trap', 13.5, 20, trapShot], ['caught', 20, 25, caughtShot], ['away', 25, 30, awayShot]],
-  rescue2: [['mend', 0, 5, mendShot], ['chase', 5, 12, chaseShot], ['return', 12, 19, returnShot], ['crier', 19, 23.5, crierShot]],
+  rescue2: [['chase', 0, 7, chaseShot], ['mend', 7, 12, mendShot], ['return', 12, 19, returnShot], ['crier', 19, 23.5, crierShot]],
 };
 
 /** The scene of one shot of the raid (args.story.shot). */
