@@ -40,7 +40,7 @@ function oarsFollow(B, group, dip, free = false) {
     const arm = i ? B.R.l : B.R.r, sd = i ? -1 : 1;
     if (free) hv.set(sd * -0.24, 0.6, -0.85); else { arm.hand.getWorldPosition(hv); B.boat.worldToLocal(hv); }
     const e = Math.sign(hv.x) || sd;
-    lock.set(e * 0.62, 0.5 + (free ? 0.09 : 0.13) * dip - (free ? 0 : 0.05), hv.z * 0.4 - 0.12); o.position.copy(hv); o.quaternion.setFromUnitVectors(UP, lock.sub(hv).normalize());
+    lock.set(e * 0.62, 0.6 + (free ? 0.09 : 0.1) * dip, hv.z * 0.4 - 0.12); o.position.copy(hv); o.quaternion.setFromUnitVectors(UP, lock.sub(hv).normalize());
   });
 }
 const lantern = (M) => {
@@ -97,7 +97,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
   const ashore = castPerson(M, JOBS[fC.job]?.color || JOBS.fisherman?.color || '#5a6a7a', fC); group.add(ashore.root); // (the same fisherman, out of the boat)
   const tag = { ...castTag(fC, 'Out in the storm'), P: B.R, h: 1.7 };
   const labels = [], RING = crowd.length > 1 ? 0 : -1;
-  const LOST = 0.3, HOME = 0.77, SAFE = 0.9;
+  const LOST = 0.3, HOME = 0.77, SAFE = 0.89;
   const tmp = new THREE.Vector3();
   return {
     group, labels, banner: null, phase: 0.74, fog: 0.02,
@@ -135,7 +135,11 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       if (u > HOME) { B.oars[0].position.set(0.95, 0.52, 0.35); B.oars[0].rotation.set(0, 0, Math.PI / 2 - 0.08); } // (home: laid across the boat)
       // home: a hand from the pier, a jump, and he stands among them
       const out = span(u, HOME + 0.02, SAFE), up = u > HOME + 0.02; B.R.root.visible = !up; ashore.root.visible = up;
-      if (up) { const h0 = p.clone().setY(p.y + 0.25), h1 = at(0.02, -0.25, deckY), e = ease(out); ashore.root.position.lerpVectors(h0, h1, e).y = THREE.MathUtils.lerp(h0.y, h1.y, Math.min(1, e * 1.25)) + 0.55 * Math.sin(Math.PI * e); ashore.root.lookAt(at(3.5, -6, ashore.root.position.y)); const w = Math.sin(t * 10), done = out >= 1; if (done) ashore.root.position.y += 0.16 * Math.abs(Math.sin(t * 7)); legPose(ashore, 0, done ? 0 : -0.9 * Math.sin(Math.PI * e), 0.1); legPose(ashore, 1, done ? 0 : 0.5 * Math.sin(Math.PI * e), 0.1); ashore.body.rotation.x = done ? 0 : 0.25; ashore.r.g.rotation.set(-2.6, 0, done ? 0.3 + 0.25 * w : -0.2); ashore.l.g.rotation.set(-2.6, 0, done ? -0.3 + 0.25 * w : 0.3); }
+      if (up) { // a real jump: down on his knees in the boat, the arms back; off, one leg before the other; down on the boards bent double; then up, his arms with him
+        const h0 = p.clone().setY(p.y + 0.25), h1 = at(0.02, -0.25, deckY), e = span(out, 0.24, 0.62), air = Math.sin(Math.PI * e), crouch = Math.sin(Math.PI * Math.min(1, out / 0.3)) * (e > 0 ? 0.6 : 1), land = e >= 1 ? 1 - ease(span(out, 0.72, 1)) : 0, low = Math.max(e < 0.5 ? crouch : 0, land), w = Math.sin(t * 10), done = out >= 1;
+        ashore.root.position.lerpVectors(h0, h1, e).y = THREE.MathUtils.lerp(h0.y, h1.y, e) + 0.75 * air - 0.3 * low; const face = Math.atan2(h1.x - h0.x, h1.z - h0.z), to = at(3.5, -6, 0), us = Math.atan2(to.x - h1.x, to.z - h1.z), rise = ease(span(out, 0.72, 1)); ashore.root.rotation.set(0, face + Math.atan2(Math.sin(us - face), Math.cos(us - face)) * Math.max(0.35, rise), 0); if (done) ashore.root.position.y += 0.16 * Math.abs(Math.sin(t * 7));
+        legPose(ashore, 0, -1.15 * air - 0.9 * low, 0.6 * air + 1.5 * low); legPose(ashore, 1, 0.75 * air - 0.9 * low, 0.7 * air + 1.5 * low); ashore.body.rotation.x = 0.35 * air + 0.75 * low;
+        for (const [k, sx] of [['r', 1], ['l', -1]]) reach(ashore, k, new THREE.Vector3(sx * 0.32, 0.95, 0.15).lerp(new THREE.Vector3(sx * 0.3, 1.0, -0.4), crouch * (e > 0 ? 0 : 1)).lerp(new THREE.Vector3(sx * 0.4, 1.65, 0.5), air).lerp(new THREE.Vector3(sx * (0.36 + 0.1 * w), 1.95, 0.12), rise)); }
       tag.P = up ? ashore : B.R;
       // the wave tears the oar out of his hand: it goes over and over through the air towards us, falls in with a splash and is taken away
       const gone = (u - LOST) * (t1 - t0), k0 = ease(span(LOST, 0.05, HOME)), fl = clamp01(gone / 1.0); lostOar.visible = gone > 0 && gone < 1.9;
@@ -161,7 +165,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       for (let i = 0; i < NC; i++) { const a = rand01(sn, 'sc', i) * Math.PI * 2, f = (t * 1.5 + rand01(sn, 'sc', i, 2)) % 1, rr = 0.75 + (0.4 + rand01(sn, 'sc', i, 1)) * f; tmp.set(p.x + Math.cos(a) * rr, 0, p.z + Math.sin(a) * rr); if (gone > 1 && gone < 1.7 && i % 3) { tmp.copy(lostOar.position); const g = gone - 1, a3 = i * 2.4; tmp.x += Math.cos(a3) * g * 1.6; tmp.z += Math.sin(a3) * g * 1.6; tmp.y = WATER_LEVEL + 0.4 + (1.2 + 1.6 * rand01(sn, 'sq', i)) * g - 4.4 * g * g; caps.setMatrixAt(i, mt.compose(tmp, qt, sc.setScalar(1.3 * (1 - g) * Math.min(1, g * 7)))); continue; }
         tmp.y = WATER_LEVEL + calm * swell(tmp.x, tmp.z, t) + (0.2 + 0.7 * rand01(sn, 'sc', i, 3)) * 4 * f * (1 - f) * (calm + 1.6 * hit); caps.setMatrixAt(i, mt.compose(tmp, qt, sc.setScalar((0.5 + rand01(sn, 'sc', i, 4)) * (1 - f) * (1 + 1.2 * hit)))); }
       caps.instanceMatrix.needsUpdate = true;
-      tag.h = 2.45; tag.sub = u > HOME ? 'Home safe!' : u > LOST ? 'One oar left!' : 'Out in the storm';
+      tag.h = 2.45; tag.sub = u > HOME ? 'Home safe!' : u > LOST + 0.13 ? 'One oar left!' : 'Out in the storm';
       labels.push(tag, ...crowd.slice(0, 2).map((c) => c.tag));
       group.updateMatrixWorld(true);
       for (const l of labels) { l.P.root.getWorldPosition(l.pos); l.pos.y += l.h ?? 2.3; }
@@ -192,10 +196,12 @@ export function buildLastVoyage({ story, w, M, buildings }) {
   const fill = new THREE.DirectionalLight('#ffc890', 0.9); fill.position.copy(at(12, -30, WATER_LEVEL + 14)); fill.target = warm.target; group.add(fill);
   const near = new THREE.PointLight('#ffd2a0', 20, 14, 1.4); near.position.copy(at(4.6, -2.6, deckY + 2.2)); group.add(near); // (the last light on their faces and the oars)
   const pale = new THREE.MeshStandardMaterial({ color: '#d9ab6a', roughness: 0.8 }), pair = new THREE.Group(); group.add(pair); // the two oars, one against the other, their middle at the origin
-  for (const k of [-1, 1]) { const o = oarMesh(M), qk = new THREE.Quaternion().setFromAxisAngle(out, k * 0.085); o.traverse((m) => { if (m.isMesh) { m.material = pale; m.castShadow = true; } }); o.quaternion.copy(qk); o.position.set(0, -1.1, 0).applyQuaternion(qk).addScaledVector(out, k * 0.03); pair.add(o); } // (crossed at the hands, the blades apart: as one they were a post)
+  for (const k of [-1, 1]) { // (crossed at the hands, the broad blades apart, turned to us: before, two sticks whose blades were out of the picture)
+    const o = new THREE.Group(), blade = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.36, 6, 18).scale(1, 1, 0.17), pale), rib = new THREE.Mesh(cylGeo(0.026, 0.026, 1.95, 10), pale), knob = new THREE.Mesh(cylGeo(0.036, 0.036, 0.16, 12), M.woodDark), band = new THREE.Mesh(cylGeo(0.032, 0.032, 0.1, 12), M.clothRed); blade.position.y = 0.92; rib.position.y = -0.1; knob.position.y = -1.0; band.position.y = 0.52; for (const m of [blade, rib, knob, band]) { m.castShadow = true; o.add(m); }
+    const qk = new THREE.Quaternion().setFromAxisAngle(out, k * 0.17); o.quaternion.copy(qk).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(out.x, out.z))); o.position.addScaledVector(out, k * 0.035); pair.add(o); }
   const crowd = (story.crowd || []).slice(0, 3).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#6a5a4a', c); group.add(P.root);
-    return { P, at: at([-1.15, -1.5, -1.35][i], [0.4, -0.75, 1.5][i], deckY), tag: { ...castTag(c), P } };
+    return { P, at: at([-1.3, -1.5, -1.35][i], [-0.95, -1.8, 1.9][i], deckY), tag: { ...castTag(c), P } };
   });
   const oTag = { ...castTag(oC, 'Fifty years on the water'), P: B.R, h: 1.5 }, yTag = { ...castTag(yC, 'The new fisherman'), P: Y };
   const labels = [], GO = 0.29, SWING = 0.41, ROW = 0.5, CUT = 0.55, GIVE = [0.6, 0.71], END = 0.76;

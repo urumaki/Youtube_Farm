@@ -356,3 +356,15 @@ Made again (22:15-22:25), to be scored: the announcements of the pies (one eats 
 joust (the rider goes round before the dais and passes close by us), of the crusade (the empty pedestal); treasury (a whole sack emptied, the heap grows), vote_result
 (the sign that lost falls, the one that won is held up), proclaim (one lifts the cloth, the camera goes to the model), riddle_answer (wider).
 The seven stories and the eleven episodes are rendered again: to be scored as finished videos.
+
+Scored at 22:30. Announcements and hall: rebel 7.90, siege 7.90, riddle_answer 7.80, race_announce 7.70, proclaim 7.60, joust_announce 7.50, royal_feast 7.50, pies_announce 7.40,
+vote_result 7.40, football_announce 7.30, crusade_announce 7.30, treasury 7.20, vote_announce 7.00.
+The seven stories as finished videos: honeyhunt 7.55, siege 7.40, sleepyguard 7.20, appletheft 7.15, lastvoyage 6.75, seastorm 6.70, armsschool 6.60.
+
+The eleven episodes as finished videos (22:30): halberd 8.50, arrowout 8.40, linen 8.25, cannon 8.15, greatsword 8.10 (serious: 0.0-3.0 and 25.5-32.5 the blade sweeps
+through the master's hat; raise the sweep or lower him), shield 8.10, pigface 8.05, fullplate 8.00, gatetrap 7.80 (28-30 the slits are thin strips: larger, dark, with arrows and stones coming
+out; 34.5-40.5 the street: a wall that visibly leans, shorter), crossbow 7.75 (serious: 25.0-28.0 and 29.5-30.5 arrows hang in the air before the target: stuck in it or gone; a white shape
+across the archer's chest; the finger must press the trigger), lance 7.60 (27.0-29.5 the red rider gallops in place: he must advance; the blue one flies only at "something else had to fly", 31.5).
+
+The stories corrected after it (22:35), to be scored again as videos: seastorm (a real jump onto the pier, the oars over the gunwale), lastvoyage (oars with broad blades), armsschool (push-ups seen
+from lower down, the sword turns faster), sleepyguard (the two stand apart, less glare), siege (a dark iron ram head that touches the doors, few chips inside), appletheft (a smaller jug, the hood open).

@@ -69,9 +69,9 @@ export function buildSleepyGuard(args) {
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
       flicker(flame, t, 1);
-      light.intensity = 17 * (1 + 0.1 * Math.sin(t * 13)); wash.intensity = 8 * (1 + 0.08 * Math.sin(t * 11));
+      light.intensity = 13 * (1 + 0.1 * Math.sin(t * 13)); wash.intensity = 6 * (1 + 0.08 * Math.sin(t * 11));
       // the guard: asleep from the first frame, the head going down and up with each snore; up with a leap at the water, then shivers
-      const T = t - t0, D = t1 - t0, sit = 1 - ease(span(u, JUMP, JUMP + 0.04)), since = (u - JUMP) * D, wet = u > JUMP;
+      const T = t - t0, D = t1 - t0, sit = 1 - ease(span(u, JUMP, JUMP + 0.05)), since = (u - JUMP) * D, wet = u > JUMP;
       at(G, 2.5 - 0.1 * (1 - sit), 1.0 + 0.25 * (1 - sit), -0.65 * sit); // (seated side on, his legs seen; up and away from the crate)
       stride(G, 0, 0);
       legPose(G, 0, -1.5 * sit, 0.2 * sit); legPose(G, 1, -1.5 * sit, 0.2 * sit);
@@ -80,12 +80,12 @@ export function buildSleepyGuard(args) {
       // he sinks forward until he nearly falls over, catches himself with a start, and sinks again
       const nod = (T % 2.3) / 2.3, sink = nod < 0.8 ? ease(nod / 0.8) : 1 - ease((nod - 0.8) / 0.08);
       G.body.rotation.x = wet ? -0.12 * up : 0.16 + 0.42 * sink + 0.03 * breath; G.body.rotation.z = wet ? 0.05 * Math.sin(t * 34) * cold : 0.1 + 0.05 * breath;
-      G.r.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.35, 0, wet ? 0.5 * up + 0.35 * (1 - up) : -0.1); G.l.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.3, 0, wet ? -0.5 * up - 0.35 * (1 - up) : 0.15);
+      G.r.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.35, 0, wet ? 0.12 * up + 0.35 * (1 - up) : -0.1); G.l.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.3, 0, wet ? -0.12 * up - 0.35 * (1 - up) : 0.15);
       if (wet && since > 1.35) reach(G, 'l', V(-0.24, lerp(1.2, 1.74, ease(span(since, 1.35, 1.6))), 0.26)); // (and salutes)
       zs.forEach((z, i) => { const q = (T * 0.42 + i / 3) % 1; z.visible = u < POUR; z.position.set(2.24 - 0.12 * q + 0.09 * Math.sin(q * 9), F.ground(2.5, 1) + 1.42 + 1.1 * q, 1.35); z.scale.setScalar(0.4 + 0.55 * q); z.rotation.z = 0.25 * Math.sin(q * 7 + i); z.userData.m.opacity = Math.min(1, q * 6) * Math.min(1, (1 - q) * 3); });
       // the sergeant: up from the right on tiptoe, the bucket raised over the helmet and tipped; then down, and a finger in his face
       const come = lerp(0.3, 1, ease(span(u, COME[0], COME[1]))), raise = ease(span(u, COME[1], RAISE)), tip = ease(span(u, POUR - 0.02, POUR + 0.04)), down = ease(span(u, JUMP - 0.01, JUMP + 0.04));
-      at(S, 6.4 - 2.97 * come, 3.6 - 2.5 * come, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
+      at(S, 6.4 - 2.97 * come + 0.42 * down, 3.6 - 2.5 * come - 0.1 * down, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
       stride(S, come > 0.3 && come < 1 ? t * 7 : 0, come > 0.3 && come < 1 ? 0.35 : 0);
       S.l.g.rotation.set(-0.5 - 2.05 * raise + 2.2 * down, 0, 0); S.r.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
       bucket.rotation.x = 0.5 + 2.05 * raise - 2.2 * down + 1.9 * tip * (1 - down); // (it hangs straight from his hand but for the pouring)
@@ -120,7 +120,7 @@ export function buildSiege(args) {
     const P = person(M, r === 1 ? '#3a3f44' : '#2f5a38'), s = toolGeo('spear', M); P.r.hand.add(s); F.group.add(P.root); army.push({ P, x: -5.6 + k * 1.6 + (r % 2) * 0.8, z: -14.5 - r * 1.9 });
   }
   // the ram: a trunk with an iron head, in two halves (it breaks), four men on each side
-  const R = 0.21, bark = new THREE.MeshStandardMaterial({ color: '#86694a', roughness: 0.95 }), bronze = new THREE.MeshStandardMaterial({ color: '#d2a24a', roughness: 0.4, metalness: 0.45 }), split = new THREE.MeshStandardMaterial({ color: '#c8995c', roughness: 0.95 });
+  const R = 0.21, bark = new THREE.MeshStandardMaterial({ color: '#86694a', roughness: 0.95 }), bronze = new THREE.MeshStandardMaterial({ color: '#77726a', roughness: 0.45, metalness: 0.55 }), split = new THREE.MeshStandardMaterial({ color: '#c8995c', roughness: 0.95 });
   const half = (z) => { // (centre at z; the broken end toward the ram's middle: jagged pale splinters, hidden inside the trunk while it is whole)
     const g = new THREE.Group(), inner = z > -2.5 ? -1 : 1;
     add(new THREE.Mesh(cylGeo(R, R, 2.5, 14).rotateX(Math.PI / 2).translate(0, 0, z), bark), g);
@@ -158,7 +158,7 @@ export function buildSiege(args) {
       const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.26 * burst : 0.15 * kick, 2.4 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
-      const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 2.1 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const tip = u < HITS[0] ? -7.6 + 7.3 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.3 - 0.6 * Math.min(1, since * 3) : (inn ? 0.75 : -0.3) - 2.1 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
@@ -182,7 +182,7 @@ export function buildSiege(args) {
         P.root.updateWorldMatrix(true, true); if (j > 0.45 || slip > 0.3) { reach(P, 'r', V(0.52, 1.5, 0.35)); reach(P, 'l', V(-0.52, 1.5, 0.35)); } else { reach(P, 'r', V(0.22, 1.38, z - 0.24)); reach(P, 'l', V(-0.22, 1.28, z - 0.24)); }
       });
       // dust and splinters off the doors at each blow
-      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9; if (!m.visible) return; if (!inn && (!snap || i % 2)) { const a = i * 2.4, s = (0.8 + 1.6 * rand01(sn, 'dz', i)) * q; m.position.set(0.24 * Math.cos(a) + Math.cos(a) * s, Math.max(0.03, 1.0 + 0.24 * Math.sin(a) + (1.4 + Math.sin(a)) * q - 4.9 * q * q), -0.35 - 0.9 * s); } /* (off the place it strikes) */ else m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.9 + 0.6 * rand01(sn, 'dy', i) + 0.6 * q - 5 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn && i % 2 === 0) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });
+      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9 && (!inn || i % 4 === 0); if (!m.visible) return; if (!inn && (!snap || i % 2)) { const a = i * 2.4, s = (0.8 + 1.6 * rand01(sn, 'dz', i)) * q; m.position.set(0.24 * Math.cos(a) + Math.cos(a) * s, Math.max(0.03, 1.0 + 0.24 * Math.sin(a) + (1.4 + Math.sin(a)) * q - 4.9 * q * q), -0.35 - 0.9 * s); } /* (off the place it strikes) */ else m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.0 + 0.8 * rand01(sn, 'dy', i) + 0.3 * q - 6 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn && i % 2 === 0) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });
       if (inn) labels.push(...guards.map((g, i) => { g.tag.sub = 'Holding the gate'; g.tag.h = i % 2 ? 2.55 : 2.14; return g.tag; }));
       follow(labels);
     },
