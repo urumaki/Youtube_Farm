@@ -1930,7 +1930,7 @@ Add new owner decisions here.
         - `dream`: the King dreams in a thought bubble, then wakes up. Approved by the owner 2026-12-15.
         - `oath`: the newest named guards swear their oath at night. Approved by the owner 2026-12-15.
       - Forest clearing (stories/forest.js):
-        - `armsschool`: the school of arms; a knight drills four recruits, sends them apart, then orders push-ups.
+        - `armsschool`: the school of arms; three recruits too close hit one another, a wooden sword lands on the knight's helmet, he sends them apart, then push-ups.
       - Second Wall gate (stories/gate.js, the raid's `gateFrame`):
         - `sleepyguard`: a guard asleep on watch gets the sergeant's bucket of water.
         - `siege`: a volley of arrows, shields up, one guard hit.
@@ -1951,7 +1951,7 @@ Add new owner decisions here.
     - `dream` and `oath` are approved: no longer `draft`.
     - Removed: `banquet` (not liked), `deserter` ("un subscriber non può mai essere un cattivo nel regno": no story makes a
       villager of the kingdom a villain, named or not), the knight errant's `bridge`, the plague doctor (`plague`).
-    - After the critic's look at the first renders (2026-12-24, 4.15 to 5.40 of 10) `siege`, `sleepyguard`, `seastorm`, `lastvoyage` and `honeyhunt` were
+    - After the critic's look at the first renders (2026-12-24, 4.15 to 5.40 of 10) `siege`, `sleepyguard`, `seastorm`, `lastvoyage`, `honeyhunt` and `armsschool` were
       staged anew: the strongest moment is on screen from the first second, the camera is near, the hands hold what they use, the end is seen.
     - `armsschool`: always a knight giving the orders, a named knight if there is one, else nobody's knight in plate as
       master-at-arms. Before the push-ups he points the recruits apart ("Spread out!"): two rows of two, each lying along
