@@ -2287,7 +2287,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     P.body.add(string);
     const nocked = arrowGroup(M), flying = arrowGroup(M);
     P.body.add(nocked);
-    flying.rotation.y = 1.3; if (cfg.once) { flying.scale.set(1.15, 2.2, 2.2); nocked.scale.set(1, 1.6, 1.6); } // (thick enough to be followed by the eye)
+    flying.rotation.y = 1.3; flying.scale.set(1.15, 2.2, 2.2); nocked.scale.set(1, 1.6, 1.6); // (thick enough to be followed by the eye)
     group.add(flying);
     archer = { string, tipTop, tipLow, nocked, flying };
   }

@@ -250,6 +250,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   const barCam = (u) => ({ pos: barFrom.clone().lerp(barTo, ease(u)), look: barLook.clone() });
   // the bard's own shot: from the middle of the room, high over the tables, slowly toward the corner
   const bardFrom = toWorld(-0.95, 2.35, 0.62), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.2, F + 1.0, 2.9);
+  if (minstrel) for (const p of people) if (p.kind !== 'bard' && Math.hypot(p.P.root.position.x + 1.7, p.P.root.position.z - 1.2) < 1.7) p.P.root.visible = false; // (right under the camera: a blurred shoulder in the picture's corner)
   const bardCam = (u) => ({ pos: bardFrom.clone().lerp(bardTo, ease(u)), look: bardLook.clone() });
 
   return {
