@@ -61,7 +61,7 @@ export function flameMaterial(color) {
 
 /**
  * A bonfire at C (crossed logs on a stone ring, three flames, a warm light) added to `group`.
- * Returns { update(t, on) } for the flicker.
+ * Returns { update(t, on, level) } for the flicker; `level`: how high it burns (1 as built).
  */
 export function bonfire(group, M, C, power = 45) {
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(C.x + x, y, C.z + z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
@@ -80,10 +80,10 @@ export function bonfire(group, M, C, power = 45) {
   light.position.set(C.x, 1.6, C.z);
   group.add(light);
   return {
-    update(t, on) {
+    update(t, on, level = 1) {
       light.visible = on;
-      for (const f of flames) flicker(f, t, f.userData.k * 3);
-      light.intensity = power * (1 + 0.12 * Math.sin(t * 17) + 0.08 * Math.sin(t * 29));
+      for (const f of flames) { flicker(f, t, f.userData.k * 3); if (level !== 1) f.scale.multiplyScalar(level); }
+      light.intensity = power * level * (1 + 0.12 * Math.sin(t * 17) + 0.08 * Math.sin(t * 29));
     },
   };
 }

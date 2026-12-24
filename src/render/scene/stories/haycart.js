@@ -1,15 +1,19 @@
 // The hay cart stuck in the gate (owner 2026-10-25): a cart piled high with hay sits tilted with a wheel in the mud of a
 // gateway of the Second Wall (the one nearest the market). The carter (a named farmer or peasant when there is one) hauls
 // on the shafts, four named villagers push from behind; it lurches free, and the top of the load slides off backwards
-// onto the pushers, who come up out of the hay. Comic, nobody hurt.
+// onto the pushers, who come up out of the hay. Comic, nobody hurt. Made again on 2026-12-24 (the critic: a cart that hardly moves, hay out of
+// nowhere): the cart rocks harder at each heave, bales come down one after another, the pushers pop up with straw on their heads.
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { wall2Layout } from '../buildings.js';
 import { reach } from './masterpiece.js';
-import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
+import { stride, castTag, ease, clamp01, castPerson, legPose } from './common.js';
+import { softCloud } from './soft.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'];
+const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a)), TAU = Math.PI * 2;
+const hands = (P, r, l) => { P.root.updateWorldMatrix(true, true); if (r) reach(P, 'r', r); if (l) reach(P, 'l', l); };
 const FREE = 0.6; // the share of the shot when the cart comes out of the mud
 
 export function buildHayCart({ story, w, state, M, yFn }) {
@@ -40,7 +44,10 @@ export function buildHayCart({ story, w, state, M, yFn }) {
     add(boxGeo(0.07, 0.07, 1.9), M.woodDark, s * 0.45, 0.62, 2.1); // the shafts
   }
   add(boxGeo(1.7, 1.2, 2.5), M.hay, 0, 1.35, 0);
-  const top = add(boxGeo(1.6, 0.9, 2.2), M.hay, 0, 2.4, -0.05);
+  // the bales on top, tied with cord: they come down one after another (`to`: where each ends, behind the cart as it stood)
+  const cord = new THREE.MeshStandardMaterial({ color: '#7a5a30' }), bales = [[-0.42, 0, 0.8], [0.42, 0, 0.8], [-0.42, 0, 0], [0.42, 0, 0], [-0.42, 0, -0.8], [0.42, 0, -0.8], [-0.2, 1, 0.45], [0.25, 1, -0.4], [0, 2, 0]].map(([x, l, z], i) => { const g = new THREE.Group(); group.add(g); add(boxGeo(0.8, 0.5, 0.74), M.hay, 0, 0, 0, g); for (const k of [-0.22, 0.22]) add(boxGeo(0.03, 0.52, 0.76), cord, k, 0, 0, g); return { g, at: V(x, 2.2 + 0.5 * l, z), rank: [8, 7, 5, 4, 1, 2, 3, 0, 6][i], turn: 0.12 * Math.sin(i * 5) }; });
+  const TO = [[-0.55, -2.3], [0.5, -2.5], [-0.9, -3.3], [0.85, -3.4], [0.05, -3.0], [-1.45, -2.4], [1.5, -2.6], [-0.35, -4.2], [0.55, -4.3]];
+  const chaff = softCloud(group, 60, '#e3c263', 0.8), splash = softCloud(group, 20, '#6a4a2c', 0.8), v = V(0, 0, 0), warm = new THREE.PointLight('#fff0d0', 0, 16, 1.3); group.add(warm);
   // what falls round it: a heap, not a block in the air
   const heap = Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, m = add(new THREE.IcosahedronGeometry(1, 1), M.hay, 0, 0, 0); m.rotation.set(a, a * 2, 0); m.visible = false; return { m, x: Math.cos(a) * (0.95 + 0.25 * (i % 3)), z: Math.sin(a) * (0.85 + 0.25 * (i % 3)), r: 0.42 + 0.1 * (i % 4), at: (i % 7) / 7 }; });
   // the gate's timber frame and its two leaves, half open on both sides of the cart (the critic, 2026-12-24: no gate was seen)
@@ -59,7 +66,8 @@ export function buildHayCart({ story, w, state, M, yFn }) {
   const pushers = [1, 2, 3, 4].map((i) => {
     const c = cast[i] || null, P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i - 1] : CROWD[i - 1], c);
     group.add(P.root);
-    return { P, c, s: [-0.45, 0.45, -0.5, 0.4][i - 1], back: i < 3 ? 1.8 : 2.75 };
+    const tuft = new THREE.Group(); P.hat.add(tuft); for (let k = 0; k < 16; k++) { const m = add(cylGeo(0.012, 0.012, 0.42, 5), M.hay, 0.17 * Math.sin(k * 2.4), 1.3, 0.17 * Math.cos(k * 2.4), tuft); m.rotation.set(1.1 * Math.cos(k * 1.7), k, 1.1 * Math.sin(k * 2.9)); }
+    return { P, c, tuft, s: [-0.62, 0.62, -0.4, 0.5][i - 1], back: i < 3 ? 1.95 : 2.85 };
   });
   const labels = [...(cast[0] ? [{ ...castTag(cast[0]), P: carter }] : []), ...pushers.filter((p) => p.c).map((p) => ({ ...castTag(p.c), P: p.P }))];
   const fwd = (u) => 2.6 * ease(clamp01((u - FREE) / 0.18));
@@ -69,51 +77,40 @@ export function buildHayCart({ story, w, state, M, yFn }) {
     banner: 'The hay cart is stuck!',
     focus: at(0, 0).setY(at(0, 0).y + 1.4),
     cam(u) {
-      // outside the wall behind the pushers, a little to one side, the gate and the town beyond
-      const p = at(-8.2 + 0.9 * u, -2.3), l = at(0.3, 0.1);
-      return { pos: p.setY(p.y + 2.9), look: l.setY(l.y + 1.75), fov: 50 };
+      // outside the wall, from the side: the wheel in the mud, the pushers, the carter in the gate; closer when they are under the hay
+      const k = ease(span(u, FREE, 0.8)), p = at(-6.4 + 1.0 * u, -4.3 + 0.7 * k), l = at(-0.6 - 1.2 * k, 0.1);
+      return { pos: p.setY(p.y + 2.6 - 0.2 * k), look: l.setY(l.y + 1.6 - 0.3 * k), fov: 56 };
     },
+    work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => { const T = t1 - t0; return [[t0 + FREE * T, 'crash'], ...[0, 2, 4, 6].map((i) => [t0 + FREE * T + 0.62 + 0.12 * i, 'thud'])]; } },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;
-      const u = clamp01((t - t0) / (t1 - t0)), free = u > FREE, f = fwd(u);
-      // the cart: tilted into the mud and rocking with each heave, then level and rolled forward
-      const heave = free ? 0 : Math.max(0, Math.sin((t - t0) * 4.2));
-      const c = at(f, 0);
-      cart.position.copy(c);
-      cart.rotation.set(free ? 0 : -0.05 - 0.04 * heave, yaw, free ? 0 : 0.13 - 0.03 * heave, 'YXZ');
-      cart.position.y -= free ? 0 : 0.18;
-      // the top of the load slides off backwards when it lurches free, onto the pushers
-      const slide = ease(clamp01((u - FREE - 0.04) / 0.14));
-      // (it ends round the pushers' waists: they stand buried in it to the belt)
-      top.position.set(0, 2.4 - 1.86 * slide + 0.5 * Math.sin(Math.PI * slide), -0.05 - 4.05 * slide); // the cart has rolled 2.6 m on: back to the pushers
-      top.rotation.x = -0.3 * slide * (1 - slide);
-      top.scale.set(1 + 0.35 * slide, 1 + 0.2 * slide, 1 - 0.15 * slide);
-      heap.forEach(({ m, x, z, r, at: k }) => { const q = clamp01((slide - 0.35 - 0.35 * k) / 0.3); m.visible = q > 0; m.position.set(x, r * 0.35 + 1.6 * (1 - q) ** 2, -4.1 + z); m.scale.set(r, r * 0.62, r); });
-      // the carter at the shafts, pulling; the pushers leaning into the back, then buried and climbing out
-      const front = at(f + 3.3, 0);
-      carter.root.position.copy(front);
-      carter.root.rotation.y = yaw;
-      carter.body.rotation.x = free ? 0 : 0.45;
-      stride(carter, (t - t0) * (free ? 8 : 3), free && u < FREE + 0.18 ? 0.5 : 0.2, { arms: false });
-      carter.r.g.rotation.set(free ? -2.6 : 0.4, 0, -0.2); carter.l.g.rotation.set(free ? -2.4 : 0.4, 0, 0.2);
-      pushers.forEach(({ P, s, back }, i) => {
-        const buried = slide > 0.6;
-        const p = at((free ? Math.min(f, 0.6) : 0) - back, s);
-        P.root.position.copy(p);
-        P.root.rotation.y = yaw;
-        if (!buried) {
-          P.body.rotation.x = 0.55 + 0.1 * heave;
-          stride(P, (t - t0) * 3 + i, 0.25, { arms: false });
-          P.root.updateWorldMatrix(true, true); for (const [side, o] of [['r', 0.2], ['l', -0.2]]) reach(P, side, new THREE.Vector3(o, i < 2 ? 1.25 : 1.05, 0.62)); // (hands on the hay, or on the back before them)
-        } else {
-          // buried to the waist in the hay, arms up, shaking it off
-          P.body.rotation.x = 0;
-          P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
-          P.r.g.rotation.set(-2.6 + 0.4 * Math.sin(t * 9 + i), 0, -0.4); P.l.g.rotation.set(-2.4, 0, 0.4);
-        }
+      const T = t1 - t0, u = clamp01((t - t0) / T), free = u > FREE, f = fwd(u), sec = (u - FREE) * T;
+      // the cart: at each heave it climbs out of the hole, more each time, and falls back; then out it jumps
+      const beat = 0.95, n = FREE * T / beat, x = Math.min(n, (u * T) / beat), q = x - Math.floor(x + 1e-6), grow = 0.35 + 0.65 * (x / n), heave = free ? 0 : grow * (q < 0.62 ? ease(q / 0.62) : (1 - ease((q - 0.62) / 0.16)) * (q < 0.78 ? 1 : 0)), slap = !free && q > 0.76 ? (q - 0.76) * beat : -1;
+      const hop = free ? 0.32 * Math.sin(Math.PI * span(sec, 0, 0.45)) : 0; warm.intensity = 12; warm.position.copy(at(-3, -3)).y += 3.4;
+      cart.position.copy(at(f + 0.55 * heave, 0)); cart.position.y += -0.22 + 0.2 * heave + (free ? 0.22 : 0) + hop; cart.rotation.set((free ? 0.22 * Math.sin(Math.PI * span(sec, 0, 0.5)) : -0.14 + 0.1 * heave), yaw, free ? 0 : 0.17 - 0.1 * heave, 'YXZ'); cart.updateMatrix();
+      mud.scale.set(1.15, 1, 1.15);
+      for (let i = 0; i < 20; i++) { const s = slap >= 0 ? slap : free ? sec : -1, w = s / 0.6, r = Math.abs(Math.sin(i * 12.9) * 4375.5) % 1; v.copy(at(-0.2, 0.9)).add(V(Math.cos(i * 2.4) * (0.4 + 1.1 * w), 0.2 + 1.9 * w * r - 1.9 * w * w, Math.sin(i * 2.4) * (0.4 + 1.1 * w))); splash.put(i, v, 0.09 + 0.06 * r, w > 0 && w < 1 ? 1 - w : 0); } splash.end();
+      // the bales: rocked with the cart, then off the back of it one by one, in an arc, onto the pushers
+      const world = (a) => a.clone().applyMatrix4(cart.matrix);
+      bales.forEach(({ g, at: a, rank, turn }) => {
+        const k = clamp01((sec - 0.12 - 0.12 * rank) / 0.5), rest = world(a), to = at(TO[rank][1] + 0.35, TO[rank][0]); to.y += 0.25 + (rank > 4 ? 0.4 : 0);
+        if (free && k > 0) { const s0 = at(fwd(FREE + (0.12 + 0.12 * rank) / T) + a.z, a.x); s0.y = rest.y; g.position.lerpVectors(s0, to, k); g.position.y += 1.3 * 4 * k * (1 - k) * 0.6; g.rotation.set(-k * (4.7 + turn * 8), yaw + turn * 4 * k, k * turn * 6); } else { g.position.copy(rest); g.rotation.copy(cart.rotation); g.rotation.y += turn; g.position.y += 0.06 * heave * a.y * 0.3; }
       });
-      for (const l of labels) l.pos.copy(l.P.root.position).setY(Math.max(l.P.root.position.y, yFn(l.P.root.position.x, l.P.root.position.z)) + 2.3);
+      const pile = ease(span(sec, 0.55, 1.35)); heap.forEach(({ m, x, z, r, at: k }) => { const w = clamp01((pile - 0.7 * k) / 0.3); m.visible = w > 0; if (m.parent !== group) group.add(m); m.position.copy(at(-2.6 + z * 1.15, x * 1.35)); m.position.y += r * 0.3 - 0.4 * (1 - w); m.scale.set(r * 1.15, r * 0.7, r * 1.15); });
+      for (let i = 0; i < 60; i++) { const r = Math.abs(Math.sin(i * 12.9) * 4375.5) % 1, r2 = Math.abs(Math.sin(i * 7.3) * 971.5) % 1, w = (sec - 0.4 - 0.9 * r) / 1.3; v.copy(at(-2.6 + 2.4 * (r2 - 0.5) * (1 + w), 3.2 * (r - 0.5) * (1 + w))); v.y += 0.6 + 2.2 * w - 1.7 * w * w + 0.8 * r2; chaff.put(i, v, 0.05 + 0.05 * r2, w > 0 && w < 1 ? 1 - w : 0); } chaff.end();
+      // the carter: hauls with all he has; when it comes free he goes flat on his face in the road, and sits up
+      const fall = ease(span(sec, 0.05, 0.4)), sit = ease(span(sec, 1.1, 1.5)), front = at((free ? 3.3 + 1.7 * fall : 3.3 + 0.5 * heave), free ? -0.35 * fall : 0);
+      carter.root.position.copy(front); carter.root.position.y += 0.18 * fall * (1 - sit) - 0.4 * sit; carter.root.rotation.set(1.45 * fall * (1 - sit), yaw + 2.6 * sit, 0, 'YXZ'); carter.body.rotation.x = free ? 0 : 0.35 + 0.3 * heave;
+      if (!free) { stride(carter, x * 5, 0.35, { arms: false }); hands(carter, V(0.42, 0.72, -0.12), V(-0.42, 0.72, -0.12)); } else { for (const j of [0, 1]) legPose(carter, j, -1.45 * sit, 0.4 * sit); if (sit > 0.5) hands(carter, V(0.2, 1.7, 0.1), V(-0.4, 0.75, 0.2)); else hands(carter, V(0.3, 1.9, 0.25), V(-0.3, 1.9, 0.25)); }
+      pushers.forEach(({ P, s, back, tuft }, i) => {
+        const under = ease(span(sec, 0.35 + 0.07 * i, 0.62 + 0.07 * i)), pop = ease(span(sec, 1.55 + 0.22 * i, 1.72 + 0.22 * i)); tuft.visible = under > 0.9;
+        P.root.position.copy(at(-back + (free ? 0.55 : 0.55 * heave), s)); P.root.position.y += -1.5 * under * (1 - pop) - 0.45 * pop + 0.35 * Math.sin(Math.PI * pop); P.root.rotation.y = yaw + 2.7 * pop * (i % 2 ? 1 : -1);
+        if (under < 0.1) { P.body.rotation.x = 0.4 + 0.22 * heave; stride(P, x * 5 + i, 0.32, { arms: false }); const bent = free ? 1.6 : 0; hands(P, V(0.2, (i < 2 ? 1.3 : 1.1) + bent * 0.3, 0.62), V(-0.2, (i < 2 ? 1.3 : 1.1) + bent * 0.3, 0.62)); }
+        else { P.body.rotation.x = 0; for (const j of [0, 1]) legPose(P, j, 0, 0); const w = 0.14 * Math.sin(t * 13 + i); if (pop > 0.9) hands(P, V(0.42, 1.55 + w, 0.25), V(-0.42, 1.55 - w, 0.25)); else hands(P, V(0.25, 1.9, 0.15), V(-0.25, 1.9, 0.15)); }
+      });
+      for (const l of labels) l.pos.copy(l.P.root.position).setY(Math.max(l.P.root.position.y, yFn(l.P.root.position.x, l.P.root.position.z)) + 2.45);
     },
   };
 }
