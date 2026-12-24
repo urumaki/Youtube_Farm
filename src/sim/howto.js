@@ -141,7 +141,7 @@ export const EPISODES = [
       { id: 'teller', say: ['The enemy was afraid of our new cannon. But not as much as we were.'], hold: 0.4 },
       { id: 'barrel', say: ['Nobody could make one big tube of iron. So we made it like a barrel. Long iron bars, side by side, and red-hot rings around them.'], hold: 0.8 },
       { id: 'load', say: ['The powder goes in its own pot, at the back. A wooden wedge keeps it shut. And a round stone goes in at the front.'], hold: 0.7 },
-      { id: 'fire', say: ['Touch it with fire, and the powder turns into hot gas. It wants to get out. And the only way out is behind the stone.'], hold: 1 },
+      { id: 'fire', say: ['Touch it with fire, and the powder turns into hot gas. It wants to get out. And the only way out is past the stone.'], hold: 1 },
       { id: 'burst', say: ['But one bad joint between two bars, or a stone that gets stuck, and the gas finds another way out.'], hold: 1.1 },
       { id: 'bell', say: ['So who saved us? The men who make the bells. They poured our cannon in bronze, all in one piece. No joints at all.'], hold: 0.9 },
       { id: 'joke', say: ['Did our cannon work? What? Speak louder. I cannot hear you.'], hold: 1.6 },

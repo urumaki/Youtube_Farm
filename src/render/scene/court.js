@@ -105,7 +105,7 @@ function courtroom(M) {
     group, toWorld,
     setOn(on, t) {
       group.visible = on;
-      for (const l of lights) { l.visible = on; l.intensity = on ? l.userData.i * (1 + 0.04 * Math.sin(t * 9 + l.position.x)) : 0; }
+      for (const l of lights) { l.visible = on; l.intensity = on ? 0.62 * l.userData.i * (1 + 0.04 * Math.sin(t * 9 + l.position.x)) : 0; }
       if (on) flames.forEach((f, k) => flicker(f, t, k));
     },
   };
@@ -240,8 +240,8 @@ export function buildTrial({ story, M }) {
       // (owner 2026-11-14: the accuser in the frame too) from the back of the room on the clerk's side, across the dock to the
       // witness stand, the Judge behind them; the verdict lower and closer
       return verdict
-        ? { pos: R.toWorld(lerp(-2.0, -1.6, k), lerp(3.2, 2.9, k), lerp(5.4, 4.6, k)), look: R.toWorld(1.2, 1.1, -1.2), fov: 60 }
-        : { pos: R.toWorld(lerp(-1.6, -1.1, k), lerp(3.6, 3.2, k), lerp(6.2, 5.0, k)), look: R.toWorld(1.5, 1.3, -1.0), fov: 60 };
+        ? { pos: R.toWorld(lerp(-1.8, -1.4, k), lerp(3.0, 2.7, k), lerp(4.2, 3.3, k)), look: R.toWorld(1.0, 1.3, -1.6), fov: 57 }
+        : { pos: R.toWorld(lerp(-1.6, -1.1, k), lerp(3.3, 2.9, k), lerp(5.0, 3.8, k)), look: R.toWorld(1.0, 1.4, -1.4), fov: 56 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

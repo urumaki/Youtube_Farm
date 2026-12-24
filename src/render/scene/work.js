@@ -342,7 +342,7 @@ let herbPurple = null; // the physician's lavender
 let honeyMaterial = null; // the beekeeper's honey and combs
 const honeyMat = () => (honeyMaterial ??= new THREE.MeshStandardMaterial({ color: '#e3a21a', roughness: 0.3, metalness: 0.05, emissive: '#3a2200' }));
 let softTexture = null; // the same, fading from its middle out (steam)
-function roundDot(soft = false) {
+export function roundDot(soft = false) {
   if (soft ? softTexture : dotTexture) return soft ? softTexture : dotTexture;
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');

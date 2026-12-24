@@ -81,7 +81,7 @@ export function buildBigFish({ story, M, buildings, seed }) {
         return { pos: st.toWorld(C.x + Math.cos(a) * 5.6, 2.9, C.z + 1 + Math.sin(a) * 5.6), look: st.toWorld(C.x, 1.25, C.z + 1.4) };
       }
       const p = walk(u);
-      return { pos: st.toWorld(p.x + 0.5, 3.0, C.z - 6.6), look: st.toWorld(p.x + 0.5, 1.1, C.z + 0.4) }; // square on: the fisherman, the fish and both carriers
+      return { pos: st.toWorld(p.x + 0.35, 2.3, C.z - 5.9), look: st.toWorld(p.x + 0.35, 1.25, C.z + 0.4) }; // square on: the fisherman, the fish and both carriers
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -100,7 +100,11 @@ export function buildBigFish({ story, M, buildings, seed }) {
         const bob = here ? 0 : 0.04 * Math.sin(t * 18);
         spit.position.copy(p).setY(1.62 + bob);
         fish.position.copy(p).setY(1.62 + bob - 0.62);
-        fish.rotation.z = here ? 0.04 * Math.sin(t * 2) : 0.08 * Math.sin(t * 9);
+        // it is not done yet: twice it lashes out, and the one behind it gets the tail, his hat in the air
+        const slap = [0.3, 0.72].reduce((m, at) => Math.max(m, clamp01(1 - Math.abs((u - at) * (t1 - t0)) / 0.45)), 0), since = Math.min(...[0.3, 0.72].map((at) => (u >= at ? (u - at) * (t1 - t0) : 9))), B = carriers[1];
+        fish.rotation.z = (here ? 0.04 * Math.sin(t * 2) : 0.08 * Math.sin(t * 9)) + 0.32 * slap * Math.sin(t * 24); fish.rotation.y = 0.35 * slap * Math.sin(t * 19);
+        B.body.rotation.x = -0.35 * slap; B.l.g.rotation.x -= 1.9 * slap;
+        if (B.hat) { B.hat.position.y = (B.hat.userData.y0 ??= B.hat.position.y) + (since < 0.9 ? 3.2 * since * (0.9 - since) : 0); B.hat.rotation.z = since < 0.9 ? since * 6.98 : 0; }
         // the fisherman walks ahead of it, then turns to the crowd, arms wide
         F.root.position.copy(p).add(new THREE.Vector3(2.4, 0, -0.6)); // leading the way, the fish behind him in full view
         F.root.rotation.y = here ? Math.PI : Math.PI / 2;

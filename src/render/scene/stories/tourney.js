@@ -72,9 +72,9 @@ export function buildTourney({ story, M, buildings, seed }) {
     cam(u) {
       // close to the first bout, low, going round it; then back, for every bout as they are decided
       // (the critic, 2026-12-24: from the ring's edge everybody was far)
-      const back = ringD / 2 + 0.7 + span * 0.8, k = ease(clamp01((u - 0.42) / 0.16)), [x0, z0] = spots[0], a = -0.35 + 0.8 * Math.min(u, 0.5) / 0.5;
-      const near = [x0 + 4.0 * Math.sin(a), 1.75, Z0 + z0 + 4.0 * Math.cos(a)], far = [0.35, 2.3 + rows * 0.6, Z + back];
-      return { pos: st.toWorld(...near.map((q, i) => lerp(q, far[i], k))), look: st.toWorld(lerp(x0, 0, k), lerp(1.15, 1.2, k), lerp(Z0 + z0, Z - 0.3, k)), fov: lerp(46, 50, k) };
+      const R = bouts.length === 1 ? 4.6 : 4.4 + rows * 0.9, k = ease(clamp01((u - 0.42) / 0.16)), [x0, z0] = spots[0], a = -0.35 + 0.8 * Math.min(u, 0.5) / 0.5;
+      const near = [x0 + 5.2 * Math.sin(a), 1.9, Z0 + z0 + 5.2 * Math.cos(a)], far = [R * 0.8, 2.3 + rows * 0.6, Z + R * 0.75]; // (from the corner of the ring: two abreast take less of the narrow frame)
+      return { pos: st.toWorld(...near.map((q, i) => lerp(q, far[i], k))), look: st.toWorld(lerp(x0, 0, k), lerp(1.15, 1.2, k), lerp(Z0 + z0, Z - 0.3, k)), fov: lerp(52, 50, k) };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

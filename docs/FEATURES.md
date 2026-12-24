@@ -1824,6 +1824,14 @@ Add new owner decisions here.
   - The weakest scenes are told by hand in `src/render/scene/acts.js` (`cfg.act`): real tools that stay in the hands and a work that changes
     (the barber cuts, the saw goes through the plank, the ratcatcher's trap falls, the bellows feed the fire, the model engine throws...).
   - Rooms: the Judge is filmed near his bench, the chimney sweep has light, the innkeeper is seen over the counter.
+  - Story scenes staged anew so that the thing told is near and moves: the wolves come up to the torches; the hay cart blocks a real gate (frame
+    and two leaves); the regatta is seen from behind the boats, oars and blades moving, and the lead changes; the archers are filmed side on
+    with their targets; the hen flies over the tables; the boat lost in the fog has a lantern; the ship has a pointed hull and a late merchant
+    leaps aboard; the census is filmed at the clerk's table; the wall of the mine cracks and the chest is heaped with gold, open to the camera;
+    in the storm one slips; the big fish lashes out; the loser of a tournament bout lands on the seat, the sword flying.
+  - Votes: two flags, A and B, stand beside the dais (`story.flags` in `proclaim.js`); on the day of the result each climbs to its share.
+    Whoever solved the King's riddle stands on a block beside the crier, facing the people (`story.heroes`).
+  - A torch held in a raised hand stays upright (`flicker` in `common.js`). Snow, rain and sparks are round (`roundDot`), not squares.
 - "How it works" Shorts (owner 2026-12-22; design and sources: `docs/superpowers/specs/2026-12-22-howto-design.md`): at most three days a
   month (`PER_MONTH`) the Short explains how something of the Middle Ages works, told by a named villager of that trade. Always opens
   with a question, no 31 s limit, no "Day X": the kingdom stands still, nothing is simulated or saved, and the next day has the next

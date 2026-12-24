@@ -1,6 +1,6 @@
 // Shared pieces for the story event scenes: people that walk and run, stages, flames, wording.
 import * as THREE from 'three';
-import { rig } from '../work.js';
+import { rig, roundDot } from '../work.js';
 import { cylGeo } from '../kit.js';
 import { wearLevel } from '../levels.js';
 import { JOBS } from '../../../sim/tiers.js';
@@ -155,7 +155,7 @@ export function petals(seed, n = 90) {
   const sets = ['#d8333a', '#f2c14e'].map((c) => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: c, size: 0.07, transparent: true, opacity: 0.95, depthWrite: false }));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: c, size: 0.08, map: roundDot(), transparent: true, opacity: 0.95, depthWrite: false }));
     pts.frustumCulled = false;
     group.add(pts);
     return pts;

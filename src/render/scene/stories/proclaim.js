@@ -56,7 +56,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
     P.root.position.set(C.x + Math.sin(a) * r * 1.3, 0, C.z + 1.5 + Math.cos(a) * r);
     P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z + 1.5 - P.root.position.z);
     const h = c ? (story.heroes || []).indexOf(c.id) : -1;
-    if (h >= 0) { P.root.position.set(C.x + (h ? -1.45 : 1.45), 0, C.z + 0.75); P.root.rotation.y = Math.PI; } // beside the dais, turned to the people
+    if (h >= 0) { P.root.position.set(C.x + (h ? -1.36 : 1.36), 0.78, C.z + 1.3); P.root.rotation.y = Math.PI; add(boxGeo(0.86, 0.78, 0.9), M.wood, P.root.position.x, 0.39, P.root.position.z); } // beside the dais, turned to the people
     group.add(P.root);
     return { P, c, hero: h >= 0, ph: rand01(seed, 'proc', i) * 6 };
   });
@@ -71,12 +71,12 @@ export function buildProclaim({ story, M, buildings, seed }) {
   if (mug) { mug.visible = false; K.l.hand.add(mug); }
   // the two flags of a vote (the critic, 2026-12-24: nobody saw what was chosen): A and B on their poles, each as high as its share
   const flags = story.flags && typeof document !== 'undefined' ? ['a', 'b'].map((k, i) => {
-    const x = C.x + (i ? -1.55 : 1.55), z = C.z + 1.3, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    const x = C.x + (i ? -1.32 : 1.32), z = C.z + 1.5, cv = document.createElement('canvas'), g = cv.getContext('2d');
     add(cylGeo(0.05, 0.06, 4.2, 8), M.woodDark, x, 2.1, z); add(new THREE.SphereGeometry(0.1, 12, 8), M.gold || M.iron, x, 4.25, z);
     cv.width = cv.height = 256; g.fillStyle = i ? '#1f4f9a' : '#a8241f'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#f2d27a'; g.lineWidth = 14; g.strokeRect(12, 12, 232, 232);
     g.fillStyle = '#fff3d0'; g.font = 'bold 190px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k.toUpperCase(), 128, 138);
     const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
-    const m = add(new THREE.PlaneGeometry(0.95, 0.95, 10, 1).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }), x + (i ? -0.5 : 0.5), 2, z - 0.06);
+    const m = add(new THREE.PlaneGeometry(0.85, 0.85, 10, 1).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }), x, 2, z - 0.12);
     return { m, k };
   }) : [];
   const long = gag === 2 ? longScroll(group, M, paper, C) : null;
@@ -100,7 +100,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
       works?.(t);
       for (const { m, k } of flags) { // they climb while he reads the count; the one that wins to the top
         const p = m.geometry.attributes.position, up = story.flags.count ? ease(clamp01((u - 0.28) / 0.34)) : 0.62 + 0.03 * Math.sin(t * 2);
-        m.position.y = 1.25 + 2.4 * (story.flags.count ? story.flags[k] * up : up);
+        m.position.y = 1.75 + 1.95 * (story.flags.count ? story.flags[k] * up : up);
         for (let i = 0; i < p.count; i++) p.setZ(i, 0.07 * Math.sin(t * 6 + p.getX(i) * 5) * (0.5 + Math.abs(p.getX(i))));
         p.needsUpdate = true;
       }
@@ -171,7 +171,8 @@ export function buildProclaim({ story, M, buildings, seed }) {
         else if (gag === 0 && u > 0.42) { P.r.g.rotation.set(-2.3 + 0.2 * Math.sin(b), 0, 0.15); P.l.g.rotation.set(-0.2, 0, 0.05); P.body.rotation.x = -0.18; P.root.position.y = 0; } // "there it goes!"
         else if (gag === 1 && u > 0.36) { P.body.rotation.x = 0.3 * ease((u - 0.36) / 0.08); P.r.g.rotation.set(-2.2, 0, -0.55); P.l.g.rotation.set(-0.2, 0, 0.05); P.root.position.y = 0; } // a hand to the ear
         else { P.r.g.rotation.set(-0.2, 0, -0.05); P.l.g.rotation.set(-0.2, 0, 0.05); P.root.position.y = 0; }
-        if (hero && !cheer) { const k = ease(clamp01((u - 0.3) / 0.08)), w = 0.25 * Math.sin(t * 9); P.r.g.rotation.set(-0.2 - 2.5 * k, 0, -0.35 * k + w * k); P.l.g.rotation.set(-0.2, 0, 0.9 * k); P.root.position.y = 0.06 * k * Math.abs(Math.sin(t * 7)); } // a hand on the hip, the other waves
+        if (hero) P.root.position.y = 0.78 + (u > 0.3 ? 0.08 * Math.abs(Math.sin(t * 7)) : 0);
+        if (hero && !cheer) { const k = ease(clamp01((u - 0.3) / 0.08)), w = 0.25 * Math.sin(t * 9); P.r.g.rotation.set(-0.2 - 2.5 * k, 0, -0.35 * k + w * k); P.l.g.rotation.set(-0.2, 0, 0.9 * k); } // a hand on the hip, the other waves
         if (P.hat) P.hat.position.y = (P.hat.userData.y0 ??= P.hat.position.y) + (cheer && i % 3 === 0 ? 0.6 * Math.abs(Math.sin(b * 0.5)) : 0); // a cap thrown up
       });
       for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + 2.3).applyMatrix4(group.matrix);

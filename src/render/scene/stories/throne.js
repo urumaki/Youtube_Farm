@@ -89,7 +89,7 @@ export function buildThrone(args) {
       if (award === 2) return { pos: toWorld(new THREE.Vector3(1.5 - 0.2 * k, 2.5, -2.0 - 0.7 * k)), look: toWorld(new THREE.Vector3(-0.15, 1.5, -7.4)), fov: 56 };
       // (0) from beside the carpet, over the heads of the ones lining it, drifting in toward the dais: the King and the winner
       // side by side in the frame
-      return { pos: toWorld(new THREE.Vector3(3.0 - 0.6 * k, 3.4 - 0.2 * k, 1.0 - 2.6 * k)), look: toWorld(new THREE.Vector3(0, 1.4, -7.6)), fov: 62 };
+      return { pos: toWorld(new THREE.Vector3(2.5 - 0.6 * k, 3.1 - 0.4 * k, -1.2 - 1.2 * k)), look: toWorld(new THREE.Vector3(0, 1.45, -7.6)), fov: 58 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

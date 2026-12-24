@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { FLOOR_H } from '../houseKit.js';
-import { toolGeo } from '../work.js';
+import { toolGeo, roundDot } from '../work.js';
 import { person, flameMaterial, flicker, castTag, clamp01, castPerson } from './common.js';
 
 const NEIGHBOURS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
@@ -33,7 +33,7 @@ function streetCam(st, u) {
 function particles(n, color, size, opacity) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, map: roundDot(), transparent: true, opacity, depthWrite: false }));
   pts.frustumCulled = false;
   return pts;
 }
@@ -181,6 +181,16 @@ export function buildRebuild({ story, M, houses, seed }) {
   add(new THREE.BoxGeometry(0.2, 0.7, 1.6), M.woodDark, W / 2 + 4.2, 0.35, -D / 2 - 3.7);
   add(new THREE.BoxGeometry(1.4, 0.08, 0.3), M.wood, -W / 2 - 2.5, 0.8, -D / 2 - 3);
   for (const x of [-0.55, 0.55]) add(new THREE.BoxGeometry(0.08, 0.8, 0.5), M.woodDark, -W / 2 - 2.5 + x, 0.4, -D / 2 - 3);
+  // the burnt front (the critic, 2026-12-24: the house stood whole): charred boards, gaps between them, and fresh pale ones nailed over them
+  // one after another, from the two on the scaffold outward
+  const char = new THREE.MeshStandardMaterial({ color: '#17110d', roughness: 1 }), fresh = new THREE.MeshStandardMaterial({ color: '#d9ab6c', roughness: 0.8 });
+  const nCol = Math.round(W / 0.42), bw = W / nCol, y0 = 2.7, bh = Math.max(1.2, wallH - y0), boards = [];
+  for (let i = 0; i < nCol; i++) {
+    const r = (k) => rand01(seed, 'char', i, k), x = -W / 2 + (i + 0.5) * bw, h = bh * (0.55 + 0.45 * r(0));
+    const old = add(new THREE.BoxGeometry(bw * 0.86, h, 0.07), char, x, y0 + h / 2, -D / 2 - J - 0.02); old.rotation.z = 0.1 * (r(1) - 0.5);
+    const board = add(new THREE.BoxGeometry(bw * 0.95, bh, 0.07), fresh, x, y0 + bh / 2, -D / 2 - J - 0.06);
+    boards.push({ old, board, at: 0.05 + 0.85 * ((Math.min(Math.abs(x + W * 0.2), Math.abs(x - W * 0.25)) / (W * 0.45)) * 0.9 + 0.1 * r(2)) });
+  }
   // the crew: one on the scaffold hammering at the wall, one at the sawhorse, one carrying a plank
   const cast = story.cast || [];
   const spots = [[-W * 0.2, 2.65, fz + 0.4, 0], [-W / 2 - 2.5, 0, -D / 2 - 2.35, Math.PI], [W * 0.25, 2.65, fz + 0.4, 0]];
@@ -201,11 +211,13 @@ export function buildRebuild({ story, M, houses, seed }) {
     labels,
     banner: 'Rebuilding the house',
     focus: st.toWorld(0, wallH, 0),
-    cam: (u) => streetCam(st, u),
+    cam: (u) => ({ pos: st.toWorld(W / 2 + 1.5 - 2.5 * u, 3.2, -D / 2 - 9.5 + 0.8 * u), look: st.toWorld(0, 2.9, -D / 2), fov: 56 }),
     strikePeriod: 0.6,
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
       if (!group.visible) return;
+      const u = clamp01((t - t0) / (t1 - t0));
+      for (const { board, at } of boards) { const k = clamp01((u - at) / 0.05); board.visible = k > 0; board.position.z = -D / 2 - J - 0.06 - 0.5 * (1 - k); board.rotation.x = -0.35 * (1 - k); }
       crew.forEach(({ P }, i) => {
         const c = ((t + offset(i)) / 0.6) % 1;
         const a = c < 0.6 ? -1.0 - 0.9 * (c / 0.6) : -1.9 + 0.9 * ((c - 0.6) / 0.4) ** 2;

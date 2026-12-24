@@ -49,7 +49,7 @@ export function buildBandits({ story, w, M, seed, yFn }) {
     group.add(d.P.root);
   });
   // torchlight that travels with the bandits, and a cool moonlight fill so everybody stays readable
-  const light = new THREE.PointLight('#ff9a4a', 120, 30, 2);
+  const light = new THREE.PointLight('#ff9a4a', 26, 30, 2);
   group.add(light);
   const moon = new THREE.HemisphereLight('#9fb4d8', '#2a2418', 1.1);
   group.add(moon);
@@ -74,9 +74,9 @@ export function buildBandits({ story, w, M, seed, yFn }) {
     focus: M0.clone().setY(M0.y + 1),
     cam(u) {
       // behind the defenders, along the track (the track is free of trees): the bandits run at the camera
-      const pos = M0.clone().addScaledVector(tan, -9 + 1.5 * u).addScaledVector(nrm, 1.6);
-      pos.y = yFn(pos.x, pos.z) + 3.3;
-      return { pos, look: M0.clone().addScaledVector(tan, 3 + 1.5 * u).setY(M0.y + 0.9) };
+      const pos = M0.clone().addScaledVector(tan, -7.4 + 1.2 * u).addScaledVector(nrm, 0.9);
+      pos.y = yFn(pos.x, pos.z) + 2.8;
+      return { pos, look: M0.clone().addScaledVector(tan, 3 + 1.5 * u).setY(M0.y + 0.95), fov: 52 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
@@ -87,7 +87,7 @@ export function buildBandits({ story, w, M, seed, yFn }) {
       let cx = 0, cz = 0;
       bandits.forEach((B, i) => {
         let s, amp;
-        if (u < 0.42) { s = sM + 13 + B.lag - (11.2 + B.lag) * (u / 0.42); amp = 0.8; }
+        if (u < 0.42) { s = sM + 9.5 + B.lag - (7.7 + B.lag) * (u / 0.42); amp = 0.8; }
         else if (!turned) { s = sM + 1.8 + 0.5 * ease((u - 0.42) / 0.16); amp = 0.15; }
         else { s = sM + 2.3 + (u - 0.58) * 34; amp = 0.9; }
         place(B.root, s, B.lat, turned);

@@ -8,7 +8,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { softSprite, ROYAL } from './textures.js';
 import { cylGeo, boxGeo } from './kit.js';
 import { laneLoop, planStops, placeAt } from './strolls.js';
-import { strideLength } from './work.js';
+import { strideLength, roundDot } from './work.js';
 
 const WALK = 1.25; // m/s
 // the walkers' leg swing (radians; each walker a little more or less, their steps from work.js strideLength); the guards
@@ -512,7 +512,7 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     const pos = new Float32Array(N * 3), seedv = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) seedv.set([rand01(seed, 'px', i), rand01(seed, 'py', i), rand01(seed, 'pz', i)], i * 3);
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({ color: snow ? '#ffffff' : '#a9b8c8', size: snow ? 0.35 : 0.12, transparent: true, opacity: snow ? 0.9 : 0.55, depthWrite: false });
+    const mat = new THREE.PointsMaterial({ color: snow ? '#ffffff' : '#a9b8c8', size: snow ? 0.4 : 0.14, map: roundDot(), transparent: true, opacity: snow ? 0.9 : 0.55, depthWrite: false });
     const pts = new THREE.Points(g, mat);
     pts.frustumCulled = false;
     group.add(pts);
