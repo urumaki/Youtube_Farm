@@ -65,7 +65,8 @@ export function buildFeast({ story, M, buildings, seed }) {
   for (let i = 0; i < 4; i++) bit(boar, new THREE.TorusGeometry(0.225, 0.012, 6, 26).rotateY(Math.PI / 2), dark, -0.22 + i * 0.14, 0.25, 0); bit(boar, new THREE.TorusGeometry(0.05, 0.014, 6, 14, 5), dark, -0.4, 0.34, 0);
   const cooks = [0, 1].map((i) => { const P = person(M, '#efe9dc'); bit(P.body, cylGeo(0.17, 0.14, 0.12, 18), M.clothIvory, 0, 1.24, 0); bit(P.body, new THREE.SphereGeometry(0.19, 18, 12).scale(1, 0.62, 1), M.clothIvory, 0, 1.35, 0); group.add(P.root); return P; });
   const steam = softCloud(group, 26, '#f6f1e6', 0.5), glow = new THREE.PointLight('#ffdca8', 0, 11, 1.3); group.add(glow); const v = V(0, 0, 0);
-  const fork = new THREE.Group(); bit(fork, cylGeo(0.012, 0.012, 0.24, 8), M.iron, 0, 0, 0); bit(fork, new THREE.SphereGeometry(0.075, 14, 10).scale(1, 0.7, 0.8), dark, 0, 0.15, 0); group.add(fork);
+  const fork = new THREE.Group(); bit(fork, cylGeo(0.022, 0.022, 0.3, 10), M.clothIvory, 0, 0, 0); bit(fork, new THREE.SphereGeometry(0.115, 20, 14).scale(1, 1.45, 0.95).translate(0, 0.1, 0), skin, 0, 0.16, 0); for (const x of [-0.02, 0.02]) bit(fork, new THREE.SphereGeometry(0.032, 12, 10), M.clothIvory, x, -0.16, 0); // (a whole leg of the boar, the bone in his fist)
+  group.add(fork);
   for (const x of [-2.2, -1.1, 0.3, 1.0]) add(new THREE.SphereGeometry(0.15, 10, 8).scale(1.6, 0.7, 1), M.hay, x, TOP + 0.13, (rand01(seed, 'loaf', x) - 0.5) * 0.4);
   add(cylGeo(0.2, 0.14, 0.12, 12), M.wood, -1.6, TOP + 0.12, 0.1);
   for (let i = 0; i < 5; i++) add(new THREE.SphereGeometry(0.06, 8, 6), M.clothRed, -1.6 + (i % 3 - 1) * 0.08, TOP + 0.2, 0.1 + (i < 3 ? 0 : 0.08));
@@ -96,9 +97,9 @@ export function buildFeast({ story, M, buildings, seed }) {
     cam(u) {
       // along the table with the cooks; the King close, as he tastes; the whole table with the tankards up
       const w = (x, y, z) => st.toWorld(C.x + x, y, C.z + z);
-      if (u < DOWN + 0.05) { const x = lerp(-LEN / 2 - 1.3, HX - 1.45, span(u, 0, DOWN - 0.05)), k = ease(span(u, DOWN - 0.08, DOWN)); return { pos: w(x + 3.7 - 1.2 * k, 2.15, -3.3), look: w(x + 0.05 + 0.6 * k, 1.5 - 0.2 * k, -1.2 + 0.9 * k), fov: 54 }; } // (before the cooks, who run at us)
+      if (u < DOWN + 0.05) { const x = lerp(-LEN / 2 - 1.3, HX - 1.45, span(u, 0, DOWN - 0.05)), k = ease(span(u, DOWN - 0.08, DOWN)); return { pos: w(x + 3.7 - 1.2 * k, 2.15, -3.3), look: w(x + 0.05 + 0.6 * k, 1.72 - 0.42 * k, -1.2 + 0.9 * k), fov: 56 }; } // (before the cooks, who run at us)
       if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 2.75 + 0.3 * k, 1.95, -1.5), look: w(HX - 0.4, 1.18, 0.02), fov: 48 }; }
-      const k = ease(span(u, TOAST, 1)); return { pos: w(-LEN / 2 - 1.6 - 1.0 * k, 2.6 + 0.3 * k, -2.0), look: w(1.1, 1.3, 0.1), fov: 52 };
+      const k = ease(span(u, TOAST, 1)); return { pos: w(HX - 5.1 - 0.4 * k, 3.75 + 0.15 * k, -1.1), look: w(HX - 1.7, 1.2, 0.0), fov: 50 }; // (the King and those beside him, near)
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -106,7 +107,7 @@ export function buildFeast({ story, M, buildings, seed }) {
       const T = t1 - t0, u = clamp01((t - t0) / T), all = span(u, TOAST, TOAST + 0.03), hush = span(u, DOWN + 0.02, DOWN + 0.06) * (1 - all), gasp = span(u, TRIP, TRIP + 0.02) * (1 - span(u, TRIP + 0.14, TRIP + 0.17));
       // the cooks along the near bench, the board between them on their shoulders; the first one trips, the boar flies
       const run = span(u, 0, DOWN - 0.05), dx = lerp(-LEN / 2 - 1.3, HX - 1.45, run), since = (u - TRIP) * T, trip = since > 0 && since < 0.75 ? Math.sin(Math.PI * since / 0.75) : 0, set = ease(span(u, DOWN - 0.07, DOWN)), bx = lerp(dx, HX - 1.15, set), bz = lerp(-1.62, 0, set), by = lerp(1.62 - 0.38 * trip + 0.03 * Math.abs(Math.sin(t * 13)), TOP + 0.09, set);
-      board.position.set(C.x + bx, by, C.z + bz); board.rotation.z = -0.3 * trip; board.visible = true; boar.position.copy(board.position); boar.position.y += 0.03 + 1.25 * Math.max(0, trip); boar.rotation.set(0, 0, since > 0 && since < 0.75 ? -Math.PI * 2 * ease(since / 0.75) : -0.02);
+      board.position.set(C.x + bx, by, C.z + bz); board.rotation.z = -0.3 * trip; board.visible = true; boar.position.copy(board.position); boar.position.y += 0.03 + 0.95 * Math.max(0, trip); boar.rotation.set(0, 0, since > 0 && since < 0.75 ? -Math.PI * 2 * ease(since / 0.75) : -0.02);
       cooks.forEach((P, i) => {
         const away = span(u, DOWN + 0.02, DOWN + 0.3), x = bx + (i ? -0.85 : 0.85) - 0.35 * set - 1.2 * away, z = lerp(-1.62, -1.42, set) - 0.7 * away; P.root.position.set(C.x + x, i === 0 ? -0.16 * trip : 0, C.z + z); P.root.rotation.y = Math.PI / 2 - (set > 0 ? 1.4 * set * (i ? -0.6 : 1) : 0); P.body.rotation.set(i === 0 ? 0.5 * trip : -0.12 * trip, 0, 0); stride(P, t * 13 + i * 2, run < 1 && !trip ? 0.62 : 0, { arms: false }); P.root.visible = u < DOWN + 0.05 || u > TOAST;
         if (set < 1) hands(P, V(0.22, by + 0.02 - P.root.position.y, 0.3 * (i ? 1 : -1)), V(-0.22, by + 0.02 - P.root.position.y, 0.3 * (i ? 1 : -1))); else hands(P, V(0.35, 1.9, 0.1), V(-0.35, 1.9, 0.1));
@@ -119,10 +120,11 @@ export function buildFeast({ story, M, buildings, seed }) {
         if (all) hands(P, V(0.26, 1.72 + 0.09 * b, 0.32), V(-0.38, 1.2, 0.3)); else if (gasp > 0.3) hands(P, V(0.36, 1.68, 0.2), V(-0.36, 1.68, 0.2)); else if (hush > 0.3) { P.body.rotation.set(0.2, 0, 0); hands(P, V(0.12, 0.92, 0.45), V(-0.08, 1.05, 0.38)); } else hands(P, V(0.2, 0.98 + 0.28 * Math.max(0, Math.sin(t * 3 + ph)), 0.42 - 0.12 * Math.max(0, Math.sin(t * 3 + ph))), V(-0.22, 0.93, 0.42));
         if (!all) P.body.rotation.y = P.side * (u < DOWN ? clamp01((bx - (P.root.position.x - C.x)) * 0.5 + 0.5) * 0.9 - 0.45 : 0.55) * -1;
       });
+      goblet.visible = all > 0; // (it hid his mouth while he ate)
       // the King: rubs his hands; takes the bite, chews, stops, thinks; and throws his arms up
-      const up = ease(span(u, TASTE - 0.06, TASTE)), chew = u > TASTE && u < TASTE + 0.13, think = u >= TASTE + 0.13 && !all, b = Math.sin(t * 9), mouth = V(0.05, 1.12, 0.26), plate = V(0.18, 0.98, 0.55), at = all ? V(0.32, 1.85 + 0.07 * b, 0.2) : plate.lerp(mouth, up * (chew || think ? 1 - ease(span(u, TASTE + 0.01, TASTE + 0.05)) : 1)); K.body.rotation.set(chew ? 0.05 * Math.sin(t * 21) : think ? -0.05 : 0.04, think ? 0.22 * Math.sin(t * 3) : 0, 0); K.root.position.y = BENCH - 0.47 + (all ? 0.16 * Math.abs(b) : 0);
-      if (u < DOWN) hands(K, V(0.05 + 0.04 * Math.sin(t * 16), 1.05, 0.38), V(-0.24, 1.0, 0.4)); else hands(K, at, all ? V(-0.34, 1.75 - 0.07 * b, 0.2) : think ? V(-0.08, 0.95, 0.3) : V(-0.24, 1.0, 0.42));
-      K.root.updateWorldMatrix(true, true); fork.visible = u > DOWN && u < TOAST + 0.25; fork.position.copy(group.worldToLocal(K.root.localToWorld(at.clone()))); fork.rotation.set(0, 0, all ? 0 : 1.0); fork.children[1].visible = u < TASTE;
+      const up = ease(span(u, TASTE - 0.06, TASTE)), chew = u > TASTE && u < TASTE + 0.13, think = u >= TASTE + 0.13 && !all, b = Math.sin(t * 9), mouth = V(0.05, 1.27, 0.34), plate = V(0.18, 0.98, 0.55), tug = u > DOWN + 0.02 && u < TASTE - 0.06 ? Math.sin(Math.PI * 3 * span(u, DOWN + 0.02, TASTE - 0.06)) : 0, bite = chew ? Math.abs(Math.sin(Math.PI * 2.5 * span(u, TASTE, TASTE + 0.13))) : 0, at = all ? V(0.32, 1.85 + 0.07 * b, 0.2) : plate.lerp(mouth, up * (think ? 0.25 : 1 - 0.22 * bite)); K.body.rotation.set(chew ? 0.16 * (1 - bite) + 0.03 * Math.sin(t * 21) : think ? -0.05 : 0.04 + 0.2 * (1 - up) * (u > DOWN ? 1 : 0) - 0.3 * Math.max(0, tug), think ? 0.22 * Math.sin(t * 3) : 0, 0); K.root.position.y = BENCH - 0.47 + (all ? 0.16 * Math.abs(b) : 0);
+      if (u < DOWN) hands(K, V(0.05 + 0.04 * Math.sin(t * 16), 1.05, 0.38), V(-0.24, 1.0, 0.4)); else hands(K, at, all ? V(-0.56, 1.62 - 0.07 * b, 0.26) : think ? V(-0.08, 0.95, 0.3) : u < TASTE - 0.06 ? V(-0.02, 1.0, 0.5) : V(-0.05, at.y - 0.04, at.z + 0.1));
+      K.root.updateWorldMatrix(true, true); fork.visible = u > DOWN && u < TOAST + 0.25; fork.position.copy(group.worldToLocal(K.root.localToWorld(at.clone()))); fork.rotation.set(0, 0, all ? 0 : lerp(1.4, -0.5, up)); fork.children[1].scale.setScalar(1 - 0.42 * span(u, TASTE + 0.01, TASTE + 0.12)); // (three bites, and it is smaller)
       guards.forEach(({ P, flag }, k) => {
         P.r.g.rotation.set(-0.5, 0, 0);
         P.legs[0].rotation.x = P.legs[1].rotation.x = 0;

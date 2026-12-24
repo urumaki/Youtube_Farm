@@ -344,3 +344,7 @@ flood_recede 6.80, quarrel_peace 6.60, ship_unload 6.60, smugglers_chase 6.50.
 Corrected after it (22:00), to be scored again: ship_unload (one of the crew trips, his crate bursts: silk, oranges, a hen), flood_recede (the water
 laps the bags, then falls), quarrel_peace (the goat stays before the two), smugglers_chase (dusk instead of night, a light rope, a wider picture),
 raid_rescue (the chief runs at us from the first second), trial_verdict (a thick yoke of light wood).
+
+Made again (22:00-22:15), to be scored: royal_feast (the King tears a leg off the boar and eats it; at the end the camera looks down the table to him),
+rebel (the executioner lifts the paper crown off the rebel's head; the pot is pushed up off the face at the end), siege (the first blow seen from the
+side, the ram's head and the gate in the picture; larger splinters, lighter sky).

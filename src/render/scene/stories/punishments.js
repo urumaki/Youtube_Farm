@@ -61,20 +61,24 @@ export function buildSpeech(args) {
   add(boxGeo(0.86, H, 0.76), M.wood, C.x, H / 2, C.z); for (const y of [0.07, H - 0.07]) for (const z of [-0.39, 0.39]) add(boxGeo(0.9, 0.1, 0.04), M.woodDark, C.x, y, C.z + z); for (const x of [-0.41, 0.41]) add(boxGeo(0.08, H, 0.05), M.woodDark, C.x + x, H / 2, C.z - 0.39);
   group.add(R.root); R.hat.visible = false;
   const paper = std('#f1e3b4', 0.9, { side: THREE.DoubleSide }), crown = new THREE.Group(); crown.position.set(0, 1.13, 0); R.body.add(crown); add(new THREE.CylinderGeometry(0.2, 0.18, 0.12, 20, 1, true), paper, 0, 0, 0, crown); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; add(new THREE.ConeGeometry(0.07, 0.16, 3), paper, Math.cos(a) * 0.195, 0.12, Math.sin(a) * 0.195, crown).scale.z = 0.35; }
-  const axe = toolGeo('axe', M); E.l.hand.add(axe);
+  const taken = crown.clone(); group.add(taken); const top = V(0, 0, 0); // (the crown once the executioner has it)
   const crowd = B.folk(5), HOME = [[-1.35, 0.05], [1.4, -0.5], [-1.55, 0.35], [1.7, 0.45], [-1.0, -1.35]], labels = B.label(crowd);
-  const SEEN = 0.5, TAP = 0.84, lamp = new THREE.PointLight('#fff0d8', 16, 11, 1.3); lamp.position.set(C.x - 1.6, 3.4, C.z - 3.2); group.add(lamp);
+  const SEEN = 0.42, TAP = 0.68, lamp = new THREE.PointLight('#fff0d8', 16, 11, 1.3); lamp.position.set(C.x - 1.6, 3.4, C.z - 3.2); group.add(lamp);
   return {
     group, labels, focus: B.st.toWorld(C.x, 1.6, C.z), work: { strikeTimes: () => [], sound: null, hits: () => [] },
-    cam(u) { return { pos: B.st.toWorld(C.x - 0.9 + 0.55 * u, 1.75, C.z - 5.7 + 1.1 * ease(u)), look: B.st.toWorld(C.x + 0.2, 1.62, C.z), fov: 50 }; },
+    cam(u) { const k = ease(u); return { pos: B.st.toWorld(C.x - 0.9 + 0.75 * k, 1.75, C.z - 5.7 + 1.5 * k), look: B.st.toWorld(C.x + 0.2 + 0.22 * k, 1.62 + 0.12 * k, C.z), fov: 50 }; },
     update(t, t0, t1) {
-      const u = clamp01((t - t0) / (t1 - t0)), tap = span(u, TAP, TAP + 0.05), turn = ease(span(u, TAP + 0.06, TAP + 0.13)), b = Math.sin(t * 13), jump = Math.sin(Math.PI * span(u, TAP + 0.1, 1));
+      const u = clamp01((t - t0) / (t1 - t0)), tap = span(u, TAP, TAP + 0.05), turn = ease(span(u, TAP + 0.1, TAP + 0.18)), b = Math.sin(t * 13), jump = Math.sin(Math.PI * span(u, TAP + 0.17, TAP + 0.3));
       // the rebel: one fist going up and down, the other hand at the castle, a stamp on the crate; then stiff, and round
-      R.root.position.set(C.x, H + 0.05 * Math.max(0, b) * (1 - tap) + 0.22 * jump, C.z); R.root.rotation.y = Math.PI + 0.35 * Math.sin(t * 2.6) * (1 - tap) - 2.4 * turn; R.body.rotation.set(tap ? 0 : 0.1 + 0.1 * b, 0, 0); legPose(R, 0, tap ? 0 : -0.35 * Math.max(0, b), tap ? 0 : 0.6 * Math.max(0, b)); legPose(R, 1, 0, 0);
+      R.root.position.set(C.x, H + 0.05 * Math.max(0, b) * (1 - tap) + 0.22 * jump, C.z); R.root.rotation.y = Math.PI + 0.35 * Math.sin(t * 2.6) * (1 - tap) + 1.05 * turn; // (toward him, his face still seen)
+      R.body.rotation.set(tap ? 0 : 0.1 + 0.1 * b, 0, 0); legPose(R, 0, tap ? 0 : -0.35 * Math.max(0, b), tap ? 0 : 0.6 * Math.max(0, b)); legPose(R, 1, 0, 0);
       if (!tap) hands(R, V(0.3, 1.72 + 0.2 * b, 0.28), V(-0.42, 1.45 + 0.05 * b, 0.5)); else hands(R, V(0.3, lerp(1.3, 1.8, turn), 0.25), V(-0.3, lerp(1.3, 1.8, turn), 0.25)); crown.rotation.z = 0.12 * Math.sin(t * 6.5); crown.position.y = 1.13 + 0.16 * jump;
       // the executioner: slow steps from behind, stands there, taps
-      const e = ease(span(u, 0.22, 0.66)), step = span(u, 0.22, 0.66); E.root.position.set(lerp(C.x + 2.4, C.x + 0.92, e), 0, lerp(C.z + 4.2, C.z + 0.72, e)); E.root.rotation.y = lerp(Math.PI + 0.5, Math.PI + 0.85, e); E.root.scale.setScalar(1.12); stride(E, step * 13, step > 0 && step < 1 ? 0.4 : 0, { arms: false });
-      const poke = u > TAP - 0.06 ? Math.sin(Math.PI * span(u, TAP - 0.06, TAP + 0.05)) : 0; hands(E, V(0.3 - 0.05 * poke, lerp(0.95, 1.72, Math.min(1, poke * 1.6)), 0.3 + 0.25 * poke), V(-0.3, 1.2, 0.3)); E.body.rotation.x = 0.05 + 0.1 * poke;
+      const e = ease(span(u, 0.1, 0.56)), step = span(u, 0.1, 0.56); E.root.position.set(lerp(C.x + 2.4, C.x + 0.84, e), 0, lerp(C.z + 4.2, C.z + 0.3, e)); E.root.rotation.y = lerp(Math.PI + 0.5, Math.PI + 1.2, e); E.root.scale.setScalar(1.12); stride(E, step * 13, step > 0 && step < 1 ? 0.4 : 0, { arms: false });
+      // ...he reaches up, lifts the paper crown off, and holds it up for all to see
+      const got = u > TAP, reachUp = ease(span(u, TAP - 0.09, TAP)), own = ease(span(u, TAP + 0.03, TAP + 0.1)); E.body.rotation.x = 0.05 + 0.08 * reachUp * (1 - own); E.root.updateWorldMatrix(true, true); R.root.updateWorldMatrix(true, true);
+      top.set(0, 1.2, 0); R.body.localToWorld(top); if (!got) E.root.worldToLocal(top); else E.root.worldToLocal(top).lerp(V(0.22, 2.02, 0.2), own); hands(E, V(0.3, 0.95, 0.3).lerp(top, got ? 1 : reachUp), V(-0.22, 1.0, 0.36));
+      crown.visible = !got; taken.visible = got; if (got) { E.r.hand.getWorldPosition(top); taken.position.copy(group.worldToLocal(top)).add(V(0, 0.04, 0)); taken.rotation.set(0, t * 0.6, 0.12 * Math.sin(t * 6)); }
       // the listeners laugh and shake their heads; they see who is there, point, and are off
       crowd.forEach((P, i) => {
         const [x, z] = HOME[i], seen = SEEN + 0.03 * i, go = ease(span(u, seen + 0.14, 1.05)), s = Math.sign(x), q = Math.abs(Math.sin(t * 9 + i)); P.root.position.set(C.x + x + s * 1.9 * go, 0.05 * q * (u < seen ? 1 : 0), C.z + z - 0.9 * go); P.root.rotation.y = Math.atan2(-x, -z) - 0; P.body.rotation.set(0, 0, 0); stride(P, -go * 11, go > 0 && go < 1 ? 0.5 : 0, { arms: false }); // (backward, step by step)
@@ -272,7 +276,7 @@ export function buildPotWash(args) {
   R.root.rotation.y = Math.PI;
   R.hat.visible = false;
   const mine = pot(0, 0.9);
-  mine.position.set(T.x - 0.02, 0.5, T.z + 0.12);
+  mine.position.set(T.x - 0.02, 0.4, T.z + 0.1);
   mine.rotation.x = -1.0;
   group.add(mine);
   const brush = new THREE.Group();
@@ -307,8 +311,9 @@ export function buildPotWash(args) {
       R.root.position.y = -0.3;
       R.legs.forEach((_, i) => legPose(R, i, -0.1, 1.45, 0.5));
       R.body.rotation.set(on ? 0.05 : 0.5 + 0.06 * Math.sin(t * 11), 0, on && hit < 0.5 ? 0.12 * Math.sin(hit * 28) * (1 - hit * 2) : 0);
-      R.r.g.rotation.set(on ? -0.35 : -1.05 + 0.22 * Math.sin(t * 11), 0, on ? -0.5 : 0.25); R.l.g.rotation.set(on ? -0.35 : -1.0, 0, on ? 0.5 : -0.25);
-      suds.forEach((m, i) => { m.scale.setScalar(1 + 0.25 * Math.sin(t * 5 + i)); });
+      const scrub = Math.sin(t * 11), peek = ease(span(hit, 0.55, 0.8)); // (hard at it; then he pushes the pot up off his face)
+      R.root.updateWorldMatrix(true, true); for (const [k, x] of [['r', 1], ['l', -1]]) reach(R, k, on ? new THREE.Vector3(x * 0.33, 1.42 + 0.24 * peek, 0.12 + 0.06 * peek) : x > 0 ? new THREE.Vector3(0.16 + 0.13 * scrub, 0.95, 0.78 + 0.08 * Math.cos(t * 11)) : new THREE.Vector3(-0.3, 0.92, 0.72));
+      suds.forEach((m, i) => { m.scale.setScalar(1 + 0.25 * Math.sin(t * 5 + i)); if (i % 3 === 0) { const w = (t * 0.55 + i * 0.13) % 1; m.position.y = 0.47 + 1.1 * w; m.scale.setScalar(0.75 * (1 - w)); } }); // (bubbles that rise)
       E.r.g.rotation.set(-0.5, 0, -0.15); E.l.g.rotation.set(on ? -1.4 + 0.2 * Math.sin(t * 14) : -0.1, 0, on ? -0.4 : 0.35);
       E.body.rotation.x = on ? 0.12 * Math.abs(Math.sin(t * 9)) : 0.04; // laughing
       // along behind the heap, up on tiptoe to put the pot down, and away again on the left behind the executioner
@@ -331,7 +336,7 @@ export function buildPotWash(args) {
       last.position.lerpVectors(a0, a1, q);
       last.position.y += Math.sin(Math.PI * q) * 0.35;
       last.rotation.set(0, 0, on ? Math.PI + R.body.rotation.z : 0.22 * wob * Math.sin(t * 16) + Math.PI * q);
-      if (on) last.rotation.x = -R.body.rotation.x;
+      if (on) { const p = ease(span(hit, 0.55, 0.8)); last.rotation.x = -R.body.rotation.x + 0.62 * p; last.position.y += 0.2 * p; last.position.z += 0.1 * p; }
       B.place(labels);
     },
   };

@@ -139,14 +139,14 @@ export function buildSiege(args) {
   const guards = (story.guards || []).slice(0, 4).map((c) => { const P = castPerson(M, JOBS.guard.color, c); for (const g of P.body.children) if (g.isGroup && g.position.z < -0.2) g.visible = false; /* (no spear or shield on a back pressed to the doors) */ F.group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
   const gate = doors(M); F.group.add(gate.group); gate.set(0);
   const crack = new THREE.Mesh(boxGeo(0.16, 7, 0.02), new THREE.MeshBasicMaterial({ color: '#ffdca0' })); crack.position.set(0, 3.6, -0.1); F.group.add(crack); // (the light of outside, through the doors at each blow)
-  const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.05 + 0.08 * rand01(sn, 'du', i), 0.03, 0.02 + 0.03 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#d0a060' : '#8a6338', roughness: 1 })); F.group.add(m); return m; });
+  const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.09 + 0.16 * rand01(sn, 'du', i), 0.04, 0.03 + 0.05 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#d0a060' : '#8a6338', roughness: 1 })); F.group.add(m); return m; });
   const labels = [], CUT = 0.33, IN = 0.46, OUT = 0.655, HITS = [0.3, 0.41, 0.48, 0.54, 0.6, 0.72], SNAP = HITS[5], RUN = 0.87;
   return {
-    group: F.group, labels, banner: null, phase: 0.76,
+    group: F.group, labels, banner: null, phase: 0.72,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
     focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
-    cam: (u) => (u < CUT ? { pos: W(2.9 - 0.8 * u, 1.55, -1.3), look: W(-0.05, 1.0 - 0.15 * ease(span(u, 0.12, 0.3)), -7 + 3.0 * ease(span(u, 0.12, 0.3))), fov: 48 }
+    cam: (u) => (u < CUT ? { pos: W(2.9 + 2.9 * ease(span(u, 0.1, 0.28)), 1.55 + 0.1 * u, -1.3 - 2.4 * ease(span(u, 0.1, 0.28))), look: W(-0.05, 1.0 + 0.1 * ease(span(u, 0.12, 0.3)), -7 + 4.9 * ease(span(u, 0.1, 0.28))), fov: 50 } /* (the blow itself in the picture: the ram's head and the gate) */
       : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -4.6), look: W(0, 1.15, -2.2), fov: 52 }
       : u < OUT ? { pos: W(3.9 - 1.6 * (u - IN), 1.75, 4.3 - 1.4 * (u - IN)), look: W(-0.35, 1.2, 0.7), fov: 50 }
         : { pos: W(6.6 - 2.1 * ease(span(u, 0.8, 1)), 2.0 + 1.4 * ease(span(u, 0.8, 1)), -4.9 + 3.2 * ease(span(u, 0.8, 1))), look: W(0, 1.05 - 0.4 * ease(span(u, 0.8, 1)), -2.35 - 3.75 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
@@ -155,7 +155,7 @@ export function buildSiege(args) {
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
       labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 30 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 4.5); // (seconds since the last blow)
-      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.2 * burst : 0.08 * kick, 1.5 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
+      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.26 * burst : 0.15 * kick, 2.4 * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
       const tip = u < HITS[0] ? -7.6 + 7.2 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : (inn ? 0.75 : -0.4) - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
