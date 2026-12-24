@@ -124,10 +124,10 @@ const c = pack(Math.min(u, FINISH));
         b.boat.rotation.set(0, Math.atan2(q.x - p.x, q.z - p.z), 0.03 * Math.sin(t * 3 + b.ph) + rock);
         const R = b.R, w = (t - t0) * 7.2 + (b.win ? 0 : b.ph), r = Math.sin(w), c = Math.cos(w), row = 1 - Math.max(fall, stand);
         // the oars: the blades down while the arms pull
-        b.oars.forEach((o, j) => { const sx = j ? 1 : -1; o.rotation.set(0, sx * 0.5 * r * row, sx * (c > 0 ? -0.34 : 0.12) * row + sx * 0.75 * fall * (j ? 1 : 0.35)); o.visible = !(b.win && j === 1 && stand > 0.3); });
-        R.root.rotation.set(1.05 * fall, Math.PI, 0); R.root.position.set(0, lerp(-0.26, 0.14, stand) + 0.42 * fall, -0.3 - 0.35 * fall);
+        b.oars.forEach((o, j) => { const sx = j ? 1 : -1; o.rotation.set(0, sx * 0.64 * r * row, sx * (c > 0 ? -0.34 : 0.12) * row + sx * 0.75 * fall * (j ? 1 : 0.35)); o.visible = !(b.win && j === 1 && stand > 0.3); });
+        R.root.rotation.set(1.05 * fall, Math.PI, 0); R.root.position.set(0, lerp(-0.36, 0.14, stand) + 0.42 * fall, -0.3 - 0.35 * fall);
         const kick = fall * 0.3 * Math.sin(t * 15); legPose(R, 0, lerp(lerp(-1.4, -1.25, fall), 0.12, stand) + kick, lerp(0.35, 0.05, stand)); legPose(R, 1, lerp(lerp(-1.4, -1.25, fall), -0.14, stand) - kick, lerp(0.35, 0.12, stand));
-        R.body.rotation.set((-0.06 - 0.24 * r) * row, 0, -rock * 1.6 * stand);
+        R.body.rotation.set((-0.08 - 0.42 * r) * row, 0, -rock * 1.6 * stand);
         b.boat.updateWorldMatrix(true, true);
         if (fall > 0.05) { reach(R, 'r', V(0.62, 1.55 + 0.2 * Math.sin(t * 17), 0.1)); reach(R, 'l', V(-0.62, 1.55 - 0.2 * Math.sin(t * 17), 0.1)); }
         else if (stand > 0.05) { reach(R, 'r', V(0.36, lerp(1.1, 2.05, stand), 0.2)); reach(R, 'l', V(-0.36, lerp(1.1, 2.05, stand), 0.2)); }

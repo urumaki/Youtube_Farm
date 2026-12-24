@@ -59,14 +59,14 @@ export function buildWolves({ story, w, M, seed, yFn }) {
       if (!group.visible) return;
       const T = t1 - t0, u = clamp01((t - t0) / T), fled = Math.max(0, u - FLEE) * T, since = (u - MEET) * T;
       wolves.forEach((W, k) => {
-        const [hx, hz] = W.home, come = ease(span(u, 0, STAND + 0.05 * W.r)), gone = fled > 0.08 * k ? fled - 0.08 * k : 0; let x = hx + 3.4 * (1 - come), z = hz * (1 + 0.5 * (1 - come)), up = 0, dx = -1, dz = -hz * 0.12, pitch = 0, trot = come < 0.98 ? 1 : 0, roll = 0;
+        const [hx, hz] = W.home, come = ease(span(u, 0, STAND + 0.05 * W.r)), gone = fled > 0.08 * k ? fled - 0.08 * k : 0; let x = hx + 3.4 * (1 - come), z = hz * (1 + 0.5 * (1 - come)), up = 0, dx = -1, dz = -hz * 0.12, pitch = 0, trot = come < 0.98 ? 1 : 0, roll = 0, twist = 0;
         if (trot === 0 && !gone) { const s = Math.sin(t * 2.2 + k * 1.7); x += 0.22 * s; z += 0.2 * Math.cos(t * 1.7 + k); trot = 0.3; pitch = 0.1; } // (crouched, to and fro)
         if (k === 0) { // the leader: down on its haunches, the leap, the torch, over and over
           const f = span(u, LEAP - 0.03, MEET), b = span(u, MEET, LAND), low = span(u, 0.38, LEAP - 0.03) * (1 - f); x = lerp(x, -0.52, f) - 0.0; z = lerp(z, 0.12, f); up = 1.05 * Math.sin(f * Math.PI * 0.62) - 0.12 * low; pitch = 0.1 - 0.62 * f * (1 - b); if (f > 0) trot = 0;
-          if (b > 0) { x = lerp(-0.52, 1.9, ease(b)); up = 0.98 * (1 - b * b) + 0.3 * Math.sin(b * Math.PI); roll = -Math.PI * 2 * ease(b); }
+          if (b > 0) { x = lerp(-0.52, 1.9, ease(b)); up = 0.98 * (1 - b * b) + 0.3 * Math.sin(b * Math.PI); roll = -0.55 * Math.sin(Math.PI * b); twist = Math.PI * ease(b); } // (the torch turns it round in the air: it lands on its feet, tail to us; before, it lay on its back)
         }
         if (gone) { x += 5.2 * gone; z += hz * 0.25 * gone; dx = 1; dz = hz * 0.05; trot = 1.7; up = 0.22 * Math.abs(Math.sin(gone * 9 + k)); pitch = 0; }
-        at(x, z, up, W.g.position); W.g.rotation.set(0, head(dx, dz), 0, 'YXZ'); W.g.rotation.x = pitch; W.g.rotation.z = roll; if (roll) W.g.position.y += 0.35 * Math.sin(Math.min(1, span(u, MEET, LAND)) * Math.PI);
+        at(x, z, up, W.g.position); W.g.rotation.set(0, head(dx, dz) + (gone ? 0 : twist), 0, 'YXZ'); W.g.rotation.x = pitch; W.g.rotation.z = roll; if (roll) W.g.position.y += 0.35 * Math.sin(Math.min(1, span(u, MEET, LAND)) * Math.PI);
         const ph = gone ? gone * 20 + k : x * 5 + k, air = k === 0 && u > LEAP - 0.03 && u < LAND;
         W.legs.forEach((l, j) => { l.rotation.x = air ? (j < 2 ? -1.0 : 0.9) : trot * 0.55 * Math.sin(ph + (gone ? (j < 2 ? 0 : Math.PI * 0.8) : j === 0 || j === 3 ? 0 : Math.PI)); });
         const howl = u < 0.2 && k === 1; W.head.rotation.x = howl ? -0.9 : air ? -0.15 : gone ? 0.05 : 0.22 + 0.16 * Math.max(0, Math.sin(t * 5 + k * 2)); W.head.rotation.y = gone ? 0 : 0.12 * Math.sin(t * 3 + k); W.tail.rotation.x = gone ? 0.9 : 0.1 * Math.sin(t * 6 + k);

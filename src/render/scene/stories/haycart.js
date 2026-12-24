@@ -87,9 +87,9 @@ export function buildHayCart({ story, w, state, M, yFn }) {
       if (!group.visible) return;
       const T = t1 - t0, u = clamp01((t - t0) / T), free = u > FREE, f = fwd(u), sec = (u - FREE) * T;
       // the cart: at each heave it climbs out of the hole, more each time, and falls back; then out it jumps
-      const beat = 0.95, n = FREE * T / beat, x = Math.min(n, (u * T) / beat), q = x - Math.floor(x + 1e-6), grow = 0.35 + 0.65 * (x / n), heave = free ? 0 : grow * (q < 0.62 ? ease(q / 0.62) : (1 - ease((q - 0.62) / 0.16)) * (q < 0.78 ? 1 : 0)), slap = !free && q > 0.76 ? (q - 0.76) * beat : -1;
+      const beat = 0.8, n = FREE * T / beat, x = Math.min(n, (u * T) / beat), q = x - Math.floor(x + 1e-6), grow = 0.35 + 0.65 * (x / n), heave = free ? 0 : grow * (q < 0.62 ? ease(q / 0.62) : (1 - ease((q - 0.62) / 0.16)) * (q < 0.78 ? 1 : 0)), slap = !free && q > 0.76 ? (q - 0.76) * beat : -1;
       const hop = free ? 0.32 * Math.sin(Math.PI * span(sec, 0, 0.45)) : 0; warm.intensity = 12; warm.position.copy(at(-3, -3)).y += 3.4;
-      cart.position.copy(at(f + 0.55 * heave, 0)); cart.position.y += -0.22 + 0.2 * heave + (free ? 0.22 : 0) + hop; cart.rotation.set((free ? 0.22 * Math.sin(Math.PI * span(sec, 0, 0.5)) : -0.14 + 0.1 * heave), yaw, free ? 0 : 0.17 - 0.1 * heave, 'YXZ'); cart.updateMatrix();
+      cart.position.copy(at(f + 0.85 * heave, 0)); cart.position.y += -0.22 + 0.2 * heave + (free ? 0.22 : 0) + hop; cart.rotation.set((free ? 0.22 * Math.sin(Math.PI * span(sec, 0, 0.5)) : -0.15 + 0.2 * heave), yaw, free ? 0 : 0.18 - 0.2 * heave + 0.03 * heave * Math.sin(t * 21), 'YXZ'); cart.updateMatrix();
       mud.scale.set(1.15, 1, 1.15);
       for (let i = 0; i < 20; i++) { const s = slap >= 0 ? slap : free ? sec : -1, w = s / 0.6, r = Math.abs(Math.sin(i * 12.9) * 4375.5) % 1; v.copy(at(-0.2, 0.9)).add(V(Math.cos(i * 2.4) * (0.4 + 1.1 * w), 0.2 + 1.9 * w * r - 1.9 * w * w, Math.sin(i * 2.4) * (0.4 + 1.1 * w))); splash.put(i, v, 0.09 + 0.06 * r, w > 0 && w < 1 ? 1 - w : 0); } splash.end();
       // the bales: rocked with the cart, then off the back of it one by one, in an arc, onto the pushers
@@ -106,7 +106,7 @@ export function buildHayCart({ story, w, state, M, yFn }) {
       if (!free) { stride(carter, x * 5, 0.35, { arms: false }); hands(carter, V(0.42, 0.72, -0.12), V(-0.42, 0.72, -0.12)); } else { for (const j of [0, 1]) legPose(carter, j, -1.45 * sit, 0.4 * sit); if (sit > 0.5) hands(carter, V(0.2, 1.7, 0.1), V(-0.4, 0.75, 0.2)); else hands(carter, V(0.3, 1.9, 0.25), V(-0.3, 1.9, 0.25)); }
       pushers.forEach(({ P, s, back, tuft }, i) => {
         const under = ease(span(sec, 0.35 + 0.07 * i, 0.62 + 0.07 * i)), pop = ease(span(sec, 1.55 + 0.22 * i, 1.72 + 0.22 * i)); tuft.visible = under > 0.9;
-        P.root.position.copy(at(-back + (free ? 0.55 : 0.55 * heave), s)); P.root.position.y += -1.5 * under * (1 - pop) - 0.45 * pop + 0.35 * Math.sin(Math.PI * pop); P.root.rotation.y = yaw + 2.7 * pop * (i % 2 ? 1 : -1);
+        P.root.position.copy(at(-back + (free ? 0.55 : 0.85 * heave), s)); P.root.position.y += -1.0 * under * (1 - pop) - 0.45 * pop + 0.35 * Math.sin(Math.PI * pop); P.root.rotation.y = yaw + 2.7 * pop * (i % 2 ? 1 : -1);
         if (under < 0.1) { P.body.rotation.x = 0.4 + 0.22 * heave; stride(P, x * 5 + i, 0.32, { arms: false }); const bent = free ? 1.6 : 0; hands(P, V(0.2, (i < 2 ? 1.3 : 1.1) + bent * 0.3, 0.62), V(-0.2, (i < 2 ? 1.3 : 1.1) + bent * 0.3, 0.62)); }
         else { P.body.rotation.x = 0; for (const j of [0, 1]) legPose(P, j, 0, 0); const w = 0.14 * Math.sin(t * 13 + i); if (pop > 0.9) hands(P, V(0.42, 1.55 + w, 0.25), V(-0.42, 1.55 - w, 0.25)); else hands(P, V(0.25, 1.9, 0.15), V(-0.25, 1.9, 0.15)); }
       });

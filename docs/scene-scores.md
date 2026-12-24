@@ -368,3 +368,8 @@ across the archer's chest; the finger must press the trigger), lance 7.60 (27.0-
 
 The stories corrected after it (22:35), to be scored again as videos: seastorm (a real jump onto the pier, the oars over the gunwale), lastvoyage (oars with broad blades), armsschool (push-ups seen
 from lower down, the sword turns faster), sleepyguard (the two stand apart, less glare), siege (a dark iron ram head that touches the doors, few chips inside), appletheft (a smaller jug, the hood open).
+
+Events scored at 23:05: honeyhunt 8.20, rebuild 7.90 (the plank's blow must recoil, with stars; hammers that strike), haycart 7.70 (the cart must jolt at each heave; heads above the hay), wolves 7.70 (18.4 the wolf
+lies on its back for no reason: the torch swings at it and it recoils), regatta 7.60 (bigger strokes and spray; the rope broken with the rivals behind), merchants_leave 7.50 (seated on the tailboard, a real
+hop, waves from the side), pardon 7.40 (face lit; the King must not walk before the pardoned), christmas 7.30 (shivering that is seen; at the dance the camera higher), smugglers_watch 7.20 (the hat slips earlier; the boat
+nearer), merchants 6.90 (from three quarters, the goods seen, one clear throw and catch).

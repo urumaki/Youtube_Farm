@@ -73,7 +73,7 @@ export function buildChristmas({ story, M, buildings, seed }) {
     cam(u) {
       // low and close while they freeze; then up and back over the ring that turns, the tree alight behind it
       const k = ease(span(u, LOG, 0.75)), a = -Math.PI / 2 + 0.25 - 0.3 * u;
-      return { pos: st.toWorld(C.x - 0.6 + Math.cos(a) * lerp(6.0, 8.6, k), lerp(1.75, 4.3, k), C.z + Math.sin(a) * lerp(6.0, 8.6, k)), look: st.toWorld(C.x - 0.5 - 0.3 * k, lerp(1.35, 1.5, k), C.z + lerp(0.2, 0.9, k)), fov: 56 };
+      return { pos: st.toWorld(C.x - 0.6 + Math.cos(a) * lerp(6.0, 8.6, k), lerp(1.75, 5.6, k), C.z + Math.sin(a) * lerp(6.0, 8.6, k)), look: st.toWorld(C.x - 0.5 - 0.3 * k, lerp(1.35, 1.25, k), C.z + lerp(0.2, 0.9, k)), fov: 56 };
     },
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => [[t0 + LEAP * (t1 - t0), 'thud']] },
     update(t, t0, t1) {
@@ -91,7 +91,7 @@ export function buildChristmas({ story, M, buildings, seed }) {
       // round the fire: they stamp and rub their arms; then hand in hand, round and round, a hop at each beat
       const go = Math.max(0, u - LEAP - 0.12) * sec, spin = 0.85 * (go < 0.8 ? (go * go) / 1.6 : go - 0.4), dance = ease(span(u, LEAP + 0.08, LEAP + 0.16)), R = lerp(1.85, 2.45, dance), beat = t * 7.5;
       ring.forEach(({ P, a, ph }, i) => {
-        const away = Math.PI / 2 + 0.25, d = Math.atan2(Math.sin(a - away), Math.cos(a - away)), b = away + d * lerp(0.6, 1, dance) + spin, /* (at first the ring is open towards us: their faces are seen, not their backs) */ cold = 1 - dance, shake = 0.05 * Math.sin(t * 38 + ph) * cold * (1 - leap); P.root.position.set(C.x + Math.cos(b) * R + shake, 0.16 * Math.abs(Math.sin(beat / 2 + (i % 2) * 0.3)) * dance + 0.05 * Math.max(0, Math.sin(t * 13 + ph)) * cold * (1 - leap), C.z + Math.sin(b) * R); P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z - P.root.position.z);
+        const away = Math.PI / 2 + 0.25, d = Math.atan2(Math.sin(a - away), Math.cos(a - away)), b = away + d * lerp(0.6, 1, dance) + spin, /* (at first the ring is open towards us: their faces are seen, not their backs) */ cold = 1 - dance, shake = 0.07 * Math.sin(t * 38 + ph) * cold * (1 - leap); P.root.position.set(C.x + Math.cos(b) * R + shake, 0.16 * Math.abs(Math.sin(beat / 2 + (i % 2) * 0.3)) * dance + 0.05 * Math.max(0, Math.sin(t * 13 + ph)) * cold * (1 - leap), C.z + Math.sin(b) * R); P.root.rotation.y = Math.atan2(C.x - P.root.position.x, C.z - P.root.position.z);
         P.body.rotation.set(lerp(0.3 - 0.45 * leap, -0.05, dance), 0, 0.1 * Math.sin(beat / 2 + i) * dance); for (const j of [0, 1]) legPose(P, j, dance * 0.7 * Math.sin(beat + j * Math.PI), dance * 0.6 * Math.max(0, Math.sin(beat + j * Math.PI)));
         if (dance > 0.5) { const w = 0.08 * Math.sin(beat); hands(P, V(0.74, 1.3 + w, 0.12), V(-0.74, 1.3 + w, 0.12)); } else if (leap > 0.4) hands(P, V(0.3, 1.75, 0.35), V(-0.3, 1.75, 0.35)); else { const w = 0.09 * Math.sin(t * 17 + ph); hands(P, V(-0.16, 1.22 + w, 0.33), V(0.16, 1.14 - w, 0.37)); } // hugging themselves; hands up at the blaze; then hand in hand
       });

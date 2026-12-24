@@ -38,7 +38,7 @@ export function buildArmsSchool(args) {
   const sun = new THREE.PointLight('#ffe9c4', 60, 22, 1.4); sun.position.set(X + 4.5, F.ground(X, Z) + 5, Z + 1.5); F.group.add(sun); // (the sun through the leaves)
   const kTag = { ...castTag(kC, kC.name ? 'Knight' : 'Master-at-arms'), P: K };
   // where each one stands, from the left of the picture to the right (-z): too close, then apart
-  const TIGHT = [-0.42, 0.5, 1.42], ROW = [-2.1, 0, 2.0], ASIDE = [0.35, 0.95, 0.5], KX = -1.42; // (then one behind the other, side on: their push-ups are seen)
+  const TIGHT = [-0.42, 0.5, 1.42], ROW = [-2.7, -0.1, 2.35], ASIDE = [0.35, 0.95, 0.5], KX = -1.42; // (then one behind the other, side on: their push-ups are seen)
   const sword = () => { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: '#d9a860', roughness: 0.8 }); for (const geo of [boxGeo(0.12, 0.06, 0.95).translate(0, 0, 0.6), boxGeo(0.36, 0.08, 0.08).translate(0, 0, 0.12), boxGeo(0.045, 0.045, 0.26)]) { const o = new THREE.Mesh(geo, w); o.castShadow = true; g.add(o); } return g; };
   const recruits = (story.recruits || []).slice(0, 3).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c), stick = sword();
@@ -61,7 +61,7 @@ export function buildArmsSchool(args) {
     group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < ROAR ? 'The school of arms' : u < PUSH - 0.02 ? 'Spread out!' : 'Twenty push-ups!'; },
     focus: F.W(X, 1.2, Z),
-    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 8.3 + 0.1 * k, 2.1 + 1.3 * k, Z + 0.04), look: F.W(X + 0.2 * k, 1.25 - 0.55 * k, Z + 0.04), fov: 47 }; },
+    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 8.3 + 0.1 * k, 2.1 + 1.9 * k, Z + 0.04), look: F.W(X + 0.2 * k, 1.25 - 0.55 * k, Z + 0.04), fov: 47 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);

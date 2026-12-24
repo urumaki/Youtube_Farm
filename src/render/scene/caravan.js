@@ -46,6 +46,9 @@ export function wagon(M, seed, k, coverColor = null, { halted = false } = {}) {
   add(cylGeo(0.3, 0.3, 0.6, 10).translate(0.4, 1.6, -1.2), M.wood);
   add(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 0.8, 1).translate(0.05, 1.55, -1.65), M.hay);
   add(boxGeo(0.7, 0.45, 0.5).translate(-0.2, 1.5, -0.6), M.woodDark);
+  // at the front, where the wagon is seen as it comes: rolls of cloth, a basket of oranges, a painted jar
+  for (const [i, c] of ['#d8433a', '#2f86c8', '#e9b53a'].entries()) add(cylGeo(0.13, 0.13, 0.95, 14).rotateZ(Math.PI / 2).translate(-0.28, 1.44 + (i === 2 ? 0.22 : 0), 0.95 + 0.27 * (i === 2 ? 0.5 : i)), new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
+  const fruit = new THREE.MeshStandardMaterial({ color: '#ff8a1c', roughness: 0.6 }); add(cylGeo(0.27, 0.2, 0.26, 16).translate(0.5, 1.43, 1.25), M.hay); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 0.17 : 0; add(new THREE.SphereGeometry(0.085, 12, 10).translate(0.5 + r * Math.cos(a), 1.6 + (i ? 0 : 0.09), 1.25 + r * Math.sin(a)), fruit); }
   // wheels turn with the distance travelled
   const wheels = [];
   for (const [x, z] of [[-0.95, -1.15], [0.95, -1.15], [-0.95, 1.15], [0.95, 1.15]]) {
