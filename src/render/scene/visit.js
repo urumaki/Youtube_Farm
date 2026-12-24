@@ -70,6 +70,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   group.visible = false;
   const dir = new THREE.Vector3(Math.cos(away), 0, Math.sin(away)); // toward the camera
   const perp = new THREE.Vector3(-Math.sin(away), 0, Math.cos(away));
+  let leant = null;
   const base = host.group.position;
   // owner 2026-12-23: where the guest stops, and the way there, are clear of the host's things (day 69's baker stood in the
   // smith's forge): the usual place, else a step nearer the camera, else further aside, else the other side of the host
@@ -162,12 +163,14 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         P.body.rotation.y = lerp(P.body.rotation.y, 0, h);
         P.r.g.position.x = 0.3;
         P.r.g.rotation.set(lerp(P.r.g.rotation.x, given ? -1.25 : -0.2, h), 0, lerp(P.r.g.rotation.z, given ? 0 : 0.3, h));
-        if (!given && pair === 'visit') { handTo(P, wave(t, tmp2), h); bentTo = P.r.elbow.rotation.x; } // a greeting, the arm up in front
+        if (!given && pair === 'visit') { handTo(P, wave(t, tmp2).setY(1.46 + 0.1 * Math.sin(t * 9)), h); bentTo = P.r.elbow.rotation.x; } // a greeting, the arm out in front, below the chin (higher it crossed the face, seen from the camera)
         P.l.g.rotation.set(lerp(P.l.g.rotation.x, host.tool ? -0.45 : -0.15, h), 0, lerp(P.l.g.rotation.z, 0.1, h));
       }
       // the tool goes to the other hand meanwhile (2026-12-24: it vanished and came back)
       if (host.tool) { const to = h < 0.5 ? P.r.hand : P.l.hand; if (host.tool.parent !== to && (host.tool.parent === P.r.hand || host.tool.parent === P.l.hand)) to.add(host.tool); else if (host.tool.parent !== to) host.tool.visible = h < 0.5; }
       // the executioner's axe hangs head down at his side meanwhile: it lay across the visitor
+      // (the baker's peel, longer than the way between them, stands against the oven meanwhile: it went through the visitor)
+      if (host.tool && hostJob === 'baker') { const away = host.tool.parent === P.l.hand; if (away && !leant) { leant = host.tool.clone(); leant.position.set(-0.62, 0.95, 1.78); leant.rotation.set(-0.2, 0, 0); host.group.add(leant); } host.tool.visible = !away; if (leant) leant.visible = away; }
       if (host.tool && LONG.has(hostJob)) { const low = host.tool.parent === P.l.hand; if (low !== !!host.tool.userData.low) { host.tool.rotation.x += low ? 1.15 : -1.15; host.tool.userData.low = low; } if (low) P.l.g.rotation.x = -0.05; }
       // owner 2026-12-04: a juggler who stops to greet catches what was in the air (the torches went on turning over in the
       // empty air): held together in the left hand, upright in front of the forearm, until the juggling starts again

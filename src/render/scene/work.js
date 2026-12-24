@@ -380,7 +380,7 @@ export const JOB_SCENES = {
   carpenter: { period: 0.6, hit: 0.75, raise: -1.9, down: -1.0, bend: 0.2, fx: 'chips', sound: 'chop', tool: 'hammer', props: 'bench', left: -0.9 },
   // the baker works inside the bakehouse (bakery.js), which builds the oven around the mouth; the peel is
   // highest when pushed into the oven and carries a loaf in
-  baker: { period: 1.8, hit: 0.55, raise: -1.12, down: -1.05, slide: [-0.45, 0.55], bend: 0.1, fx: 'embers', sound: 'none', tool: 'peel', props: 'ovenmouth', both: true, push: true, loaf: true },
+  baker: { period: 1.8, hit: 0.55, raise: -1.12, down: -1.05, slide: [-0.45, 0.55], bend: 0.1, fx: 'embers', sound: 'none', tool: 'peel', props: 'ovenmouth', frame: [0, 1.15], radius: 6.4, both: true, push: true, loaf: true },
   fisherman: { period: 2.6, hit: 0.5, raise: -2.2, down: -1.12, bend: 0.05, fx: 'splash', sound: 'none', tool: 'rod', props: 'pond', both: true },
   miller: { period: 1.5, hit: 0.6, raise: -1.6, down: -1.0, bend: 0.25, fx: 'dust', sound: 'none', tool: 'sack', props: 'sacks', both: true },
   guard: { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'spear', props: 'post', left: -0.6, look: true },
@@ -835,6 +835,7 @@ function potatoHeap(add, M, x, y, z, rows = 3, cols = 4, r = 0.055) {
   }
 }
 
+let clayMat = null, ovenGlow = null;
 function buildProps(kind, town, add, anim = [], holder = null, { onField = false, goods = null } = {}) {
   const M = propMats(town);
   const potatoes = goods === 'potatoes';
@@ -881,6 +882,14 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       for (const x of [-0.7, 0.7]) add(boxGeo(0.08, 0.8, 0.5).translate(x, 0.4, 0.65), M.woodDark);
       add(boxGeo(1.2, 0.1, 0.25).translate(0, 0.89, 0.6), M.wood);
       return new THREE.Vector3(0, 0.95, 0.55);
+    }
+    case 'clayoven': { // out of doors (a visit to the baker): an oven of clay on a stone base, its mouth toward him, the fire inside
+      add(boxGeo(1.7, 0.8, 1.5).translate(0, 0.4, 2.75), M.stone);
+      add(new THREE.SphereGeometry(0.82, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.95, 0.9).translate(0, 0.8, 2.8), (clayMat ??= new THREE.MeshStandardMaterial({ color: '#b98a62', roughness: 0.95 })));
+      add(cylGeo(0.44, 0.44, 0.3, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(0, 0.86, 2.08), M.stone);
+      add(cylGeo(0.33, 0.33, 0.02, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(0, 0.87, 1.925), (ovenGlow ??= new THREE.MeshBasicMaterial({ color: '#ff8a2c' })));
+      add(cylGeo(0.1, 0.12, 0.5, 8).translate(0, 1.7, 3.1), M.stone);
+      return new THREE.Vector3(0, 1.0, 1.9);
     }
     case 'ovenmouth': // the oven itself is part of the bakehouse (bakery.js)
       return new THREE.Vector3(0, 1.1, 1.95);
@@ -1931,8 +1940,9 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       near.position.set(-0.56, 1.58, -0.34); near.userData.touch = true;
       holder.userData.pack = { strap: near };
       anim.push((t) => {
-        H.head.rotation.x = 0.08 * Math.sin(t * 0.7) + 0.05; H.tail.rotation.x = 0.12 * Math.sin(t * 1.6);
-        H.legs[2].rotation.x = 0.05 * Math.max(0, Math.sin(t * 0.5)); // shifts a foot now and then
+        const tug = Math.max(0, Math.sin((t / 2.2) * Math.PI * 2 - 0.4)); // (at each pull it lifts its head and stamps: it does not care for it)
+        H.head.rotation.x = 0.08 * Math.sin(t * 0.7) + 0.05 - 0.34 * tug; H.head.rotation.y = 0.3 * tug; H.tail.rotation.x = 0.12 * Math.sin(t * 1.6) + 0.5 * tug * Math.sin(t * 13);
+        H.legs[2].rotation.x = 0.35 * Math.max(0, Math.sin(t * 5.7)) * tug; // shifts a foot now and then
       });
       return new THREE.Vector3(0.1, 1.2, 0.72);
     }
@@ -2168,7 +2178,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   const anim = [];
   // a scene told by hand (acts.js): its own props, and the hands put on them after everything else
   const act = cfg.act ? buildAct(cfg.act, { M: propMats(M), P, props: propsG, base: (kind) => buildProps(kind, M, add, anim, propsG, { onField, goods }), yaw: shop ? cfg.shopYaw ?? 1.0 : 0, t0, opts: cfg.actOpts }) : null;
-  const impact = act ? act.at : buildProps(cfg.props, M, add, anim, propsG, { onField, goods });
+  const impact = act ? act.at : buildProps(cfg.props === 'ovenmouth' && !variant ? 'clayoven' : cfg.props, M, add, anim, propsG, { onField, goods });
   propsG.visible = !bare;
   const tool = cfg.tool ? toolGeo(cfg.tool, M) : null;
   if (tool) P.r.hand.add(tool);

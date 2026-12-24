@@ -113,6 +113,8 @@ export function buildWheat({ w, M, seed, hero, month }) {
   // the camera beyond the end of the line of reapers, looking along it: the whole crew one behind the
   // other, the cart at the back; it drifts in a little
   const camAt = (u) => at(-f.hw - 1.6 + 1.6 * u, edge + 5.6 - 1.1 * u, 2.7);
+  // in spring nearer, on the first hoer, the others behind (they were five small figures in a sea of green)
+  const near = (u) => at(-9.4 + 0.9 * u, edge - 3.4, 1.9), nearLook = at(-5.3, edge + 0.6, 0.85);
   return {
     group,
     labels,
@@ -120,6 +122,7 @@ export function buildWheat({ w, M, seed, hero, month }) {
     banner: harvest ? 'Harvest time' : 'Work in the fields',
     focus,
     cam(u) {
+      if (!harvest) return { pos: near(u), look: nearLook };
       return { pos: camAt(u), look: focus.clone().add(new THREE.Vector3(0, -0.3, 0)) };
     },
     update(t, t0, t1) {
