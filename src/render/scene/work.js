@@ -369,6 +369,7 @@ export function particles(count, color, size, additive, soft = false) {
 // ------------------------------------------------------------------ jobs
 // period: seconds per stroke; hit: stroke fraction at the impact; raise/down: arm angles (rad, negative
 // = forward/up); fx: particles at the impact; sound: sound effect per impact.
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const JOB_SCENES = {
   farmer: { period: 1.35, hit: 0.7, raise: -2.5, down: -0.75, bend: 0.32, fx: 'dirt', sound: 'hoe', tool: 'hoe', props: 'field', both: true },
   peasant: { period: 1.5, hit: 0.7, raise: -2.2, down: -0.8, bend: 0.3, fx: 'dirt', sound: 'hoe', tool: 'spade', props: 'garden', both: true },
@@ -413,10 +414,10 @@ export const JOB_SCENES = {
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
   'chimneysweep:house': { period: 1.2, hit: 0.5, raise: -2.75, down: -2.35, bend: 0, fx: 'soot', sound: 'none', tool: 'brush', props: 'hearth', push: true, left: -0.35 },
-  'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', radius: 6.4 },
-  'butcher:stall': { period: 1.3, hit: 0.72, raise: -2.5, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', radius: 6.4 },
-  'hunter:boar': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.04, -0.4] },
-  'hunter:stag': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.04, -0.4] },
+  'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', arc: [0.62, 0.3], radius: 6 },
+  'butcher:stall': { period: 1.3, hit: 0.72, raise: -1.95, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', radius: 6.4 },
+  'hunter:boar': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
+  'hunter:stag': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
   'shepherd:pen': { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'crook', props: 'pen', left: -0.6, look: true, turn: 1.9, radius: 8 },
   'engineer:site': { period: 2.0, hit: 0.5, raise: -1.1, down: -1.1, bend: 0.15, sound: 'none', tool: null, props: 'none', read: true, turn: 2.0, radius: 7.4 },
   // owner 2026-10-22: the tailor sews at a table, the physician grinds a remedy, the tax collector counts coins
@@ -443,7 +444,7 @@ export const JOB_SCENES = {
   // owner 2026-10-23: in a meadow outside the walls, a wider shot, one flight of the falcon from the shot's start
   'falconer:meadow': { period: 3.4, hit: 0.5, raise: -0.15, down: -0.15, bend: 0, sound: 'none', tool: null, props: 'falcon', smooth: true, left: -1.45, still: true, once: true, focusH: 1.8, radius: 8.5 },
   cook: { period: 2.0, wrist: 0.3, stirA: 0.08, stirZ: 0.14, hit: 0.5, raise: -1.4, down: -1.4, bend: 0.15, fx: 'steam', sound: 'none', tool: 'paddle', props: 'cauldron', stir: true, both: true },
-  executioner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'leaves', sound: 'chop', tool: 'axe', props: 'chopblock', both: true, hood: true },
+  executioner: { period: 1.6, hit: 0.72, raise: -2.6, down: -0.74, bend: 0.25, fx: 'leaves', sound: 'chop', tool: 'axe', props: 'chopblock', both: true, hood: true },
   // asked for in the comments of 2026-10-22 (owner 2026-10-23): the hunter practises with the bow on a straw
   // deer (no animal is hurt), the butcher chops a ham under a rack of sausages, the engineer hammers at a
   // model trebuchet that now and then throws a turnip, the shepherd leans on the crook watching the sheep
@@ -493,7 +494,7 @@ Object.assign(JOB_SCENES, {
   'baker:knead': { period: 1.0, hit: 0.5, raise: -1.3, down: -1.0, bend: 0.3, fx: 'flour', sound: 'none', tool: null, props: 'dough', push: true, both: true },
   'fisherman:net': { period: 2.8, hit: 0.42, raise: -2.3, down: -0.8, bend: 0.15, fx: 'splash', sound: 'none', tool: 'net', props: 'pond', smooth: true, both: true, net: true },
   'miller:quern': { period: 1.2, hit: 0.5, raise: -1.1, down: -1.1, bend: 0.25, fx: 'flour', sound: 'none', tool: null, props: 'quern', stir: true, left: -0.9 },
-  'fletcher:shoot': { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'butts', archer: true, arc: [-0.42, -0.62], radius: 6.8 },
+  'fletcher:shoot': { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'butts', archer: true, turn: 2.87, arc: [0.08, -0.08], radius: 7 },
   // the bard plays the lute sitting on a stool by the house (stool and lute: props 'stool', cfg.lute)
   bard: { period: 0.5, raise: -0.8, down: -0.6, bend: -0.05, sound: 'none', tool: null, props: 'stool', lute: true, seated: true, focusH: 0.95, labelH: 2.0, turn: 0.35 },
   // the woodcutter loads logs from a pile onto a handcart (no longer picked, src/sim/scenes.js; old saves)
@@ -564,10 +565,10 @@ JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'swo
 // with a hand over his eyes (the staff in the other). Nothing magic, no spyglass: the chart is a parchment with drawn lines
 JOB_SCENES.explorer = { period: 1.4, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: 'quill', props: 'chartdesk', smooth: true, left: -1.05, chart: true };
 JOB_SCENES['explorer:chart'] = JOB_SCENES.explorer;
-JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, radius: 7.4 };
+JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, arc: [0.95, 0.55], radius: 6.6 };
 JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 7 };
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
-JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 10 };
+JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 7.4 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
 JOB_SCENES['beekeeper:apiary'] = { ...JOB_SCENES.beekeeper, props: 'bees' };
 // owner 2026-11-17: at the Mine (main.js), the miner and a mate push a cart of ore out of the adit along the plank way, tip it
@@ -592,7 +593,7 @@ Object.assign(JOB_SCENES, {
   philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 0.85] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
-  'executioner:grind': ACT('grind', { hood: true, radius: 5.4 }),
+  'executioner:grind': ACT('grind', { hood: true, radius: 5.4, faceBy: -1.3 }),
   'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 5.4 }),
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 6.4, frame: [0, 0.85], turn: 1.1 }),
@@ -601,8 +602,8 @@ Object.assign(JOB_SCENES, {
   'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
   tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
   ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
-  'ratcatcher:alley': ACT('trap', { radius: 5.6, turn: -0.12 }),
-  engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 6, frame: [0, 0.8] }),
+  'ratcatcher:alley': ACT('trap', { radius: 4.8, turn: -0.12, lamp: true }),
+  engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
   'mercenary:escort': ACT('escort', { walk: true, radius: 7.6 }),
   mercenary: ACT('escort', { walk: true, radius: 7.6 }),
@@ -1519,14 +1520,14 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       for (const x of [-1.6, 1.6]) put(boxGeo(0.18, 3.0, 0.3).translate(x, 1.5, -0.2), M.woodDark);
       put(boxGeo(3.4, 0.18, 0.3).translate(0, 2.95, -0.2), M.woodDark);
       put(boxGeo(1.1, 2.0, 0.3).translate(0, 1.0, -0.19), M.woodDark); // the doorway
-      put(boxGeo(0.08, 1.95, 1.0).translate(-0.55, 0.98, 0.45), M.wood); // the door, swung open
+      { const leaf = new THREE.Mesh(boxGeo(0.95, 1.95, 0.08).translate(0.475, 0, 0), M.wood); leaf.position.set(0.58, 0.98, 0.0); leaf.rotation.y = -0.5; leaf.castShadow = true; front.add(leaf); } // the door, swung open on the far side: the purse is seen going from hand to hand (the critic, 2026-12-24)
       put(boxGeo(1.3, 0.12, 0.5).translate(0, 0.06, 0.2), M.stone); // the step
       put(boxGeo(0.6, 0.5, 0.06).translate(1.05, 1.9, -0.05), M.woodDark); // a window
       const H = rig(M, '#8a6a3a');
       H.root.position.set(0, 0.12, 0.15);
       front.add(H.root);
       const purse = toolGeo('sack', M);
-      purse.scale.setScalar(0.4);
+      purse.scale.setScalar(0.55);
       H.r.hand.add(purse);
       anim.push((t) => { const k = 0.5 + 0.5 * Math.sin(t * 1.4); H.r.g.rotation.set(-0.5 - 0.9 * k, 0, 0); H.l.g.rotation.set(-0.2, 0, 0); });
       return new THREE.Vector3(0, 1.2, 0.4);
@@ -1861,7 +1862,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       cloth.material.side = THREE.DoubleSide; cloth.castShadow = true;
       horse.add(cloth);
       const { tail, legs } = H;
-      const R = 2.8;
+      const R = 2.3;
       holder.userData.lunge = { horse, R };
       anim.push((t, c) => {
         // round him anticlockwise seen from above, a lap each period; a trot: the diagonal pairs of legs swing together
@@ -1989,12 +1990,12 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       add(cylGeo(0.22, 0.24, 0.16, 12).translate(0, 1.08, 0.75), M.wood);
       add(new THREE.SphereGeometry(0.13, 10, 8).scale(1.5, 0.7, 1).translate(0.05, 1.22, 0.75), M.clay);
       add(boxGeo(2.6, 0.06, 0.06).translate(0, 2.05, 1.15), M.woodDark);
-      for (const x of [-1.2, -0.85, 0.85, 1.2]) { // (the butcher is seen between them)
+      for (const x of [-1.25, 1.25]) { // (the butcher is seen between them)
         add(cylGeo(0.006, 0.006, 0.18, 3).translate(x, 1.95, 1.15), M.iron);
         add(new THREE.SphereGeometry(0.15, 10, 8).scale(0.85, 1.6, 0.85).translate(x, 1.62, 1.15), M.clay); // a ham
         add(cylGeo(0.04, 0.05, 0.12, 6).translate(x, 1.86, 1.15), M.clothIvory); // its bone
       }
-      for (const x of [-0.6, 0.6]) for (let i = 0; i < 4; i++) add(cylGeo(0.04, 0.04, 0.16, 6).translate(x, 1.93 - i * 0.17, 1.15), M.clay);
+      for (const x of [-0.95, 0.95]) for (let i = 0; i < 4; i++) add(cylGeo(0.04, 0.04, 0.16, 6).translate(x, 1.93 - i * 0.17, 1.15), M.clay);
       for (let i = 0; i < 3; i++) add(new THREE.SphereGeometry(0.12, 8, 6).scale(1.6, 0.8, 1).translate(-0.6 + i * 0.32, 1.04, 0.95), M.clay);
       return new THREE.Vector3(0, 1.17, 0.75);
     }
@@ -2423,6 +2424,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   };
   // owner 2026-12-24 (the critic: the anvil, the tree and the bell cut off at the picture's edge): the camera looks between the worker and
   // the work, not at the worker; cfg.frame [x, z] says where for the scenes whose props stand elsewhere
+  // a lamp of the picture for those who work under an awning or in black: a tool against the dark is not seen (the critic, 2026-12-24)
+  if (shop || cfg.hood || cfg.lamp) { const lamp = new THREE.PointLight('#ffe4bd', 11, 6.5, 1.5); lamp.position.set(0.9, 2.5, 2.3); group.add(lamp); }
   const between = act?.focus ? act.focus.clone() : cfg.frame ? new THREE.Vector3(cfg.frame[0], 0, cfg.frame[1]) : cfg.archer || cfg.props === 'none' || cfg.errand || cfg.adit || cfg.haul || cfg.lunge || cfg.swarm || cfg.juggle || cfg.dance ? new THREE.Vector3() : new THREE.Vector3(impact.x, 0, impact.z).multiplyScalar(0.55).clampLength(0, 0.62);
   const focus = cfg.archer ? group.localToWorld(new THREE.Vector3(0, 1.1, 0).lerp(impact, 0.4)) : group.localToWorld(between.setY(cfg.focusH ?? 1.1));
   const ws = {
@@ -2660,7 +2663,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
           R.body.rotation.set(back ? -0.05 : tipping ? 0.1 : 0.35, 0, 0);
           stride(R, ph, amp, { arms: false });
           R.r.g.position.x = 0.3;
-          R.r.g.rotation.set(tipping ? -2.0 : -1.35, 0, -0.1); R.l.g.rotation.set(tipping ? -2.0 : -1.35, 0, 0.1);
+          const rest = clamp01((s - TIP[1]) / 0.15) * (1 - clamp01((s - BACK[0] + 0.2) / 0.2)), arm = lerp(tipping ? -1.7 : -1.35, i ? -0.25 : -2.5, rest); R.body.rotation.x *= 1 - rest; R.r.g.rotation.set(arm, 0, i ? -0.1 : 0.35 * rest - 0.1); R.l.g.rotation.set(lerp(tipping ? -1.7 : -1.35, -0.2, rest), 0, 0.1); // (one wipes his brow)
         });
         group.updateMatrixWorld(true);
         labelPos.copy(group.localToWorld(v.set(0.27, 2.35, Math.max(zp, -1.6))));

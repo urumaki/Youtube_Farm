@@ -112,7 +112,7 @@ export function buildWheat({ w, M, seed, hero, month }) {
   const focus = at(-1, edge + 2.4, 0.9);
   // the camera beyond the end of the line of reapers, looking along it: the whole crew one behind the
   // other, the cart at the back; it drifts in a little
-  const camAt = (u) => at(-f.hw - 4.5 + 2 * u, edge + 6.5 - 1.5 * u, 3.6);
+  const camAt = (u) => at(-f.hw - 1.6 + 1.6 * u, edge + 5.6 - 1.1 * u, 2.7);
   return {
     group,
     labels,

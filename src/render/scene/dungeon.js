@@ -205,7 +205,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
         // arms through the bars, hands hanging over the rail; the named prisoner (and the one who waves) waves at the torch
         const waving = (p.hero || p.pose === 'wave') && near > 0.35;
         P.l.g.rotation.set(-1.3, 0, 0.12);
-        P.r.g.rotation.set(waving ? -2.7 : -1.3, 0, waving ? -0.2 - 0.35 * Math.sin(t * 9) : -0.12);
+        P.r.g.rotation.set(waving ? -2.7 : -1.3, 0, waving ? 0.42 + 0.26 * Math.sin(t * 9) : -0.12);
         nod(P, THREE.MathUtils.lerp(0.4, -0.08, near) + 0.03 * Math.sin(t * 0.8 + p.i));
       } else if (p.pose === 'cup') {
         P.l.g.rotation.set(-1.4, 0, 0.3 * Math.sin(t * 5 + p.i)); // the cup along the bars

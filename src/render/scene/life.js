@@ -513,6 +513,8 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     for (let i = 0; i < N; i++) seedv.set([rand01(seed, 'px', i), rand01(seed, 'py', i), rand01(seed, 'pz', i)], i * 3);
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const mat = new THREE.PointsMaterial({ color: snow ? '#ffffff' : '#a9b8c8', size: snow ? 0.4 : 0.14, map: roundDot(), transparent: true, opacity: snow ? 0.9 : 0.55, depthWrite: false });
+    // a flake right at the lens was a white disc over the picture (the critic, 2026-12-24): they shrink away as they come near
+    mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize *= smoothstep( 2.5, 9.0, - mvPosition.z );\n#include <logdepthbuf_vertex>'); };
     const pts = new THREE.Points(g, mat);
     pts.frustumCulled = false;
     group.add(pts);

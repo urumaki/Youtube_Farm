@@ -167,7 +167,12 @@ export function buildCourtJob({ variant, M, seed, id }) {
   const bailiff = standing(R, M, null, JOBS.bailiff.color, BAILIFF, Math.PI);
   bailiff.r.hand.add(toolGeo('mace', M));
   const pub = benches(R, M, [], 10);
-  const verdict = variant === 'verdict';
+  const verdict = variant === 'verdict', gavel = new THREE.Group();
+  if (verdict) {
+    gavel.add(new THREE.Mesh(cylGeo(0.018, 0.022, 0.34, 8).translate(0, 0.14, 0), M.wood), new THREE.Mesh(cylGeo(0.06, 0.06, 0.18, 14).rotateX(Math.PI / 2).translate(0, 0.31, 0), M.wood)); gavel.children[1].geometry.rotateY(Math.PI / 2);
+    for (const s of [-1, 1]) gavel.add(new THREE.Mesh(cylGeo(0.064, 0.064, 0.025, 14).rotateZ(Math.PI / 2).translate(s * 0.075, 0.31, 0), M.gold));
+    ws.rig.root.add(gavel);
+  }
   const look = R.toWorld(0, 2.15, JUDGE[2]);
   const cam = (u) => {
     const k = ease(u);
@@ -187,6 +192,15 @@ export function buildCourtJob({ variant, M, seed, id }) {
     update(t, inside) {
       R.setOn(!!inside, t);
       ws.update(t);
+      if (!verdict) { // the seal goes down on the record in front of him, and up again beside his head
+        const c = (t % 2.2) / 2.2, down = ease(Math.min(1, Math.max(0, (c - 0.25) / 0.14))) * (1 - ease(Math.min(1, Math.max(0, (c - 0.55) / 0.2))));
+        reach(ws.rig, 'r', new THREE.Vector3(0.5, 1.6, 0.36).lerp(new THREE.Vector3(0.16, 1.2, 0.6), down)); reach(ws.rig, 'l', new THREE.Vector3(-0.28, 1.18, 0.5)); ws.rig.body.rotation.x = 0.12 * down; nod(ws.rig, 0.05 + 0.25 * down);
+      }
+      if (verdict) { // the gavel: two knocks, then its head points at the one in the dock (the critic, 2026-12-24: an empty hand went up once)
+        const P = ws.rig, c = (t % 2.8) / 2.8, blow = (a) => Math.max(0, 1 - Math.abs(c - a) / 0.055), down = Math.max(blow(0.12), blow(0.28)), point = c > 0.42 ? ease(Math.min(1, (c - 0.42) / 0.1)) * (1 - ease(Math.max(0, (c - 0.9) / 0.1))) : 0;
+        const up = new THREE.Vector3(0.56, 1.62, 0.3).lerp(new THREE.Vector3(0.4, 1.24, 0.5), ease(down)).lerp(new THREE.Vector3(0.42, 1.45, 0.56), point); reach(P, 'r', up); gavel.position.copy(up); reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5));
+        P.body.rotation.x = 0.1 * down + 0.08 * point; gavel.rotation.x = lerp(lerp(-0.35, 1.25, down), 0.9, point);
+      }
       clerk.r.g.rotation.set(-0.95 + 0.06 * Math.sin(t * 7), 0, -0.1 * Math.sin(t * 2)); clerk.l.g.rotation.set(-0.9, 0, 0); nod(clerk, 0.4);
       accused.r.g.rotation.set(-0.2, 0, -0.1); accused.l.g.rotation.set(-0.2, 0, 0.1); nod(accused, verdict ? -0.15 : 0.1 * Math.sin(t * 0.8));
       bailiff.r.g.rotation.set(-0.5, 0, 0); bailiff.l.g.rotation.set(-0.3, 0, 0.1);

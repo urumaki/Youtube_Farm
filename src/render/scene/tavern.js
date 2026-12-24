@@ -150,6 +150,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     { l: new THREE.PointLight('#ff9a48', 0, 9, 1.6), p: [fx, F + 0.8, fz - 0.8], i: 11 },
     { l: new THREE.PointLight('#ffc27a', 0, 11, 1.6), p: [CH.x, CH.y - 0.1, CH.z], i: 16 },
     { l: new THREE.PointLight('#ffb866', 0, 8, 1.6), p: [BAR_X + 0.2, CEIL - 0.6, -0.2], i: 12 },
+    ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X - 1.0, F + 2.5, -2.6], i: 13 }] : []) // the barkeeper's own shot: he and his hands in the light,
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; group.add(l); }
 
@@ -228,7 +229,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   const barFrom = toWorld(-0.6, 2.4, -3.1), barTo = toWorld(0.6, 2.3, -2.7), barLook = toWorld(BAR_X + 0.4, F + 1.3, -1.2);
   const barCam = (u) => ({ pos: barFrom.clone().lerp(barTo, ease(u)), look: barLook.clone() });
   // the bard's own shot: from the middle of the room, high over the tables, slowly toward the corner
-  const bardFrom = toWorld(-0.4, 2.45, 0.2), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.2, F + 1.0, 2.9);
+  const bardFrom = toWorld(-0.95, 2.35, 0.62), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.2, F + 1.0, 2.9);
   const bardCam = (u) => ({ pos: bardFrom.clone().lerp(bardTo, ease(u)), look: bardLook.clone() });
 
   return {
@@ -273,9 +274,11 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.l.g.rotation.set(-1.05, 0, 0.1);
           P.body.rotation.x = 0.1 - 0.15 * lift;
         } else if (p.kind === 'pour') {
-          P.r.g.rotation.set(-1.35 + 0.05 * Math.sin(t * 2), 0, 0);
-          P.l.g.rotation.set(-1.0, 0, 0.15);
-          P.body.rotation.x = 0.08;
+          // a mug under the tap, then set on the counter before the next one
+          const c = (t / 2.6) % 1, give = c < 0.55 ? 0 : c < 0.68 ? ease((c - 0.55) / 0.13) : c < 0.86 ? 1 : 1 - ease((c - 0.86) / 0.14);
+          P.r.g.rotation.set(-1.35 + 0.04 * Math.sin(t * 2) + 0.28 * give, 0, 0.1 * give);
+          P.l.g.rotation.set(-1.0 - 0.45 * (1 - give), 0, 0.15 - 0.35 * (1 - give));
+          P.body.rotation.set(0.08 + 0.12 * give, 0.55 * give, 0);
         } else {
           P.r.g.rotation.set(-1.15, 0, -0.1 + 0.35 * Math.sin(t * 3.6));
           P.l.g.rotation.set(-0.5, 0, 0.1);

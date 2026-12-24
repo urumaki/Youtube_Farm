@@ -547,7 +547,7 @@ function orbitPose(tg, u) {
     const R = tg.radius, e = ease(u);
     let a, r, h, lookY;
     // over the hunter's shoulder, the animal beside him in the frame from the start (owner 2026-12-16: it came in late)
-    if (tg.variant === 'stag' || tg.variant === 'boar') { a = tg.away - 0.38 - 0.14 * u; r = R; h = 1.7; lookY = -0.1; }
+    if (tg.variant === 'stag' || tg.variant === 'boar') { a = tg.away + 0.16 - 0.12 * u; r = R; h = 1.9; lookY = -0.1; } // (2026-12-24: further round, his head was in front of the bow and the animal)
     else if (tg.camStyle === 'push') { a = tg.away + 0.3 - 0.4 * u; r = R * (1.4 - 0.65 * e); h = 3.4 - 2.1 * e; lookY = -0.35 + 0.25 * e; } // from wide and high, a dolly in to a close shot
     else if (tg.camStyle === 'reveal') { a = tg.away - 0.55 + 0.85 * e; r = 2.7 + (R - 2.7) * e; h = 0.75 + 1.0 * e; lookY = -0.4 + 0.3 * e; } // close on the hands, pulling back to show the scene
     else if (tg.camStyle === 'low') { a = tg.away + 0.75 - 1.5 * u; r = R * 0.8; h = 0.1; lookY = 0.35; } // low angle, tracking past
