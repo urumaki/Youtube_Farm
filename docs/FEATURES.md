@@ -1857,6 +1857,10 @@ Add new owner decisions here.
   Owner 2026-12-24: all 22 episodes approved after the last renders and the critic's third look (average 8.13 of 10, 6.40 the first time): none is a
   draft any more, and they come out by the queue. The remade animals (`sculpt.js`: dog, sheep, ox, wolf, pig, boar, goat, stag, horse, donkey, cat,
   mouse, rat, fish, fowl) are approved the same day.
+  Owner 2026-12-24: the eleven of war and armour are made too, `draft` until the owner has seen them: `gatetrap` (stonemason), `cannon` (engineer), `shield`
+  (carpenter), `linen` (tailor), `halberd` and `greatsword` (guard), `crossbow` (fletcher), `pigface` and `lance` (knight), `fullplate`
+  (blacksmith), `arrowout` (physician). Weapons, armour, riders and falls on hay are shared in `howto/arms.js`. What the critic kept finding is
+  now looked for before a render: `docs/howto-scenes.md`, `tests/howtoscenes.test.js`.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 - Owner 2026-12-24 ("ci sono scene che non vedo da molto tempo negli shorts"), what comes out and how often:
@@ -1898,7 +1902,8 @@ Add new owner decisions here.
   - The pie eating contest has two days, like mob football. Day 1 (`pies:announce`): the crier asks for eaters, who comment "!join". Day 2 (`pies:contest`): those who joined sit at the table first, then those who asked in words (`pieDay`). A contest won in a vote goes straight to its contest day.
   - The Golden Apple sits on a pedestal in the throne room once the Crusade brings it home (`appleHome`, `state.goldenApple`; throne.js `throneHall`).
   - The Crusade only runs again after a theft (`appletheft`, stories/theft.js): at night a thief steals the apple, and in the morning the guards find nothing.
-  - The honey hunt in the forest (`honeyhunt`, stories/bees.js): smoke, a ladder, the comb, the bees, a fall.
+  - The honey hunt in the forest (`honeyhunt`, stories/bees.js): smoke, a ladder, the comb, the bees, a jump, and round and round with the swarm
+    behind (2026-12-24: told from near the hollow, nobody walks in first).
   - `appletheft` and `honeyhunt` are marked `draft`: the daily run never picks them by chance until the owner approves the renders.
   - Test with `npm run render -- --real --subs 3250 --story appletheft|honeyhunt|pies:announce --stills ...`.
   - Two more stories take the whole video, both `draft` until the owner approves them:
@@ -1946,6 +1951,8 @@ Add new owner decisions here.
     - `dream` and `oath` are approved: no longer `draft`.
     - Removed: `banquet` (not liked), `deserter` ("un subscriber non può mai essere un cattivo nel regno": no story makes a
       villager of the kingdom a villain, named or not), the knight errant's `bridge`, the plague doctor (`plague`).
+    - After the critic's look at the first renders (2026-12-24, 4.15 to 5.40 of 10) `siege`, `sleepyguard`, `seastorm`, `lastvoyage` and `honeyhunt` were
+      staged anew: the strongest moment is on screen from the first second, the camera is near, the hands hold what they use, the end is seen.
     - `armsschool`: always a knight giving the orders, a named knight if there is one, else nobody's knight in plate as
       master-at-arms. Before the push-ups he points the recruits apart ("Spread out!"): two rows of two, each lying along
       the row, so nobody lies inside his neighbour.

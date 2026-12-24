@@ -26,8 +26,19 @@ import { buildHelm } from './helm.js';
 import { buildTrebuchet } from './trebuchet.js';
 import { buildMail } from './mail.js';
 import { buildMoat } from './moat.js';
+import { buildArrowout } from './arrowout.js';
+import { buildGatetrap } from './gatetrap.js';
+import { buildCannon } from './cannon.js';
+import { buildHalberd } from './halberd.js';
+import { buildGreatsword } from './greatsword.js';
+import { buildLinen } from './linen.js';
+import { buildCrossbow } from './crossbow.js';
+import { buildShield } from './shield.js';
+import { buildPigface } from './pigface.js';
+import { buildLance } from './lance.js';
+import { buildFullplate } from './fullplate.js';
 
-export const BUILD = { coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep, moat: buildMoat, mail: buildMail, trebuchet: buildTrebuchet, helm: buildHelm, oil: buildOil, chest: buildChest, honey: buildHoney, crane: buildCrane, toilet: buildToilet, woodpecker: buildWoodpecker };
+export const BUILD = { arrowout: buildArrowout, gatetrap: buildGatetrap, cannon: buildCannon, halberd: buildHalberd, greatsword: buildGreatsword, linen: buildLinen, crossbow: buildCrossbow, shield: buildShield, pigface: buildPigface, lance: buildLance, fullplate: buildFullplate, coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep, moat: buildMoat, mail: buildMail, trebuchet: buildTrebuchet, helm: buildHelm, oil: buildOil, chest: buildChest, honey: buildHoney, crane: buildCrane, toilet: buildToilet, woodpecker: buildWoodpecker };
 const FPS = 30;
 
 /**

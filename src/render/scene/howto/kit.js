@@ -117,6 +117,14 @@ export function talk(P, t, { r = null, l = null, on = 1, turn = 0, lean = 0 } = 
 
 /** A text that points at something: shown from u a to b (`place`: 'up' over the point, 'down' under it). */
 export const note = (text, pos, a = 0, b = 1, o = {}) => ({ text, pos, a, b, ...o });
+/** When a label is on screen, as shares of its shot of d seconds: never for less than it takes to read it (the critic of the finished videos, 2026-12-24). */
+export function noteSpan(n, line, d) {
+  let a = Math.max(0, typeof n.a === 'function' ? n.a(line) : n.a), b = Math.min(1, typeof n.b === 'function' ? n.b(line) : n.b);
+  if ((b - a) * d < 0.8) { b = Math.min(1, a + 0.8 / d); a = Math.max(0, Math.min(a, b - 0.8 / d)); }
+  return [a, b];
+}
+/** A label whose thing is far out of the side of the picture says nothing: it is not shown. `x`: the projected position, -1..1. */
+export const noteSeen = (x) => Math.abs(x) < 1.25;
 
 /**
  * Air: streaks that follow `path(k, lane)` -> [x, y, z] for k 0..1, `n` of them in `lanes` lanes. at(t, speed) places them; `tint` per lane.

@@ -292,7 +292,7 @@ export async function testRender(args, log = console) {
     diff.scenes = state.scenes = { ...diff.scenes, pov: f ? { id: f.id, mode: args.pov, forced: true } : null };
   }
   // the weather the story brings or needs, as the daily simulation does
-  const sky = { storm: 'rain', christmas: 'snow', snowballs: 'snow', fogboat: 'fog', dayinlife: 'clear', eclipse: 'clear', falconer: 'clear', seastorm: 'rain', armsschool: 'clear', siege: 'clear', lastvoyage: 'clear', honeyhunt: 'clear' }[args.story?.split(':')[0]];
+  const sky = { storm: 'rain', christmas: 'snow', snowballs: 'snow', fogboat: 'fog', dayinlife: 'clear', eclipse: 'clear', falconer: 'clear', seastorm: 'rain', armsschool: 'clear', siege: 'clear', lastvoyage: 'clear', honeyhunt: 'clear', sleepyguard: 'clear' }[args.story?.split(':')[0]];
   if (sky) diff.weather = state.weather = sky;
   // the day's problem (owner 2026-12-18) follows the story asked for; a saved day keeps its own, unless PROBLEM=1 or 0 says otherwise
   if (!args.day || args.story || process.env.PROBLEM || process.env.PACE) setProblem(state, diff);

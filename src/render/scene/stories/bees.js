@@ -1,18 +1,19 @@
 // The honey hunt (owner 2026-12-14, src/sim/stories.js `honeyhunt`; a commenter's idea: an expedition for wild honey). One
-// shot in the forest's clearing (the ambush's set, ambush.js `frame`): the named beekeeper leads two named villagers up the
-// path to an old oak with a wild hive in its hollow; the beekeeper puffs smoke at the hollow, one villager climbs a ladder,
-// reaches in and pulls out a great comb, and the bees burst out round his head: he flails, falls off the ladder onto his
-// back and sits up with a swollen face, while the beekeeper catches the comb and holds it up and the other one laughs.
+// shot in the forest's clearing (the ambush's set, ambush.js `frame`): near the hollow of an old oak full of combs a named villager is
+// already up the ladder, the named beekeeper puffs smoke from below; he pulls out a great comb and the bees burst out at his head: the picture
+// opens, he jumps off, the comb flies into the beekeeper's hands, and he runs in circles with the swarm behind him while the third one laughs.
+// (2026-12-24, after a look at the first render: nearer, the feet on the rungs, bees that are seen, no walk before the story.)
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
-import { toolGeo, particles } from '../work.js';
+import { toolGeo } from '../work.js';
 import { stride, castTag, ease, clamp01, castPerson } from './common.js';
 import { frame, CLEARING } from './ambush.js';
+import { reach } from './masterpiece.js';
 import { rand01 } from '../../../sim/prng.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
-const IN = 0.18, SMOKE = [0.24, 0.42], CLIMB = [0.3, 0.44], PULL = 0.5, FALL = [0.6, 0.68], CATCH = 0.66;
+const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.3], PULL = 0.56, FALL = [0.65, 0.71], CATCH = 0.74, UPTO = 1.5, LEAN = 0.36;
 
 export function buildHoneyHunt(args) {
   const { story, M, seed } = args;
@@ -28,17 +29,16 @@ export function buildHoneyHunt(args) {
   ob(cylGeo(0.62, 0.95, 7.5, 10).translate(0, 3.5, 0), bark);
   ob(new THREE.IcosahedronGeometry(4.2, 1).scale(1, 0.75, 1).translate(0, 9.2, 0), new THREE.MeshStandardMaterial({ color: '#3d5e2a', roughness: 0.95 }));
   ob(cylGeo(0.25, 0.35, 3.2, 6).rotateZ(1.0).translate(-1.6, 6.4, 0.4), bark); // a bough over the clearing
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.32, 14).scale(0.8, 1.25, 1), new THREE.MeshBasicMaterial({ color: '#120c06' }));
-  hole.rotation.y = -Math.PI / 2;
-  hole.position.set(-0.7, 3.25, 0);
-  oak.add(hole);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24).scale(0.85, 1.25, 1), new THREE.MeshBasicMaterial({ color: '#120c06' }));
+  hole.rotation.y = -Math.PI / 2; hole.position.set(-0.78, 3.25, 0); oak.add(hole);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 28).scale(0.85, 1.25, 1).rotateY(-Math.PI / 2), bark); lip.position.copy(hole.position); oak.add(lip);
   const sun = new THREE.PointLight('#ffe6b8', 26, 16, 1.4); sun.position.set(-5, 4.6, 4); oak.add(sun); // (the sun through the leaves: the clearing is deep in shade)
   // the wild combs just inside the hollow's lip
   const combMat = new THREE.MeshStandardMaterial({ color: '#e0a526', roughness: 0.35, metalness: 0.1, emissive: '#5a3a00', emissiveIntensity: 0.25 });
-  for (let i = 0; i < 3; i++) ob(boxGeo(0.06, 0.42 - i * 0.08, 0.2).translate(-0.66, 3.2 - i * 0.04, -0.12 + i * 0.12), combMat);
+  for (let i = 0; i < 3; i++) ob(new THREE.SphereGeometry(1, 14, 10).scale(0.07, 0.3 - i * 0.05, 0.1).translate(-0.8, 3.36 - i * 0.03, -0.17 + i * 0.17), combMat);
   oak.position.set(OX, g0(OX, OZ) - 0.2, OZ);
   F.group.add(oak);
-  const HOLE = new THREE.Vector3(OX - 0.72, g0(OX, OZ) - 0.2 + 3.25, OZ);
+  const HOLE = new THREE.Vector3(OX - 0.8, g0(OX, OZ) - 0.2 + 3.25, OZ);
   // the ladder against the trunk
   const ladder = new THREE.Group();
   const lb = (geo) => { const m = new THREE.Mesh(geo, M.wood); m.castShadow = true; ladder.add(m); };
@@ -59,6 +59,7 @@ export function buildHoneyHunt(args) {
   const smoker = toolGeo('smoker', M);
   K.r.hand.add(smoker);
   const comb = toolGeo('comb', M);
+  comb.scale.setScalar(1.7);
   F.group.add(comb);
   const lump = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: '#d0604a', roughness: 0.6 }));
   lump.position.set(0.06, 1.12, 0.16); // a sting on the face, swelling
@@ -68,25 +69,27 @@ export function buildHoneyHunt(args) {
   ];
   const labels = [];
   // smoke from the smoker to the hollow, and the bees
-  const NS = 36, smoke = particles(NS, '#d8d4cc', 0.45, false);
-  smoke.material.opacity = 0.55;
+  const NS = 30, smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ color: '#cfcbc4', roughness: 1, transparent: true, opacity: 0.24, depthWrite: false }), NS);
+  smoke.frustumCulled = false;
   F.group.add(smoke);
-  const NB = 80, bees = particles(NB, '#2b2412', 0.09, false);
-  bees.material.opacity = 1;
-  F.group.add(bees);
+  const NB = 70, bees = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6).scale(1.5, 1, 1), new THREE.MeshStandardMaterial({ color: '#f0b429', roughness: 0.6, emissive: '#6a4600', emissiveIntensity: 0.5 }), NB);
+  const bands = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0475, 8, 6).scale(0.5, 1, 1), new THREE.MeshStandardMaterial({ color: '#20180c', roughness: 0.7 }), NB), wings = new THREE.InstancedMesh(new THREE.SphereGeometry(0.04, 6, 4).scale(0.7, 0.12, 1.7).translate(-0.01, 0.045, 0), new THREE.MeshBasicMaterial({ color: '#eef4f8', transparent: true, opacity: 0.7 }), NB);
+  for (const m of [bees, bands, wings]) { m.frustumCulled = false; F.group.add(m); }
+  const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
   const tmp = new THREE.Vector3(), head = new THREE.Vector3();
-  // the stands: on the path into the clearing, then round the ladder's foot
-  const start = (k) => new THREE.Vector3([OX - 2.6, OX - 4.0, OX - 6.6][k], 0, [OZ + 4.6, OZ + 3.4, OZ + 0.4][k]); // (already in sight as the video opens)
-  const STAND = [new THREE.Vector3(OX - 1.9, 0, OZ + 1.6), new THREE.Vector3(OX - 2.35, 0, OZ - 0.05), new THREE.Vector3(OX - 4.6, 0, OZ - 1.4)];
-  const FLOOR = new THREE.Vector3(OX - 3.7, 0, OZ + 0.1); // where the climber lands
+  // the stands: the beekeeper by the trunk, the one who laughs behind; the ring the climber runs in
+  const STAND = [new THREE.Vector3(OX - 1.05, 0, OZ + 1.65), null, new THREE.Vector3(OX - 3.0, 0, OZ - 2.0)], RING = { x: OX - 3.5, z: OZ + 0.9, r: 1.15, a: Math.atan2(-0.9, 1.55) };
+  const hand = (P, side, x, y, z) => { P.root.updateWorldMatrix(true, true); reach(P, side, P.root.worldToLocal(F.group.localToWorld(v.set(x, y, z))).clone()); };
+  const rung = (h) => [LB.x + h * Math.sin(LEAN), LB.y + h * Math.cos(LEAN)]; // (h: along the ladder)
 
   return {
     group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < FALL[0] ? 'The honey hunt' : 'Honey! (and stings)'),
     focus: F.W(OX - 1.5, 2, OZ),
+    // near the hollow, then back to see the whole clearing as the bees come out
     cam(u) {
-      const k = ease(u);
-      return { pos: F.W(OX - 9.9 + 0.8 * k, 2.9, OZ + 6.6 - 0.7 * k), look: F.W(OX - 2.75, 1.75, OZ - 0.1), fov: 50 };
+      const k = ease(span(u, PULL + 0.01, FALL[0] + 0.02)), l = (a, b) => a + (b - a) * k;
+      return { pos: F.W(l(OX - 5.2, OX - 8.5), l(3.0, 2.7), l(OZ + 4.4, OZ + 6.4)), look: F.W(l(OX - 1.25, OX - 2.55), l(2.55, 1.75), l(OZ + 0.15, OZ + 0.35)), fov: 46 + 5 * k };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -94,47 +97,32 @@ export function buildHoneyHunt(args) {
       if (!on) return;
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
-      // in from the path
-      const walk = ease(span(u, 0, IN));
-      [K, C, L].forEach((P, i) => {
-        const p = start(i).lerp(STAND[i], walk);
-        at(P, p.x, p.z);
-        const d = STAND[i].clone().sub(start(i));
-        P.root.rotation.set(0, walk < 1 ? Math.atan2(d.x, d.z) : (i === 2 ? 0.9 : Math.PI / 2), 0);
-        stride(P, walk < 1 ? t * 7 + i : 0, walk < 1 ? 0.5 : 0);
-      });
+      [K, null, L].forEach((P, i) => { if (!P) return; at(P, STAND[i].x, STAND[i].z); P.root.rotation.set(0, i ? 0.5 : -Math.PI / 2 - 0.5, 0); stride(P, 0, 0); });
       // the beekeeper: puffs smoke up at the hollow, then catches the comb and holds it up
-      const puff = u > SMOKE[0] && u < SMOKE[1];
+      const puff = u >= SMOKE[0] && u < SMOKE[1];
       const caught = u >= CATCH;
-      K.root.rotation.y = walk < 1 ? K.root.rotation.y : Math.PI / 2 - 0.25;
       if (caught) { K.r.g.rotation.set(-2.9 + 0.12 * Math.sin(t * 6), 0, -0.2); K.l.g.rotation.set(-2.6, 0, 0.2); }
-      else if (puff) { K.r.g.rotation.set(-2.0 + 0.15 * Math.sin(t * 10), 0, 0); K.l.g.rotation.set(-0.3, 0, 0.2); }
+      else if (puff) { K.r.g.rotation.set(-2.2 + 0.15 * Math.sin(t * 10), 0, 0); K.l.g.rotation.set(-0.3, 0, 0.2); }
       else { K.r.g.rotation.set(-0.4, 0, 0); K.l.g.rotation.set(-0.2, 0, 0.2); }
       smoker.visible = !caught;
-      // the climber: up the ladder, reaches in, pulls the comb, the bees, the fall, sitting up dazed
-      const climb = ease(span(u, CLIMB[0], CLIMB[1])), fall = span(u, FALL[0], FALL[1]);
-      C.root.rotation.order = 'YXZ';
+      // the climber: up the rungs, a hand into the hollow, the comb, the bees, the jump, and round and round with the swarm behind
+      const fall = span(u, FALL[0], FALL[1]), ph = RING.a + Math.max(0, u - FALL[1]) * (t1 - t0) * 3.1, on2 = (a) => [RING.x + RING.r * Math.cos(a), RING.z + RING.r * Math.sin(a)];
+      C.root.rotation.order = 'YXZ'; C.body.rotation.x = 0;
       if (u < FALL[0]) {
-        const foot = LB.clone().add(new THREE.Vector3(-0.15 + 0.8 * climb, 2.2 * climb, 0));
-        if (u >= CLIMB[0]) C.root.position.copy(foot);
-        C.root.rotation.set(0, Math.PI / 2, 0);
-        if (u >= CLIMB[0]) stride(C, climb < 1 ? t * 6 : 0, climb < 1 ? 0.35 : 0);
-        const reach = span(u, CLIMB[1], PULL);
-        const flail = u > PULL ? Math.sin(t * 26) : 0;
-        if (u > PULL) { C.r.g.rotation.set(-2.6 + 0.8 * flail, 0, -0.5); C.l.g.rotation.set(-2.6 - 0.8 * flail, 0, 0.5); }
-        else if (u >= CLIMB[0]) { C.r.g.rotation.set(-2.2 + 0.4 * reach, 0, 0); C.l.g.rotation.set(-2.4, 0, 0.1); }
-        else { C.r.g.rotation.set(-0.2, 0, 0); C.l.g.rotation.set(-0.2, 0, 0); }
+        const h = 0.35 + (UPTO - 0.35) * ease(span(u, CLIMB[0], CLIMB[1])), up = u < CLIMB[1], step = Math.sin(t * 6), [x, y] = rung(h), look = ease(span(u, CLIMB[1], CLIMB[1] + 0.06)), grab = ease(span(u, 0.45, 0.52)), out = ease(span(u, PULL - 0.03, PULL + 0.02)), fl = u > PULL + 0.02 ? Math.sin(t * 26) : 0;
+        C.root.position.set(x - 0.22, y, LB.z); C.root.rotation.set(LEAN, Math.PI / 2, 0); stride(C, up ? t * 6 : 0.6, up ? 0.3 : 0.12);
+        const g = (o) => { const q = rung(h + 1.15 + o); return [q[0], q[1]]; }, a = g(up ? 0.17 * step : 0.1), b = g(up ? -0.17 * step : -0.1);
+        // his right hand (towards us) goes into the hollow and comes out with the comb, held up beside his head
+        const H = [HOLE.x - 0.08, HOLE.y - 0.05, HOLE.z + 0.05], R = [a[0], a[1], LB.z + 0.2].map((c, i) => c + (H[i] - c) * grab), O = [x - 0.35, y + 1.75 + 0.1 * fl, LB.z + 0.55];
+        hand(C, 'r', ...R.map((c, i) => c + (O[i] - c) * out)); hand(C, 'l', b[0] - (fl ? 0.5 : 0), b[1] + (fl ? 0.55 + 0.25 * fl : 0), LB.z - 0.2);
+        C.body.rotation.x = 0.08 * look;
+      } else if (fall < 1) {
+        const [x0, y0] = rung(UPTO), [x1, z1] = on2(RING.a), y1 = g0(x1, z1);
+        C.root.position.set(x0 - 0.22 + (x1 - x0 + 0.22) * fall, y0 + (y1 - y0) * fall + 1.3 * fall * (1 - fall), LB.z + (z1 - LB.z) * fall);
+        C.root.rotation.set(LEAN * (1 - fall), Math.PI / 2 - Math.PI * fall, 0); stride(C, 1.2, 0.5); C.r.g.rotation.set(-2.7, 0, -0.5); C.l.g.rotation.set(-2.7, 0, 0.5);
       } else {
-        // off the ladder backwards, onto his back; then he sits up, his hands to his swollen face
-        const top = LB.clone().add(new THREE.Vector3(0.65, 2.2, 0));
-        const land = FLOOR.clone().setY(g0(FLOOR.x, FLOOR.z));
-        const p = top.clone().lerp(land, fall);
-        p.y = THREE.MathUtils.lerp(top.y, land.y, fall * fall);
-        C.root.position.copy(p);
-        const sit = ease(span(u, 0.8, 0.9));
-        C.root.rotation.set(-Math.PI / 2 * (fall < 1 ? fall : 1 - 0.55 * sit), Math.PI / 2, 0);
-        stride(C, 0, 0);
-        C.r.g.rotation.set(fall < 1 ? -2.8 : -1.6 * sit, 0, -0.6); C.l.g.rotation.set(fall < 1 ? -2.8 : -1.6 * sit, 0, 0.6);
+        const [x, z] = on2(ph); at(C, x, z); C.root.position.y += 0.07 * Math.abs(Math.sin(t * 11)); C.root.rotation.set(0, Math.atan2(-Math.sin(ph), Math.cos(ph)), 0); stride(C, t * 11, 0.85);
+        const fl = Math.sin(t * 22); C.body.rotation.x = 0.14; C.r.g.rotation.set(-2.6 + 0.5 * fl, 0, -0.45); C.l.g.rotation.set(-2.6 - 0.5 * fl, 0, 0.45);
       }
       lump.visible = u > PULL + 0.05;
       lump.scale.setScalar(0.4 + 1.1 * span(u, PULL + 0.05, 0.85));
@@ -143,7 +131,7 @@ export function buildHoneyHunt(args) {
       if (u < FALL[0]) { C.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp); }
       else if (!caught) {
         const f = span(u, FALL[0], CATCH);
-        const a = LB.clone().add(new THREE.Vector3(0.65, 3.6, 0));
+        const a = new THREE.Vector3(rung(UPTO)[0] - 0.35, rung(UPTO)[1] + 1.8, LB.z + 0.55);
         K.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp);
         comb.position.copy(a.lerp(tmp, f)).add(new THREE.Vector3(0, 1.4 * Math.sin(f * Math.PI), 0));
         comb.rotation.z = f * 6;
@@ -151,34 +139,32 @@ export function buildHoneyHunt(args) {
       // the bees: a few round the hollow, then a cloud out after the climber's head, then drifting home
       C.root.updateWorldMatrix(true, true);
       head.set(0, 1.25, 0); C.body.localToWorld(head); F.group.worldToLocal(head);
-      const out = span(u, PULL, PULL + 0.05), home = span(u, 0.84, 1);
-      const bp = bees.geometry.attributes.position;
+      const out = span(u, PULL, PULL + 0.05);
       for (let i = 0; i < NB; i++) {
-        const a = rand01(sn, 'bee', i) * 6.283 + t * (2 + rand01(sn, 'bee', i, 1) * 3), r = 0.25 + rand01(sn, 'bee', i, 2) * 0.55;
-        const c = HOLE.clone().lerp(head, out * (1 - home));
-        const spread = i < 10 ? 1 : out * (1 - home);
-        bp.setXYZ(i, c.x + Math.cos(a) * r, c.y + Math.sin(a * 1.7) * r * 0.7, c.z + Math.sin(a) * r);
-        if (!spread) bp.setXYZ(i, 0, -999, 0);
+        const a = rand01(sn, 'bee', i) * 6.283 + t * (2.4 + rand01(sn, 'bee', i, 1) * 3), stay = i < 14, r = (0.28 + rand01(sn, 'bee', i, 2) * 0.5) * (stay ? 0.8 : 1), late = 0.35 * rand01(sn, 'bee', i, 3), go = stay ? 0 : ease(clamp01(out * 1.35 - late));
+        v.copy(HOLE); v.x -= 0.25; v.lerp(head, go); if (go === 1 && u > FALL[1]) { const [bx, bz] = on2(ph - 0.25 - 1.0 * late); v.x += bx - C.root.position.x; v.z += bz - C.root.position.z; } // (the swarm trails behind him)
+        v.x += Math.cos(a) * r; v.y += Math.sin(a * 1.7) * r * 0.7; v.z += Math.sin(a) * r;
+        qt.setFromEuler(eu.set(0, -a - Math.PI / 2, 0)); mt.compose(v, qt, one.setScalar(stay || out > 0 ? 1 : 0)); bees.setMatrixAt(i, mt); bands.setMatrixAt(i, mt);
+        qt.setFromEuler(eu.set(0.5 * Math.sin(t * 60 + i), -a - Math.PI / 2, 0)); mt.compose(v, qt, one); wings.setMatrixAt(i, mt);
       }
-      bp.needsUpdate = true;
+      for (const m of [bees, bands, wings]) m.instanceMatrix.needsUpdate = true;
       // the smoke
-      const sp = smoke.geometry.attributes.position;
-      smoker.getWorldPosition(tmp); F.group.worldToLocal(tmp);
-      for (let i = 0; i < NS; i++) {
-        const f = ((t * 0.6 + i / NS) % 1);
-        const p = tmp.clone().lerp(HOLE, f).add(new THREE.Vector3(0, 0.3 * Math.sin(f * 3 + i), 0.3 * Math.cos(i)));
-        sp.setXYZ(i, p.x, puff || (u > SMOKE[1] && u < SMOKE[1] + 0.06 && f > (u - SMOKE[1]) * 16) ? p.y : -999, p.z);
+      smoker.getWorldPosition(tmp); F.group.worldToLocal(tmp); tmp.y += 0.22; // (from its spout)
+      for (let i = 0; i < NS; i++) { // each puff grows on its way up and thins out at the hollow
+        const f = (t * 0.45 + i / NS) % 1, seen = puff || (u >= SMOKE[1] && f > (u - SMOKE[1]) * 14);
+        v.copy(tmp).lerp(HOLE, f); v.x += 0.1 * Math.sin(f * 5 + i * 2.4) * f; v.y += 0.25 * Math.sin(f * 3); v.z += 0.22 * Math.cos(i * 1.9) * f;
+        smoke.setMatrixAt(i, mt.compose(v, qt.identity(), one.setScalar(seen ? (0.05 + 0.18 * f) * Math.min(1, (1 - f) * 5) : 0))); one.setScalar(1);
       }
-      sp.needsUpdate = true;
+      smoke.instanceMatrix.needsUpdate = true;
       // the one who laughs: doubled up, slapping his knee, once the climber has fallen
       const laugh = u > FALL[1];
       L.body.rotation.x = laugh ? 0.35 + 0.12 * Math.sin(t * 14) : 0;
       if (laugh) { L.r.g.rotation.set(-0.6 + 0.4 * Math.sin(t * 14), 0, -0.3); L.l.g.rotation.set(-1.2, 0, 0.6); }
-      else { L.r.g.rotation.set(walk < 1 ? L.r.g.rotation.x : -0.2, 0, 0); L.l.g.rotation.set(-0.2, 0, 0); }
+      else { L.r.g.rotation.set(-0.2, 0, 0); L.l.g.rotation.set(-0.2, 0, 0); }
       // the tags
       tags[1].sub = u > FALL[1] ? 'Ouch!' : u > PULL ? 'Bees!' : tags[1].sub0;
       tags[2].sub = laugh ? 'Ha ha ha!' : tags[2].sub0;
-      for (const tg of tags) { tg.P.root.updateWorldMatrix(true, false); tg.P.root.getWorldPosition(tmp); tg.pos.set(tmp.x, tmp.y + 2.4, tmp.z); labels.push(tg); }
+      for (const tg of tags) { tg.P.root.updateWorldMatrix(true, false); tg.P.root.getWorldPosition(tmp); tg.pos.set(tmp.x, tmp.y + 2.4, tmp.z); if (tg.P !== L || u > FALL[0]) labels.push(tg); }
     },
   };
 }

@@ -270,3 +270,139 @@ Sources: [Smithsonian](https://www.smithsonianmag.com/smart-news/woodpecker-skul
 - `joke` Did I win? I have no idea. I did not see it.
 
 Sources: [Frog-mouth helm](https://en.wikipedia.org/wiki/Frog-mouth_helm), [Met](https://www.metmuseum.org/art/collection/search/23216).
+
+# War and armour, from the list of 2026-12-23 (asked for by the owner on 2026-12-24)
+
+Drafts: the owner sees the finished videos first.
+
+## arrowout (physician, barber): How do you get an arrow out of a man?
+- `ask` How do you get an arrow out of a man?
+- `teller` Everybody says: pull it. Please, do not pull it. Look, I will show you on a ham.
+- `hooks` See these two hooks? Going in, they slide. Coming out, they open everything on the way.
+- `pull` My neighbour pulled anyway. He pulled very hard. He got the stick. The point stayed inside.
+- `push` So, is the point nearly out on the other side? Then I push. It leaves the way it was going, point first, hooks and all.
+- `reeds` If not, the old books have a trick. Two hollow reeds, one over each hook. Now the hooks touch nothing. And out it comes.
+- `honey` Then I wash the wound with wine, and I cover it with honey. I do not know why it works. But it works.
+- `joke` The man is fine. And the ham? The ham was delicious.
+
+Sources: barbs and split reed pens: [Celsus, De Medicina 7.5](https://fgh.perseids.org/read/latinLit/phi0836/phi002/perseus-eng2/7.4-7.5); cutting over the point, pushing it through: [Medievalists](https://www.medievalists.net/2014/10/surgery-14th-century/); the shaft comes out and the head stays: [the prince in 1403](https://www.medievalists.net/2023/08/prince-hal-head-wound/); wine and honey: [History of wound care](https://en.wikipedia.org/wiki/History_of_wound_care). Shown on a ham: no blood.
+
+## fullplate (blacksmith): What could stop a man in full armour?
+- `ask` What could stop a man in full armour?
+- `teller` I make this armour. So I know exactly how to beat it. Do not tell my customers.
+- `slide` First idea: a sword. No. Every plate is round. The edge finds nothing to bite, and it slides away.
+- `hammer` So they brought a hammer. It does not cut the steel. It bends it in. And the head inside rings like a bell.
+- `gaps` But a man in armour must still bend. So there are gaps. Under the arm. Behind the knee. And here, at the eyes.
+- `half` So hold your sword by the blade. Yes, by the blade. Now it is a short spear, and the point goes into the gap.
+- `wrestle` And if nothing works, pull him over. On his back, with a dagger at his nose, every knight becomes very polite.
+- `joke` In twenty years, nobody came back to complain about my armour. I hope that is good.
+
+Sources: the edge slides, half-sword, gaps, wrestling and dagger: [ARMA](https://thearma.org/essays/armoredlongsword.html), [Academie Duello](https://www.academieduello.com/learn/arts/armoured), [Wiktenauer](https://wiktenauer.com/wiki/Armored_fencing).
+
+## lance (knight, cavalier, guard): Why was a joust's lance made to break?
+- `ask` Why was a joust's lance made to break?
+- `teller` For war, I want a lance that never breaks. For the joust, I want a bad one. A very bad one.
+- `wood` So we take light, soft wood. We cut grooves all along it. Some lances were even hollow.
+- `crown` And no sharp point. A little crown, with three blunt teeth. They hold on to the steel, and share the blow.
+- `break` So at the hit, the lance bends, and it bursts. The wood breaks, so my ribs do not.
+- `oak` My rival did not trust soft wood. He brought solid oak. It did not break at all. So something else had to fly.
+- `points` And a broken lance is a point for me. But if only the little tip breaks, it counts for almost nothing.
+- `joke` And who wins every joust? The carpenter. Today, he sold us forty lances.
+
+Sources: light wood, fluted or hollow, crown of three or four points: [World History](https://www.worldhistory.org/Jousting), [Medievalists](https://www.medievalists.net/2022/11/lance/); points for a broken lance, little for the tip only: [scoring](https://www.macs.hw.ac.uk/~hwloidl/hundredyearswar.com/Books/History/Scoring.htm).
+
+## greatsword (guard): How fast was a sword as long as a man?
+- `ask` How fast was a sword as long as a man?
+- `teller` You think it is too heavy to move. Everybody does. So let us weigh it.
+- `weigh` On this side, my sword. On that side, my cat. And the cat wins.
+- `lever` Three kilos. And look at the long handle. One hand pulls, the other pushes. A little move here, a very big one up there.
+- `roll` And I never stop it. One cut rolls into the next. It is stopping that makes you tired.
+- `circle` That is why guards loved it. One man, one big circle. And a whole crowd stays away from his master.
+- `beam` But use it outside. My friend tried it in the tavern. The sword is still there.
+- `joke` What is the hardest enemy of a sword like this? A door.
+
+Sources: about 1.4 to 3.2 kg, heavier ones for parades, the lever and the swing kept going: [ARMA](https://thearma.org/essays/twohandedgreatsword.html), [Zweihander](https://en.wikipedia.org/wiki/Zweih%C3%A4nder); one against many, bodyguards: [Iberian montante](https://ageaeditora.com/en/an-overview-of-the-iberian-montante).
+
+## pigface (knight, cavalier, guard): Why did this helmet have a pig's face?
+- `ask` Why did this helmet have a pig's face?
+- `teller` Go on, laugh. Everybody laughs. But this nose has saved my own nose many times.
+- `flat` This one is flat. The point comes straight at it, and the whole blow goes into my face.
+- `slope` Now the nose. There is nothing flat to hit. The same point slides off to the side, and it is gone.
+- `holes` And it is full of holes, to breathe. But most are on the right. The left side is the one the enemy hits.
+- `lift` Too hot? Too dark? It opens like a door. And if I pull out two little pins, the whole face comes off.
+- `dog` And we never called it a pig. The Germans called it the hound's hood. So please. It is a dog.
+- `joke` But he is quite sure that we are family.
+
+Sources: the muzzle turns blows away, breathing holes mostly on the right, hinged and removable visor: [Musee de l'Armee](https://www.musee-armee.fr/en/collections/museum-treasures/hounskull-bascinet.html), [Bascinet](https://en.wikipedia.org/wiki/Bascinet), [myArmoury](https://myarmoury.com/feature_spot_bascinet.html); Hundsgugel, hound's hood: the same pages.
+
+## crossbow (fletcher): Why was the crossbow so slow and so feared?
+- `ask` Why was the crossbow so slow and so feared?
+- `teller` I make arrows for the bow. In one minute, a good archer shoots ten. The crossbow? Two. Maybe three.
+- `stirrup` Because this little bow is too strong for your arms. So put your foot in the ring, hook the string to your belt, and stand up.
+- `nut` The string sits behind this little wheel. It holds it for as long as you like. Now touch the trigger. The wheel turns, and it is gone.
+- `learn` And here is why it was feared. An archer needs years to learn. With this, the baker needs a few weeks.
+- `armour` A baker who can stop a knight in armour. You can imagine what the knights thought about that.
+- `ban` In eleven thirty-nine, the Church forbade it between Christians. Everybody listened. And almost nobody obeyed.
+- `joke` Me? I like the bow. Ten arrows a minute. I sell them one by one.
+
+Sources: two to four bolts a minute against ten or more arrows, weeks against years: [History Hit](https://www.historyhit.com/what-was-the-difference-between-the-crossbow-and-longbow-in-medieval-warfare/); stirrup, belt hook, nut: [h2g2](https://h2g2.com/entry/A1128827); the council of 1139: [Lateran II](https://brewminate.com/lateran-ii-medieval-crossbow-ban/).
+
+## halberd (guard): How did one weapon do the work of three?
+- `ask` How did one weapon do the work of three?
+- `teller` This is a halberd. A long stick, with some iron on top. And knights were afraid of it.
+- `point` One. The point. Put ten of us in a row, and no horse wants to come any closer.
+- `axe` Two. The axe. On a stick this long, it comes down much faster than any sword.
+- `guess` And three, this thing at the back. What is it for? No, not for my hat.
+- `hook` It is a hook. It catches the rider from behind. One good pull, and he walks home.
+- `farmer` It is cheap, and any farmer can learn it. With this, Swiss farmers beat an army of knights.
+- `joke` And in September, it is also very good for apples.
+
+Sources: point, axe and hook, cheap, the main Swiss weapon of the time: [Halberd](https://en.wikipedia.org/wiki/Halberd), [Met](https://www.metmuseum.org/art/collection/search/25898); Morgarten 1315, knights pulled off their horses: [EBSCO](https://www.ebsco.com/research-starters/military-history-and-science/swiss-victory-morgarten-over-habsburg-forces), [warhistoryonline](https://www.warhistoryonline.com/medieval/battle-morgarten-mm.html).
+
+## linen (tailor): Could armour made of cloth stop an arrow?
+- `ask` Could armour made of cloth stop an arrow?
+- `teller` People laugh at the tailor. Then the arrows come, and nobody laughs any more.
+- `one` One layer of linen stops nothing. So I take thirty. One on top of the other, and I sew them together, very tight.
+- `brake` Now look inside. The arrow has to cut every single one. Each layer takes a little of its speed. And here, it stops.
+- `close` Always? No. A strong bow, from very close, can still go through. So do not stand very close.
+- `rival` Another tailor wanted to save cloth. He put in only three layers. His customer came back. Very fast.
+- `cheap` And it is made of old shirts and old sheets. So a poor soldier could buy one. And a rich knight wore it too, under his steel.
+- `joke` There is only one problem. Summer.
+
+Sources: twenty-five to thirty layers and a deerskin: [Book and Sword](https://www.bookandsword.com/armour-in-texts/french-and-burgundian-military-ordinances/); shot at with a bow: [test](https://willscommonplacebook.blogspot.com/2011/12/english-longbow-testing-against-various.html); under and over other armour, old linen: [Gambeson](https://en.wikipedia.org/wiki/Gambeson).
+
+## shield (carpenter): Why didn't a wooden shield split in two?
+- `ask` Why didn't a wooden shield split in two?
+- `teller` Hit a board with an axe, and you have two small boards. So a shield is much more than wood.
+- `planks` We start with thin planks of light wood, glued side by side. Light, because you must hold it up all day.
+- `skin` Then the skin, glued on both faces. And round the edge, a strip of wet hide. It dries, it shrinks, and it squeezes everything tight.
+- `trap` Now the axe comes. It bites into the edge, and it stays there. Turn your shield, and he has lost his axe.
+- `grip` And how do you hold it? By one handle, in the middle, behind this iron bowl. So your hand is safe, and the shield can turn.
+- `push` Do not hide behind it. Push it forward, and stop the blow before it is strong. The iron bowl is also very good for noses.
+- `joke` My rival made one of solid oak. The best shield in the world. Nobody ever lifted it.
+
+Sources: light planks, skin, rawhide rim, the shield used actively: [ScienceNordic](https://sciencenordic.com/denmark-history-society--culture/archaeologist-discovers-a-new-style-of-viking-combat/1439059); the blade caught in the edge: [Shield damages](https://www.patreon.com/posts/shield-damages-42237130), [myArmoury](https://myarmoury.com/talk/viewtopic.php?p=87393).
+
+## cannon (engineer): Why did the first cannons blow up?
+- `ask` Why did the first cannons blow up?
+- `teller` The enemy was afraid of our new cannon. But not as much as we were.
+- `barrel` Nobody could make one big tube of iron. So we made it like a barrel. Long iron bars, side by side, and red-hot rings around them.
+- `load` The powder goes in its own pot, at the back. A wooden wedge keeps it shut. And a round stone goes in at the front.
+- `fire` Touch it with fire, and the powder turns into hot gas. It wants to get out. And the only way out is behind the stone.
+- `burst` But one bad joint between two bars, or a stone that gets stuck, and the gas finds another way out.
+- `bell` So who saved us? The men who make the bells. They poured it in bronze, all in one piece. No joints at all.
+- `joke` Did our cannon work? What? Speak louder. I cannot hear you.
+
+Sources: bars and hoops, powder chamber and wedge, stone balls, gas that leaks, bad welds: [Bombard](https://en.wikipedia.org/wiki/Bombard_(weapon)), [Cabinet Oxford](https://www.cabinet.ox.ac.uk/node/7221), [NPS](https://www.nps.gov/casa/historyculture/cannon.htm); cast by bell founders: [first guns](https://webarchive.library.unt.edu/glasstire/20130115232920/http:/www.riv.co.nz/rnza/hist/gun/firstgun.htm), [founders](https://losthistory.net/rnza/hist/gun/found.htm).
+
+## gatetrap (stonemason): Why was it a trap to walk through a castle gate?
+- `ask` Why was it a trap to walk through a castle gate?
+- `teller` A gate is a hole in my wall. It is the weakest place of all. So I made it the worst place to be.
+- `turn` In some castles, the way in turns. So you cannot run at the door with a ram. And your side is open to my archers.
+- `passage` Behind the door, a long passage. The first men run in. They shout. They think they have won.
+- `shut` Then an iron gate falls in front of them. And another one falls behind. Now they are in a box.
+- `holes` Look at the walls. Little slits. Now look up. Holes in the ceiling. And we have a lot of stones up there.
+- `streets` And the crooked streets of the town? People say that they were a trap too. No. We just cannot build straight.
+- `joke` Last week, both gates came down on the baker. We had fresh bread all night.
+
+Sources: several portcullises, holes above, slits at the sides: [PBS](https://www.pbs.org/wgbh/nova/lostempires/trebuchet/gatehouse.html), [HowStuffWorks](https://history.howstuffworks.com/historical-figures/castle3.htm); the way in that turns: [Bent entrance](https://en.wikipedia.org/wiki/Bent_entrance). Crooked streets as a planned trap: not confirmed, said to be only houses.

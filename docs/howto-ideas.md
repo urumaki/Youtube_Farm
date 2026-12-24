@@ -42,6 +42,8 @@ what people commonly did is told, never something that happened once.
 
 ## War and armour (24-34)
 
+All eleven are built (2026-12-24), `draft` until the owner has seen the videos.
+
 | # | Question | What we would show | Teller | Reference | Views (M) |
 |---|---|---|---|---|---|
 | 24 | How do you get an arrow out of a man? | why pulling is wrong, the hollow tool that takes the head, honey on the wound | physician | [arrow in the face](https://www.youtube.com/shorts/aob59Qu0OEI) | 75 |

@@ -12,7 +12,7 @@ import { JOBS } from '../src/sim/tiers.js';
 import { metadata } from '../src/publish/index.js';
 import { schedule } from '../src/audio/tts/index.js';
 
-const JOB_LIST = ['merchant', 'fletcher', 'hunter', 'merchant', 'baker', 'blacksmith', 'crier', 'stonemason', 'physician', 'miner', 'scholar', 'miller', 'guard', 'engineer', 'knight', 'cook', 'priest', 'beekeeper', 'carpenter', 'jester', 'woodcutter'];
+const JOB_LIST = ['merchant', 'fletcher', 'hunter', 'merchant', 'baker', 'blacksmith', 'crier', 'stonemason', 'physician', 'miner', 'scholar', 'miller', 'guard', 'engineer', 'knight', 'cook', 'priest', 'beekeeper', 'carpenter', 'jester', 'woodcutter', 'tailor'];
 const state = (o = {}) => ({ seed: 7, day: 100, date: '2027-01-31', villagers: JOB_LIST.map((job, id) => ({ id, job })), names: {
   0: { name: 'Old Merchant', author: 'a', day: 3, seenDay: 40 }, 1: { name: 'Fletch', author: 'b', day: 5, seenDay: 9 },
   2: { name: 'Woods', author: 'c', day: 5, seenDay: 9 }, 3: { name: 'New Merchant', author: 'd', day: 8, seenDay: 90 } }, ...o });

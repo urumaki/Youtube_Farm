@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CSS, SAFE } from '../overlay.js';
 import { JOBS } from '../../../sim/tiers.js';
+import { noteSpan, noteSeen } from './kit.js';
 
 const W = 1080, H = 1920, SW = W - SAFE.left - SAFE.right;
 const OWN = `
@@ -45,7 +46,7 @@ export function createHowtoOverlay(root, data) {
       cta.style.opacity = s.id === 'end' ? Math.min(1, into * 4) : 0;
       for (const [, el] of notes) el.style.display = 'none';
       for (const n of s.notes) {
-        const a = typeof n.a === 'function' ? n.a(s.line) : n.a, b = typeof n.b === 'function' ? n.b(s.line) : n.b;
+        const [a, b] = noteSpan(n, s.line, s.t1 - s.t0);
         if (u < a || u > b) continue;
         let el = notes.get(n);
         if (!el) {
@@ -55,11 +56,12 @@ export function createHowtoOverlay(root, data) {
           safe.appendChild(el);
           notes.set(n, el);
         }
+        const at = s.group.localToWorld((typeof n.pos === 'function' ? n.pos(u) : n.pos).clone());
+        if (!noteSeen(v.copy(at).project(camera).x)) continue;
         el.style.display = 'block';
         const k = Math.min(1, ((u - a) * (s.t1 - s.t0)) / 0.18);
         el.style.opacity = k;
-        const pos = typeof n.pos === 'function' ? n.pos(u) : n.pos;
-        place(el, s.group.localToWorld(pos.clone()), camera, n.down);
+        place(el, at, camera, n.down);
         el.style.transform = `translate(-50%,-100%) scale(${0.8 + 0.2 * k})`;
       }
       const c = (data.captions || []).find((p) => t >= p.start && t < p.end + 0.15);

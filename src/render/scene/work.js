@@ -24,6 +24,7 @@ const merged = (parts) => mergeGeometries(parts.map(flat));
 let rigCount = 0;
 export function rig(M, color, { seated = false, walk = false, ground = false } = {}) {
   const root = new THREE.Group();
+  root.userData.person = true; // for the checks (tests/helpers/howtocheck.js)
   const body = new THREE.Group(); // bends at the hips
   body.position.y = ground ? 0.1 : seated ? 0.47 : 0.62;
   root.add(body);
