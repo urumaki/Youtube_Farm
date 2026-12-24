@@ -87,7 +87,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
   group.add(sheet);
   // three jets through the bags, and the drops that jump over the top
   const LEAKS = [[-0.55, 0.36, 0.06], [0.25, 0.42, 0.2], [1.0, 0.2, 0.34]].map(([x, y, at]) => ({ x, y, at }));
-  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 7, 5), new THREE.MeshStandardMaterial({ color: '#b9dbe8', roughness: 0.2 }), 420);
+  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 7, 5).scale(1, 1.7, 1), new THREE.MeshStandardMaterial({ color: '#8fc0d8', roughness: 0.15, transparent: true, opacity: 0.75 }), 420);
   drops.frustumCulled = false; group.add(drops);
   // the gush through the gap: one solid tongue of water under the drops
   const gush = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 12, 18), new THREE.MeshStandardMaterial({ color: '#8dbccd', roughness: 0.15, transparent: true, opacity: 0.88, side: THREE.DoubleSide })), tongue = gush.geometry.attributes.position;
@@ -127,7 +127,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
     cam(u) {
       // from inland, to one side, looking over the carriers at the wall and the river
       // (from the end of the wall: the people who push on one side, on the other the river that sinks and the wet sacks)
-      if (recede) { const k = u; return { pos: local(5.9 - 0.5 * k, 0.9).setY(origin.y + 1.95), look: local(0.4, -0.55).setY(origin.y + 0.95), fov: 50 }; }
+      if (recede) { const k = u, e = ease(clamp01((u - 0.5) / 0.2)); return { pos: local(5.9 - 0.5 * k, 0.9 - 0.1 * e).setY(origin.y + 1.95 + 0.75 * e), look: local(0.4, -0.55 + 0.35 * e).setY(origin.y + 0.95 - 0.25 * e), fov: 50 + 4 * e }; } // (at the end the river too, low in its bed)
       return { pos: local(3.4 - 1.5 * u, -6.9 + 0.6 * u).setY(origin.y + 2.15), look: local(-0.95 + 0.35 * u, -0.7).setY(origin.y + 0.72), fov: 45 };
     },
     update(t, t0, t1) {
@@ -139,7 +139,7 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
       if (!on) return;
       const T = t - t0;
       // (level: metres over the foot of the wall)
-      const high = recede ? 0.56 + 0.05 * Math.sin(t * 3.4) * (1 - clamp01((u - 0.55) * 9)) - 1.35 * ease(clamp01((u - (story.split ? 0.6 : 0.3)) / 0.32)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
+      const high = recede ? 0.56 + 0.05 * Math.sin(t * 3.4) * (1 - clamp01((u - 0.55) * 9)) - 0.95 * ease(clamp01((u - (story.split ? 0.6 : 0.3)) / 0.32)) : -0.3 + 0.86 * ease(clamp01(u / 0.85)) + 0.05 * Math.sin(t * 3.2);
       sheetAt(high, t);
       sheet.visible = high > -0.4;
       const plug = (i) => recede && story.split && u > LEAKS[i].at + 0.1;

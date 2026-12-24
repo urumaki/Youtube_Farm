@@ -70,7 +70,7 @@ export function buildDream(args) {
 // ------------------------------------------------------------------ the recruits' oath
 export function buildOath(args) {
   const { story, M } = args;
-  const S = hallStage(args, { crowd: [], night: true });
+  const S = hallStage(args, { crowd: [], night: true }), torches = [];
   const recruits = (story.recruits || []).slice(0, 4);
   const n = recruits.length;
   const row = recruits.map((c, i) => {
@@ -103,8 +103,10 @@ export function buildOath(args) {
     update(t, t0, t1) {
       const u = clamp01((t - t0) / (t1 - t0)), T = t1 - t0;
       if (!S.on(t, t0, t1, u < DAWN)) return;
+      if (!torches.length) S.group.traverse((o) => { if (o.isPointLight && !flames.includes(o) && o.position.x < -1.5) torches.push(o); });
+      if (u >= DAWN) for (const l of torches) l.intensity *= 0.35; // (the King passes right under them: he was a white blaze)
       labels.length = 0;
-      for (const l of flames) l.intensity = (u >= DAWN && l.position.x < 0 ? 1.5 : 6) * (1 + 0.12 * Math.sin(t * 13 + l.position.x));
+      for (const l of flames) l.intensity = (u >= DAWN ? (l.position.x < 0 ? 0.5 : 2.5) : 4.5) * (1 + 0.12 * Math.sin(t * 13 + l.position.x));
       // the King, along the row from the far end
       const q = (u - DAWN - 0.04) / each, k = Math.min(n - 1, Math.max(0, Math.floor(q))), f = clamp01(q - k), X = (i) => (i - (n - 1) / 2) * 1.05, done = u > RISE - 0.05, from = k ? X(k - 1) : X(0) - 0.05, kx = u < DAWN ? -6 : lerp(from, X(k), ease(Math.min(1, f / 0.25))), K = S.K;
       K.root.position.set(done ? lerp(X(n - 1), -0.9, ease(span(u, RISE - 0.05, RISE + 0.05))) : kx, 0, done ? -7.45 : -7.3); K.root.rotation.y = done || f > 0.22 ? 0 : 1.1; K.root.visible = u >= DAWN && u < RISE - 0.03; /* (then we see them as he does) */ K.body.rotation.set(0.08, 0, 0);

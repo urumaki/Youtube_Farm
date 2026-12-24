@@ -373,3 +373,6 @@ Events scored at 23:05: honeyhunt 8.20, rebuild 7.90 (the plank's blow must reco
 lies on its back for no reason: the torch swings at it and it recoils), regatta 7.60 (bigger strokes and spray; the rope broken with the rivals behind), merchants_leave 7.50 (seated on the tailboard, a real
 hop, waves from the side), pardon 7.40 (face lit; the King must not walk before the pardoned), christmas 7.30 (shivering that is seen; at the dance the camera higher), smugglers_watch 7.20 (the hat slips earlier; the boat
 nearer), merchants 6.90 (from three quarters, the goods seen, one clear throw and catch).
+
+Events scored at 23:26: armsschool 8.15, vote_result 8.10, haycart 8.05, wolves 7.90, smugglers_chase 7.75, christmas 7.70, regatta 7.45, vote_announce 7.35 (each sign lifted in turn), flood_recede 7.20 (the level
+must drop earlier), oath 7.15 (the King seen from the front as he dubs each one), merchants 6.40 (the ox whole in the picture).

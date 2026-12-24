@@ -31,7 +31,7 @@ const X0 = 7000, Z0 = 0; // the set's place in the world
 const JX = 6, JEND = -10; // the jetty: its x, how far out it goes
 const SHED = new THREE.Vector3(-6, 0, 6.5); // the shed's door
 const HIDE = new THREE.Vector3(-12, 0, 3); // the barrels the guards hide behind
-const WATER = -1.3;
+const WATER = -1.3, DAWN_SEA = new THREE.Color('#5b87a0');
 const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 
@@ -95,7 +95,8 @@ function harbour(w, M, seed) {
   rim.position.set(-26, 24, -90); disc.position.set(-27, 27, -140); moon.add(disc); g.add(rim, rim.target);
   const splash = particles(90, '#cfe3ee', 0.13, false);
   g.add(splash);
-  SET = { M, seed, g, y0, lamps, boat, moon, rim, splash };
+  const dawn = new THREE.HemisphereLight('#ffe6cc', '#5a4a40', 0); g.add(dawn); // (the morning on the planks and the people)
+  SET = { M, seed, g, y0, lamps, boat, moon, rim, splash, dawn, water };
   return SET;
 }
 
@@ -177,6 +178,7 @@ function shot(args, def) {
       if (!on) return; // (the set is shared: a shot that is off must not put out the lights of the one that is on; until 2026-12-24 it did)
       for (const { f, l } of B.S.lamps) { l.visible = true; l.intensity = (def.phase ?? NIGHT) >= 0.9 ? 9 : 1.5; /* (by day the lamps burnt the faces white) */ flicker(f, t, l.position.x); }
       B.S.moon.visible = (def.phase ?? NIGHT) > 0.5; B.S.rim.visible = (def.phase ?? NIGHT) >= 0.9; B.S.moon.children[0].visible = (def.phase ?? NIGHT) >= 0.9; // (no pale disc in the morning mist)
+      const day = clamp01((0.9 - (def.phase ?? NIGHT)) / 0.15); B.S.dawn.visible = day > 0; B.S.dawn.intensity = 1.9 * day; B.S.water.material.color.set('#16293a').lerp(DAWN_SEA, 0.42 * day);
       const u = clamp01((t - t0) / (t1 - t0));
       for (const P of [...B.guards, ...B.smugglers]) pose0(P);
       splashAt(B.S, seed, 0, 0, -1);
@@ -463,6 +465,7 @@ function rowing(B, t, z, k, fear = 0) {
     at(P, JX + (i % 2 ? 0.45 : -0.45), z + 1.5 - Math.floor(i / 2) * 1.25, 0, 1, WATER + 0.5); // backs to the bow, as one rows: they see the jetty not getting any smaller
     P.r.g.rotation.set(-1.35 - 0.45 * st * k, 0, 0.15); P.l.g.rotation.set(-1.35 - 0.45 * st * k, 0, -0.15);
     P.body.rotation.x = 0.35 * st * k;
+    if (i < 2) { const o = B.oars[i % 2 ? 1 : 0]; o.position.set(JX + o.s * 0.95, WATER + 1.5, z + 0.95); B.group.updateWorldMatrix(true, true); const end = (y) => P.root.worldToLocal(o.localToWorld(new THREE.Vector3(0, y, 0))), a = end(0.52), b = end(0.2), near = a.x > b.x; reach(P, 'r', near ? a : b); reach(P, 'l', near ? b : a); } // (the oars' ends in the hands of the first two)
     if (fear && i === B.smugglers.length - 1) { P.r.g.rotation.set(-1.6, 0, 0); P.body.rotation.x = 0.2; } // "the rope!"
   });
 }
@@ -564,7 +567,7 @@ const WATCH2 = {
 
 const CHASE2 = {
   reveal: {
-    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, glow: [1.6, 6.5, 8.6, 60],
+    banner: 'Surprise!', focus: [-2, 1, 3], setup: dressUp, phase: 0.78, fog: 0.01, glow: [1.6, 6.5, 8.6, 60],
     cam: (u) => [[4.9, 2.2, 5.8 - 0.3 * u], [-1.4 + 0.6 * u, 1.15, 2.3]],
     hits: (t0, t1) => [[t0 + 0.3 * (t1 - t0), 'chop'], [t0 + 0.36 * (t1 - t0), 'chop']],
     play(B, t, u) {
@@ -590,7 +593,7 @@ const CHASE2 = {
     },
   },
   tied: {
-    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], phase: 0.84, deep: 0, fog: 0.012, glow: [JX - 9.0, 7.5, JEND - 3.0, 190, '#c9d6ff'],
+    banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < 0.5 ? 'Row! ROW!' : 'Oh. The rope.'), focus: [JX, 0, JEND - 3], setup: dressUp, labels: () => [], phase: 0.7, deep: 0, fog: 0.006, glow: [JX - 9.0, 7.5, JEND - 3.0, 190, '#c9d6ff'],
     cam: (u) => (u < 0.5 ? [[JX - 4.4 + 0.3 * u, 1.9, JEND + 0.9 - 0.8 * u], [JX - 0.1, 0.05, JEND - 3.6]] : [[JX - 7.6 + 0.5 * u, 2.3, JEND - 2.2], [JX + 0.5, 0.35, JEND - 3.3]]), // (the oars, the backs that pull; then closer on the faces, the rope taut)
     play(B, t, u) {
       B.guards.forEach((P) => { P.root.visible = false; });
@@ -603,7 +606,7 @@ const CHASE2 = {
     },
   },
   haul: {
-    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, phase: 0.82, deep: 0, fog: 0.012, glow: [JX - 9.0, 7.5, JEND - 5.0, 260, '#c9d6ff'],
+    banner: 'Heave!', focus: [JX, 0, JEND + 1], setup: dressUp, phase: 0.7, deep: 0, fog: 0.006, glow: [JX - 9.0, 7.5, JEND - 5.0, 260, '#c9d6ff'],
     cam: (u) => [[JX - 4.6 + 0.3 * u, 2.9, JEND - 9.2 + 0.4 * u], [JX, 0.35, JEND - 1.0]],
     play(B, t, u) {
       const pull = Math.sin(t * 4.2), z = lerp(JEND - 5.6, JEND - 3.3, u) + 0.12 * pull;
@@ -619,7 +622,7 @@ const CHASE2 = {
     },
   },
   hats: {
-    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.72, fog: 0.014, glow: [4.4, 5.0, 9.0, 50, '#ffd9a8'],
+    banner: 'And our hats, please', focus: [JX, 1, 3], phase: 0.68, fog: 0.008, glow: [4.4, 5.0, 9.0, 22, '#ffd9a8'],
     cam: (u) => (u < 0.5 ? [[3.75, 1.85, 6.9 - 0.8 * u], [3.42, 1.2, 2.4]] : [[5.35, 1.85, 6.9 - 0.8 * (u - 0.5)], [5.68, 1.2, 2.4]]), // (one pair, then the other)
     labels: (B) => [...(B.netTags || []), ...B.tags.slice(0, 2)],
     setup(B) { dressUp(B); CHASE.net.setup(B); },
