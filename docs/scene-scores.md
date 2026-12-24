@@ -208,4 +208,5 @@ seastorm 6.90 (7.00 before): no stroke of the oar to be seen, the lost oar stays
 fire (seen by the owner): flat flames on the wall, no smoke, the water a few dots on the plaster, the house as new afterwards; reworked, not scored yet.
 armsschool 6.40 (7.30 before): the "ouch" does not read, tags over the wrong bodies in the push-ups, a column instead of "Spread out!", one floats without hands on the ground.
 appletheft 6.30 (6.70 before): the hood like a ball, a jug on a head that nothing explains, the diver in the chest like a box, no twist at the end, the narrator speaks of the day over the scene.
+honeyhunt 6.90 (7.40 before): the fall off the ladder too small and too short, the comb beside the hands, the ladder through the dress, the bees over the face, the count of the day spoken over it.
 bandits, banditcamp:raid (looked at by Claude): two lines that stood and looked at each other; now they fight (`stories/fight.js`), not scored yet.

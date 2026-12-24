@@ -10,10 +10,11 @@ import { toolGeo } from '../work.js';
 import { stride, legPose, castTag, ease, clamp01, castPerson } from './common.js';
 import { frame, CLEARING } from './ambush.js';
 import { reach } from './masterpiece.js';
+import { softCloud } from './soft.js';
 import { rand01 } from '../../../sim/prng.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
-const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.34], SLIP = [0.13, 0.24], PULL = 0.54, TOSS = 0.6, FALL = [0.62, 0.7], CATCH = 0.68, UPTO = 1.5, LEAN = 0.36, LATE = 0.86;
+const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.34], SLIP = [0.13, 0.24], PULL = 0.54, TOSS = 0.6, FALL = [0.62, 0.77], CATCH = 0.69, UPTO = 1.5, LEAN = 0.36, LATE = 0.86;
 
 export function buildHoneyHunt(args) {
   const { story, M, seed } = args;
@@ -42,8 +43,8 @@ export function buildHoneyHunt(args) {
   // the ladder against the trunk
   const ladder = new THREE.Group();
   const lb = (geo) => { const m = new THREE.Mesh(geo, M.wood); m.castShadow = true; ladder.add(m); };
-  for (const s of [-0.22, 0.22]) lb(cylGeo(0.035, 0.035, 3.4, 6).translate(0, 1.7, s));
-  for (let y = 0.3; y < 3.3; y += 0.34) lb(cylGeo(0.025, 0.025, 0.44, 5).rotateX(Math.PI / 2).translate(0, y, 0));
+  for (const s of [-0.22, 0.22]) lb(cylGeo(0.035, 0.035, 3.4, 6).translate(0, 1.7, s).scale(1, 0.84, 1));
+  for (let y = 0.3; y < 2.8; y += 0.34) lb(cylGeo(0.025, 0.025, 0.44, 5).rotateX(Math.PI / 2).translate(0, y, 0));
   const LB = new THREE.Vector3(OX - 1.95, g0(OX - 1.95, OZ), OZ);
   ladder.position.copy(LB);
   ladder.rotation.z = -0.36; // leaning onto the trunk
@@ -69,14 +70,13 @@ export function buildHoneyHunt(args) {
   ];
   const labels = [];
   // smoke from the smoker to the hollow, and the bees
-  const NS = 30, smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ color: '#cfcbc4', roughness: 1, transparent: true, opacity: 0.12, depthWrite: false }), NS);
-  smoke.frustumCulled = false;
-  F.group.add(smoke);
+  const NS = 34, smoke = softCloud(F.group, NS, '#dcd8d0', 0.4);
   const NB = 70, bees = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6).scale(1.5, 1, 1), new THREE.MeshStandardMaterial({ color: '#f0b429', roughness: 0.6, emissive: '#6a4600', emissiveIntensity: 0.5 }), NB);
   const bands = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0475, 8, 6).scale(0.5, 1, 1), new THREE.MeshStandardMaterial({ color: '#20180c', roughness: 0.7 }), NB), wings = new THREE.InstancedMesh(new THREE.SphereGeometry(0.04, 6, 4).scale(0.7, 0.12, 1.7).translate(-0.01, 0.045, 0), new THREE.MeshBasicMaterial({ color: '#eef4f8', transparent: true, opacity: 0.7 }), NB);
   for (const m of [bees, bands, wings]) { m.frustumCulled = false; F.group.add(m); }
   const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
   const tmp = new THREE.Vector3(), head = new THREE.Vector3();
+  const NP = 22, dust = softCloud(F.group, NP, '#cdbd8e', 0.5);
   // the stands: the beekeeper by the trunk, the one who laughs behind; the ring the climber runs in
   const STAND = [new THREE.Vector3(OX - 1.05, 0, OZ + 1.65), null, new THREE.Vector3(OX - 3.0, 0, OZ - 2.0)], RING = { x: OX - 3.4, z: OZ + 1.45, r: 0.8, a: Math.atan2(-1.45, 1.45) };
   const hand = (P, side, x, y, z) => { P.root.updateWorldMatrix(true, true); reach(P, side, P.root.worldToLocal(F.group.localToWorld(v.set(x, y, z))).clone()); };
@@ -88,8 +88,8 @@ export function buildHoneyHunt(args) {
     focus: F.W(OX - 1.5, 2, OZ),
     // near the hollow, then back to see the whole clearing as the bees come out
     cam(u) {
-      const k = ease(span(u, PULL + 0.01, FALL[0] + 0.02)), l = (a, b) => a + (b - a) * k;
-      return { pos: F.W(l(OX - 5.4, OX - 8.5), l(3.0, 2.7), l(OZ + 4.6, OZ + 6.4)), look: F.W(l(OX - 1.05, OX - 2.55), l(2.5, 1.75), l(OZ + 0.4, OZ + 0.35)), fov: 48 + 3 * k };
+      const drop = ease(span(u, FALL[0] - 0.015, FALL[0] + 0.03)), k = ease(span(u, FALL[1] - 0.05, FALL[1] + 0.05)), l = (a, b) => a + (b - a) * k;
+      return { pos: F.W(l(OX - 5.4 - 0.7 * drop, OX - 7.6), l(3.0 - 0.9 * drop, 2.5), l(OZ + 4.6, OZ + 6.4)), look: F.W(l(OX - 1.05 - 1.5 * drop, OX - 2.55), l(2.5 - 1.05 * drop, 1.35), l(OZ + 0.4, OZ + 0.35)), fov: 48 + 3 * k };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -110,7 +110,7 @@ export function buildHoneyHunt(args) {
       C.root.rotation.order = 'YXZ'; C.body.rotation.x = 0;
       if (u < FALL[0]) {
         const slip = Math.sin(Math.PI * span(u, SLIP[0], SLIP[1])), kick = slip * Math.sin(t * 19), h = 0.35 + (UPTO - 0.35) * (0.5 * ease(span(u, CLIMB[0], SLIP[0])) + 0.5 * ease(span(u, SLIP[1], CLIMB[1]))) - 0.22 * slip, up = u < CLIMB[1] && !slip, step = Math.sin(t * 6), [x, y] = rung(h), look = ease(span(u, CLIMB[1], CLIMB[1] + 0.06)), grab = ease(span(u, 0.45, 0.52)), out = ease(span(u, PULL - 0.03, PULL + 0.02)), fl = u > PULL + 0.02 ? Math.sin(t * 26) : 0, wind = ease(span(u, TOSS - 0.03, TOSS - 0.008)), thr = ease(span(u, TOSS - 0.008, TOSS + 0.012));
-        C.root.position.set(x - 0.13, y, LB.z); C.root.rotation.set(LEAN, Math.PI / 2, 0.16 * slip); stride(C, 0, 0);
+        C.root.position.set(x - 0.24, y - 0.04, LB.z); C.root.rotation.set(LEAN, Math.PI / 2, 0.16 * slip); stride(C, 0, 0);
         // a foot on each rung in turn; at the slip both legs kick in the air (2026-12-24: he hung beside the ladder)
         for (const k of [0, 1]) { const up1 = up ? Math.max(0, Math.sin(t * 6 + k * Math.PI)) : k ? 0.55 : 0.15; legPose(C, k, slip ? (-0.35 - 0.9 * (k ? kick : -kick)) * slip - 0.3 * (1 - slip) : -0.3 - 0.75 * up1, slip ? 0.5 * slip : 0.35 + 1.05 * up1); }
         const g = (o) => { const q = rung(h + 1.15 + o); return [q[0], q[1]]; }, a = g(up ? 0.17 * step : 0.1), b = g(up ? -0.17 * step : -0.1);
@@ -119,12 +119,13 @@ export function buildHoneyHunt(args) {
         hand(C, 'r', ...R.map((c, i) => c + (O[i] - c) * out)); hand(C, 'l', b[0] - (fl ? 0.4 : 0.35 * slip), b[1] + (fl ? 0.5 + 0.25 * fl : (0.35 + 0.3 * kick) * slip), LB.z - 0.2 - 0.25 * slip); // (one hand off at the slip, waving at the bees)
         C.body.rotation.x = 0.08 * look;
       } else if (fall < 1) {
-        // down he slides, hands and feet along the rails, a thump on the grass, and off
-        const sl = span(fall, 0, 0.62) ** 1.5, off = ease(span(fall, 0.72, 1)), [x0, y0] = rung(UPTO * (1 - sl)), [x1, z1] = on2(RING.a), thump = Math.sin(Math.PI * span(fall, 0.6, 0.8));
-        C.root.position.set(x0 - 0.13 + (x1 - x0 + 0.13) * off, y0 + (g0(x1, z1) - y0) * off - 0.16 * thump + 0.12 * Math.sin(Math.PI * off), LB.z + (z1 - LB.z) * off);
-        C.root.rotation.set(LEAN * (1 - off), Math.PI / 2 - Math.PI * off, 0); stride(C, 1.2, 0.5 * off); C.body.rotation.x = 0.35 * thump;
-        if (!off) for (const k of [0, 1]) legPose(C, k, -0.55 - 0.5 * thump, 0.7 + 0.7 * thump);
-        for (const [k, z] of [['r', 0.22], ['l', -0.22]]) { const q = rung(UPTO * (1 - sl) + 1.05); if (!off) hand(C, k, q[0], q[1], LB.z + z); else C[k].g.rotation.set(-2.7 * off - 1.2 * (1 - off), 0, k === 'r' ? -0.5 : 0.5); }
+        // backwards off the ladder, arms and legs in the air, onto his seat in the grass; there he sits, sees them come, and is up and away
+        const air = span(fall, 0, 0.3), land = fall >= 0.3 ? (fall - 0.3) * (FALL[1] - FALL[0]) * (t1 - t0) : 0, off = ease(span(fall, 0.8, 1)), [x0, y0] = rung(UPTO), [x1, z1] = on2(RING.a), sx = x1 + 0.35, g = g0(sx, z1), hop = land > 0 && land < 0.3 ? 0.16 * Math.sin((land / 0.3) * Math.PI) : 0, sit = 1 - off;
+        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air + (x1 - sx) * off, air < 1 ? y0 + (g - 0.5 - y0) * air * air + 0.5 * Math.sin(Math.PI * air) : g - 0.5 * sit + hop, LB.z + (z1 - LB.z) * air);
+        C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.4)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -0.16 * sit;
+        const w = Math.sin(t * 20), look = span(fall, 0.5, 0.6);
+        if (sit > 0.3) for (const k of [0, 1]) legPose(C, k, -1.45 + (air < 1 ? 0.6 * (k ? w : -w) : 0), air < 1 ? 0.5 : 0.12); else stride(C, 1.2, 0.5 * off);
+        for (const k of ['r', 'l']) { const m = k === 'r' ? -1 : 1; C[k].g.rotation.set(air < 1 ? -2.3 + 0.6 * w * m : (0.45 * (1 - look) - 2.6 * look) * sit - 2.7 * off, 0, m * (0.55 - 0.1 * look)); }
       } else {
         const [x, z] = on2(ph); at(C, x, z); C.root.position.y += 0.07 * Math.abs(Math.sin(t * 11)); C.root.rotation.set(0, Math.atan2(-Math.sin(ph), Math.cos(ph)), 0); stride(C, t * 11, 0.85);
         const fl = Math.sin(t * 22); C.body.rotation.x = 0.14; C.r.g.rotation.set(-2.6 + 0.5 * fl, 0, -0.45); C.l.g.rotation.set(-2.6 - 0.5 * fl, 0, 0.45);
@@ -146,7 +147,7 @@ export function buildHoneyHunt(args) {
       head.set(0, 1.25, 0); C.body.localToWorld(head); F.group.worldToLocal(head);
       const out = span(u, PULL, PULL + 0.05);
       for (let i = 0; i < NB; i++) {
-        const a = rand01(sn, 'bee', i) * 6.283 + t * (2.4 + rand01(sn, 'bee', i, 1) * 3), stay = i < 14, r = (0.28 + rand01(sn, 'bee', i, 2) * 0.5) * (stay ? 0.8 : 1), late = 0.35 * rand01(sn, 'bee', i, 3), scout = i >= 14 && i < 30, go = stay ? 0 : Math.max(ease(clamp01(out * 1.35 - late)), scout ? 0.55 + 0.35 * Math.sin(t * 1.3 + i) * Math.sin(Math.PI * span(u, 0, SLIP[1] + 0.1)) : 0);
+        const a = rand01(sn, 'bee', i) * 6.283 + t * (2.4 + rand01(sn, 'bee', i, 1) * 3), stay = i < 14, r = (stay ? 0.24 : u < FALL[1] ? 0.5 : 0.34) + rand01(sn, 'bee', i, 2) * 0.45, late = 0.35 * rand01(sn, 'bee', i, 3), scout = i >= 14 && i < 30, go = stay ? 0 : Math.max(ease(clamp01(out * 1.35 - late)) * (1 - 0.75 * ease(span(u, FALL[0], FALL[0] + 0.03)) * (1 - ease(span(u, FALL[0] + 0.07 + 0.05 * late, FALL[1] - 0.02 + 0.05 * late)))), scout ? 0.55 + 0.35 * Math.sin(t * 1.3 + i) * Math.sin(Math.PI * span(u, 0, SLIP[1] + 0.1)) : 0);
         v.copy(HOLE); v.x -= 0.25; v.lerp(head, go); if (go === 1 && u > FALL[1]) { const [bx, bz] = on2(ph - 0.25 - 1.0 * late); v.x += bx - C.root.position.x; v.z += bz - C.root.position.z; } // (the swarm trails behind him)
         if (u > LATE - 0.03 && i % 3 === 0 && !stay) { const w = ease(span(u, LATE - 0.03, LATE + 0.03)), fx = STAND[2].x - 3.6 * Math.max(0, u - LATE) * (t1 - t0) + 0.5; v.lerp(tmp.set(fx, g0(fx, STAND[2].z) + 1.9, STAND[2].z), w); }
         v.x += Math.cos(a) * r; v.y += Math.sin(a * 1.7) * r * 0.7; v.z += Math.sin(a) * r;
@@ -160,9 +161,12 @@ export function buildHoneyHunt(args) {
       for (let i = 0; i < NS; i++) { // each puff grows on its way up and thins out at the hollow
         const f = (t * 0.45 + i / NS) % 1, seen = puff || (u >= SMOKE[1] && f > (u - SMOKE[1]) * 14);
         v.copy(tmp).lerp(low, f); v.x += 0.1 * Math.sin(f * 5 + i * 2.4) * f; v.y += 0.25 * Math.sin(f * 3); v.z += 0.22 * Math.cos(i * 1.9) * f;
-        smoke.setMatrixAt(i, mt.compose(v, qt.identity(), one.setScalar(seen ? (0.05 + 0.16 * f) * Math.min(1, (1 - f) * 5) * (0.55 + 0.45 * Math.sin((t - f / 0.45) * 5)) : 0))); one.setScalar(1);
+        smoke.put(i, v, 0.1 + 0.3 * f, seen ? Math.min(1, (1 - f) * 4) * (0.6 + 0.4 * Math.sin((t - f / 0.45) * 5)) : 0);
       }
-      smoke.instanceMatrix.needsUpdate = true;
+      smoke.end();
+      const thud = (u - FALL[0] - 0.3 * (FALL[1] - FALL[0])) * (t1 - t0), [dx, dz] = on2(RING.a);
+      for (let i = 0; i < NP; i++) { const q = clamp01(thud / 0.8), a = i * 2.4, r = 0.25 + (0.5 + 0.35 * rand01(sn, 'dust', i)) * Math.sqrt(q); v.set(dx + 0.35 + Math.cos(a) * r, 0, dz + Math.sin(a) * r); v.y = g0(v.x, v.z) + 0.08 + 0.25 * q; dust.put(i, v, 0.16 + 0.42 * q, thud > 0 && q < 1 ? 1 - q : 0); }
+      dust.end();
       // the one who laughs: doubled up, slapping his knee, once the climber has fallen
       const laugh = u > FALL[1];
       L.body.rotation.x = laugh ? 0.35 + 0.12 * Math.sin(t * 14) : 0;
@@ -174,7 +178,7 @@ export function buildHoneyHunt(args) {
       // the tags
       tags[1].sub = u > FALL[1] ? 'Ouch!' : u > PULL ? 'Bees!' : u > SLIP[0] && u < SLIP[1] + 0.05 ? 'Whoa!' : tags[1].sub0;
       tags[2].sub = u > LATE ? 'Not me!' : laugh ? 'Ha ha ha!' : tags[2].sub0;
-      for (const tg of tags) { tg.P.root.updateWorldMatrix(true, false); tmp.set(0, 1.0, 0); tg.P.body.localToWorld(tmp); tg.pos.set(tmp.x, tmp.y + 0.75, tmp.z); if (tg.P !== L || u > FALL[0]) labels.push(tg); }
+      for (const tg of tags) { tg.P.root.updateWorldMatrix(true, false); tmp.set(0, 1.0, 0); tg.P.body.localToWorld(tmp); tg.pos.set(tmp.x, tmp.y + 0.75, tmp.z); if (u > 0.24 && (tg.P !== L || u > FALL[1] - 0.02)) labels.push(tg); }
     },
   };
 }

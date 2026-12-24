@@ -1249,6 +1249,8 @@ function sentenceCues(sentences, cues = []) {
     if (s.at !== undefined) return { at: s.at }; // a line with a time of its own (the raid)
     if (FIXED_AT[s.role] !== undefined) return { at: FIXED_AT[s.role] };
     if (s.free) return null;
+    // (the critic, 2026-12-24: "10 villagers packed their things and left" was heard over the bees) the count of those who left waits for the event's end
+    if (s.role === 'delta' && /\bleft\b/.test(s.text)) { const e = cues.find(SHOT_OF.story); return e ? { at: e.t1 + 0.1 } : null; }
     const match = SHOT_OF[s.role];
     // a sentence naming a job waits for that villager's shot (and for no other; a visiting villager is in
     // the host's shot); otherwise the next shot of its kind
