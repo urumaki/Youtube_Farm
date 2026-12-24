@@ -209,4 +209,62 @@ fire (seen by the owner): flat flames on the wall, no smoke, the water a few dot
 armsschool 6.40 (7.30 before): the "ouch" does not read, tags over the wrong bodies in the push-ups, a column instead of "Spread out!", one floats without hands on the ground.
 appletheft 6.30 (6.70 before): the hood like a ball, a jug on a head that nothing explains, the diver in the chest like a box, no twist at the end, the narrator speaks of the day over the scene.
 honeyhunt 6.90 (7.40 before): the fall off the ladder too small and too short, the comb beside the hands, the ladder through the dress, the bees over the face, the count of the day spoken over it.
+lastvoyage 6.70: an empty middle, the trap over his face, the handover from behind. A send-off at the pier, a short row, a handover seen from the water, the heir raises the oars and rows off.
 bandits, banditcamp:raid (looked at by Claude): two lines that stood and looked at each other; now they fight (`stories/fight.js`), not scored yet.
+
+## Tenth round (2026-12-24): every event, from sheets of 18 moments
+
+Score, what is wrong, what would make it 8.50. A line is taken off (or its score changed) when the scene has been done again and scored again.
+
+- archery:heats 5.20: one far still picture, no release or hit seen. Close over the shoulder at the draw, the arrow flies and thuds into a big target, archers spaced, warm light, crowd cheering.
+- archery:final 5.50: the deciding arrow is never seen to hit. Two finalists only, close; follow the arrow into the bull's eye; the winner faces the camera, bow up.
+- bell:pour 5.60: the rod does nothing and crosses the guard's helmet. It knocks out the plug, bright metal runs down the channel into a bell-shaped pit and rises; glow, smoke.
+- rebuild 5.60: no ashes, the house looks whole, poles across the faces. Open on a black shell with smoke; carpenters lift and nail each plank; the house turns from black to new.
+- wolves 5.80: guards and wolves stand still. Low side camera; the wolves come on snarling, one lunges, torches thrust, the pack turns and flees.
+- flood:rise 5.90: the water never rises, the sacks look like bread, carriers stroll through one another. The water climbs and splashes over the bank, carriers run and drop sacks in a growing wall, one gap bursts.
+- banditcamp:camp 5.90: 8 s of one far, dark picture. Push in to the fire; bandits count loot, drink, toss a sack; villagers duck and peek; a bandit's face at 4 s.
+- bell:cool 6.20: one small tap, water in the lower third. A big swing on the outer side, the bell sways, birds fly up, hands on ears, then cheers.
+- bell:raise 6.40: nobody holds the rope. Open close on a line of haulers, the bell slips once, lands in the tower, cheer.
+- census 6.50: the queue walks through itself, the coin covers a face. Single file with gaps, each is ticked, a fast quill, the queue far into the distance; brighter.
+- football:announce 6.50: a pole across the picture, backs, no ball or sides. Red and blue face each other, the ball is tossed up, both sides jump.
+- raid:rescue 6.50: chief and camp tiny, half the picture grass. Open on the chief running; close on him as he gives up; the parade with him large in front, tied; the crowd faces us.
+- christmas 6.60: all stand with their arms out. Shivering first, then the tree lights up and the fire roars; a ring dance, the camera rises.
+- haycart 6.60: cart and pushers almost still, the hay appears by a cut. The cart rocks at each heave, lurches free, bales topple on the pushers, who pop up with straw on their heads.
+- rebel 6.60: pots and tub hide him, the opening shows no rebellion. Open close on a crate, fist at the King's banner, seized; then the washing, pots piling up, one on his head.
+- decree 6.70: herald small behind backs, helmets hang over heads, the rule is not seen. Close on the scroll, a board with the old sign crossed out and the new one; helmets fly up and fall.
+- crusade:announce 6.80, joust:announce 6.80: backs, helmets that hang in the air; at the joust no horse or lance. Side camera with faces, helmets thrown in an arc; a knight on a horse with a lance trots past.
+- martinmas 6.80: no wine poured. The tap knocked in, a red jet into mugs held out by a jostling queue, one splashed, a toast.
+- tourney:semis 6.80, :round1 7.10, :final 7.25: the same tapping, fighters through each other at the end, the winner small. A blow knocks the shield away, the loser falls a full body away in the middle, the winner faces us; another opening for each round.
+- brawl 6.90: bodies merge, nobody seen to mend anything. An arm's length apart, one clear punch and fall, brooms and hammer from the front.
+- bigfish:catch 6.90: the fish hangs without a rope, a carrier cut. Tied by head and tail, both carriers in the picture, one flap that startles them.
+- smugglers:chase 6.90: too dark, the rope joke lost, hats in a jumble. Moonlight and a lantern, the rope taut on its post, hats handed over one by one.
+- guild:contest 6.90: no work is shown, the winner from behind. Finished pieces held up, the King tries each, the winner from the front.
+- halloween 7.20: they only sway. A ghost jumps out, a villager leaps and drops the pumpkin, all laugh and dance.
+- ambush:ambush 7.20: arms through bodies in the cart, a tiny cart. Four spaced soldiers, the bandits leap out close, a low shot of them fleeing.
+- fogboat 7.40, bigfish:roast 7.40, crusade:quest 7.45, chicken 7.50, ambush:rescue 7.55, crusade:home 7.60, raid:attack 7.60, dream 7.60, joust:results 7.70, falconer 7.80: horn cut by the edge, he never waves | nobody turns the spit | blank white shields over the knights | a tiny hen in a dark crowd | people as dots from above | knights piled up | bandits as dots, the gate never shakes | the King's boots stay behind | the bracket over the riders | the lure has no cord.
+- eclipse 8.20, football:match 8.10: enough (the moon should bite into the sun; a bigger ball).
+- the herald's stage, one fault in a dozen events (guild:announce 6.40, pies:announce 6.30, riddle:announce 6.50, race:announce 6.80, vote:announce 7.10, vote:result 7.00, treasury 6.00, proclaim 7.40, and decree, crusade, joust, football above): the guards' backs fill the picture, a spear crosses the herald, thrown helmets hang over the heads, and nothing shows what is announced. Camera nearer and above the heads, no spear in the way, helmets that fly up and fall, and on the stage the thing itself: pies, a chariot, the ball, the craftsmen's works, a chest of coins, a rope and a pie on the two signs.
+- merchants:leave 5.80: the wagon's back hides the street. From the roadside, wagons roll past to the gate, a child runs after them; lighter.
+- news 6.20: three people who wave. Each place shows its event: an ore cart that spills gold, a sailor hauling a net.
+- passing 6.20: a huddle, no road. Wagons roll in, a trader unrolls his wares, a coin for a ware.
+- pardon 6.40: the camera on an empty carpet, blades that hang. The guards march the informant out and the camera follows; the pardoned face us.
+- windmill 6.50: one still frame. The whole mill, sacks fly, the miller hauls the brake rope, watchers dive aside.
+- merchants:arrive 6.60: walkers hide wagon and ox. Higher and from one side, a bright ware held up, villagers run up.
+- trial:trial 6.60, :verdict 6.80: still for 7 s, a head in front. Bees round the accused, the accuser shouts, the gavel bangs; at the end buckets of water carried off.
+- oath 6.70: only kneeling, an unheld spear. Side on, the King's sword on each shoulder, spears raised together.
+- quarrel:peace 6.70, :quarrel 7.30: frozen, the handshake reads as a shove. The gavel, the goat between them nudges them together, a clear handshake; at the quarrel both tug the goat's rope.
+- riddle:answer 6.70: the answer is not seen. The jester jumps on the stage, the winners in front get cap and tool.
+- explore 6.80: brown backs that stand. They walk up, one points, birds burst out, the camera passes them.
+- ship:unload 6.80, :arrive 6.90, :leave 7.20: no crate opened, nobody acts, no wake. A lid pops and the goods are seen; a rope thrown from the ship; a late runner leaps aboard.
+- flood:recede 6.90: the water does not go down. Lapping over the sacks at first, then a clear drop, mud and puddles.
+- snowballs 6.90: no throw reads. Big wind-ups, arcs, hits that burst into powder, a hat knocked off, one hides behind a stall.
+- pig 7.00: the pig hangs in the air. A dive that misses, the pig between his legs, then held in both arms.
+- storm 7.00: flat, no lightning. Flashes, an awning torn off, hats fly, one slips close to us.
+- traders 7.10: a frozen picture. One deal close: the carpet unrolled, a sneeze over the spice, the camel takes a hat.
+- treasure:tunnel 7.20, :breach 7.70: a brown wall for a cavern, black boxes for rubble. Stalactites and blue light, sparks, stone texture.
+- royal:leave 7.20, :arrive 7.60: an empty street. A crowd on both sides, flowers, the King waves; both horses in the picture.
+- pies:contest 7.20: the pie never reaches a mouth. Crumbs, stacks that shrink, a rival's face in the pie.
+- newyear 7.30, tugofwar 7.40, payday 7.60, merchants:camp 7.60, island 7.70, race:results 7.90: the countdown tiny | nobody in the mud | the payee bent through the table | dancers like a T | the map unrolls by itself | no overtaking.
+- escape 8.30, lesson 8.20, noble 8.10, treasure:gold 8.05, dayinlife 8.05: enough (white balls over the blackboard and at the manor; the first picture of dayinlife is white).
+- not scored: regatta, royal:feast (their sheets failed while theft.js was being changed), smugglers:watch (its step name is another).
+- appletheft, lastvoyage, armsschool, honeyhunt, seastorm, bandits, banditcamp:raid: done again on 2026-12-24, to be scored again.
