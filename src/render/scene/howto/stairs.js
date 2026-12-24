@@ -73,8 +73,12 @@ export function buildStairs({ M, teller }) {
   const KP = 3.0; // the guard's step in the near shots: on the open side, facing us
 
   // ---- on the table: empty pages; the book and the foil
-  const T = tableSet(M, { power: 290 }), dq = T.set('doubt'), skin = sheet(500, 640, (c, w, h) => { c.fillStyle = '#e4d3ab'; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(140,100,50,${0.05 + 0.06 * rand01('pq', i)})`; c.beginPath(); c.arc(w * rand01('pq', i, 'x'), h * rand01('pq', i, 'y'), 4 + 20 * rand01('pq', i, 'r'), 0, 7); c.fill(); } }, { color: '#8a8076' });
-  const pages = Array.from({ length: 9 }, (_, i) => { const m = mesh(boxGeo(2.0, 0.03, 2.6), skin.mat, dq); return { m, x: [-0.9, 0.8, -0.2, 1.0, -1.1, 0.1, -0.7, 0.7, 0][i], z: [0.4, -0.3, -0.9, 0.9, -0.6, 0.6, 0.9, -0.8, 0.2][i], r: 0.9 * (rand01('pg', i) - 0.5) }; });
+  const T = tableSet(M, { power: 290 }), dq = T.set('doubt'), skins = [['#e4d3ab', '#8e2a1e', 'D'], ['#ecdfc0', '#2b4a7a', 'A'], ['#d6c294', '#3f6a34', 'S']].map(([paper, ink, big], v) => sheet(500, 640, (c, w, h) => { c.fillStyle = paper; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(140,100,50,${0.05 + 0.06 * rand01('pq', i)})`; c.beginPath(); c.arc(w * rand01('pq', i, 'x'), h * rand01('pq', i, 'y'), 4 + 20 * rand01('pq', i, 'r'), 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(70,45,20,0.55)'; c.lineWidth = 5; c.strokeRect(2, 2, w - 4, h - 4); // its edge, darker
+    c.fillStyle = ink; c.fillRect(48, 52, 100, 100); c.fillStyle = paper; c.font = '700 88px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText(big, 98, 133); // the first letter, painted
+    c.strokeStyle = '#3a2718'; c.lineWidth = 4.5; for (let l = 0; l < 13; l++) for (let x = l < 3 ? 170 : 48; x < w - 80;) { const y = 72 + l * 42, n = 26 + 52 * rand01('word', v, l, x); c.beginPath(); for (let p = 0; p <= n && x + p < w - 46; p += 6) c.lineTo(x + p, y + (p / 6 % 2 ? -5 - 9 * (rand01('tall', v, l, x + p) > 0.8) : 6)); c.stroke(); x += n + 18; } // rows of a scribe's hand
+  }, { color: '#a89c8e' }));
+  const pages = Array.from({ length: 9 }, (_, i) => { const m = mesh(new THREE.BoxGeometry(2.0, 0.03, 2.6), skins[i % 3].mat, dq); /* its own whole sheet on each face */ return { m, x: [-0.9, 0.8, -0.2, 1.0, -1.1, 0.1, -0.7, 0.7, 0][i], z: [0.4, -0.3, -0.9, 0.9, -0.6, 0.6, 0.9, -0.8, 0.2][i], r: 0.9 * (rand01('pg', i) - 0.5) }; });
   const q = mesh(new THREE.PlaneGeometry(2.0, 2.6), sheet(400, 520, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#7a1d14'; c.font = '700 420px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('?', w / 2, 400); }, { transparent: true, color: '#8a8076' }).mat, dq, 0, 0, 0); q.castShadow = false;
   const fe = T.set('fencer'), cover = sheet(480, 640, (c, w, h) => { c.fillStyle = '#6e1f1a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d6aa4c'; c.lineWidth = 8; c.strokeRect(28, 28, w - 56, h - 56); c.fillStyle = '#e2b95c'; c.textAlign = 'center'; c.font = '700 150px Cinzel, Georgia, serif'; c.fillText('1902', w / 2, 360); c.fillRect(150, 420, 180, 6); }, { color: '#9a9086' });
   const book = group(fe, 0.1, 0, -0.5); mesh(boxGeo(2.7, 3.6, 0.7), M.clothIvory, book, 0, 1.85, 0); mesh(boxGeo(2.9, 3.8, 0.1), std('#5a1813', { roughness: 0.8 }), book, 0, 1.9, -0.4); mesh(boxGeo(2.9, 3.8, 0.1), std('#5a1813', { roughness: 0.8 }), book, 0, 1.9, 0.4); mesh(new THREE.PlaneGeometry(2.86, 3.76), cover.mat, book, 0, 1.9, 0.455); mesh(boxGeo(0.12, 3.8, 0.9), std('#5a1813', { roughness: 0.8 }), book, -1.45, 1.9, 0);
@@ -115,8 +119,8 @@ export function buildStairs({ M, teller }) {
         // the climb goes round the front from right to left: the enemy lower on the right, the guard above on the left. The post is at the
         // enemy's right hand and at the guard's left
         const [b1, b2] = blows(line), kg = 5.6, w = ramp(u, 0, b1 - 0.07), ke = lerp(0.35, KE, w), walk = w > 0 && w < 1 ? 1 : 0;
-        on(E, ke, 1.12, A.face(ke) + 0.05); E.root.position.copy(A.climb(ke, 1.12)); on(P, kg, 1.12, A.face(kg) + Math.PI + 0.1);
-        P.body.position.y = 0.56; E.body.position.y = 0.58; legIK(P, [[-0.17, 0.1], [0.17, -0.12]]); if (walk) legIK(E, [[-0.09, 0.13 * Math.sin(ke * Math.PI)], [0.09, -0.13 * Math.sin(ke * Math.PI)]]);
+        on(E, ke, 1.12, A.face(ke) + 0.05); E.root.position.copy(A.climb(ke, 1.12)); on(P, kg, 1.12, A.face(kg) + Math.PI - 0.38);
+        P.body.position.y = 0.56; E.body.position.y = 0.58; legIK(P, [[-0.15, 0.14], [0.15, -0.08]]); /* both feet seen, one before the other */ if (walk) legIK(E, [[-0.09, 0.13 * Math.sin(ke * Math.PI)], [0.09, -0.13 * Math.sin(ke * Math.PI)]]);
         // twice the enemy draws back across his body for a wide blow, and the blade strikes the post beside him and springs back; then the guard's own swing comes down free
         const swing = (b) => ramp(u, b - 0.045, b) ** 2 * (1 - ramp(u, b + 0.02, b + 0.08)), e = Math.max(swing(b1), swing(b2)), draw = (b) => ramp(u, b - 0.12, b - 0.05) * (1 - ramp(u, b - 0.045, b - 0.01)), c = Math.max(draw(b1), draw(b2));
         E.body.rotation.set(0.06, 0.5 * c - 0.45 * e, 0); E.root.updateMatrixWorld(true);
@@ -134,7 +138,7 @@ export function buildStairs({ M, teller }) {
     },
     doubt: {
       group: T.g, radius: 8, cam: move(V(0.6, 8.6, 7.2), V(0, 0.8, 0), V(-0.2, 7.8, 5.8), V(0, 0.8, 0)),
-      update(t, u) { T.show('doubt', t); pages.forEach(({ m, x, z, r }, i) => { const f = span(u, -0.07 + 0.085 * i, 0.05 + 0.085 * i), k = 1 - (1 - f) ** 2; m.visible = f > 0; m.position.set(x + 1.2 * (1 - k) * (i % 2 ? 1 : -1), 0.02 + 0.034 * i + 4.6 * (1 - k), z); m.rotation.set(0.5 * (1 - k) * Math.sin(i), r + 1.2 * (1 - k), 0.35 * (1 - k)); }); const b = ramp(u, 0.76, 0.84); q.visible = b > 0; q.position.set(pages[8].x, 0.02 + 0.034 * 8 + 0.03, pages[8].z); q.rotation.set(-Math.PI / 2, 0, pages[8].r); q.scale.setScalar(Math.max(0.01, b)); },
+      update(t, u) { T.show('doubt', t); pages.forEach(({ m, x, z, r }, i) => { const f = span(u, -0.07 + 0.085 * i, 0.05 + 0.085 * i), k = 1 - (1 - f) ** 2; m.visible = f > 0; m.castShadow = f < 1; /* lying flat they would only draw slits on one another */ m.position.set(x + 1.2 * (1 - k) * (i % 2 ? 1 : -1), 0.02 + 0.034 * i + 4.6 * (1 - k), z); m.rotation.set(0.5 * (1 - k) * Math.sin(i), r + 1.2 * (1 - k), 0.35 * (1 - k)); }); const b = ramp(u, 0.76, 0.84); q.visible = b > 0; q.position.set(pages[8].x, 0.02 + 0.034 * 8 + 0.03, pages[8].z); q.rotation.set(-Math.PI / 2, 0, pages[8].r); q.scale.setScalar(Math.max(0.01, b)); },
       notes: [note('Nobody wrote it down', V(0, 1.5, 0), 0.4, 0.74, { kind: 'bad', free: true })],
       hits: () => pages.map((_, i) => [0.05 + 0.085 * i, 'chisel']),
     },
@@ -171,25 +175,25 @@ export function buildStairs({ M, teller }) {
       group: yard, indoor: 0, phase: 0.25, radius: 9, cam: move(V(-0.6, 3.6, 8.4), V(0, 1.6, 0), V(0.2, 3.7, 7.8), V(0, 1.8, 0), 44),
       update(t, u) { // the mason goes up his own stair and lays each step in front of him
         const n0 = 5, q = 0.02 + span(u, 0, 0.96) * 3, i = Math.min(2, Math.floor(q)), f = q - i, top = n0 + i, low = 1 - (1 - span(f, 0, 0.36)) ** 2, high = 4.2 * (1 - low), knock = f > 0.5 && f < 0.8 ? Math.abs(Math.sin((f - 0.5) / 0.3 * Math.PI * 3)) : 0, go = ramp(f, 0.82, 1);
-        yardShow({ m: 1, built: top + 1 }); const st = C.steps[top]; st.st.position.y = (top + 1) * DY + high; st.drum.position.y = (top + 0.5) * DY + high; rope.position.set(0.7 * Math.cos(C.ang(top + 0.5)), (top + 1) * DY + high + 4.5 + 6 * ramp(f, 0.46, 0.8), 0.7 * Math.sin(C.ang(top + 0.5)));
+        yardShow({ m: 1, built: top + 1 }); const st = C.steps[top]; st.st.position.y = (top + 1) * DY + high; st.drum.position.y = (top + 0.5) * DY + high; rope.position.set(1.12 * Math.cos(C.ang(top + 0.55)), (top + 1) * DY + high + 4.5 + 6 * ramp(f, 0.46, 0.8), 1.12 * Math.sin(C.ang(top + 0.55)));
         const k = top - 1 - 0.45 + go, near1 = ramp(f, 0.36, 0.5) * (1 - ramp(f, 0.84, 1)); K.root.position.copy(C.climb(k, 1.08)); K.root.rotation.set(0, C.face(k), 0); K.body.position.y = 0.6; K.body.rotation.set(0.12 + 0.3 * near1, 0, 0); legIK(K, [[-0.1, 0.06], [0.1, -0.06]]);
         const edge = K.root.worldToLocal(yard.localToWorld(V(1.05 * Math.cos(C.ang(top + 0.3)), st.st.position.y, 1.05 * Math.sin(C.ang(top + 0.3)))));
         const ey = Math.min(1.3, edge.y); reach(K, 'r', V(0.3, 0.95, 0.3).lerp(V(0.22, Math.max(0.55, ey), 0.4), near1)); const h = V(-0.32, 1.0, 0.3).lerp(V(-0.24, Math.max(0.62, ey + 0.16 + 0.3 * knock), 0.38), near1); reach(K, 'l', h); K.root.updateMatrixWorld(true);
         mallet.position.copy(yard.worldToLocal(K.l.hand.getWorldPosition(V()))); mallet.rotation.set(1.1 - 0.7 * knock, C.face(k), 0, 'YXZ');
         dust.g.position.copy(C.at(top, 1.0)); dust.at(t, 0.6 * during(f, 0.42, 0.7, 0.1));
       },
-      notes: [note('Just a habit?', V(0, 4.1, 0), 0.14, 0.52, { free: true }), note('Nobody knows', V(0, 4.1, 0), 0.58, 1, { free: true, kind: 'bad' })],
+      notes: [note('Just a habit?', V(1.1, 3.9, 0), 0.14, 0.52, { free: true }), note('Nobody knows', V(1.1, 3.9, 0), 0.58, 1, { free: true, kind: 'bad' })],
       hits: () => Array.from({ length: 3 }, (_, i) => [((i + 0.6) / 3) * 0.96, 'chisel']),
     },
     joke: {
-      ...base, name: tag, cam: near,
+      ...base, name: tag, cam(u) { const c = near(u), w = this.line.word('bigger'), k = ramp(u, w - 0.3, w - 0.02); return { ...c, pos: c.pos.clone().add(V(0.3 * k, 0.05 * k, 1.0 * k)), look: c.look.clone().add(V(0.42 * k, -0.05 * k, 0)) }; }, // back, to have both in the picture
       update(t, u, line) {
         // while he talks the enemy walks in on the lowest steps, and the guard turns round to him
         show({ p: 1, e: 1, sp: 1, se: 1 });
         const w0 = line.word('bigger'), out = ramp(u, w0 - 0.22, w0), look = ramp(u, w0 + 0.05, w0 + 0.16), k = 1.75;
-        const b = A.climb(0.7, 1.5); on(E, k, 1, lerp(-1.9, 0.15, ramp(out, 0.7, 1))); E.root.position.set(2.75, 0, 1.3).lerp(b, out); E.body.position.y = 0.6; E.root.visible = sE.visible = out > 0; { const st = Math.sin(out * Math.PI * 4) * 0.11; legIK(E, [[-0.09, 0.02 + st], [0.09, -0.02 - st]]); } E.body.rotation.set(0, 0, 0);
-        hold(E, sE, V(-0.3, 0.95, 0.3), V(0, 1, 0.1)); free(E, V(0.2 + 0.06 * Math.sin(t * 9) * out, lerp(0.8, 1.5, ramp(u, w0 + 0.02, w0 + 0.1)), 0.34)); // a small wave
-        pose(t, { r: V(0.38, lerp(0.95, 1.3, look), 0.3), l: V(-0.4, 0.95, 0.3) }); P.root.rotation.y = 0.12 + 1.25 * look; P.body.rotation.x -= 0.16 * look; P.head.rotation.y = P.hat.rotation.y = 0.35 * look;
+        const b = A.climb(0.7, 1.5); on(E, k, 1, lerp(-1.9, -0.75, ramp(out, 0.7, 1))); E.root.position.set(2.75, 0, 1.3).lerp(b, out); E.body.position.y = 0.6; E.root.visible = sE.visible = out > 0; { const st = Math.sin(out * Math.PI * 4) * 0.11; legIK(E, [[-0.09, 0.02 + st], [0.09, -0.02 - st]]); } E.body.rotation.set(0, 0, 0);
+        const lift = ramp(u, line.word('problem') - 0.03, line.word('problem') + 0.07), shake = 0.04 * Math.sin(t * 16) * lift; E.body.rotation.x = 0.1 * lift; hold(E, sE, V(-0.3, 0.95, 0.3).lerp(V(-0.42 + shake, 1.62, 0.12), lift), V(0, 1, 0.1).lerp(V(0.25, 1, -0.25), lift)); free(E, V(0.34, lerp(0.85, 1.15, lift), 0.36)); // up goes the sword
+        pose(t, { r: V(0.34, lerp(0.95, 1.38, lift), lerp(0.25, 0.34, lift)), l: V(-0.4, 0.95, 0.3) }); P.root.rotation.y = 0.12 + 1.25 * look; P.body.rotation.x -= 0.08 * look + 0.2 * lift; /* he leans away */ P.head.rotation.y = P.hat.rotation.y = 0.35 * look;
         hold(P, sP, V(-0.42, 0.9, 0.34), V(-0.55, 1, 0.25));
       },
     },
