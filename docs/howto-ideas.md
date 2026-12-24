@@ -7,7 +7,7 @@ subject. They show that people want the subject, not that ours will do the same.
 An idea is not a text yet: before one is written its facts are looked up (as in `docs/superpowers/specs/2026-12-22-howto-stories.md`), and only
 what people commonly did is told, never something that happened once.
 
-## Built as drafts, waiting for the owner's yes (1-10)
+## Built and approved by the owner on 2026-12-24 (1-10)
 
 | # | Question | Teller | Reference | Views (M) |
 |---|---|---|---|---|

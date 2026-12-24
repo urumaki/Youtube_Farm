@@ -1836,7 +1836,7 @@ Add new owner decisions here.
   #shorts. The question stays on screen and in the voice. The daily videos keep `HASHTAGS = false`.
   Birds seen near (owner 2026-12-23: a better falcon) are made in `howto/raptor.js`: `flier()` gives one body with its plumage painted on and
   wings with shoulder, elbow and wrist (`close(flap, k)`: spread at 0, shut at 1); `falcon` and `dove` are two sets of its numbers.
-  The twelve (2026-12-22), all drafts until the owner has seen them: `coins` (merchant: weight, clipped edges, copper under the gold, touchstone),
+  The twelve (2026-12-22): `coins` (merchant: weight, clipped edges, copper under the gold, touchstone),
   `owl` (hunter: face and ears, a pigeon's noise, comb, velvet and fringe), `arrows` (fletcher: seven kinds of arrows), `sword` (blacksmith: carbon,
   quench, temper colours), `sleep` (crier: the first and the second sleep), `arch` (stonemason), `leech` (physician: the four humours), `rock` (miner:
   fire-setting), `ink` (scholar: oak galls), `mill` (miller: the post mill), `falcon` (hunter or falconer: the stoop), `stairs` (guard: the clockwise myth).
@@ -1851,9 +1851,12 @@ Add new owner decisions here.
   viewer is asked to guess and the answer comes near the end; (3) somebody tries the obvious way and fails, comic and unhurt: not always an
   apprentice, also an unnamed rival of the same trade.
   Owner 2026-12-23: look for Shorts with more than a million views, medieval and not only about trades, also animals like the falcon, and add them to
-  the list (up to 50: `docs/howto-ideas.md`); render them and show them before any is added. The first ten, drafts: `moat` and `trebuchet` (engineer),
+  the list (up to 50: `docs/howto-ideas.md`); render them and show them before any is added. The first ten: `moat` and `trebuchet` (engineer),
   `mail` and `helm` (knight), `oil` (cook), `chest` (priest), `honey` (beekeeper), `crane` (carpenter), `toilet` (jester), `woodpecker` (woodcutter).
   Their outdoor sets share `howto/yard.js`: the ground cut open like a cake, walls of blocks that fall, water, splashes, people who walk.
+  Owner 2026-12-24: all 22 episodes approved after the last renders and the critic's third look (average 8.13 of 10, 6.40 the first time): none is a
+  draft any more, and they come out by the queue. The remade animals (`sculpt.js`: dog, sheep, ox, wolf, pig, boar, goat, stag, horse, donkey, cat,
+  mouse, rat, fish, fowl) are approved the same day.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 
