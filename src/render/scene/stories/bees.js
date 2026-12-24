@@ -121,10 +121,10 @@ export function buildHoneyHunt(args) {
       } else if (fall < 1) {
         // backwards off the ladder, arms and legs in the air, onto his seat in the grass; there he sits, sees them come, and is up and away
         const air = span(fall, 0, 0.3), land = fall >= 0.3 ? (fall - 0.3) * (FALL[1] - FALL[0]) * (t1 - t0) : 0, off = ease(span(fall, 0.8, 1)), [x0, y0] = rung(UPTO), [x1, z1] = on2(RING.a), sx = x1 + 0.35, g = g0(sx, z1), hop = land > 0 && land < 0.3 ? 0.16 * Math.sin((land / 0.3) * Math.PI) : 0, sit = 1 - off;
-        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air + (x1 - sx) * off, air < 1 ? y0 + (g - 0.5 - y0) * air * air + 0.5 * Math.sin(Math.PI * air) : g - 0.5 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
+        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.5 - y0) * air * air + 0.5 * Math.sin(Math.PI * air) : g - 0.5 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
         C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.4)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -0.16 * sit;
         const w = Math.sin(t * 20), look = span(fall, 0.5, 0.6);
-        if (sit > 0.3) for (const k of [0, 1]) legPose(C, k, -1.45 + (air < 1 ? 0.6 * (k ? w : -w) : 0), air < 1 ? 0.5 : 0.12); else stride(C, 1.2, 0.5 * off);
+        if (sit > 0.3) for (const k of [0, 1]) legPose(C, k, -1.45 + (air < 1 ? 0.3 * (k ? w : -w) : 0), air < 1 ? 0.5 : 0.12); else stride(C, 1.2, 0.5 * off);
         for (const k of ['r', 'l']) { const m = k === 'r' ? -1 : 1; C[k].g.rotation.set(air < 1 ? -2.3 + 0.6 * w * m : (0.45 * (1 - look) - 2.6 * look) * sit - 2.7 * off, 0, m * (0.55 - 0.1 * look)); }
       } else {
         const [x, z] = on2(ph); at(C, x, z); C.root.position.y += 0.07 * Math.abs(Math.sin(t * 11)); C.root.rotation.set(0, Math.atan2(-Math.sin(ph), Math.cos(ph)), 0); stride(C, t * 11, 0.85);
@@ -139,7 +139,7 @@ export function buildHoneyHunt(args) {
         const f = span(u, TOSS, CATCH);
         const a = new THREE.Vector3(rung(UPTO)[0] + 0.2, rung(UPTO)[1] + 1.37, LB.z + 0.89);
         tmp.set(0, 1.1, 0.5); K.root.localToWorld(tmp); F.group.worldToLocal(tmp); // (into both his hands)
-        comb.position.set(a.x + (tmp.x - a.x) * f - 0.55 * Math.sin(f * Math.PI), a.y + (tmp.y - a.y) * f * f + 0.35 * Math.sin(f * Math.PI), a.z + (tmp.z - a.z) * f);
+        comb.position.set(a.x + (tmp.x - a.x) * f - 0.55 * Math.sin(f * Math.PI), a.y + (tmp.y - a.y) * f + 1.1 * f * (1 - f), a.z + (tmp.z - a.z) * f);
         comb.rotation.z = f * 6.283;
       } else { K.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp); K.l.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.lerp(tmp, 0.5).add(v.set(0, 0.06, 0)); comb.rotation.set(0, 0, 0); }
       // the bees: a few round the hollow, then a cloud out after the climber's head, then drifting home
@@ -147,10 +147,10 @@ export function buildHoneyHunt(args) {
       head.set(0, 1.25, 0); C.body.localToWorld(head); F.group.worldToLocal(head);
       const out = span(u, PULL, PULL + 0.05);
       for (let i = 0; i < NB; i++) {
-        const a = rand01(sn, 'bee', i) * 6.283 + t * (2.4 + rand01(sn, 'bee', i, 1) * 3), stay = i < 14, r = (stay ? 0.24 : u < FALL[1] ? 0.5 : 0.34) + rand01(sn, 'bee', i, 2) * 0.45, late = 0.35 * rand01(sn, 'bee', i, 3), scout = i >= 14 && i < 30, go = stay ? 0 : Math.max(ease(clamp01(out * 1.35 - late)) * (1 - 0.75 * ease(span(u, FALL[0], FALL[0] + 0.03)) * (1 - ease(span(u, FALL[0] + 0.07 + 0.05 * late, FALL[1] - 0.02 + 0.05 * late)))), scout ? 0.55 + 0.35 * Math.sin(t * 1.3 + i) * Math.sin(Math.PI * span(u, 0, SLIP[1] + 0.1)) : 0);
+        const a = rand01(sn, 'bee', i) * 6.283 + t * (2.4 + rand01(sn, 'bee', i, 1) * 3), stay = i < 14, r = (stay ? 0.24 : u < FALL[1] ? 0.4 : 0.32) + rand01(sn, 'bee', i, 2) * 0.4, late = 0.35 * rand01(sn, 'bee', i, 3), scout = i >= 14 && i < 30, go = stay ? 0 : Math.max(ease(clamp01(out * 1.35 - late)) * (1 - 0.75 * ease(span(u, FALL[0], FALL[0] + 0.03)) * (1 - ease(span(u, FALL[0] + 0.07 + 0.05 * late, FALL[1] - 0.02 + 0.05 * late)))), scout ? 0.55 + 0.35 * Math.sin(t * 1.3 + i) * Math.sin(Math.PI * span(u, 0, SLIP[1] + 0.1)) : 0);
         v.copy(HOLE); v.x -= 0.25; v.lerp(head, go); if (go === 1 && u > FALL[1]) { const [bx, bz] = on2(ph - 0.25 - 1.0 * late); v.x += bx - C.root.position.x; v.z += bz - C.root.position.z; } // (the swarm trails behind him)
         if (u > LATE - 0.03 && i % 3 === 0 && !stay) { const w = ease(span(u, LATE - 0.03, LATE + 0.03)), fx = STAND[2].x - 3.6 * Math.max(0, u - LATE) * (t1 - t0) + 0.5; v.lerp(tmp.set(fx, g0(fx, STAND[2].z) + 1.9, STAND[2].z), w); }
-        v.x += Math.cos(a) * r; v.y += Math.sin(a * 1.7) * r * 0.7; v.z += Math.sin(a) * r;
+        v.x += Math.cos(a) * r; v.y += Math.sin(a * 1.7) * r * 0.7; v.z += Math.sin(a) * r * 0.8 - (stay ? 0 : 0.15); /* (behind him rather than before us: they covered the words) */
         qt.setFromEuler(eu.set(0, -a - Math.PI / 2, 0)); mt.compose(v, qt, one.setScalar(stay || scout || out > 0 ? 1 : 0)); bees.setMatrixAt(i, mt); bands.setMatrixAt(i, mt);
         qt.setFromEuler(eu.set(0.5 * Math.sin(t * 60 + i), -a - Math.PI / 2, 0)); mt.compose(v, qt, one); wings.setMatrixAt(i, mt);
       }

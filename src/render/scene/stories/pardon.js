@@ -81,9 +81,9 @@ export function buildPardon(args) {
       group.add(h);
       return h;
     });
-    const READ = 0.34, SHAKE = 0.46, TEAR = 0.52, POINT = 0.58, RUN = 0.62, FALL = 0.78, OUT_Z = 6.2;
+    const READ = 0.34, SHAKE = 0.46, TEAR = 0.52, POINT = 0.58, RUN = 0.62, FALL = 0.78;
     /** Where the liar is: running, then flat on his belly along the carpet, up again and out. */
-    const runZ = (u) => { const a = clamp01((u - RUN) / (FALL - RUN)), b = clamp01((u - FALL) / 0.07), c = clamp01((u - FALL - 0.12) / (1 - FALL - 0.12)); return KNEEL_Z + 5.6 * a + 1.6 * (1 - (1 - b) ** 2) + (OUT_Z - KNEEL_Z - 7.2) * c; };
+    const runZ = (u) => { const a = clamp01((u - RUN) / (FALL - RUN)), b = clamp01((u - FALL) / 0.09), c = clamp01((u - FALL - 0.12) / (1 - FALL - 0.12)); return KNEEL_Z + 5.6 * a + 1.6 * (1 - (1 - b) ** 2) + 0.5 * c; }; // (one clear fall, and he stays down: he crawls to the door)
     return {
       group, labels, interior: true,
       banner: 'The informant lied!',
@@ -91,7 +91,7 @@ export function buildPardon(args) {
       cam(u) {
         // (the critic, 2026-12-24: a back, then an empty carpet) from the dais on the liar's face; round to the King who tears
         // the scroll; then before the liar as he runs, the King pointing behind him, the hall on both sides
-        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(0.95 - 0.35 * k, 1.75 - 0.15 * k, -7.65 + 0.25 * k)), look: toWorld(new THREE.Vector3(0, 0.95, KNEEL_Z)), fov: 56 }; }
+        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(0.85 - 0.3 * k, 1.05 + 0.1 * k, -7.75 + 0.35 * k)), look: toWorld(new THREE.Vector3(0, 0.85, KNEEL_Z)), fov: 54 }; }
         if (u < RUN - 0.03) { const k = ease((u - READ) / (RUN - 0.03 - READ)); return { pos: toWorld(new THREE.Vector3(1.75 - 0.2 * k, 2.2, -3.0 - 0.8 * k)), look: toWorld(new THREE.Vector3(0.1, 1.55, -7.8)), fov: 56 }; }
         const z = runZ(u); return { pos: toWorld(new THREE.Vector3(0.75, 1.9, Math.min(9.6, Math.max(-2.6, z + 4.2)))), look: toWorld(new THREE.Vector3(0.05, 1.05, z - 0.6)), fov: 58 };
       },
@@ -121,15 +121,15 @@ export function buildPardon(args) {
         }
         // the informant: kneeling, up with a start once the scroll is torn, then off down the carpet at a scurry, past the
         // camera and out of the door
-        const rise = clamp01((u - POINT) / 0.05), run = clamp01((u - RUN) / 0.34), fall = ease(clamp01((u - FALL + 0.015) / 0.035)) * (1 - ease(clamp01((u - FALL - 0.08) / 0.045)));
+        const rise = clamp01((u - POINT) / 0.05), run = clamp01((u - RUN) / 0.34), fall = ease(clamp01((u - FALL + 0.015) / 0.035)), crawl = ease(clamp01((u - FALL - 0.12) / 0.03));
         const kneel = 1 - rise;
         const z = runZ(u), gulp = u < READ ? Math.sin(t * 2.4) : 0;
         I.root.position.set(0.15 * Math.sin(run * 14), -0.45 * kneel + 0.16 * fall, z); I.root.rotation.x = 1.45 * fall;
         I.root.rotation.y = rise < 0.5 ? Math.PI : 0; // to the throne, then round to the door
-        if (run > 0) { stride(I, (t - t0) * 15, 0.75 * (1 - fall)); I.body.rotation.x = 0.3 * (1 - fall); const w = 0.35 * Math.sin(t * 24); I.r.g.rotation.set(-2.7 + w, 0, -0.35); I.l.g.rotation.set(-2.7 - w, 0, 0.35); }
+        if (run > 0) { stride(I, (t - t0) * 15, 0.75 * (1 - fall)); I.body.rotation.x = 0.3 * (1 - fall); const w = 0.35 * Math.sin(t * 24); I.r.g.rotation.set(-2.7 + w * (1 - fall) + 0.35 * crawl * Math.sin(t * 9), 0, -0.35); I.l.g.rotation.set(-2.7 - w * (1 - fall) - 0.35 * crawl * Math.sin(t * 9), 0, 0.35); if (crawl > 0) { legPose(I, 0, 0.3 * Math.sin(t * 9), 0.25); legPose(I, 1, -0.3 * Math.sin(t * 9), 0.25); } }
         else {
           legPose(I, 0, -1.9 * kneel, 1.9 * kneel); legPose(I, 1, 1.05 * kneel, 0.52 * kneel);
-          I.body.rotation.x = 0.25 * kneel + (torn ? -0.25 : 0); // he flinches back at the tear
+          I.body.rotation.x = 0.4 * kneel + (torn ? -0.4 : 0); I.body.rotation.z = u < READ ? 0.035 * Math.sin(t * 31) : 0; // he flinches back at the tear
           I.body.rotation.y = 0.55 * gulp; I.r.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? -0.2 : -0.5 - 0.05 * Math.sin(t * 26)); I.l.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? 0.2 : 0.5 + 0.05 * Math.sin(t * 26)); // the hands wrung, the eyes to one side and the other; then hands up: caught!
         }
         I.root.visible = true;

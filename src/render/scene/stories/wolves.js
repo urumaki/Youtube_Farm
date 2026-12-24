@@ -37,7 +37,7 @@ export function buildWolves({ story, w, M, seed, yFn }) {
   const folk = Array.from({ length: Math.max(2, 4 - heroes.length) }, (_, i) => { const f = story.folk?.[i] || null; return { c: null, f, P: castPerson(M, f ? JOBS[f.job]?.color || FOLK[i % 4] : FOLK[i % 4], f) }; });
   const people = [...heroes, ...folk], spots = [[-1.35, 0.15], [-2.0, -1.05], [-2.55, 1.15], [-3.3, -0.35], [-3.6, -1.6], [-4.2, 0.6]];
   people.forEach((d, i) => { for (const g of d.P.r.hand.children) if (g.isGroup) g.visible = false; d.held = new THREE.Group(); d.P.r.hand.add(d.held); const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.032, 0.85, 10).translate(0, 0.28, 0), M.woodDark); stick.castShadow = true; d.held.add(stick); d.tip = new THREE.Object3D(); d.tip.position.y = 0.74; d.held.add(d.tip); d.at = spots[i % spots.length]; group.add(d.P.root); });
-  const torchLight = new THREE.PointLight('#ff9d4d', 12, 15, 1.1), moon = new THREE.HemisphereLight('#8fa6d6', '#26231e', 1.15), cold = new THREE.PointLight('#b9cfff', 34, 16, 1.4); group.add(torchLight, moon, cold);
+  const torchLight = new THREE.PointLight('#ff9d4d', 7, 15, 1.0), moon = new THREE.HemisphereLight('#8fa6d6', '#26231e', 1.5), cold = new THREE.PointLight('#b9cfff', 22, 16, 1.4); group.add(torchLight, moon, cold);
   const labels = heroes.map((h) => ({ ...castTag(h.c, 'Hero of the day'), P: h.P })); for (const d of folk) if (d.f) labels.push({ ...castTag(d.f), P: d.P });
   const fire = softFlames(group, people.length), S = sparks(group, 1, 26), smoke = softCloud(group, 16, '#b9b2a6', 0.5), dust = softCloud(group, 14, '#8d7a5c', 0.5), hit = V(0, 0, 0), p = V(0, 0, 0), M0 = at(0, 0);
   return {
@@ -81,7 +81,7 @@ export function buildWolves({ story, w, M, seed, yFn }) {
         d.held.updateWorldMatrix(false, true); d.tip.getWorldPosition(p); fire.put(i, p, t, i ? 1.25 : 1.35 + 0.8 * thrust); if (i === 0) hit.copy(p);
       });
       fire.end(); S.burst(0, hit, since); S.end();
-      at(-0.9, 2.1, 2.9, torchLight.position); torchLight.position.addScaledVector(tan, fled > 0 ? Math.min(2, fled * 1.4) : 0); torchLight.intensity = 12 * (1 + 0.1 * Math.sin(t * 17)) + (since > 0 && since < 0.3 ? 14 * (1 - since / 0.3) : 0);
+      at(-0.9, 2.1, 2.9, torchLight.position); torchLight.position.addScaledVector(tan, fled > 0 ? Math.min(2, fled * 1.4) : 0); torchLight.intensity = 7 * (1 + 0.1 * Math.sin(t * 17)) + (since > 0 && since < 0.3 ? 14 * (1 - since / 0.3) : 0);
       at(3.4, 1.8, 3.4, cold.position);
       for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + 2.4);
     },

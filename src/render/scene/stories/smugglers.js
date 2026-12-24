@@ -470,7 +470,7 @@ function rowing(B, t, z, k, fear = 0) {
 const WATCH2 = {
   quay: {
     banner: 'The harbour, at midnight', focus: [2, 1, 2], fog: 0.018, setup: dressUp, labels: () => [], glow: [2.1, 2.9, 0.6, 34],
-    cam: (u) => [[-1.0 + 1.9 * u, 1.75, -6.6 + 1.7 * ease(u)], [2.05, 1.0, 2.5]],
+    cam: (u) => [[0.2 + 1.2 * u, 1.7, -4.4 + 1.2 * ease(u)], [2.05, 1.05, 2.6]],
     play(B, t) { mend(B, t); gone(B); boatAt(B.S, 0); },
   },
   disguise: {
@@ -486,7 +486,7 @@ const WATCH2 = {
     },
   },
   boat: {
-    ...WATCH.boat, setup: dressUp, glow: [JX + 5.4, 3.6, JEND + 4.2, 150, '#a8c4ff'],
+    ...WATCH.boat, setup: dressUp, glow: [JX + 5.4, 3.6, JEND + 4.2, 230, '#a8c4ff'],
     // from the water beside the jetty: the boat comes out of the mist under the moon, the smugglers on it
     cam: (u) => [[JX + 4.6 - 0.3 * u, 1.0, JEND + 8.4 - 1.2 * u], [JX + 2.0, 1.15 + 0.35 * (1 - u), lerp(-24, JEND + 0.5, ease(u))]],
     play(B, t, u) {
@@ -505,8 +505,8 @@ const WATCH2 = {
     hits: (t0, t1) => [[t0 + 0.45 * (t1 - t0), 'thud']],
   },
   help: {
-    banner: '"You there! Give us a hand!"', focus: [JX, 1, 1], setup: dressUp, glow: [3.0, 6.0, 8.4, 150],
-    cam: (u) => [[1.6 - 1.4 * u, 2.5, 9.6], [lerp(4.9, 2.6, u), 0.95, 1.2]],
+    banner: '"You there! Give us a hand!"', focus: [JX, 1, 1], setup: dressUp, glow: [3.0, 6.4, 7.6, 130],
+    cam: (u) => [[2.3 - 1.4 * u, 1.95, 7.2], [lerp(4.4, 2.5, u), 1.05, 1.2]],
     play(B, t, u) {
       boatAt(B.S, 1, 0.04 * Math.sin(t * 2));
       // each smuggler comes up the jetty with a crate; the "fisherman" takes it at its head and carries it off to the left
