@@ -31,3 +31,20 @@ export function softCloud(group, n, color, opacity = 0.6) {
     end() { mesh.instanceMatrix.needsUpdate = fade.needsUpdate = true; },
   };
 }
+
+/** Flames of torches and fires, soft and glowing: `n` of them in `group`; put(i, at, t, size), then end() once a frame. Fire tongues made of discs that rise and shrink. */
+export function softFlames(group, n, per = 12) {
+  const outer = softCloud(group, n * per, '#ff6a14', 0.85), core = softCloud(group, n * per, '#ffd873', 0.9), p = new THREE.Vector3();
+  for (const c of [outer, core]) { c.mesh.material.blending = THREE.AdditiveBlending; c.mesh.material.toneMapped = false; }
+  return {
+    put(i, at, t, size = 1) {
+      for (let j = 0; j < per; j++) {
+        const q = (t * 1.9 + j / per + i * 0.37) % 1, w = 0.05 * size * Math.sin(t * 9 + j * 2.4 + i) * q * 2;
+        p.set(at.x + w, at.y + 0.62 * size * q, at.z + 0.04 * size * Math.cos(j * 2.4 + t * 7));
+        outer.put(i * per + j, p, size * (0.2 - 0.15 * q), size > 0 ? 0.75 * (1 - q) : 0);
+        p.y = at.y + 0.4 * size * q; core.put(i * per + j, p, size * (0.12 - 0.09 * q), size > 0 ? 1 - q : 0);
+      }
+    },
+    end() { outer.end(); core.end(); },
+  };
+}
