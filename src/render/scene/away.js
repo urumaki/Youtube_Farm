@@ -11,13 +11,38 @@ import { wearHero, setPieces, rigBoat } from './levels.js';
 import { person, stride, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 
 /** A small rowing boat, bow at +z. */
+// the hull, one skin of planks bent round to a point at the bow: at each station (z) half its width at the bottom and at the
+// rail, the height of the bottom and of the rail; `inset`: the inner skin, which carries the rail out to the outer one
+const HULL = [[-1.45, 0.4, 0.54, 0.02, 0.52], [-0.6, 0.47, 0.64, 0, 0.5], [0.4, 0.44, 0.62, 0, 0.5], [1.1, 0.3, 0.48, 0.02, 0.54], [1.7, 0.13, 0.25, 0.08, 0.6], [2.1, 0.01, 0.02, 0.2, 0.68]];
+function hullGeo(inset) {
+  const pos = [], uv = [];
+  const quad = (a, b, c, d) => { for (const p of [a, b, c, a, c, d]) { pos.push(...p); uv.push(p[2] * 0.5, p[0] * 0.5 + p[1]); } };
+  const at = ([z, wb, wt, yb, yt], s, top) => [s * Math.max(0.005, (top ? wt : wb) - inset), top ? yt : yb + inset, z === -1.45 ? z + inset : z - inset * 0.8];
+  for (let i = 0; i + 1 < HULL.length; i++) {
+    const [A, B] = [HULL[i], HULL[i + 1]];
+    for (const s of [-1, 1]) {
+      quad(at(A, s, 0), at(B, s, 0), at(B, s, 1), at(A, s, 1));
+      if (inset) quad(at(A, s, 1), at(B, s, 1), [s * B[2], B[4], B[0]], [s * A[2], A[4], A[0]]);
+    }
+    quad(at(A, -1, 0), at(B, -1, 0), at(B, 1, 0), at(A, 1, 0));
+  }
+  const S = HULL[0];
+  quad(at(S, -1, 0), at(S, 1, 0), at(S, 1, 1), at(S, -1, 1));
+  if (inset) quad(at(S, -1, 1), at(S, 1, 1), [S[2], S[4], S[0]], [-S[2], S[4], S[0]]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+let planks = null;
+const boatWood = (M) => { if (!planks) { planks = M.wood.clone(); planks.side = THREE.DoubleSide; } return planks; };
+
 export function rowboat(M) {
   const g = new THREE.Group();
   const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
-  add(boxGeo(0.9, 0.12, 2.6).translate(0, 0.06, -0.1), M.woodDark); // bottom
-  for (const s of [-1, 1]) add(boxGeo(0.08, 0.5, 2.7).rotateZ(s * 0.25).translate(s * 0.55, 0.3, -0.1), M.wood); // sides, flared
-  add(boxGeo(1.15, 0.5, 0.08).translate(0, 0.3, -1.42), M.wood); // stern
-  for (const s of [-1, 1]) add(boxGeo(0.08, 0.5, 0.95).rotateY(s * 0.55).translate(s * 0.27, 0.3, 1.55), M.wood); // bow
+  add(hullGeo(0), boatWood(M)); // the planks outside
+  add(hullGeo(0.07), boatWood(M)); // and inside, with the rail between them
   add(boxGeo(1.05, 0.06, 0.3).translate(0, 0.4, -0.3), M.woodDark); // the thwart he sits on
   for (const s of [-1, 1]) add(cylGeo(0.025, 0.025, 2.2, 6).rotateX(Math.PI / 2 - 0.08).translate(s * 0.5, 0.48, 0.2), M.wood); // oars shipped
   add(cylGeo(0.2, 0.16, 0.25, 10).translate(0.15, 0.24, 0.85), M.wood); // the catch basket

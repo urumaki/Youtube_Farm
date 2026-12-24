@@ -38,18 +38,20 @@ export function buildSleepyGuard(args) {
   const spear = toolGeo('spear', M); G.r.hand.add(spear);
   const bucket = toolGeo('bucket', M); S.r.hand.add(bucket);
   // a torch on a post by the gate
-  const post = new THREE.Mesh(cylGeo(0.05, 0.05, 2.2, 6).translate(0, 1.1, 0), M.woodDark); post.position.set(3.4, F.ground(3.4, 1.5), 1.5); F.group.add(post);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.38, 8).translate(0, 0.19, 0), flameMaterial('#ffb347')); flame.position.set(3.4, F.ground(3.4, 1.5) + 2.2, 1.5); F.group.add(flame);
-  const light = new THREE.PointLight('#ffb066', 0, 14, 1.5); light.position.set(3.4, F.ground(3.4, 1.5) + 2.5, 1.8); F.group.add(light);
+  const post = new THREE.Mesh(cylGeo(0.05, 0.05, 2.2, 6).translate(0, 1.1, 0), M.woodDark); post.position.set(1.5, F.ground(1.5, 0.7), 0.7); F.group.add(post);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.38, 8).translate(0, 0.19, 0), flameMaterial('#ffb347')); flame.position.set(1.5, F.ground(1.5, 0.7) + 2.2, 0.7); F.group.add(flame);
+  const light = new THREE.PointLight('#ffb066', 0, 14, 1.5); light.position.set(1.7, F.ground(1.5, 0.7) + 2.5, 1.6); F.group.add(light);
+  // the crate he slides down against
+  const crate = new THREE.Mesh(boxGeo(0.95, 0.95, 0.6), M.wood); crate.position.set(2.5, F.ground(2.5, 0.42) + 0.47, 0.42); crate.castShadow = true; F.group.add(crate);
   const NW = 40, water = particles(NW, '#9fc7e6', 0.09, false); F.group.add(water);
   const gTag = { ...castTag(gC, 'On watch'), P: G }, sTag = { ...castTag(sC, 'Sergeant'), P: S };
   const labels = [];
-  const SIT = 0.15, SLEEP = 0.25, COME = [0.4, 0.66], POUR = 0.7, JUMP = 0.75;
+  const SIT = 0.06, SLEEP = 0.16, COME = [0.4, 0.66], POUR = 0.7, JUMP = 0.75;
   return {
     group: F.group, labels, banner: null, phase: 1,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < POUR ? 'Asleep on watch...' : 'Double watch for a week!'),
     focus: W(2.6, 1.0, 1.6),
-    cam: (u) => ({ pos: W(5.6 - 0.4 * u, 1.9, 5.2 - 0.6 * u), look: W(2.7, 0.8, 1.8), fov: 50 }),
+    cam: (u) => ({ pos: W(1.7 + 0.2 * u, 1.7, 6.4 - 0.7 * u), look: W(2.9, 1.0, 1.1), fov: 48 }),
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { light.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0));
@@ -67,7 +69,7 @@ export function buildSleepyGuard(args) {
       G.r.g.rotation.set(sit > 0.5 ? -0.3 : -0.5, 0, 0); G.l.g.rotation.set(u > JUMP ? -2.6 : -0.2, 0, 0.3);
       // the sergeant: up from the town, the bucket raised, tipped over the sleeper's head
       const come = ease(span(u, COME[0], COME[1]));
-      at(S, 2.5 + 0.6 * come, 8 - 6.4 * come, Math.PI);
+      at(S, 6.6 - 3.1 * come, 4.4 - 3.2 * come, come < 1 ? -2.34 : -1.75); // up from the right, to the sleeper's side: he never hides him
       stride(S, come > 0 && come < 1 ? t * 6 : 0, come > 0 && come < 1 ? 0.4 : 0);
       const tip = span(u, COME[1], POUR);
       S.r.g.rotation.set(-1.0 - 1.6 * tip, 0, 0); S.l.g.rotation.set(u > JUMP ? -1.5 : -0.2, 0, 0); // then a finger in his face
@@ -107,31 +109,37 @@ export function buildSiege(args) {
     army.push({ P, r, k });
   }
   // the named guards in the gateway, shields up
+  const paint = new THREE.MeshStandardMaterial({ color: '#c79a2e', roughness: 0.7 });
+  const torch = new THREE.PointLight('#ffb878', 0, 16, 1.3); torch.position.set(1.4, 3.4, -4.2); F.group.add(torch); // (the gate's torches, on the guards' faces)
   const guards = (story.guards || []).slice(0, 4).map((c, i) => {
     const P = castPerson(M, JOBS.guard.color, c);
-    const shield = new THREE.Mesh(boxGeo(0.6, 0.8, 0.06).translate(0, 0, 0.25), M.woodDark); P.l.hand.add(shield);
+    const shield = new THREE.Group(); shield.position.set(-0.12, -0.1, 0.12); P.l.hand.add(shield); // (the arm held forward: the hand's y points at the enemy, its z up)
+    shield.add(new THREE.Mesh(boxGeo(0.66, 0.05, 0.92), M.woodDark), new THREE.Mesh(boxGeo(0.58, 0.05, 0.84).translate(0, -0.012, 0), paint), new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8).scale(1, 0.6, 1).translate(0, -0.04, 0), M.iron));
+    for (const m of shield.children) m.castShadow = true;
     F.group.add(P.root);
     return { P, shield, tag: { ...castTag(c), P }, i, stuck: [] };
   });
   // the arrows: a volley in the air, then stuck in the shields (and one in a guard's shoulder)
   const arrowGeo = cylGeo(0.012, 0.012, 0.7, 4).rotateX(Math.PI / 2);
   const NA = 24, arrows = Array.from({ length: NA }, (_, i) => { const a = new THREE.Mesh(arrowGeo, M.woodDark); F.group.add(a); return { a, i, x0: -7 + rand01(sn, 'ar', i) * 14, x1: -1.6 + rand01(sn, 'ar', i, 1) * 3.2, z1: -0.2 + rand01(sn, 'ar', i, 2) * 2 }; });
-  guards.forEach((g) => { for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(arrowGeo, M.woodDark); s.position.set(-0.15 + k * 0.15, 0.05 * k, 0.45); s.rotation.set(0.2 * k, 0.15 * k, 0); g.shield.add(s); s.visible = false; g.stuck.push(s); } });
+  guards.forEach((g) => { for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(arrowGeo, M.woodDark); s.position.set(-0.18 + k * 0.17, -0.32, 0.2 - 0.22 * ((k * 2) % 3)); s.rotation.set(Math.PI / 2 - 0.35 + 0.12 * k, 0, 0.1 * k); g.shield.add(s); s.visible = false; g.stuck.push(s); } });
   const hit = new THREE.Mesh(arrowGeo, M.woodDark);
   const labels = [];
-  const VOLLEY = [0.3, 0.52], HIT = 0.5, DRAG = 0.6;
+  const CUT = 0.36, VOLLEY = [0.3, 0.52], HIT = 0.5, DRAG = 0.6;
   const wounded = guards[1] || guards[0];
   if (wounded) { hit.position.set(0.15, 0.95, 0.25); hit.rotation.set(-0.5, 0.3, 0); wounded.P.body.add(hit); hit.visible = false; }
   return {
     group: F.group, labels, banner: null, phase: 0.8,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < VOLLEY[0] ? 'An army at the gates' : 'Hold the gate!'),
     focus: W(0, 1.5, -10),
-    // from the field beside the army, high, over the archers' heads to the gate and the guards' raised shields
-    cam: (u) => ({ pos: W(6.5 - 1.0 * u, 6.5 - 0.8 * u, -17 + 3 * ease(u)), look: W(-1, 1.0, -3 + 1.5 * u), fov: 48 }),
+    // first over the guards' shoulders to the army in the field, then (as the arrows fly) from the field to the guards' faces
+    cam: (u) => (u < CUT ? { pos: W(1.6 - 0.8 * u, 3.0, 4.6 - 1.5 * u), look: W(-0.4, 1.3, -12), fov: 46 }
+      : { pos: W(2.4 - 0.8 * u, 1.9, -8.7 + 0.8 * u), look: W(0.1, 1.35, -0.6), fov: 48 }),
     update(t, t0, t1) {
-      if (!on(t, t0, t1)) return;
+      if (!on(t, t0, t1)) { torch.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
+      torch.intensity = u < CUT ? 0 : 16;
       // the archers draw and loose; the spearmen stamp
       army.forEach(({ P, r }, i) => {
         if (r === 0) { const draw = span(u, 0.18, 0.28) * (1 - span(u, VOLLEY[0], VOLLEY[0] + 0.03)); P.l.g.rotation.set(-1.6 - 0.3 * draw, 0, 0); P.r.g.rotation.set(-1.6, 0, -0.6 * draw); }
@@ -152,10 +160,10 @@ export function buildSiege(args) {
         const s = i - (guards.length - 1) / 2;
         let z = -0.8, yaw = Math.PI;
         if (P === wounded?.P && u > DRAG) z = -0.8 + 3 * ease(span(u, DRAG, DRAG + 0.25));
-        at(P, s * 1.1, z, yaw);
+        at(P, s * 0.95, z, yaw);
         stride(P, 0, 0);
         const up = span(u, VOLLEY[0] - 0.08, VOLLEY[0]);
-        P.l.g.rotation.set(-1.6 - 1.0 * up, 0, 0.2);
+        P.l.g.rotation.set(-1.0 - 0.85 * up, 0, 0.12); // low, then up before the face, tilted to the sky
         P.r.g.rotation.set(-0.5, 0, 0);
         stuck.forEach((a, k) => { a.visible = u > HIT - 0.04 + k * 0.01; });
         if (P === wounded?.P) { const h = u > HIT; P.body.rotation.x = h ? -0.25 : 0; P.r.g.rotation.set(h ? -1.0 : -0.5, 0, h ? 0.6 : 0); }

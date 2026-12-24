@@ -12,7 +12,7 @@ import { frame, CLEARING } from './ambush.js';
 import { rand01 } from '../../../sim/prng.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
-const IN = 0.22, SMOKE = [0.24, 0.42], CLIMB = [0.3, 0.44], PULL = 0.5, FALL = [0.6, 0.68], CATCH = 0.66;
+const IN = 0.18, SMOKE = [0.24, 0.42], CLIMB = [0.3, 0.44], PULL = 0.5, FALL = [0.6, 0.68], CATCH = 0.66;
 
 export function buildHoneyHunt(args) {
   const { story, M, seed } = args;
@@ -24,13 +24,15 @@ export function buildHoneyHunt(args) {
   // the oak: a thick old trunk, a dark hollow facing the clearing, a broad crown
   const oak = new THREE.Group();
   const ob = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; oak.add(m); return m; };
-  ob(cylGeo(0.62, 0.95, 7.5, 10).translate(0, 3.5, 0), M.woodDark);
+  const bark = new THREE.MeshStandardMaterial({ color: '#7d6248', roughness: 0.95 });
+  ob(cylGeo(0.62, 0.95, 7.5, 10).translate(0, 3.5, 0), bark);
   ob(new THREE.IcosahedronGeometry(4.2, 1).scale(1, 0.75, 1).translate(0, 9.2, 0), new THREE.MeshStandardMaterial({ color: '#3d5e2a', roughness: 0.95 }));
-  ob(cylGeo(0.25, 0.35, 3.2, 6).rotateZ(1.0).translate(-1.6, 6.4, 0.4), M.woodDark); // a bough over the clearing
+  ob(cylGeo(0.25, 0.35, 3.2, 6).rotateZ(1.0).translate(-1.6, 6.4, 0.4), bark); // a bough over the clearing
   const hole = new THREE.Mesh(new THREE.CircleGeometry(0.32, 14).scale(0.8, 1.25, 1), new THREE.MeshBasicMaterial({ color: '#120c06' }));
   hole.rotation.y = -Math.PI / 2;
   hole.position.set(-0.7, 3.25, 0);
   oak.add(hole);
+  const sun = new THREE.PointLight('#ffe6b8', 26, 16, 1.4); sun.position.set(-5, 4.6, 4); oak.add(sun); // (the sun through the leaves: the clearing is deep in shade)
   // the wild combs just inside the hollow's lip
   const combMat = new THREE.MeshStandardMaterial({ color: '#e0a526', roughness: 0.35, metalness: 0.1, emissive: '#5a3a00', emissiveIntensity: 0.25 });
   for (let i = 0; i < 3; i++) ob(boxGeo(0.06, 0.42 - i * 0.08, 0.2).translate(-0.66, 3.2 - i * 0.04, -0.12 + i * 0.12), combMat);
@@ -74,17 +76,17 @@ export function buildHoneyHunt(args) {
   F.group.add(bees);
   const tmp = new THREE.Vector3(), head = new THREE.Vector3();
   // the stands: on the path into the clearing, then round the ladder's foot
-  const start = (k) => new THREE.Vector3(OX - 3 - k * 1.2, 0, OZ + 11 + k * 1.4);
-  const STAND = [new THREE.Vector3(OX - 2.2, 0, OZ + 2.1), new THREE.Vector3(OX - 2.35, 0, OZ - 0.05), new THREE.Vector3(OX - 5.2, 0, OZ - 1.2)];
+  const start = (k) => new THREE.Vector3([OX - 2.6, OX - 4.0, OX - 6.6][k], 0, [OZ + 4.6, OZ + 3.4, OZ + 0.4][k]); // (already in sight as the video opens)
+  const STAND = [new THREE.Vector3(OX - 1.9, 0, OZ + 1.6), new THREE.Vector3(OX - 2.35, 0, OZ - 0.05), new THREE.Vector3(OX - 4.6, 0, OZ - 1.4)];
   const FLOOR = new THREE.Vector3(OX - 3.7, 0, OZ + 0.1); // where the climber lands
 
   return {
-    group: F.group, labels, banner: null, phase: 0.18,
+    group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < FALL[0] ? 'The honey hunt' : 'Honey! (and stings)'),
     focus: F.W(OX - 1.5, 2, OZ),
     cam(u) {
       const k = ease(u);
-      return { pos: F.W(OX - 11.5 + 1.0 * k, 3.4, OZ + 8.5 - 1.0 * k), look: F.W(OX - 2.8, 1.7, OZ - 0.2), fov: 52 };
+      return { pos: F.W(OX - 9.9 + 0.8 * k, 2.9, OZ + 6.6 - 0.7 * k), look: F.W(OX - 2.75, 1.75, OZ - 0.1), fov: 50 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

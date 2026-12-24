@@ -68,11 +68,11 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
   const LOST = 0.35, HOME = 0.86;
   const tmp = new THREE.Vector3();
   return {
-    group, labels, banner: null, phase: 1, fog: 0.02,
+    group, labels, banner: null, phase: 0.72, fog: 0.02,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < HOME ? 'A storm on the water!' : 'Home safe!'),
     focus: at(6, 8, WATER_LEVEL + 0.8),
     // low over the water beside the pier, the crowd at the side of the frame, the boat coming at us
-    cam: (u) => ({ pos: at(4.0 - 0.5 * u, -9 + 1.0 * u, WATER_LEVEL + 2.4), look: at(2.5 - 2.5 * ease(u), 6 - 6 * ease(u), WATER_LEVEL + 0.9), fov: 52 }),
+    cam: (u) => ({ pos: at(3.9 - 0.4 * u, -7 + 0.4 * u, WATER_LEVEL + 2.4), look: at(3.1 - 3.2 * ease(u), 6 - 5.7 * ease(u), WATER_LEVEL + 1.1 + 0.85 * ease(u)), fov: 46 + 5 * ease(u) }),
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) { boatLight.intensity = 0; pierLight.intensity = 0; return; }
@@ -81,7 +81,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       // the boat: far out, pitching and rolling, slowly fought in to the pier's end
       const k = ease(span(u, 0.05, HOME));
       const heave = 0.35 * Math.sin(t * 2.3) * (1 - 0.7 * k);
-      const p = at(4 - 3 * k + 0.8 * Math.sin(t * 0.9) * (1 - k), 10 - 9 * k, WATER_LEVEL + heave);
+      const p = at(4 - 3 * k + 0.8 * Math.sin(t * 0.9) * (1 - k), 10 - 9 * k, WATER_LEVEL + 0.14 + heave);
       B.boat.position.copy(p);
       const q = at(4 - 3 * k, 10 - 9 * k - 1, WATER_LEVEL);
       B.boat.rotation.set(0.25 * Math.sin(t * 2.3 + 1) * (1 - 0.7 * k), Math.atan2(q.x - p.x, q.z - p.z), 0.35 * Math.sin(t * 1.7) * (1 - 0.7 * k));
@@ -91,8 +91,8 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       B.oars[0].visible = u < LOST; // one oar torn away by a wave
       flicker(bl.f, t, 2);
       bl.g.rotation.z = 0.5 * Math.sin(t * 3);
-      boatLight.intensity = 6;
-      pierLight.intensity = 10 * (1 + 0.1 * Math.sin(t * 11));
+      boatLight.intensity = 6 * (1 - 0.85 * k); // (faint by the pier: its posts would glare)
+      pierLight.intensity = 1.1 * (1 + 0.1 * Math.sin(t * 11));
       bell.rotation.z = 0.5 * Math.sin(t * 7);
       // the crowd: lanterns high, waving
       crowd.forEach(({ P, L }, i) => {
@@ -128,12 +128,15 @@ export function buildLastVoyage({ story, w, M, buildings }) {
   const beard = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.25, 8).rotateX(Math.PI).translate(0, 0.98, 0.16), new THREE.MeshStandardMaterial({ color: '#e8e4dc', roughness: 1 }));
   B.R.body.add(beard);
   group.add(B.boat);
-  const net = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9b98f', wireframe: true, transparent: true, opacity: 0.7 }));
+  const net = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#6b5636', wireframe: true, transparent: true, opacity: 0.95 }));
   group.add(net); net.visible = false;
   const yC = story.young || { name: null, job: 'fisherman' };
   const Y = castPerson(M, JOBS[yC.job]?.color || '#5a6a7a', yC);
-  Y.root.position.copy(at(-0.6, 0.2, deckY)); group.add(Y.root);
-  const gift = new THREE.Mesh(cylGeo(0.025, 0.025, 2.0, 5).rotateZ(Math.PI / 2), M.wood); group.add(gift); gift.visible = false;
+  Y.root.position.copy(at(-0.45, 0.5, deckY)); group.add(Y.root);
+  const gift = new THREE.Group(); group.add(gift); gift.visible = false; // the two oars, from the old man's hands up into the young one's
+  for (const s of [-1, 1]) gift.add(new THREE.Mesh(cylGeo(0.03, 0.03, 2.0, 6).rotateZ(Math.PI / 2).translate(s * 0.12, s * 0.035, 0), M.wood), new THREE.Mesh(boxGeo(0.42, 0.13, 0.03).translate(s * 1.2, s * 0.035, 0), M.wood));
+  const mid = (P, out) => { P.root.updateWorldMatrix(true, true); P.r.hand.getWorldPosition(out); P.l.hand.getWorldPosition(tmp); out.add(tmp).multiplyScalar(0.5); return group.worldToLocal(out); };
+  const handA = new THREE.Vector3(), handB = new THREE.Vector3();
   const crowd = (story.crowd || []).slice(0, 3).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#6a5a4a', c);
     P.root.position.copy(at(-1.5 - (i % 2) * 0.9, -1.0 + i * 0.9, deckY)); group.add(P.root);
@@ -141,13 +144,13 @@ export function buildLastVoyage({ story, w, M, buildings }) {
   });
   const oTag = { ...castTag(oC, 'Fifty years on the water'), P: B.R, h: 1.7 }, yTag = { ...castTag(yC, 'The new fisherman'), P: Y };
   const labels = [];
-  const OUT = 0.3, CAST = [0.3, 0.5], BACK = 0.75, GIVE = 0.82;
+  const OUT = 0.24, CAST = [0.24, 0.42], BACK = 0.66, GIVE = 0.76;
   const tmp = new THREE.Vector3();
   return {
     group, labels, banner: null, phase: 0.42,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < BACK ? "The old fisherman's last voyage" : 'The oars pass on'),
     focus: at(3, 5, WATER_LEVEL + 0.8),
-    cam: (u) => ({ pos: at(3.8 - 0.5 * u, -8.5 + 1.0 * u, WATER_LEVEL + 2.2), look: at(2.5 - 2.6 * span(u, BACK - 0.15, 1), 5 - 5 * span(u, BACK - 0.15, 1), WATER_LEVEL + 1.0), fov: 52 }),
+    cam: (u) => { const k = ease(span(u, CAST[1], BACK)); return { pos: at(3.7 + 1.0 * k, -6.2 + 0.9 * k, WATER_LEVEL + 2.2 + 0.9 * k), look: at(1.6 + 0.8 * ease(span(u, 0, OUT)) - 1.9 * k, 5 - 4.5 * k, WATER_LEVEL + 1.1 + 1.05 * k), fov: 46 + 3 * k }; },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;
@@ -168,12 +171,19 @@ export function buildLastVoyage({ story, w, M, buildings }) {
       B.oars.forEach((o) => { o.visible = u < GIVE; });
       // the net: spread on the water beside the boat
       net.visible = u > CAST[0] + 0.05 && u < CAST[1] + 0.05;
-      if (net.visible) { net.position.copy(at(x + 2, s, WATER_LEVEL - 0.6)); const g = span(u, CAST[0] + 0.05, CAST[0] + 0.12); net.scale.set(g, 0.4, g); }
+      if (net.visible) { net.position.copy(at(x - 1.9, s - 0.5, WATER_LEVEL + 0.1)); const g = span(u, CAST[0] + 0.05, CAST[0] + 0.12); net.scale.set(g, 0.18, g); }
       // the young fisherman takes the oars on the pier; the others take off their hats
       gift.visible = u > GIVE;
-      if (gift.visible) { Y.r.hand.getWorldPosition(tmp); group.worldToLocal(tmp); gift.position.copy(tmp); gift.rotation.y = Y.root.rotation.y; }
+      
       Y.root.lookAt(B.boat.position.x, Y.root.position.y, B.boat.position.z);
-      Y.r.g.rotation.set(u > BACK ? -1.3 : -0.2, 0, 0); Y.l.g.rotation.set(u > BACK ? -1.3 : -0.2, 0, 0);
+      const has = ease(span(u, GIVE + 0.05, GIVE + 0.12)), bow = ease(span(u, BACK, GIVE)) * (1 - 0.8 * has);
+      Y.body.rotation.x = 0.5 * bow;
+      Y.r.g.rotation.set(-0.2 - 0.8 * ease(span(u, BACK, GIVE)), 0, 0); Y.l.g.rotation.copy(Y.r.g.rotation);
+      // he turns to the pier and holds the oars up
+      const turn = ease(span(u, BACK, GIVE));
+      B.R.root.rotation.y = Math.PI * (1 + turn);
+      if (turn > 0) { B.R.body.rotation.x = 0; B.R.r.g.rotation.set(-1.3 - 1.1 * turn, 0, 0); B.R.l.g.rotation.set(-1.3 - 1.1 * turn, 0, 0); }
+      if (gift.visible) { group.updateMatrixWorld(true); mid(B.R, handA); mid(Y, handB); gift.position.lerpVectors(handA, handB, has); gift.rotation.y = Y.root.rotation.y; }
       crowd.forEach(({ P }, i) => {
         P.root.lookAt(B.boat.position.x, P.root.position.y, B.boat.position.z);
         const off = u > BACK;

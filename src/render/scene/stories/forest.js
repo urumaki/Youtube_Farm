@@ -35,7 +35,7 @@ export function buildArmsSchool(args) {
   const kTag = { ...castTag(kC, kC.name ? 'Knight' : 'Master-at-arms'), P: K };
   // where each recruit drills (a row facing the camera) and where he does his push-ups (feet at the spot, head to +z)
   const DRILL = (i) => [X, Z - 2.0 + i * 1.1];
-  const SPOT = [[X - 0.9, Z - 1.9], [X - 0.9, Z + 0.1], [X + 0.9, Z - 1.9], [X + 0.9, Z + 0.1]];
+  const SPOT = [[X - 0.9, Z - 2.4], [X - 0.9, Z - 0.2], [X + 0.9, Z - 2.4], [X + 0.9, Z - 0.2]];
   const recruits = (story.recruits || []).slice(0, 4).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     const stick = new THREE.Mesh(boxGeo(0.05, 0.05, 0.8).translate(0, 0, 0.4), M.wood);
@@ -46,11 +46,11 @@ export function buildArmsSchool(args) {
   const labels = [];
   const BONK = 0.3, DROP = 0.38, ROAR = 0.46, SPREAD = [0.5, 0.64], PUSH = 0.68;
   return {
-    group: F.group, labels, banner: null, phase: 0.2,
+    group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < ROAR ? 'The school of arms' : u < PUSH ? 'Spread out!' : 'Twenty push-ups!'; },
     focus: F.W(X, 1.2, Z),
     // the knight on the screen's left (+z), the row to his right; higher for the push-ups, so both rows show
-    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH)); return { pos: F.W(X + 9.2 + 0.6 * k, 2.8 + 1.6 * k, Z + 0.5), look: F.W(X + 0.2, 0.9 - 0.4 * k, Z + 0.45), fov: 56 }; },
+    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH)); return { pos: F.W(X + 6.2, 2.3 + 1.3 * k, Z + 5.2), look: F.W(X + 0.3, 1.0 - 0.35 * k, Z + 0.1), fov: 54 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);
