@@ -143,3 +143,12 @@ barber 5.10, merchant 5.20, beekeeper 5.40, the others 5.50-7.10. Four faults we
 the gift held behind the head, the flat apron; and the camera stands nearer.
 
 Episodes: lance 6.20, fullplate 6.40, arrowout 6.90, shield 6.40 (first time 5.90), all reworked after it.
+
+## Fourth round (2026-12-24): the draft stories and the war episodes as whole videos
+
+The score before in brackets. Every defect named was mended after this round, so the videos made from here on have no score yet.
+
+Stories: sleepyguard 7.40 (6.40), honeyhunt 6.80 (6.40), seastorm 6.70 (6.20), siege 6.40 (5.20), appletheft 6.20 (6.20), lastvoyage 6.10 (6.10), armsschool 5.60 (5.60).
+
+Episodes: lance 7.55 (6.20), cannon 7.40 (6.90), linen 7.40 (5.90), pigface 7.30 (6.40), fullplate 7.20 (6.40), greatsword 6.90 (5.60), gatetrap 6.90 (6.10),
+arrowout 6.90 (6.90), crossbow 6.80 (5.60), shield 6.80 (6.40), halberd 6.80 (6.30). Mean 7.1 (6.2).
