@@ -7,7 +7,8 @@ import { JOBS } from '../../../sim/tiers.js';
 import { rand01 } from '../../../sim/prng.js';
 import { wagon } from '../caravan.js';
 import { toolGeo } from '../work.js';
-import { person, stride, castTag, clamp01, castPerson } from './common.js';
+import { reach } from './masterpiece.js';
+import { person, stride, legPose, ease, castTag, clamp01, castPerson } from './common.js';
 
 const HELPERS = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'];
 const ROWS = 3, PER_ROW = 9, BAG_W = 0.62;
@@ -67,6 +68,21 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
   cart.g.position.copy(ground(-4.6, -4.4));
   cart.g.rotation.y = frame.rotation.y - Math.PI / 2; // the ox faces away from the camera
   group.add(cart.g);
+  // the water behind the wall, up to the second row of bags (the critic, 2026-12-24: the river never reached them)
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(70, 34, 60, 34).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4c6f7d', roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.93 }));
+  const lap = sheet.geometry.attributes.position, lapZ = Float32Array.from({ length: lap.count }, (_, i) => lap.getZ(i));
+  sheet.receiveShadow = true;
+  const sheetAt = (level, t) => {
+    const p = local(0, 0.42 + 17); sheet.position.set(p.x, origin.y + level, p.z); sheet.rotation.y = frame.rotation.y;
+    for (let i = 0; i < lap.count; i++) { const x = lap.getX(i), z = lapZ[i]; lap.setY(i, 0.035 * Math.sin(x * 1.7 + t * 2.3) + 0.03 * Math.sin(z * 1.3 - t * 3.1 + x * 0.5)); }
+    lap.needsUpdate = true; sheet.geometry.computeVertexNormals();
+  };
+  group.add(sheet);
+  // three jets through the bags, and the drops that jump over the top
+  const LEAKS = [[-0.55, 0.36, 0.06], [0.25, 0.42, 0.2], [1.0, 0.2, 0.34]].map(([x, y, at]) => ({ x, y, at }));
+  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 7, 5), new THREE.MeshStandardMaterial({ color: '#b9dbe8', roughness: 0.2 }), 150);
+  drops.frustumCulled = false; group.add(drops);
+  const dm = new THREE.Matrix4(), dv = new THREE.Vector3();
   const pickup = (x) => ground(x, -4.2);
   // the carriers: named villagers first
   const cast = [...(story.cast || [])].slice(0, 5);
@@ -90,7 +106,8 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
     focus,
     cam(u) {
       // from inland, to one side, looking over the carriers at the wall and the river
-      return { pos: local(4.6 - 1.4 * u, -6.6 + 0.6 * u).setY(origin.y + 3.2), look: local(-0.6, -0.4).setY(origin.y + 0.7) };
+      if (recede) return { pos: local(3.7 - 1.2 * u, -5.4 + 0.3 * u).setY(origin.y + 1.85), look: local(0.15, 0.1).setY(origin.y + 0.95), fov: 48 };
+      return { pos: local(3.6 - 1.2 * u, -6.4 + 0.5 * u).setY(origin.y + 1.95), look: local(-0.3, 0).setY(origin.y + 1.0), fov: 48 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -99,6 +116,25 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
       const u = clamp01((t - t0) / (t1 - t0));
       if (water) water.position.y = on ? RISE * (recede ? 1 - 0.8 * u : u) : 0;
       if (!on) return;
+      const T = t - t0;
+      // (level: metres over the foot of the wall)
+      const high = recede ? 0.5 - 0.95 * ease(clamp01((u - (story.split ? 0.55 : 0.12)) / 0.4)) : 0.12 + 0.4 * u;
+      sheetAt(high, t);
+      sheet.visible = high > -0.4;
+      const plug = (i) => recede && story.split && u > LEAKS[i].at + 0.1;
+      for (let i = 0; i < 150; i++) {
+        const q = (T * 1.7 + i * 0.6180339) % 1, jet = i % 3;
+        let on1 = false;
+        if (recede && story.split && u < 0.55 && i < 105) { // a jet out of the wall, toward us, until somebody's hand is on it
+          const L = LEAKS[jet]; on1 = u > L.at && !plug(jet);
+          dv.copy(local(L.x + (rand01(seed, 'jet', i) - 0.5) * 0.16 * q, 0.05 - 1.5 * q)).setY(origin.y + L.y + 0.75 * q - 1.35 * q * q);
+        } else if (high > 0.2) { // a wave that slaps the wall jumps over it
+          const w = (t * 0.55 + 0.37 * (i % 5)) % 1; on1 = w < 0.45;
+          dv.copy(local(((i % 5) - 2) * 1.15 + (rand01(seed, 'slap', i) - 0.5) * 0.9, 0.35 - 0.8 * w * rand01(seed, 'slap', i, 1))).setY(origin.y + 0.62 + (1.5 + rand01(seed, 'slap', i, 2)) * w - 4.2 * w * w);
+        }
+        drops.setMatrixAt(i, dm.makeTranslation(dv.x, on1 ? dv.y : -900, dv.z));
+      }
+      drops.instanceMatrix.needsUpdate = true;
       if (recede) {
         // the whole wall stands; the carriers line up behind it, cheering, arms up
         bags.forEach((b) => { b.visible = true; });
@@ -110,11 +146,28 @@ export function buildFlood({ story, w, state, M, houses, yFn, seed, water }) {
           k.P.legs[0].rotation.x = k.P.legs[1].rotation.x = 0;
           k.P.body.rotation.x = 0;
           if (story.split && u < 0.55) { // owner 2026-12-22, the event in two parts: first they watch the river, hands to the head
-            k.P.root.rotation.y = frame.rotation.y + (i - 2) * 0.12;
-            k.P.r.g.rotation.set(i % 2 ? -2.5 : -0.3, 0, i % 2 ? -0.5 : -0.1); k.P.l.g.rotation.set(i % 2 ? -2.5 : -1.2, 0, i % 2 ? 0.5 : 0.1);
-            k.P.body.rotation.x = 0.12 + 0.03 * Math.sin(t * 2 + i);
+            // (the critic, 2026-12-24: four backs that stand still) one plugs the leaks: a hand, the other hand, and for the third
+            // he sits on it; one bails with a sack, the others push at the wall
+            const M0 = k.P, set = (x, z, ry) => { M0.root.position.copy(ground(x, z)); M0.root.rotation.y = frame.rotation.y + ry; };
+            if (i === 2) {
+              const sat = ease(clamp01((u - LEAKS[2].at - 0.06) / 0.05));
+              set(0.95 * sat - 0.15 * (1 - sat), -0.5, Math.PI * sat);
+              if (sat > 0.5) { M0.root.position.y = origin.y - 0.32; [0, 1].forEach((j) => legPose(M0, j, -1.35, j ? 0.5 : 0.2, 0.2)); M0.r.g.rotation.set(0.1, 0, 1.25); M0.l.g.rotation.set(0.1, 0, -1.25); M0.r.elbow?.rotation.set(0, 0, 0); M0.l.elbow?.rotation.set(0, 0, 0); M0.body.rotation.x = -0.28 + 0.05 * Math.sin(t * 9); }
+              else {
+                M0.body.rotation.x = 0.55; M0.root.updateWorldMatrix(true, true);
+                const h = (side, L) => { const on2 = ease(clamp01((u - L.at - 0.05) / 0.05)), p = local(L.x, 0.02).setY(origin.y + L.y); reach(M0, side, M0.root.worldToLocal(p).lerp(new THREE.Vector3(side === 'r' ? 0.35 : -0.35, 1.0, 0.35), 1 - on2)); };
+                h('r', LEAKS[0]); h('l', LEAKS[1]);
+              }
+            } else {
+              const push = Math.sin(t * 3.4 + i * 1.7), x = [-2.6, -1.55, 0, 2.05, 3.0][i];
+              set(x, -0.72 + 0.05 * push, 0); M0.body.rotation.x = 0.5 + 0.08 * push;
+              legPose(M0, 0, -0.35, 0.5); legPose(M0, 1, 0.45, 0.12);
+              M0.root.updateWorldMatrix(true, true);
+              for (const [side, o] of [['r', 0.24], ['l', -0.24]]) reach(M0, side, M0.root.worldToLocal(local(x - o, 0.0).setY(origin.y + 0.62)));
+            }
             return;
           }
+          k.P.r.elbow?.rotation.set(0, 0, 0); k.P.l.elbow?.rotation.set(0, 0, 0);
           k.P.r.g.rotation.set(-2.6 + 0.3 * Math.sin(ph), 0, -0.2);
           k.P.l.g.rotation.set(i % 2 ? -2.5 + 0.3 * Math.sin(ph + 1) : -0.2, 0, 0.2);
           k.P.root.position.y += 0.1 * Math.abs(Math.sin(ph * 0.8));

@@ -9,6 +9,7 @@ import { stride, castTag, ease, clamp01, castPerson } from './common.js';
 import { plateArmor } from '../outfits.js';
 import { frame, CLEARING } from './ambush.js';
 import { reach } from './masterpiece.js';
+import { nod } from '../work.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 
@@ -36,7 +37,7 @@ export function buildArmsSchool(args) {
   const sun = new THREE.PointLight('#ffe9c4', 60, 22, 1.4); sun.position.set(X + 4.5, F.ground(X, Z) + 5, Z + 1.5); F.group.add(sun); // (the sun through the leaves)
   const kTag = { ...castTag(kC, kC.name ? 'Knight' : 'Master-at-arms'), P: K };
   // where each one stands, from the left of the picture to the right (-z): too close, then apart
-  const TIGHT = [-0.15, 0.55, 1.25], ROW = [-2.1, 0, 1.9], KX = -1.5; // (then one behind the other, side on: their push-ups are seen)
+  const TIGHT = [-0.15, 0.55, 1.25], ROW = [-2.1, 0, 1.9], ASIDE = [1.0, 0.6, 0.45], KX = -1.5; // (then one behind the other, side on: their push-ups are seen)
   const sword = () => { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: '#d9a860', roughness: 0.8 }); for (const geo of [boxGeo(0.07, 0.035, 0.85).translate(0, 0, 0.55), boxGeo(0.3, 0.05, 0.05).translate(0, 0, 0.12), boxGeo(0.045, 0.045, 0.26)]) { const o = new THREE.Mesh(geo, w); o.castShadow = true; g.add(o); } return g; };
   const recruits = (story.recruits || []).slice(0, 3).map((c, i) => {
     const P = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c), stick = sword();
@@ -46,7 +47,8 @@ export function buildArmsSchool(args) {
   const loose = sword(); F.group.add(loose);
   const thrown = recruits.slice(0, 2).map(() => { const g = sword(); F.group.add(g); return g; }); // (the others throw theirs down)
   const labels = [], v = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3();
-  const OW = [0.13, 0.34], SLIP = 0.4, HIT = 0.47, OFF = 0.545, ROAR = 0.58, SPREAD = [0.63, 0.73], PUSH = 0.76, FLAT = 0.9;
+  const OW = [0.13, 0.34], SLIP = 0.4, HIT = 0.47, ROAR = 0.58, SPREAD = [0.63, 0.73], PUSH = 0.76, FLAT = 0.9;
+  const push0 = (u, a) => ease(span(u, a - 0.045, a - 0.02)); // (the knight turns on the one who rests)
   const hand = (P, side, x, y, z) => { P.root.updateWorldMatrix(true, true); reach(P, side, P.root.worldToLocal(F.group.localToWorld(v.set(x, y, z))).clone()); };
   return {
     group: F.group, labels, banner: null, phase: 0.3,
@@ -60,21 +62,21 @@ export function buildArmsSchool(args) {
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
       // the knight walks up and down beside them; the sword on his helmet; he turns slowly; he roars; he counts
-      const calm = u < HIT, bonk = span(u, HIT, HIT + 0.012) * (1 - span(u, HIT + 0.012, HIT + 0.05)), roar = ease(span(u, ROAR - 0.01, ROAR + 0.015)) * (1 - ease(span(u, SPREAD[1], PUSH))), push = u > PUSH;
+      const calm = u < HIT, scold = push0(u, FLAT), bonk = span(u, HIT, HIT + 0.01) * (1 - span(u, HIT + 0.02, HIT + 0.075)), roar = ease(span(u, ROAR - 0.01, ROAR + 0.015)) * (1 - ease(span(u, SPREAD[1], PUSH))), push = u > PUSH;
       place(K, X + 0.55, Z - KX, Math.PI / 2 + (calm ? 0.25 : 0.25 + 0.75 * ease(span(u, HIT + 0.035, ROAR - 0.015))));
-      stride(K, 0, 0);
+      stride(K, 0, 0); if (scold) K.root.rotation.y -= 0.75 * scold;
       const shake = roar * 0.12 * Math.sin(t * 30), sweep = u > SPREAD[0] && u < SPREAD[1] ? 0.35 * Math.sin(t * 9) : 0, count = push ? Math.sin(t * 5.5) : 0;
-      K.body.rotation.x = 0.22 * bonk - 0.1 * roar + (push ? 0.12 : 0);
-      K.r.g.rotation.set(calm ? -0.12 : -0.12 - 1.5 * roar - (push ? 0.9 + 0.35 * count : 0) + shake, 0, -0.12 + (0.1 + sweep) * roar); K.l.g.rotation.set(-0.12 - 0.5 * roar, 0, 0.12 + 0.35 * roar); // (he points at them: apart!)
+      K.body.rotation.x = 0.22 * bonk - 0.1 * roar + (push ? 0.12 + 0.12 * scold : 0); K.root.position.y -= 0.07 * bonk; nod(K, 0.45 * bonk);
+      K.r.g.rotation.set(calm ? -0.12 : -0.12 - 1.5 * roar - (push ? 0.9 + 0.35 * count : 0) + shake, 0, -0.12 + (0.1 + sweep) * roar); K.l.g.rotation.set(0.1 * roar, 0, 0.12 + 0.1 * roar); // (he points at them: apart!)
       for (const r of recruits) {
-        const { P, i } = r, go = ease(span(u, SPREAD[0] + 0.01 * i, SPREAD[1])), z0 = Z - TIGHT[i], z = z0 + (Z + 0.55 - z0) * go, x0 = X + ROW[i] * go, yaw = Math.PI / 2 + (Math.PI / 2) * ease(span(u, SPREAD[1] - 0.02, PUSH)), down = ease(span(u, PUSH, PUSH + 0.035)), scared = ease(span(u, HIT, HIT + 0.03));
+        const { P, i } = r, go = ease(span(u, SPREAD[0] + 0.01 * i, SPREAD[1])), z0 = Z - TIGHT[i], z = z0 + (Z + ASIDE[i] - z0) * go, x0 = X + ROW[i] * go, yaw = Math.PI / 2 + (Math.PI / 2) * ease(span(u, SPREAD[1] - 0.02, PUSH)), down = ease(span(u, PUSH, PUSH + 0.035)), scared = ease(span(u, HIT, HIT + 0.03));
         place(P, x0, z); P.root.rotation.set(0, yaw, 0); P.body.rotation.set(0, 0, 0);
         const walking = go > 0 && go < 1; stride(P, walking ? t * 9 + i : 0, walking ? 0.35 : 0);
         r.stick.visible = !(i === 2 && u > SLIP) && u < SPREAD[0]; r.stick.rotation.set(0, 0, 0);
         if (thrown[i]) { const q = (u - SPREAD[0]) * (t1 - t0), gx = X + 1.0 + 0.5 * i, gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 1.0 - 4.9 * q * q), gz); thrown[i].rotation.set(0, 0.7 + i * 1.4 + Math.min(q, 0.45) * 3, 0); }
         if (down > 0) {
-          // the body stiff from the feet, the hands on the ground under the shoulders; the last one gives up
-          const flat = i === 2 ? ease(span(u, FLAT - 0.03, FLAT)) : 0, k = (0.5 - 0.5 * Math.cos(t * 5.5 + i * 0.35)) * (1 - flat), tilt = (0.04 + 0.27 * k) * (1 - 0.7 * flat);
+          // the body stiff from the feet, the hands on the ground under the shoulders; the last one lies there and rests... until the knight sees it
+          const flat = i === 2 ? 1 - ease(span(u, FLAT - 0.01, FLAT + 0.015)) : 0, k = (0.5 - 0.5 * Math.cos(t * (i === 2 ? 15 : 7.5) + i * 0.35)) * (1 - flat), tilt = (0.03 + 0.34 * k) * (1 - 0.7 * flat);
           P.root.rotation.set((Math.PI / 2 - tilt) * down, yaw, 0); P.root.position.y += (0.27 - 0.06 * flat) * down;
           const gz = z - 1.42 - 0.35 * flat, gy = F.ground(x0, gz) + 0.05; hand(P, 'r', x0 - 0.36 - 0.12 * flat, gy, gz); hand(P, 'l', x0 + 0.36 + 0.12 * flat, gy, gz);
         } else if (scared > 0) {
@@ -83,17 +85,17 @@ export function buildArmsSchool(args) {
         } else {
           // wild swings, up and down; the one on the left hits the middle one, who gives it back
           const hitting = (i === 0 && Math.abs(u - OW[0]) < 0.035) || (i === 1 && Math.abs(u - OW[1]) < 0.035), hurt = (i === 1 && u > OW[0] && u < OW[0] + 0.11) || (i === 0 && u > OW[1] && u < OW[1] + 0.08), w = Math.sin(t * (6.2 + i * 0.7) + i * 2.1);
-          if (hitting) { const k = i ? 1 - span(u, OW[1] - 0.035, OW[1]) : 1 - span(u, OW[0] - 0.035, OW[0]); P.r.g.rotation.set(-2.5, 0, 0); r.stick.rotation.set(0.6, 0, 0); hand(P, 'r', X + 0.42, F.ground(X, z) + 1.75 + 0.45 * k, z + (i ? 0.02 : -0.02)); r.stick.rotation.set(0.2, i ? -1.3 : 1.3, 0); }
-          else if (hurt) { const g = F.ground(X, z); hand(P, 'r', X + 0.12, g + 1.95, z - 0.2); hand(P, 'l', X + 0.12, g + 1.95, z + 0.2); P.body.rotation.x = 0.2; r.stick.rotation.x = 0.4; }
+          if (hitting) { const k = i ? 1 - span(u, OW[1] - 0.035, OW[1]) : 1 - span(u, OW[0] - 0.035, OW[0]); P.r.g.rotation.set(-2.5, 0, 0); r.stick.rotation.set(0.6, 0, 0); hand(P, 'r', X + 0.42, F.ground(X, z) + 1.98 + 0.4 * k, z + (i ? 0.02 : -0.02)); r.stick.rotation.set(0.05, i ? -1.3 : 1.3, 0); }
+          else if (hurt) { const g = F.ground(X, z); hand(P, 'r', X + 0.12, g + 1.95, z - 0.2); hand(P, 'l', X + 0.12, g + 1.95, z + 0.2); P.body.rotation.x = 0.2; r.stick.rotation.x = 2.5; } // (his own sword hangs down behind the hand)
           else { P.r.g.rotation.set(-1.9 + 0.75 * w, 0, -0.1); P.l.g.rotation.set(-0.5 - 0.3 * w, 0, 0.35); r.stick.rotation.x = 0.55 + 0.75 * w; P.body.rotation.x = 0.1 * w; }
         }
-        r.tag.sub = (i === 1 && u > OW[0] && u < OW[0] + 0.13) || (i === 0 && u > OW[1] && u < OW[1] + 0.09) ? 'Ow!' : i === 2 && u > SLIP && u < SPREAD[0] ? 'Oops...' : i === 2 && u > FLAT ? 'One...' : 'Recruit';
+        r.tag.sub = (i === 1 && u > OW[0] && u < OW[0] + 0.13) || (i === 0 && u > OW[1] && u < OW[1] + 0.09) ? 'Ow!' : i === 2 && u > SLIP && u < SPREAD[0] ? 'Oops...' : i === 2 && u > PUSH + 0.03 ? (u < FLAT ? 'Resting...' : 'Twenty!') : 'Recruit';
       }
       // the wooden sword: out of the last one's hand, over the others, onto the helmet, to the ground
       const last = recruits.at(-1); loose.visible = !!last && u > SLIP;
       if (loose.visible) {
-        const g = F.ground(X, Z), fly = span(u, SLIP, HIT), drop = span(u, OFF, OFF + 0.05); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 2.08, Z - KX - 0.1);
-        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 1.7 * fly * (1 - fly) * 1.6; loose.rotation.set(fly * 15, 0, 0); } else { const rock = drop > 0 ? 0 : 0.16 * Math.sin((u - HIT) * 95) * (1 - 0.6 * span(u, HIT, OFF)); loose.position.set(X + 0.6 + 0.65 * drop, g + 0.05 + 2.05 * (1 - drop * drop), Z - KX - 0.4 - 0.2 * drop); loose.rotation.set(rock + 6.283 * drop, 0.6 * drop, 0); } // (it lies across his head a moment, rocking, then slides off)
+        const g = F.ground(X, Z), fly = span(u, SLIP, HIT); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 2.08, Z - KX - 0.1);
+        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 1.7 * fly * (1 - fly) * 1.6; loose.rotation.set(fly * 15, 0, 0); } else { const q = Math.min(1.02, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 2.1 + 2.7 * q - 4.9 * q * q), k = Math.min(1, q / 0.98); loose.position.set(X + 0.6 + 0.85 * k, g + y, Z - KX - 0.4 - 0.75 * k); loose.rotation.set(-12.566 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
       }
       labels.push(kTag, ...recruits.map((r) => r.tag));
       follow(labels);

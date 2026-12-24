@@ -11,6 +11,7 @@ import { cylGeo, boxGeo, gableGeo } from './kit.js';
 import { sheep, boar, stag, rat, fish } from './beasts.js';
 import { handFalcon } from './howto/raptor.js';
 import { dress } from './outfits.js';
+import { buildAct } from './acts.js';
 import { LADDERS, wearLevel, setPieces, setsIn, CAM_DIR } from './levels.js';
 
 const ease = (x) => x * x * (3 - 2 * x);
@@ -414,8 +415,8 @@ export const JOB_SCENES = {
   'chimneysweep:house': { period: 1.2, hit: 0.5, raise: -2.75, down: -2.35, bend: 0, fx: 'soot', sound: 'none', tool: 'brush', props: 'hearth', push: true, left: -0.35 },
   'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', radius: 6.4 },
   'butcher:stall': { period: 1.3, hit: 0.72, raise: -2.5, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', radius: 6.4 },
-  'hunter:boar': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5 },
-  'hunter:stag': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5 },
+  'hunter:boar': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.04, -0.4] },
+  'hunter:stag': { period: 3.4, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.04, -0.4] },
   'shepherd:pen': { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'crook', props: 'pen', left: -0.6, look: true, turn: 1.9, radius: 8 },
   'engineer:site': { period: 2.0, hit: 0.5, raise: -1.1, down: -1.1, bend: 0.15, sound: 'none', tool: null, props: 'none', read: true, turn: 2.0, radius: 7.4 },
   // owner 2026-10-22: the tailor sews at a table, the physician grinds a remedy, the tax collector counts coins
@@ -447,7 +448,7 @@ export const JOB_SCENES = {
   // deer (no animal is hurt), the butcher chops a ham under a rack of sausages, the engineer hammers at a
   // model trebuchet that now and then throws a turnip, the shepherd leans on the crook watching the sheep
   // graze, the tanner scrapes a hide over the beam beside the soaking tub
-  hunter: { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'deer', archer: true },
+  hunter: { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'deer', archer: true, arc: [0.04, -0.4] },
   butcher: { period: 1.3, hit: 0.72, raise: -2.5, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'butchery', left: -0.9 },
   engineer: { period: 0.7, hit: 0.75, raise: -1.9, down: -1.0, bend: 0.2, fx: 'chips', sound: 'chop', tool: 'mallet', props: 'trebuchet', left: -0.9 },
   shepherd: { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'crook', props: 'flock', left: -0.6, look: true },
@@ -462,7 +463,7 @@ export const JOB_SCENES = {
   stablehand: { period: 1.1, raise: -1.25, down: -1.0, bend: 0.1, sound: 'none', tool: null, props: 'stable', push: true, left: -0.3 },
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
-  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true },
+  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.45, 0.12] },
   // owner 2026-11-13, by request: the messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
   // sweeps leaves and straw into a heap with a broom; the Diplomat signs a treaty across a table from a foreign envoy,
   // then stands and shakes his hand, the two kingdoms' banners behind them
@@ -492,19 +493,19 @@ Object.assign(JOB_SCENES, {
   'baker:knead': { period: 1.0, hit: 0.5, raise: -1.3, down: -1.0, bend: 0.3, fx: 'flour', sound: 'none', tool: null, props: 'dough', push: true, both: true },
   'fisherman:net': { period: 2.8, hit: 0.42, raise: -2.3, down: -0.8, bend: 0.15, fx: 'splash', sound: 'none', tool: 'net', props: 'pond', smooth: true, both: true, net: true },
   'miller:quern': { period: 1.2, hit: 0.5, raise: -1.1, down: -1.1, bend: 0.25, fx: 'flour', sound: 'none', tool: null, props: 'quern', stir: true, left: -0.9 },
-  'fletcher:shoot': { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'butts', archer: true },
+  'fletcher:shoot': { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'butts', archer: true, arc: [-0.42, -0.62], radius: 6.8 },
   // the bard plays the lute sitting on a stool by the house (stool and lute: props 'stool', cfg.lute)
   bard: { period: 0.5, raise: -0.8, down: -0.6, bend: -0.05, sound: 'none', tool: null, props: 'stool', lute: true, seated: true, focusH: 0.95, labelH: 2.0, turn: 0.35 },
   // the woodcutter loads logs from a pile onto a handcart (no longer picked, src/sim/scenes.js; old saves)
   'woodcutter:cart': { period: 2.3, hit: 0.5, raise: -1.45, down: -0.7, bend: 0.45, fx: null, sound: 'none', tool: 'logs', props: 'logcart', smooth: true, both: true, carry: true },
-  'beggar:collapsed': { period: 3.8, raise: 0, down: 0, bend: 0, sound: 'none', tool: null, props: 'asleep', sleep: true, home: 2.4, homeTurn: Math.PI / 2, focusH: 0.45, labelH: 1.15, radius: 5 },
+  'beggar:collapsed': { period: 3.8, raise: 0, down: 0, bend: 0, sound: 'none', tool: null, props: 'asleep', sleep: true, home: 2.4, homeTurn: Math.PI / 2, focusH: 0.45, labelH: 1.15, radius: 4.8, frame: [0, -0.55] },
   'beggar:hat': { period: 3.4, raise: -1.5, down: -0.35, bend: 0.28, sound: 'none', tool: 'tankard', props: 'begging', smooth: true, left: -0.15, sway: true },
   'innkeeper:barrel': { period: 2.6, hit: 0.4, raise: -1.15, down: -0.95, bend: 0.1, fx: 'ale', sound: 'none', tool: 'tankard', props: 'keg', smooth: true, left: -0.7 },
   'brewer:stir': { period: 2.0, wrist: 0.3, stirA: 0.08, stirZ: 0.14, hit: 0.5, raise: -1.4, down: -1.4, bend: 0.2, fx: 'steam', sound: 'none', tool: 'paddle', props: 'vat', stir: true, both: true },
   // owner 2026-10-23: at their own place, with people queueing in front of them (queue.js; `queue`): the tax collector at
   // the door of the Counting House with taxpayers holding their purses, the apothecary at the Apothecary's Shop with the
   // sick and the lame, the merchant behind a market stall weighing goods for a haggling customer
-  'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', radius: 8.2 },
+  'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', radius: 7.2 },
   apothecary: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
   'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 8.2 },
   'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 6.4 },
@@ -579,6 +580,37 @@ JOB_SCENES['beekeeper:honey'] = { radius: 4.8, period: 3.0, hit: 0.5, raise: -1.
 JOB_SCENES['beekeeper:swarm'] = { ...JOB_SCENES.beekeeper, props: 'swarm', period: 3.8, once: true, swarm: true, radius: 7.5 };
 // owner 2026-11-15: a guard who asked to be an archer shoots at a target in the croft (scenes.js BOW_VARIANTS)
 JOB_SCENES['guard:shoot'] = JOB_SCENES['fletcher:shoot'];
+// owner 2026-12-24, after the critic's scores (docs/scene-scores.md): the scenes told by hand, acts.js. `rest: false`: no pause of the
+// clock, the act has its own; the sounds follow `hit` as before
+const ACT = (act, o) => ({ act, props: 'none', tool: null, fx: null, raise: -1, down: -1, bend: 0, smooth: true, left: -0.5, rest: false, sound: 'none', period: 2, hit: 0.5, ...o });
+Object.assign(JOB_SCENES, {
+  barber: ACT('barber', { period: 1.6, radius: 5.4 }),
+  cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
+  tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
+  'fletcher:fletch': ACT('fletch', { period: 2.8, radius: 4.9 }),
+  clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
+  philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 0.85] }),
+  'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
+  'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
+  'executioner:grind': ACT('grind', { hood: true, radius: 5.4 }),
+  'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 5.4 }),
+  'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
+  'shepherd:pen': ACT('fence', { period: 3, radius: 6.4, frame: [0, 0.85], turn: 1.1 }),
+  'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
+  'priest:shrine': ACT('candles', { radius: 5.6, frame: [0, 0.6], turn: 1.95 }),
+  'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
+  tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
+  ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
+  'ratcatcher:alley': ACT('trap', { radius: 5.6, turn: -0.12 }),
+  engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 6, frame: [0, 0.8] }),
+  'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 7.6 }),
+  mercenary: ACT('escort', { walk: true, radius: 7.6 }),
+  'bailiff:doorway': ACT('usher', { radius: 6.4, turn: 1.1 }),
+  bailiff: ACT('recruits', { period: 1.9, radius: 6.6 }),
+  'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
+  'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.8 }),
+});
 for (const [from, to] of [['toolsmith', 'blacksmith'], ['brewer', 'innkeeper'], ['bishop', 'priest']]) {
   for (const k of Object.keys(JOB_SCENES)) if (k === to || k.startsWith(to + ':')) JOB_SCENES[from + k.slice(to.length)] ??= JOB_SCENES[k];
 }
@@ -604,7 +636,20 @@ function striker(g, M, { beta, len, back = 0.06, head }) {
   g.userData.tip = tip;
 }
 
-export function toolGeo(kind, M) {
+// owner 2026-12-24 (the critic: tools and benches read as black lines against the dark houses): what is worked with is of lighter
+// wood and brighter iron than the buildings; one set of materials for each town
+const LIT = new WeakMap();
+export function propMats(M) {
+  if (M.lit) return M;
+  if (!LIT.has(M)) {
+    const tint = (m, color, o = {}) => { const c = m.clone(); c.color.set(color); return Object.assign(c, o); };
+    LIT.set(M, { ...M, lit: true, wood: tint(M.wood, '#e0b98c'), woodDark: tint(M.woodDark, '#b58f6b'), iron: tint(M.iron, '#7f8a93', { metalness: 0.55, roughness: 0.4 }) });
+  }
+  return LIT.get(M);
+}
+
+export function toolGeo(kind, town) {
+  const M = propMats(town);
   const wood = M.woodDark, iron = M.iron;
   const g = new THREE.Group();
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); };
@@ -786,7 +831,8 @@ function potatoHeap(add, M, x, y, z, rows = 3, cols = 4, r = 0.055) {
   }
 }
 
-function buildProps(kind, M, add, anim = [], holder = null, { onField = false, goods = null } = {}) {
+function buildProps(kind, town, add, anim = [], holder = null, { onField = false, goods = null } = {}) {
+  const M = propMats(town);
   const potatoes = goods === 'potatoes';
   const brown = M.soil;
   switch (kind) {
@@ -895,6 +941,10 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       add(emptyBottle().rotateY(0.5).translate(0.85, 0.065, -0.9), M.greens);
       add(cylGeo(0.095, 0.09, 0.24, 12).rotateZ(Math.PI / 2).translate(-0.7, 0.095, -0.4), M.wood);
       add(new THREE.ConeGeometry(0.2, 0.26, 12).rotateX(1.9).translate(-0.3, 0.14, -1.95), M.gear);
+      // owner 2026-12-24 (the critic: a heap that does nothing): a sheep has found him and licks his face
+      const S = sheep(); S.g.position.set(0.12, 0, -1.95); S.g.rotation.y = -0.1; holder.add(S.g); S.g.traverse((m) => { m.userData.touch = true; });
+      const tongue = add(boxGeo(0.035, 0.012, 0.11).translate(0, 0, 0.06), M.clothRed); S.head.add(tongue); tongue.position.set(0, -0.09, 0.2);
+      anim.push((t) => { const l = Math.sin(t * 7); S.head.rotation.x = 0.75 + 0.16 * l; S.head.rotation.y = 0.12 * Math.sin(t * 1.7); tongue.rotation.x = 0.5 - 0.6 * l; });
       return new THREE.Vector3(0, 0.3, -1.6);
     }
     case 'fletch': {
@@ -1282,8 +1332,10 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       return new THREE.Vector3(1.5, 0.35, 1.35);
     }
     case 'bell': { // a new bronze bell hanging from a timber frame; it swings a little when struck
-      for (const x of [-0.9, 0.9]) add(boxGeo(0.16, 2.3, 0.16).translate(x, 1.15, 0.9), M.woodDark);
-      add(boxGeo(2.0, 0.16, 0.18).translate(0, 2.3, 0.9), M.woodDark);
+      add(boxGeo(0.2, 2.4, 0.2).translate(0.95, 1.2, 0.95), M.wood); // (a gallows on the far side: no post before the bell)
+      add(boxGeo(1.5, 0.17, 0.18).translate(0.35, 2.36, 0.95), M.wood);
+      add(boxGeo(0.12, 0.85, 0.12).rotateZ(0.8).translate(0.66, 2.05, 0.95), M.wood);
+      for (const z of [-0.5, 0.5]) add(boxGeo(0.16, 0.12, 1.0).translate(0.95, 0.06, 0.95 + z), M.woodDark);
       const bell = new THREE.Group();
       bell.position.set(0, 2.22, 0.9);
       holder.add(bell);
@@ -1937,12 +1989,12 @@ function buildProps(kind, M, add, anim = [], holder = null, { onField = false, g
       add(cylGeo(0.22, 0.24, 0.16, 12).translate(0, 1.08, 0.75), M.wood);
       add(new THREE.SphereGeometry(0.13, 10, 8).scale(1.5, 0.7, 1).translate(0.05, 1.22, 0.75), M.clay);
       add(boxGeo(2.6, 0.06, 0.06).translate(0, 2.05, 1.15), M.woodDark);
-      for (const x of [-1.0, -0.55, 0.55, 1.0]) {
+      for (const x of [-1.2, -0.85, 0.85, 1.2]) { // (the butcher is seen between them)
         add(cylGeo(0.006, 0.006, 0.18, 3).translate(x, 1.95, 1.15), M.iron);
         add(new THREE.SphereGeometry(0.15, 10, 8).scale(0.85, 1.6, 0.85).translate(x, 1.62, 1.15), M.clay); // a ham
         add(cylGeo(0.04, 0.05, 0.12, 6).translate(x, 1.86, 1.15), M.clothIvory); // its bone
       }
-      for (const x of [-0.25, 0.25]) for (let i = 0; i < 4; i++) add(cylGeo(0.04, 0.04, 0.16, 6).translate(x, 1.93 - i * 0.17, 1.15), M.clay);
+      for (const x of [-0.6, 0.6]) for (let i = 0; i < 4; i++) add(cylGeo(0.04, 0.04, 0.16, 6).translate(x, 1.93 - i * 0.17, 1.15), M.clay);
       for (let i = 0; i < 3; i++) add(new THREE.SphereGeometry(0.12, 8, 6).scale(1.6, 0.8, 1).translate(-0.6 + i * 0.32, 1.04, 0.95), M.clay);
       return new THREE.Vector3(0, 1.17, 0.75);
     }
@@ -2098,14 +2150,16 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   const group = new THREE.Group();
   group.position.copy(anchor);
   group.rotation.y = face;
-  const P = rig(M, color || JOBS[job]?.color || '#7a6a55', { walk: !!cfg.archer || !!cfg.haul || !!cfg.errand || !!cfg.adit, ground: !!cfg.ground, seated: !!cfg.seated });
+  const P = rig(M, color || JOBS[job]?.color || '#7a6a55', { walk: !!cfg.walk || !!cfg.archer || !!cfg.haul || !!cfg.errand || !!cfg.adit, ground: !!cfg.ground, seated: !!cfg.seated });
   if (cfg.lute) P.body.add(lute(M));
   group.add(P.root);
   const propsG = new THREE.Group();
   group.add(propsG);
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; propsG.add(m); return m; };
   const anim = [];
-  const impact = buildProps(cfg.props, M, add, anim, propsG, { onField, goods });
+  // a scene told by hand (acts.js): its own props, and the hands put on them after everything else
+  const act = cfg.act ? buildAct(cfg.act, { M: propMats(M), P, props: propsG, base: (kind) => buildProps(kind, M, add, anim, propsG, { onField, goods }), yaw: shop ? cfg.shopYaw ?? 1.0 : 0, t0, opts: cfg.actOpts }) : null;
+  const impact = act ? act.at : buildProps(cfg.props, M, add, anim, propsG, { onField, goods });
   propsG.visible = !bare;
   const tool = cfg.tool ? toolGeo(cfg.tool, M) : null;
   if (tool) P.r.hand.add(tool);
@@ -2130,7 +2184,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     group.updateMatrixWorld(true);
     return group.worldToLocal(tipObj.getWorldPosition(at.set(0, 0, 0)));
   };
-  if (tipObj && !cfg.wave && !cfg.push && !cfg.look && !cfg.smooth && !cfg.sweep && !cfg.stir && !cfg.archer && !cfg.drink) {
+  if (tipObj && !act && !cfg.wave && !cfg.push && !cfg.look && !cfg.smooth && !cfg.sweep && !cfg.stir && !cfg.archer && !cfg.drink) {
     for (let a = cfg.raise + 0.6; a < 0.6; a += 0.01) {
       const tp = tipAt(a);
       if (tp.z > 0.15 && tp.y <= impact.y) { down = a; break; }
@@ -2142,7 +2196,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   // juggled balls, or burning torches: a wooden stick with a flame at one end, turning over in the air
   const torch = () => {
     const g = new THREE.Group();
-    g.add(Object.assign(new THREE.Mesh(cylGeo(0.026, 0.032, 0.6, 6), M.woodDark), { castShadow: true }));
+    g.add(Object.assign(new THREE.Mesh(cylGeo(0.026, 0.032, 0.6, 6), propMats(M).woodDark), { castShadow: true }));
     g.add(new THREE.Mesh(cylGeo(0.05, 0.04, 0.1, 8).translate(0, 0.31, 0), M.gear));
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 7).translate(0, 0.5, 0), M.flame);
     g.add(flame);
@@ -2153,8 +2207,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     .map((b) => { b.castShadow = true; group.add(b); return b; }) : [];
   // the bard's flute, held across to the right of the mouth
   if (cfg.flute) { // a pipe from the lips down to the hands, a flared end
-    P.body.add(Object.assign(new THREE.Mesh(cylGeo(0.017, 0.02, 0.52, 8).rotateX(2.14).translate(0, 0.84, 0.39), M.woodDark), { castShadow: true }));
-    P.body.add(new THREE.Mesh(cylGeo(0.035, 0.022, 0.07, 8).rotateX(2.14).translate(0, 0.62, 0.6), M.woodDark));
+    P.body.add(Object.assign(new THREE.Mesh(cylGeo(0.024, 0.028, 0.52, 10).rotateX(2.14).translate(0, 0.84, 0.39), propMats(M).wood), { castShadow: true }));
+    P.body.add(new THREE.Mesh(cylGeo(0.058, 0.03, 0.09, 12).rotateX(2.14).translate(0, 0.62, 0.6), M.gold));
   }
   // the engineer's plan: a parchment with blue lines, held open in both hands
   if (cfg.read) {
@@ -2175,7 +2229,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#e8dcc0' }));
     line.frustumCulled = false;
     group.add(line);
-    P.l.hand.add(Object.assign(new THREE.Mesh(cylGeo(0.012, 0.018, 1.9, 5).translate(0, -0.95, 0).rotateX(-0.7), M.woodDark), { castShadow: true }));
+    P.l.hand.add(Object.assign(new THREE.Mesh(cylGeo(0.012, 0.018, 1.9, 5).translate(0, -0.95, 0).rotateX(-0.7), propMats(M).woodDark), { castShadow: true }));
   }
   // the carpenter's handcart of planks, pulled along by its shafts
   let cart = null;
@@ -2183,17 +2237,17 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     cart = new THREE.Group();
     group.add(cart);
     const part = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; cart.add(o); return o; };
-    part(boxGeo(1.05, 0.08, 1.5).translate(0, 0.62, -1.95), M.woodDark);
-    for (const s of [-1, 1]) part(boxGeo(0.05, 0.28, 1.5).translate(s * 0.5, 0.8, -1.95), M.woodDark);
-    for (const s of [-1, 1]) part(cylGeo(0.03, 0.03, 1.15, 6).rotateX(Math.PI / 2 - 0.12).translate(s * 0.3, 0.71, -0.75), M.woodDark); // the shafts
+    part(boxGeo(1.05, 0.08, 1.5).translate(0, 0.62, -1.95), propMats(M).woodDark);
+    for (const s of [-1, 1]) part(boxGeo(0.05, 0.28, 1.5).translate(s * 0.5, 0.8, -1.95), propMats(M).woodDark);
+    for (const s of [-1, 1]) part(cylGeo(0.03, 0.03, 1.15, 6).rotateX(Math.PI / 2 - 0.12).translate(s * 0.3, 0.71, -0.75), propMats(M).woodDark); // the shafts
     for (let i = 0; i < 6; i++) part(boxGeo(0.22, 0.05, 2.1).translate(-0.3 + (i % 3) * 0.3, 0.69 + Math.floor(i / 3) * 0.06, -2.0), M.wood); // planks
     for (let i = 0; i < 3; i++) part(cylGeo(0.09, 0.09, 1.6, 8).rotateX(Math.PI / 2).translate(-0.25 + i * 0.25, 0.86, -2.0), M.wood); // and logs
     cart.userData.wheels = [-1, 1].map((s) => {
       const wh = new THREE.Group();
       wh.position.set(s * 0.6, 0.42, -2.05);
       cart.add(wh);
-      wh.add(Object.assign(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.04, 6, 18).rotateY(Math.PI / 2), M.woodDark), { castShadow: true }));
-      for (let k = 0; k < 3; k++) wh.add(new THREE.Mesh(boxGeo(0.03, 0.78, 0.04).rotateX((k * Math.PI) / 3), M.woodDark));
+      wh.add(Object.assign(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.04, 6, 18).rotateY(Math.PI / 2), propMats(M).woodDark), { castShadow: true }));
+      for (let k = 0; k < 3; k++) wh.add(new THREE.Mesh(boxGeo(0.03, 0.78, 0.04).rotateX((k * Math.PI) / 3), propMats(M).woodDark));
       return wh;
     });
   }
@@ -2203,7 +2257,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   // the archer: a bow in the left hand, the string drawn back to the right hand, an arrow that flies
   let archer = null;
   if (cfg.archer) {
-    const stave = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.02, 5, 20, Math.PI * 0.8).rotateZ(Math.PI * 0.6).translate(-0.36, 0.8, 0), M.woodDark);
+    const stave = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.02, 5, 20, Math.PI * 0.8).rotateZ(Math.PI * 0.6).translate(-0.36, 0.8, 0), propMats(M).woodDark);
     stave.castShadow = true;
     P.body.add(stave);
     const tipTop = new THREE.Vector3(-0.36 + 0.6 * Math.cos(Math.PI * 0.6), 0.8 + 0.6 * Math.sin(Math.PI * 0.6), 0);
@@ -2367,12 +2421,16 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     P.body.rotation.z += -0.7 * sway;
     legIK(P, FEET);
   };
-  const focus = cfg.archer ? group.localToWorld(new THREE.Vector3(0, 1.1, 0).lerp(impact, 0.4)) : anchor.clone().add(new THREE.Vector3(0, cfg.focusH ?? 1.1, 0));
+  // owner 2026-12-24 (the critic: the anvil, the tree and the bell cut off at the picture's edge): the camera looks between the worker and
+  // the work, not at the worker; cfg.frame [x, z] says where for the scenes whose props stand elsewhere
+  const between = act?.focus ? act.focus.clone() : cfg.frame ? new THREE.Vector3(cfg.frame[0], 0, cfg.frame[1]) : cfg.archer || cfg.props === 'none' || cfg.errand || cfg.adit || cfg.haul || cfg.lunge || cfg.swarm || cfg.juggle || cfg.dance ? new THREE.Vector3() : new THREE.Vector3(impact.x, 0, impact.z).multiplyScalar(0.55).clampLength(0, 0.62);
+  const focus = cfg.archer ? group.localToWorld(new THREE.Vector3(0, 1.1, 0).lerp(impact, 0.4)) : group.localToWorld(between.setY(cfg.focusH ?? 1.1));
   const ws = {
     group,
     focus,
     labelPos,
     liveLabel: !!cfg.adit, // the miner walks out of the adit: the label goes with him
+    arc: cfg.arc ?? (cfg.queue ? [0.5, 0.02] : undefined), // (the customers stand on the right: the camera stays clear of them)
     radius: cfg.radius, // closer than usual for people on the ground
     face,
     sound: cfg.sound,
@@ -2520,7 +2578,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         balls.forEach((b, i) => {
           const ph = ((t + offset) / (cfg.period * 1.5) + i / 3) % 1; // each ball flies from one hand to the other and back
           const side = ph < 0.5 ? 1 : -1, q = (ph % 0.5) * 2;
-          b.position.set(side * (0.25 - 0.5 * q), 1.05 + 4 * q * (1 - q) * (cfg.torches ? 1.25 : 0.75), 0.45);
+          b.position.set(side * (0.25 - 0.5 * q), 1.05 + 4 * q * (1 - q) * (cfg.torches ? 1.35 : 0.75), cfg.torches ? 0.62 : 0.45);
           if (cfg.torches) {
             b.rotation.set(0, 0, side * (0.4 + q * Math.PI * 2)); // a full turn in the air
             b.userData.flame.scale.set(1, 0.85 + 0.25 * Math.sin(t * 23 + i * 2), 1);
@@ -2593,7 +2651,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         // the two behind the cart, hands on its back
         const zp = zc - 0.95, tipping = s >= TIP[0] - 0.1 && s < HOLD + 0.35;
         // owner 2026-11-25: far enough apart that their arms do not go through each other
-        [[P, 0.36], [A.mate, -0.36]].forEach(([R, x], i) => {
+        [[P, 0.4], [A.mate, -0.4]].forEach(([R, x], i) => {
           R.root.position.set(x, 0, zp);
           R.root.rotation.set(0, 0, 0);
           R.root.visible = zp > -2.05;
@@ -2718,6 +2776,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         pts.material.opacity = fx.op ?? (fx.add ? 1 : 0.85);
       }
       life(t, a, c, cycleU);
+      act?.update({ t, s: Math.max(0, t - t0), k: cycleK, u: cycleU, hit: cfg.hit ?? 0.5, period: cfg.period });
     },
   };
   return withLevel(ws, job, ladder, level, M, toCam, variant, shop);
@@ -2738,7 +2797,7 @@ function withLevel(ws, job, ladder, level, M, toCam, variant = null, shop = fals
   set.group.position.copy(ws.props.position).negate();
   // at a shop front the pieces stand along the front, in the worker's own frame (levels.js `shop` spots); from level 3
   // the camera steps back to take them in
-  if (shop) { if (home && level >= 3 && set.group.children.length) ws.levelRadius = 8.6; }
+  if (shop) { set.group.rotation.y = -ws.props.rotation.y; if (home && level >= 3 && set.group.children.length) ws.levelRadius = 8.6; }
   // the ladders are laid out for a camera on the scene's -x/+z side (CAM_DIR, a croft shot); a place whose camera stands
   // elsewhere (a field, the tavern's door) turns the layout round the worker to keep the pieces beside and behind them
   else if (toCam) {

@@ -98,7 +98,7 @@ function courtroom(M) {
   // the lights: daylight from the windows, a warm fill over the bench, the candles
   const lights = [];
   const light = (color, i, d, x, y, z) => { const l = new THREE.PointLight(color, 0, d, 1.4); l.position.set(x, y, z); l.visible = false; l.userData.i = i; group.add(l); lights.push(l); return l; };
-  light('#dfe6ee', 11, 13, -3.6, 3.6, 0.5); light('#dfe6ee', 11, 13, 3.6, 3.6, 0.5); light('#dfe6ee', 8, 12, 0, 3.8, 4.5);
+  light('#dfe6ee', 11, 13, -3.6, 3.6, 0.5); light('#dfe6ee', 11, 13, 3.6, 3.6, 0.5); light('#dfe6ee', 8, 12, 0, 3.8, 4.5); light('#ffe6c4', 9, 9, 1.6, 3.6, -1.2);
   light('#ffd9a8', 7, 11, 0, 5.4, 0.8); // (owner 2026-11-14: nearer the bench it burnt the Judge's face white)
   const flames = [-1.9, 1.9].map((x) => add(new THREE.ConeGeometry(0.035, 0.1, 6).translate(0, 0.05, 0), flameMaterial('#ffb347'), x, 1.76, -3.2));
   return {
@@ -170,10 +170,10 @@ export function buildCourtJob({ variant, M, seed, id }) {
   const look = R.toWorld(0, 2.15, JUDGE[2]);
   const cam = (u) => {
     const k = ease(u);
-    // from the aisle among the benches, in toward the bench; for the verdict low from beside the dock, looking up at him
+    // over the heads of the public, in toward the bench (2026-12-24: he was a dot at the end of the room)
     return verdict
-      ? { pos: R.toWorld(lerp(1.6, 1.3, k), lerp(1.5, 1.45, k), lerp(1.2, 0.5, k)), look, fov: 60 }
-      : { pos: R.toWorld(lerp(1.9, 1.5, k), lerp(2.1, 2.0, k), lerp(4.4, 2.6, k)), look, fov: 58 };
+      ? { pos: R.toWorld(lerp(1.5, 1.2, k), lerp(2.35, 2.3, k), lerp(0.6, -0.1, k)), look, fov: 46 }
+      : { pos: R.toWorld(lerp(1.7, 1.3, k), lerp(2.5, 2.4, k), lerp(1.5, 0.5, k)), look, fov: 46 };
   };
   return {
     ...ws,

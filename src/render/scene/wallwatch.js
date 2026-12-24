@@ -211,7 +211,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       }
       // ahead of the guard and over the town side, looking back at them; it slows with them at the post
       const g = at(walkS(u), 0);
-      return { pos: g.clone().addScaledVector(dir, 5 - 0.8 * u).addScaledVector(inside, 2.4).setY(a.y + 2.3), look: g.clone().addScaledVector(inside, -0.6).setY(a.y + 1.1) };
+      return { pos: g.clone().addScaledVector(dir, 5 - 0.8 * u).addScaledVector(inside, 1.7).setY(a.y + 2.75), look: g.clone().addScaledVector(inside, -0.1).setY(a.y + 1.1) };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.1 && t <= t1 + 0.1;

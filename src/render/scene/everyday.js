@@ -35,15 +35,15 @@ export function buildPasture({ w, M, seed, hero }) {
   P.root.position.copy(at);
   P.root.rotation.y = Math.atan2(C.x - at.x, C.z - at.z);
   const labels = hero ? [{ pos: at.clone().setY(at.y + 2.4), title: hero.name, sub: 'Shepherd' }] : [];
-  const focus = C.clone().add(new THREE.Vector3(-1.4, 0.8, -0.4));
+  const focus = at.clone().add(new THREE.Vector3(0.75, 1.0, 0.45)); // (2026-12-24: on the shepherd's face, the flock before the crook; he was seen from behind)
   return {
     group,
     labels,
     banner: 'The flock at pasture',
     focus,
     cam(u) {
-      const a = -2.4 + 0.5 * u;
-      return { pos: focus.clone().add(new THREE.Vector3(Math.cos(a) * 8.5, 1.5, Math.sin(a) * 8.5)), look: focus };
+      const a = 1.25 - 0.45 * u;
+      return { pos: focus.clone().add(new THREE.Vector3(Math.cos(a) * 7.2, 1.5, Math.sin(a) * 7.2)), look: focus };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;

@@ -225,7 +225,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     return { pos: camFrom.clone().lerp(camTo, k), look: lookFrom.clone().lerp(lookTo, ease(Math.max(0, (u - 0.25) / 0.75))) };
   };
   // the barkeeper's own shot: in front of the counter, a slow dolly toward the one pouring
-  const barFrom = toWorld(-1.4, 2.15, -3.5), barTo = toWorld(0.0, 1.95, -3.1), barLook = toWorld(BAR_X + 0.4, F + 1.3, -1.2);
+  const barFrom = toWorld(-0.6, 2.4, -3.1), barTo = toWorld(0.6, 2.3, -2.7), barLook = toWorld(BAR_X + 0.4, F + 1.3, -1.2);
   const barCam = (u) => ({ pos: barFrom.clone().lerp(barTo, ease(u)), look: barLook.clone() });
   // the bard's own shot: from the middle of the room, high over the tables, slowly toward the corner
   const bardFrom = toWorld(-0.4, 2.45, 0.2), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.2, F + 1.0, 2.9);

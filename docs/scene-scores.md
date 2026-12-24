@@ -66,3 +66,47 @@ Faults that come back, to be fixed once for all scenes that share them:
 | adviser, beekeeper:honey, beekeeper:smoke, beggar:wall | 5.75 | | |
 | miller:quern, toolsmith:anvil | 5.80 | | |
 | the other 48 | 6.00-8.00 | small things only | |
+
+## Story scenes (2026-12-24, first round)
+
+Judged from about 8 s of stills a scene (the test town: some buildings of the bell, the falconer and the court were missing, so their
+sheets showed the wrong place and are to be judged again).
+
+| Scene | Score | Main defect | After |
+|---|---|---|---|
+| merchants:leave | 1.20 | the camera is inside a house of the road | |
+| bell:cool | 1.80 | (test town without the foundry) | |
+| bell:pour | 2.00 | (test town without the foundry) | |
+| fire | 2.75 | no flame or smoke in sight, seen from the roofs, rescuers hidden by an awning | |
+| quarrel:peace | 2.90 | they stand apart, the handshake is not in the first seconds | |
+| flood:recede | 3.00 | four backs stand still; nothing shows the water going down | |
+| merchants:arrive | 3.20 | the camera is inside a wall for four seconds | |
+| tugofwar | 3.25 | the rope lies on the ground, nobody holds it | |
+| fogboat | 3.50 | the lost boat is not seen, everybody tiny | |
+| chicken | 3.75 | the hen is seen once, small, behind people | |
+| ship:leave | 3.75 | the ship does not move, the hull is one with the pier | |
+| raid:rescue | 3.80 | dark, tiny figures; the chief's flight is not shown | |
+| raid:attack | 3.90 | bandits are dots; the "Shh" shot is a black gate over a white floor | |
+| archery:final | 4.00 | no arrow is loosed; bows without strings | |
+| regatta | 4.00 | boats tiny, no rowing, no winner | |
+| census | 4.20 | the clerk is hidden by the queue; black boards over the picture | |
+| wolves | 4.25 | white glare of the torches, wolves are specks | |
+| haycart | 4.30 | the gate it blocks is not in the picture | |
+| archery:heats | 4.40 | no arrow, targets behind the archers | |
+| banditcamp:raid | 4.40 | nobody charges or flees | |
+| rebuild | 4.50 | the house stands whole | |
+| falconer | 4.50 | (test town: another scene) | |
+| tourney:round1 | 4.50 | everybody far, nobody falls | |
+| treasure:gold | 4.60 | no gold seen, faces burnt white | |
+| eclipse | 4.75 | the dark disc never covers the sun | |
+| storm | 4.80 | the square is empty at the start and at the end | |
+| treasure:breach | 4.80 | the pick hangs at the belt, the wall never cracks | |
+| riddle:answer | 4.80 | the solver is never shown | |
+| trial:trial | 4.90 | the Judge tiny, the accused from behind, nothing moves | |
+| vote:result | 4.90 | the winner is not shown | |
+| treasury, noble, bigfish:catch, trial:verdict, tourney:semis, treasure:tunnel | 5.00 | | |
+| ship:unload | 5.10 | | |
+| bandits, snowballs, proclaim, race:results | 5.25 | | |
+| pardon 5.30, news 5.40, royal:feast 5.40, explore 5.50, banditcamp:camp 5.60, vote:announce 5.60, riddle:announce 5.70, crusade:quest 5.75, decree 5.80 | | | |
+| 6.00 to 6.90: football:announce, payday, race:announce, ambush (both), pies:announce, ship:arrive, guild:announce, crusade:announce, crusade:home, christmas, smugglers (both), joust:announce, traders, passing, martinmas, flood:rise, bell:raise, bigfish:roast, joust:results, royal:arrive, brawl, windmill, newyear, oath, lesson | | | |
+| 7.00 and more: rebel, dayinlife, football:match, quarrel, halloween, island, pies:contest, merchants:camp, tourney:final, royal:leave, guild:contest, pig, escape, dream | | | |

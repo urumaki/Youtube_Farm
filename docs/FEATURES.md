@@ -1813,6 +1813,17 @@ Add new owner decisions here.
   (23 is the coin card); the map: `--story explore:abbey --found 5 --event traders:lake --stills 12` (`--event <id>[:<zone>]`: this
   event is on, near the last zone found or the given one); `node --test tests/happenings.test.js`.
 
+- The critic on every animation (owner 2026-12-24: "questo critico usalo anche per tutte le animazioni del regno così da migliorarle"). The
+  scores, first and after the rework, are in `docs/scene-scores.md`. What changed for all work scenes:
+  - The camera stands nearer (6.1 instead of 6.8) and looks at the middle between the worker and the work, so neither is cut; `--gallery`
+    films the same way. In `JOB_SCENES` a scene may set `frame: [x, z]` (what the camera looks at) and `arc: [from, to]` (the camera's way round:
+    archers side on, a counter with customers from the free side).
+  - A struck tool rests on the work about 0.1 s (`DWELL`).
+  - Tools, tables and iron things are of lighter wood and brighter iron than the buildings (`propMats`, `work.js`).
+  - Customers and queues stand to the worker's left along the counter, never before them (`queue.js`).
+  - The weakest scenes are told by hand in `src/render/scene/acts.js` (`cfg.act`): real tools that stay in the hands and a work that changes
+    (the barber cuts, the saw goes through the plank, the ratcatcher's trap falls, the bellows feed the fire, the model engine throws...).
+  - Rooms: the Judge is filmed near his bench, the chimney sweep has light, the innkeeper is seen over the counter.
 - "How it works" Shorts (owner 2026-12-22; design and sources: `docs/superpowers/specs/2026-12-22-howto-design.md`): at most three days a
   month (`PER_MONTH`) the Short explains how something of the Middle Ages works, told by a named villager of that trade. Always opens
   with a question, no 31 s limit, no "Day X": the kingdom stands still, nothing is simulated or saved, and the next day has the next

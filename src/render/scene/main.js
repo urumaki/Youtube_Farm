@@ -517,6 +517,7 @@ async function setup(data) {
       // at work, through their eyes: between the work and the hands, so both are in the view
       if (tg.pov === 'work') povFor(tg, ws.rig, (eye, fwd, out) => ws.workPoint(out).lerp(ws.rig.r.hand.getWorldPosition(povEye).lerp(ws.rig.l.hand.getWorldPosition(povHand), 0.5), 0.5));
       if (ws.radius) tg.radius = ws.radius;
+      if (ws.arc) { tg.arc = ws.arc; tg.camStyle = null; }
       if (ws.levelRadius) tg.radius = Math.max(tg.radius, ws.levelRadius); // a shop front's pieces (levels.js)
       if (tg.guest) {
         // a second named villager walks in: frame them both, a little wider
@@ -813,8 +814,9 @@ async function galleryShot(i, t, turn = 0.25) {
     const c = g.ws.cam(Math.min(1, t / 3), !!g.visit);
     return shot(c.pos.toArray(), c.look.toArray(), 10, undefined, 1, c.fov);
   }
-  const R = g.ws.levelRadius ? 7 * g.ws.levelRadius / 6.8 : 7;
-  const pos = [g.focus.x + Math.cos(angle) * R, g.focus.y + 1.2, g.focus.z + Math.sin(angle) * R];
+  // as the video films it (timeline.js orbitPose): the same distance, the same slow turn over the shot's 3 s
+  const R = g.visit ? 7.8 : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), [a0, a1] = g.ws.arc ?? [0.45, -0.45], a = angle - turn + a0 + (a1 - a0) * Math.min(1, t / 3);
+  const pos = [g.focus.x + Math.cos(a) * R, g.focus.y + 1.7, g.focus.z + Math.sin(a) * R];
   return shot(pos, [g.focus.x, g.focus.y - 0.1, g.focus.z], 10);
 }
 

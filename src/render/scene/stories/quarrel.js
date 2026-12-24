@@ -7,7 +7,8 @@ import { JOBS } from '../../../sim/tiers.js';
 import { goat as goatModel } from '../beasts.js';
 import { hen } from '../fowl.js';
 import { folded } from './happeningKit.js';
-import { person, stage, castTag, castPerson, stride, ease, clamp01 } from './common.js';
+import { reach } from './masterpiece.js';
+import { person, stage, castTag, castPerson, stride, legPose, ease, clamp01 } from './common.js';
 
 const APART = 0.56; // (two parts, split.js: the share of the scene before they shake hands)
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d'];
@@ -72,6 +73,7 @@ export function buildQuarrel({ story, M, buildings, seed }) {
     focus: st.toWorld(C.x, 1.2, C.z),
     cam(u) {
       const a = -Math.PI / 2 + 0.5 - 0.8 * u;
+      if (peace) return { pos: st.toWorld(C.x + Math.cos(a * 0.6 - 0.63) * 5.0, 1.9, C.z + Math.sin(a * 0.6 - 0.63) * 5.0), look: st.toWorld(C.x, 1.05, C.z + 0.2) };
       return { pos: st.toWorld(C.x + Math.cos(a) * 6.3, 2.2, C.z + Math.sin(a) * 6.3), look: st.toWorld(C.x, 1.15, C.z) };
     },
     update(t, t0, t1) {
@@ -81,13 +83,20 @@ export function buildQuarrel({ story, M, buildings, seed }) {
       if (peace && story.split && u < APART) {
         // owner 2026-12-22, the event in two parts: first they still sulk, arms crossed, backs half turned, then the step together
         const near = ease(clamp01((u - APART + 0.09) / 0.09));
+        // (the critic, 2026-12-24: two who stand still tell nothing) one foot taps; each peeks at the other and snaps back when
+        // the other peeks; then both at once, caught; and the step together
+        const v = u / APART, blip = (a, b) => ease(clamp01((v - a) / 0.05)) * (1 - ease(clamp01((v - b) / 0.05)));
+        const peek = [Math.max(blip(0.06, 0.24), blip(0.54, 0.95)), Math.max(blip(0.3, 0.46), blip(0.54, 0.95))], caught = blip(0.6, 0.72);
         [A, B].forEach((P, k) => {
-          const s = k ? 1 : -1;
-          P.root.position.copy(at(s * (1.15 - 0.7 * near), 0));
-          P.root.rotation.y = s * -Math.PI / 2 + s * 1.15 * (1 - near);
-          P.body.rotation.x = -0.04;
-          if (near > 0) { [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0)); P.r.g.rotation.set(-0.5 * (1 - near), 0, -0.1); P.l.g.rotation.set(-0.5 * (1 - near), 0, 0.1); } else folded(P);
+          const s = k ? 1 : -1, away = 1.15 * (1 - near) * (1 - 0.75 * peek[k]);
+          P.root.position.copy(at(s * (0.95 - 0.5 * near), 0));
+          P.root.position.y = 0.12 * Math.sin(Math.PI * clamp01((v - 0.6) / 0.09)); // a start: both looked at once
+          P.root.rotation.y = s * -Math.PI / 2 + s * away;
+          P.body.rotation.set(-0.06 + 0.16 * peek[k] - 0.2 * caught, 0, 0);
+          if (near > 0) { [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0)); P.r.g.rotation.set(-0.5 * (1 - near) - 1.15 * near, 0, -0.1); P.l.g.rotation.set(-0.5 * (1 - near), 0, 0.1); }
+          else folded(P);
           stride(P, u * 60, near > 0 && near < 1 ? 0.35 : 0, { arms: false });
+          if (near === 0 && peek[k] < 0.3) legPose(P, 0, 0, 0, -0.45 * Math.max(0, Math.sin(t * 13 + k))); // the foot that taps
         });
       } else if (peace) {
         if (story.split) [A, B].forEach((P, k) => { P.root.position.copy(at(k ? 0.45 : -0.45, 0)); P.root.rotation.y = (k ? -1 : 1) * Math.PI / 2; [P.r, P.l].forEach((arm) => arm.elbow.rotation.set(0, 0, 0)); });
@@ -95,7 +104,8 @@ export function buildQuarrel({ story, M, buildings, seed }) {
         [A, B].forEach((P, k) => {
           const shake = u < (story.split ? 0.75 : 0.55);
           P.body.rotation.x = shake ? 0.08 : -0.05;
-          P.r.g.rotation.set(shake ? -1.15 + 0.18 * Math.sin(t * 12) : -2.7 + 0.2 * Math.sin(t * 8 + k), 0, shake ? 0.32 : -0.2);
+          if (shake) { reach(P, 'r', new THREE.Vector3(0, 1.0 + 0.06 * Math.sin(t * 12), 0.45)); P.l.g.rotation.set(-0.15, 0, 0.1); P.root.position.y = 0; P.legs[0].rotation.x = P.legs[1].rotation.x = 0; return; }
+          P.r.elbow?.rotation.set(0, 0, 0); P.r.g.rotation.set(shake ? -1.15 + 0.18 * Math.sin(t * 12) : -2.7 + 0.2 * Math.sin(t * 8 + k), 0, shake ? 0.32 : -0.2);
           P.l.g.rotation.set(shake ? -0.15 : -2.7 + 0.2 * Math.sin(t * 8 + k + 1), 0, shake ? 0.1 : 0.2);
           P.root.position.y = shake ? 0 : 0.1 * Math.abs(Math.sin(t * 8 + k));
           P.legs[0].rotation.x = P.legs[1].rotation.x = 0;

@@ -212,7 +212,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     levelIds.add(n.id);
     const castleShot = AWAY_VARIANTS.has(variant), indoor = indoorScene(lv.job, variant);
     targets.splice(levelAt++, 0, {
-      kind: 'villager', id: n.id, job: n.job, sceneJob: lv.job, variant, pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
+      kind: 'villager', id: n.id, job: n.job, sceneJob: lv.job, variant, pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.1, front: 0,
       label: { title: n.name, sub: tagSub(n) }, work: null, weight: 1, seconds: 3.6, cut: true, cutIn: true, interior: indoor,
       camStyle: castleShot || indoor ? null : 'orbit', banner: `Level ${lv.level}${rankOf(lv.job, lv.level) ? ` · ${rankOf(lv.job, lv.level)}` : ''}: ${piece}`, levelUp: { level: lv.level, piece },
       labels: [], keepLabel: true, // the banner shows with `labels` (overlay.js), the big name tag with `keepLabel`
@@ -238,7 +238,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     const castleShot = AWAY_VARIANTS.has(variant) && !pov;
     const indoor = (indoorScene(sceneJob, variant) || barScene(variant)) && !pov;
     targets.push({
-      kind: 'villager', id: n.id, job: n.job, sceneJob, variant, ...(f.rota ? { rota: true } : {}), pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.8, front: 0,
+      kind: 'villager', id: n.id, job: n.job, sceneJob, variant, ...(f.rota ? { rota: true } : {}), pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.1, front: 0,
       // a hard cut into each villager (a flight down into a croft only shows roofs and grass)
       label: { title: n.name, sub: jobSub(n) }, work: null, weight: g ? 1.45 : 1.1, cut: castleShot || indoor || !!pov, cutIn: true, interior: indoor, phase: NIGHT_VARIANTS.has(variant) && !pov ? 1 : undefined,
       camStyle: castleShot || indoor || pov ? null : CAM_STYLES[(camFrom + crofts++) % CAM_STYLES.length], pov,
@@ -551,7 +551,7 @@ function orbitPose(tg, u) {
     else if (tg.camStyle === 'push') { a = tg.away + 0.3 - 0.4 * u; r = R * (1.4 - 0.65 * e); h = 3.4 - 2.1 * e; lookY = -0.35 + 0.25 * e; } // from wide and high, a dolly in to a close shot
     else if (tg.camStyle === 'reveal') { a = tg.away - 0.55 + 0.85 * e; r = 2.7 + (R - 2.7) * e; h = 0.75 + 1.0 * e; lookY = -0.4 + 0.3 * e; } // close on the hands, pulling back to show the scene
     else if (tg.camStyle === 'low') { a = tg.away + 0.75 - 1.5 * u; r = R * 0.8; h = 0.1; lookY = 0.35; } // low angle, tracking past
-    else { a = tg.away + 0.45 - 0.9 * u; r = R; h = 1.7; lookY = -0.1; }
+    else { const [a0, a1] = tg.arc ?? [0.45, -0.45]; a = tg.away + a0 + (a1 - a0) * u; r = R; h = 1.7; lookY = -0.1; }
     return keepActor(tg, {
       pos: new THREE.Vector3(tg.pos.x + Math.cos(a) * r, tg.pos.y + h, tg.pos.z + Math.sin(a) * r),
       look: tg.pos.clone().add(new THREE.Vector3(0, lookY, 0)),

@@ -8,12 +8,13 @@
 import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
-import { toolGeo, particles } from '../work.js';
+import { toolGeo, particles, nod } from '../work.js';
 import { person, stride, legPose, castTag, ease, clamp01, castPerson, flameMaterial, flicker } from './common.js';
 import { gateFrame, doors } from './raid.js';
 import { reach } from './masterpiece.js';
 import { rand01 } from '../../../sim/prng.js';
 
+const lerp = THREE.MathUtils.lerp;
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -112,40 +113,53 @@ export function buildSiege(args) {
     const P = person(M, r === 1 ? '#3a3f44' : '#2f5a38'), s = toolGeo('spear', M); P.r.hand.add(s); F.group.add(P.root); army.push({ P, x: -5.6 + k * 1.6 + (r % 2) * 0.8, z: -14.5 - r * 1.9 });
   }
   // the ram: a trunk with an iron head, in two halves (it breaks), four men on each side
-  const R = 0.21, half = (z) => { const g = new THREE.Group(); add(new THREE.Mesh(cylGeo(R, R, 2.5, 14).rotateX(Math.PI / 2).translate(0, 0, z), M.wood), g); for (const q of [-0.6, 0.6]) add(new THREE.Mesh(cylGeo(R + 0.025, R + 0.025, 0.12, 14).rotateX(Math.PI / 2).translate(0, 0, z + q), M.iron), g); for (let i = 0; i < 5; i++) add(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.4, 5).rotateX((z > -2 ? -1 : 1) * Math.PI / 2).translate(0.11 * Math.cos(i * 1.26), 0.11 * Math.sin(i * 1.26), z > -2 ? -2.65 : -2.35), cream), g); F.group.add(g); return g; };
-  const front = half(-1.25), back = half(-3.75); add(new THREE.Mesh(cylGeo(0.2, 0.27, 0.5, 14).rotateX(Math.PI / 2).translate(0, 0, -0.2), M.iron), front); // (the origin: its tip)
-  const crew = Array.from({ length: 8 }, (_, i) => { const P = person(M, i % 3 ? '#2f5a38' : '#3a3f44'); F.group.add(P.root); return { P, sx: i % 2 ? 1 : -1, z: -0.95 - Math.floor(i / 2) * 1.05 }; });
+  const R = 0.21, split = new THREE.MeshStandardMaterial({ color: '#c8995c', roughness: 0.95 });
+  const half = (z) => { // (centre at z; the broken end toward the ram's middle: jagged pale splinters, hidden inside the trunk while it is whole)
+    const g = new THREE.Group(), inner = z > -2.5 ? -1 : 1;
+    add(new THREE.Mesh(cylGeo(R, R, 2.5, 14).rotateX(Math.PI / 2).translate(0, 0, z), M.wood), g);
+    for (const q of [-0.6, 0.6]) add(new THREE.Mesh(cylGeo(R + 0.025, R + 0.025, 0.12, 14).rotateX(Math.PI / 2).translate(0, 0, z + q), M.iron), g);
+    const jag = new THREE.Group(); g.add(jag); g.userData.jag = jag;
+    for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), l = 0.08 + 0.26 * rand01(sn, 'sp', i, z); add(new THREE.Mesh(boxGeo(0.07, 0.045, l).rotateX(0.18 * Math.sin(i * 3)).rotateZ(a).translate(r * Math.cos(a), r * Math.sin(a), z + inner * (1.25 + l / 2 - 0.03)), split), jag); }
+    F.group.add(g); return g;
+  };
+  // each half laid between its two ends (A: the end toward the gate)
+  const lay = (g, zc, A, B) => { const d = A.clone().sub(B).normalize(); g.quaternion.setFromUnitVectors(V(0, 0, 1), d); g.position.copy(A).add(B).multiplyScalar(0.5).sub(V(0, 0, zc).applyQuaternion(g.quaternion)); };
+  const front = half(-1.25), back = half(-3.75); add(new THREE.Mesh(cylGeo(0.13, 0.27, 0.5, 14).rotateX(Math.PI / 2).translate(0, 0, -0.1), M.iron), front); // (the origin: its tip)
+  const crew = Array.from({ length: 8 }, (_, i) => { const P = person(M, i % 3 ? '#2f5a38' : '#3a3f44'); F.group.add(P.root); return { P, sx: i % 2 ? 1 : -1, z: [-0.75, -1.6, -3.4, -4.25][Math.floor(i / 2)] }; }).filter(({ P, sx, z }) => { const see = sx < 0 || z > -1 || z < -4; if (!see) F.group.remove(P.root); return see; }); // (a gap at the middle, where it breaks, open to the camera's side)
   // the named guards inside, their backs against the doors
-  const outside = new THREE.PointLight('#ffb878', 0, 22, 1.2), inside = new THREE.PointLight('#ffc080', 0, 18, 1.2); outside.position.set(1.5, 4.2, -2.5); inside.position.set(1.8, 3.2, 6.4); F.group.add(outside, inside);
+  const outside = new THREE.PointLight('#ffb878', 0, 22, 1.2), inside = new THREE.PointLight('#ffc080', 0, 18, 1.2); outside.position.set(1.5, 4.2, -2.5); inside.position.set(1.8, 3.4, 5.2); F.group.add(outside, inside);
   const guards = (story.guards || []).slice(0, 4).map((c) => { const P = castPerson(M, JOBS.guard.color, c); F.group.add(P.root); return { P, tag: { ...castTag(c), P } }; });
   const gate = doors(M); F.group.add(gate.group); gate.set(0);
-  const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.03 + 0.04 * rand01(sn, 'du', i), 8, 6), new THREE.MeshStandardMaterial({ color: i % 3 ? '#b8a88c' : '#6b4a2c', roughness: 1 })); F.group.add(m); return m; });
-  const labels = [], CUT = 0.33, OUT = 0.68, HITS = [0.3, 0.41, 0.51, 0.61, 0.72], SNAP = HITS[4], RUN = 0.82;
+  const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.03 + 0.05 * rand01(sn, 'du', i), 0.02, 0.02 + 0.03 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#8a6338' : '#5a3d22', roughness: 1 })); F.group.add(m); return m; });
+  const labels = [], CUT = 0.33, OUT = 0.68, HITS = [0.3, 0.41, 0.51, 0.61, 0.72], SNAP = HITS[4], RUN = 0.87;
   return {
     group: F.group, labels, banner: null, phase: 0.76,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
     focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
-    cam: (u) => (u < CUT ? { pos: W(1.9 - 0.8 * u, 3.3 - 0.8 * u, -0.7), look: W(-0.1, 1.0 - 0.5 * ease(span(u, 0.15, 0.3)), -9 + 4.2 * ease(span(u, 0.15, 0.3))), fov: 48 }
+    cam: (u) => (u < CUT ? { pos: W(3.6 - 0.8 * u, 2.9 - 0.8 * u, -0.7), look: W(-0.1, 1.0 - 0.5 * ease(span(u, 0.15, 0.3)), -9 + 4.2 * ease(span(u, 0.15, 0.3))), fov: 48 }
       : u < OUT ? { pos: W(0.7 - 0.8 * (u - CUT), 1.75, 6.9 - 1.6 * (u - CUT)), look: W(0, 1.35, 0.5), fov: 46 }
-        : { pos: W(3.3, 4.7, -0.6), look: W(-0.2, 0.5, -5.2 - 2.5 * ease(span(u, RUN, 1))), fov: 50 }),
+        : { pos: W(6.6 - 2.1 * ease(span(u, 0.8, 1)), 2.0 + 1.4 * ease(span(u, 0.8, 1)), -4.9 + 3.2 * ease(span(u, 0.8, 1))), look: W(0, 1.05 - 0.4 * ease(span(u, 0.8, 1)), -2.35 - 3.75 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= CUT && u < OUT;
-      labels.length = 0; outside.intensity = inn ? 0 : 16; inside.intensity = inn ? 15 : 0;
+      labels.length = 0; outside.intensity = inn ? 0 : 16; inside.intensity = inn ? 30 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 4.5); // (seconds since the last blow)
-      gate.set(0.015 * kick, kick, t);
+      gate.set(0.05 * kick, kick, t);
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h, h + 0.05)))));
-      const tip = u < HITS[0] ? -13 + 12.6 * span(u, -0.06, HITS[0]) : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : -0.4 - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.38) ** 2);
+      const tip = u < HITS[0] ? -13 + 12.6 * span(u, -0.06, HITS[0]) : snap ? -0.4 - 0.5 * Math.min(1, since * 3) : -0.4 - 1.5 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
-      front.position.set(0, gy + h - (h - R) * fall, tip); front.rotation.set(snap ? 0.12 * Math.sin(Math.min(1, broken * 2) * Math.PI) : 0, 0.25 * fall, 0); back.position.set(0, gy + h - (h - R) * fall, tip - 0.35 * fall); back.rotation.set(0, -0.16 * fall, 0);
+      // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
+      const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
+      lay(front, -1.25, V(0.1 * fall, gy + outer, tip), V(-0.28 * fall, gy + mid, tip - 2.5 + part)); lay(back, -3.75, V(0.32 * fall, gy + mid, tip - 2.5 - part), V(-0.05 * fall, gy + outer, tip - 5));
+      front.userData.jag.visible = back.userData.jag.visible = snap;
       crew.forEach(({ P, sx, z }, i) => {
-        const go = Math.max(0, (u - RUN) * D - 0.16 * rand01(sn, 'cr', i)), zz = tip + z - 4.8 * go, x = sx * (0.52 + 0.35 * fall) + sx * 0.25 * go; at(P, x, zz, go > 0 ? Math.PI : snap && fall === 1 ? -sx * 0.9 : 0);
+        const go = Math.max(0, (u - RUN) * D - 0.16 * rand01(sn, 'cr', i)), zz = tip + z - 4.8 * go, x = sx * (0.52 + 0.75 * leap) + sx * 0.2 * go; at(P, x, zz, go > 0 ? Math.PI : snap ? -sx * 0.9 * leap : 0); if (snap && broken < 0.4) P.root.position.y += 0.22 * Math.sin(Math.PI * broken / 0.4); // (they jump clear of it)
         stride(P, run ? t * 12 + i : go > 0 ? go * 12 + i : t * 5, run ? 0.75 : go > 0 ? 0.9 : snap ? 0 : 0.25); P.body.rotation.x = run ? 0.16 : go > 0 ? 0.22 : 0.08;
-        if (fall < 1) for (const [k, q] of [['r', 0.14], ['l', -0.14]]) reach(P, k, V(-sx * (0.52 - R) + q * 0.4, 0.98 + (h - 0.98) - 0.08, 0.3 + q)); // (hands under the trunk)
+        if (!snap) for (const [k, q] of [['r', 0.14], ['l', -0.14]]) reach(P, k, V(-sx * (0.52 - R) + q * 0.4, 0.98 + (h - 0.98) - 0.08, 0.3 + q)); // (hands under the trunk)
         else if (go > 0) { P.r.g.rotation.set(-2.7 + 0.35 * Math.sin(t * 17 + i), 0, -0.35); P.l.g.rotation.set(-2.7 - 0.35 * Math.sin(t * 17 + i), 0, 0.35); P.r.elbow?.rotation.set(0, 0, 0); P.l.elbow?.rotation.set(0, 0, 0); }
-        else for (const [k, q] of [['r', 1], ['l', -1]]) reach(P, k, V(q * 0.26, 1.62, 0.16)); // (hands to their heads: broken!)
+        else { const w = ease(span(broken, 0.45, 0.75)); for (const [k, q] of [['r', 1], ['l', -1]]) reach(P, k, V(q * lerp(0.62, 0.24, w), lerp(1.75, 1.5, w), lerp(0.3, 0.24, w))); } // (arms flung out, then hands to their faces: broken!)
       });
       army.forEach(({ P, x, z }, i) => { const go = Math.max(0, (u - RUN - 0.03) * D - 0.3 * rand01(sn, 'go', i)); at(P, x, z - 4.6 * go, go > 0 ? Math.PI : 0); stride(P, go > 0 ? go * 11 + i : 0, go > 0 ? 0.8 : 0); P.r.g.rotation.set(go > 0 ? -0.8 : -0.9 - 0.55 * Math.max(0, Math.sin(t * 7)), 0, 0); });
       // the guards: thrown a step forward by each blow, and back against the doors, heels in the ground
@@ -153,11 +167,11 @@ export function buildSiege(args) {
         const s = i - (guards.length - 1) / 2, j = jolt * (1 - 0.25 * (i % 2)); P.root.visible = inn; at(P, s * 0.67, 0.62 + 0.42 * j + 0.05 * (i % 2), 0);
         P.root.position.y += 0.1 * Math.max(0, Math.sin(Math.min(Math.PI, since * 14))); stride(P, t * 5 + i * 2, 0.16 * (1 - j)); legPose(P, 0, -0.5 + 0.35 * j + 0.1 * Math.sin(t * 6 + i), 0.12); legPose(P, 1, -0.34 + 0.35 * j - 0.1 * Math.sin(t * 6 + i), 0.12);
         P.body.rotation.x = -0.2 + 0.52 * j; P.body.rotation.z = 0.05 * Math.sin(t * 5 + i * 2);
-        P.r.g.rotation.set(0.45 - 1.9 * j, 0, 0.55 + 0.3 * j); P.l.g.rotation.set(0.45 - 1.9 * j, 0, -0.55 - 0.3 * j);
+        nod(P, -0.38 * j); P.r.g.rotation.set(0.45 - 1.9 * j, 0, 0.55 + 0.3 * j); P.l.g.rotation.set(0.45 - 1.9 * j, 0, -0.55 - 0.3 * j);
       });
       // dust and splinters off the doors at each blow
-      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9; if (!m.visible) return; m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.9 + 0.6 * rand01(sn, 'dy', i) + 0.6 * q - 5 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); });
-      if (inn) labels.push(...guards.map((g) => { g.tag.sub = since < 0.45 ? 'Boom!' : 'Pushing back'; return g.tag; }));
+      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9; if (!m.visible) return; m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.9 + 0.6 * rand01(sn, 'dy', i) + 0.6 * q - 5 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });
+      if (inn) labels.push(...guards.map((g, i) => { g.tag.sub = 'Holding the gate'; g.tag.h = i % 2 ? 2.55 : 2.14; return g.tag; }));
       follow(labels);
     },
   };

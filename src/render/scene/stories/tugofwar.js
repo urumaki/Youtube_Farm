@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { cylGeo, boxGeo } from '../kit.js';
 import { person, stride, legPose, stage, castTag, ease, clamp01, castPerson } from './common.js';
+import { reach } from './masterpiece.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d'];
 const WIN = 0.66; // the share of the shot when one side gives way
@@ -19,7 +20,7 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
   mud.position.set(C.x, 0.09, C.z); // above the square's paving
   mud.receiveShadow = true;
   group.add(mud);
-  const rope = new THREE.Mesh(cylGeo(0.035, 0.035, 9, 8).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b89a64', roughness: 0.9 }));
+  const rope = new THREE.Mesh(cylGeo(0.045, 0.045, 9.4, 8).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b89a64', roughness: 0.9 }));
   rope.castShadow = true;
   group.add(rope);
   const rag = new THREE.Mesh(boxGeo(0.08, 0.3, 0.12), M.clothRed);
@@ -47,8 +48,9 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
     focus: st.toWorld(C.x, 1.0, C.z),
     cam(u) {
       // three-quarters on, so the line of pullers runs across the narrow frame on a slant
-      const a = -Math.PI / 2 - 0.62 + 0.18 * u, r = 6.2 - 0.5 * ease(u);
-      return { pos: st.toWorld(C.x + Math.cos(a) * r, 3.3, C.z + Math.sin(a) * r), look: st.toWorld(C.x, 0.9, C.z + 0.6) };
+      // (the critic, 2026-12-24: only the front two were in the picture; now from the winners' end, the losers come at us into the mud)
+      const k = ease(u), w = guardsWin ? -1 : 1, a = -Math.PI / 2 + w * (0.86 - 0.2 * k), r = 7.6 - 1.3 * k;
+      return { pos: st.toWorld(C.x + Math.cos(a) * r, 3.0 - 0.4 * k, C.z + Math.sin(a) * r), look: st.toWorld(C.x + w * (0.3 - 0.2 * k), 0.75, C.z), fov: 48 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -57,8 +59,10 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
       // the rope's shift along x: a sway, then the losers dragged 1.4 m toward the winners
       const win = guardsWin ? -1 : 1;
       const shift = 0.25 * Math.sin((t - t0) * 2.3) * (1 - over) + win * 1.4 * over;
-      rope.position.set(C.x + shift, 1.02, C.z);
-      rag.position.set(C.x + shift, 0.9, C.z);
+      const jolt = 0.05 * Math.sin((t - t0) * 9) * (1 - over);
+      rope.position.set(C.x + shift + jolt, 0.98 - 0.86 * ease(clamp01((over - 0.55) / 0.45)), C.z); // (dropped in the end)
+      rag.position.set(C.x + shift + jolt, rope.position.y - 0.12, C.z);
+      const hands = (P, x, z, s, dx) => { P.root.updateWorldMatrix(true, true); for (const [side, o] of [['r', 0], ['l', 0.26]]) reach(P, side, P.root.worldToLocal(group.localToWorld(new THREE.Vector3(x - s * (dx - o), 0.98, C.z)))); };
       for (const { P, s, d, k } of team) {
         const losing = s !== win, fallen = losing && k < 2 && over > 0.5;
         const x = C.x + shift + s * d;
@@ -78,8 +82,11 @@ export function buildTugOfWar({ story, M, buildings, seed }) {
           P.root.position.y = 0.1 * Math.abs(Math.sin(t * 9 + k));
         } else {
           // leaning back on the rope, digging the heels in; the losers stumble forward as they go
-          P.body.rotation.x = losing && over > 0 ? 0.25 : -0.42 + 0.06 * Math.sin(t * 4.6 + k);
-          stride(P, (t - t0) * (losing && over > 0 ? 10 : 2.3) + k, losing && over > 0 ? 0.5 : 0.18, { arms: false });
+          const drag = losing && over > 0, heave = Math.sin((t - t0) * 4.6 - k * 0.5);
+          P.body.rotation.x = drag ? 0.3 : -0.4 - 0.12 * heave;
+          if (drag) stride(P, (t - t0) * 12 + k, 0.6, { arms: false });
+          else { P.root.position.y = -0.1; [0, 1].forEach((j) => legPose(P, j, -0.5 - 0.16 * (j ? heave : -heave), j ? 0.55 + 0.2 * heave : 0.15)); } // the heels dug in, one knee working
+          hands(P, x, 0, s, drag ? 0.62 : 0.52);
         }
       }
       crowd.forEach((P, i) => {

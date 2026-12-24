@@ -143,7 +143,7 @@ export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt, l
   const cam = (u, guest) => {
     const k = ease(u);
     const pos = toWorld(THREE.MathUtils.lerp(1.35, 0.85, k), THREE.MathUtils.lerp(1.55, 1.4, k), THREE.MathUtils.lerp(Z1 - 0.3, Z1 - 0.75, k));
-    const lx = guest ? THREE.MathUtils.lerp(0.9, -0.3, ease((u - 0.18) / 0.22)) : 0.9;
+    const lx = guest ? THREE.MathUtils.lerp(0.9, -0.3, ease((u - 0.18) / 0.22)) : variant === 'knead' ? 0.3 : 0.9;
     return { pos, look: toWorld(lx, 1.15, guest ? 0.2 : 0), fov: FOV };
   };
   return {

@@ -30,8 +30,9 @@ export function buildQueue(kind, { M, seed, id }) {
   for (let i = 0; i < n; i++) {
     const r = (k) => rand01(seed, 'queue', id, i, k);
     const P = rig(M, COLORS[Math.floor(r(0) * COLORS.length)]);
-    const z = kind === 'customer' ? 2.3 : 1.55 + i * 0.85;
-    P.root.position.set(kind === 'customer' ? 0.75 : i % 2 ? 0.14 : -0.1, 0, z);
+    // owner 2026-12-24 (the critic: the customers hid the one who works): to the worker's left hand, the line going off along the counter
+    const z = kind === 'customer' ? 1.95 : kind === 'tax' ? 1.55 + i * 0.3 : 1.6 + i * 0.35, x0 = kind === 'customer' ? 0.95 : kind === 'tax' ? 0.25 + i * 0.62 : 0.55 + i * 0.62;
+    P.root.position.set(x0, 0, z);
     P.root.rotation.y = Math.atan2(-P.root.position.x, -z) + (r(1) - 0.5) * 0.3; // facing the worker
     group.add(P.root);
     const p = { P, i, z, off: r(2) * 6, ail: kind === 'sick' ? SICK[i] : null };
@@ -79,7 +80,7 @@ export function buildQueue(kind, { M, seed, id }) {
     group,
     people,
     counterSack,
-    mid: new THREE.Vector3(0, 1.1, kind === 'customer' ? 1.2 : 1.7),
+    mid: new THREE.Vector3(kind === 'customer' ? 0.35 : 0.6, 1.1, kind === 'customer' ? 0.9 : 0.9),
     update(t) {
       for (const p of people) {
         const { P } = p;
@@ -98,8 +99,8 @@ export function buildQueue(kind, { M, seed, id }) {
             P.r.g.rotation.set(lerp(-0.25, -1.35, reach), 0, 0);
             P.body.rotation.x = 0.12 * reach;
             p.purse.visible = u < 0.3;
-            P.root.position.set(p.base.x + 2.6 * leave, 0, p.base.z + 0.4 * leave);
-            P.root.rotation.y = lerp(Math.atan2(-p.base.x, -p.base.z), Math.PI / 2, ease((u - 0.45) / 0.1));
+            P.root.position.set(p.base.x - 2.6 * leave, 0, p.base.z + 0.5 * Math.sin(Math.PI * leave));
+            P.root.rotation.y = lerp(Math.atan2(-p.base.x, -p.base.z), -Math.PI / 2, ease((u - 0.45) / 0.1));
             P.root.visible = leave < 0.98;
           } else {
             P.r.g.rotation.set(-0.45 - 0.1 * Math.sin(t * 0.7 + p.off), 0, -0.1); // weighing the sack in the hand

@@ -63,13 +63,14 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt })
   room.add(b.build(mats));
 
   const lights = [
-    { l: new THREE.PointLight('#dfe6ee', 0, 9, 1.4), p: [X1 - 1.0, 1.9, Z0 + 2.4], i: 9 }, // daylight from the window
+    { l: new THREE.PointLight('#dfe6ee', 0, 9, 1.4), p: [X1 - 1.0, 1.9, Z0 + 2.4], i: 11 }, // daylight from the window
     { l: new THREE.PointLight('#ffd7a0', 0, 8, 1.6), p: [0.3, CEIL - 0.5, Z1 - 1.2], i: 5 },
+    { l: new THREE.PointLight('#ffe0b4', 0, 5, 1.5), p: [0.2, 1.7, Z0 + 2.3], i: 5 }, // a lamp by the hearth: black on black was not seen
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
   // the sweep, side on in the fireplace, pushing the brush up the flue
-  const ws = buildWorkScene({ job: 'chimneysweep', variant, anchor: toWorld(0, 0, Z0 + 0.45), face: yaw + Math.PI / 2, M, seed, id });
+  const ws = buildWorkScene({ job: 'chimneysweep', color: '#3a3f4b', variant, anchor: toWorld(0, 0, Z0 + 0.45), face: yaw + Math.PI / 2, M, seed, id });
   room.attach(ws.group);
   const cam = (u) => {
     const k = ease(u);

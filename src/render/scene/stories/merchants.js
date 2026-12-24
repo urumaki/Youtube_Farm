@@ -59,7 +59,7 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
     const W = castPerson(M, JOBS[c.job]?.color || '#7a6a55', c);
     group.add(W.root);
     const side = i % 2 ? 1 : -1;
-    const ang = place(W.root, s0 + 4 + i * 2.6, side * 4.6);
+    const ang = place(W.root, s0 + 5 + i * 2.6, side * 2.9);
     W.root.rotation.y = -ang - Math.PI / 2 - side * Math.PI / 2; // facing the road
     const tag = castTag(c);
     tag.pos.copy(P).setY(P.y + 2.2);
@@ -73,15 +73,13 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
     banner: leave ? 'The merchants move on' : 'Merchants pass through!',
     setWindow(t0, t1) { T0 = t0; T1 = t1; },
     cam(u) {
+      // on the road ahead of the column, looking back along it at the wagons; never beside it, where the houses stand now
+      // (the critic, 2026-12-24: the camera was inside a wall)
       const s = headS(T0 + u * (T1 - T0), T0);
-      const ang = place(null, s + 2 * back, 0);
-      const head = P.clone();
-      // ahead of the column and to one side, looking back down the road at the wagons
-      const dir = ang + (leave ? 0 : Math.PI), a = dir + 0.7 - 0.3 * u;
-      return {
-        pos: new THREE.Vector3(head.x + Math.cos(a) * 11, head.y + 4.2, head.z + Math.sin(a) * 11),
-        look: head.clone().add(new THREE.Vector3(-Math.cos(dir) * 6, 1, -Math.sin(dir) * 6)),
-      };
+      place(null, s - back * (6.5 - 1.2 * u), 1.7 - 0.9 * u);
+      const pos = P.clone().add(new THREE.Vector3(0, 2.7, 0));
+      place(null, s + 3.5 * back, 0.3);
+      return { pos, look: P.clone().add(new THREE.Vector3(0, 1.0, 0)), fov: 46 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.5 && t <= t1 + 0.5;

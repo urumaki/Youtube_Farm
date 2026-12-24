@@ -47,15 +47,16 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
   // flames on the front slope of the roof and in two windows; the roof surface is found by casting a ray
   // down onto the town's houses (roof shapes vary)
   houses.group.updateMatrixWorld(true);
-  const ray = new THREE.Raycaster();
+  const ray = new THREE.Raycaster(), top = wallH + roofH + 1.6;
   const roofAt = (x, z) => {
     ray.set(st.toWorld(x, 40, z), new THREE.Vector3(0, -1, 0));
-    const hit = ray.intersectObjects([houses.group, ...roofs], true)[0];
+    const hit = ray.intersectObjects([houses.group, ...roofs], true).find((h) => h.point.y - st.sh.base < top); // (nothing that floats over the house)
     return hit ? hit.point.y - st.sh.base - 0.25 : wallH + roofH * (1 - Math.abs(z) / (D / 2));
   };
   const roofY = roofAt(0, 0);
   const spots = [[-W * 0.25, roofAt(-W * 0.25, -D * 0.15), -D * 0.15, 2.0], [W * 0.12, roofAt(W * 0.12, -D * 0.05), -D * 0.05, 2.4], [W * 0.33, roofAt(W * 0.33, -D * 0.25), -D * 0.25, 1.7],
-    [-W * 0.25, 1.5, -D / 2 - 0.05, 0.6], [W * 0.22, 1.5, -D / 2 - 0.05, 0.55]];
+    [-W * 0.25, 1.5, -D / 2 - 0.05, 0.6], [W * 0.22, 1.5, -D / 2 - 0.05, 0.55],
+    [-W * 0.3, wallH - 1.3, -D / 2 - 0.5, 0.95], [W * 0.02, wallH - 1.2, -D / 2 - 0.5, 1.15], [W * 0.32, wallH - 1.35, -D / 2 - 0.5, 0.85], [-W * 0.12, wallH + 0.1, -D / 2 - 0.45, 1.3], [W * 0.22, wallH + 0.15, -D / 2 - 0.45, 1.2]];
   const flames = [];
   spots.forEach(([x, y, z, s], i) => {
     for (const [c, r, h] of [['#ff6a1a', 0.55, 1.6], ['#ffb347', 0.38, 1.15], ['#ffe08a', 0.2, 0.75]]) {
@@ -67,7 +68,7 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
     }
   });
   const glow = new THREE.PointLight('#ff7a2a', 90, 26, 2);
-  glow.position.set(0, roofY, -D / 2 - 1.5);
+  glow.position.set(0, wallH * 0.75, -D / 2 - 2.2);
   group.add(glow);
   // smoke over the roof, dark while it burns and pale when the fire is out
   const smoke = particles(140, '#3a3633', 1.5, 0.4);
@@ -89,7 +90,7 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
     const n = c || passerOf(i);
     const P = castPerson(M, n ? JOBS[n.job]?.color || '#7a6a55' : NEIGHBOURS[i], n);
     // the heroes throw the water, at the house end of the line
-    const x = c ? -W * 0.15 + i * 1.1 : x0 - (5 - i) * 1.0;
+    const x = c ? -W * 0.15 + i * 1.6 : x0 - (5 - i) * 1.0;
     P.root.position.set(x, 0, c ? lineZ + 0.9 : lineZ);
     P.root.rotation.y = c ? 0 : Math.PI / 2; // throwers face the house (+z), the chain faces along the street
     group.add(P.root);
@@ -97,7 +98,7 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
   });
   const throwers = chain.filter((m) => m.c);
   if (!throwers.length) { // no named villagers: the first two neighbours throw
-    chain.slice(0, 2).forEach((m, i) => { m.x = -W * 0.15 + i * 1.1; m.P.root.position.set(m.x, 0, lineZ + 0.9); m.P.root.rotation.y = 0; throwers.push(m); });
+    chain.slice(0, 2).forEach((m, i) => { m.x = -W * 0.15 + i * 1.6; m.P.root.position.set(m.x, 0, lineZ + 0.9); m.P.root.rotation.y = 0; throwers.push(m); });
   }
   const passers = chain.filter((m) => !throwers.includes(m));
   for (const m of [...throwers, ...passers]) m.P.r.hand.add(toolGeo('bucket', M));
@@ -113,7 +114,8 @@ export function buildFire({ story, M, houses, seed, roofs = [] }) {
     labels,
     banner: story.raging ? null : 'Fire!',
     focus: st.toWorld(0, wallH, 0),
-    cam: (u) => streetCam(st, u),
+    // from the street, near the ones who throw: the chain behind them, the burning front above (2026-12-24: from the roofs no flame was seen)
+    cam: (u) => (story.raging ? streetCam(st, u) : { pos: st.toWorld(-W * 0.15 - 4.6 + 0.8 * u, 1.9 + 0.3 * u, -D / 2 - 4.5), look: st.toWorld(W * 0.12, wallH * 0.62, -D / 2 - 0.9), fov: 58 }),
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
       glow.visible = group.visible;
