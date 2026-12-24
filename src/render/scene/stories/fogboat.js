@@ -34,6 +34,12 @@ export function buildFogBoat({ story, w, M, buildings }) {
   const boat = new THREE.Group();
   boat.add(rowboat(M));
   group.add(boat);
+  // a lantern on a pole at the bow: the light one sees before the boat (the critic, 2026-12-24: the boat was not seen)
+  const lamp = new THREE.PointLight('#ffb765', 16, 12, 1.6); lamp.position.set(0, 2.2, 1.2);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.75, 18, 14), new THREE.MeshBasicMaterial({ color: '#ffb052', transparent: true, opacity: 0.38, depthWrite: false, fog: false }));
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffdf9a', fog: false }));
+  for (const m of [halo, glass]) { m.position.copy(lamp.position); boat.add(m); }
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.1, 6), M.woodDark); mast.position.set(0, 1.15, 1.32); boat.add(mast, lamp);
   const fisher = story.fisher || story.cast[0];
   const R = rig(M, JOBS[fisher?.job]?.color || JOBS.fisherman.color, { seated: true });
   R.root.position.set(0, -0.04, -0.3);
@@ -59,30 +65,32 @@ export function buildFogBoat({ story, w, M, buildings }) {
     return { P, flame, i };
   });
   // the path: from 38 m up the river, swinging in to lie alongside the end of the pier
-  const from = at(5, 38, WATER_LEVEL), to = at(1.6, 1.2, WATER_LEVEL);
+  const from = at(4.5, 19, WATER_LEVEL), to = at(1.6, 1.2, WATER_LEVEL);
   const path = (k) => from.clone().lerp(to, k).addScaledVector(out, 2.2 * Math.sin(Math.PI * k));
   return {
     group,
     labels,
-    fog: 0.042,
+    fog: 0.034,
     banner: 'Lost in the fog!',
     focus: at(2, 4, deckY + 1.2),
     cam(u) {
       // over the water beside the pier, behind the villagers, looking up the river the way they look: the boat comes out of
       // the fog straight toward them, over their heads in the frame, and the camera settles on the meeting
       const k = ease(clamp01(u / HOME));
-      const look = at(0.2, 14, deckY + 0.6).lerp(at(0, 1.2, deckY + 0.8), k);
-      return { pos: at(-0.6, -13 + 2 * k, deckY + 3.6 - 0.6 * k), look };
+      const look = at(1.1, 10, deckY + 0.3).lerp(at(0.9, 1.2, deckY + 0.5), k);
+      return { pos: at(0.4, -8.6 + 1.2 * k, deckY + 3.0 - 0.5 * k), look, fov: 54 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       fire.update(t, group.visible);
+      lamp.visible = group.visible;
       if (!group.visible) return;
       const u = clamp01((t - t0) / (t1 - t0));
       const k = ease(clamp01(u / HOME)), home = u >= HOME;
       const p = path(k), q = path(Math.min(1, k + 0.01)), p0 = path(Math.max(0, k - 0.01));
       boat.position.copy(p).setY(WATER_LEVEL + 0.04 * Math.sin(t * 1.7));
       boat.rotation.set(0.02 * Math.sin(t * 1.1), Math.atan2(q.x - p0.x, q.z - p0.z), 0.04 * Math.sin(t * 1.3));
+      lamp.intensity = 16 * (1 + 0.12 * Math.sin(t * 11)); halo.scale.setScalar(1 + 0.12 * Math.sin(t * 7));
       // rowing: both arms pull, the body leans back; shipped oars and a wave once home
       const s = Math.sin((t - t0) * 4.2);
       if (!home) { R.r.g.rotation.set(-1.2 + 0.5 * s, 0, -0.3); R.l.g.rotation.set(-1.2 + 0.5 * s, 0, 0.3); R.body.rotation.x = -0.15 * s; } else { R.r.g.rotation.set(-2.7 + 0.3 * Math.sin(t * 7), 0, -0.4); R.l.g.rotation.set(-0.4, 0, 0.2); R.body.rotation.x = 0; }

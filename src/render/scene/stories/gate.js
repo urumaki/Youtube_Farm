@@ -35,21 +35,21 @@ export function buildSleepyGuard(args) {
   const { F, at, follow, on, W } = setUp(args);
   const gC = story.guard || { name: null, job: 'guard' };
   const sC = story.sergeant || { name: null, job: 'guard' };
-  const G = castPerson(M, JOBS.guard.color, gC), S = castPerson(M, JOBS.guard.color, sC);
+  const G = castPerson(M, JOBS.guard.color, gC), S = person(M, JOBS.guard.color); // (no worn spear: his hands have the bucket)
   F.group.add(G.root, S.root);
   const spear = toolGeo('spear', M); spear.position.set(1.93, F.ground(1.93, 0.5) + 0.95, 0.45); spear.rotation.set(-0.12, 0, -0.1); F.group.add(spear); // (left against the crate)
   const bucket = toolGeo('bucket', M); S.r.hand.add(bucket);
   // a torch on a post by the gate
-  const post = new THREE.Mesh(cylGeo(0.05, 0.05, 2.2, 6).translate(0, 1.1, 0), M.woodDark); post.position.set(1.5, F.ground(1.5, 0.7), 0.7); F.group.add(post);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.38, 8).translate(0, 0.19, 0), flameMaterial('#ffb347')); flame.position.set(1.5, F.ground(1.5, 0.7) + 2.2, 0.7); F.group.add(flame);
-  const light = new THREE.PointLight('#ffb066', 0, 14, 1.5); light.position.set(1.7, F.ground(1.5, 0.7) + 2.5, 1.6); F.group.add(light);
+  const post = new THREE.Mesh(cylGeo(0.05, 0.05, 2.2, 6).translate(0, 1.1, 0), M.woodDark); post.position.set(1.8, F.ground(1.8, -0.4), -0.4); F.group.add(post);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.38, 8).translate(0, 0.19, 0), flameMaterial('#ffb347')); flame.position.set(1.8, F.ground(1.8, -0.4) + 2.2, -0.4); F.group.add(flame);
+  const light = new THREE.PointLight('#ffb066', 0, 14, 1.5); light.position.set(1.2, F.ground(1.5, 0.7) + 2.7, 3.0); F.group.add(light);
   // the crate he slides down against
-  const crate = new THREE.Mesh(boxGeo(0.95, 0.95, 0.6), M.wood); crate.position.set(2.5, F.ground(2.5, 0.42) + 0.47, 0.42); crate.castShadow = true; F.group.add(crate);
+  const crate = new THREE.Mesh(boxGeo(0.95, 0.95, 0.6), M.wood); crate.position.set(2.86, F.ground(2.5, 0.42) + 0.47, 0.44); crate.rotation.y = -0.65; crate.castShadow = true; F.group.add(crate);
   // the water: a thick stream out of the bucket, the splash on the helmet, a puddle; drops off him afterwards
-  const blue = new THREE.MeshStandardMaterial({ color: '#9fd0ea', roughness: 0.1, emissive: '#3a6f8f', emissiveIntensity: 0.55, transparent: true, opacity: 0.85 });
+  const blue = new THREE.MeshStandardMaterial({ color: '#9fd0ea', roughness: 0.1, emissive: '#3a6f8f', emissiveIntensity: 0.55, transparent: true, opacity: 0.6 });
   const wetGround = new THREE.MeshStandardMaterial({ color: '#33444c', roughness: 0.08, transparent: true, opacity: 0.55, depthWrite: false });
   const stream = new THREE.Mesh(cylGeo(0.05, 0.15, 1, 12).translate(0, 0.5, 0), blue), crown = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 22).rotateX(Math.PI / 2), blue), puddle = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 6.2832, r = 0.72 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5); return new THREE.Vector2(r * 1.25 * Math.cos(a), r * 0.8 * Math.sin(a)); }))).rotateX(-Math.PI / 2), wetGround); F.group.add(stream, crown, puddle);
-  const NW = 110, drops = Array.from({ length: NW }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + 0.03 * rand01(5, 'sg', i), 8, 6), blue); F.group.add(m); return m; });
+  const NW = 110, drops = Array.from({ length: NW }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.014 + 0.018 * rand01(5, 'sg', i), 8, 6).scale(1, 2.4, 1), blue); F.group.add(m); return m; });
   // the snores
   const ivory = new THREE.MeshBasicMaterial({ color: '#a89c78', transparent: true }), zs = Array.from({ length: 3 }, () => { const g = new THREE.Group(), m = ivory.clone(), bar = (x, y, w, r) => { const b = new THREE.Mesh(boxGeo(w, 0.07, 0.04), m); b.position.set(x, y, 0); b.rotation.z = r; g.add(b); }; bar(0, 0.17, 0.36, 0); bar(0, -0.17, 0.36, 0); bar(0, 0, 0.44, 0.82); g.userData.m = m; F.group.add(g); return g; });
   const gTag = { ...castTag(gC, 'On watch'), P: G }, sTag = { ...castTag(sC, 'Sergeant'), P: S };
@@ -65,17 +65,19 @@ export function buildSleepyGuard(args) {
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
       flicker(flame, t, 1);
-      light.intensity = 9 * (1 + 0.1 * Math.sin(t * 13));
+      light.intensity = 15 * (1 + 0.1 * Math.sin(t * 13));
       // the guard: asleep from the first frame, the head going down and up with each snore; up with a leap at the water, then shivers
       const T = t - t0, D = t1 - t0, sit = 1 - ease(span(u, JUMP, JUMP + 0.04)), since = (u - JUMP) * D, wet = u > JUMP;
-      at(G, 2.5, 1.0, 0);
+      at(G, 2.5 - 0.1 * (1 - sit), 1.0 + 0.25 * (1 - sit), -0.65 * sit); // (seated side on, his legs seen; up and away from the crate)
       stride(G, 0, 0);
       legPose(G, 0, -1.5 * sit, 0.2 * sit); legPose(G, 1, -1.5 * sit, 0.2 * sit);
       G.root.position.y += -0.62 * sit + (wet ? 0.45 * Math.max(0, Math.sin(Math.min(Math.PI, since * 6))) : 0);
       const breath = Math.sin(T * 2.6), up = wet ? Math.max(0, 1 - Math.max(0, since - 0.9) / 0.4) : 0, cold = wet && since > 1 ? 1 : 0;
-      G.body.rotation.x = wet ? -0.12 * up : 0.12 + 0.1 * breath; G.body.rotation.z = wet ? 0.05 * Math.sin(t * 34) * cold : 0.1 + 0.05 * breath;
+      // he sinks forward until he nearly falls over, catches himself with a start, and sinks again
+      const nod = (T % 2.3) / 2.3, sink = nod < 0.8 ? ease(nod / 0.8) : 1 - ease((nod - 0.8) / 0.08);
+      G.body.rotation.x = wet ? -0.12 * up : 0.16 + 0.42 * sink + 0.03 * breath; G.body.rotation.z = wet ? 0.05 * Math.sin(t * 34) * cold : 0.1 + 0.05 * breath;
       G.r.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.35, 0, wet ? 0.5 * up + 0.35 * (1 - up) : -0.1); G.l.g.rotation.set(wet ? -2.75 * up - 0.9 * (1 - up) : -0.3, 0, wet ? -0.5 * up - 0.35 * (1 - up) : 0.15);
-      zs.forEach((z, i) => { const q = (T * 0.42 + i / 3) % 1; z.visible = u < POUR; z.position.set(2.42 - 0.5 * q + 0.09 * Math.sin(q * 9), F.ground(2.5, 1) + 1.15 + 1.25 * q, 1.35); z.scale.setScalar(0.4 + 0.55 * q); z.rotation.z = 0.25 * Math.sin(q * 7 + i); z.userData.m.opacity = Math.min(1, q * 6) * Math.min(1, (1 - q) * 3); });
+      zs.forEach((z, i) => { const q = (T * 0.42 + i / 3) % 1; z.visible = u < POUR; z.position.set(2.2 - 0.35 * q + 0.09 * Math.sin(q * 9), F.ground(2.5, 1) + 1.42 + 1.1 * q, 1.35); z.scale.setScalar(0.4 + 0.55 * q); z.rotation.z = 0.25 * Math.sin(q * 7 + i); z.userData.m.opacity = Math.min(1, q * 6) * Math.min(1, (1 - q) * 3); });
       // the sergeant: up from the right on tiptoe, the bucket raised over the helmet and tipped; then down, and a finger in his face
       const come = ease(span(u, COME[0], COME[1])), raise = ease(span(u, COME[1], RAISE)), tip = ease(span(u, POUR - 0.02, POUR + 0.04)), down = ease(span(u, JUMP - 0.01, JUMP + 0.04));
       at(S, 6.4 - 3.02 * come, 3.6 - 2.5 * come, -2.27 + 0.82 * ease(span(u, COME[1] - 0.05, COME[1] + 0.03)));
@@ -83,7 +85,7 @@ export function buildSleepyGuard(args) {
       S.r.g.rotation.set(-0.5 - 1.75 * raise + 1.9 * down, 0, 0); S.l.g.rotation.set(-1.25 * down, 0, 0.22 * Math.sin(t * 11) * down);
       bucket.rotation.x = (0.5 + 1.75 * raise) * (1 - down) + 1.9 * tip * (1 - down);
       // the water
-      const g0 = F.ground(2.5, 1.0), w = (u - POUR) * D, HEAD = V(2.5, g0 + 0.95, 1.08); F.group.updateMatrixWorld(true); const lip = F.group.worldToLocal(bucket.getWorldPosition(V(0, 0, 0)));
+      const g0 = F.ground(2.5, 1.0), w = (u - POUR) * D, HEAD = V(2.5 - 0.6 * 0.3, g0 + 0.92, 1.0 + 0.8 * 0.3); F.group.updateMatrixWorld(true); const lip = F.group.worldToLocal(bucket.getWorldPosition(V(0, 0, 0)));
       const flow = w > 0 && u < JUMP; stream.visible = flow; if (flow) { const f0 = Math.min(1, w / 0.18), to = lip.clone().lerp(HEAD, f0), d = lip.clone().sub(to), l = Math.max(0.05, d.length()); stream.position.copy(to); stream.scale.set(1, l, 1); stream.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
       const land = w - 0.18; crown.visible = false; crown.position.copy(HEAD).add(V(0, 0.05, 0)); crown.scale.set(1 + 0.25 * Math.sin(t * 40), 1, 1 + 0.25 * Math.cos(t * 37));
       puddle.visible = land > 0; puddle.position.set(2.55, g0 + 0.03, 1.35); puddle.scale.setScalar(Math.min(1, 0.2 + Math.max(0, land)));

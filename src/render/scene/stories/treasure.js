@@ -106,6 +106,17 @@ function underground(M, seed) {
   const wallBack = new THREE.Mesh(boxGeo(3.8, 3.4, 0.4), M.rock); // behind the blocks (day 1, before the breach)
   wallBack.position.set(0, 1.7, WALL - 0.6);
   group.add(wallBack);
+  // the cracks that run through the wall as they strike (the critic, 2026-12-24: the wall never cracked)
+  const cracks = [], dark = new THREE.MeshBasicMaterial({ color: '#0b0806' });
+  for (let k = 0; k < 7; k++) {
+    let x = -0.1, y = 1.35, a = k * 0.9 + 0.3;
+    for (let i = 0; i < 5; i++) {
+      const l = 0.2 + 0.16 * rand01(seed, 'crk', k, i), m = new THREE.Mesh(boxGeo(l * 1.08, 0.034 * (1 - i * 0.17), 0.02), dark);
+      a += 1.1 * (rand01(seed, 'crk', k, i, 1) - 0.5);
+      m.position.set(x + (Math.cos(a) * l) / 2, y + (Math.sin(a) * l) / 2, WALL + 0.27); m.rotation.z = a; x += Math.cos(a) * l; y += Math.sin(a) * l;
+      group.add(m); cracks.push({ m, at: (i + 0.8 * rand01(seed, 'crk', k, 9)) / 5.5 });
+    }
+  }
   // the rockfall at the cavern's mouth (day 2 falls, day 3 lies)
   const rocks = [];
   for (let i = 0; i < 22; i++) {
@@ -126,6 +137,10 @@ function underground(M, seed) {
   cb(cylGeo(0.35, 0.35, 1.1, 12, 4, false).rotateZ(Math.PI / 2).scale(1, 0.55, 1).translate(0, 0, 0.35), M.woodDark, lid);
   const coinMat = new THREE.MeshStandardMaterial({ color: '#ffcf40', metalness: 0.9, roughness: 0.25, emissive: '#7a5200', emissiveIntensity: 0.6 });
   for (let i = 0; i < 40; i++) cb(cylGeo(0.05, 0.05, 0.015, 10).translate(-0.45 + rand01(seed, 'tc', i) * 0.9, 0.56 + rand01(seed, 'tc', i, 1) * 0.05, -0.28 + rand01(seed, 'tc', i, 2) * 0.56), coinMat);
+  const cups = [];
+  cb(new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.5, 0.2, 0.3).translate(0, 0.52, 0), coinMat); // heaped up over the rim
+  for (let i = 0; i < 130; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 130), c = cb(cylGeo(0.055, 0.055, 0.016, 12), coinMat); c.position.set(0.48 * r * Math.cos(a), 0.54 + 0.2 * Math.sqrt(1 - r * r), 0.28 * r * Math.sin(a)); c.rotation.set(0.9 * (rand01(seed, 'th', i) - 0.5), 0, 0.9 * (rand01(seed, 'th', i, 1) - 0.5)); }
+  for (const [x, z, l] of [[-0.25, 0.05, 0.3], [0.22, -0.06, -0.4]]) { const g = cb(new THREE.LatheGeometry([[0.001, 0], [0.08, 0.01], [0.02, 0.04], [0.02, 0.14], [0.09, 0.2], [0.1, 0.32], [0.085, 0.32], [0.07, 0.2], [0.001, 0.17]].map((q) => new THREE.Vector2(...q)), 18), coinMat); g.position.set(x, 0.68, z); g.rotation.z = l; cups.push(g); }
   chest.position.copy(CHEST).setY(CHEST.y + 0.3);
   group.add(chest);
   const glow = new THREE.PointLight('#ffc860', 0, 5, 1.5);
@@ -145,7 +160,7 @@ function underground(M, seed) {
   group.add(fill);
   const dust = particles(120, '#b8a98c', 0.09, false);
   group.add(dust);
-  SET = { M, group, blocks, wallBack, rocks, chest, lid, glow, sky, sun, fill, dust };
+  SET = { M, group, blocks, cracks, cups, wallBack, rocks, chest, lid, glow, sky, sun, fill, dust };
   return SET;
 }
 
@@ -207,7 +222,7 @@ export const walkTo = (P, x, z, dx, dz, ph, amp = 0.5) => {
   if (amp) stride(P, ph, amp);
   else for (const l of P.legs) l.rotation.x = 0;
 };
-export const lanternUp = (P, a = -1.2) => P.l.g.rotation.set(a, 0, 0.15);
+export const lanternUp = (P, a = -1.2) => { const L = P.lantern.lantern; if (L.parent !== P.l.hand) { P.l.hand.add(L); L.position.set(0, 0, 0); } P.l.g.rotation.set(a, 0, 0.15); };
 /** The blocks of the breach wall: standing (k 0), falling in (0..1), lying as rubble (1). */
 export function wallAt(S, k) {
   S.wallBack.visible = k <= 0;
@@ -240,19 +255,23 @@ export function dustAt(S, seed, t, x, y, z, k, spread = 2) {
 }
 /** A miner swinging the pick at the wall in front (period 1.3 s). */
 export function dig(P, t, ph = 0) {
-  const p = ((t + ph) % 1.3) / 1.3;
-  const a = p < 0.55 ? lerp(-1.2, -2.6, ease(p / 0.55)) : p < 0.7 ? lerp(-2.6, -1.0, (p - 0.55) / 0.15) : -1.0;
-  P.r.g.rotation.set(a, 0, 0);
-  P.body.rotation.x = 0.15 + 0.15 * clamp01((p - 0.55) / 0.15);
-  for (const l of P.legs) l.rotation.x = 0;
-  P.l.g.rotation.set(-0.5, 0, 0.2);
+  const p = ((t + ph) % 1.3) / 1.3, L = P.lantern?.lantern;
+  if (L && L.parent !== P.root) { P.root.add(L); L.position.set(0.55, 0.24, 0.15); } // the lantern on the ground: both hands on the pick
+  const a = p < 0.5 ? lerp(-0.9, -2.8, ease(p / 0.5)) : p < 0.62 ? lerp(-2.8, -0.9, ((p - 0.5) / 0.12) ** 2) : -0.9;
+  P.r.g.rotation.set(a, 0, -0.28); P.l.g.rotation.set(a, 0, 0.28);
+  P.body.rotation.x = 0.05 + 0.25 * (p < 0.5 ? 0 : clamp01((p - 0.5) / 0.12) * (1 - 0.6 * clamp01((p - 0.7) / 0.3)));
+  P.legs[0].rotation.x = -0.3; P.legs[1].rotation.x = 0.3;
 }
 /** Each shot's setting of the set: the wall, the rockfall, the chest, daylight. */
 export function setState(S, step, shot, u) {
   const breached = step !== 'breach' || ['passage', 'draught'].includes(shot);
+  const crack = step !== 'breach' ? 0 : shot === 'dig' ? 0.1 + 0.3 * u : shot === 'hollow' ? 0.4 + 0.45 * span(u, 0, 0.55) : shot === 'fall' && u < 0.27 ? 1 : 0;
+  for (const c of S.cracks) c.m.visible = c.at < crack;
+  S.chest.rotation.y = step === 'gold' && shot === 'chest' ? Math.PI : 0; // (its open side to the camera)
   wallAt(S, step === 'breach' && shot === 'fall' ? ease(span(u, 0.25, 0.75)) : breached ? 1 : 0);
   rockfallAt(S, step === 'gold' ? 1 : step === 'tunnel' && shot === 'rumble' ? span(u, 0.35, 0.8) : step === 'tunnel' && shot === 'trapped' ? 1 : 0);
   S.lid.rotation.x = step === 'gold' && shot === 'chest' ? -1.9 * ease(span(u, 0.45, 0.7)) : 0;
+  for (const g of S.cups) g.visible = S.lid.rotation.x < -0.5; // (under the lid they stood through it)
   S.glow.intensity = step === 'gold' && shot === 'chest' ? 5 * span(u, 0.5, 0.75) : 0;
   const day = step === 'gold' && shot === 'daylight' ? span(u, 0.35, 0.6) : 0;
   S.sky.visible = day > 0;
@@ -287,25 +306,25 @@ export function shot(args, def) {
 const D1 = {
   dig: {
     banner: 'Deep in the Mine', focus: [0, 1.4, WALL + 2], low: true,
-    // from the rock face itself, high, looking back at the miners' faces as the picks come down toward the camera, the
-    // lanterns behind them down the gallery
-    cam: (u) => [[1.45, 3.05, WALL + 0.35 + 0.15 * u], [-0.5, 0.7, WALL + 2.8], 76],
+    // from the side: three picks one after another on the wall, the cracks running through it
+    cam: (u) => [[1.5, 1.85, WALL + 4.1 - 0.5 * u], [-0.3, 1.25, WALL + 0.6], 62],
     play(B, t) {
       B.crew.forEach((P, i) => {
-        if (i < 3) { walkTo(P, [-1.3, -0.45, 0.45][i], WALL + [1.0, 2.0, 1.1][i], 0, -1, 0, 0); P.root.rotation.y = Math.PI - [0.3, 0.45, 0.6][i]; dig(P, t, i * 0.4); }
-        else { walkTo(P, -1.0 + (i - 3) * 2.0, WALL + 4.2 + (i - 3) * 0.6, 0, -1, 0, 0); lanternUp(P, -0.9); }
+        if (i < 3) { walkTo(P, [-1.25, -0.25, 0.75][i], WALL + 1.35, 0, -1, 0, 0); dig(P, t, 0.35 + i * 0.43); }
+        else { walkTo(P, -1.35 + (i - 3) * 0.2, WALL + 2.9 + (i - 3) * 1.6, 0.2, -1, 0, 0); lanternUp(P, -0.9); }
       });
+      dustAt(B.S, 5, t, 0, -0.6, WALL + 0.5, 0.3, 1.2);
     },
   },
   hollow: {
     banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) > 0.35 ? 'That rock sounds... hollow' : null), focus: [0, 1.4, WALL], low: true,
     // close, from the side: the pick striking, then the miner turning to the others
-    cam: (u) => [[1.6, 1.5, WALL + 0.9 - 0.2 * u], [-0.9, 1.3, WALL + 0.5]],
+    cam: (u) => [[1.5, 1.65, WALL + 2.6 - 0.3 * u], [-0.45, 1.25, WALL + 0.6]],
     labels: (B) => B.tags.filter((l) => l.P.i === 0 || l.P.i === 1),
     play(B, t, u) {
       B.crew.forEach((P, i) => {
-        if (i === 0) { walkTo(P, -0.5, WALL + 0.8, 0, -1, 0, 0); if (u < 0.55) dig(P, t); else { P.r.g.rotation.set(-1.1, 0, 0); P.body.rotation.x = 0; P.root.rotation.y = Math.PI - 1.2; } }
-        else if (i === 1) { walkTo(P, -1.2, WALL + 2.2, 0.5, -1, 0, 0); P.r.g.rotation.set(u > 0.6 ? -1.6 : -0.2, 0, 0); }
+        if (i === 0) { walkTo(P, -0.3, WALL + 1.35, 0, -1, 0, 0); if (u < 0.55) dig(P, t); else { P.l.g.rotation.set(-0.3, 0, 0.15); P.r.g.rotation.set(-1.1, 0, 0); P.body.rotation.x = 0; P.root.rotation.y = Math.PI - 1.2; } }
+        else if (i === 1) { walkTo(P, -1.35, WALL + 1.9, 0.6, -1, 0, 0); P.r.g.rotation.set(u > 0.6 ? -1.6 : -0.2, 0, 0); }
         else walkTo(P, -1.0 + (i - 2) * 0.5, WALL + 5 + i * 0.4, 0, -1, 0, 0);
       });
       dustAt(B.S, 7, t, 0, 0.5, WALL + 0.2, 0.35 * span(u, 0.2, 0.6), 1.2);
@@ -435,14 +454,14 @@ const D3 = {
   chest: {
     banner: null, bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) > 0.55 ? 'TREASURE!' : 'An old iron chest...'),
     focus: [CHEST.x, CHEST.y + 0.8, CHEST.z], fill: 1.2,
-    // from behind the chest, over its lid: the crew's faces lit by the gold
-    cam: (u) => [[CHEST.x + 0.4, CHEST.y + 3.0, CHEST.z - 2.8 + 0.3 * u], [CHEST.x, CHEST.y + 0.8, CHEST.z + 0.9]],
+    // from the front of the chest: the gold in it, the crew's faces behind the lid lit by it
+    cam: (u) => [[CHEST.x + 0.4, CHEST.y + 2.9 - 0.2 * u, CHEST.z - 3.0 + 0.5 * u], [CHEST.x, CHEST.y + 1.1, CHEST.z + 0.5]],
     play(B, t, u) {
       B.crew.forEach((P, i) => {
         const a = -0.9 + i * 0.45;
         walkTo(P, CHEST.x + Math.sin(a) * 1.6, CHEST.z + Math.cos(a) * 1.6, -Math.sin(a), -Math.cos(a), 0, 0);
         P.root.position.y = -DROP;
-        lanternUp(P, -1.2);
+        lanternUp(P, -0.5); P.lantern.light.intensity *= 0.16; // (five lanterns burned every face white)
         if (i < 2) P.r.g.rotation.set(u < 0.5 ? -1.0 - 0.3 * Math.sin(t * 9) : -2.8, 0, 0); // prying the lid, then arms up
         else if (u > 0.55) P.r.g.rotation.set(-2.7, 0, 0.2);
       });

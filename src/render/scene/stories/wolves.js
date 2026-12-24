@@ -43,9 +43,10 @@ export function buildWolves({ story, w, M, seed, yFn }) {
     d.lead = d.c ? 0.7 : 0;
     group.add(d.P.root);
   });
-  const torchLight = new THREE.PointLight('#ffa65a', 110, 28, 2);
-  const moon = new THREE.HemisphereLight('#8fa6d6', '#1c1a16', 1.0);
-  group.add(torchLight, moon);
+  const torchLight = new THREE.PointLight('#ffa65a', 16, 20, 1.6);
+  const moon = new THREE.HemisphereLight('#8fa6d6', '#1c1a16', 1.3);
+  const cold = new THREE.PointLight('#a9c2ff', 26, 18, 1.6); // the moon on the pack
+  group.add(torchLight, moon, cold);
   const labels = heroes.map((h) => castTag(h.c, 'Hero of the day'));
   const folkTags = folk.filter((d) => d.f).map((d) => ({ d, tag: castTag(d.f) }));
   labels.push(...folkTags.map((x) => x.tag));
@@ -67,28 +68,28 @@ export function buildWolves({ story, w, M, seed, yFn }) {
     focus: M0.clone().setY(M0.y + 1),
     cam(u) {
       // behind the villagers, along the track: the pack comes out of the dark toward the camera
-      const pos = M0.clone().addScaledVector(tan, -12 + 2 * u).addScaledVector(nrm, 1.4);
-      pos.y = yFn(pos.x, pos.z) + 3.8;
-      return { pos, look: M0.clone().addScaledVector(tan, 3.5 + 1.5 * u).setY(M0.y + 0.4) };
+      const pos = M0.clone().addScaledVector(tan, -7.6 + 1.2 * u).addScaledVector(nrm, 0.35);
+      pos.y = yFn(pos.x, pos.z) + 2.7 - 0.3 * u; // (the critic, 2026-12-24: the pack was a row of dots)
+      return { pos, look: M0.clone().addScaledVector(tan, 3.0).setY(M0.y + 0.75), fov: 50 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
-      torchLight.visible = moon.visible = group.visible;
+      torchLight.visible = moon.visible = cold.visible = group.visible;
       if (!group.visible) return;
       const u = clamp01((t - t0) / (t1 - t0));
       const fled = u > 0.6;
       // the wolves walk this way (they come toward lower s), stop and howl, then run back to the trees
       wolves.forEach((W, k) => {
         let s, trot;
-        if (u < 0.4) { s = sM + 14 + W.lag - (10.5 + W.lag) * (u / 0.4); trot = 1; }
-        else if (!fled) { s = sM + 3.5 + 0.3 * ease((u - 0.4) / 0.2); trot = 0; }
-        else { s = sM + 3.8 + (u - 0.6) * 30; trot = 1.6; }
+        if (u < 0.4) { s = sM + 8.5 + W.lag - (6.2 + W.lag) * ease(u / 0.4); trot = 1; }
+        else if (!fled) { s = sM + 2.3 + 0.4 * ease((u - 0.4) / 0.2); trot = 0; }
+        else { s = sM + 2.7 + (u - 0.6) * 30; trot = 1.6; }
         place(W.g, s, W.lat, fled);
         const ph = s * 4 + k;
         W.legs.forEach((l, j) => { l.rotation.x = trot * 0.5 * Math.sin(ph + (j === 0 || j === 3 ? 0 : Math.PI)); });
         W.g.position.y += trot * 0.04 * Math.abs(Math.sin(ph));
         // the leader lifts its head and howls while the pack stands
-        const howl = !fled && u > 0.42 && k === Math.floor(wolves.length / 2);
+        const howl = !fled && u > 0.28 && k === Math.floor(wolves.length / 2);
         W.head.rotation.x = howl ? -0.9 : 0.1 * Math.sin(t * 3 + k);
         W.tail.rotation.x = fled ? 0.5 : 0;
       });
@@ -105,7 +106,8 @@ export function buildWolves({ story, w, M, seed, yFn }) {
         flicker(d.flame, t, i);
         cx += d.P.root.position.x; cz += d.P.root.position.z;
       });
-      torchLight.position.set(cx / people.length, M0.y + 2.8, cz / people.length);
+      torchLight.position.set(cx / people.length, M0.y + 2.6, cz / people.length).addScaledVector(tan, 1.2);
+      cold.position.copy(M0).addScaledVector(tan, 5.5).addScaledVector(nrm, -3).setY(M0.y + 3.5);
       heroes.forEach((h, k) => labels[k].pos.copy(h.P.root.position).add(new THREE.Vector3(0, 2.3 + k * 0.5, 0)));
       folkTags.forEach(({ d, tag }) => tag.pos.copy(d.P.root.position).add(new THREE.Vector3(0, 2.3, 0)));
     },

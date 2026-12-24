@@ -1,13 +1,14 @@
 // The guards' tournament in the market square (owner 2026-10-25): a knockout over three days, eight named guards on the
 // first day (four bouts), the four winners on the second (two bouts), the last two on the third. The bouts stand in a
 // line across the square inside a rope ring, the crowd round it; every fighter has a name tag. Late in the shot the loser
-// of each bout lowers the sword and bows (nobody gets hurt), the winner raises the sword; the champion of the final is
+// of each bout loses the sword and lands on the seat (nobody is hurt), the winner raises the sword; the champion of the final is
 // the new Captain of the Guard. The results come from the simulation (src/sim/stories.js, `rounds`).
 import * as THREE from 'three';
 import { rand01 } from '../../../sim/prng.js';
 import { fighter, attackArm, PERIOD, HIT } from '../drills.js';
 import { boxGeo, cylGeo } from '../kit.js';
-import { person, stage, castTag, ease, clamp01, stride } from './common.js';
+import { person, stage, castTag, ease, clamp01, stride, legPose } from './common.js';
+import { toolGeo } from '../work.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#c2a15a'];
 const GUARD_BLUE = '#2f4f8f', GUARD_RED = '#8f2f2f';
@@ -40,7 +41,8 @@ export function buildTourney({ story, M, buildings, seed }) {
     group.add(pair);
     const A = fighter(M, GUARD_BLUE), B = fighter(M, GUARD_RED);
     pair.add(A.root, B.root);
-    return { pair, A, B, a: b.a, b: b.b, aWins: b.winner === b.a.id, ph: rand01(seed, 'tourney', k) * PERIOD };
+    const loose = toolGeo('sword', M); loose.visible = false; pair.add(loose); // the loser's sword, struck out of the hand
+    return { pair, A, B, loose, a: b.a, b: b.b, aWins: b.winner === b.a.id, ph: rand01(seed, 'tourney', k) * PERIOD };
   });
   // the crowd behind the ring, cheering
   const n = 10;
@@ -68,9 +70,11 @@ export function buildTourney({ story, M, buildings, seed }) {
         : 'The guards’ tournament',
     focus,
     cam(u) {
-      // in front of the ring, far enough back for every bout, drifting along it
-      const back = ringD / 2 + 1.6 + span * 0.95;
-      return { pos: st.toWorld(-0.7 + 1.4 * u, 2.3 + rows * 0.5, Z + back), look: st.toWorld(0, 1.5, Z - 0.3) };
+      // close to the first bout, low, going round it; then back, for every bout as they are decided
+      // (the critic, 2026-12-24: from the ring's edge everybody was far)
+      const back = ringD / 2 + 0.7 + span * 0.8, k = ease(clamp01((u - 0.42) / 0.16)), [x0, z0] = spots[0], a = -0.35 + 0.8 * Math.min(u, 0.5) / 0.5;
+      const near = [x0 + 4.0 * Math.sin(a), 1.75, Z0 + z0 + 4.0 * Math.cos(a)], far = [0.35, 2.3 + rows * 0.6, Z + back];
+      return { pos: st.toWorld(...near.map((q, i) => lerp(q, far[i], k))), look: st.toWorld(lerp(x0, 0, k), lerp(1.15, 1.2, k), lerp(Z0 + z0, Z - 0.3, k)), fov: lerp(46, 50, k) };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -85,13 +89,23 @@ export function buildTourney({ story, M, buildings, seed }) {
           P.root.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
           const wins = i === 0 ? p.aWins : !p.aWins;
           if (done) {
-            // decided: the winner raises the sword, the loser lowers it and bows (nobody is hurt)
+            // decided: the winner raises the sword, the loser is on the ground
             P.root.position.set(side * 1.0, wins ? 0.08 * Math.abs(Math.sin(t * 7)) * after : 0, 0);
             stride(P, 0, 0, { arms: false });
             if (wins) { P.r.g.rotation.set(lerp(-1.1, -3.0, after), 0, -0.1); P.l.g.rotation.set(-0.6, 0, 0.3); P.body.rotation.x = 0; }
-            else { P.r.g.rotation.set(lerp(-1.1, -0.15, after), 0, 0); P.l.g.rotation.set(-0.3, 0, 0.2); P.body.rotation.x = 0.45 * after; }
+            else { // down on the seat, the sword flying off; he shakes his head, a hand up: enough!
+              const s1 = (v - WIN) * (t1 - t0), fall = clamp01(s1 / 0.4) ** 2, q = clamp01(s1 / 0.7);
+              P.root.position.set(side * (1.0 + 0.5 * fall), -0.62 * fall, 0);
+              legPose(P, 0, -1.45 * fall, 0.25 * fall); legPose(P, 1, -1.3 * fall, 0.4 * fall);
+              P.body.rotation.x = -0.3 * fall; P.r.g.rotation.set(lerp(-2.4, 0.6, fall), 0, -0.3); P.l.g.rotation.set(lerp(-2.4, s1 > 0.8 ? -1.9 : 0.6, fall), 0, 0.3);
+              P.body.rotation.y = s1 > 0.8 ? 0.22 * Math.sin(t * 9) : 0;
+              p.loose.visible = true; p.loose.position.set(side * (1.0 + 0.9 * q), 1.1 * (1 - q) + 1.3 * Math.sin(Math.PI * q) + 0.06, 0.9 * q); p.loose.rotation.set(lerp(9, Math.PI / 2, q), 1.1 * q, 0);
+              for (const c of P.r.hand.children) c.visible = false;
+              return;
+            }
             return;
           }
+          p.loose.visible = false; for (const c of P.r.hand.children) c.visible = true;
           const attacking = P === attacker;
           const lunge = attacking ? 0.34 * Math.sin(Math.PI * clamp01((u - 0.3) / 0.55)) : -0.14 * Math.sin(Math.PI * clamp01((u - 0.35) / 0.5));
           P.root.position.set(side * (0.98 - lunge), 0, 0);

@@ -7,7 +7,7 @@ import { boxGeo, cylGeo } from '../kit.js';
 import { rig } from '../work.js';
 import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
-const TABLE = new THREE.Vector3(-1.8, 0, 2.3);
+const TABLE = new THREE.Vector3(-1.8, 0, 3.15);
 const STEP = 1.15; // seconds between villagers at the table
 const GAP = 0.95; // between villagers in the queue
 
@@ -62,7 +62,8 @@ export function buildCensus({ story, M, buildings, yFn }) {
     setWindow(t0, t1) { T0 = t0; T1 = t1; },
     cam(u) {
       const k = ease(u);
-      return { pos: toWorld(TABLE.x + 5.4 - 1.2 * k, y0 + 3.0, TABLE.z + 9.0 - 1.4 * k), look: toWorld(TABLE.x + 1.0, y0 + 1.0, TABLE.z + 0.6) };
+      // from the near end of the table, at the height of the eyes: the clerk, the one who is counted, the line behind him
+      return { pos: toWorld(TABLE.x - 2.0 + 0.3 * k, y0 + 2.1, TABLE.z + 4.6 - 0.5 * k), look: toWorld(TABLE.x + 0.55, y0 + 1.05, TABLE.z), fov: 50 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -83,10 +84,10 @@ export function buildCensus({ story, M, buildings, yFn }) {
           walk = f < 0.35 ? 0.4 : 0;
         } else if (k === 0) {
           p = spot(0); ry = -Math.PI / 2 - 0.5; // at the table, turned to the clerk
-        } else { // counted: off along the street past the table, away from the camera
+        } else { // counted: off past the camera, on its right
           const away = (s - i - 1) * 1.6;
-          p = spot(0).add(new THREE.Vector3(-away, 0, 0.8 + 0.15 * away));
-          ry = -Math.PI / 2 + 0.15; walk = 0.45;
+          p = spot(0).add(new THREE.Vector3(0.35 * away, 0, away));
+          ry = 0.34; walk = 0.45;
           if (away > 6) { P.root.visible = false; continue; }
         }
         P.root.visible = true;

@@ -9,7 +9,7 @@ export function buildRiddle(args) {
   const { story } = args;
   const q = RIDDLE[story.riddle];
   if (!q) return null;
-  const st = buildProclaim({ ...args, story: { ...story, title: "The King's riddle" } });
+  const st = buildProclaim({ ...args, story: { ...story, title: "The King's riddle", heroes: story.step === 'answer' ? (story.winners || []).map((w) => w.id) : [] } });
   if (!st) return null;
   if (story.step === 'answer') {
     const won = new Set((story.winners || []).map((w) => w.id));

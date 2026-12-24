@@ -60,8 +60,8 @@ export function buildArchery({ story, M, buildings, seed }) {
     focus: focusW,
     work: { strikeTimes: (a, b) => archers[0].ws.strikeTimes(a, b), sound: 'straw' },
     cam(u) {
-      // behind and beside the line of archers, the targets in view, slowly moving along
-      return { pos: st.toWorld(X0 - 5.2 + 1.0 * u, 2.6, Z0 - 4.6 + 0.6 * u), look: st.toWorld(X0 + 1.0, 1.1, Z0 + GAP * 1.1) };
+      // side on, low: the draw, the arrow and the target in one picture (the critic, 2026-12-24: from behind no arrow was seen)
+      return { pos: st.toWorld(X0 + 0.7 + 0.9 * u, 2.2, Z0 - 6.6 + 0.6 * u), look: st.toWorld(X0 + 1.35, 1.25, Z0 + GAP * 0.4), fov: 50 };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;

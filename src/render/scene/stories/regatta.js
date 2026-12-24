@@ -10,7 +10,7 @@ import { rowboat } from '../away.js';
 import { person, castTag, ease, clamp01, castPerson } from './common.js';
 
 const FINISH = 0.8; // the share of the shot when the winner crosses the line
-const START = 42; // metres up the river
+const START = 26; // metres up the river
 
 /** The dock's pier as a frame: the end of its deck, `out` over the river and `along` it toward open water. */
 export function pierFrame(d, w) {
@@ -53,6 +53,10 @@ export function buildRegatta({ story, w, M, buildings, seed }) {
     staff.position.set(0, 0.9, -1.38);
     boat.add(staff);
     group.add(boat);
+    // two oars on the rail, their blades in the water at each pull
+    const oars = [-1, 1].map((sx) => { const o = new THREE.Group(); o.position.set(sx * 0.62, 0.52, 0.15); for (const m of [new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.5, 6).rotateZ(Math.PI / 2).translate(sx * 0.35, 0, 0), M.wood), new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.17).translate(sx * 1.2, 0, 0), colour)]) { m.castShadow = true; o.add(m); } boat.add(o); return o; });
+    const foam = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 5, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#e8f3f7', transparent: true, opacity: 0.6 }));
+    const foams = [-1, 1].map((sx) => { const m = foam.clone(); m.material = foam.material.clone(); m.userData.sx = sx; boat.add(m); return m; });
     const R = rig(M, JOBS[c.job]?.color || '#7a6a55', { seated: true });
     R.root.position.set(0, -0.04, -0.3);
     R.root.rotation.y = Math.PI; // rowers face the stern
@@ -61,7 +65,7 @@ export function buildRegatta({ story, w, M, buildings, seed }) {
     labels.push(tag);
     const win = c.id === story.winner;
     const pace = win ? 1 : 0.9 - 0.06 * rand01(seed, 'regatta', i);
-    return { boat, R, tag, win, pace, lane: 3.2 + i * 2.6, sub: tag.sub, ph: rand01(seed, 'regatta-ph', i) * 2 };
+    return { boat, R, oars, foams, tag, win, pace, lane: 3.0 + i * 2.3, surge: i % 2 ? 1 : 0.5, sub: tag.sub, ph: rand01(seed, 'regatta-ph', i) * 2 };
   });
   // the crowd at the end of the pier, facing up the river
   const crowd = (story.crowd || []).slice(0, 4).map((c, i) => {
@@ -72,16 +76,18 @@ export function buildRegatta({ story, w, M, buildings, seed }) {
     labels.push({ ...castTag(c), P });
     return P;
   });
-  const along = (b, u) => START * (1 - (u / FINISH) * b.pace); // a steady pace, on past the line
+  // a steady pace, on past the line; on the way the winner is behind and comes up (nobody knows who wins until the end)
+  const along = (b, u) => START * (1 - (u / FINISH) * b.pace) + (b.win ? 1.6 : -1.9 * b.surge) * Math.sin(Math.PI * clamp01(u / FINISH));
   return {
     group,
     labels,
     banner: 'The regatta!',
     focus: at(4, 4, deckY + 0.6),
     cam(u) {
-      // over the water beside the pier, behind the crowd: the boats come down the river toward the line
-      const k = ease(clamp01(u / FINISH));
-      return { pos: at(-0.5, -15 + 2 * k, deckY + 4.2), look: at(2.8, 20 - 18 * k, WATER_LEVEL + 0.8) };
+      // over the water behind the boats: the rowers face the stern, so we see them pull; the pennant and the crowd ahead
+      // (the critic, 2026-12-24: from the pier the boats were dots)
+      const s0 = Math.max(0, START * (1 - u / FINISH)), k = ease(clamp01((u - FINISH + 0.1) / 0.1));
+      return { pos: at(6.6 - 0.8 * k, s0 + 8.2 - 0.6 * k, WATER_LEVEL + 2.9), look: at(5.2 - 0.8 * k, s0 - 3.2, WATER_LEVEL + 0.75 + 0.5 * k), fov: 56 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -97,6 +103,9 @@ export function buildRegatta({ story, w, M, buildings, seed }) {
         if (!crossed) {
           const r = Math.sin((t - t0) * 6.5 + b.ph); // hard strokes
           b.R.r.g.rotation.set(-1.2 + 0.55 * r, 0, -0.3); b.R.l.g.rotation.set(-1.2 + 0.55 * r, 0, 0.3); b.R.body.rotation.x = -0.2 * r;
+          const c = Math.cos((t - t0) * 6.5 + b.ph); // (the blade is down while the arms pull)
+          b.oars.forEach((o, j) => { const sx = j ? 1 : -1; o.rotation.set(0, sx * 0.5 * r, sx * (c > 0 ? -0.34 : 0.12)); });
+          b.foams.forEach((m) => { const q = c > 0 ? (r + 1) / 2 : 1; m.visible = c > 0 || r > 0.6; m.position.set(m.userData.sx * 1.75, 0.02, 0.15 - 0.9 * r); m.scale.setScalar(0.5 + q); m.material.opacity = 0.65 * (1 - 0.6 * q); });
         } else {
           b.R.r.g.rotation.set(-2.8 + 0.2 * Math.sin(t * 8), 0, -0.4); b.R.l.g.rotation.set(-0.5, 0, 0.2); b.R.body.rotation.x = 0;
         }

@@ -51,6 +51,7 @@ export function torch(M, hand) {
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 8).translate(0, 0.16, 0), flameMaterial('#ffb347'));
   flame.position.set(0, 0.56, 0.08);
   hand.add(flame);
+  flame.userData.held = hand; // (flicker keeps it upright: with the arm raised the torch hung head down, 2026-12-24)
   return flame;
 }
 
@@ -88,6 +89,8 @@ export function bonfire(group, M, C, power = 45) {
 }
 
 export function flicker(flame, t, k) {
+  const h = arguments[0].userData.held;
+  if (h?.parent) { h.parent.getWorldQuaternion(h.quaternion).invert(); const r = h.quaternion.clone().normalize(); h.quaternion.copy(r); }
   const f = 1 + 0.18 * Math.sin(t * 23 + k * 1.7) + 0.1 * Math.sin(t * 37 + k);
   flame.scale.set(1, f, 1);
 }

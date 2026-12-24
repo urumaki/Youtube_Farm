@@ -39,7 +39,7 @@ function oarsFollow(B, group, dip, free = false) {
     const arm = i ? B.R.l : B.R.r, sd = i ? -1 : 1;
     if (free) hv.set(sd * -0.24, 0.6, -0.85); else { arm.hand.getWorldPosition(hv); B.boat.worldToLocal(hv); }
     const e = Math.sign(hv.x) || sd;
-    lock.set(e * 0.62, 0.5 + 0.09 * dip, hv.z * 0.4 - 0.12); o.position.copy(hv); o.quaternion.setFromUnitVectors(UP, lock.sub(hv).normalize());
+    lock.set(e * 0.62, 0.5 + (free ? 0.09 : 0.13) * dip - (free ? 0 : 0.05), hv.z * 0.4 - 0.12); o.position.copy(hv); o.quaternion.setFromUnitVectors(UP, lock.sub(hv).normalize());
   });
 }
 const lantern = (M) => {
@@ -167,6 +167,7 @@ export function buildLastVoyage({ story, w, M, buildings }) {
   const cord = new THREE.MeshStandardMaterial({ color: '#b8935a', roughness: 1 }), net = new THREE.Group(), wide = (h) => 0.05 + 0.3 * Math.sin(Math.PI * Math.min(1, h * 0.62)) ** 0.8; B.boat.add(net); // (its mouth at the origin, hanging down 1.1)
   for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832; for (const w of [0.5, -0.5]) net.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.2, 0.4, 0.6, 0.8, 1].map((h) => new THREE.Vector3(Math.cos(a + w * h * 2.4) * wide(h), -1.1 * h, Math.sin(a + w * h * 2.4) * wide(h)))), 14, 0.011, 5), cord)); }
   const fish = Array.from({ length: 7 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10).scale(0.5, 0.75, 1.75), new THREE.MeshStandardMaterial({ color: i % 2 ? '#c8d4dc' : '#9fb4c2', roughness: 0.3, metalness: 0.45 })); m.add(new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.12, 4).rotateX(Math.PI / 2).translate(0, 0, -0.2), m.material)); m.position.set(0.12 * Math.cos(i * 2.4), -0.55 - 0.07 * i, 0.12 * Math.sin(i * 2.4)); net.add(m); return m; });
+  const rings = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 5, 20).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f4e6d2', transparent: true })); B.boat.add(m); return m; }); // the water round the blades
   // the last sun, low over the trees, and its light
   const sun = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshBasicMaterial({ color: '#ff9c3f', fog: false })); sun.position.copy(at(15, 95, WATER_LEVEL + 10.5)); sun.lookAt(at(3, -5, WATER_LEVEL + 2)); group.add(sun);
   const warm = new THREE.DirectionalLight('#ff9a4d', 1.5); warm.position.copy(at(30, 60, WATER_LEVEL + 22)); warm.target.position.copy(at(1, 1, WATER_LEVEL)); group.add(warm, warm.target);
@@ -178,7 +179,7 @@ export function buildLastVoyage({ story, w, M, buildings }) {
     return { P, at: at([-1.0, -1.75, -1.9][i], [1.0, 0.5, 1.35][i], deckY), tag: { ...castTag(c), P } };
   });
   const oTag = { ...castTag(oC, 'Fifty years on the water'), P: B.R, h: 1.5 }, yTag = { ...castTag(yC, 'The new fisherman'), P: Y };
-  const labels = [], SWING = 0.22, ROW = 0.31, CUT = 0.6, GIVE = [0.65, 0.79], END = 0.84;
+  const labels = [], SWING = 0.22, ROW = 0.31, CUT = 0.655, GIVE = [0.7, 0.81], END = 0.86;
   const yawTo = Math.atan2(-out.x, -out.z), yawOut = Math.atan2(out.x, out.z), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), q = new THREE.Quaternion();
   const held = new THREE.Quaternion().setFromAxisAngle(along, 0.16), upright = new THREE.Quaternion().setFromAxisAngle(along, 0);
   const inFrame = (P, k, v = new THREE.Vector3()) => P.root.worldToLocal(group.localToWorld(v.copy(UP).multiplyScalar(k).applyQuaternion(pair.quaternion).add(pair.position))); // a grip on the oars, in the frame of the one who holds it
@@ -203,20 +204,21 @@ export function buildLastVoyage({ story, w, M, buildings }) {
       fish.forEach((m, i) => { m.rotation.set(0.7 * Math.sin(t * (11 + i) + i), i * 1.9, 0.5 * Math.sin(t * (13 - i) + i * 2)); });
       if (busy) { B.R.body.rotation.x = 0.12 + 0.08 * Math.sin(t * 9) * (1 - sw); B.boat.updateWorldMatrix(true, true); for (const [k, dy] of [['r', 1], ['l', -1]]) reach(B.R, k, B.R.root.worldToLocal(B.boat.localToWorld(tmp.copy(net.position).add(tmp2.set(0, 0.02 + dy * tug, dy * 0.06)))).clone()); } else { B.R.l.elbow.rotation.set(0, 0, 0); B.R.r.elbow.rotation.set(0, 0, 0); const r = Math.sin(t * 4.2); B.R.r.g.rotation.set(-1.15 + 0.35 * r, 0, -0.28); B.R.l.g.rotation.set(-1.15 + 0.35 * r, 0, 0.28); B.R.body.rotation.x = 0.12 - 0.26 * r; }
       oarsFollow(B, group, busy ? 0 : Math.cos(t * 4.2), busy);
+      rings.forEach((m, i) => { const q = (Math.cos(t * 4.2) + 1) / 2, o = B.oars[i]; m.visible = sea && !busy && q < 0.55; tmp.set(0, 2.0, 0).applyQuaternion(o.quaternion).add(o.position); m.position.set(tmp.x, 0.03, tmp.z); m.scale.setScalar(0.6 + 1.2 * (1 - q)); m.material.opacity = 0.7 * (1 - q / 0.55); });
       // at the pier: he holds the oars up, both have them for a moment, then he lets go; the young one stands them at his side
       if (!sea) {
         const g = ease(span(u, GIVE[0], GIVE[1])), stand = ease(span(u, GIVE[1], END + 0.03)), bend = Math.sin(Math.PI * clamp01(span(u, CUT + 0.02, GIVE[1] + 0.03)));
         const oldAt = at(1.35, 1, WATER_LEVEL + 0.2 + 0.02 * Math.sin(t * 2)), youngAt = at(0.2, 1, deckY);
-        pair.position.copy(oldAt).addScaledVector(out, -0.42).setY(oldAt.y + 1.45).lerp(tmp.copy(youngAt).addScaledVector(out, 0.42).setY(deckY + 1.15), g).lerp(tmp2.copy(youngAt).addScaledVector(out, 0.36).addScaledVector(along, -0.22).setY(deckY + 1.12), stand);
+        pair.position.copy(oldAt).addScaledVector(out, -0.42).setY(oldAt.y + 1.65).lerp(tmp.copy(youngAt).addScaledVector(out, 0.42).setY(deckY + 1.15), g).lerp(tmp2.copy(youngAt).addScaledVector(out, 0.36).addScaledVector(along, -0.22).setY(deckY + 1.12), stand);
         pair.quaternion.copy(held).slerp(upright, stand); // (standing, the blades up: seen whole from the side)
-        standing(Y, { at: youngAt, yaw: yawOut, lean: 0.55 * bend }); standing(O, { at: oldAt, yaw: yawTo, lean: 0.08 }); group.updateMatrixWorld(true);
-        const grab = ease(span(u, CUT + 0.02, GIVE[0] + 0.05)), left = ease(span(u, GIVE[1] - 0.05, GIVE[1])), bye = ease(span(u, GIVE[1], 0.86));
+        standing(Y, { at: youngAt, yaw: yawOut, lean: 0.26 * bend }); standing(O, { at: oldAt, yaw: yawTo, lean: 0.08 }); group.updateMatrixWorld(true);
+        const grab = ease(span(u, CUT + 0.02, GIVE[0] + 0.05)), left = ease(span(u, GIVE[1] - 0.05, GIVE[1])), bye = ease(span(u, GIVE[1], 0.88));
         const hi = 0.62 - 0.44 * g, yh = [inFrame(Y, hi), inFrame(Y, hi - 0.36)], oh = [inFrame(O, 0.12 - 0.35 * g), inFrame(O, -0.22 - 0.35 * g)];
-        const Yr = new THREE.Vector3(0.37, 0.85, 0.1).lerp(yh[0], grab), Yl = new THREE.Vector3(-0.37, 0.85, 0.1).lerp(yh[1], grab), Or = oh[0].lerp(new THREE.Vector3(0.37, 0.85, 0.1).lerp(new THREE.Vector3(0.46 + 0.1 * Math.sin(t * 9), 1.95, 0.2), bye), left), Ol = oh[1].lerp(new THREE.Vector3(-0.37, 0.85, 0.1), left);
-        standing(Y, { at: youngAt, yaw: yawOut, lean: 0.55 * bend, r: Yr, l: Yl }); standing(O, { at: oldAt, yaw: yawTo, lean: 0.08 + 0.18 * ease(span(u, 0.9, 0.96)), r: Or, l: Ol });
+        const Yr = new THREE.Vector3(0.37, 0.85, 0.1).lerp(yh[0], grab), Yl = new THREE.Vector3(-0.37, 0.85, 0.1).lerp(yh[1], grab), Or = oh[0].lerp(new THREE.Vector3(0.37, 0.85, 0.1).lerp(new THREE.Vector3(0.36, 1.72, 0.72 + 0.14 * Math.sin(t * 8)), bye), left), Ol = oh[1].lerp(new THREE.Vector3(-0.37, 0.85, 0.1), left);
+        standing(Y, { at: youngAt, yaw: yawOut, lean: 0.26 * bend, r: Yr, l: Yl }); standing(O, { at: oldAt, yaw: yawTo, lean: 0.08 + 0.18 * ease(span(u, 0.9, 0.96)), r: Or, l: Ol });
       } else standing(Y, { at: at(0.2, 1, deckY), yaw: Math.atan2(p.x - Y.root.position.x, p.z - Y.root.position.z) });
-      crowd.forEach(({ P, at: c }, i) => { const T = new THREE.Vector3(0.37, 0.85, 0.1).lerp(new THREE.Vector3(0.45 + 0.1 * Math.sin(t * 9 + i), 1.95, 0.2), sea ? 0 : ease(span(u, 0.76 + 0.03 * i, 0.84 + 0.03 * i))); standing(P, { at: c, yaw: Math.atan2(p.x - c.x, p.z - c.z), lean: sea ? 0 : 0.12 * ease(span(u, 0.7, 0.8)), r: T }); });
-      oTag.P = sea ? B.R : O; oTag.h = sea ? 1.5 : 2.2; oTag.sub = sea ? 'Fifty years on the water' : 'Home for good';
+      crowd.forEach(({ P, at: c }, i) => { const T = new THREE.Vector3(0.37, 0.85, 0.1).lerp(new THREE.Vector3(0.36, 1.72, 0.72 + 0.14 * Math.sin(t * 8 + i)), sea ? 0 : ease(span(u, 0.8 + 0.03 * i, 0.87 + 0.03 * i))); standing(P, { at: c, yaw: Math.atan2(p.x - c.x, p.z - c.z), lean: sea ? 0 : 0.12 * ease(span(u, 0.7, 0.8)), r: T }); });
+      oTag.P = sea ? B.R : O; oTag.h = sea ? 2.0 + 0.09 * far : 2.2; oTag.sub = sea ? 'Fifty years on the water' : 'Home for good';
       if (sea) labels.push(oTag); else if (u > END) labels.push(yTag, oTag);
       group.updateMatrixWorld(true);
       for (const l of labels) { l.P.root.getWorldPosition(l.pos); l.pos.y += l.h ?? 2.3; }

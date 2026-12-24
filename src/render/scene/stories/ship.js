@@ -19,20 +19,31 @@ const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d']
 export function cog(M) {
   const b = new Builder();
   const D = 3.1; // the deck over the water
-  b.add('woodDark', boxGeo(10, D + 0.8, 4.4), 0, (D - 0.8) / 2, 0); // the hull, 0.8 m under the water
-  b.add('woodDark', boxGeo(3.1, D + 0.8, 3.1), 5.0, (D - 0.8) / 2, 0, Math.PI / 4); // the bow, pointed
-  for (const y of [0.9, 2.0]) b.add('wood', boxGeo(12.4, 0.16, 4.5), 0.6, y, 0); // the strakes along the side
-  b.add('wood', boxGeo(10.6, 0.12, 4.2), 0, D + 0.02, 0); // the deck
-  for (const s of [-1, 1]) b.add('wood', boxGeo(10.2, 0.6, 0.14), 0, D + 0.3, s * 2.2); // the bulwarks
-  b.add('woodDark', boxGeo(3.2, 1.8, 4.5), -4.0, D + 0.9, 0); // the stern castle
-  b.add('wood', boxGeo(3.4, 0.4, 4.7), -4.0, D + 2.0, 0);
-  b.add('woodDark', boxGeo(2.0, 1.2, 3.3), 5.2, D + 0.6, 0); // the forecastle
+  b.add('wood', boxGeo(8.6, 0.12, 3.9), -0.9, D + 0.02, 0); // the deck
+  for (const s of [-1, 1]) b.add('wood', boxGeo(7.0, 0.45, 0.12), -1.2, D + 0.28, s * 2.12); // the bulwarks
+  b.add('woodDark', boxGeo(2.9, 1.8, 3.9), -3.9, D + 0.9, 0); // the stern castle
+  b.add('wood', boxGeo(3.1, 0.4, 4.1), -3.9, D + 2.0, 0);
+  b.add('woodDark', boxGeo(1.7, 1.0, 2.3), 4.6, D + 0.7, 0); // the forecastle
   b.add('woodDark', cylGeo(0.18, 0.22, 12, 8), 0.4, D + 6, 0); // the mast
   b.add('wood', cylGeo(0.09, 0.09, 6.8, 6).rotateX(Math.PI / 2), 0.55, D + 10.4, 0); // the yard
   b.add('woodDark', cylGeo(0.07, 0.1, 3.2, 6).rotateZ(-1.2), 7.2, D + 1.4, 0); // the bowsprit
   for (const [x, z] of [[-2.2, -0.9], [-2.2, 0.9], [5.6, 1.2]]) b.add('wood', cylGeo(0.36, 0.32, 0.8, 10), x, D + 0.42, z); // barrels on deck
   b.add('wood', boxGeo(1.0, 0.7, 1.0), -1.6, D + 0.37, -1.0); // a crate
   const g = b.build(M);
+  // the hull (the critic, 2026-12-24: it was a pile of boxes): ribs from the stern to the pointed bow, rising at both ends, its strakes
+  const beam = (x) => 2.25 * Math.max(0.02, 1 - Math.max(0, (x - 0.5) / 6.9) ** 2.4) * (1 - 0.16 * Math.max(0, (-x - 2) / 3.4) ** 2), rise = (x) => D + 0.05 + 0.022 * (x - 0.3) ** 2;
+  const NX = 26, NA = 12, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NX; i++) for (let j = 0; j <= NA; j++) { const x = -5.4 + (12.7 * i) / NX, a = (j / NA) * Math.PI - Math.PI / 2, y = Math.cos(a), z = Math.sin(a); pos.push(x + 0.5 * Math.max(0, (x - 4) / 3) * (1 - y), rise(x) - (rise(x) + 0.8) * y ** 0.55, beam(x) * Math.sign(z) * Math.abs(z) ** 0.6); uv.push(i * 0.5, j * 0.4); }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, c = a + NA + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
+  const plank = new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: 0.85, side: THREE.DoubleSide }), pale = new THREE.MeshStandardMaterial({ color: '#c08a52', roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: '#a8322a', roughness: 0.8 });
+  const part = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  part(hg, plank);
+  part(boxGeo(0.14, D - 0.4, 3.6), plank).position.set(-5.35, (D + 0.6) / 2, 0); // the stern's flat end
+  for (const [h, r, m] of [[0.02, 0.09, pale], [0.75, 0.06, red], [1.35, 0.045, pale]]) for (const sd of [-1, 1]) {
+    const line = Array.from({ length: 22 }, (_, i) => { const x = -5.4 + (12.5 * i) / 21, y = rise(x) - h, q = Math.min(1, h / (rise(x) + 0.8)), yy = q ** (1 / 0.55); return new THREE.Vector3(x + 0.5 * Math.max(0, (x - 4) / 3) * (1 - yy), y, sd * (beam(x) * Math.sqrt(Math.max(0, 1 - yy * yy)) ** 0.6 + 0.02)); });
+    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), 50, r, 6), m);
+  }
   // the sail hangs from the yard; scale.y furls it
   const sail = new THREE.Group();
   sail.position.set(0.75, D + 10.3, 0);
@@ -60,7 +71,7 @@ export function buildShip({ story, M, buildings, seed }) {
   ship.g.rotation.y = Math.PI; // bow toward -x: she comes in from +x along the quay and leaves the same way, on to -x
   group.add(ship.g);
   // where she is along the quay at u (0..1 of the shot)
-  const xAt = step === 'arrive' ? (u) => 34 * (1 - ease(Math.min(1, u / 0.8))) : step === 'leave' ? (u) => -30 * ease(clamp01((u - 0.15) / 0.85)) ** 1.4 : () => 0;
+  const xAt = step === 'arrive' ? (u) => 34 * (1 - ease(Math.min(1, u / 0.8))) : step === 'leave' ? (u) => -1.2 * clamp01(u / 0.3) - 26 * ease(clamp01((u - 0.2) / 0.8)) ** 1.3 : () => 0;
   const labels = [];
   const people = [];
   if (step === 'unload') {
@@ -97,6 +108,10 @@ export function buildShip({ story, M, buildings, seed }) {
       people.push({ P, i });
     });
   }
+  // she leaves: a merchant comes late, runs down the pier with his sack, leaps, and lands on the deck on his belly
+  let late = null;
+  if (step === 'leave') { late = person(M, '#7b2f86'); const sack = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9).scale(1, 1.15, 0.9), M.hay); sack.position.set(0, 0.95, -0.36); sack.castShadow = true; late.body.add(sack); group.add(late.root); }
+  const LEAP = [0.24, 0.33];
   // the ship's own tag: her name and her port
   const from = `from ${story.from}`;
   const shipTag = { pos: new THREE.Vector3(), title: story.name, sub: from };
@@ -127,6 +142,7 @@ export function buildShip({ story, M, buildings, seed }) {
       if (step === 'unload') return { pos: toWorld(6.5 - 1.5 * u, 4.4, 9.5 + 1.5 * u), look: toWorld(0, 2.6, 24.5) };
       // from the quay, off to the side the ship comes from (or goes to): the crowd at the end of the pier, the ship following
       const x = xAt(u), side = step === 'leave' ? 1 : -1;
+      if (step === 'leave') return { pos: toWorld(8.6 - 1.2 * u, 4.3, 14.6), look: toWorld(0.45 * x - 0.4, 2.7 + 1.2 * u, 26), fov: 52 };
       return { pos: toWorld(side * 12, 6.5, 8.5), look: toWorld(0.6 * x + side * -1, 4.0, 27) };
     },
     update(t, t0, t1) {
@@ -159,6 +175,15 @@ export function buildShip({ story, M, buildings, seed }) {
           P.r.g.rotation.set(-2.7 + 0.3 * Math.sin(ph), 0, -0.4 + 0.3 * Math.sin(ph));
           P.l.g.rotation.set(i % 2 ? -2.5 : -0.2, 0, 0.2);
         }
+      }
+      if (late) {
+        const run = clamp01(u / LEAP[0]), j = clamp01((u - LEAP[0]) / (LEAP[1] - LEAP[0])), up2 = clamp01((u - LEAP[1] - 0.05) / 0.06), dy = wl + 3.16;
+        const sx = xAt(u) - xAt(LEAP[1]);
+        late.root.position.set(0.1 - 1.1 * j + (j >= 1 ? sx : 0), DECK + (dy - DECK) * j + 1.0 * Math.sin(Math.PI * j), 15.5 + 9.8 * run + 2.3 * j);
+        late.root.rotation.set(j > 0 ? 1.15 * j * (1 - up2) : 0, 0, 0);
+        stride(late, (t - t0) * 13, j > 0 ? 0.15 : 0.9, { arms: false });
+        const w2 = 0.35 * Math.sin(t * 13); late.r.g.rotation.set(j > 0 ? -2.7 + (up2 >= 1 ? w2 : 0) : -1.6 + w2, 0, -0.2); late.l.g.rotation.set(j > 0 ? (up2 >= 1 ? -0.3 : -2.7) : -1.6 - w2, 0, 0.2);
+        for (const { P } of people) P.root.position.x = (P.root.userData.x0 ??= P.root.position.x + Math.sign(P.root.position.x - 0.1 || 1) * 0.35 + (Math.abs(P.root.position.x) < 0.3 ? 0.55 : 0)); // the way is free in the middle
       }
       for (const l of labels) if (l.P) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + 2.3).applyMatrix4(group.matrix);
       shipTag.pos.copy(ship.g.position).setY(ship.g.position.y + 16.2).applyMatrix4(group.matrix);

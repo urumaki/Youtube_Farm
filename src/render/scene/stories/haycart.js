@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { JOBS } from '../../../sim/tiers.js';
 import { boxGeo, cylGeo } from '../kit.js';
 import { wall2Layout } from '../buildings.js';
+import { reach } from './masterpiece.js';
 import { person, stride, castTag, ease, clamp01, castPerson } from './common.js';
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a'];
@@ -40,13 +41,23 @@ export function buildHayCart({ story, w, state, M, yFn }) {
   }
   add(boxGeo(1.7, 1.2, 2.5), M.hay, 0, 1.35, 0);
   const top = add(boxGeo(1.6, 0.9, 2.2), M.hay, 0, 2.4, -0.05);
+  // the gate's timber frame and its two leaves, half open on both sides of the cart (the critic, 2026-12-24: no gate was seen)
+  const frame = new THREE.Group();
+  frame.position.copy(at(1.2, 0)); frame.rotation.y = yaw; group.add(frame);
+  for (const s of [-1, 1]) {
+    add(boxGeo(0.4, 4.4, 0.4), M.woodDark, s * 2.0, 2.2, 0, frame); add(boxGeo(2.6, 4.4, 0.3), M.stone, s * 3.45, 2.2, 0, frame);
+    const leaf = new THREE.Group(); leaf.position.set(s * 1.8, 0, 0.1); leaf.rotation.y = s * 1.15; frame.add(leaf);
+    for (let i = 0; i < 5; i++) add(boxGeo(0.33, 3.7, 0.1), i % 2 ? M.wood : M.woodDark, -s * (0.17 + i * 0.34), 1.9, 0, leaf);
+    for (const y of [0.8, 2.9]) add(boxGeo(1.7, 0.14, 0.14), M.iron, -s * 0.85, y, -0.02, leaf);
+  }
+  add(boxGeo(4.8, 0.5, 0.5), M.woodDark, 0, 4.3, 0, frame); add(boxGeo(9.5, 1.1, 0.4), M.stone, 0, 5.0, 0, frame);
   const cast = story.cast;
   const carter = castPerson(M, JOBS[cast[0]?.job]?.color || JOBS.farmer.color, cast[0]);
   group.add(carter.root);
   const pushers = [1, 2, 3, 4].map((i) => {
     const c = cast[i] || null, P = castPerson(M, c ? JOBS[c.job]?.color || CROWD[i - 1] : CROWD[i - 1], c);
     group.add(P.root);
-    return { P, c, s: [-0.6, 0.6, -0.25, 0.3][i - 1], back: i < 3 ? 1.75 : 2.45 };
+    return { P, c, s: [-0.45, 0.45, -0.5, 0.4][i - 1], back: i < 3 ? 1.8 : 2.75 };
   });
   const labels = [...(cast[0] ? [{ ...castTag(cast[0]), P: carter }] : []), ...pushers.filter((p) => p.c).map((p) => ({ ...castTag(p.c), P: p.P }))];
   const fwd = (u) => 2.6 * ease(clamp01((u - FREE) / 0.18));
@@ -57,8 +68,8 @@ export function buildHayCart({ story, w, state, M, yFn }) {
     focus: at(0, 0).setY(at(0, 0).y + 1.4),
     cam(u) {
       // outside the wall behind the pushers, a little to one side, the gate and the town beyond
-      const p = at(-8.8 + 0.9 * u, -2.6), l = at(0.6, 0);
-      return { pos: p.setY(p.y + 3.0), look: l.setY(l.y + 1.5) };
+      const p = at(-8.2 + 0.9 * u, -2.3), l = at(0.3, 0.1);
+      return { pos: p.setY(p.y + 2.9), look: l.setY(l.y + 1.75), fov: 50 };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -91,7 +102,7 @@ export function buildHayCart({ story, w, state, M, yFn }) {
         if (!buried) {
           P.body.rotation.x = 0.55 + 0.1 * heave;
           stride(P, (t - t0) * 3 + i, 0.25, { arms: false });
-          P.r.g.rotation.set(-1.55, 0, -0.1); P.l.g.rotation.set(-1.55, 0, 0.1);
+          P.root.updateWorldMatrix(true, true); for (const [side, o] of [['r', 0.2], ['l', -0.2]]) reach(P, side, new THREE.Vector3(o, i < 2 ? 1.25 : 1.05, 0.62)); // (hands on the hay, or on the back before them)
         } else {
           // buried to the waist in the hay, arms up, shaking it off
           P.body.rotation.x = 0;
