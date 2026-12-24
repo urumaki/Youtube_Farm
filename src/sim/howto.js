@@ -40,7 +40,7 @@ export const EPISODES = [
       { id: 'gaps', say: ['But a man in armour must still bend. So there are gaps. Under the arm. Behind the knee. And here, at the eyes.'], hold: 0.7 },
       { id: 'half', say: ['So hold your sword by the blade. Yes, by the blade. Now it is a short spear, and the point goes into the gap.'], hold: 0.9 },
       { id: 'wrestle', say: ['And if nothing works, pull him over. On his back, with a dagger at his nose, every knight becomes very polite.'], hold: 1 },
-      { id: 'joke', say: ['In twenty years, nobody came back to complain about my armour. I hope that is good.'], hold: 1.5 },
+      { id: 'joke', say: ['In twenty years, nobody has come back to complain about my armour. I hope that is a good sign.'], hold: 1.5 },
     ] },
   { id: 'lance', jobs: ['knight', 'cavalier', 'guard'], draft: true, title: 'Why was a joust\'s lance made to break?',
     video: 'Why Jousting Lances Were Made to Break', tags: '#jousting #knight #medieval #history #shorts',

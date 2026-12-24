@@ -295,7 +295,7 @@ Sources: barbs and split reed pens: [Celsus, De Medicina 7.5](https://fgh.persei
 - `gaps` But a man in armour must still bend. So there are gaps. Under the arm. Behind the knee. And here, at the eyes.
 - `half` So hold your sword by the blade. Yes, by the blade. Now it is a short spear, and the point goes into the gap.
 - `wrestle` And if nothing works, pull him over. On his back, with a dagger at his nose, every knight becomes very polite.
-- `joke` In twenty years, nobody came back to complain about my armour. I hope that is good.
+- `joke` In twenty years, nobody has come back to complain about my armour. I hope that is a good sign.
 
 Sources: the edge slides, half-sword, gaps, wrestling and dagger: [ARMA](https://thearma.org/essays/armoredlongsword.html), [Academie Duello](https://www.academieduello.com/learn/arts/armoured), [Wiktenauer](https://wiktenauer.com/wiki/Armored_fencing).
 

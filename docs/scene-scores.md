@@ -131,3 +131,15 @@ blacksmith:quench 6.70; crier:stand 6.70; innkeeper:tavern 6.70; jester:kids 6.7
 beekeeper:honey 6.80; beekeeper:swarm 6.80; crier:proclaim 6.80; diplomat:treaty 6.80; knight:dummy 6.80; merchant:cart 6.80;
 physician:herbs 6.80; sweeper:street 6.80; warrior:dummy 6.80; cavalier:sparring 6.90; knight:sparring 6.90; miner:face 6.90;
 sweeper:square 6.90; warrior:sparring 6.90; cavalier:dummy 7.00; explorer:chart 7.00; mercenary:grind 7.00; messenger:letter 7.10;
+
+## Third round (2026-12-24)
+
+Reworked after the second round and not scored again yet: guard:shoot, fletcher:shoot, judge:verdict, judge:hearing, miner:adit, prisoner:cell, stablehand:lunge,
+hunter:boar, hunter:stag, butcher:stall, cook:stall, brewer:inside, bard:inn, executioner:grind, farmer:wheat, explorer:mule, taxcollector:rounds, engineer, ratcatcher:alley,
+peasant:laundry.
+
+Visits (`job+guest:kind`), first scores: philosopher 2.80, carpenter logs 3.20, crier 4.00, tanner 4.40, cobbler 4.60, innkeeper fish 4.80, tailor 4.90, executioner 5.00, baker fish 5.00,
+barber 5.10, merchant 5.20, beekeeper 5.40, the others 5.50-7.10. Four faults were common to nearly all and are mended: the greeting hand on the face, the tool that vanished,
+the gift held behind the head, the flat apron; and the camera stands nearer.
+
+Episodes: lance 6.20, fullplate 6.40, arrowout 6.90, all three reworked after it.
