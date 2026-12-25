@@ -88,7 +88,7 @@ export const EPISODES = [
       { id: 'ask', say: ['Why was the crossbow so slow and so feared?'], hold: 0.5 },
       { id: 'teller', say: ['I make arrows for the bow. In one minute, a good archer shoots ten. The crossbow? Two. Maybe three.'], hold: 0.4 },
       { id: 'stirrup', say: ['Because this little bow is too strong for your arms. So put your foot in the ring, hook the string to your belt, and stand up.'], hold: 0.9 },
-      { id: 'nut', say: ['The string sits behind this little wheel. It holds it for as long as you like. Now touch the trigger. The wheel turns, and it is gone.'], hold: 1 },
+      { id: 'nut', say: ['The string sits behind this little wheel. It holds it for as long as you like. Now touch the trigger. The wheel turns, and it is gone.'], hold: 0.3 },
       { id: 'learn', say: ['And here is why it was feared. An archer needs years to learn. With this, the baker needs a few weeks.'], hold: 0.9 },
       { id: 'armour', say: ['A baker who can stop a knight in armour. You can imagine what the knights thought about that.'], hold: 0.8 },
       { id: 'ban', say: ['In eleven thirty-nine, the Church forbade it between Christians. Everybody listened. And almost nobody obeyed.'], hold: 0.8 },

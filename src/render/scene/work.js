@@ -567,14 +567,14 @@ JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'swo
 JOB_SCENES.explorer = { period: 1.4, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: 'quill', props: 'chartdesk', smooth: true, left: -1.05, chart: true };
 JOB_SCENES['explorer:chart'] = JOB_SCENES.explorer;
 JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, arc: [0.95, 0.55], radius: 5.7 };
-JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 5.8 };
+JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 5.0 };
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
-JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 7.4 };
+JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 6.2 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
 JOB_SCENES['beekeeper:apiary'] = { ...JOB_SCENES.beekeeper, props: 'bees' };
 // owner 2026-11-17: at the Mine (main.js), the miner and a mate push a cart of ore out of the adit along the plank way, tip it
 // onto the ore pile beside it (a thud and dust) and pull it back into the dark (cfg.adit); the scene starts as the shot does
-JOB_SCENES['miner:adit'] = { period: 4.2, hit: 0.46, raise: -1.4, down: -1.4, bend: 0.3, fx: 'dust', sound: 'hoe', tool: null, props: 'adit', smooth: true, once: true, adit: true, radius: 8.5 };
+JOB_SCENES['miner:adit'] = { period: 4.2, hit: 0.46, raise: -1.4, down: -1.4, bend: 0.3, fx: 'dust', sound: 'hoe', tool: null, props: 'adit', smooth: true, once: true, adit: true, radius: 8.1 };
 // owner 2026-11-17, the beehives (in the croft, with skeps of its own): the beekeeper cuts a comb from an open skep and lays it in
 // the honey tub, honey dripping from it (cfg.drip); or a jester creeps up to the skeps for the honey, the bees pour out and chase
 // him off, arms flailing, while the beekeeper points and laughs (cfg.swarm)
@@ -2681,7 +2681,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       if (cfg.adit) {
         // out of the adit with the full cart, both pushing; tipped onto the pile; pulled back into the dark, empty
         const A = propsG.userData.adit, s = cycleU * cfg.period;
-        const OUT = 1.4, TIP = [1.5, 1.9], HOLD = 2.25, BACK = [2.65, 4.0], Z0 = -3.0, Z1 = 1.4;
+        const OUT = 1.4, TIP = [1.5, 1.9], HOLD = 2.4, BACK = [2.85, 5.6], Z0 = -3.0, Z1 = 1.4;
         const zc = s < OUT ? lerp(Z0, Z1, 1 - (1 - s / OUT) ** 2) : s < BACK[0] ? Z1 : lerp(Z1, Z0, ease(Math.min(1, (s - BACK[0]) / (BACK[1] - BACK[0]))));
         const moving = s < OUT || s > BACK[0], back = s > BACK[0];
         A.cart.position.set(0, 0, zc);

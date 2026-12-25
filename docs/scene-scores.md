@@ -438,5 +438,8 @@ vanish), lastvoyage 5.60 (corrected: both hands row, each on its own oar; the tw
 
 The second fifteen minutes of the thirteenth round: the innkeeper and the brewer draw a mug that a customer empties in one go (`pull` in `acts.js`), the fishermen filmed nearer with a bigger catch, the prisoner waves from the elbow.
 
-Corrected at 03:10 after those scores: gatetrap (square holes seen from right below, a man with a stone behind each; bigger, darker stones; bolts fly out of the slits; the ram party in the picture as the shot begins), siege (the ram
+Corrected at 03:05 after those scores: gatetrap (square holes seen from right below, a man with a stone behind each; bigger, darker stones; bolts fly out of the slits; the ram party in the picture as the shot begins), siege (the ram
 breaks as the voice says so, less glare on the helmets), seastorm (the boat a third bigger at the start, the big wave tips it half as much).
+
+Finished videos at 03:15: appletheft 7.10 (the jug made smaller), crossbow 6.40 (the label no longer over the foot, the still end of the wheel shot cut short). Work scenes: the mine's cart is still in the picture as the shot ends, the
+falconer in the meadow, the horse on the long line and the lookout filmed nearer.
