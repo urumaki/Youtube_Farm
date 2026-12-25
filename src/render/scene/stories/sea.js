@@ -104,7 +104,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < HOME ? 'A storm on the water!' : 'Home safe!'),
     focus: at(6, 8, WATER_LEVEL + 0.8),
     // low over the water beside the pier, the crowd at the side of the frame, the boat coming at us
-    cam: (u) => ({ pos: at(3.9 - 1.0 * u, -7 + 0.4 * u + 1.0 * ease(span(u, LOST + 0.03, 0.56)), WATER_LEVEL + 2.4), look: (() => { const k = ease(span(u, 0.05, HOME)), m = ease(span(u, LOST + 0.03, 0.56)); return at(3.7 - 3 * k, 10 - 9 * k, WATER_LEVEL + 1.35).lerp(at(3.1 - 2.55 * ease(u) - 1.9 * ease(span(u, 0.42, 0.54)) * (1 - 0.3 * ease(span(u, 0.68, HOME))), 6 - 5.7 * ease(u), WATER_LEVEL + 1.1 + 0.85 * ease(u) + 0.85 * ease(span(u, 0.7, 0.85))), m); })(), fov: 31 + 28 * ease(span(u, LOST + 0.03, 0.56)) }),
+    cam: (u) => ({ pos: at(3.9 - 1.0 * u, -7 + 0.4 * u + 1.0 * ease(span(u, LOST + 0.03, 0.56)), WATER_LEVEL + 2.4), look: (() => { const k = ease(span(u, 0.05, HOME)), m = ease(span(u, LOST + 0.03, 0.56)); return at(3.7 - 3 * k, 10 - 9 * k, WATER_LEVEL + 1.15).lerp(at(3.1 - 2.55 * ease(u) - 1.9 * ease(span(u, 0.42, 0.54)) * (1 - 0.3 * ease(span(u, 0.68, HOME))), 6 - 5.7 * ease(u), WATER_LEVEL + 1.1 + 0.85 * ease(u) + 0.85 * ease(span(u, 0.7, 0.85))), m); })(), fov: 24 + 35 * ease(span(u, LOST + 0.03, 0.56)) }),
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) { boatLight.intensity = 0; pierLight.intensity = 0; return; }
@@ -115,9 +115,9 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       const calm = 1 - 0.45 * k;
       const stroke = 1.55, beat = (u - LOST - 0.1) * (t1 - t0) * stroke, paddles = u > LOST + 0.1 && u < HOME; // (from here he paddles with the one oar, a pull on each side)
       const p = at(4 - 3 * k + 0.3 * Math.sin(t * 0.9) * (1 - k), 10 - 9 * k - (paddles ? 0.22 * Math.sin(2 * Math.PI * beat - 1.2) : 0), WATER_LEVEL);
-      const hAt = (dx, dz) => calm * swell(p.x + dx, p.z + dz, t), bump = u > HOME ? 0.14 * Math.exp(-(u - HOME) * 40) : 0; const hit = Math.exp(-(((u - LOST) * 34) ** 2)); p.y += 0.07 + hAt(0, 0) + 0.4 * hit; B.boat.position.copy(p);
+      const hAt = (dx, dz) => calm * swell(p.x + dx, p.z + dz, t), bump = u > HOME ? 0.14 * Math.exp(-(u - HOME) * 40) : 0; const hit = Math.exp(-(((u - LOST) * 34) ** 2)); p.y += 0.07 + hAt(0, 0) + 0.12 * hit; B.boat.position.copy(p);
       const q = at(4 - 3 * k, 10 - 9 * k - 1, WATER_LEVEL);
-      const yaw = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(yaw), fz = Math.cos(yaw); B.boat.rotation.order = 'YXZ'; B.boat.rotation.set(-1.1 * Math.atan2(hAt(fx, fz) - hAt(-fx, -fz), 2) - bump, yaw, 1.1 * Math.atan2(hAt(fz, -fx) - hAt(-fz, fx), 2) + bump + 0.55 * hit);
+      const yaw = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(yaw), fz = Math.cos(yaw); B.boat.rotation.order = 'YXZ'; B.boat.rotation.set(-1.1 * Math.atan2(hAt(fx, fz) - hAt(-fx, -fz), 2) - bump, yaw, 1.1 * Math.atan2(hAt(fz, -fx) - hAt(-fz, fx), 2) + bump + 0.28 * hit);
       // he rows: the hands go forward and back, each oar runs from its hand through its place on the side into the water; one is torn away
       const home = ease(span(u, HOME, HOME + 0.05)), r = Math.sin(t * 5.2), dip = Math.cos(t * 5.2);
       B.R.r.g.rotation.set(-1.15 + 0.62 * r, 0, -0.28); const grasp = span(u, LOST, LOST + 0.03) * (1 - span(u, LOST + 0.12, LOST + 0.18)); B.R.l.g.rotation.set(u > LOST ? -0.75 - 1.9 * home - 1.3 * grasp : -1.15 + 0.35 * r, 0, 0.28 + 0.9 * grasp); // (he reaches after it)

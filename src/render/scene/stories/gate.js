@@ -142,7 +142,7 @@ export function buildSiege(args) {
   const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.09 + 0.16 * rand01(sn, 'du', i), 0.04, 0.03 + 0.05 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#d0a060' : '#8a6338', roughness: 1 })); F.group.add(m); return m; });
   // the wood gives a little more at each blow: dark cracks round the place it strikes
   const scars = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + 0.5 * rand01(sn, 'sc', i), l = 0.35 + 0.5 * rand01(sn, 'sl', i), m = new THREE.Mesh(boxGeo(0.035, l, 0.02).translate(0, l / 2 + 0.06, 0), new THREE.MeshStandardMaterial({ color: '#160d07', roughness: 1 })); m.rotation.z = a; m.position.set(0, 1.0, 0); F.group.add(m); return m; });
-  const labels = [], CUT = 0.33, IN = 0.46, OUT = 0.655, HITS = [0.3, 0.41, 0.48, 0.54, 0.6, 0.72], SNAP = HITS[5], RUN = 0.87;
+  const labels = [], CUT = 0.33, IN = 0.46, OUT = 0.585, HITS = [0.3, 0.41, 0.485, 0.545, 0.645], SNAP = HITS[4], RUN = 0.83; // (it breaks as the voice says so)
   return {
     group: F.group, labels, banner: null, phase: 0.72,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
@@ -155,7 +155,7 @@ export function buildSiege(args) {
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
-      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 30 : 0;
+      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 17 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 3); // (seconds since the last blow)
       const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 2.4 : 3.4) * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps

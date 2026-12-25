@@ -437,3 +437,6 @@ from 8.7 s), siege 6.60 (the ram breaks in the middle of its shaft far from the 
 vanish), lastvoyage 5.60 (corrected: both hands row, each on its own oar; the two men on the pier turned half to us from the start).
 
 The second fifteen minutes of the thirteenth round: the innkeeper and the brewer draw a mug that a customer empties in one go (`pull` in `acts.js`), the fishermen filmed nearer with a bigger catch, the prisoner waves from the elbow.
+
+Corrected at 03:10 after those scores: gatetrap (square holes seen from right below, a man with a stone behind each; bigger, darker stones; bolts fly out of the slits; the ram party in the picture as the shot begins), siege (the ram
+breaks as the voice says so, less glare on the helmets), seastorm (the boat a third bigger at the start, the big wave tips it half as much).
