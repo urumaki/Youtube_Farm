@@ -31,7 +31,7 @@ export function buildQueue(kind, { M, seed, id }) {
     const r = (k) => rand01(seed, 'queue', id, i, k);
     const P = rig(M, COLORS[Math.floor(r(0) * COLORS.length)]);
     // owner 2026-12-24 (the critic: the customers hid the one who works): to the worker's left hand, the line going off along the counter
-    const z = kind === 'customer' ? 2.4 : kind === 'tax' ? 1.55 + i * 0.3 : 1.6 + i * 0.35, x0 = kind === 'customer' ? 0.78 : kind === 'tax' ? 0.72 + i * 0.6 : 0.55 + i * 0.62;
+    const z = kind === 'customer' ? 2.4 : kind === 'tax' ? 1.55 + i * 0.3 : 1.6 + i * 0.35, x0 = kind === 'customer' ? 0.5 : kind === 'tax' ? 0.72 + i * 0.6 : 0.55 + i * 0.62;
     P.root.position.set(x0, 0, z);
     P.root.rotation.y = Math.atan2(-P.root.position.x, -z) + (r(1) - 0.5) * 0.3; // facing the worker
     if (kind === 'customer') P.root.scale.setScalar(0.62); // (2026-12-25, the critic: a grown customer's back covered half the stall: a child on tiptoe, below the counter's top)

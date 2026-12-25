@@ -232,8 +232,8 @@ export const ACTS = {
     const H = hammer(K, (g, l) => { K.put(cylGeo(0.075, 0.075, 0.22, 14).rotateX(Math.PI / 2), M.wood, 0, l, 0, g); for (const z of [-0.09, 0.09]) K.put(cylGeo(0.079, 0.079, 0.02, 14).rotateX(Math.PI / 2), iron, 0, l, z, g); }), drift = new THREE.Group(); K.put(boxGeo(0.06, 0.24, 0.035).translate(0, -0.03, 0), M.woodDark, 0, 0, 0, drift); K.worked(drift);
     const chips = K.bits(8, boxGeo(0.03, 0.012, 0.05), oak[2], { from: () => V(-0.24, 0.98, Z - 0.24), v: (i) => V(1.4 * (K.rnd('kx', i) - 0.6), 1 + K.rnd('ky', i), 1.2 * (K.rnd('kz', i) - 0.5)), life: 0.5 });
     return { at: V(-0.05, 1.05, Z - 0.3), focus: V(0.1, 0.98, 0.45), update({ k, u, hit, period }) {
-      const h = lift(u, hit), n = ((k % 8) + 8) % 8, y = 0.88 - 0.045 * (n + (u > hit ? 1 : 0)); ring.position.y = y; ring.scale.setScalar(1).multiplyScalar((rad(Math.min(0.9, y)) + 0.02) / 0.325); ring.scale.y = 1; const r = rad(y) + 0.02, D = V(-0.72 * r, y + 0.1, Z - 0.68 * r); K.body(0.24 + 0.07 * (1 - h), 0.05); eyesUp(P, 0.3);
-      K.R('r', D.clone().add(V(0.02, 0.05, 0))); K.hold(drift, 'r', V(0, 1, 0.1), V(0, 0, 1)); K.R('l', V(D.x - 0.14 - 0.12 * h, D.y + 0.24 + 0.26 * h, D.z - 0.24 - 0.1 * h)); K.hold(H, 'l', V(-0.5 * (1 - h), -0.12 + 1.2 * h, 0.62), V(0, -1, 1.1 * h)); chips((u - hit) * period, u > hit);
+      const h = lift(u, hit), n = ((k % 8) + 8) % 8, y = 0.88 - 0.045 * (n + (u > hit ? 1 : 0)); ring.position.y = y; ring.scale.setScalar(1).multiplyScalar((rad(Math.min(0.9, y)) + 0.02) / 0.325); ring.scale.y = 1; const r = rad(y) + 0.02, D = V(-0.9 * r, y + 0.1, Z - 0.42 * r); K.body(0.13 + 0.14 * (1 - h), 0.05); eyesUp(P, 0.3);
+      K.R('r', D.clone().add(V(0.02, 0.05, 0))); K.hold(drift, 'r', V(0, 1, 0.1), V(0, 0, 1)); K.R('l', V(D.x - 0.1 - 0.1 * h, D.y + 0.24 + 0.44 * h, D.z - 0.26 + 0.16 * h)); K.hold(H, 'l', V(0.12 * (1 - h) - 0.1 * h, -0.1 + 1.2 * h, 0.62 - 0.5 * h), V(0, -1, 1.1 * h)); // (up over the barrel, not before his own face) chips((u - hit) * period, u > hit);
     } };
   },
 

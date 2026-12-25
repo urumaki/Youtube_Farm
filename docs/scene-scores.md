@@ -443,3 +443,10 @@ breaks as the voice says so, less glare on the helmets), seastorm (the boat a th
 
 Finished videos at 03:15: appletheft 7.10 (the jug made smaller), crossbow 6.40 (the label no longer over the foot, the still end of the wheel shot cut short). Work scenes: the mine's cart is still in the picture as the shot ends, the
 falconer in the meadow, the horse on the long line and the lookout filmed nearer.
+
+Lance 7.15 at 03:10 (corrected after: the picture goes down to the little tip as it breaks, the carpenter is named and catches the coins). Work scenes at 03:20, the critic's third look: teacher 8.00, innkeeper:tavern 7.80, miller:sacks
+7.70, fisherman:net 7.60, priest:preach 7.20, guard:walls 7.00, librarian:library 6.60, stablehand:lunge 6.60, miner:adit 6.50, fisherman:rod 6.40, explorer:lookout 6.40, physician:remedies 6.30, fisherman:boat 6.20, jester:square 6.20,
+executioner:chop 6.20, beggar:collapsed 6.10, barber 6.00, chimneysweep:house 6.00, guard:shoot 5.80, falconer:meadow 5.60, cooper 5.40, scholar:lecture 5.20, prisoner:cell 5.00, merchant:stall 4.90.
+Corrected after it (not scored again): the lecturer points at the slate, the camera past his students; the cooper's mallet comes from over his head; the stall's customer whole in the picture; a fishing line that is seen; the prisoner
+rattles a cup; the lookout turns along the horizon; the pardon's King holds one written scroll in both hands.
+Still to do there: guard:shoot (the draw is not seen), jester:square (hands and clubs), executioner:chop (the axe far from the block), barber (the arm over the face), falconer:meadow (small), chimneysweep:house (dark), beggar:collapsed.

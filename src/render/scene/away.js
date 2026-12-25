@@ -89,7 +89,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
   rod.add(tip);
   const float = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.clothRed);
   group.add(float);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#e9e4d6' }));
+  const line = new THREE.Mesh(cylGeo(0.011, 0.011, 1, 5).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#f4f0e4' }));
   line.frustumCulled = false;
   group.add(line);
   const fish = toolGeo('fish', M);
@@ -146,9 +146,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
         fish.position.copy(float.position).setY(float.position.y - 0.05);
         fish.rotation.set(0, 0, 0.3 * Math.sin(t * 18));
       }
-      const lp = line.geometry.attributes.position;
-      lp.setXYZ(0, tipW.x, tipW.y, tipW.z); lp.setXYZ(1, float.position.x, float.position.y, float.position.z);
-      lp.needsUpdate = true;
+      const cord = float.position.clone().sub(tipW), len = Math.max(0.001, cord.length()); line.position.copy(tipW); line.scale.y = len; line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cord.divideScalar(len));
       // rings spread from the float
       const r = ((t * 0.8) % 1);
       ripple.position.copy(water);
@@ -239,13 +237,11 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   const wl = pier.worldToLocal(water.clone());
   P.root.rotation.y = Math.atan2(wl.x - P.root.position.x, wl.z - P.root.position.z);
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#e9e4d6' }));
+  const line = new THREE.Mesh(cylGeo(0.011, 0.011, 1, 5).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#f4f0e4' }));
   line.frustumCulled = false;
   group.add(line);
   const setLine = (a, b) => {
-    const lp = line.geometry.attributes.position;
-    lp.setXYZ(0, a.x, a.y, a.z); lp.setXYZ(1, b.x, b.y, b.z);
-    lp.needsUpdate = true;
+    const d = b.clone().sub(a), l = Math.max(0.001, d.length()); line.position.copy(a); line.scale.y = l; line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.divideScalar(l)); // (a cord, not a hair's breadth: the float and the fish hung in the sky)
   };
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.2, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#dfeaf0', transparent: true, depthWrite: false }));
   ripple.position.copy(water);

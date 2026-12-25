@@ -74,13 +74,15 @@ export function buildPardon(args) {
     labels.push(iTag);
     // the scroll, held open by the King, then torn in two halves that drop to the floor
     const paper = new THREE.MeshStandardMaterial({ color: '#efe3c4', roughness: 0.9, side: THREE.DoubleSide });
+    const ink = new THREE.MeshStandardMaterial({ color: '#3a2a1a', roughness: 1 });
     const halves = [-1, 1].map((s) => {
       const h = new THREE.Group();
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.55).translate(s * 0.11, 0, 0), paper);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.6).translate(s * 0.135, 0, 0), paper);
       m.castShadow = true;
       h.add(m);
-      const rod = new THREE.Mesh(cylGeo(0.025, 0.025, 0.24, 8).rotateZ(Math.PI / 2).translate(s * 0.11, 0.28, 0), M.clothIvory);
+      const rod = new THREE.Mesh(cylGeo(0.03, 0.03, 0.29, 10).rotateZ(Math.PI / 2).translate(s * 0.145, 0.3, 0), M.wood);
       h.add(rod);
+      for (let i = 0; i < 5; i++) for (const z of [-0.006, 0.006]) h.add(new THREE.Mesh(boxGeo(0.2 - 0.05 * ((i * 2) % 3), 0.022, 0.004).translate(s * 0.13, 0.17 - 0.09 * i, z), ink)); // (writing on it: one written sheet, not two white cloths)
       group.add(h);
       return h;
     });
@@ -94,7 +96,7 @@ export function buildPardon(args) {
       cam(u) {
         // (the critic, 2026-12-24: a back, then an empty carpet) from the dais on the liar's face; round to the King who tears
         // the scroll; then before the liar as he runs, the King pointing behind him, the hall on both sides
-        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(0.85 - 0.3 * k, 1.05 + 0.1 * k, -7.75 + 0.35 * k)), look: toWorld(new THREE.Vector3(0, 0.85, KNEEL_Z)), fov: 54 }; }
+        if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(0.75 - 0.35 * k, 1.35 - 0.05 * k, -7.95 + 0.3 * k)), look: toWorld(new THREE.Vector3(0, 0.72, KNEEL_Z)), fov: 56 }; }
         if (u < RUN - 0.03) { const k = ease((u - READ) / (RUN - 0.03 - READ)); return { pos: toWorld(new THREE.Vector3(1.75 - 0.2 * k, 2.2, -3.0 - 0.8 * k)), look: toWorld(new THREE.Vector3(0.1, 1.55, -7.8)), fov: 56 }; }
         if (u >= FALL) { const z = runZ(u); return { pos: toWorld(new THREE.Vector3(2.9, 1.75, z + 3.1)), look: toWorld(new THREE.Vector3(0, 0.62, z + 0.7)), fov: 54 }; } // (flat on the carpet: seen from the side, whole)
         const z = runZ(u); return { pos: toWorld(new THREE.Vector3(0.75, 1.9, Math.min(9.6, Math.max(-2.6, z + 4.2)))), look: toWorld(new THREE.Vector3(0.05, 1.05, z - 0.6)), fov: 58 };
@@ -109,8 +111,8 @@ export function buildPardon(args) {
         const torn = u >= TEAR;
         if (!torn) {
           const lift = u < SHAKE ? 1 : 1 - clamp01((u - SHAKE) / 0.03) * 0.15;
-          K.r.g.rotation.set(-1.35 * lift, 0, 0.25); K.l.g.rotation.set(-1.35 * lift, 0, -0.25);
-          halves.forEach((h, i) => { h.position.set(KING.x + (i ? 0.02 : -0.02), KING.y + 1.25, KING.z + 0.55); h.rotation.set(-0.25, 0, 0); });
+          for (const [k, s] of [['r', 1], ['l', -1]]) reach(K, k, new THREE.Vector3(s * 0.27, 1.52 * lift, 0.52)); // (a hand on each side of it)
+          halves.forEach((h, i) => { h.position.set(KING.x, KING.y + 1.25, KING.z + 0.55); h.rotation.set(-0.25, 0, 0); });
         } else {
           const f = clamp01((u - TEAR) / 0.1);
           halves.forEach((h, i) => {
@@ -118,6 +120,7 @@ export function buildPardon(args) {
             h.position.set(KING.x + s * (0.15 + 0.5 * f), KING.y + 1.25 - 1.1 * f * f, KING.z + 0.55 + 0.4 * f);
             h.rotation.set(-0.25 + 1.3 * f, s * 0.8 * f, s * 2.2 * f);
           });
+          K.r.elbow?.rotation.set(0, 0, 0); K.l.elbow?.rotation.set(0, 0, 0);
           const point = clamp01((u - POINT) / 0.05);
           K.r.g.rotation.set(-1.0 - 0.6 * point, 0, 0.1); // the right arm out along the carpet, to the door
           K.l.g.rotation.set(-0.3, 0, 0.15);

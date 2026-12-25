@@ -135,8 +135,8 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       P.root.position.set(c.side * (atBars ? CW + 0.42 : CELL_X - 0.35), pose === 'bench' ? -0.03 : 0, c.z + (named?.hero ? HERO_Z : atBars ? 0.35 * (r(`z${i}`) - 0.5) : 0.1));
       P.root.rotation.y = -c.side * Math.PI / 2 + (atBars ? 0 : 0.25 * (r(`y${i}`) - 0.5));
     }
-    if (pose === 'cup') {
-      const cup = new THREE.Mesh(cylGeo(0.05, 0.04, 0.1, 8).translate(0, -0.05, 0.02), M.iron);
+    if (pose === 'cup' || named?.hero) { // (the named one rattles his cup too)
+      const cup = new THREE.Mesh(cylGeo(0.07, 0.055, 0.14, 12).translate(0, -0.06, 0.02), M.iron);
       P.l.hand.add(cup);
     }
     room.add(P.root);
@@ -204,7 +204,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       if (p.pose === 'bars' || p.pose === 'wave') {
         // arms through the bars, hands hanging over the rail; the named prisoner (and the one who waves) waves at the torch
         const waving = (p.hero || p.pose === 'wave') && near > 0.35;
-        P.l.g.rotation.set(-1.3, 0, 0.12);
+        P.l.g.rotation.set(-1.3, 0, p.hero ? 0.12 + 0.22 * Math.sin(t * 8) : 0.12);
         P.r.g.rotation.set(waving ? -1.75 : -1.3, 0, waving ? 0.3 + 0.12 * Math.sin(t * 9) : -0.12); if (P.r.elbow) { P.r.elbow.rotation.x = waving ? -1.15 : 0; P.r.elbow.rotation.z = waving ? 0.45 * Math.sin(t * 9) : 0; } // (2026-12-25: bent at the elbow, before the arm stood up like a log)
         nod(P, THREE.MathUtils.lerp(0.4, -0.08, near) + 0.03 * Math.sin(t * 0.8 + p.i));
       } else if (p.pose === 'cup') {

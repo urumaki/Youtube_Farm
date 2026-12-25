@@ -510,7 +510,7 @@ Object.assign(JOB_SCENES, {
   'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', arc: [0.8, 0.5], radius: 6.0 },
   apothecary: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
   'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 6.6 },
-  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 5.2, arc: [0.3, -0.12, 1.4] },
+  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 4.9, arc: [0.3, -0.12, 1.5] },
   // owner 2026-10-25, a second scene for the jobs that had one: the tax collector goes door to door, his tally in hand,
   // a householder holding out a purse at the door; the merchant unloads sacks of goods from a cart onto a stack; the
   // physician at the Physician's Booth with a queue of the sick; the executioner sharpens his axe on a grindstone (sparks);
@@ -567,7 +567,7 @@ JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'swo
 JOB_SCENES.explorer = { period: 1.4, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: 'quill', props: 'chartdesk', smooth: true, left: -1.05, chart: true };
 JOB_SCENES['explorer:chart'] = JOB_SCENES.explorer;
 JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, arc: [0.95, 0.55], radius: 5.7 };
-JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 5.0 };
+JOB_SCENES['explorer:lookout'] = { period: 3.6, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 5.0 };
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
 JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 6.2 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
@@ -2606,7 +2606,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         // turns slowly along the horizon (owner 2026-12-19: the hand beside the face, never through it)
         const sh = ease(THREE.MathUtils.clamp(0.5 + 0.9 * Math.sin(c * Math.PI * 2 - 0.6), 0, 1));
         P.root.position.y = 0.34;
-        P.root.rotation.y = -0.6 + 0.4 * Math.sin(c * Math.PI) + 0.1 * Math.sin(t * 1.3); // (turning along the horizon, his face to the camera's side)
+        P.root.rotation.y = -0.6 + 0.55 * Math.sin(c * Math.PI) + 0.1 * Math.sin(t * 1.3); // (turning along the horizon, his face to the camera's side)
         P.r.g.rotation.set(-0.25, 0, 0.08); P.r.elbow.rotation.x = -0.2;
         P.l.g.rotation.set(lerp(-0.15, -1.8, sh), 0.2 * sh, lerp(0.08, 0.4, sh)); P.l.elbow.rotation.x = lerp(-0.15, -1.4, sh); // the hand at the brow
         P.body.rotation.set(0.03 + 0.07 * sh, 0, 0);

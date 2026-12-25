@@ -223,7 +223,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   room.attach(ws.group);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(0.55, 0.4, k), THREE.MathUtils.lerp(2.5, 2.4, k), THREE.MathUtils.lerp(3.9, 3.35, k)), look: toWorld(0, 1.4, 0.4), fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(0.95, 0.75, k), THREE.MathUtils.lerp(2.6, 2.45, k), THREE.MathUtils.lerp(3.3, 2.75, k)), look: toWorld(0.05, 1.42, 0.3), fov: FOV };
   };
   room.visible = false;
   return {
@@ -240,6 +240,10 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
       room.visible = !!inside;
       ws.update(t);
       // owner 2026-12-19: a raised arm passed before his face: it goes out to the side as it rises
+      if (master && ws.rig.r.elbow) { // (2026-12-25, the critic: he raised an arm once: now one arm goes up to the slate again and again, the other beats the words)
+        const g = 0.5 - 0.5 * Math.cos(t * 2.4); ws.rig.r.g.rotation.set(-0.35 - 1.9 * g, 0, 0.25); ws.rig.r.elbow.rotation.set(-0.5 * (1 - g), 0, 0);
+        ws.rig.l.g.rotation.set(-0.75 - 0.2 * Math.sin(t * 6), 0, -0.1); ws.rig.l.elbow.rotation.set(-0.8 - 0.35 * Math.sin(t * 6), 0, 0);
+      }
       if (master) for (const [arm, out] of [[ws.rig.r, 0.3], [ws.rig.l, -0.65]]) arm.g.rotation.z += out * THREE.MathUtils.smoothstep(-arm.g.rotation.x, 0.8, 2.0);
       for (const { P, i } of students) {
         const up = i === hand && Math.sin(t * 0.7 + 1) > 0.55;
