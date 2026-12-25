@@ -107,7 +107,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
   const wl = boat.worldToLocal(water.clone());
   P.root.rotation.y = Math.atan2(wl.x, wl.z + 0.3);
   // the camera on the bank, low, looking out at the boat with the far bank behind
-  const camBase = at.clone().addScaledVector(toLand, 6.5).addScaledVector(along, -2.5);
+  const camBase = at.clone().addScaledVector(toLand, 5.2).addScaledVector(along, -2.0);
   camBase.y = Math.max(heightAt(camBase.x, camBase.z), WATER_LEVEL) + 1.4;
   return {
     group,
@@ -250,14 +250,14 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.2, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#dfeaf0', transparent: true, depthWrite: false }));
   ripple.position.copy(water);
   group.add(ripple);
-  const fish = [0, 1].map(() => { const f = toolGeo('fish', M); f.visible = false; group.add(f); return f; });
+  const fish = [0, 1].map(() => { const f = toolGeo('fish', M); f.scale.multiplyScalar(1.7); f.visible = false; group.add(f); return f; });
   const lerp = THREE.MathUtils.lerp;
   let pose;
   if (mode === 'rod') {
     const rod = new THREE.Group();
     rod.position.set(0.12, 0.5, 0.42);
     P.body.add(rod);
-    rod.add(Object.assign(new THREE.Mesh(cylGeo(0.012, 0.03, 3, 6).translate(0, 1.5, 0), M.woodDark), { castShadow: true }));
+    rod.add(Object.assign(new THREE.Mesh(cylGeo(0.018, 0.042, 3, 8).translate(0, 1.5, 0), M.woodDark), { castShadow: true }));
     const tip = new THREE.Object3D();
     tip.position.y = 3;
     rod.add(tip);
@@ -365,8 +365,8 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   // the camera low over the water, turned back toward the fisherman with the bank behind him (the bank
   // itself has houses and roofs that would stand in front of a camera on land)
   const side = mode === 'net' ? -1 : 1; // the float lies a little downstream, the camera is on the other side
-  const camBase = stand.clone().addScaledVector(out, G ? 8 : 6.5).addScaledVector(B.along, -4.5 * side);
-  camBase.y = WATER_LEVEL + 1.7;
+  const camBase = stand.clone().addScaledVector(out, G ? 6.6 : 5.0).addScaledVector(B.along, -3.5 * side); // (2026-12-25, the critic: a small figure on a pier; nearer and a little higher)
+  camBase.y = WATER_LEVEL + 2.3;
   // the bank pieces (levels.js, frame 'river': x across the view, z < 0 back from the water): on the bank behind him as
   // the camera sees him, from where the line from the camera through him reaches dry ground, each facing the camera
   {

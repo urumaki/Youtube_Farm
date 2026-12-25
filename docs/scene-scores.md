@@ -411,7 +411,7 @@ farther, the door seen from the side of the blade.
 Armsschool, finished video at 02:09: 6.30. Corrected: a hand on the bump while his own sword hangs down, the wooden swords fall flat at once when the helmet rings, the knight's head is knocked aside, the last recruit
 goes round the others, his arms lie beside him while he rests.
 
-## Thirteenth round (2026-12-25, 02:15-03:40): every work scene with the nearer camera
+## Thirteenth round (2026-12-25, 02:15-02:45): every work scene with the nearer camera
 
 Average about 6.7 (5.5-6 in the first round). `->` is the score after a second correction the same night; `*` corrected after its last score.
 
@@ -431,3 +431,9 @@ Average about 6.7 (5.5-6 in the first round). `->` is the score after a second c
 What was made again: at the stalls the customer is a child on tiptoe before the counter; the soot falls on the sweep and blackens his face; arrows stay in the target; the clubs go round the jester's face; acts told by hand for the teacher (a hen drawn
 on the slate, three pupils), the windlass, the quern, the physician and the apothecary (a patient who has seen what goes in), the weirdo (dances with a hen on the head), the sower, the mule that wants a carrot, the sermon, the sacks, the cooper, the sleeper with a hen on his belly;
 washing day from over the water, the linen dipped and wrung; a crow that settles on the guard's helmet on the walls.
+
+Finished videos at 02:55: seastorm 7.20, gatetrap 6.60 (the holes in the ceiling are not read: a flat ceiling with three dark holes, a face and a stone in each; bigger and darker stones; quicker, slanted arrows; the ram party in the picture
+from 8.7 s), siege 6.60 (the ram breaks in the middle of its shaft far from the gate, and is seen a second after it is said; the doors and the guards should shake at each blow), honeyhunt 6.20 (corrected: the smoker is set down, it used to
+vanish), lastvoyage 5.60 (corrected: both hands row, each on its own oar; the two men on the pier turned half to us from the start).
+
+The second fifteen minutes of the thirteenth round: the innkeeper and the brewer draw a mug that a customer empties in one go (`pull` in `acts.js`), the fishermen filmed nearer with a bigger catch, the prisoner waves from the elbow.

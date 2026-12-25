@@ -104,7 +104,8 @@ export function buildHoneyHunt(args) {
       if (u >= TOSS) { const yy = 1.12 + (caught ? 0.03 * Math.sin(t * 6) - 0.14 * Math.sin(Math.PI * span(u, CATCH, CATCH + 0.03)) : 0.1); reach(K, 'r', new THREE.Vector3(0.13, yy, 0.46)); reach(K, 'l', new THREE.Vector3(-0.13, yy, 0.46)); }
       else if (puff) { K.r.g.rotation.set(-2.2 + 0.15 * Math.sin(t * 10), 0, 0); K.l.g.rotation.set(-0.3, 0, 0.2); }
       else { K.r.g.rotation.set(-0.4, 0, 0); K.l.g.rotation.set(-0.2, 0, 0.2); }
-      smoker.visible = u < TOSS;
+      // (dropped at the beekeeper's feet when both hands are needed for the comb: it used to vanish)
+      if (u < TOSS) { if (smoker.parent !== K.r.hand) { K.r.hand.add(smoker); smoker.position.set(0, 0, 0); smoker.rotation.set(0, 0, 0); } } else if (smoker.parent !== F.group) { F.group.add(smoker); smoker.position.copy(K.root.position).add(new THREE.Vector3(-0.42, 0.14, 0.12)); smoker.rotation.set(0, 0.6, 1.2); }
       // the climber: up the rungs, a hand into the hollow, the comb, the bees, the jump, and round and round with the swarm behind
       const fall = span(u, FALL[0], FALL[1]), ph = RING.a + Math.max(0, u - FALL[1]) * (t1 - t0) * 3.1, on2 = (a) => [RING.x + RING.r * Math.cos(a), RING.z + RING.r * Math.sin(a)];
       C.root.rotation.order = 'YXZ'; C.body.rotation.x = 0;
