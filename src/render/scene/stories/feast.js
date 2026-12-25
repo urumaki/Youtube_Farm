@@ -97,17 +97,17 @@ export function buildFeast({ story, M, buildings, seed }) {
     cam(u) {
       // along the table with the cooks; the King close, as he tastes; the whole table with the tankards up
       const w = (x, y, z) => st.toWorld(C.x + x, y, C.z + z);
-      if (u < DOWN + 0.05) { const x = lerp(-LEN / 2 - 1.3, HX - 1.45, span(u, 0, DOWN - 0.05)), k = ease(span(u, DOWN - 0.08, DOWN)); return { pos: w(x + 3.7 - 1.2 * k, 2.15, -3.3), look: w(x + 0.05 + 0.6 * k, 1.72 - 0.42 * k, -1.2 + 0.9 * k), fov: 56 }; } // (before the cooks, who run at us)
-      if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 1.9 + 0.25 * k, 1.75, -2.15), look: w(HX - 0.62, 1.2, 0.0), fov: 50 }; }
-      const k = ease(span(u, TOAST, 1)); return { pos: w(HX - 5.4 - 0.4 * k, 3.35 + 0.15 * k, 0), look: w(HX - 1.6, 1.2, 0), fov: 52 }; // (the King and those beside him, near)
+      if (u < DOWN + 0.05) { const x = lerp(-LEN / 2 - 1.3, HX - 1.45, span(u, 0, DOWN - 0.05)), k = ease(span(u, DOWN - 0.08, DOWN)); return { pos: w(x + 1.7 + 0.2 * k, 1.75 + 0.2 * k, -6.1 + 2.4 * k), look: w(x + 0.1 + 0.6 * k, 1.62 - 0.3 * k, -1.4 + 0.9 * k), fov: 52 }; } // (before the cooks, who run at us)
+      if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 1.95 + 0.25 * k, 1.8, -2.75), look: w(HX - 0.78, 1.2, 0.0), fov: 50 }; }
+      const k = ease(span(u, TOAST, 1)); return { pos: w(HX - 4.7 - 0.4 * k, 2.95 + 0.15 * k, -1.5), look: w(HX - 1.15, 1.25, 0), fov: 52 }; // (the King and those beside him, near)
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
       if (!group.visible) return;
       const T = t1 - t0, u = clamp01((t - t0) / T), all = span(u, TOAST, TOAST + 0.03), hush = span(u, DOWN + 0.02, DOWN + 0.06) * (1 - all), gasp = span(u, TRIP, TRIP + 0.02) * (1 - span(u, TRIP + 0.14, TRIP + 0.17));
       // the cooks along the near bench, the board between them on their shoulders; the first one trips, the boar flies
-      const run = span(u, 0, DOWN - 0.05), dx = lerp(-LEN / 2 - 1.3, HX - 1.45, run), since = (u - TRIP) * T, trip = since > 0 && since < 0.75 ? Math.sin(Math.PI * since / 0.75) : 0, set = ease(span(u, DOWN - 0.07, DOWN)), bx = lerp(dx, HX - 1.15, set), bz = lerp(-1.62, 0, set), by = lerp(1.62 - 0.38 * trip + 0.03 * Math.abs(Math.sin(t * 13)), TOP + 0.09, set);
-      board.position.set(C.x + bx, by, C.z + bz); board.rotation.z = -0.3 * trip; board.visible = true; boar.position.copy(board.position); boar.position.y += 0.03 + 0.95 * Math.max(0, trip); boar.rotation.set(0, 0, since > 0 && since < 0.75 ? -Math.PI * 2 * ease(since / 0.75) : -0.02);
+      const run = span(u, 0, DOWN - 0.05), dx = lerp(-LEN / 2 - 1.3, HX - 1.45, run), since = (u - TRIP) * T, trip = since > 0 && since < 0.95 ? Math.sin(Math.PI * since / 0.95) : 0, set = ease(span(u, DOWN - 0.07, DOWN)), bx = lerp(dx, HX - 1.15, set), bz = lerp(-1.62, 0, set), by = lerp(1.62 - 0.38 * trip + 0.03 * Math.abs(Math.sin(t * 13)), TOP + 0.09, set);
+      board.position.set(C.x + bx, by, C.z + bz); board.rotation.z = -0.3 * trip; board.visible = true; boar.position.copy(board.position); boar.position.y += 0.03 + 1.25 * Math.max(0, trip); boar.rotation.set(0, 0, since > 0 && since < 0.95 ? -Math.PI * 2 * ease(since / 0.95) : -0.02);
       cooks.forEach((P, i) => {
         const away = span(u, DOWN + 0.02, DOWN + 0.3), x = bx + (i ? -0.85 : 0.85) - 0.35 * set - 1.2 * away, z = lerp(-1.62, -1.42, set) - 0.7 * away; P.root.position.set(C.x + x, i === 0 ? -0.16 * trip : 0, C.z + z); P.root.rotation.y = Math.PI / 2 - (set > 0 ? 1.4 * set * (i ? -0.6 : 1) : 0); P.body.rotation.set(i === 0 ? 0.5 * trip : -0.12 * trip, 0, 0); stride(P, t * 13 + i * 2, run < 1 && !trip ? 0.62 : 0, { arms: false }); P.root.visible = u < DOWN + 0.05 || u > TOAST;
         if (set < 1) hands(P, V(0.22, by + 0.02 - P.root.position.y, 0.3 * (i ? 1 : -1)), V(-0.22, by + 0.02 - P.root.position.y, 0.3 * (i ? 1 : -1))); else hands(P, V(0.35, 1.9, 0.1), V(-0.35, 1.9, 0.1));

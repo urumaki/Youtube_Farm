@@ -700,10 +700,16 @@ function setFov(camera, fov) {
 
 // the two of them fill the picture whatever the distance they stand at (7.8 m always, until 2026-12-24: small figures, and at the
 // University a column of the arcade went by in front)
-const visitRadius = (ws, visit) => Math.min(7.8, Math.max(6.2, (0.6 * Math.hypot(visit.stand.x - ws.group.position.x, visit.stand.z - ws.group.position.z) + 0.5) / 0.216, (ws.radius ?? 0) > 7 ? 7.4 : 0));
+const visitRadius = (ws, visit) => Math.min(7.8, Math.max(6.2, (0.63 * Math.hypot(visit.stand.x - ws.group.position.x, visit.stand.z - ws.group.position.z) + 0.5) / 0.216, (ws.radius ?? 0) > 7 ? 7.4 : 0));
 
 const povEye = new THREE.Vector3(), povHand = new THREE.Vector3();
 
+/** A soft warm light from beside the camera on whoever works before it: on a grey day faces and hands were dark (2026-12-25). `k` 0..1. */
+function workFill(ctx, k) {
+  const l = ctx.workLight ??= (() => { const x = new THREE.PointLight('#fff0dc', 0, 18, 1); ctx.scene.add(x); return x; })(), c = ctx.camera;
+  l.intensity = 9 * k;
+  if (k > 0) l.position.set(1.4, 1.3, 0.2).applyQuaternion(c.quaternion).add(c.position);
+}
 function applyFrame(ctx, t) {
   setStrideClock(t); // the walkers' breathing and turning (work.js stride)
   const { plan, camera, env, castle, animated, buildings, life, water, M, houses, nature, overlay, renderer } = ctx;
@@ -753,6 +759,7 @@ function applyFrame(ctx, t) {
   camera.updateMatrixWorld();
   const eclipse = ev.active?.eclipseAt && ev.section === 'update' ? ev.active.eclipseAt(ev.activeU) : 0;
   const night = env.set(ev.phase, ev.camera.look, ev.shadowRadius, t, indoor, ev.flying ? 0 : ev.active?.fog || 0, eclipse, ev.flying ? 0 : ev.active?.deep || 0);
+  workFill(ctx, ev.active?.kind === 'villager' && ev.section === 'update' && !inside && !pov && !ev.active.cam ? THREE.MathUtils.clamp((t - ev.active.t0) / 0.5, 0, 1) * THREE.MathUtils.clamp((ev.active.t1 - t) / 0.3, 0, 1) * (1 - 0.55 * night) : 0);
   M.setNight(night);
   castle.update(t, { bridgeOpen: ev.bridge });
   for (const [id, a] of animated) a.set(ev.progress.has('h' + id) ? ev.progress.get('h' + id) : 1);
@@ -788,6 +795,7 @@ async function shot(pos, look, t = 10, phase, interior = 0, fov) {
   ctx.camera.updateMatrixWorld();
   const night = ctx.env.set(phase ?? ev.phase, new (ctx.camera.position.constructor)(...look), interior ? 12 : 160, t, interior);
   ctx.M.setNight(night);
+  workFill(ctx, ctx.galleryFill ? 1 - 0.55 * night : 0);
   ctx.houses.updateLod(ctx.camera);
   ctx.nature.updateLod(ctx.camera);
   ctx.env.composer.render();
@@ -823,7 +831,8 @@ async function galleryShot(i, t, turn = 0.25) {
   // as the video films it (timeline.js orbitPose): the same distance, the same slow turn over the shot's 3 s
   const R = g.visit ? visitRadius(g.ws, g.visit) : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), root = g.ws.rig?.root;
   const c = orbitPose({ kind: 'villager', away: angle - turn, variant: g.variant, pos: g.focus.clone(), radius: R, arc: g.ws.arc, actor: root ? root.getWorldPosition(new THREE.Vector3()) : null }, Math.min(1, t / 3));
-  return shot(c.pos.toArray(), c.look.toArray(), 10);
+  ctx.galleryFill = true;
+  try { return await shot(c.pos.toArray(), c.look.toArray(), 10); } finally { ctx.galleryFill = false; }
 }
 
 async function frame(f) {

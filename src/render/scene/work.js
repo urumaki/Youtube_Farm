@@ -409,13 +409,13 @@ export const JOB_SCENES = {
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
   // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
-  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, turn: Math.PI / 2, radius: 7.4 },
+  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, turn: Math.PI / 2, radius: 7.4, arc: [-0.2, -0.6] },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6 },
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
   'chimneysweep:house': { period: 1.2, hit: 0.5, raise: -2.75, down: -2.35, bend: 0, fx: 'soot', sound: 'none', tool: 'brush', props: 'hearth', push: true, left: -0.35 },
-  'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', arc: [0.42, 0.1], radius: 5.3 },
-  'butcher:stall': { period: 1.3, hit: 0.72, raise: -1.95, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', arc: [0.3, 0.0], radius: 5.6 },
+  'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', arc: [0.16, -0.2, 0.95], radius: 5.3 },
+  'butcher:stall': { period: 1.3, hit: 0.72, raise: -1.95, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', arc: [0.08, -0.25, 0.85], radius: 5.6 },
   'hunter:boar': { period: 3.4, hit: 0.65, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
   'hunter:stag': { period: 3.4, hit: 0.65, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
   'shepherd:pen': { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'crook', props: 'pen', left: -0.6, look: true, turn: 1.9, radius: 8 },
@@ -433,7 +433,7 @@ export const JOB_SCENES = {
   cobbler: { period: 0.5, hit: 0.75, raise: -1.75, down: -1.0, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'hammer', props: 'last', left: -1.0 },
   cooper: { period: 0.75, hit: 0.72, raise: -2.3, down: -1.0, bend: 0.15, fx: 'chips', sound: 'chop', tool: 'mallet', props: 'barrel', left: -0.9 },
   beekeeper: { period: 2.0, hit: 0.5, raise: -1.4, down: -1.0, bend: 0.1, fx: 'steam', sound: 'none', tool: 'smoker', props: 'hives', smooth: true, left: -0.5 },
-  bellfounder: { period: 1.6, hit: 0.72, raise: -2.2, down: -1.2, bend: 0.1, fx: null, sound: 'anvil', tool: 'mallet', props: 'bell', left: -0.4 },
+  bellfounder: { period: 1.6, hit: 0.72, raise: -2.2, down: -1.2, bend: 0.1, fx: null, sound: 'anvil', tool: 'mallet', props: 'bell', left: -0.4, radius: 6.9, arc: [0.05, -0.45] },
   clockmaker: { period: 1.1, raise: -1.3, down: -1.08, bend: 0.2, sound: 'none', tool: 'tongs', props: 'gears', smooth: true, left: -1.1 },
   // jobs only asked for in the comments: the rat catcher swings a sack at the rats (and misses), the chimney
   // sweep pushes a brush down a chimney (soot flies), the falconer's falcon flies off the glove and back,
@@ -494,7 +494,7 @@ Object.assign(JOB_SCENES, {
   'baker:knead': { period: 1.0, hit: 0.5, raise: -1.3, down: -1.0, bend: 0.3, fx: 'flour', sound: 'none', tool: null, props: 'dough', push: true, both: true },
   'fisherman:net': { period: 2.8, hit: 0.42, raise: -2.3, down: -0.8, bend: 0.15, fx: 'splash', sound: 'none', tool: 'net', props: 'pond', smooth: true, both: true, net: true },
   'miller:quern': { period: 1.2, hit: 0.5, raise: -1.1, down: -1.1, bend: 0.25, fx: 'flour', sound: 'none', tool: null, props: 'quern', stir: true, left: -0.9 },
-  'fletcher:shoot': { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'butts', archer: true, turn: 2.87, arc: [0.08, -0.08], radius: 7 },
+  'fletcher:shoot': { period: 2.6, hit: 0.62, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'straw', tool: null, props: 'butts', archer: true, turn: 2.87, arc: [0.24, 0.1], radius: 7 },
   // the bard plays the lute sitting on a stool by the house (stool and lute: props 'stool', cfg.lute)
   bard: { period: 0.5, raise: -0.8, down: -0.6, bend: -0.05, sound: 'none', tool: null, props: 'stool', lute: true, seated: true, focusH: 0.95, labelH: 2.0, turn: 0.35 },
   // the woodcutter loads logs from a pile onto a handcart (no longer picked, src/sim/scenes.js; old saves)
@@ -509,7 +509,7 @@ Object.assign(JOB_SCENES, {
   'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', arc: [0.8, 0.5], radius: 6.0 },
   apothecary: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
   'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 6.6 },
-  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 6.4 },
+  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 6.7, arc: [0.14, -0.22, 0.95] },
   // owner 2026-10-25, a second scene for the jobs that had one: the tax collector goes door to door, his tally in hand,
   // a householder holding out a purse at the door; the merchant unloads sacks of goods from a cart onto a stack; the
   // physician at the Physician's Booth with a queue of the sick; the executioner sharpens his axe on a grindstone (sparks);
@@ -540,7 +540,7 @@ Object.assign(JOB_SCENES, {
   'judge:library': { period: 3.0, raise: -2.7, down: -1.35, bend: -0.06, sound: 'none', tool: 'book', props: 'none', smooth: true, left: -0.55 },
   priest: { period: 3.0, raise: -2.4, down: -0.5, bend: 0.05, sound: 'none', tool: null, props: 'shrine', smooth: true, left: -1.0 },
   'priest:bless': { period: 2.2, raise: -2.3, down: -0.9, bend: 0, fx: 'splash', sound: 'none', tool: null, props: 'none', smooth: true, left: -1.0, turn: 0.4 },
-  'priest:preach': { period: 2.8, raise: -2.6, down: -0.8, bend: -0.05, sound: 'none', tool: null, props: 'crowd', smooth: true, left: -1.0, turn: 0.45, radius: 6.8 },
+  'priest:preach': { period: 2.8, raise: -2.6, down: -0.8, bend: -0.05, sound: 'none', tool: null, props: 'crowd', smooth: true, left: -1.0, turn: 0.45, radius: 7, arc: [0.75, 0.4] },
 });
 JOB_SCENES.warrior = JOB_SCENES.knight;
 JOB_SCENES.cavalier = JOB_SCENES.knight;

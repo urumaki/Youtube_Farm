@@ -393,3 +393,17 @@ vote_announce 7.85 (simpler tug-of-war picture), crusade_announce 7.70, oath 7.6
 
 Finished videos at 00:25: honeyhunt 7.40 (the comb hangs in the air at 5.7-6.8; the jester half sunk after the fall), armsschool 7.00 (tags away from the ones doing push-ups), lastvoyage 6.60 (the net before his
 face at 3.5-4.2), gatetrap 6.90 (serious: at 30.5-34 no holes are seen in the ceiling; the bolt tips in the slits look like eyes; the crooked street not readable).
+
+Events scored between 00:40 and 01:45 on December 25: proclaim 8.10, ship_unload 8.05, news 8.00, christmas 7.95, passing 7.90, rebel 7.75, regatta 7.60, quarrel_peace 7.55, flood_rise 7.50 (a crest that breaks),
+quarrel 7.45, raid_rescue 7.40 (the chief large at the start), banditcamp_camp 7.40 (lower bushes, spies who duck, the camera toward the camp), oath 7.30, flood_recede 7.30, decree 7.20, bell_pour 7.20 (closer on
+the running metal), royal_feast 7.10 (the pig's flight from the side; the end wider), pardon 6.90 (purses brown: done; the informant kneels, whole in the picture; one scroll in both hands), smugglers_watch 6.90
+(a hat slips and shows the helmet; the boat nearer), merchants_leave 6.50 (who leaves is unclear: a merchant waves from the wagon).
+
+Finished videos: appletheft 7.40, siege 6.60, seastorm 6.20 (all three corrected in 79d17fe); crossbow 6.35 (corrected in 5aabbdf); lance 6.90 (corrected: the workshop lit, both riders in the picture at the cut, the oak
+lance goes up after the hit, a buyer who pays the carpenter).
+
+The work scenes' common fault was the picture, not the action: a small villager over a third of empty dark ground. From December 25 the common camera stands 16% nearer and a soft warm light goes with it (`NEARER` in
+`timeline.js`, `workFill` in `main.js`); the market stalls are filmed with the customer whole in the picture.
+
+Greatsword at 02:05: 7.30, no serious fault. Corrected: it opens on the whole sword turning before the man, the camera goes to the hands for the long handle, the cat jumps in from the front, the crowd steps back
+farther, the door seen from the side of the blade.

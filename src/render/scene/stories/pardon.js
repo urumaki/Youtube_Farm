@@ -21,6 +21,8 @@ const KNEEL_Z = -5.2, KING = new THREE.Vector3(0, 0.6, -8.15);
 const ROW_Z = -6.3; // where the pardoned stand, facing the throne
 const CHEST = new THREE.Vector3(1.9, 0.6, -8.4); // on the dais, at the King's left hand
 
+/** The purses are brown leather: white they read as snowballs or mittens. */
+const brown = (g) => { g.traverse((m) => { if (m.isMesh) m.material = LEATHER; }); return g; }, LEATHER = new THREE.MeshStandardMaterial({ color: '#8a5a2e', roughness: 0.9 });
 export function buildPardon(args) {
   const { story, M, seed } = args;
   const heroes = (story.heroes || []).slice(0, 4);
@@ -164,7 +166,7 @@ export function buildPardon(args) {
       group.add(P.root);
       const tag = { ...castTag(c), P, sub0: castTag(c).sub };
       labels.push(tag);
-      const purse = toolGeo('sack', M);
+      const purse = brown(toolGeo('sack', M));
       purse.scale.setScalar(0.42);
       purse.visible = false;
       P.r.hand.add(purse);
@@ -195,7 +197,7 @@ export function buildPardon(args) {
       group.add(m);
       return { m, x: (rand01(sn, 'pr', i) - 0.5) * 4.4, z: ROW_Z + (rand01(sn, 'pr', i, 1) - 0.5) * 2.6, f: rand01(sn, 'pr', i, 2), s: 0.35 + 0.25 * rand01(sn, 'pr', i, 3) };
     });
-    const purseInKing = toolGeo('sack', M);
+    const purseInKing = brown(toolGeo('sack', M));
     purseInKing.scale.setScalar(0.42);
     K.r.hand.add(purseInKing);
     const DOWN = 0.18, TURN = 0.6;

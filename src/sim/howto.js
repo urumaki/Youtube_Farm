@@ -64,7 +64,7 @@ export const EPISODES = [
       { id: 'weigh', say: ['On this side, my sword. On that side, my cat. And the cat wins.'], hold: 1 },
       { id: 'lever', say: ['Three kilos. And look at the long handle. One hand pulls, the other pushes. A little move here, a very big one up there.'], hold: 0.7 },
       { id: 'roll', say: ['And I never stop it. One cut rolls into the next. It is stopping that makes you tired.'], hold: 0.8 },
-      { id: 'circle', say: ['That is why guards loved it. One man, one big circle. And a whole crowd stays away from his master. But use it outside.'], hold: 0.6 },
+      { id: 'circle', say: ['That is why guards loved it. One man, one big circle. And a whole crowd stays away from the master he guards. But only use it outside.'], hold: 0.6 },
       { id: 'beam', say: ['My friend tried it in the tavern. The sword is still there.'], hold: 1 },
       { id: 'joke', say: ['What is the worst enemy of a sword like this? A door.'], hold: 1.6 },
     ] },

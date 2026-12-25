@@ -127,7 +127,7 @@ export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt, l
   // warm light, on only while the camera is inside
   const lights = [
     { l: new THREE.PointLight('#ff8a3a', 0, 7, 1.6), p: [x0 - 0.25, hearth + 0.1, OVEN.z], i: 10 },
-    { l: new THREE.PointLight('#ffc27a', 0, 9, 1.6), p: [LAMP.x, LAMP.y - 0.1, LAMP.z], i: 6 },
+    { l: new THREE.PointLight('#ffc27a', 0, 9, 1.6), p: [LAMP.x, LAMP.y - 0.1, LAMP.z], i: 3.4 },
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 

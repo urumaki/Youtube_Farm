@@ -521,6 +521,8 @@ const HOOK_TO = { pos: new THREE.Vector3(72, 17, -13), look: new THREE.Vector3(C
 // metre of the farmer's coat. The villager (tg.actor, where they stand, main.js) stays near the middle of the frame and at
 // least ACTOR_NEAR metres from the camera.
 const ACTOR_NEAR = 3.0, ACTOR_ANGLE = 0.1;
+// (2026-12-25, the critic's most common fault: a small villager over a third of empty ground) the common shot stands this much nearer
+const NEARER = 0.84;
 const _toA = new THREE.Vector3(), _toL = new THREE.Vector3();
 export function keepActor(tg, pose) {
   const A = tg.actor;
@@ -553,11 +555,11 @@ export function orbitPose(tg, u) {
     const R = tg.radius, e = ease(u);
     let a, r, h, lookY;
     // over the hunter's shoulder, the animal beside him in the frame from the start (owner 2026-12-16: it came in late)
-    if (tg.variant === 'stag' || tg.variant === 'boar') { a = tg.away + 0.16 - 0.12 * u; r = R * 1.3; h = 2.1; lookY = -0.1; } // (2026-12-24: further round, his head was in front of the bow and the animal; and further back, the animal was out of the picture)
+    if (tg.variant === 'stag' || tg.variant === 'boar') { a = tg.away + 0.16 - 0.12 * u; r = R * 1.12; h = 1.7; lookY = 0; } // (2026-12-24: further round, his head was in front of the bow and the animal; and further back, the animal was out of the picture)
     else if (tg.camStyle === 'push') { a = tg.away + 0.3 - 0.4 * u; r = R * (1.4 - 0.65 * e); h = 3.4 - 2.1 * e; lookY = -0.35 + 0.25 * e; } // from wide and high, a dolly in to a close shot
     else if (tg.camStyle === 'reveal') { a = tg.away - 0.55 + 0.85 * e; r = 2.7 + (R - 2.7) * e; h = 0.75 + 1.0 * e; lookY = -0.4 + 0.3 * e; } // close on the hands, pulling back to show the scene
     else if (tg.camStyle === 'low') { a = tg.away + 0.75 - 1.5 * u; r = R * 0.8; h = 0.1; lookY = 0.35; } // low angle, tracking past
-    else { const [a0, a1] = tg.arc ?? [0.45, -0.45]; a = tg.away + a0 + (a1 - a0) * u; r = R; h = 1.7; lookY = -0.1; }
+    else { const [a0, a1, up = 1.45] = tg.arc ?? [0.45, -0.45]; a = tg.away + a0 + (a1 - a0) * u; r = R * NEARER; h = up; lookY = 0.16; } // (the third number of an arc: the camera's height)
     return keepActor(tg, {
       pos: new THREE.Vector3(tg.pos.x + Math.cos(a) * r, tg.pos.y + h, tg.pos.z + Math.sin(a) * r),
       look: tg.pos.clone().add(new THREE.Vector3(0, lookY, 0)),
