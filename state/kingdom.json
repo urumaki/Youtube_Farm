@@ -26775,9 +26775,9 @@
    "pair": null
   },
   {
-   "id": 1211,
-   "name": "MrHappyYeti",
-   "job": "ratcatcher",
+   "id": 1148,
+   "name": "Knowledgeable-fatcat",
+   "job": "falconer",
    "today": false,
    "with": null,
    "pair": null,
@@ -26914,7 +26914,7 @@
   "1119": 48,
   "1126": 36,
   "1135": 71,
-  "1148": 68,
+  "1148": 71,
   "1158": 39,
   "1164": 58,
   "1176": 63,
@@ -26934,7 +26934,6 @@
   "1205": 59,
   "1206": 61,
   "1209": 63,
-  "1211": 71,
   "1212": 64,
   "1231": 70
  },
@@ -27019,7 +27018,7 @@
   "priest:bless": 70,
   "church:snore": 71,
   "guard:shoot": 71,
-  "ratcatcher:alley": 71
+  "falconer:meadow": 71
  },
  "scenes": {
   "tavern": false,
@@ -27028,7 +27027,7 @@
   "variants": {
    "634": "library",
    "1135": "shoot",
-   "1211": "alley"
+   "1148": "meadow"
   },
   "ambient": null,
   "pov": null,

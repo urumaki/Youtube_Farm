@@ -294,7 +294,7 @@ export function planDay(s, prev, diff) {
   // work, so nobody loses their turn
   const takeover = takesOver(diff.story);
   const tavern = !takeover && !['chicken', 'brawl'].includes(diff.story?.id) && tavernToday(s), church = !takeover && churchToday(s, tavern);
-  diff.featured = takeover ? [] : pickFeatured(s, { rota: rotaToday(s, Math.min(2, shownBuildings)), avoidJobs: diff.avoidJobs, tavern, church, stale: (job) => staleJob(s, job), intro: (job) => !!introVariant(s, job),
+  diff.featured = takeover ? [] : pickFeatured(s, { cast: diff.story?.cast, rota: rotaToday(s, Math.min(2, shownBuildings)), avoidJobs: diff.avoidJobs, tavern, church, stale: (job) => staleJob(s, job), intro: (job) => !!introVariant(s, job),
     lastJob: (job) => jobLastShown(s, job), novel: (job) => novelJob(s, job) });
   s.featured = diff.featured;
   // owner 2026-12-01: the signs bought ("!buy sign"), shown from the day after, two a day (stories/sign.js)

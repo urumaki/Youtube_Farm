@@ -2700,3 +2700,18 @@ test('a turn of the trades: one shot more for the trade out of sight the longest
   }
   assert.deepEqual(turns.slice(0, 3).sort(), ['baker', 'carpenter', 'stonemason']);
 });
+
+test('whoever is in the day\'s story has no other shot that day (owner 2026-12-25: the rebel was the rat catcher five seconds later)', async () => {
+  const { pickFeatured } = await import('../src/sim/featured.js');
+  const { state, diff } = JSON.parse(fs.readFileSync(new URL('../state/history/2026-12-25.json', import.meta.url)));
+  const s = migrate(state), rebel = diff.story.rebel.id;
+  s.lastShown = {};
+  for (const n of Object.values(s.names)) delete n.complainDay; // (a complaint still comes first)
+  for (const rota of [true, false]) {
+    const ids = pickFeatured(s, { cast: diff.story.cast, rota, tavern: false }).flatMap((f) => [f.id, f.with?.id]);
+    assert.ok(ids.length >= 3 && !diff.story.cast.some((c) => ids.includes(c.id)), `${ids}`);
+  }
+  // a kingdom so small that the story has nearly everybody: the shots are not left empty
+  assert.ok(pickFeatured(s, { cast: Object.keys(s.names).map((id) => ({ id: Number(id) })), tavern: false }).length > 0);
+  assert.ok(!diff.featured.some((f) => f.id === rebel));
+});

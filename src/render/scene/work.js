@@ -602,7 +602,7 @@ Object.assign(JOB_SCENES, {
   'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'jester:square': ACT('juggle', { period: 1.7, radius: 5.6, labelH: 3.1, turn: -0.75 }),
   'executioner:chop': ACT('split', { hood: true, period: 2, hit: 0.5, sound: 'chop', radius: 6 }),
-  'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0 }),
+  'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0, lamp: true }),
   'librarian:library': ACT('shelve', { period: 3.2 }),
   'judge:library': ACT('shelve', { period: 4, actOpts: { out: true } }),
   'explorer:lookout': ACT('spy', { period: 3.8, radius: 5.2, labelH: 2.85 }),

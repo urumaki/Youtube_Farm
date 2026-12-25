@@ -522,6 +522,7 @@ const HOOK_TO = { pos: new THREE.Vector3(72, 17, -13), look: new THREE.Vector3(C
 // least ACTOR_NEAR metres from the camera.
 const ACTOR_NEAR = 3.0, ACTOR_ANGLE = 0.1;
 const UNDER_CARD = 20.9; // a villager's shot from here on has the coin card over it (overlay.js COIN_CARD)
+const LOWER = 0.16; // ...and how much lower it looks (a share of the distance)
 // (2026-12-25, the critic's most common fault: a small villager over a third of empty ground) the common shot stands this much nearer
 const NEARER = 0.84;
 const _toA = new THREE.Vector3(), _toL = new THREE.Vector3();
@@ -535,11 +536,16 @@ export function keepActor(tg, pose) {
   }
   const head = new THREE.Vector3(A.x, A.y + 1.1, A.z);
   const ang = _toA.subVectors(head, pose.pos).normalize().angleTo(_toL.subVectors(pose.look, pose.pos).normalize());
-  const most = tg.t0 > UNDER_CARD && !tg.camStyle ? 0.24 : ACTOR_ANGLE; // (lower in the picture is the coin card)
-  if (ang > most) pose.look = pose.look.clone().lerp(head, 1 - most / ang);
+  if (ang > ACTOR_ANGLE) pose.look = pose.look.clone().lerp(head, 1 - ACTOR_ANGLE / ang);
   return pose;
 }
+/** The camera of a shot at `u` (0-1); a villager's shot under the coin card looks lower, so the work is seen above the card (day 71, 2026-12-25). */
 export function orbitPose(tg, u) {
+  const pose = poseOf(tg, u);
+  if (tg.kind !== 'villager' || !(tg.t0 > UNDER_CARD) || !pose?.look) return pose;
+  return { ...pose, look: pose.look.clone().setY(pose.look.y - LOWER * pose.pos.distanceTo(pose.look)) };
+}
+function poseOf(tg, u) {
   if (tg.cam) return tg.cam(u); // scenes with their own camera (tavern interior, story events)
   if (tg.kind === 'caravan' && tg.track) {
     // in the road ahead of the column, looking back at it as it comes into town
@@ -561,7 +567,7 @@ export function orbitPose(tg, u) {
     else if (tg.camStyle === 'push') { a = tg.away + 0.3 - 0.4 * u; r = R * (1.4 - 0.65 * e); h = 3.4 - 2.1 * e; lookY = -0.35 + 0.25 * e; } // from wide and high, a dolly in to a close shot
     else if (tg.camStyle === 'reveal') { a = tg.away - 0.55 + 0.85 * e; r = 2.7 + (R - 2.7) * e; h = 0.75 + 1.0 * e; lookY = -0.4 + 0.3 * e; } // close on the hands, pulling back to show the scene
     else if (tg.camStyle === 'low') { a = tg.away + 0.75 - 1.5 * u; r = R * 0.8; h = 0.1; lookY = 0.35; } // low angle, tracking past
-    else { const [a0, a1, up = 1.45] = tg.arc ?? [0.45, -0.45]; a = tg.away + a0 + (a1 - a0) * u; r = R * NEARER; h = up; lookY = 0.16; if (tg.t0 > UNDER_CARD) { r *= 1.1; lookY = -0.55; } } // (the third number of an arc: the camera's height; day 71, 2026-12-25: the last shot is under the coin card, so the work is seen above it)
+    else { const [a0, a1, up = 1.45] = tg.arc ?? [0.45, -0.45]; a = tg.away + a0 + (a1 - a0) * u; r = R * NEARER; h = up; lookY = 0.16; } // (the third number of an arc: the camera's height)
     return keepActor(tg, {
       pos: new THREE.Vector3(tg.pos.x + Math.cos(a) * r, tg.pos.y + h, tg.pos.z + Math.sin(a) * r),
       look: tg.pos.clone().add(new THREE.Vector3(0, lookY, 0)),
