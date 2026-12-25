@@ -189,11 +189,15 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // serve behind the bar, other named villagers drink at the tables
   // (not within three days of the last time: diff.scenes, src/sim/scenes.js)
   const scenes = diff.scenes || null;
+  // owner 2026-12-25: nobody in two shots (the newcomer asleep in the front pew at 9 s came with the caravan at 14 s): today's
+  // newcomers and the story's people sit in no pew and at no table, unless too few others are left
+  const elsewhere = new Set([...today, ...(diff.story?.cast || [])].map((n) => n?.id));
+  const free = (list) => { const rest = list.filter((n) => !elsewhere.has(n.id)); return rest.length >= 6 ? rest : list; };
   const tavern = people && named.length > 0 && buildings.items.tavern && (scenes ? scenes.tavern : tavernScene(state));
   const keepers = tavern ? named.filter((n) => n.job === 'innkeeper' || n.job === 'brewer').slice(0, 2) : [];
   // or the church interior (owner 2026-10-23): named villagers praying in the pews, the priest or bishop at the altar
   const church = people && named.length > 0 && scenes?.church && buildings.items[scenes.church] ? scenes.church : null;
-  const clergy = church ? named.filter((n) => n.job === 'priest' || n.job === 'bishop').sort((a, b) => (b.job === (church === 'cathedral' ? 'bishop' : 'priest')) - (a.job === (church === 'cathedral' ? 'bishop' : 'priest'))).slice(0, 2) : [];
+  const clergy = church ? named.filter((n) => (n.job === 'priest' || n.job === 'bishop') && !elsewhere.has(n.id)).sort((a, b) => (b.job === (church === 'cathedral' ? 'bishop' : 'priest')) - (a.job === (church === 'cathedral' ? 'bishop' : 'priest'))).slice(0, 2) : [];
   // who is shown at work comes from the simulation (src/sim/featured.js): today's named villagers first,
   // never yesterday's jobs again, one per job; older saves fall back to the same rule without yesterday
   // a shot can show two villagers: the guest visits the host at work (src/render/scene/visit.js)
@@ -275,7 +279,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   if (tavern) {
     // owner 2026-10-23: more names at the tables, and the one playing the lute has a name: a named bard, else another
     // named villager who plays tonight
-    const idle = named.filter((n) => !keepers.includes(n) && !atWork.includes(n) && n.id !== ambient?.hero?.id);
+    const idle = free(named.filter((n) => !keepers.includes(n) && !atWork.includes(n) && n.id !== ambient?.hero?.id));
     const patrons = idle.slice(0, 13);
     const musician = patrons.some((n) => n.job === 'bard') ? null : idle.find((n) => n.job === 'bard') || idle[13] || null;
     targets.push({
@@ -286,8 +290,8 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     });
   }
   if (church) {
-    // the newest names in the front pews (the caravan's newcomers too: the church shows them again, seated)
-    const worshippers = named.filter((n) => !clergy.includes(n) && !atWork.includes(n) && n.id !== ambient?.hero?.id).slice(0, church === 'cathedral' ? 16 : 12);
+    // the newest names in the front pews
+    const worshippers = free(named.filter((n) => !clergy.includes(n) && !atWork.includes(n) && n.id !== ambient?.hero?.id)).slice(0, church === 'cathedral' ? 16 : 12);
     targets.push({
       kind: 'church', id: church, act: scenes.act || null, pos: buildings.items[church].focus.clone(), radius: 10, front: 0, label: null, labels: [],
       weight: scenes.act && scenes.act !== 'prayer' ? 2.4 : 1.8, cut: true, // a hard cut inside and out, as for the tavern

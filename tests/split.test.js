@@ -154,3 +154,23 @@ test('payday (owner 2026-12-22): the five with the most gold, never paid for it,
   assert.deepEqual(targets.filter((t) => t.kind === 'event').map((t) => t.part), ['a', 'b']);
   full(targets);
 });
+
+test('nobody sits in church on the day they come with the caravan or are in the story (owner 2026-12-25: day 71)', () => {
+  const folk = Array.from({ length: 12 }, (_, id) => id), at0 = { focus: at(), pos: at(), radius: 8, front: 0 };
+  const seats = (n) => {
+    const state = {
+      seed: 'pews', date: '2026-12-25', day: 71, subscriberCount: 3280, weather: 'clear', buildings: [], houses: [], unlockedTiers: [], pendingConstruction: [],
+      villagers: folk.map((id) => ({ id, job: 'merchant' })), names: Object.fromEntries(folk.slice(0, n).map((id) => [id, { name: `V${id}`, author: `a${id}`, day: id === 0 ? 71 : 1 }])),
+    };
+    const none = Object.fromEntries(['added', 'removed', 'events', 'requests', 'buildingsStarted', 'buildingsCompleted', 'housesBuilt', 'housesRebuilt', 'housesRaised', 'housesAbandoned', 'housesRuined', 'housesReoccupied', 'unlocked'].map((k) => [k, []]));
+    const cast = [1, 2].map((id) => ({ id, name: `V${id}`, job: 'merchant' }));
+    const diff = {
+      ...none, date: state.date, day: 71, delta: 0, weather: 'clear', named: [{ id: 0, name: 'V0', job: 'merchant' }], featured: [],
+      story: { id: 'rebel', rebel: cast[0], executioner: cast[1], throwers: [], cast }, scenes: { variants: {}, ambient: null, tavern: false, church: 'cathedral', act: 'snore' },
+    };
+    const plan = makePlan({ state, diff, houses: { shapes: new Map() }, animated: new Map(), buildings: { items: { cathedral: at0 } }, castle: { keep: at(), signPos: at() } });
+    return plan.targets.find((t) => t.kind === 'church').worshippers.map((w) => w.id).sort((a, b) => a - b);
+  };
+  assert.deepEqual(seats(12), [3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(seats(5), [0, 1, 2, 3, 4], 'too few others: the pews are not left empty');
+});

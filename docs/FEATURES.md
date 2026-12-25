@@ -926,7 +926,8 @@ Add new owner decisions here.
   `featured` use the old rule to know what the previous video showed.
 - Nobody of the day's story has another shot that day (owner 2026-12-25: the rebel of day 71 was the rat catcher five seconds later).
   `pickFeatured` takes the story's `cast` and leaves them out; a granted request waits for the next days. Exceptions: a shot the
-  owner asked for (`spot`), a complaint, or a day with too few others. Test: `tests/sim.test.js`.
+  owner asked for (`spot`), a complaint, or a day with too few others. Test: `tests/sim.test.js`. The same for the pews and the
+  tavern's tables: today's newcomers and the story's people are not seated there (`elsewhere` in `timeline.js`, `tests/split.test.js`).
 - `npm run render -- --day 2026-10-20` renders a saved day again with today's code (read only,
   `output/<day>_en_again.mp4`). Replacing a published video is the owner's call:
   `node scripts/republish-day.js <day>` uploads the re-render (old id kept under `replaced` in

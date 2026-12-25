@@ -99,7 +99,16 @@ export function buildDonkeyRide(args) {
   const D = donkey(M);
   D.g.scale.setScalar(1.2);
   // (the tuft of the tail is in the rebel's hands)
-  add(new THREE.BoxGeometry(0.46, 0.06, 0.55), std('#8a2c22', 0.9), 0, 1.0, -0.08, D.g);
+  // the saddlecloth follows the back and hangs on the flanks (a flat board cut through the robe: critic 2026-12-25)
+  const cloth = new THREE.PlaneGeometry(1, 1, 20, 8), P3 = cloth.attributes.position;
+  for (let i = 0; i < P3.count; i++) {
+    const a = P3.getX(i) * 3.3, z = P3.getY(i) * 0.6, k = Math.sqrt(1 - (z / 0.62) ** 2);
+    P3.setXYZ(i, Math.sin(a) * 0.232 * k, 0.82 + Math.cos(a) * 0.224 * k, z);
+  }
+  cloth.computeVertexNormals();
+  const red0 = std('#8a2c22', 0.9);
+  red0.side = THREE.DoubleSide;
+  add(cloth, red0, 0, 0, -0.08, D.g);
   group.add(D.g);
   // astride, facing the tail
   R.root.position.set(0, 0.42, -0.1);

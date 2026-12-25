@@ -210,6 +210,11 @@ export function buildEnvironment(renderer, scene, camera, { viewer = false, weat
       const sc = sun.shadow.camera;
       sc.left = sc.bottom = -radius; sc.right = sc.top = radius;
       sc.updateProjectionMatrix();
+      // the offsets against stripes follow the size of the lit box: at 0.6 m in a close shot the shadow began half a metre from the
+      // feet and people seemed to float (day 71, 2026-12-25)
+      const near = Math.min(1, radius / 260);
+      sun.shadow.normalBias = 0.6 * near;
+      sun.shadow.bias = -0.0004 * near;
       for (const c of clouds) c.position.x = c.userData.base.x + (t || 0) * 3;
       // (day 71, 2026-12-25: a cloud between the high camera and the town, the last seconds were grey and the names not to be read)
       const reach = camera.position.distanceTo(focus) * 1.3;

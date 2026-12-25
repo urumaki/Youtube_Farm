@@ -480,3 +480,5 @@ Still to do (the owner had the PC shut down on 2026-12-25 at about 05:00):
 - Then the videos go to the owner for approval: the stories and the eleven episodes on war and armour stay `draft` until then.
 
 The published video of day 71 (2026-12-25), a critic: 4.50. The voice was silent from 2 to 14 s (one line too long near the end made every line before it go: `earlyLine` in `narration.js` now drops only the lines from there on), a cloud stood between the wide shot's camera and the town (`env.js`), the rebel floated above the crate with an arm across his face and a pale crown nobody saw taken, the sleeper in the church jumped as high as his own legs, the tomato stayed on the executioner's hood, the coin card hid the last villager's work (`UNDER_CARD` in `timeline.js`). Corrected, and rendered again for the owner to upload.
+The corrected video of the same day: 6.90, "publish". Then put right too: the shadow that began half a metre from the feet in close shots (`env.js`, the
+offset follows the lit box), the donkey's saddlecloth, the newcomer asleep in church before the caravan brought them.
