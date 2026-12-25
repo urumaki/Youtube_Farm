@@ -457,3 +457,8 @@ school any more; the old fisherman rows again once the net is in the boat, and t
 Finished videos at 03:56: seastorm 7.10, siege 6.40. Corrected after: the siege's camera turned to the gate, so the ram's head and the blow are in the picture, light inside, the doors open a crack at each blow; the rower gets up from the
 bench before he leaps; the apple's thief has the town's own skin (he was the only dark one). Work scenes told by hand: a cabbage split on the block (`split`), the falcon's round and its meat (`flight`), the librarian's row of books that
 pushes the last one out and the judge who reads the law (`shelve`); more light in the sweep's fireplace.
+
+Work scenes, a critic at 04:10 (from sheets with frames 200 pixels wide: small things were not seen): jester:square 7.80, falconer:meadow 7.60, cooper 7.30, scholar:lecture 7.00, executioner:chop 6.60, librarian:library 6.40, explorer:lookout 6.30,
+guard:shoot 6.20, chimneysweep:house 6.00, merchant:stall 5.60, judge:library 5.20, prisoner:cell 4.80; the episode gatetrap 7.60. Corrected after: a bigger axe on a light haft, a thicker string and arrows, the judge's open book turned to the
+camera, a wider hatch before the prisoner who bangs his cup, the merchant nearer without the roll of cloth, the lookout with a map he marks (`spy`), the shepherd and the sheep that will not move (`stubborn`, also on the pasture: it was a
+shepherd who stood still), the escort walks ahead of the driver.

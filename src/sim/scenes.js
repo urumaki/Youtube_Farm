@@ -80,7 +80,7 @@ VARIANTS.guard.push('dungeon');
 // scenes away from the croft (at the castle, on the river, in the street at dusk): own camera, a hard cut in and out
 // the fisherman always fishes on the river (owner 2026-10-22): from a jetty with a rod or a net, or in a boat
 export const AWAY_VARIANTS = new Set(['walls', 'sparring', 'boat', 'rod', 'net', 'night', 'wallnight', 'change', 'wall2', 'wall2night', 'wall2change',
-  'fields', 'wheat', 'pasture', 'laundry']);
+  'fields', 'wheat', 'laundry']); // (the shepherd's pasture is a work scene from 2026-12-25: acts.js, `stubborn`)
 // the everyday shots (ambient.js, everyday.js) as a villager's own scene, with the name tag (owner 2026-10-23): a villager
 // introduced today is shown in one of them when the job has one (a new guard comes on duty at the changing of the guard,
 // a new farmer works in the wheat with the others...), so the presentations change from day to day

@@ -510,7 +510,7 @@ Object.assign(JOB_SCENES, {
   'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', arc: [0.8, 0.5], radius: 6.0 },
   apothecary: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
   'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 6.6 },
-  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 4.9, arc: [0.3, -0.12, 1.5] },
+  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 4.1, focusH: 1.36, arc: [0.3, -0.12, 1.45] },
   // owner 2026-10-25, a second scene for the jobs that had one: the tax collector goes door to door, his tally in hand,
   // a householder holding out a purse at the door; the merchant unloads sacks of goods from a cart onto a stack; the
   // physician at the Physician's Booth with a queue of the sick; the executioner sharpens his axe on a grindstone (sparks);
@@ -605,6 +605,8 @@ Object.assign(JOB_SCENES, {
   'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0 }),
   'librarian:library': ACT('shelve', { period: 3.2 }),
   'judge:library': ACT('shelve', { period: 4, actOpts: { out: true } }),
+  'explorer:lookout': ACT('spy', { period: 3.8, radius: 5.2, labelH: 2.85 }),
+  shepherd: ACT('stubborn', { period: 3.4, radius: 6 }),
   'explorer:mule': ACT('mule', { period: 5, radius: 7.4 }),
   'priest:preach': ACT('preach', { period: 4, radius: 6.8, turn: 1.05, arc: [0.5, 0.1] }),
   'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 5.8 }),
@@ -1196,7 +1198,6 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
         potatoHeap(add, M, -0.2, 0, 1.45, 4, 5, 0.07);
       } else {
         for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(0.06, 8, 6).translate(-0.35 + (i % 3) * 0.12, 1.06 + Math.floor(i / 3) * 0.08, 0.7 + (i % 2) * 0.08), M.clothRed);
-        add(cylGeo(0.12, 0.12, 0.5, 10).rotateZ(Math.PI / 2).translate(-0.2, 1.12, 1.0), M.clothBlue);
       }
       add(cylGeo(0.06, 0.08, 0.22, 8).translate(0.65, 1.11, 0.95), M.clay);
       return new THREE.Vector3(0.1, 1.1, 0.7);

@@ -364,7 +364,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.6, 1.0], i: 10 }, // daylight from the windows
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.6, 4.0], i: 8 },
     { l: new THREE.PointLight('#ffd7a0', 0, 7, 1.6), p: [TX, 2.3, TZ], i: 2 }, // the candles
-    { l: new THREE.PointLight('#ffe2b8', 0, 7, 1.5), p: [-0.6, 2.5, Z0 + 3.4], i: 7 }, // on the shelves
+    { l: new THREE.PointLight('#ffe2b8', 0, 7, 1.5), p: [-0.6, 2.2, Z0 + 3.0], i: 10 }, // on the shelves
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 

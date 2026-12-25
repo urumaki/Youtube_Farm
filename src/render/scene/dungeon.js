@@ -11,6 +11,7 @@ import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod } from './work.js';
 import { setPieces, wearLevel } from './levels.js';
 import { person, stride, flameMaterial, flicker } from './stories/common.js';
+import { reach } from './stories/masterpiece.js';
 import { JOBS } from '../../sim/tiers.js';
 import { rand01 } from '../../sim/prng.js';
 
@@ -20,7 +21,7 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const CW = 1.2, CELL_X = 3.7, CELL = 2.4, CEIL = 2.9, STAIR = { foot: -0.6, rise: 0.2, run: 0.3, steps: 16, hw: 0.9 };
 const CELLS = [0, 1, 2, 3].flatMap((k) => [1, -1].map((side) => ({ side, k, z: k * CELL + CELL / 2 })));
 const Z1 = 4 * CELL + 1.2;
-const HERO_Z = 0.05, HATCH = { hw: 0.36, y0: 1.28, y1: 2.2 }; // where the named prisoner leans on the bars, and the hatch before his face
+const HERO_Z = 0.05, HATCH = { hw: 0.52, y0: 1.15, y1: 2.2 }; // where the named prisoner leans on the bars, and the hatch before his face
 export const FOV = 60;
 // the first three cells the camera sees (the left-hand ones from the stairs) get these, the others one of POSES
 const FIRST = ['bars', 'slump', 'cup'], POSES = ['wave', 'slump', 'bench', 'bars', 'cup'];
@@ -136,7 +137,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       P.root.rotation.y = -c.side * Math.PI / 2 + (atBars ? 0 : 0.25 * (r(`y${i}`) - 0.5));
     }
     if (pose === 'cup' || named?.hero) { // (the named one rattles his cup too)
-      const cup = new THREE.Mesh(cylGeo(0.07, 0.055, 0.14, 12).translate(0, -0.06, 0.02), M.iron);
+      const cup = new THREE.Mesh(cylGeo(0.07, 0.055, 0.14, 12).translate(0, -0.06, 0.02), new THREE.MeshStandardMaterial({ color: '#aeb6ba', metalness: 0.4, roughness: 0.45 }));
       P.l.hand.add(cup);
     }
     room.add(P.root);
@@ -207,6 +208,9 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
         P.l.g.rotation.set(-1.3, 0, p.hero ? 0.12 + 0.22 * Math.sin(t * 8) : 0.12);
         P.r.g.rotation.set(waving ? -1.75 : -1.3, 0, waving ? 0.3 + 0.12 * Math.sin(t * 9) : -0.12); if (P.r.elbow) { P.r.elbow.rotation.x = waving ? -1.15 : 0; P.r.elbow.rotation.z = waving ? 0.45 * Math.sin(t * 9) : 0; } // (2026-12-25: bent at the elbow, before the arm stood up like a log)
         nod(P, THREE.MathUtils.lerp(0.4, -0.08, near) + 0.03 * Math.sin(t * 0.8 + p.i));
+        if (p.hero) { // one hand on the rail, the other bangs the cup on it: here! over here!
+          const b = Math.abs(Math.sin(t * 7)); reach(P, 'r', new THREE.Vector3(0.3, 1.22, 0.36)); reach(P, 'l', new THREE.Vector3(-0.38, 1.27 + 0.18 * b, 0.36)); P.body.rotation.set(0.04, 0.12 * Math.sin(t * 2), 0.03 * Math.sin(t * 7));
+        }
       } else if (p.pose === 'cup') {
         P.l.g.rotation.set(-1.4, 0, 0.3 * Math.sin(t * 5 + p.i)); // the cup along the bars
         P.r.g.rotation.set(-1.4, 0, -0.1);

@@ -144,7 +144,7 @@ async function setup(data) {
     const WATCH = { walls: ['castle', 'day'], wallnight: ['castle', 'night'], change: ['castle', 'change'], wall2: ['wall2', 'day'], wall2night: ['wall2', 'night'], wall2change: ['wall2', 'change'] };
     if (WATCH[variant]) return buildWallWatch({ where: WATCH[variant][0], mode: WATCH[variant][1], castle, w, state, M, seed: state.seed, hero, tag: false });
     // an everyday shot as the villager's own scene (owner 2026-10-23): the big name label where the small tag would be
-    if (['fields', 'wheat', 'pasture', 'laundry'].includes(variant)) {
+    if (['fields', 'wheat', 'laundry'].includes(variant)) {
       const st = ambientScene(variant, hero);
       if (!st) return null;
       const tag = st.labels.shift();
@@ -353,8 +353,8 @@ async function setup(data) {
       return { anchor, ax: d.x, az: d.z, floorAt: () => m.base + 0.05 };
     }
     if (variant === 'alley') { const a = alleyBy(sh); if (a) return a; }
-    if (variant === 'pen' && farField) {
-      const anchor = new THREE.Vector3(farField.x + farField.hw + 12, 0, farField.z + 2);
+    if ((variant === 'pen' || variant === 'pasture') && farField) {
+      const anchor = new THREE.Vector3(farField.x + farField.hw + 12, 0, farField.z + (variant === 'pen' ? 2 : -5));
       anchor.y = yFn(anchor.x, anchor.z);
       return { anchor, ax: 0, az: 1, floorAt: null };
     }
