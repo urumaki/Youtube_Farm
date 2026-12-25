@@ -94,6 +94,7 @@ export function buildPardon(args) {
         // the scroll; then before the liar as he runs, the King pointing behind him, the hall on both sides
         if (u < READ) { const k = ease(u / READ); return { pos: toWorld(new THREE.Vector3(0.85 - 0.3 * k, 1.05 + 0.1 * k, -7.75 + 0.35 * k)), look: toWorld(new THREE.Vector3(0, 0.85, KNEEL_Z)), fov: 54 }; }
         if (u < RUN - 0.03) { const k = ease((u - READ) / (RUN - 0.03 - READ)); return { pos: toWorld(new THREE.Vector3(1.75 - 0.2 * k, 2.2, -3.0 - 0.8 * k)), look: toWorld(new THREE.Vector3(0.1, 1.55, -7.8)), fov: 56 }; }
+        if (u >= FALL) { const z = runZ(u); return { pos: toWorld(new THREE.Vector3(2.9, 1.75, z + 3.1)), look: toWorld(new THREE.Vector3(0, 0.62, z + 0.7)), fov: 54 }; } // (flat on the carpet: seen from the side, whole)
         const z = runZ(u); return { pos: toWorld(new THREE.Vector3(0.75, 1.9, Math.min(9.6, Math.max(-2.6, z + 4.2)))), look: toWorld(new THREE.Vector3(0.05, 1.05, z - 0.6)), fov: 58 };
       },
       update(t, t0, t1) {
@@ -125,9 +126,9 @@ export function buildPardon(args) {
         const rise = clamp01((u - POINT) / 0.05), run = clamp01((u - RUN) / 0.34), fall = ease(clamp01((u - FALL + 0.015) / 0.035)), crawl = ease(clamp01((u - FALL - 0.12) / 0.03));
         const kneel = 1 - rise;
         const z = runZ(u), gulp = u < READ ? Math.sin(t * 2.4) : 0;
-        I.root.position.set(0.15 * Math.sin(run * 14), -0.45 * kneel + 0.16 * fall, z); I.root.rotation.x = 1.45 * fall;
+        I.root.position.set(0.15 * Math.sin(run * 14), -0.45 * kneel + 0.16 * fall, z); I.root.rotation.x = 1.45 * fall - 0.16 * crawl; /* (up on his elbows: he crawls) */
         I.root.rotation.y = rise < 0.5 ? Math.PI : 0; // to the throne, then round to the door
-        if (run > 0) { stride(I, (t - t0) * 15, 0.75 * (1 - fall)); I.body.rotation.x = 0.3 * (1 - fall); const w = 0.35 * Math.sin(t * 24); I.r.g.rotation.set(-2.7 + w * (1 - fall) + 0.35 * crawl * Math.sin(t * 9), 0, -0.35); I.l.g.rotation.set(-2.7 - w * (1 - fall) - 0.35 * crawl * Math.sin(t * 9), 0, 0.35); if (crawl > 0) { legPose(I, 0, 0.3 * Math.sin(t * 9), 0.25); legPose(I, 1, -0.3 * Math.sin(t * 9), 0.25); } }
+        if (run > 0) { stride(I, (t - t0) * 15, 0.75 * (1 - fall)); I.body.rotation.x = 0.3 * (1 - fall); const w = 0.35 * Math.sin(t * 24); I.r.g.rotation.set(-2.7 + w * (1 - fall) + 0.35 * crawl * Math.sin(t * 9), 0, -0.35); I.l.g.rotation.set(-2.7 - w * (1 - fall) - 0.35 * crawl * Math.sin(t * 9), 0, 0.35); if (crawl > 0) { legPose(I, 0, 0.45 * Math.sin(t * 9), 0.7 + 0.6 * Math.sin(t * 9)); legPose(I, 1, -0.45 * Math.sin(t * 9), 0.7 - 0.6 * Math.sin(t * 9)); } }
         else {
           legPose(I, 0, -1.9 * kneel, 1.9 * kneel); legPose(I, 1, 1.05 * kneel, 0.52 * kneel);
           I.body.rotation.x = 0.4 * kneel + (torn ? -0.4 : 0); I.body.rotation.z = u < READ ? 0.035 * Math.sin(t * 31) : 0; // he flinches back at the tear

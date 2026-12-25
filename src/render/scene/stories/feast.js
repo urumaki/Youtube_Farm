@@ -57,11 +57,11 @@ export function buildFeast({ story, M, buildings, seed }) {
   });
   // food down the middle: a roast on a platter, loaves, a bowl of apples
   // the boar: whole, roasted, an apple in the mouth, on a board with greens; the two cooks who carry it
-  const skin = new THREE.MeshStandardMaterial({ color: '#a8521f', roughness: 0.35 }), dark = new THREE.MeshStandardMaterial({ color: '#6e3214', roughness: 0.45 }), board = new THREE.Group(), boar = new THREE.Group(); group.add(board, boar);
+  const skin = new THREE.MeshStandardMaterial({ color: '#8f4a22', roughness: 0.72 }), dark = new THREE.MeshStandardMaterial({ color: '#5c2c14', roughness: 0.8 }), board = new THREE.Group(), boar = new THREE.Group(); group.add(board, boar);
   const bit = (p, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
   bit(board, cylGeo(0.62, 0.6, 0.06, 28).scale(1, 1, 0.62), M.wood, 0, 0, 0); for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; bit(board, new THREE.SphereGeometry(0.1, 10, 8).scale(1.2, 0.4, 0.8), M.greens, Math.cos(a) * 0.5, 0.05, Math.sin(a) * 0.3).rotation.y = -a; }
   bit(boar, new THREE.SphereGeometry(0.25, 26, 18).scale(1.55, 0.9, 0.95), skin, 0, 0.25, 0); bit(boar, new THREE.SphereGeometry(0.19, 22, 16).scale(1.15, 0.95, 0.95), skin, 0.42, 0.29, 0); bit(boar, cylGeo(0.075, 0.1, 0.18, 16).rotateZ(-Math.PI / 2), skin, 0.63, 0.25, 0); bit(boar, new THREE.SphereGeometry(0.075, 16, 12), M.clothRed, 0.74, 0.22, 0);
-  for (const s of [-1, 1]) { bit(boar, new THREE.ConeGeometry(0.06, 0.16, 10), dark, 0.38, 0.5, s * 0.11).rotation.x = s * 0.4; bit(boar, new THREE.SphereGeometry(0.02, 10, 8), M.iron, 0.55, 0.36, s * 0.1); for (const x of [-0.24, 0.22]) bit(boar, new THREE.SphereGeometry(0.09, 14, 10).scale(1.5, 0.75, 0.8), dark, x, 0.13, s * 0.2); }
+  for (const s of [-1, 1]) { bit(boar, new THREE.SphereGeometry(0.085, 14, 10).scale(0.35, 1, 0.75), dark, 0.36, 0.46, s * 0.14).rotation.x = s * 0.75; /* (ears that hang: the points read as horns) */ bit(boar, new THREE.SphereGeometry(0.02, 10, 8), M.iron, 0.55, 0.36, s * 0.1); for (const x of [-0.24, 0.22]) bit(boar, new THREE.SphereGeometry(0.09, 14, 10).scale(1.5, 0.75, 0.8), dark, x, 0.13, s * 0.2); }
   for (let i = 0; i < 4; i++) bit(boar, new THREE.TorusGeometry(0.225, 0.012, 6, 26).rotateY(Math.PI / 2), dark, -0.22 + i * 0.14, 0.25, 0); bit(boar, new THREE.TorusGeometry(0.05, 0.014, 6, 14, 5), dark, -0.4, 0.34, 0);
   const cooks = [0, 1].map((i) => { const P = person(M, '#efe9dc'); bit(P.body, cylGeo(0.17, 0.14, 0.12, 18), M.clothIvory, 0, 1.24, 0); bit(P.body, new THREE.SphereGeometry(0.19, 18, 12).scale(1, 0.62, 1), M.clothIvory, 0, 1.35, 0); group.add(P.root); return P; });
   const steam = softCloud(group, 26, '#f6f1e6', 0.5), glow = new THREE.PointLight('#ffdca8', 0, 11, 1.3); group.add(glow); const v = V(0, 0, 0);
@@ -98,7 +98,7 @@ export function buildFeast({ story, M, buildings, seed }) {
       // along the table with the cooks; the King close, as he tastes; the whole table with the tankards up
       const w = (x, y, z) => st.toWorld(C.x + x, y, C.z + z);
       if (u < DOWN + 0.05) { const x = lerp(-LEN / 2 - 1.3, HX - 1.45, span(u, 0, DOWN - 0.05)), k = ease(span(u, DOWN - 0.08, DOWN)); return { pos: w(x + 3.7 - 1.2 * k, 2.15, -3.3), look: w(x + 0.05 + 0.6 * k, 1.72 - 0.42 * k, -1.2 + 0.9 * k), fov: 56 }; } // (before the cooks, who run at us)
-      if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 1.9 + 0.25 * k, 1.75, -2.15), look: w(HX - 0.36, 1.2, 0.0), fov: 46 }; }
+      if (u < TOAST) { const k = ease(span(u, DOWN + 0.05, TOAST)); return { pos: w(HX - 1.9 + 0.25 * k, 1.75, -2.15), look: w(HX - 0.62, 1.2, 0.0), fov: 50 }; }
       const k = ease(span(u, TOAST, 1)); return { pos: w(HX - 5.4 - 0.4 * k, 3.35 + 0.15 * k, 0), look: w(HX - 1.6, 1.2, 0), fov: 52 }; // (the King and those beside him, near)
     },
     update(t, t0, t1) {

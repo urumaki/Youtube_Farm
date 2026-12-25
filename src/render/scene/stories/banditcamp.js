@@ -112,7 +112,11 @@ export function buildCamp(args) {
   for (const [c, r, h] of [['#ff7a1a', 0.13, 0.42], ['#ffe08a', 0.07, 0.26]]) { const o = new THREE.Mesh(new THREE.ConeGeometry(r, h, 12).translate(0, h / 2 + 0.5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })); torch.add(o); fl.push(o); }
   const beam = new THREE.PointLight('#ffa050', 0, 13, 1.5); beam.position.y = 0.9; torch.add(beam); S.group.add(torch); held(torch);
   const walk = route(S, [[1.35, -4.65], [2.75, -3.9], [2.5, -2.2], [1.5, -0.9]], 2.0);
+  // the sneeze: his hat jumps off his head and leaves fly up out of the bush
+  const hatW = people[who].hat, hatY = hatW?.position.y ?? 0, leaves = Array.from({ length: 34 }, (_, i) => held(S.mesh(new THREE.SphereGeometry(0.07, 6, 4).scale(1, 0.25, 0.6), S.mat(S.tone(['#5c7d3c', '#7c9c4a', '#4f6f36'][i % 3], { roughness: 0.9 })))));
   S.onFrame((t, u) => {
+    const gs = (u - SNEEZE) * T, [wx, wz] = AT[who]; if (hatW) { hatW.position.y = hatY + (gs > 0 && gs < 0.72 ? Math.max(0, 3.4 * gs - 4.75 * gs * gs) : 0); hatW.rotation.z = gs > 0 && gs < 0.72 ? 8.7 * gs : 0; }
+    leaves.forEach((m, i) => { const r = (k) => S.r('leaf', i, k), g = gs - 0.04 * r(0); m.visible = g > 0 && g < 1.3; if (m.visible) m.position.set(wx + (r(1) - 0.5) * (0.5 + 2.4 * g), S.ground(wx, wz - 0.7) + Math.max(0.1, 1.0 + (1.6 + 2.2 * r(2)) * g - 4.2 * g * g), wz - 0.55 - 1.5 * r(3) * g); m.rotation.set(t * 6 + i, i, t * 5); });
     const s = u * T, sneeze = smooth(SNEEZE - 0.03, SNEEZE, u) * (1 - smooth(SNEEZE + 0.012, SNEEZE + 0.03, u)), hush = smooth(SNEEZE + 0.02, SNEEZE + 0.05, u);
     people.forEach((P, i) => { // low behind the bushes: the heads come up one after another; a sneeze, and they are gone
       const [x, z] = AT[i] ?? [0, 5.8], up = bump(CUT1 + 0.02 + 0.03 * i, SNEEZE + 0.03, u, 0.035), late = smooth(0.88 + 0.02 * i, 0.93 + 0.02 * i, u), low = Math.max(1 - up, 0) * (1 - 0.8 * late);
@@ -148,7 +152,7 @@ export function buildCamp(args) {
     if (torch.visible) { const p = W.root.localToWorld(V(0.42, 1.75, 0.45)); S.group.worldToLocal(p); hold(S, W, 'r', p); torch.position.copy(p); fl.forEach((o, i) => o.scale.set(1 + 0.12 * Math.sin(t * 21 + i), 1 + 0.2 * Math.sin(t * 17 + i * 2), 1)); }
     if (u > CUT2) [B[0], B[1], B[2], B[3]].forEach((P, i) => { if (i > 1) stand(S, P, ...(i === 2 ? A[0] : [cx, cz]), 0.1 - 0.1 * i); hand(P, 'r', 0.3, 0.9, 0.25); hand(P, 'l', -0.3, 0.9, 0.25); }); // all quiet, all look this way
   });
-  const one = view(S, [1.0, 1.85, 0.5], [0.35, 1.7, -0.5], [0, 1.15, -4.8], [0, 1.25, -4.8]), two = view(S, [0.6, 1.95, -2.0], [0.4, 1.9, -1.4], [0.22, 1.75, 4.6], [0.22, 1.7, 4.6]), three = view(S, [0.9, 3.9, 10.4], [0.75, 3.8, 9.9], [0.1, 1.75, -1], [0.1, 1.7, -1]);
+  const one = view(S, [1.0, 1.85, 0.5], [0.35, 1.7, -0.5], [0, 1.15, -4.8], [0, 1.25, -4.8]), two = view(S, [0.6, 1.95, -1.7], [1.15, 1.9, 0.2], [0.3, 1.75, 4.6], [1.2, 1.75, 4.6]) /* (towards the one who sneezes) */, three = view(S, [0.9, 3.9, 10.4], [0.75, 3.8, 9.9], [0.1, 1.75, -1], [0.1, 1.7, -1]);
   const cam = (u) => (u < CUT1 ? one(u / CUT1) : u < CUT2 ? two((u - CUT1) / (CUT2 - CUT1)) : three((u - CUT2) / (1 - CUT2)));
   return shot(S, S.done(), { cast: people, labels, extras: B, bandits: B, cuts: [CUT1, CUT2], banner: 'Comment !fight\n4 days', focus: [0, 2, -5], cam });
 }
@@ -240,7 +244,7 @@ export function buildRaid(args) {
   const END = won ? `+${loot} gold\nto all who fought` : 'They got away!';
   return shot(S, S.done({ out: OUT }), {
     cast: people, labels, extras: B, bandits: B, call: true, banner: '', bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) > UP ? END : ''), focus: [0, 2, -5],
-    cam: won ? view(S, [0.7, 2.3, 7.2], [0.35, 2.5, 4.4], [0, 1.15, -1.6], [0.05, 1.9, -4]) : view(S, [0.9, 2.6, 10.4], [0.3, 3.0, 6.0], [0, 1.4, -4], [0.0, 1.65, -4]),
+    cam: won ? view(S, [0.7, 2.2, 7.0], [0.35, 2.5, 4.4], [0, 1.25, -1.6], [0.05, 1.9, -4]) : view(S, [0.9, 2.6, 10.4], [0.3, 3.0, 6.0], [0, 1.4, -4], [0.0, 1.65, -4]),
   });
 }
 
