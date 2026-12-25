@@ -83,6 +83,7 @@ export const WORK = {
   'baker:oven': ['Loaves slide into the hot oven.', 'The bakehouse smells of bread.'],
   'baker:knead': ['The baker kneads tomorrow’s bread.', 'Flour everywhere, as always.'],
   guard: ['A guard keeps watch.', 'The guard stands firm at the post.'],
+  'guard:shoot': ['Practice with the bow. Straight in!', 'Draw, hold... and in the target!'], // (day 71: "A guard keeps watch" over an archer)
   'guard:walls': ['A guard walks the walls.', 'Eyes on the road, spear in hand.'],
   'guard:sparring': ['Two guards cross swords in practice.', 'Practice makes a better guard.'],
   'guard:dummy': ['Whack! The straw dummy loses again.', 'Sword drill on the straw dummy.'],

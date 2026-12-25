@@ -211,6 +211,9 @@ export function buildEnvironment(renderer, scene, camera, { viewer = false, weat
       sc.left = sc.bottom = -radius; sc.right = sc.top = radius;
       sc.updateProjectionMatrix();
       for (const c of clouds) c.position.x = c.userData.base.x + (t || 0) * 3;
+      // (day 71, 2026-12-25: a cloud between the high camera and the town, the last seconds were grey and the names not to be read)
+      const reach = camera.position.distanceTo(focus) * 1.3;
+      for (const c of clouds) c.material.opacity = (overcast ? 0.85 : 0.7) * (1 - high * (1 - THREE.MathUtils.smoothstep(camera.position.distanceTo(c.position), reach, reach * 1.6)));
       for (const c of clouds) c.material.color.setScalar((1 - 0.45 * phase) * (1 - 0.75 * dark) * (1 - 0.7 * deep));
       if (interior > 0) {
         // indoors: no sun, little sky light, the room's own warm lamps do the work; candles bloom

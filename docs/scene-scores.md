@@ -478,3 +478,5 @@ Still to do (the owner had the PC shut down on 2026-12-25 at about 05:00):
 - To correct: prisoner:cell (the cup's blow on the bar is not seen), merchant:stall (the counter fills the picture), bailiff:drill, judge:study (a higher stroke), seastorm (the lost oar stands upright in the water: it should lie flat), lastvoyage
   (the net floats beside the boat, the handing over of the oars is still), honeyhunt 7.20.
 - Then the videos go to the owner for approval: the stories and the eleven episodes on war and armour stay `draft` until then.
+
+The published video of day 71 (2026-12-25), a critic: 4.50. The voice was silent from 2 to 14 s (one line too long near the end made every line before it go: `earlyLine` in `narration.js` now drops only the lines from there on), a cloud stood between the wide shot's camera and the town (`env.js`), the rebel floated above the crate with an arm across his face and a pale crown nobody saw taken, the sleeper in the church jumped as high as his own legs, the tomato stayed on the executioner's hood, the coin card hid the last villager's work (`UNDER_CARD` in `timeline.js`). Corrected, and rendered again for the owner to upload.

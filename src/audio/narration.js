@@ -17,6 +17,9 @@ import { splitOf } from '../render/scene/split.js'; // owner 2026-12-22, the eve
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
 const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
 
+// the first part of a split event (split.js), right after the problem: 1.5 s at most
+const FIRST_PART = { rebel: ['With a crown made of paper!', 'And the crown is made of paper!'] };
+
 // owner 2026-12-11: the news of one place alone (a longer shot, timeline.js), two wordings each
 const NEWS_SOLO = {
   mine: ['News from the Mine! Deep under the hill, the miners dig for gold, and the carts roll out full of ore!',
@@ -463,6 +466,8 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   }
   const storyLines = diff.pace && splitOf(diff.story) && L.story[`${storyCue(diff.story)}_end`] || diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
   if (storyLines) { const f = diff.story.nth === undefined || storyLines === L.story[`${storyCue(diff.story)}_end`] ? pick(storyLines) : storyLine(L.story, diff.story); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
+  // (day 71, 2026-12-25) the first part of an event has a short word of its own after the problem: two seconds without a voice at the very start
+  if (diff.pace && splitOf(diff.story) && FIRST_PART[storyCue(diff.story)]) { add(pick(FIRST_PART[storyCue(diff.story)]), 'story', 9); S.at(-1).at = 2.35; }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
   if (diff.story?.id === 'pardon') add(pick(L.story.pardon_gold), 'story', 9); // over the gold's shot
   if (diff.story?.id === 'explore') add(L.story.explore_map[0](diff.story), 'story', 9); // over the map's shot
@@ -563,15 +568,19 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   // video. First the shorter way of saying a line (the lowest priority first), then lines are dropped, those with no shot of
   // their own first (the lowest priority first), until every line that waits for its shot can start with it
   if (shots.length) {
+    // (day 71, 2026-12-25: only the lines from the early one on take its time. The lines before it were dropped too, all of
+    // them, for nothing: the narrator was silent from 2 to 14 s)
     for (const s of [...S].sort((a, b) => a.priority - b.priority)) {
-      if (!startsEarly(S, shots)) break;
+      const early = earlyLine(S, shots);
+      if (early < 0) break;
+      if (S.indexOf(s) < early) continue;
       const short = (s.alts || []).filter((a) => !S.some((o) => o.text === a)).reduce((x, y) => (spokenLength(y) < spokenLength(x) ? y : x), s.text);
       s.text = short;
     }
-    while (startsEarly(S, shots)) {
+    for (let early; (early = earlyLine(S, shots)) >= 0;) {
       const at = sentenceAnchors(S, shots);
       const anchored = new Set(S.filter((_, i) => at[i] !== null));
-      const victim = S.filter((s) => !must.has(s.role) && s.priority < 9).sort((a, b) => anchored.has(a) - anchored.has(b) || a.priority - b.priority)[0];
+      const victim = S.filter((s, i) => i >= early && !must.has(s.role) && s.priority < 9).sort((a, b) => anchored.has(a) - anchored.has(b) || a.priority - b.priority)[0];
       if (!victim) break;
       S.splice(S.indexOf(victim), 1);
     }
@@ -1123,7 +1132,10 @@ const VOICE_END = 29.3, EARLY = 0.7;
  * (src/audio/tts/index.js) with the estimated lengths, each line after the one before or at its shot, but never so late
  * that the rest no longer fits before VOICE_END.
  */
-export function startsEarly(S, shots) {
+export const startsEarly = (S, shots) => earlyLine(S, shots) >= 0;
+
+/** The first line that would start too early (its place in S), or -1. */
+function earlyLine(S, shots) {
   const at = sentenceAnchors(S, shots), len = S.map((s) => spokenLength(s.text));
   const rest = new Array(S.length + 1).fill(0);
   for (let i = S.length - 1; i >= 0; i--) rest[i] = rest[i + 1] + len[i] + GAP;
@@ -1132,11 +1144,11 @@ export function startsEarly(S, shots) {
     if (at[i] !== null) {
       t = Math.max(t, Math.min(at[i], VOICE_END - rest[i] + GAP));
       // (the goal and the call to action have times of their own, FIXED_AT, that the end of the video moves: no shot)
-      if (t < at[i] - EARLY && !(S[i].role in FIXED_AT)) return true;
+      if (t < at[i] - EARLY && !(S[i].role in FIXED_AT)) return i;
     }
     t += len[i] + GAP;
   }
-  return false;
+  return -1;
 }
 
 /**

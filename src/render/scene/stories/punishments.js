@@ -60,7 +60,7 @@ export function buildSpeech(args) {
   const H = 0.62; // the crate
   add(boxGeo(0.86, H, 0.76), M.wood, C.x, H / 2, C.z); for (const y of [0.07, H - 0.07]) for (const z of [-0.39, 0.39]) add(boxGeo(0.9, 0.1, 0.04), M.woodDark, C.x, y, C.z + z); for (const x of [-0.41, 0.41]) add(boxGeo(0.08, H, 0.05), M.woodDark, C.x + x, H / 2, C.z - 0.39);
   group.add(R.root); R.hat.visible = false;
-  const paper = std('#f1e3b4', 0.9, { side: THREE.DoubleSide }), crown = new THREE.Group(); crown.position.set(0, 1.13, 0); R.body.add(crown); add(new THREE.CylinderGeometry(0.2, 0.18, 0.12, 20, 1, true), paper, 0, 0, 0, crown); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; add(new THREE.ConeGeometry(0.07, 0.16, 3), paper, Math.cos(a) * 0.195, 0.12, Math.sin(a) * 0.195, crown).scale.z = 0.35; }
+  const paper = std('#ffc928', 0.75, { side: THREE.DoubleSide }), crown = new THREE.Group(); crown.position.set(0, 1.13, 0); R.body.add(crown); add(new THREE.CylinderGeometry(0.2, 0.18, 0.12, 20, 1, true), paper, 0, 0, 0, crown); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; add(new THREE.ConeGeometry(0.07, 0.16, 3), paper, Math.cos(a) * 0.195, 0.12, Math.sin(a) * 0.195, crown).scale.z = 0.35; }
   const taken = crown.clone(); group.add(taken); const top = V(0, 0, 0); // (the crown once the executioner has it)
   const crowd = B.folk(5), HOME = [[-1.35, 0.05], [1.4, -0.5], [-1.55, 0.35], [1.7, 0.45], [-1.0, -1.35]], labels = B.label(crowd);
   const SEEN = 0.42, TAP = 0.68, lamp = new THREE.PointLight('#fff0d8', 16, 11, 1.3); lamp.position.set(C.x - 1.6, 3.4, C.z - 3.2); group.add(lamp);
@@ -70,15 +70,16 @@ export function buildSpeech(args) {
     update(t, t0, t1) {
       const u = clamp01((t - t0) / (t1 - t0)), tap = span(u, TAP, TAP + 0.05), turn = ease(span(u, TAP + 0.1, TAP + 0.18)), b = Math.sin(t * 13), jump = Math.sin(Math.PI * span(u, TAP + 0.17, TAP + 0.3));
       // the rebel: one fist going up and down, the other hand at the castle, a stamp on the crate; then stiff, and round
-      R.root.position.set(C.x, H + 0.05 * Math.max(0, b) * (1 - tap) + 0.22 * jump, C.z); R.root.rotation.y = Math.PI + 0.35 * Math.sin(t * 2.6) * (1 - tap) + 1.05 * turn; // (toward him, his face still seen)
+      R.root.position.set(C.x, H + 0.05 * Math.max(0, b) * (1 - tap) + 0.07 * jump, C.z); R.root.rotation.y = Math.PI + 0.35 * Math.sin(t * 2.6) * (1 - tap) + 1.05 * turn; // (toward him, his face still seen)
       R.body.rotation.set(tap ? 0 : 0.1 + 0.1 * b, 0, 0); legPose(R, 0, tap ? 0 : -0.35 * Math.max(0, b), tap ? 0 : 0.6 * Math.max(0, b)); legPose(R, 1, 0, 0);
-      if (!tap) hands(R, V(0.3, 1.72 + 0.2 * b, 0.28), V(-0.42, 1.45 + 0.05 * b, 0.5)); else hands(R, V(0.3, lerp(1.3, 1.8, turn), 0.25), V(-0.3, lerp(1.3, 1.8, turn), 0.25)); crown.rotation.z = 0.12 * Math.sin(t * 6.5); crown.position.y = 1.13 + 0.16 * jump;
+      if (!tap) hands(R, V(0.3, 1.72 + 0.2 * b, 0.28), V(-0.42, 1.45 + 0.05 * b, 0.5)); else hands(R, V(lerp(0.3, 0.55, turn), lerp(1.3, 1.5, turn), 0.22), V(lerp(-0.3, -0.55, turn), lerp(1.3, 1.5, turn), 0.22)); // (beside his head: an arm lay across his face)
+      crown.rotation.z = 0.12 * Math.sin(t * 6.5); crown.position.y = 1.13 + 0.05 * jump;
       // the executioner: slow steps from behind, stands there, taps
       const e = ease(span(u, 0.1, 0.56)), step = span(u, 0.1, 0.56); E.root.position.set(lerp(C.x + 2.4, C.x + 0.84, e), 0, lerp(C.z + 4.2, C.z + 0.3, e)); E.root.rotation.y = lerp(Math.PI + 0.5, Math.PI + 1.2, e); E.root.scale.setScalar(1.12); stride(E, step * 13, step > 0 && step < 1 ? 0.4 : 0, { arms: false });
       // ...he reaches up, lifts the paper crown off, and holds it up for all to see
       const got = u > TAP, reachUp = ease(span(u, TAP - 0.09, TAP)), own = ease(span(u, TAP + 0.03, TAP + 0.1)); E.body.rotation.x = 0.05 + 0.08 * reachUp * (1 - own); E.root.updateWorldMatrix(true, true); R.root.updateWorldMatrix(true, true);
-      top.set(0, 1.2, 0); R.body.localToWorld(top); if (!got) E.root.worldToLocal(top); else E.root.worldToLocal(top).lerp(V(0.22, 2.02, 0.2), own); hands(E, V(0.3, 0.95, 0.3).lerp(top, got ? 1 : reachUp), V(-0.22, 1.0, 0.36));
-      crown.visible = !got; taken.visible = got; if (got) { E.r.hand.getWorldPosition(top); taken.position.copy(group.worldToLocal(top)).add(V(0, 0.04, 0)); taken.rotation.set(0, t * 0.6, 0.12 * Math.sin(t * 6)); }
+      top.set(0, 1.2, 0); R.body.localToWorld(top); if (!got) E.root.worldToLocal(top); else E.root.worldToLocal(top).lerp(V(-0.5, 1.92, 0.12), own); hands(E, V(0.22, 1.0, 0.36), V(-0.3, 0.95, 0.3).lerp(top, got ? 1 : reachUp)); // (with the hand on our side: his hood hid the crown)
+      crown.visible = !got; taken.visible = got; if (got) { E.l.hand.getWorldPosition(top); taken.position.copy(group.worldToLocal(top)).add(V(0, 0.04, 0)); taken.rotation.set(0, t * 0.6, 0.12 * Math.sin(t * 6)); }
       // the listeners laugh and shake their heads; they see who is there, point, and are off
       crowd.forEach((P, i) => {
         const [x, z] = HOME[i], seen = SEEN + 0.03 * i, go = ease(span(u, seen + 0.14, 1.05)), s = Math.sign(x), q = Math.abs(Math.sin(t * 9 + i)); P.root.position.set(C.x + x + s * 1.9 * go, 0.05 * q * (u < seen ? 1 : 0), C.z + z - 0.9 * go); P.root.rotation.y = Math.atan2(-x, -z) - 0; P.body.rotation.set(0, 0, 0); stride(P, -go * 11, go > 0 && go < 1 ? 0.5 : 0, { arms: false }); // (backward, step by step)
@@ -178,7 +179,7 @@ export function buildDonkeyRide(args) {
       E.root.position.set(x + 1.75, 0, C.z);
       E.root.rotation.y = lerp(Math.PI / 2, Math.PI + 0.25, turn);
       stride(E, w, going ? 0.55 : 0, { arms: false });
-      E.r.g.rotation.set(lerp(0.55, -0.35, turn), 0, lerp(-0.1, -0.75, turn));
+      E.r.g.rotation.set(lerp(0.35, -0.55, turn), 0, lerp(-0.1, -0.75, turn));
       if (E.r.elbow) E.r.elbow.rotation.set(0, 0, 1.5 * turn);
       E.l.g.rotation.set(-0.35, 0, 0.2);
       E.body.rotation.set(since > 0 && since < 0.3 ? 0.25 * Math.sin((since / 0.3) * Math.PI) : 0, 0, 0);
@@ -212,6 +213,8 @@ export function buildDonkeyRide(args) {
         const q = (t - (s.land - FLY)) / FLY;
         s.ball.visible = q >= 0 && q < 1;
         s.splat.visible = q >= 1;
+        // (2026-12-25: it stayed on the hood like a red nose) it slides down the hood, then drops off
+        if (s.boss) { const slide = ease(span(since, 0.95, 1.5)), fall = Math.max(0, since - 1.5); s.splat.position.set(-0.1, 1.16 - 0.3 * slide - 4.9 * fall * fall, 0.17 + 0.1 * slide + 0.4 * fall); if (s.splat.position.y < -0.55) s.splat.visible = false; }
         if (!s.ball.visible) continue;
         from.copy(s.P.root.position).setY(2.0);
         aim(s, target);

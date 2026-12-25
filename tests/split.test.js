@@ -111,7 +111,10 @@ test('the voice: the problem over the first part, the story over the second, a l
     if (d.plan.takeover) continue;
     let script;
     try { script = buildScript(d.state, d.diff, { shots: d.cues }); } catch { continue; }
-    const starts = sentenceAnchors(script.sentences, d.cues), i = script.sentences.findIndex((s) => s.role === 'story');
+    const starts = sentenceAnchors(script.sentences, d.cues), i = script.sentences.findIndex((s) => s.role === 'story' && s.at === undefined);
+    // (2026-12-25) a word of its own over the first part, with a time of its own: inside that part, after the problem
+    const first = script.sentences.find((s) => s.role === 'story' && s.at !== undefined), a = d.cues.find((c) => c.kind === 'event' && c.part === 'a');
+    if (first && a) assert.ok(first.at >= 0.35 + spokenLength(script.sentences[0].text) && first.at + spokenLength(first.text) <= a.t1 + 0.3, `${id} "${first.text}" ${first.at}`);
     if (i < 0) continue;
     const cue = d.cues.find((c) => c.kind === 'event' && c.part !== 'a');
     let t = 0.35;

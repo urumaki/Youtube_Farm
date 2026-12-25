@@ -183,6 +183,12 @@ test('no long silences: a line alone over its shot stays, a second line follows 
     { kind: 'villager', job: 'farmer', job2: 'miner', t0: 18.3, t1: 25 },
   ]);
   assert.ok(r.worst < 2.6, `${r.worst.toFixed(1)} s of silence: ${r.s.text}`);
+  // day 71 (owner 2026-12-25): the lines after the story took too long, and every line before it was dropped: no voice from 2 to 14 s
+  r = silences('2026-12-25', [
+    { kind: 'event', id: 'rebel', part: 'a', t0: 0, t1: 3.96 }, { kind: 'villager', job: 'guard', t0: 3.96, t1: 6.45 }, { kind: 'villager', job: 'judge', t0: 6.45, t1: 8.93 },
+    { kind: 'church', id: 'cathedral', t0: 8.93, t1: 14.36 }, { kind: 'caravan', id: 'caravan', t0: 14.36, t1: 16.36 }, { kind: 'event', id: 'rebel', part: 'b', t0: 16.36, t1: 21.4 }, { kind: 'villager', job: 'ratcatcher', t0: 21.4, t1: 25 },
+  ]);
+  assert.ok(r.worst < 2.6, `${r.worst.toFixed(1)} s of silence: ${r.s.text}`);
   // owner 2026-11-22: day 38's preview heard the shepherd 1.3 s and the bishop 1.8 s before their shots (the script too long,
   // the voice pulled forward to fit): lines go, those without a shot first, until each line starts with its shot
   const { startsEarly } = await import('../src/audio/narration.js');
