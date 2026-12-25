@@ -374,7 +374,7 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const JOB_SCENES = {
   farmer: { period: 1.35, hit: 0.7, raise: -2.5, down: -0.75, bend: 0.32, fx: 'dirt', sound: 'hoe', tool: 'hoe', props: 'field', both: true },
   peasant: { period: 1.5, hit: 0.7, raise: -2.2, down: -0.8, bend: 0.3, fx: 'dirt', sound: 'hoe', tool: 'spade', props: 'garden', both: true },
-  blacksmith: { period: 0.8, hit: 0.72, raise: -2.6, down: -1.05, bend: 0.12, fx: 'sparks', sound: 'anvil', tool: 'hammer', props: 'anvil', left: -1.0 },
+  blacksmith: { period: 0.8, hit: 0.72, raise: -2.6, down: -0.82, bend: 0.16, fx: 'sparks', sound: 'anvil', tool: 'hammer', props: 'anvil', left: -1.0 },
   // owner 2026-10-21: only the woodcutter's axe arm moves; the body and the other arm stay still
   woodcutter: { period: 1.45, hit: 0.72, raise: -2.8, down: -0.9, bend: 0, fx: 'chips', sound: 'chop', tool: 'axe', props: 'stump', left: -0.1, still: true },
   stonemason: { period: 0.55, hit: 0.75, raise: -1.75, down: -1.15, bend: 0.2, fx: 'dust', sound: 'chisel', tool: 'mallet', props: 'block', left: -1.05 },
@@ -632,11 +632,14 @@ Object.assign(JOB_SCENES, {
   ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
   'ratcatcher:alley': ACT('trap', { radius: 4.8, turn: -0.12, lamp: true }),
   engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }),
+  'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }), // (its scene of before still stood here)
+  'chimneysweep:house': ACT('flue', { period: 1.7 }),
+  'judge:study': ACT('seal', { period: 3.2, hit: 0.42, sound: 'chop', radius: 5.4 }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
   'mercenary:escort': ACT('escort', { walk: true, radius: 8.8 }),
   mercenary: ACT('escort', { walk: true, radius: 8.8 }),
   'bailiff:doorway': ACT('usher', { radius: 6.4, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 1.9, radius: 6.6 }),
+  bailiff: ACT('recruits', { period: 1.9, radius: 7.2, arc: [0.4, 0.05] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });

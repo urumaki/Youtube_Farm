@@ -466,3 +466,6 @@ shepherd who stood still), the escort walks ahead of the driver.
 Second look at 04:40, with larger frames: executioner:chop 7.90, guard:shoot 7.60, explorer:lookout 6.80, librarian:library 6.30, judge:library 6.00, merchant:stall 5.80, shepherd:pasture 5.60, prisoner:cell 5.40, mercenary:escort 5.20; the
 episodes crossbow 7.40, lance 7.10. Corrected after: the escort by the horse's shoulder with the sword upright, half the light in the library for the judge's white wig, the cup against the bar; the joust's hit seen from higher (two lances, not
 one pole), the crossbow's hands on the hooks at the belt and the label on the string, the gate trap's arrows across the picture (straight at the camera they were white stars), the push-ups above the captions.
+
+Corrected at 04:50 without a new score: chimneysweep:house has an act of its own (`flue`: the round brush comes down out of the flue), judge:study too (`seal`: the red wax, the seal, the paper on the pile), engineer:trebuchet still showed its
+scene of before `model`, the blacksmith's and the toolsmith's hammer stopped 30 cm above the anvil, the third recruit of bailiff:drill was cut by the picture's edge, a pale ball came out of the sleeping beggar's coat.
