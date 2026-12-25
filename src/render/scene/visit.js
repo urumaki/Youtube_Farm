@@ -177,9 +177,9 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
       if (host.juggled?.length) {
         const held = h > 0.2;
         host.juggled.forEach((b, i) => {
-          const to = held ? P.l.hand : host.group;
+          const to = held ? P.l.hand : b.home ?? host.group;
           if (b.parent !== to) { b.removeFromParent(); to.add(b); }
-          if (held) { b.position.set(0.05 * (i - 1), b.userData.flame ? 0.12 : -0.08, b.userData.flame ? 0.12 : 0.06 + 0.04 * (i % 2)); b.rotation.set(0, 0, 0.12 * (i - 1)); }
+          if (held) { b.position.set(0.05 * (i - 1), b.userData.flame ? 0.12 : -0.08, b.userData.flame || b.home ? 0.12 : 0.06 + 0.04 * (i % 2)); b.rotation.set(0, 0, 0.12 * (i - 1)); }
         });
       }
       if (given) {

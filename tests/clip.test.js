@@ -50,11 +50,11 @@ test('a juggler who stops to greet a guest holds the torches (owner 2026-12-04: 
     const visit = buildVisit({ host: ws, hostJob: 'jester', guest: { job: 'baker' }, pair: 'visit', away: 0, M: fakeMaterials(), yFn: () => 0, t0: 0, t1: 6 });
     const at = (t) => { ws.update(t); visit.update(t); };
     at(0.5); // juggling: every ball or torch in the air, in the scene
-    assert.ok(ws.juggled.every((b) => b.parent === ws.group));
+    assert.ok(ws.juggled.every((b) => b.parent === (b.home ?? ws.group)));
     at(6 * 0.55); // greeting the guest
     assert.ok(ws.juggled.every((b) => b.parent === ws.rig.l.hand), variant);
     at(5.9); // juggling again
-    assert.ok(ws.juggled.every((b) => b.parent === ws.group));
+    assert.ok(ws.juggled.every((b) => b.parent === (b.home ?? ws.group)));
   }
 });
 

@@ -598,6 +598,9 @@ Object.assign(JOB_SCENES, {
   'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 6.2, arc: [0.12, -0.2, 1.5] }),
   'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 5.8 }),
   'innkeeper:barrel': ACT('pull', { period: 4.4, radius: 5.8 }),
+  'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
+  'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
+  'jester:square': ACT('juggle', { period: 1.7, radius: 5.6, labelH: 3.1, turn: -0.75 }),
   'explorer:mule': ACT('mule', { period: 5, radius: 7.4 }),
   'priest:preach': ACT('preach', { period: 4, radius: 6.8, turn: 1.05, arc: [0.5, 0.1] }),
   'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 5.8 }),
@@ -2484,7 +2487,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     strikeTimes,
     rig: P,
     tool,
-    juggled: balls, // the juggler's balls or torches (visit.js: caught and held while the juggler greets a guest)
+    juggled: act?.juggled ?? balls, // the juggler's balls or torches (visit.js: caught and held while the juggler greets a guest)
     props: propsG, // the scene's props (clipcheck.js)
     impact, // where the tool strikes, scene frame
     cfg,

@@ -265,6 +265,36 @@ export const ACTS = {
     } };
   },
 
+  // three clubs in a cascade: carried a moment by each hand, thrown inward under the last one, a full turn in the air
+  juggle(K) {
+    const { M, P } = K, wood = mat('#e3b66b'), cols = ['#c8322e', '#2f62b8', '#3f9a4a'].map((c) => mat(c, { roughness: 0.5 })), d = 0.4;
+    const clubs = cols.map((c) => { const g = K.worked(K.grp()); K.put(cylGeo(0.02, 0.016, 0.24, 10), wood, 0, 0.02, 0, g); K.put(new THREE.LatheGeometry([[0.018, 0.12], [0.05, 0.26], [0.066, 0.36], [0.055, 0.46], [0.001, 0.5]].map(([r, y]) => new THREE.Vector2(r, y)), 16), c, 0, 0, 0, g); K.put(new THREE.TorusGeometry(0.058, 0.01, 6, 20).rotateX(Math.PI / 2), M.gold, 0, 0.29, 0, g); K.put(new THREE.SphereGeometry(0.027, 10, 8), c, 0, -0.1, 0, g); return g; });
+    K.put(cylGeo(0.2, 0.2, 0.02, 20), M.woodDark, -0.35, 0.01, 1.25); K.put(new THREE.CylinderGeometry(0.13, 0.12, 0.13, 18, 1, true), mat('#7a2f6a', { side: THREE.DoubleSide }), -0.35, 0.08, 1.25); for (let i = 0; i < 7; i++) K.put(cylGeo(0.035, 0.035, 0.01, 12), M.gold, -0.35 + 0.06 * Math.cos(i * 2.2), 0.1 + 0.01 * i, 1.25 + 0.06 * Math.sin(i * 2.2));
+    const handAt = (s, v) => { const c = v < 0.6, q = c ? v / 0.6 : (v - 0.6) / 0.4, x = c ? lerp(0.44, 0.24, ease(q)) : lerp(0.24, 0.44, ease(q)); return V(s * x, 1.04 + (c ? -0.1 * Math.sin(Math.PI * q) + 0.08 * q : 0.08 * (1 - q)), 0.42); };
+    clubs.forEach((g) => { g.home = K.props; }); // (visit.js: caught and held while he greets a guest)
+    return { juggled: clubs, at: V(0, 1.2, 0.4), focus: V(0, 1.32, 0.35), update({ t, u }) {
+      const v = [(3 * u) % 1, (3 * u + 0.5) % 1]; K.body(-0.04, 0.05 * Math.sin(t * 2.1)); eyesUp(P, -0.32 + 0.05 * Math.sin(t * 4.2)); K.R('r', handAt(1, v[0])); K.R('l', handAt(-1, v[1]));
+      clubs.forEach((g, i) => { const ph = (u + i / 3) % 1, s = ph < 0.5 ? 1 : -1, h = (ph % 0.5) * 2; if (h < d) { g.position.copy(handAt(s, h * 1.5)); g.rotation.set(0.75 - 0.5 * (h / d), 0, -s * 0.25); } else { const k = (h - d) / (1 - d); g.position.copy(handAt(s, 0.6)).lerp(handAt(-s, 0), k); g.position.y += 4 * 0.95 * k * (1 - k); g.rotation.set(lerp(0.25, 0.75 - Math.PI * 2, k), 0, lerp(-s, s, k) * 0.25); } });
+    } };
+  },
+
+  // the longbow from the side: an arrow out of the quiver, the string drawn to the cheek, the arrow into the straw
+  shoot(K) {
+    const { M, P } = K, yew = mat('#8a5a2c'), straw = mat('#d6b25a'), BH = V(0.1, 1.36, 0.74), TZ = 2.15, REL = 0.6, HIT = 0.68, tip = V(), nock = V();
+    const T = K.grp(0, 1.3, TZ); K.put(cylGeo(0.52, 0.52, 0.2, 30).rotateX(Math.PI / 2), straw, 0, 0, 0, T); [[0.44, '#f2ead6'], [0.33, '#2f62b8'], [0.22, '#c8322e'], [0.1, '#f0c23c']].forEach(([r, c], i) => { K.put(cylGeo(r, r, 0.012, 28).rotateX(Math.PI / 2), mat(c), 0, 0, -0.105 - 0.006 * i, T); }); for (const s of [-1, 1]) K.put(cylGeo(0.035, 0.035, 1.75, 8), M.woodDark, s * 0.34, -0.45, 0.14, T).rotation.set(-0.12, 0, s * 0.1);
+    const bow = K.worked(K.grp()), stave = (b) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-1, -0.6, 0, 0.6, 1].map((y) => V(0, 0.66 * y, 0.02 - b * y * y))), 24, 0.019, 7), rest = K.put(stave(0.16), yew, 0, 0, 0, bow), bent = K.put(stave(0.34), yew, 0, 0, 0, bow); bent.scale.y = 0.94; K.put(cylGeo(0.026, 0.026, 0.14, 10), M.leather || M.woodDark, 0, 0, 0.02, bow);
+    const s1 = K.line(0.006, mat('#f4eedd')), s2 = K.line(0.006, mat('#f4eedd')), arrow = () => { const g = K.worked(K.grp()); K.put(cylGeo(0.012, 0.012, 0.74, 8).rotateX(Math.PI / 2), mat('#ead9ae'), 0, 0, 0.37, g); K.put(new THREE.ConeGeometry(0.022, 0.07, 8).rotateX(Math.PI / 2), M.iron, 0, 0, 0.76, g); for (const a of [0, 2.1, 4.2]) K.put(boxGeo(0.004, 0.055, 0.13).translate(0, 0.03, 0.09).rotateZ(a), M.clothRed, 0, 0, 0, g); return g; }, A = arrow(), stuck = [0, 1, 2].map(arrow);
+    const quiver = K.grp(-0.3, 0.72, -0.12); K.put(cylGeo(0.065, 0.05, 0.42, 12), M.woodDark, 0, 0, 0, quiver); for (let i = 0; i < 4; i++) K.put(boxGeo(0.012, 0.13, 0.04), M.clothRed, 0.03 * Math.cos(i * 1.6), 0.27, 0.03 * Math.sin(i * 1.6), quiver); quiver.rotation.set(-0.25, 0, 0.1);
+    return { at: V(0, 1.3, TZ - 0.1), focus: V(0, 1.12, 1.9), update({ k, u, t }) {
+      const low = 1 - ramp(u, 0.1, 0.24) * (1 - ramp(u, 0.8, 0.96)), dr = u < REL ? ramp(u, 0.26, 0.5) : 0, twang = u > REL ? Math.exp(-(u - REL) * 22) * Math.sin((u - REL) * 190) : 0; K.body(0.02 - 0.05 * dr, 0.25); eyesUp(P, 0.02);
+      const G = BH.clone().add(V(0, -0.28 * low, -0.1 * low)); bow.position.copy(G); bow.rotation.x = 0.5 * low; K.R('r', G); rest.visible = dr < 0.35; bent.visible = !rest.visible; bow.updateMatrix(); const b = bent.visible ? 0.34 : 0.16, hy = bent.visible ? 0.62 : 0.66; nock.set(0, 0.02 * twang, 0.02 - b - (bent.visible ? 0.33 * span(dr, 0.35, 1) + 0.02 : 0.18 * dr) + 0.03 * twang).applyMatrix4(bow.matrix);
+      for (const [l, s] of [[s1, 1], [s2, -1]]) l.set(tip.set(0, s * hy, 0.02 - b).applyMatrix4(bow.matrix), nock);
+      const get = ramp(u, 0.0, 0.08) * (1 - ramp(u, 0.12, 0.24)), Q = V(-0.3, 1.02, -0.1), hand = u < REL ? nock.clone().lerp(Q, u < 0.12 ? get : 1 - ramp(u, 0.12, 0.24)) : nock.clone().lerp(V(-0.16, 1.4, -0.12), ramp(u, REL, REL + 0.03)).lerp(V(-0.3, 1.0, 0.1), ramp(u, 0.76, 0.95)); if (u < 0.08) hand.copy(V(-0.3, 1.0, 0.1)).lerp(Q, ramp(u, 0, 0.08)); K.R('l', hand);
+      A.visible = u > 0.1 && u < HIT; if (u < REL) { A.position.copy(u < 0.24 ? hand : nock); A.lookAt(A.parent.localToWorld(u < 0.24 ? hand.clone().add(V(0.1, 0.3 * (1 - ramp(u, 0.12, 0.24)), 0.5)) : V(G.x, G.y + 0.02, G.z + 0.2))); } else { A.position.copy(V(0.1, 1.38, 0.35)).lerp(V(0.03, 1.32, TZ - 0.72), span(u, REL, HIT)); A.rotation.set(0, 0, 0); }
+      const n = ((Math.floor(k) % 3) + 3) % 3; stuck.forEach((g, i) => { g.visible = i < n || (i === n && u >= HIT); g.position.set([0.03, -0.12, 0.1][i], 1.3 + [0.02, 0.1, -0.13][i], TZ - 0.72); const w = i === n ? Math.exp(-(u - HIT) * 14) * Math.sin((u - HIT) * 160) * 0.06 : 0; g.rotation.set(w + 0.03 * (i - 1), 0.04 * (1 - i), 0); }); void t;
+    } };
+  },
+
   // a shoe upside down on the iron last: a nail in the sole at every blow, the other hand on the heel
   cobbler(K) {
     const { M, P } = K, y0 = 0.72;
@@ -620,5 +650,5 @@ export function buildAct(name, { M, P, props, base, yaw = 0, t0 = 0, opts = {} }
   const A = ACTS[name](K, { t0, ...opts });
   props.rotation.y = yaw; // (in a shop front: the whole act turned side on to the street)
   const turn = (v) => v.clone().applyAxisAngle(UP, yaw);
-  return { at: turn(A.at), focus: A.focus && turn(A.focus), update(ctx) { P.root.position.set(0, 0, 0); P.root.rotation.y = yaw; A.update(ctx); if (yaw) P.root.position.applyAxisAngle(UP, yaw); } };
+  return { at: turn(A.at), focus: A.focus && turn(A.focus), juggled: A.juggled, update(ctx) { P.root.position.set(0, 0, 0); P.root.rotation.y = yaw; A.update(ctx); if (yaw) P.root.position.applyAxisAngle(UP, yaw); } };
 }

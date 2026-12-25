@@ -47,9 +47,9 @@ export function buildArmsSchool(args) {
   });
   // what the lesson uses, in the grass before them: straw, round shields, more wooden swords
   const straw = new THREE.MeshStandardMaterial({ color: '#c9a64c', roughness: 1 }), lay = (geo, mat, x, y, z, rx = 0, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, F.ground(x, z) + y, z); o.rotation.set(rx, ry, 0, 'YXZ'); o.castShadow = o.receiveShadow = true; F.group.add(o); return o; };
-  lay(boxGeo(0.7, 0.5, 1.15), straw, X + 3.9, 0.25, Z + 1.0, 0, 0.25);
-  for (const [x, z, y, rx] of [[X + 4.25, Z + 0.42, 0.36, 1.2], [X + 3.75, Z - 1.15, 0.06, 0.06]]) { lay(cylGeo(0.4, 0.4, 0.07, 20), M.wood, x, y, z, rx, 1.57); lay(cylGeo(0.34, 0.34, 0.08, 20), new THREE.MeshStandardMaterial({ color: rx > 1 ? '#a8382c' : '#2f5f9a', roughness: 0.7 }), x, y, z, rx, 1.57); lay(cylGeo(0.12, 0.14, 0.13, 12), M.iron, x + (rx > 1 ? 0.03 : 0), y + 0.04, z, rx, 1.57); }
-  for (const k of [0, 1]) { const g = sword(); g.position.set(X + 3.75 + 0.22 * k, F.ground(X + 3.8, Z + 1) + 0.55 + 0.03 * k, Z + 0.6); g.rotation.y = 0.35 - 0.5 * k; F.group.add(g); }
+  lay(boxGeo(0.7, 0.5, 1.15), straw, X - 2.3, 0.25, Z + 1.5, 0, 0.25);
+  for (const [x, z, y, rx] of [[X - 1.85, Z + 1.7, 0.36, 1.2], [X - 1.8, Z + 0.95, 0.36, 1.2]]) { lay(cylGeo(0.4, 0.4, 0.07, 20), M.wood, x, y, z, rx, 1.57); lay(cylGeo(0.34, 0.34, 0.08, 20), new THREE.MeshStandardMaterial({ color: z > Z + 1.2 ? '#a8382c' : '#2f5f9a', roughness: 0.7 }), x, y, z, rx, 1.57); lay(cylGeo(0.12, 0.14, 0.13, 12), M.iron, x + (rx > 1 ? 0.03 : 0), y + 0.04, z, rx, 1.57); }
+  for (const k of [0, 1]) { const g = sword(); g.position.set(X - 2.4 + 0.22 * k, F.ground(X - 2.3, Z + 1.5) + 0.55 + 0.03 * k, Z + 1.1); g.rotation.y = 0.35 - 0.5 * k; F.group.add(g); }
   const loose = sword(); F.group.add(loose);
   const thrown = recruits.slice(0, 2).map(() => { const g = sword(); F.group.add(g); return g; }); // (the others throw theirs down)
   const labels = [], v = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3();
@@ -61,7 +61,7 @@ export function buildArmsSchool(args) {
     group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < ROAR ? 'The school of arms' : u < PUSH - 0.02 ? 'Spread out!' : 'Twenty push-ups!'; },
     focus: F.W(X, 1.2, Z),
-    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 8.3 + 0.1 * k, 2.1 + 1.9 * k, Z + 0.04), look: F.W(X + 0.2 * k, 1.25 - 0.55 * k, Z + 0.04), fov: 47 }; },
+    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 8.0 + 0.3 * k, 2.1 + 1.9 * k, Z + 0.04), look: F.W(X + 0.2 * k, 1.12 - 0.42 * k, Z + 0.04), fov: 45 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);
