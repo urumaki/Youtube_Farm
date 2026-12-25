@@ -462,3 +462,7 @@ Work scenes, a critic at 04:10 (from sheets with frames 200 pixels wide: small t
 guard:shoot 6.20, chimneysweep:house 6.00, merchant:stall 5.60, judge:library 5.20, prisoner:cell 4.80; the episode gatetrap 7.60. Corrected after: a bigger axe on a light haft, a thicker string and arrows, the judge's open book turned to the
 camera, a wider hatch before the prisoner who bangs his cup, the merchant nearer without the roll of cloth, the lookout with a map he marks (`spy`), the shepherd and the sheep that will not move (`stubborn`, also on the pasture: it was a
 shepherd who stood still), the escort walks ahead of the driver.
+
+Second look at 04:40, with larger frames: executioner:chop 7.90, guard:shoot 7.60, explorer:lookout 6.80, librarian:library 6.30, judge:library 6.00, merchant:stall 5.80, shepherd:pasture 5.60, prisoner:cell 5.40, mercenary:escort 5.20; the
+episodes crossbow 7.40, lance 7.10. Corrected after: the escort by the horse's shoulder with the sword upright, half the light in the library for the judge's white wig, the cup against the bar; the joust's hit seen from higher (two lances, not
+one pole), the crossbow's hands on the hooks at the belt and the label on the string, the gate trap's arrows across the picture (straight at the camera they were white stars), the push-ups above the captions.

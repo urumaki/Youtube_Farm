@@ -399,6 +399,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     update(t, inside) {
       room.visible = !!inside;
       ws.update(t);
+      const dim = job === 'judge' ? 0.5 : 1; // (a white wig and a white page: they burned)
       for (const { P, i } of readers) {
         const turn = Math.max(0, Math.sin(t * 0.6 + i * 2.1)) ** 6; // a page turned now and then
         P.r.g.rotation.set(-0.95 - 0.35 * turn, 0, -0.5 * turn);
@@ -407,7 +408,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
       }
       for (const { l, i } of lights) {
         l.visible = !!inside;
-        l.intensity = inside ? i : 0;
+        l.intensity = inside ? i * dim : 0;
       }
     },
   };

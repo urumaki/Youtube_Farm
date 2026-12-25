@@ -361,7 +361,7 @@ export const ACTS = {
       const push = ramp(u, 0.08, 0.2) * (1 - ramp(u, GO, GO + 0.04)), heave = push * (0.5 + 0.5 * Math.sin(t * 9)), hop = span(u, GO, GO + 0.13), slip = bump(u, GO, GO + 0.2, 0.05), back = ramp(u, 0.92, 1), z = 0.98 + 0.02 * heave + 0.75 * hop * (1 - back); // (it lets itself be driven back for the next turn)
       S.g.position.set(-0.04, 0.42 * Math.sin(Math.PI * hop), z); S.g.rotation.set(-0.35 * Math.sin(Math.PI * hop), 0, 0.03 * heave); S.head.rotation.set(hop > 0 && hop < 1 ? -0.3 : 0.35 + 0.12 * Math.sin(t * 11), hop > 0 ? 0 : -0.5 * bump(u, 0.35, 0.6, 0.06), 0); S.legs.forEach((l, i) => { l.rotation.x = Math.sin(Math.PI * hop) * (i < 2 ? 0.7 : -0.7) + 0.1 * push * (i < 2 ? -1 : 1); });
       P.root.position.z = -0.12 * push + 0.22 * slip; K.body(0.5 * push + 0.85 * slip + 0.06, 0); eyesUp(P, 0.1 * push - 0.3 * slip); const run = Math.sin(t * 13); if (P.legs) { P.legs[0].rotation.x = 0.55 * push * (0.5 + 0.5 * run) + 0.5 * slip; P.legs[1].rotation.x = 0.55 * push * (0.5 - 0.5 * run) - 0.5 * slip; }
-      const rump = V(0, 0.86, z - 0.52), free = 1 - push, w = Math.sin(t * 16); for (const [k, x] of [['r', 0.14], ['l', -0.17]]) K.R(k, rump.clone().add(V(x, 0, 0)).lerp(V(x * 2.4, slip > 0.02 ? 1.0 + 0.3 * slip * (1 + 0.4 * w * Math.sign(x)) : 0.92, 0.12 + 0.45 * slip), free));
+      const rump = V(0, 0.95, z - 0.6), free = 1 - push, w = Math.sin(t * 16); for (const [k, x] of [['r', 0.14], ['l', -0.17]]) K.R(k, rump.clone().add(V(x, 0, 0)).lerp(V(x * 2.4, slip > 0.02 ? 1.0 + 0.3 * slip * (1 + 0.4 * w * Math.sign(x)) : 0.92, 0.12 + 0.45 * slip), free));
       others.forEach(({ o, i }) => { o.head.rotation.x = u > GO && u < 0.9 ? -0.15 : 0.7 + 0.12 * Math.sin(t * 6 + i * 2); });
     } };
   },
@@ -651,10 +651,10 @@ export const ACTS = {
     for (const [x, y, z, c] of [[-0.22, 1.0, -1.45, '#b99a68'], [0.2, 1.0, -1.4, '#b99a68'], [0, 1.22, -1.42, '#a5342c']]) K.put(new THREE.SphereGeometry(0.26, 12, 9).scale(1, 0.95, 1), mat(c), x, y, z, W); K.put(cylGeo(0.2, 0.2, 0.55, 14), M.wood, 0.2, 1.04, -0.85, W); K.put(boxGeo(0.42, 0.34, 0.4), mat('#7a4a2a'), -0.22, 0.94, -0.85, W);
     const driver = rig(M, '#8a6a2f', { seated: true }); driver.root.position.set(0, 0.52, -0.42); W.add(driver.root); K.worked(driver.root); for (const s of [-1, 1]) { driver[s > 0 ? 'r' : 'l'].g.rotation.set(-1.15, 0, -s * 0.15); }
     const S = new THREE.Group(); K.put(cylGeo(0.022, 0.022, 0.2, 8), M.gear, 0, 0, 0, S); K.put(new THREE.SphereGeometry(0.035, 10, 8), M.gold, 0, -0.12, 0, S); K.put(boxGeo(0.26, 0.035, 0.04), M.gold, 0, 0.11, 0, S); K.put(boxGeo(0.09, 0.86, 0.018).translate(0, 0.55, 0), mat('#7d8a93', { metalness: 0.6, roughness: 0.35 }), 0, 0, 0, S); K.worked(S);
-    return { at: V(0, 1.0, 0), focus: V(0.3, 1.1, 0.35), update({ t, s }) {
+    return { at: V(0, 1.0, 0), focus: V(0.3, 1.1, 0.75), update({ t, s }) {
       const z = -1.5 + 0.78 * Math.min(6, s), ph = (z / strideLength(0.42)) * Math.PI * 2; W.position.z = z - 0.1; P.root.position.z = z; for (const w of wheels) w.rotation.x = z / 0.5;
       const g = (z / 1.1) * Math.PI * 2; H.legs.forEach((l, i) => { l.rotation.x = 0.36 * Math.sin(g + [0, Math.PI, Math.PI / 2, -Math.PI / 2][i]); }); H.neck.rotation.x = 0.05 * Math.sin(g * 2); H.g.position.y = 0.015 * Math.sin(g * 2); driver.body.rotation.x = 0.04 * Math.sin(g * 2);
-      stride(P, ph, 0.42, { arms: false }); K.body(0.02, 0.1 * Math.sin(ph)); eyesUp(P, 0, -0.5 * Math.sin(s * 1.1)); P.root.position.z = z + 0.95; K.R('l', V(-0.3, 1.16, z + 1.25)); K.hold(S, 'l', V(-0.04, 0.78, -0.6), V(1, 0, 0)); K.R('r', V(0.36, 0.98, z + 0.95 + 0.16 * Math.sin(ph)));
+      stride(P, ph, 0.42, { arms: false }); K.body(0.02, 0.1 * Math.sin(ph)); eyesUp(P, 0, -0.5 * Math.sin(s * 1.1)); const g0 = z + 1.75; P.root.position.z = g0; K.R('r', V(0.2, 1.12, g0 + 0.36)); K.hold(S, 'r', V(0.05, 1, 0.14), V(1, 0, 0)); K.R('l', V(-0.36, 0.98, g0 + 0.16 * Math.sin(ph))); /* (by the horse's shoulder, the blade upright before him) */
     } };
   },
 

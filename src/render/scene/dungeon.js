@@ -208,8 +208,8 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
         P.l.g.rotation.set(-1.3, 0, p.hero ? 0.12 + 0.22 * Math.sin(t * 8) : 0.12);
         P.r.g.rotation.set(waving ? -1.75 : -1.3, 0, waving ? 0.3 + 0.12 * Math.sin(t * 9) : -0.12); if (P.r.elbow) { P.r.elbow.rotation.x = waving ? -1.15 : 0; P.r.elbow.rotation.z = waving ? 0.45 * Math.sin(t * 9) : 0; } // (2026-12-25: bent at the elbow, before the arm stood up like a log)
         nod(P, THREE.MathUtils.lerp(0.4, -0.08, near) + 0.03 * Math.sin(t * 0.8 + p.i));
-        if (p.hero) { // one hand on the rail, the other bangs the cup on it: here! over here!
-          const b = Math.abs(Math.sin(t * 7)); reach(P, 'r', new THREE.Vector3(0.3, 1.22, 0.36)); reach(P, 'l', new THREE.Vector3(-0.38, 1.27 + 0.18 * b, 0.36)); P.body.rotation.set(0.04, 0.12 * Math.sin(t * 2), 0.03 * Math.sin(t * 7));
+        if (p.hero) { // one hand on the rail, the other bangs the cup on the bar beside him: here! over here!
+          const b = Math.abs(Math.sin(t * 7)); reach(P, 'r', new THREE.Vector3(0.3, 1.22, 0.36)); reach(P, 'l', new THREE.Vector3(-0.2 - 0.25 * (1 - b), 1.42 + 0.04 * b, 0.36)); P.body.rotation.set(0.04, 0.12 * Math.sin(t * 2), 0.03 * Math.sin(t * 7));
         }
       } else if (p.pose === 'cup') {
         P.l.g.rotation.set(-1.4, 0, 0.3 * Math.sin(t * 5 + p.i)); // the cup along the bars
