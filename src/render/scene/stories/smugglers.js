@@ -474,7 +474,10 @@ const WATCH2 = {
   quay: {
     banner: 'The harbour, at midnight', focus: [2, 1, 2], fog: 0.018, setup: dressUp, labels: () => [], glow: [2.1, 2.9, 0.6, 34],
     cam: (u) => [[0.2 + 1.2 * u, 1.7, -4.4 + 1.2 * ease(u)], [2.05, 1.05, 2.6]],
-    play(B, t) { mend(B, t); gone(B); boatAt(B.S, 0); },
+    play(B, t, u) { // a gust off the water: the first one's hat tips up and the steel shines under it; he claps it down and looks left and right
+      mend(B, t); gone(B); boatAt(B.S, 0); const G = B.guards[1], gust = ease(span(u, 0.22, 0.32)) * (1 - ease(span(u, 0.62, 0.7))), grab = span(u, 0.42, 0.5) * (1 - span(u, 0.86, 0.94));
+      G.guise.hat.position.set(0, HAT_Y + 0.12 * gust, -0.22 * gust); G.guise.hat.rotation.x = -1.15 * gust + 0.12 * gust * Math.sin(t * 21); if (grab > 0.3) { G.l.g.rotation.set(-2.75, 0, 0.1); G.r.g.rotation.set(-2.75, 0, -0.1); G.body.rotation.y = 0.5 * Math.sin(t * 6) * grab; }
+    },
   },
   disguise: {
     banner: 'Fishermen? Really?', focus: [2.1, 1, 2.8], low: true, setup: dressUp, glow: [2.1, 2.9, 0.4, 30],
@@ -493,7 +496,7 @@ const WATCH2 = {
     // from the water beside the jetty: the boat comes out of the mist under the moon, the smugglers on it
     cam: (u) => [[JX + 4.6 - 0.3 * u, 1.0, JEND + 8.4 - 1.2 * u], [JX + 2.0, 1.15 + 0.35 * (1 - u), lerp(-24, JEND + 0.5, ease(u))]],
     play(B, t, u) {
-      mend(B, t); B.guards.forEach((P) => { P.root.visible = false; }); B.rack.visible = false; boatAt(B.S, 0.55 + 0.45 * u, 0.05 * Math.sin(t * 2));
+      mend(B, t); B.guards.forEach((P) => { P.root.visible = false; }); B.rack.visible = false; boatAt(B.S, 0.68 + 0.32 * u, 0.05 * Math.sin(t * 2));
       // one trips over a crate and knocks it; the one at the bow turns round: "shh!"
       const { x, y, z } = B.S.boat.position, bump = span(u, 0.38, 0.46), up = ease(span(u, 0.62, 0.74));
       B.smugglers.forEach((P, i) => {

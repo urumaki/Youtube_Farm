@@ -154,9 +154,9 @@ const SHOWS = {
   }); },
   decree: (a) => {
     // a guard tries the knight's helmet: too big, down it comes over the eyes, and he walks about with his arms out
-    const helm = new THREE.Group(), steel = paint('#a4adb8', 0.35, 0.65), dark = paint('#14171b'), red = paint('#c22a22', 0.9); a.group.add(helm); helm.scale.setScalar(0.86);
+    const helm = new THREE.Group(), steel = paint('#a4adb8', 0.35, 0.65), dark = paint('#14171b'), red = paint('#c22a22', 0.9); a.group.add(helm); helm.scale.setScalar(0.78);
     a.add(cylGeo(0.27, 0.29, 0.4, 26), steel, 0, 0, 0, helm); a.add(new THREE.SphereGeometry(0.27, 26, 12, 0, TAU, 0, Math.PI / 2).scale(1, 0.75, 1), steel, 0, 0.2, 0, helm); a.add(boxGeo(0.36, 0.045, 0.06), dark, 0, 0.06, 0.255, helm); a.add(boxGeo(0.05, 0.38, 0.03), steel, 0, -0.02, 0.285, helm); for (let i = 0; i < 6; i++) a.add(new THREE.SphereGeometry(0.1 - 0.006 * i, 16, 10).scale(0.7, 1, 1), red, 0, 0.44 + 0.05 * Math.sin(i * 0.7), 0.1 - 0.09 * i, helm);
-    return acting(board(a, (g) => { DRAW.hat(g, 78, 120, 130); DRAW.arrow(g, 168, 125, 70); DRAW.cup(g, 256, 128, 150); DRAW.arrow(g, 344, 125, 70); DRAW.helm(g, 436, 135, 140); fitText(g, 'WIN IT!', 256, 280, 420, 76); }), (t, u, cheer, { crowd, C }) => {
+    return acting(board(a, (g) => { DRAW.hat(g, 108, 105, 200); DRAW.arrow(g, 256, 118, 110); DRAW.helm(g, 408, 118, 200); fitText(g, 'WIN FIRST!', 256, 280, 440, 84); }), (t, u, cheer, { crowd, C }) => {
       crowd.slice(2).forEach((c, i) => { stand(c, C.x + c.side * (1.45 + 0.6 * Math.floor(i / 2)), C.z + 1.55, Math.PI - c.side * 0.4); });
       const [g, b] = crowd, s = g.side; calm(g); calm(b); const up = ease(span(u, 0.08, 0.2)), drop = ease(span(u, 0.26, 0.3)), blind = span(u, 0.32, 0.36), walk = u > 0.36 ? (u - 0.36) * 12 : 0;
       const proud = ease(span(u, 0.68, 0.74)), w = 1 - proud; stand(g, C.x + 0.55 + 0.42 * Math.sin(walk * 0.7) * w, C.z - 1.0 + 0.12 * Math.sin(walk) * w, Math.PI + 0.1 + 0.8 * Math.sin(walk * 0.55) * blind * w); g.P.root.position.y = 0; if (blind) for (const j of [0, 1]) legPose(g.P, j, 0.35 * w * Math.sin(t * 7 + j * Math.PI), 0.25 * w);
@@ -261,6 +261,6 @@ export function stageShow(kind, { group, M, C, seed, story, answer, model }) {
   const add = (geo, mat, x, y, z, parent = front) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const f = build({ add, front, group, M, C, seed, story, answer, model });
   f.front = front;
-  if (kind === 'decree' || (kind === 'riddle' && story.step !== 'answer')) { front.position.x -= 0.86; front.scale.setScalar(0.82); } // (the board to one side: the middle is for who acts)
+  if (kind === 'decree' || (kind === 'riddle' && story.step !== 'answer')) { front.position.x -= 0.86; front.scale.setScalar(kind === 'decree' ? 1.02 : 0.82); } // (the board to one side: the middle is for who acts)
   return f;
 }

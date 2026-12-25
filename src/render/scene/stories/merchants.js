@@ -63,7 +63,7 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
   const labels = [{ pos: new THREE.Vector3(), title, sub }];
   // leaving: named villagers on the verge wave goodbye as the wagons go by
   const sleeper = leave ? (() => { const c = story.cast?.[0] || null, W = bareBack(castPerson(M, c ? JOBS[c.job]?.color || '#3f8a9a' : '#3f8a9a', c)); for (const g of W.r.hand.children) if (g.isGroup) g.visible = false; group.add(W.root); const tag = c ? castTag(c) : null; if (tag) labels.push(tag); return { W, tag }; })() : null;
-  const dust = softCloud(group, 18, '#b9a482', 0.55), lamp = new THREE.PointLight('#ffe0b4', 10, 13, 1.2); group.add(lamp);
+  const dust = softCloud(group, 18, '#b9a482', 0.55), lamp = new THREE.PointLight('#ffe0b4', leave ? 24 : 12, 16, 1.2); group.add(lamp);
   // arriving: the silk on its pole, the oranges, the people who run along
   const runners = leave ? [] : ['#d9822b', '#6f9a3a', '#b8456b', '#c9a13a'].map((col, i) => { const W = person(M, col); group.add(W.root); return { W, side: i % 2 ? 1 : -1, d: [-0.75, 1.5, 2.2, 3.4][i], ph: i * 0.41 }; });
   const silk = leave ? null : (() => { const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.9, 8).translate(0, 1.0, 0), M.woodDark); pole.castShadow = true; g.add(pole); const cloth = ['#e0382e', '#f2b52c', '#2f86c8'].map((c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.34, 22, 1).translate(0.95, 0, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.55 })); m.position.y = 1.75 - i * 0.36; m.castShadow = true; g.add(m); return m; }); group.add(g); return { g, cloth }; })();
@@ -117,7 +117,7 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
       const s = headS(T0 + u * (T1 - T0), T0);
       // (leaving: from behind, their backs and the open road before them, the wagon's tail in front)
 if (leave) { // behind the last wagon, going with it until he jumps; then the camera stays in the road and he runs at it
-        const tail = headS(T0 + Math.min(u, JUMP) * (T1 - T0), T0) + back * (9.8 + (nW - 1) * 8.5), k = ease(span(u, JUMP, 1)); place(null, tail + back * (4.3 + 2.3 * k), 1.15 - 1.0 * k); const pos = P.clone().add(V(0, 2.25 - 0.35 * k, 0)); place(null, tail - back * (0.3 + 1.0 * k), -0.1 - 0.35 * k); return { pos, look: P.clone().add(V(0, 1.45 - 0.25 * k, 0)), fov: 50 };
+        const tail = headS(T0 + Math.min(u, JUMP) * (T1 - T0), T0) + back * (9.8 + (nW - 1) * 8.5), k = ease(span(u, JUMP, 1)); place(null, tail + back * (4.5 + 3.6 * k), 1.15 - 1.0 * k); const pos = P.clone().add(V(0, 2.25 - 0.35 * k, 0)); place(null, tail - back * (0.3 + 1.0 * k), -0.1 - 0.35 * k); return { pos, look: P.clone().add(V(0, 1.45 - 0.25 * k, 0)), fov: 50 };
       }
       if (u >= 0.5) { // then before the ox: the wagon comes on, those who run along it jump for the oranges
         // (the camera stands still at the roadside and the ox and the wagon go by, seen from three quarters: going with them they seemed not to move)

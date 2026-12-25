@@ -1045,6 +1045,13 @@ function returnShot({ story, w, M, seed, yFn }) {
 function crierShot({ story, M, buildings, seed }) {
   const st = buildProclaim({ story: { crier: story.crier, cast: [...(story.crier ? [story.crier] : []), ...(story.crowd || []).slice(0, 5)] }, M, buildings, seed });
   if (!st) return null;
+  // the chief, tied up, before the dais for all to see: he tugs at his ropes and hops with rage (the critic, 2026-12-25: at the end he was gone)
+  if (story.trap) {
+    const P = chief(M, false), at = st.focus.clone().applyMatrix4(st.group.matrix.clone().invert()), hemp = new THREE.MeshStandardMaterial({ color: '#d0b478', roughness: 0.9 }), before = st.update;
+    for (const y of [0.28, 0.39, 0.5]) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.035, 8, 22).rotateX(Math.PI / 2).scale(1, 1, 0.9), hemp); m.position.y = y; P.body.add(m); }
+    P.root.position.set(at.x, 0, at.z - 2.05); st.group.add(P.root);
+    st.update = (t, t0, t1) => { before(t, t0, t1); const hop = Math.max(0, Math.sin(t * 3.1)) ** 4; P.root.position.y = 0.2 * hop; P.root.rotation.y = Math.PI + 0.4 * Math.sin(t * 2.2); P.body.rotation.set(0.1 + 0.1 * Math.sin(t * 9), 0, 0.12 * Math.sin(t * 11)); for (const k of ['r', 'l']) P[k].g.rotation.set(0.35, 0, k === 'r' ? 0.12 : -0.12); };
+  }
   return { ...st, banner: story.trap ? 'The woods are safe!' : 'The bandits are gone!', phase: MORNING };
 }
 

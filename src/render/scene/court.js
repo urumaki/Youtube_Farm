@@ -400,7 +400,7 @@ export function buildCourtQuarrel({ story, M }) {
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'Order in the court!' : 'Case closed!'),
     focus: R.toWorld(0, 1.4, -1.6),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => (halves.length ? [[CUT, 'chop']] : BUTT.map((b) => [b, 'thud'])).concat([[0.9, 'chop']]).map(([b, k]) => [t0 + (t1 - t0) * b, k]) },
-    cam(u) { const k = ease(u); return { pos: R.toWorld(lerp(0.9, 0.4, k), 2.0, lerp(2.9, 2.0, k)), look: R.toWorld(0, lerp(1.2, 1.25, k), -1.4), fov: 55 }; },
+    cam(u) { const k = ease(u), n = ease(span(u, SHAKE - 0.06, SHAKE + 0.04)) - 2.2 * ease(span(u, 0.85, 0.9)); /* (nearer for the handshake) */ return { pos: R.toWorld(lerp(0.9, 0.25, k), 2.0 - 0.3 * n, lerp(2.9, 2.0, k) - 0.35 * n), look: R.toWorld(0, lerp(1.2, 1.25, k) - 0.05 * n, -1.4), fov: 55 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       R.setOn(on, t);
@@ -420,7 +420,7 @@ export function buildCourtQuarrel({ story, M }) {
         if (since <= 0) { folded(P); P.body.rotation.x = -0.05; legPose(P, 0, 0, 0, -0.45 * Math.max(0, Math.sin(t * 13 + i))); } // (sulking, one foot taps)
         else if (hug > 0.1) { hands(P, V(0.2, 1.4, 0.6), V(-0.2, 1.3, 0.6)); P.root.position.x += 0.015 * Math.sin(t * 40); }
         else if (close < 1) { const q = Math.abs(Math.sin(t * 9 + i)); if (pet && since < 1.1) { hands(P, V(0.18, 0.92, -0.22), V(-0.18, 0.92, -0.22)); P.body.rotation.x = -0.12; } else { P.body.rotation.x = 0.18 * q; hands(P, V(0.12, 0.98, 0.34), V(-0.12, 0.98, 0.34)); } } // (a hand on the sore place; then they laugh)
-        else { const up = u > 0.87; if (up) { P.root.rotation.y = -s * lerp(Math.PI / 2, 0.15, ease(span(u, 0.87, 0.9))); P.root.position.x = s * 0.62; hands(P, V(0.45, 1.88 + 0.05 * b, 0.05), V(-0.45, 1.88 - 0.05 * b, 0.05)); /* (toward us, the arms off their faces) */ P.root.position.y = 0.12 * Math.abs(Math.sin(t * 8 + i)); } else { hands(P, V(0, 1.05 + 0.11 * Math.sin(t * 13), 0.45), i ? V(-0.25, 1.0, 0.2) : V(-0.3, 1.35 + 0.08 * Math.max(0, b), 0.62)); P.body.rotation.x = 0.08; } }
+        else { const up = u > 0.87; if (up) { P.root.rotation.y = -s * lerp(Math.PI / 2, 0.15, ease(span(u, 0.87, 0.9))); P.root.position.x = s * 0.62; hands(P, V(0.45, 1.88 + 0.05 * b, 0.05), V(-0.45, 1.88 - 0.05 * b, 0.05)); /* (toward us, the arms off their faces) */ P.root.position.y = 0.12 * Math.abs(Math.sin(t * 8 + i)); } else { hands(P, V(0, 1.1 + 0.2 * Math.sin(t * 11), 0.45), i ? V(-0.25, 1.0, 0.2) : V(-0.3, 1.35 + 0.08 * Math.max(0, b), 0.62)); P.body.rotation.x = 0.08; } }
       });
       murmur(pub, t, { cheer: span(u, SHAKE + 0.05, SHAKE + 0.15) });
       placeTags(R, labels);

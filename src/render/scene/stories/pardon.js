@@ -205,7 +205,7 @@ export function buildPardon(args) {
       cam(u) {
         const k = ease(u);
         // from the side, off the dais: the purse goes from the King's hand to theirs, the faces toward us
-        return { pos: toWorld(new THREE.Vector3(-3.1 + 0.6 * k, 2.25, -9.75)), look: toWorld(new THREE.Vector3(-0.2 + 0.25 * k, 1.15, ROW_Z - 0.2)), fov: 58 };
+        return { pos: toWorld(new THREE.Vector3(-3.2 + 0.6 * k, 2.95, -9.6)), look: toWorld(new THREE.Vector3(-0.2 + 0.25 * k, 1.15, ROW_Z - 0.2)), fov: 58 };
       },
       update(t, t0, t1) {
         const on = setOn(t, t0, t1);

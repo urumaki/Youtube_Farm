@@ -132,7 +132,7 @@ function passing(args) {
     }
   });
   const walkIn = route(S, [[-1.2, -4.4], [2.2, -2.6], [6.2, -1.0]], 9 * PASS_CUT * 1.04);
-  const roadside = view(S, [8.6, 1.9, 2.6], [7.4, 1.8, 2.0], [-1.0, 1.9, -5.5], [0.6, 1.8, -4.2], 54), deals = view(S, [1.1, 2.2, 9.1], [0.7, 2.1, 8.6], [-0.05, 1.7, -1], [0.0, 1.7, -1], 54);
+  const roadside = view(S, [9.6, 2.1, 4.6], [9.0, 2.0, 4.2], [-0.8, 1.9, -5.5], [1.6, 1.7, -4.2], 54), deals = view(S, [1.1, 2.2, 9.1], [0.7, 2.1, 8.6], [-0.05, 1.7, -1], [0.0, 1.7, -1], 54);
   return shot(S, S.done(), { cast: people, labels, extras: [seller, cook, porter], banner: CALL, focus: [0, 2, -2], cuts: [PASS_CUT], cam: (u) => (u < PASS_CUT ? roadside(u / PASS_CUT) : deals((u - PASS_CUT) / (1 - PASS_CUT))) });
 }
 

@@ -326,9 +326,14 @@ export function mendShot({ story, w, M, yFn }) {
   group.add(gate.group);
   const fresh = new THREE.MeshStandardMaterial({ color: '#c79a5e', roughness: 0.9 }); // new wood on the old dark doors
   const add = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
-  for (const [x, y, r] of [[-1.7, 1.5, 0.12], [-1.6, 2.1, -0.08], [1.5, 1.7, 0.1]]) add(boxGeo(2.3, 0.34, 0.08).rotateZ(r), fresh, x, y, 0.62); // new planks across the doors
+  // the hole the bandits made, daylight behind it, splinters round it; the new planks go over it one by one (the critic, 2026-12-25: a dark flat wall, nobody saw what was mended)
+  const RIM = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2, r = i % 2 ? 1 : 0.72 + 0.12 * Math.sin(i * 5); return [1.45 * r * Math.cos(a), 0.98 * r * Math.sin(a)]; }), hole = new THREE.Shape(RIM.map(([x, y]) => new THREE.Vector2(x, y)));
+  const day = add(new THREE.ShapeGeometry(hole), new THREE.MeshBasicMaterial({ color: '#cfe3f0' }), 0, 2.55, 0.6); day.castShadow = false;
+  RIM.forEach(([x, y], i) => { if (i % 2 === 0) { const m = add(new THREE.ConeGeometry(0.09, 0.5, 4), new THREE.MeshStandardMaterial({ color: '#8a5f38', roughness: 0.95 }), x * 1.12, 2.55 + y * 1.12, 0.63); m.rotation.z = Math.atan2(y, x) + Math.PI / 2; } });
+  const cover = [[1.85, 0.05, -1], [2.42, -0.06, 0.34], [2.98, 0.07, 0.72]].map(([y, r, at], i) => ({ m: add(boxGeo(3.5, 0.4, 0.1).rotateZ(r), fresh, 0.06 * i, y, 0.72), y, at }));
+  const steps = [-0.95, 0.95].map((x) => add(boxGeo(0.8, 0.55, 0.6), new THREE.MeshStandardMaterial({ color: '#6b4a2e', roughness: 0.95 }), x, F.ground(x, 1.45) + 0.27, 1.45));
   for (let i = 0; i < 4; i++) add(boxGeo(2.4, 0.1, 0.3), fresh, 3.1, F.ground(3, 3) + 0.06 + i * 0.11, 3.4).rotation.y = 0.1 * i;
-  const crew = [-2.5, -0.9, 0.8, 2.3].map((x, i) => {
+  const crew = [-2.35, -0.95, 0.95, 2.35].map((x, i) => {
     const P = person(M, BANDIT);
     P.r.hand.add(toolGeo('hammer', M));
     put(F, P, x, 1.45, 0, -1);
@@ -345,13 +350,13 @@ export function mendShot({ story, w, M, yFn }) {
   return {
     group, labels, banner: 'You broke it, you mend it', phase: 0.12, focus: F.toWorld(0, 1.6, 2),
     work: { strikeTimes: () => [], sound: null, hits: (t0, t1) => { const out = []; for (let t = t0 + 0.3; t < t1 - 0.2; t += 0.42) out.push([t, 'chop']); return out; } },
-    cam(u) { return { pos: F.toWorld(1.6 - 1.4 * u, 2.9, 10.4 - 0.9 * ease(u)), look: F.toWorld(0, 1.5, 1.5), fov: 50 }; },
+    cam(u) { return { pos: F.toWorld(1.2 - 1.2 * u, 2.7, 10.0 - 1.0 * ease(u)), look: F.toWorld(0, 1.75, 1.5), fov: 50 }; },
     update(t, t0, t1) {
       group.visible = t >= t0 && t <= t1;
       if (!group.visible) return;
       const u = (t - t0) / (t1 - t0);
-      crew.forEach((P, i) => { const k = Math.abs(Math.sin(t * 7.5 + i * 0.8)); P.r.g.rotation.set(-1.5 - 0.9 * k, 0, -0.1); P.l.g.rotation.set(-1.55, 0, 0.2); P.body.rotation.x = 0.12; });
-      const x = lerp(-3.4, 1.2, u);
+      crew.forEach((P, i) => { const k = Math.abs(Math.sin(t * 7.5 + i * 0.8)); P.r.g.rotation.set(-1.5 - 0.9 * k, 0, -0.1); P.l.g.rotation.set(-1.55, 0, 0.2); P.body.rotation.x = 0.12; if (i === 1 || i === 2) P.root.position.y = F.ground(P.root.position.x, 1.45) + 0.55; });
+      const x = lerp(-3.4, 1.2, u); cover.forEach(({ m, y, at }) => { const k = ease(clamp01((u - at) / 0.09)); m.visible = k > 0; m.position.y = y - 0.9 * (1 - k); m.position.z = 0.72 + 0.3 * (1 - k); });
       pair.forEach((P, k) => {
         put(F, P, x, 2.55 + k * 1.9, 1, 0);
         stride(P, x * 3.4 + k, 0.45, { arms: false });

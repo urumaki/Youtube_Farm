@@ -115,7 +115,8 @@ export function buildShip({ story, M, buildings, seed }) {
     const boards = Array.from({ length: 6 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.62, 0.035, 0.24), M.wood); m.castShadow = true; group.add(m); return { m, a: i * 1.05 + 0.3, d: 0.75 + 0.3 * (i % 2) }; });
     const goods = Array.from({ length: 17 }, (_, i) => { const roll = i < 5, m = new THREE.Mesh(roll ? cylGeo(0.1, 0.1, 0.62, 14).rotateZ(Math.PI / 2) : new THREE.SphereGeometry(0.095, 14, 10), roll ? [M.clothRed, M.clothBlue, M.gold, M.clothIvory, M.clothRed][i] : fruit); m.castShadow = true; group.add(m); return { m, a: i * 2.4, d: 0.3 + 0.11 * (i % 7), h: 0.6 + 0.12 * (i % 5), r: roll ? 0.1 : 0.095 }; });
     const bird = hen({ color: '#f1ece2' }); bird.g.scale.setScalar(1.3); group.add(bird.g);
-    slip = { P, box, boards, goods, bird };
+    const peep = hen({ color: '#c98a4a' }); peep.g.scale.setScalar(1.45); group.add(peep.g); // (another one looks out from among the oranges)
+    slip = { P, box, boards, goods, bird, peep };
   } else {
     // the crowd at the end of the pier, waving
     story.cast.slice(0, 6).forEach((c, i) => {
@@ -160,7 +161,7 @@ export function buildShip({ story, M, buildings, seed }) {
     banner,
     focus: toWorld(0, 3, 24),
     cam(u) {
-      if (step === 'unload') return { pos: toWorld(2.5 - 0.5 * u, DECK + 2.5, 10.9 + 0.5 * u), look: toWorld(0.15, DECK + 1.05, 18.6), fov: 52 };
+      if (step === 'unload') { const q = ease(clamp01((u - TRIP - 0.02) / 0.08)); return { pos: toWorld(2.3 - 0.5 * u - 0.45 * q, DECK + 2.3 - 0.4 * q, 11.7 + 0.5 * u + 0.35 * q), look: toWorld(0.3 + 0.45 * q, DECK + 1.0 - 0.45 * q, 18.6 - 2.2 * q), fov: 52 }; } // (nearer when it bursts)
       // from the quay, off to the side the ship comes from (or goes to): the crowd at the end of the pier, the ship following
       const x = xAt(u), side = step === 'leave' ? 1 : -1;
       if (step === 'leave') return { pos: toWorld(8.6 - 1.2 * u, 4.3, 14.6), look: toWorld(0.45 * x - 0.4, 2.7 + 1.2 * u, 26), fov: 52 };
@@ -198,13 +199,14 @@ export function buildShip({ story, M, buildings, seed }) {
           if (loaded) { P.r.g.rotation.set(-2.7, 0, -0.3); P.l.g.rotation.set(-2.7, 0, 0.3); } else { P.r.g.rotation.set(0.4 * Math.sin((t - t0) * 8 + i), 0, -0.1); P.l.g.rotation.set(-0.4 * Math.sin((t - t0) * 8 + i), 0, 0.1); }
         }
         if (slip) {
-          const T = t1 - t0, s = t - t0 - TRIP * T, { P, box, boards, goods, bird } = slip, x = 0.75, z = s < 0 ? 17.2 - 1.9 * s : 17.2 - 0.55 * Math.min(1, s / 0.35), down = ease(clamp01(s / 0.38)), sit = ease(clamp01((s - 1.1) / 0.35)), hit = s - 0.4, C0 = new THREE.Vector3(x, DECK, 15.7);
+          const T = t1 - t0, s = t - t0 - TRIP * T, { P, box, boards, goods, bird, peep } = slip, x = 0.75, z = s < 0 ? 17.2 - 1.9 * s : 17.2 - 0.55 * Math.min(1, s / 0.35), down = ease(clamp01(s / 0.38)), sit = ease(clamp01((s - 1.1) / 0.35)), hit = s - 0.4, C0 = new THREE.Vector3(x, DECK, 15.7);
           P.root.visible = z < 24; P.root.position.set(x, DECK + 0.16 * down * (1 - sit) - 0.4 * sit, z); P.root.rotation.set(1.4 * down * (1 - sit), Math.PI, 0, 'YXZ'); P.body.rotation.set(0, 0, 0);
           if (s < 0) stride(P, t * 9, 0.6, { arms: false }); else for (const j of [0, 1]) legPose(P, j, -1.45 * sit - (1 - sit) * 0.3 * (j ? 1 : -1) * Math.min(1, s * 4), 0.35 * sit + 0.5 * (1 - sit) * Math.max(0, Math.sin(t * 14 + j * 3)) * Math.min(1, s * 4));
           P.root.updateWorldMatrix(true, true); if (s < 0) { reach(P, 'r', new THREE.Vector3(0.3, 1.75, 0.18)); reach(P, 'l', new THREE.Vector3(-0.3, 1.75, 0.18)); } else if (sit < 0.5) { reach(P, 'r', new THREE.Vector3(0.24, 1.95, 0.2)); reach(P, 'l', new THREE.Vector3(-0.24, 1.95, 0.2)); } else { reach(P, 'r', new THREE.Vector3(0.24, 1.72, 0.1)); reach(P, 'l', new THREE.Vector3(-0.24, 1.72, 0.1)); } // (both hands to his head)
           const f = clamp01(s / 0.4); box.visible = hit < 0 && z < 24; if (s < 0) box.position.set(x, DECK + 2.0 + 0.03 * Math.sin(t * 18), z - 0.12); else box.position.set(x, DECK + 0.24 + 1.76 * (1 - f * f) + 0.5 * f * (1 - f), 17.08 - 1.38 * f); box.rotation.x = s < 0 ? 0 : -2.2 * f;
           boards.forEach(({ m, a, d }) => { const q = clamp01(hit / 0.5); m.visible = hit > 0; m.position.set(C0.x + Math.cos(a) * d * q, DECK + 0.03 + 2.4 * q * (1 - q), C0.z + Math.sin(a) * d * q); m.rotation.set(q < 1 ? hit * 13 : 0, a, 0); });
           goods.forEach(({ m, a, d, h, r }) => { const q = clamp01(hit / (0.5 + 0.3 * h)); m.visible = hit > 0; m.position.set(C0.x + Math.cos(a) * d * (q + 0.25 * clamp01(hit - 0.6)), DECK + r + 4 * h * q * (1 - q), C0.z + 0.1 + Math.sin(a) * d * (q + 0.25 * clamp01(hit - 0.6))); m.rotation.set(0, a, q < 1 ? hit * 9 : 0); });
+          { const q = (t - t0) % 2.4, k = ease(clamp01((q - 0.35) / 0.18)) * (1 - ease(clamp01((q - 1.75) / 0.12))); peep.g.visible = k > 0.02; peep.g.position.set(1.42, DECK + 0.02 + 0.5 * k, 17.15); peep.g.rotation.y = Math.PI - 0.1 + 0.7 * Math.sin(Math.floor(t * 3.2) * 2.1); }
           const fly = clamp01(hit / 1.1); bird.g.visible = hit > 0; bird.g.position.set(C0.x - 0.9 * fly - 0.8 * Math.max(0, hit - 1.1), DECK + 0.1 + 5.2 * fly * (1 - fly), C0.z + 0.2 * fly - 0.5 * Math.max(0, hit - 1.1)); bird.g.rotation.y = -1.9 + 0.3 * Math.sin(t * 5); bird.wings?.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (0.7 + 0.7 * Math.sin(t * 34)) * (fly < 1 ? 1 : 0.3); });
         }
       } else {

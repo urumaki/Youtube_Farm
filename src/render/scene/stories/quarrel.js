@@ -78,7 +78,7 @@ export function buildQuarrel({ story, M, buildings, seed }) {
     cam(u) {
       const a = -Math.PI / 2 + 0.5 - 0.8 * u;
       if (peace) return { pos: st.toWorld(C.x + Math.cos(a * 0.6 - 0.63) * 5.0, 1.9, C.z + Math.sin(a * 0.6 - 0.63) * 5.0), look: st.toWorld(C.x, 1.05, C.z + 0.2) };
-      if (tug) { const b = -Math.PI / 2 + 0.22 - 0.3 * u; return { pos: st.toWorld(C.x + Math.cos(b) * 7.4, 2.1, C.z + Math.sin(b) * 7.4), look: st.toWorld(C.x, 1.12, C.z) }; }
+      if (tug) { const b = -Math.PI / 2 + 0.22 - 0.3 * u; return { pos: st.toWorld(C.x + Math.cos(b) * 6.5, 1.75, C.z + Math.sin(b) * 6.5), look: st.toWorld(C.x, 1.0, C.z) }; }
       return { pos: st.toWorld(C.x + Math.cos(a) * 6.3, 2.2, C.z + Math.sin(a) * 6.3), look: st.toWorld(C.x, 1.15, C.z) };
     },
     update(t, t0, t1) {
@@ -131,7 +131,7 @@ export function buildQuarrel({ story, M, buildings, seed }) {
         });
         // it faces us, dragged to and fro on stiff legs; then up on its hind legs, and off between them toward us and away to the right
         const rear = off > -0.35 && off < 0.2 ? Math.sin(Math.PI * clamp01((off + 0.35) / 0.55)) : 0;
-        pet.scale.setScalar(1.2); pet.position.copy(at(gx - 1.0 * run * run, -0.1 - 2.4 * Math.min(run, 1.1))); pet.position.y = 0.16 * rear + (run > 0 ? 0.14 * Math.abs(Math.sin(t * 11)) : 0);
+        pet.scale.setScalar(1.2); pet.position.copy(at(gx - 0.75 * run * run, -0.1 - 3.4 * Math.min(run, 1.25))); pet.position.y = 0.16 * rear + (run > 0 ? 0.14 * Math.abs(Math.sin(t * 11)) : 0);
         pet.rotation.set(-0.55 * rear, Math.PI + 0.35 * pull * (off < 0 ? 1 : 0) + 0.7 * clamp01(run), off < 0 ? -0.1 * pull : 0);
         pet.userData.legs?.forEach((l, i) => { l.rotation.x = run > 0 ? 0.7 * Math.sin(t * 16 + (i === 0 || i === 3 ? 0 : Math.PI)) : (i < 2 ? 0.35 + 0.2 * Math.sin(t * 19 + i) : -0.25); });
         pet.updateWorldMatrix(true, false); const neck = group.worldToLocal(pet.localToWorld(new THREE.Vector3(0, 0.88, 0.34)));
