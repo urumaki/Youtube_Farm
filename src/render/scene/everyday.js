@@ -7,6 +7,7 @@ import { rand01 } from '../../sim/prng.js';
 import { boxGeo, cylGeo } from './kit.js';
 import { sheep } from './beasts.js';
 import { person } from './stories/common.js';
+import { reach } from './stories/masterpiece.js';
 
 /** A shepherd with a crook watches the flock grazing on the open grass beyond the fields. */
 export function buildPasture({ w, M, seed, hero }) {
@@ -94,8 +95,10 @@ export function buildLaundry({ w, M, hero }) {
   const put = (mesh, x, z, dy = 0) => { mesh.position.copy(ground(x, z)); mesh.position.y += dy; mesh.rotation.y = frame.rotation.y; mesh.castShadow = true; group.add(mesh); return mesh; };
   // two tubs with suds, a basket, the washing line with linen
   for (const x of [-1.3, 0.9]) {
-    put(new THREE.Mesh(cylGeo(0.42, 0.36, 0.42, 14), M.wood), x, 0.5, 0.21);
-    put(new THREE.Mesh(cylGeo(0.4, 0.4, 0.05, 14), M.clothIvory), x, 0.5, 0.4);
+    // (level with the one who washes: the bank falls to the river, and the tub stood too low for the hands)
+    const up = ground(x, -0.05).y - ground(x, 0.5).y;
+    put(new THREE.Mesh(cylGeo(0.42, 0.36, 0.42 + Math.max(0, up), 14), M.wood), x, 0.5, 0.21 + up / 2);
+    put(new THREE.Mesh(cylGeo(0.4, 0.4, 0.05, 14), M.clothIvory), x, 0.5, 0.4 + up);
   }
   put(new THREE.Mesh(cylGeo(0.32, 0.26, 0.32, 10), M.wood), 2.3, -0.8, 0.16);
   put(new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8).scale(1, 0.5, 1), M.clothIvory), 2.3, -0.8, 0.33);
@@ -119,12 +122,18 @@ export function buildLaundry({ w, M, hero }) {
     const P = person(M, c);
     P.root.position.copy(i < 2 ? ground([-1.3, 0.9][i], -0.05) : ground(-0.4, LZ + 0.45));
     P.root.rotation.y = frame.rotation.y + (i < 2 ? 0 : Math.PI);
-    if (i < 2) { const cloth = new THREE.Mesh(boxGeo(0.3, 0.04, 0.22), M.clothIvory); cloth.position.set(-0.12, -0.02, 0.06); P.r.hand.add(cloth); }
+    if (i < 2) { // (2026-12-25, the critic: hands that never reach the water) the linen between the two hands, the drops that fall from it, the suds
+      const wash = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; P.root.add(o); return o; };
+      P.linen = wash(new THREE.PlaneGeometry(0.5, 0.42, 6, 4).translate(0, -0.19, 0), new THREE.MeshStandardMaterial({ color: i ? '#c9545f' : '#f7f3ea', side: THREE.DoubleSide, roughness: 0.9 })); P.rope = wash(cylGeo(0.055, 0.055, 0.46, 10).rotateZ(Math.PI / 2), P.linen.material);
+      P.drops = Array.from({ length: 8 }, () => wash(new THREE.SphereGeometry(0.016, 6, 5), new THREE.MeshStandardMaterial({ color: '#bfe3f5', roughness: 0.2 })));
+      P.suds = Array.from({ length: 12 }, (_, k) => { const m = wash(new THREE.SphereGeometry(0.05 + 0.03 * (k % 3), 9, 7), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 })); m.home = [0.33 * Math.sin(k * 2.4) * (0.5 + 0.5 * (k % 2)), 0.44, 0.55 + 0.33 * Math.cos(k * 2.4) * (0.5 + 0.5 * (k % 2))]; return m; });
+    }
     group.add(P.root);
     return P;
   });
+  const sunny = new THREE.PointLight('#fff0d8', 30, 12, 1.5); sunny.position.copy(ground(0.2, 2.6)).setY(ground(0, 0).y + 2.4); group.add(sunny); // (the sun stands behind them: light on the faces)
   const labels = hero ? [{ pos: washers[0].root.position.clone().setY(washers[0].root.position.y + 2.2), title: hero.name, sub: 'Washing day' }] : [];
-  const focus = ground(-0.3, -0.6).add(new THREE.Vector3(0, 0.9, 0));
+  const focus = ground(-1.05, -0.05).add(new THREE.Vector3(0, 1.0, 0));
   return {
     group,
     labels,
@@ -132,8 +141,9 @@ export function buildLaundry({ w, M, hero }) {
     focus,
     cam(u) {
       // from along the bank, the river on one side and the washing line on the other
-      const pos = frame.localToWorld(new THREE.Vector3(6.4 - 0.8 * u, 0, -5.2 + 0.5 * u));
-      pos.y = Math.max(focus.y + 1.7, heightAt(w, pos.x, pos.z) + 1.6); // above the rising bank
+      // (2026-12-25: over the water, near, their faces and the tubs; before from behind, the washers tiny)
+      const pos = frame.localToWorld(new THREE.Vector3(0.75 - 0.7 * u, 0, 4.3 - 0.5 * u));
+      pos.y = focus.y + 0.75;
       return { pos, look: focus };
     },
     update(t, t0, t1) {
@@ -142,9 +152,14 @@ export function buildLaundry({ w, M, hero }) {
       washers.forEach((P, i) => {
         P.legs[0].rotation.x = P.legs[1].rotation.x = 0;
         if (i < 2) {
-          const s = Math.sin(t * 7 + i * 2);
-          P.body.rotation.set(0.75 + 0.07 * s, 0, 0);
-          P.r.g.rotation.set(-0.7 + 0.25 * s, 0, -0.25); P.l.g.rotation.set(-0.7 - 0.25 * s, 0, 0.25);
+          // scrubbed up and down in the suds, then pulled out and wrung, the water running out of it
+          const c = t / 3.2 + i * 0.5, u = c - Math.floor(c), sm = (a, b) => { const x = Math.min(1, Math.max(0, (u - a) / (b - a))); return x * x * (3 - 2 * x); };
+          const out = sm(0.45, 0.58) * (1 - sm(0.92, 1)), wring = sm(0.64, 0.7) * (1 - sm(0.88, 0.93)), s = Math.sin(t * 9), y = 0.5 + 0.09 * s * (1 - out) + 0.62 * out, z = 0.52 + 0.04 * s * (1 - out) - 0.04 * out;
+          P.body.rotation.set(0.72 - 0.52 * out + 0.05 * s * (1 - out), 0, 0); P.root.updateWorldMatrix(true, false);
+          const tw = 0.07 * Math.sin(t * 7) * wring; reach(P, 'r', new THREE.Vector3(0.23, y + tw, z)); reach(P, 'l', new THREE.Vector3(-0.23, y - tw, z));
+          P.linen.visible = wring < 0.5; P.linen.position.set(0, y, z); P.linen.scale.y = 0.25 + 0.75 * out; P.linen.rotation.x = 0.08 * Math.sin(t * 5); P.rope.visible = !P.linen.visible; P.rope.position.set(0, y, z); P.rope.rotation.set(t * 6 * wring, 0, 0.3 * tw);
+          P.drops.forEach((m, k) => { const q = (((t * 2.1 + k / 8) % 1) + 1) % 1; m.visible = out > 0.6; m.position.set(0.17 * Math.sin(k * 2.6), y - 0.08 - (y - 0.5) * q * q, z); });
+          P.suds.forEach((m, k) => { m.position.set(m.home[0], m.home[1] + 0.03 * Math.sin(t * 9 + k * 1.7) * (1 - out), m.home[2]); });
         } else {
           const s = Math.sin(t * 1.6);
           P.body.rotation.set(-0.05, 0, 0);

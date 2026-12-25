@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { buildWorkScene, nod } from './work.js';
 import { rand01 } from '../../sim/prng.js';
+import { softCloud } from './stories/soft.js';
 
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // Room frame: origin at the sweep's spot on the floor, +z toward the camera; the fireplace in the back wall (-z)
@@ -72,6 +73,13 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt })
   // the sweep, side on in the fireplace, pushing the brush up the flue
   const ws = buildWorkScene({ job: 'chimneysweep', color: '#3a3f4b', variant, anchor: toWorld(0, 0, Z0 + 0.45), face: yaw + Math.PI / 2, M, seed, id });
   room.attach(ws.group);
+  // (2026-12-25, the critic: a man with a stick) the soot comes down on him all at once, out into the room, and leaves his face black until he wipes it
+  const dark = new THREE.Color('#2a2320'), fall = softCloud(room, 60, '#453d38', 0.85), at = new THREE.Vector3(), face = ws.rig.head, skin = face?.material?.color.clone(); if (skin) face.material = face.material.clone();
+  const soot = (t) => {
+    const q = ((t % 3) + 3) % 3 - 0.7; if (skin) face.material.color.copy(skin).lerp(dark, q > 0.25 && q < 1.9 ? 0.92 : 0);
+    for (let i = 0; i < 60; i++) { const r = (k) => rand01('soot', i, k), g = q - 0.35 * r(0), k = g / 1.5; at.set((r(1) - 0.5) * (0.7 + 1.9 * Math.max(0, k)), Math.max(0.12 + 0.35 * r(2) * Math.min(1, Math.max(0, k) * 2), 2.3 - 4.2 * Math.max(0, g) ** 2), Z0 + 0.5 + 0.35 * (r(3) - 0.5) + 1.5 * r(4) * Math.max(0, k)); fall.put(i, at, 0.14 + 0.3 * Math.max(0, k), g > 0 && k < 1 ? 1 - k * k : 0); }
+    fall.end();
+  };
   const cam = (u) => {
     const k = ease(u);
     return { pos: toWorld(THREE.MathUtils.lerp(1.3, 0.8, k), THREE.MathUtils.lerp(1.65, 1.5, k), THREE.MathUtils.lerp(Z1 - 0.35, Z1 - 0.9, k)), look: toWorld(0, 1.45, Z0 + 0.4), fov: FOV };
@@ -87,7 +95,7 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt })
     labelPos: toWorld(0, 2.5, Z0 + 0.9),
     update(t, inside) {
       room.visible = !!inside;
-      ws.update(t);
+      ws.update(t); soot(t);
       for (const { l, i } of lights) {
         l.visible = !!inside;
         l.intensity = inside ? i : 0;
@@ -215,7 +223,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   room.attach(ws.group);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(1.0, 0.55, k), THREE.MathUtils.lerp(2.35, 2.1, k), THREE.MathUtils.lerp(Z1 - 0.6, 3.3, k)), look: toWorld(-0.1, 1.6, 0.25), fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(0.55, 0.4, k), THREE.MathUtils.lerp(2.5, 2.4, k), THREE.MathUtils.lerp(3.9, 3.35, k)), look: toWorld(0, 1.4, 0.4), fov: FOV };
   };
   room.visible = false;
   return {
@@ -352,7 +360,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.6, 1.0], i: 10 }, // daylight from the windows
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.6, 4.0], i: 8 },
     { l: new THREE.PointLight('#ffd7a0', 0, 7, 1.6), p: [TX, 2.3, TZ], i: 2 }, // the candles
-    { l: new THREE.PointLight('#ffe2b8', 0, 7, 1.5), p: [-1.0, 3.0, Z0 + 2.0], i: 4 }, // on the shelves
+    { l: new THREE.PointLight('#ffe2b8', 0, 7, 1.5), p: [-0.2, 2.9, Z0 + 3.3], i: 7 }, // on the shelves
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
@@ -373,7 +381,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
   const look = toWorld(GX, 1.75, LZ);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(0.35, 0.05, k), THREE.MathUtils.lerp(2.0, 1.85, k), THREE.MathUtils.lerp(Z1 - 1.0, 2.0, k)), look, fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(0.35, 0.05, k), THREE.MathUtils.lerp(1.9, 1.8, k), THREE.MathUtils.lerp(2.9, 1.85, k)), look, fov: FOV };
   };
   room.visible = false;
   return {

@@ -407,3 +407,27 @@ The work scenes' common fault was the picture, not the action: a small villager 
 
 Greatsword at 02:05: 7.30, no serious fault. Corrected: it opens on the whole sword turning before the man, the camera goes to the hands for the long handle, the cat jumps in from the front, the crowd steps back
 farther, the door seen from the side of the blade.
+
+Armsschool, finished video at 02:09: 6.30. Corrected: a hand on the bump while his own sword hangs down, the wooden swords fall flat at once when the helmet rings, the knight's head is knocked aside, the last recruit
+goes round the others, his arms lie beside him while he rests.
+
+## Thirteenth round (2026-12-25, 02:15-03:40): every work scene with the nearer camera
+
+Average about 6.7 (5.5-6 in the first round). `->` is the score after a second correction the same night; `*` corrected after its last score.
+
+- **8.00 or more:** sweeper:square 8.50, sweeper:street 8.30, weirdo 6.50 -> 8.20, peasant:laundry 4.80 -> 8.10, cavalier:dummy, farmer:hoe, guard:dummy, peasant:spade, warrior:dummy 8.00.
+- **7.50 to 7.99:** guard:sparring, knight:dummy, teacher 5.80 -> 7.90, blacksmith:quench, clockmaker, explorer:mule 5.60 -> 7.80, knight:sparring, sailor:haul, stonemason:block, toolsmith:quench, woodcutter:chop 7.80, bishop:bless,
+  carpenter:saw, farmer:scythe 7.70, astronomer, blacksmith:bellows, innkeeper:inside, peasant:sow 6.50 -> 7.60*, woodcutter:fell 7.60, bellfounder, brewer:inside, crier:stand, jester:kids, messenger:letter, physician:herbs, stonemason:stack, woodcutter:cart 7.50.
+- **7.00 to 7.49:** bard:inn, beekeeper:honey, cook:cauldron, guard:dungeon, hunter:stag, mercenary:dummy, miller:quern 6.00 -> 7.40*, priest:preach 6.00 -> 7.40*, baker:oven, crier:proclaim, guard:walls 6.20 -> 7.30*, mercenary:grind, priest:bless,
+  priest:shrine 7.30, beggar:wall, brewer:stir, cavalier:sparring, diplomat 6.80, explorer:chart, farmer:wheat, guard:wall2night, miner:windlass 5.80 -> 7.20, potter, toolsmith:anvil, warrior:sparring 7.20, beekeeper:swarm, blacksmith:anvil 7.10, bishop:shrine,
+  cooper 6.70 -> 7.00*, engineer:site, fletcher:fletch, hunter:boar, judge:hearing, merchant:cart, miner:gallery, sailor:coil, scholar:desk, shepherd:pen, stablehand:stable, taxcollector:rounds 7.00.
+- **6.00 to 6.99:** baker:knead, bard:square, brewer:barrel, farmer:fields, innkeeper:delivery, physician:booth 6.90, adviser, carpenter:bench, guard:wallnight, judge:verdict, miner:face, physicist, tailor 6.80, carpenter:cart, farmer:sow 6.70, beggar:hat, executioner:grind, guard:change,
+  innkeeper:barrel, knight:walls* 6.60, brewer:delivery, executioner:chop* (the cabbage now splits), fisherman:boat, guard:wall2change, philosopher, ratcatcher:alley, shepherd:pasture, stablehand:lunge, tanner, toolsmith:bellows 6.50, fisherman:rod, guard:night, miller:sacks* 6.40,
+  bailiff:doorway, fletcher:shoot*, guard:wall2*, jester:square*, warrior:walls* 6.30, apothecary:shop*, brewer:tavern, fisherman:net, guard:shoot*, innkeeper:tavern, judge:study, mercenary:escort, physician:remedies*, taxcollector:counting 6.20, engineer:trebuchet 6.10,
+  bailiff:drill, falconer:meadow*, judge:library*, miner:adit 6.00.
+- **Under 6.00, all corrected after:** scholar:lecture 5.90, librarian:library 5.90, cavalier:walls 5.80, explorer:lookout 5.80, prisoner:cell 5.80 (not yet), merchant:stall 5.50, barber 5.50, bishop:preach 5.40, cobbler 5.30, beekeeper:apiary 5.20, beekeeper:smoke 5.10, butcher:stall 4.90, cook:stall 4.80, beggar:collapsed 4.00,
+  chimneysweep:house 3.80.
+
+What was made again: at the stalls the customer is a child on tiptoe before the counter; the soot falls on the sweep and blackens his face; arrows stay in the target; the clubs go round the jester's face; acts told by hand for the teacher (a hen drawn
+on the slate, three pupils), the windlass, the quern, the physician and the apothecary (a patient who has seen what goes in), the weirdo (dances with a hen on the head), the sower, the mule that wants a carrot, the sermon, the sacks, the cooper, the sleeper with a hen on his belly;
+washing day from over the water, the linen dipped and wrung; a crow that settles on the guard's helmet on the walls.

@@ -31,9 +31,10 @@ export function buildQueue(kind, { M, seed, id }) {
     const r = (k) => rand01(seed, 'queue', id, i, k);
     const P = rig(M, COLORS[Math.floor(r(0) * COLORS.length)]);
     // owner 2026-12-24 (the critic: the customers hid the one who works): to the worker's left hand, the line going off along the counter
-    const z = kind === 'customer' ? 1.95 : kind === 'tax' ? 1.55 + i * 0.3 : 1.6 + i * 0.35, x0 = kind === 'customer' ? 1.2 : kind === 'tax' ? 0.72 + i * 0.6 : 0.55 + i * 0.62;
+    const z = kind === 'customer' ? 2.4 : kind === 'tax' ? 1.55 + i * 0.3 : 1.6 + i * 0.35, x0 = kind === 'customer' ? 0.78 : kind === 'tax' ? 0.72 + i * 0.6 : 0.55 + i * 0.62;
     P.root.position.set(x0, 0, z);
     P.root.rotation.y = Math.atan2(-P.root.position.x, -z) + (r(1) - 0.5) * 0.3; // facing the worker
+    if (kind === 'customer') P.root.scale.setScalar(0.62); // (2026-12-25, the critic: a grown customer's back covered half the stall: a child on tiptoe, below the counter's top)
     group.add(P.root);
     const p = { P, i, z, off: r(2) * 6, ail: kind === 'sick' ? SICK[i] : null };
     if (kind === 'tax' || kind === 'customer') {
@@ -113,7 +114,7 @@ export function buildQueue(kind, { M, seed, id }) {
           const c = (t + p.off) / 2.8, u = c - Math.floor(c);
           P.l.g.rotation.set(u < 0.5 ? -1.2 - 0.25 * Math.sin(u * Math.PI * 4) : -0.3, 0, u < 0.5 ? 0.1 : -0.6 * ease((u - 0.5) * 4) * (1 - ease((u - 0.8) * 5)));
           P.r.g.rotation.set(-0.5, 0, -0.1);
-          P.body.rotation.y = 0.15 * Math.sin(t * 0.9 + p.off);
+          P.body.rotation.y = 0.15 * Math.sin(t * 0.9 + p.off); P.root.position.y = 0.09 * Math.abs(Math.sin(t * 5)) * (u < 0.5 ? 1 : 0); // (hops to see over the counter)
         } else if (p.ail === 'crutches') {
           P.body.rotation.x = 0.12;
           P.l.g.rotation.set(-0.08, 0, -0.2);

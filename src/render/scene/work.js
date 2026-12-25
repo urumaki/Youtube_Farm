@@ -339,6 +339,7 @@ let parchmentMat = null; // the Explorer's chart
 let riseGrass = null; // the Explorer's rise, the colour of the meadow round it
 let mineDark = null, rockMat = null; // the miner's mine mouth and rough rock
 let herbPurple = null; // the physician's lavender
+let pageEdge = null, cabbageHeart = null; // (chopblock)
 let honeyMaterial = null; // the beekeeper's honey and combs
 const honeyMat = () => (honeyMaterial ??= new THREE.MeshStandardMaterial({ color: '#e3a21a', roughness: 0.3, metalness: 0.05, emissive: '#3a2200' }));
 let softTexture = null; // the same, fading from its middle out (steam)
@@ -414,8 +415,8 @@ export const JOB_SCENES = {
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
   'chimneysweep:house': { period: 1.2, hit: 0.5, raise: -2.75, down: -2.35, bend: 0, fx: 'soot', sound: 'none', tool: 'brush', props: 'hearth', push: true, left: -0.35 },
-  'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', arc: [0.16, -0.2, 0.95], radius: 5.3 },
-  'butcher:stall': { period: 1.3, hit: 0.72, raise: -1.95, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', arc: [0.08, -0.25, 0.85], radius: 5.6 },
+  'cook:stall': { period: 2.4, raise: -1.45, down: -0.55, bend: 0.08, fx: 'steam', sound: 'none', tool: 'bowl', props: 'dishes', smooth: true, left: -0.7, queue: 'customer', arc: [0.3, -0.12, 1.5], radius: 5.0 },
+  'butcher:stall': { period: 1.3, hit: 0.72, raise: -1.95, down: -0.95, bend: 0.2, fx: null, sound: 'chop', tool: 'cleaver', props: 'meatstall', left: -0.9, queue: 'customer', arc: [0.25, -0.15, 1.0], radius: 5.1 },
   'hunter:boar': { period: 3.4, hit: 0.65, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'boar', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
   'hunter:stag': { period: 3.4, hit: 0.65, raise: -1.5, down: -1.5, bend: 0, fx: null, sound: 'none', tool: null, props: 'stag', archer: true, once: true, radius: 6.5, arc: [0.16, 0.04] },
   'shepherd:pen': { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'crook', props: 'pen', left: -0.6, look: true, turn: 1.9, radius: 8 },
@@ -432,7 +433,7 @@ export const JOB_SCENES = {
   potter: { period: 1.6, raise: -1.05, down: -0.9, bend: 0.3, sound: 'none', tool: null, props: 'wheel', smooth: true, both: true },
   cobbler: { period: 0.5, hit: 0.75, raise: -1.75, down: -1.0, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'hammer', props: 'last', left: -1.0 },
   cooper: { period: 0.75, hit: 0.72, raise: -2.3, down: -1.0, bend: 0.15, fx: 'chips', sound: 'chop', tool: 'mallet', props: 'barrel', left: -0.9 },
-  beekeeper: { period: 2.0, hit: 0.5, raise: -1.4, down: -1.0, bend: 0.1, fx: 'steam', sound: 'none', tool: 'smoker', props: 'hives', smooth: true, left: -0.5 },
+  beekeeper: { period: 2.0, hit: 0.5, raise: -1.4, down: -1.0, bend: 0.1, fx: 'steam', sound: 'none', tool: 'smoker', props: 'hives', smooth: true, left: -0.5, arc: [0.45, -0.3, 0.45] },
   bellfounder: { period: 1.6, hit: 0.72, raise: -2.2, down: -1.2, bend: 0.1, fx: null, sound: 'anvil', tool: 'mallet', props: 'bell', left: -0.4, radius: 6.9, arc: [0.05, -0.45] },
   clockmaker: { period: 1.1, raise: -1.3, down: -1.08, bend: 0.2, sound: 'none', tool: 'tongs', props: 'gears', smooth: true, left: -1.1 },
   // jobs only asked for in the comments: the rat catcher swings a sack at the rats (and misses), the chimney
@@ -442,7 +443,7 @@ export const JOB_SCENES = {
   chimneysweep: { period: 1.2, hit: 0.5, raise: -2.75, down: -2.35, bend: 0, fx: 'soot', sound: 'none', tool: 'brush', props: 'chimney', push: true, left: -0.35 },
   falconer: { period: 4.0, raise: -0.15, down: -0.15, bend: 0, sound: 'none', tool: null, props: 'falcon', smooth: true, left: -1.45, still: true },
   // owner 2026-10-23: in a meadow outside the walls, a wider shot, one flight of the falcon from the shot's start
-  'falconer:meadow': { period: 3.4, hit: 0.5, raise: -0.15, down: -0.15, bend: 0, sound: 'none', tool: null, props: 'falcon', smooth: true, left: -1.45, still: true, once: true, focusH: 1.8, radius: 8.5 },
+  'falconer:meadow': { period: 3.4, hit: 0.5, raise: -0.15, down: -0.15, bend: 0, sound: 'none', tool: null, props: 'falcon', smooth: true, left: -1.45, still: true, once: true, focusH: 1.8, radius: 7.6 },
   cook: { period: 2.0, wrist: 0.3, stirA: 0.08, stirZ: 0.14, hit: 0.5, raise: -1.4, down: -1.4, bend: 0.15, fx: 'steam', sound: 'none', tool: 'paddle', props: 'cauldron', stir: true, both: true },
   executioner: { period: 1.6, hit: 0.72, raise: -2.6, down: -0.74, bend: 0.25, fx: 'leaves', sound: 'chop', tool: 'axe', props: 'chopblock', both: true, hood: true },
   // asked for in the comments of 2026-10-22 (owner 2026-10-23): the hunter practises with the bow on a straw
@@ -499,7 +500,7 @@ Object.assign(JOB_SCENES, {
   bard: { period: 0.5, raise: -0.8, down: -0.6, bend: -0.05, sound: 'none', tool: null, props: 'stool', lute: true, seated: true, focusH: 0.95, labelH: 2.0, turn: 0.35 },
   // the woodcutter loads logs from a pile onto a handcart (no longer picked, src/sim/scenes.js; old saves)
   'woodcutter:cart': { period: 2.3, hit: 0.5, raise: -1.45, down: -0.7, bend: 0.45, fx: null, sound: 'none', tool: 'logs', props: 'logcart', smooth: true, both: true, carry: true },
-  'beggar:collapsed': { period: 3.8, raise: 0, down: 0, bend: 0, sound: 'none', tool: null, props: 'asleep', sleep: true, home: 2.4, homeTurn: Math.PI / 2, focusH: 0.45, labelH: 1.15, radius: 4.8, frame: [0, -0.55] },
+  'beggar:collapsed': { period: 3.8, raise: 0, down: 0, bend: 0, sound: 'none', tool: null, props: 'asleep', sleep: true, home: 2.4, homeTurn: Math.PI / 2, focusH: 0.45, labelH: 1.15, radius: 5.4, frame: [0, -1.6], arc: [0.35, 0.1, 1.6] },
   'beggar:hat': { period: 3.4, raise: -1.5, down: -0.35, bend: 0.28, sound: 'none', tool: 'tankard', props: 'begging', smooth: true, left: -0.15, sway: true },
   'innkeeper:barrel': { period: 2.6, hit: 0.4, raise: -1.15, down: -0.95, bend: 0.1, fx: 'ale', sound: 'none', tool: 'tankard', props: 'keg', smooth: true, left: -0.7 },
   'brewer:stir': { period: 2.0, wrist: 0.3, stirA: 0.08, stirZ: 0.14, hit: 0.5, raise: -1.4, down: -1.4, bend: 0.2, fx: 'steam', sound: 'none', tool: 'paddle', props: 'vat', stir: true, both: true },
@@ -509,7 +510,7 @@ Object.assign(JOB_SCENES, {
   'taxcollector:counting': { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1, queue: 'tax', arc: [0.8, 0.5], radius: 6.0 },
   apothecary: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
   'apothecary:shop': { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95, queue: 'sick', radius: 6.6 },
-  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 6.7, arc: [0.14, -0.22, 0.95] },
+  'merchant:stall': { period: 2.2, raise: -1.35, down: -0.95, bend: 0.08, sound: 'none', tool: null, props: 'scales', smooth: true, left: -0.9, queue: 'customer', radius: 5.2, arc: [0.3, -0.12, 1.4] },
   // owner 2026-10-25, a second scene for the jobs that had one: the tax collector goes door to door, his tally in hand,
   // a householder holding out a purse at the door; the merchant unloads sacks of goods from a cart onto a stack; the
   // physician at the Physician's Booth with a queue of the sick; the executioner sharpens his axe on a grindstone (sparks);
@@ -540,7 +541,7 @@ Object.assign(JOB_SCENES, {
   'judge:library': { period: 3.0, raise: -2.7, down: -1.35, bend: -0.06, sound: 'none', tool: 'book', props: 'none', smooth: true, left: -0.55 },
   priest: { period: 3.0, raise: -2.4, down: -0.5, bend: 0.05, sound: 'none', tool: null, props: 'shrine', smooth: true, left: -1.0 },
   'priest:bless': { period: 2.2, raise: -2.3, down: -0.9, bend: 0, fx: 'splash', sound: 'none', tool: null, props: 'none', smooth: true, left: -1.0, turn: 0.4 },
-  'priest:preach': { period: 2.8, raise: -2.6, down: -0.8, bend: -0.05, sound: 'none', tool: null, props: 'crowd', smooth: true, left: -1.0, turn: 0.45, radius: 7, arc: [0.75, 0.4] },
+  'priest:preach': { period: 2.8, raise: -2.6, down: -0.8, bend: -0.05, sound: 'none', tool: null, props: 'crowd', smooth: true, left: -1.0, turn: 0.45, radius: 5.9, arc: [0.75, 0.45, 1.2] },
 });
 JOB_SCENES.warrior = JOB_SCENES.knight;
 JOB_SCENES.cavalier = JOB_SCENES.knight;
@@ -565,8 +566,8 @@ JOB_SCENES['mercenary:grind'] = { ...JOB_SCENES['executioner:grind'], tool: 'swo
 // with a hand over his eyes (the staff in the other). Nothing magic, no spyglass: the chart is a parchment with drawn lines
 JOB_SCENES.explorer = { period: 1.4, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: 'quill', props: 'chartdesk', smooth: true, left: -1.05, chart: true };
 JOB_SCENES['explorer:chart'] = JOB_SCENES.explorer;
-JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, arc: [0.95, 0.55], radius: 6.6 };
-JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 7 };
+JOB_SCENES['explorer:mule'] = { period: 2.2, raise: -1.2, down: -1.0, bend: 0.3, sound: 'none', tool: null, props: 'muleload', smooth: true, pack: true, arc: [0.95, 0.55], radius: 5.7 };
+JOB_SCENES['explorer:lookout'] = { period: 7.0, raise: -0.25, down: -0.25, bend: 0, sound: 'none', tool: 'staff', props: 'rise', smooth: true, lookout: true, focusH: 1.45, labelH: 2.85, radius: 5.8 };
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
 JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 7.4 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
@@ -585,6 +586,22 @@ JOB_SCENES['guard:shoot'] = JOB_SCENES['fletcher:shoot'];
 // clock, the act has its own; the sounds follow `hit` as before
 const ACT = (act, o) => ({ act, props: 'none', tool: null, fx: null, raise: -1, down: -1, bend: 0, smooth: true, left: -0.5, rest: false, sound: 'none', period: 2, hit: 0.5, ...o });
 Object.assign(JOB_SCENES, {
+  // 2026-12-25, after the critic's second round
+  teacher: ACT('lesson', { period: 5, radius: 6.0, turn: 0.2 }),
+  'miner:windlass': ACT('wind', { period: 1.6, radius: 5.8 }),
+  'miller:quern': ACT('quern', { period: 1.3, radius: 5.0 }),
+  physician: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
+  'physician:remedies': ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
+  'physician:booth': ACT('remedy', { period: 3.6, radius: 6.0, queue: 'sick', lamp: true }),
+  weirdo: ACT('henDance', { period: 1.0, radius: 5.4 }),
+  'peasant:sow': ACT('sow', { period: 1.7, radius: 5.8 }),
+  'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 5.2, arc: [0.3, -0.1, 1.5] }),
+  'explorer:mule': ACT('mule', { period: 5, radius: 7.4 }),
+  'priest:preach': ACT('preach', { period: 4, radius: 6.8, turn: 1.05, arc: [0.5, 0.1] }),
+  'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 5.8 }),
+  cooper: ACT('hoop', { period: 0.85, hit: 0.6, sound: 'chop', radius: 5.0 }),
+  apothecary: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
+  'apothecary:shop': ACT('remedy', { period: 3.6, radius: 6.0, queue: 'sick', lamp: true }),
   barber: ACT('barber', { period: 1.6, radius: 5.4 }),
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
@@ -761,7 +778,7 @@ export function toolGeo(kind, town) {
     add(boxGeo(0.12, 0.35, 0.03).translate(-0.12, -1.2, 0.03), M.wood);
   } else if (kind === 'book') { // a closed book held by its spine, the cover red, the pages showing at the edge
     add(boxGeo(0.07, 0.3, 0.22).translate(0, -0.08, 0.1), M.clothRed);
-    add(boxGeo(0.055, 0.28, 0.01).translate(0, -0.08, 0.215), M.clothIvory);
+    add(boxGeo(0.055, 0.28, 0.01).translate(0, -0.08, 0.215), (pageEdge ??= new THREE.MeshStandardMaterial({ color: '#a3977a', roughness: 1 }))); // (not ivory: near the lamps it shone like a candle)
   } else if (kind === 'loaf') {
     add(new THREE.SphereGeometry(0.13, 10, 8).scale(1.5, 0.75, 1).translate(0, -0.03, 0.1), M.hay);
   } else if (kind === 'fish') {
@@ -994,7 +1011,12 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
     }
     case 'chopblock': {
       add(cylGeo(0.4, 0.46, 0.55, 12).translate(0, 0.27, 0.75), M.wood);
-      add(new THREE.SphereGeometry(0.2, 10, 8).translate(0, 0.72, 0.75), M.greens);
+      { // the cabbage splits under the axe, the halves fly off either side; the next one is there for the next blow
+        const whole = add(new THREE.SphereGeometry(0.2, 14, 10).translate(0, 0.72, 0.75), M.greens), pale = (cabbageHeart ??= new THREE.MeshStandardMaterial({ color: '#d9e8a4', roughness: 0.9 }));
+        const half = [-1, 1].map((k) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10, 0, Math.PI).rotateY((k * Math.PI) / 2), M.greens), new THREE.Mesh(new THREE.CircleGeometry(0.2, 20).rotateY((-k * Math.PI) / 2), pale)); g.traverse((m) => { m.castShadow = true; m.userData.touch = true; }); holder.add(g); return { g, k }; });
+        whole.userData.touch = true;
+        anim.push((t, c) => { const q = (c - Math.floor(c) - 0.72) * 1.6; whole.visible = q < 0; for (const { g, k } of half) { g.visible = q >= 0; g.position.set(k * (0.05 + 1.5 * q), Math.max(0.2, 0.76 + 1.9 * q - 6.5 * q * q), 0.75 + 0.3 * q); g.rotation.set(2 * q, 0, -k * 5 * q); } });
+      }
       add(cylGeo(0.42, 0.34, 0.42, 12).translate(1.3, 0.21, 0.2), M.wood); // basket of cabbages
       for (const [x, z] of [[1.2, 0.15], [1.42, 0.27], [1.3, 0.05]]) add(new THREE.SphereGeometry(0.17, 8, 6).translate(x, 0.5, z), M.greens);
       return new THREE.Vector3(0, 0.82, 0.75);
@@ -2289,7 +2311,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     P.body.add(nocked);
     flying.rotation.y = 1.3; flying.scale.set(1.15, 2.2, 2.2); nocked.scale.set(1, 1.6, 1.6); // (thick enough to be followed by the eye)
     group.add(flying);
-    archer = { string, tipTop, tipLow, nocked, flying };
+    const stuck = cfg.once ? [] : [0, 1, 2, 3].map(() => { const a = arrowGroup(M); a.rotation.y = 1.3; a.scale.copy(flying.scale); group.add(a); return a; });
+    archer = { string, tipTop, tipLow, nocked, flying, stuck };
   }
   // snoring: Z letters float up from the sleeper's head and fade (sprites, so they always face the camera)
   const snores = cfg.sleep ? [0, 1, 2].map(() => zSprite()).filter(Boolean) : [];
@@ -2512,6 +2535,9 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         // the nock stops short of the target so that only the head is in the straw
         const end = v.set(-Math.cos(1.3), 0, Math.sin(1.3)).multiplyScalar(-0.62).add(impact).add(w.set(jitter, jitter * 0.7, 0));
         archer.flying.position.copy(from).lerp(end, q);
+        // (2026-12-25, the critic: the arrow in the target vanished) those of the shots before stay in the straw; and the bow kicks as it looses
+        archer.stuck?.forEach((m, j) => { const o = (rand01(seed, 'arrow', id, cycleK - 1 - j) - 0.5) * 0.3; m.position.copy(end).add(w.set(o - jitter, (o - jitter) * 0.7, 0)); });
+        P.body.rotation.x += -0.13 * Math.exp(-((((u - 0.59) * cfg.period) / 0.09) ** 2));
       }
       if (net) {
         const u = cycleU, age = (u - cfg.hit) * cfg.period;
@@ -2549,13 +2575,13 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       if (cfg.sleep) {
         // flat on his back, arms flung out, the chest rising and falling
         P.root.rotation.set(-Math.PI / 2, 0, 0);
-        P.root.position.set(0, 0.24, 0.7);
+        P.root.position.set(0, 0.24, 1.6); propsG.position.z = 0.9; /* (2026-12-25: along the picture's middle; before the head and the sheep were cut by its left edge) */
         P.r.g.rotation.set(0.1, 0, -1.25); P.l.g.rotation.set(-0.3, 0, 1.0);
         P.body.scale.set(1, 1, 1 + 0.07 * Math.sin(c * Math.PI * 2));
         P.body.rotation.set(0, 0.08 * Math.sin(t * 0.3), 0);
         snores.forEach((z, i) => {
           const q = (c * 0.5 + i / 3) % 1;
-          z.position.set(0.15 + 0.25 * q, 0.55 + 0.9 * q, -1.55 + 0.1 * Math.sin(q * 6 + i));
+          z.position.set(0.15 + 0.25 * q, 0.55 + 0.9 * q, -0.65 + 0.1 * Math.sin(q * 6 + i));
           z.scale.setScalar(0.16 + 0.22 * q);
           z.material.opacity = Math.sin(Math.PI * q) * 0.95;
         });
@@ -2596,11 +2622,12 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       }
       if (cfg.juggle) {
         P.l.g.rotation.x = THREE.MathUtils.lerp(cfg.down, cfg.raise, 0.5 - 0.5 * Math.sin(((t + offset) / cfg.period) * Math.PI * 2));
-        P.l.g.rotation.z = 0.25; P.r.g.rotation.z = -0.25;
+        P.l.g.rotation.z = cfg.torches ? 0.42 : 0.32; P.r.g.rotation.z = cfg.torches ? -0.42 : -0.32;
         balls.forEach((b, i) => {
           const ph = ((t + offset) / (cfg.period * 1.5) + i / 3) % 1; // each ball flies from one hand to the other and back
           const side = ph < 0.5 ? 1 : -1, q = (ph % 0.5) * 2;
-          b.position.set(side * (0.25 - 0.5 * q), 1.05 + 4 * q * (1 - q) * (cfg.torches ? 1.35 : 0.75), cfg.torches ? 0.62 : 0.45);
+          const wide = cfg.torches ? 0.5 : 0.36; /* (round the face, not across it) */
+          b.position.set(side * wide * Math.cos(Math.PI * q) * (1 + 0.25 * Math.sin(Math.PI * q)), 1.05 + 4 * q * (1 - q) * (cfg.torches ? 1.6 : 0.95), cfg.torches ? 0.72 : 0.5);
           if (cfg.torches) {
             b.rotation.set(0, 0, side * (0.4 + q * Math.PI * 2)); // a full turn in the air
             b.userData.flame.scale.set(1, 0.85 + 0.25 * Math.sin(t * 23 + i * 2), 1);

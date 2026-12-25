@@ -11,7 +11,8 @@ import { heightAt } from '../../sim/world.js';
 import { wallLayout } from '../../sim/wall.js';
 import { ROYAL } from './textures.js';
 import { boxGeo, cylGeo } from './kit.js';
-import { toolGeo } from './work.js';
+import { toolGeo, nod } from './work.js';
+import { crow } from './howto/raptor.js';
 import { wearHero } from './levels.js';
 import { person, stride, castTag, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 
@@ -193,6 +194,13 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const oldS = (u) => (u < 0.68 ? post : post + (u - 0.68) * 10);
   const focus = at(post - 1, 0).setY(a.y + 1.2);
   const tmp = new THREE.Vector3();
+  // (2026-12-25, the critic: a guard who only stands there) a crow on the parapet: it flies up and settles on the helmet, and is waved off
+  const bird = mode === 'day' ? crow() : null; if (bird) { bird.g.scale.multiplyScalar(1.1); group.add(bird.g); }
+  const perch = at(post + 0.35, lane - 1.55).setY(a.y + 1.15), top = new THREE.Vector3(), gone = at(post + 1.5, -3).setY(a.y + 3.0);
+  const crowAt = (u, t) => {
+    top.set(0, 1.42, 0).applyMatrix4(H.body.matrixWorld); const f = ease(clamp01((u - 0.52) / 0.1)), g = clamp01((u - 0.9) / 0.1), fly = Math.max(Math.sin(Math.PI * f), g > 0 ? 1 : 0);
+    bird.g.position.lerpVectors(perch, top, f).lerp(gone, g * g); bird.g.position.y += 0.5 * Math.sin(Math.PI * f); bird.g.rotation.y = faceOut + (f < 0.5 ? Math.PI : 0.6); bird.pose(fly > 0.05 ? 0.8 * Math.sin(t * 24) : 0, 1 - Math.min(1, fly * 3));
+  };
   return {
     group,
     guards: [H.root, old?.root].filter(Boolean), // (tests)
@@ -227,6 +235,11 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         H.root.rotation.y = turnTo(faceAlong, faceOut, turn);
         stride(H, s * 3.2, moving ? 0.45 * (1 - clamp01((u - STOP + 0.08) / 0.08)) : 0, { arms: false });
         if (turn < 0.5) carry(H, s * 3.2); else lookOut(H, clamp01((u - STOP - 0.12) / 0.1), t);
+        if (bird) {
+          const on = clamp01((u - 0.62) / 0.04) * (1 - clamp01((u - 0.92) / 0.05)), shoo = clamp01((u - 0.84) / 0.04), hand = H.archer ? H.r : H.l;
+          nod(H, -0.22 * on); if (u > 0.66) hand.g.rotation.set(lerp(-0.2, -2.9, shoo), 0, (H.archer ? -1 : 1) * (0.15 + 0.35 * Math.sin(t * 18)) * shoo);
+          H.root.updateMatrixWorld(true); crowAt(u, t);
+        }
       } else {
         // the new guard (the hero)
         const s = newS(u);
