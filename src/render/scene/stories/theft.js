@@ -39,7 +39,7 @@ export function buildTheft(args) {
   // the thief: only a black sleeve and glove ever in the frame, out of the dark at the left of the cushion
   const T = person(M, '#0c0b10');
   if (T.hat) T.hat.visible = false;
-  const cloth = new THREE.MeshStandardMaterial({ color: '#39456e', roughness: 1, side: THREE.DoubleSide }), cloak = new THREE.MeshStandardMaterial({ color: '#262c47', roughness: 1 }), skin = new THREE.MeshStandardMaterial({ color: '#6f4d3a', roughness: 1 }), stripe = new THREE.MeshStandardMaterial({ color: '#14131a', roughness: 0.9 }), white = new THREE.MeshBasicMaterial({ color: '#f6f1e2' }), pupil = new THREE.MeshBasicMaterial({ color: '#0b0c12' });
+  const cloth = new THREE.MeshStandardMaterial({ color: '#39456e', roughness: 1, side: THREE.DoubleSide }), cloak = new THREE.MeshStandardMaterial({ color: '#262c47', roughness: 1 }), skin = new THREE.MeshStandardMaterial({ color: '#e0b48f', roughness: 1 }), stripe = new THREE.MeshStandardMaterial({ color: '#14131a', roughness: 0.9 }), white = new THREE.MeshBasicMaterial({ color: '#f6f1e2' }), pupil = new THREE.MeshBasicMaterial({ color: '#0b0c12' });
   T.root.traverse((m) => { if (m.isMesh) m.material = cloak; });
   // a pointed hood with a rolled rim, a face in its shadow, a black band with the eyes on it
   const mask = new THREE.Group(); mask.position.set(0, 1.14, 0); T.body.add(mask);
@@ -114,7 +114,7 @@ export function buildTheft(args) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       group.visible = on;
       const u = clamp01((t - t0) / (t1 - t0)), night = u < NIGHT;
-      const n = u / NIGHT, taken = night && n > 0.55;
+      const n = u / NIGHT, taken = night && n > 0.55; skin.color.set(night ? '#a3785a' : '#e0b48f'); // (the town's own skin; by night, a hand from the lamp, it burned white)
       for (const l of lights) {
         l.visible = on;
         const base = l === glow ? (u < NIGHT ? (taken ? 1.1 : 2.5) : 0) : l === fill ? (night ? 1.6 : 14) : (night ? 0.5 : 10);

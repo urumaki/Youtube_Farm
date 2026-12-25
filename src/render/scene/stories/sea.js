@@ -115,13 +115,13 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       const calm = 1 - 0.45 * k;
       const stroke = 1.55, beat = (u - LOST - 0.1) * (t1 - t0) * stroke, paddles = u > LOST + 0.1 && u < HOME; // (from here he paddles with the one oar, a pull on each side)
       const p = at(4 - 3 * k + 0.3 * Math.sin(t * 0.9) * (1 - k), 10 - 9 * k - (paddles ? 0.22 * Math.sin(2 * Math.PI * beat - 1.2) : 0), WATER_LEVEL);
-      const hAt = (dx, dz) => calm * swell(p.x + dx, p.z + dz, t), bump = u > HOME ? 0.14 * Math.exp(-(u - HOME) * 40) : 0; const hit = Math.exp(-(((u - LOST) * 34) ** 2)); p.y += 0.07 + hAt(0, 0) + 0.12 * hit; B.boat.position.copy(p);
+      const hAt = (dx, dz) => calm * swell(p.x + dx, p.z + dz, t), bump = u > HOME ? 0.06 * Math.exp(-(u - HOME) * 40) : 0; const hit = Math.exp(-(((u - LOST) * 34) ** 2)); p.y += 0.07 + hAt(0, 0) + 0.12 * hit; B.boat.position.copy(p);
       const q = at(4 - 3 * k, 10 - 9 * k - 1, WATER_LEVEL);
       const yaw = Math.atan2(q.x - p.x, q.z - p.z), fx = Math.sin(yaw), fz = Math.cos(yaw); B.boat.rotation.order = 'YXZ'; B.boat.rotation.set(-1.1 * Math.atan2(hAt(fx, fz) - hAt(-fx, -fz), 2) - bump, yaw, 1.1 * Math.atan2(hAt(fz, -fx) - hAt(-fz, fx), 2) + bump + 0.28 * hit);
       // he rows: the hands go forward and back, each oar runs from its hand through its place on the side into the water; one is torn away
       const home = ease(span(u, HOME, HOME + 0.05)), r = Math.sin(t * 5.2), dip = Math.cos(t * 5.2);
       B.R.r.g.rotation.set(-1.15 + 0.62 * r, 0, -0.28); const grasp = span(u, LOST, LOST + 0.03) * (1 - span(u, LOST + 0.12, LOST + 0.18)); B.R.l.g.rotation.set(u > LOST ? -0.75 - 1.9 * home - 1.3 * grasp : -1.15 + 0.35 * r, 0, 0.28 + 0.9 * grasp); // (he reaches after it)
-      B.R.body.rotation.x = 0.12 - 0.62 * r * (1 - home);
+      B.R.body.rotation.x = 0.12 - 0.62 * r * (1 - home); B.R.root.position.y = -0.34 + 0.6 * ease(span(u, HOME - 0.008, HOME + 0.02)); // (he gets up from the bench: he seemed to sink)
       B.R.l.elbow.rotation.set(0, 0, 0); B.R.r.elbow.rotation.set(0, 0, 0);
       oarsFollow(B, group, dip); B.oars[1].visible = u < LOST; B.oars[0].visible = true;
       B.oars[0].scale.y = paddles ? 0.8 : 1;
@@ -136,7 +136,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       // home: a hand from the pier, a jump, and he stands among them
       const out = span(u, HOME + 0.02, SAFE), up = u > HOME + 0.02; B.R.root.visible = !up; ashore.root.visible = up;
       if (up) { // a real jump: down on his knees in the boat, the arms back; off, one leg before the other; down on the boards bent double; then up, his arms with him
-        const h0 = p.clone().setY(p.y + 0.25), h1 = at(0.2, -1.15, deckY), e = span(out, 0.2, 0.68), air = Math.sin(Math.PI * e), crouch = Math.sin(Math.PI * Math.min(1, out / 0.3)) * (e > 0 ? 0.6 : 1), land = e >= 1 ? 1 - ease(span(out, 0.72, 1)) : 0, low = Math.max(e < 0.5 ? crouch : 0, land), w = Math.sin(t * 10), done = out >= 1;
+        const h0 = p.clone().setY(p.y + 0.42), h1 = at(0.2, -1.15, deckY), e = span(out, 0.14, 0.7), air = Math.sin(Math.PI * e), crouch = 0.45 * Math.sin(Math.PI * Math.min(1, out / 0.3)) /* (deeper, he sank through the bottom) */, land = e >= 1 ? 1 - ease(span(out, 0.72, 1)) : 0, low = Math.max(e < 0.5 ? crouch : 0, land), w = Math.sin(t * 10), done = out >= 1;
         ashore.root.position.lerpVectors(h0, h1, e).y = THREE.MathUtils.lerp(h0.y, h1.y, e) + 1.15 * air - 0.3 * low; const face = Math.atan2(h1.x - h0.x, h1.z - h0.z), to = at(3.5, -6, 0), us = Math.atan2(to.x - h1.x, to.z - h1.z), rise = ease(span(out, 0.72, 1)); ashore.root.rotation.set(0, face + Math.atan2(Math.sin(us - face), Math.cos(us - face)) * Math.max(0.35, rise), 0); if (done) ashore.root.position.y += 0.16 * Math.abs(Math.sin(t * 7));
         legPose(ashore, 0, -1.15 * air - 0.9 * low, 0.6 * air + 1.5 * low); legPose(ashore, 1, 0.75 * air - 0.9 * low, 0.7 * air + 1.5 * low); ashore.body.rotation.x = 0.35 * air + 0.75 * low;
         for (const [k, sx] of [['r', 1], ['l', -1]]) reach(ashore, k, new THREE.Vector3(sx * 0.32, 0.95, 0.15).lerp(new THREE.Vector3(sx * 0.3, 1.0, -0.4), crouch * (e > 0 ? 0 : 1)).lerp(new THREE.Vector3(sx * 0.4, 1.65, 0.5), air).lerp(new THREE.Vector3(sx * (0.36 + 0.1 * w), 1.95, 0.12), rise)); }

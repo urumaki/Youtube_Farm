@@ -11,6 +11,7 @@ import { reach } from './stories/masterpiece.js';
 import { horseModel } from './horse.js';
 import { sheep, rat } from './beasts.js';
 import { hen } from './fowl.js';
+import { handFalcon } from './howto/raptor.js';
 import { rand01 } from '../../sim/prng.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -292,6 +293,62 @@ export const ACTS = {
       const get = ramp(u, 0.0, 0.08) * (1 - ramp(u, 0.12, 0.24)), Q = V(-0.3, 1.02, -0.1), hand = u < REL ? nock.clone().lerp(Q, u < 0.12 ? get : 1 - ramp(u, 0.12, 0.24)) : nock.clone().lerp(V(-0.16, 1.4, -0.12), ramp(u, REL, REL + 0.03)).lerp(V(-0.3, 1.0, 0.1), ramp(u, 0.76, 0.95)); if (u < 0.08) hand.copy(V(-0.3, 1.0, 0.1)).lerp(Q, ramp(u, 0, 0.08)); K.R('l', hand);
       A.visible = u > 0.1 && u < HIT; if (u < REL) { A.position.copy(u < 0.24 ? hand : nock); A.lookAt(A.parent.localToWorld(u < 0.24 ? hand.clone().add(V(0.1, 0.3 * (1 - ramp(u, 0.12, 0.24)), 0.5)) : V(G.x, G.y + 0.02, G.z + 0.2))); } else { A.position.copy(V(0.1, 1.38, 0.35)).lerp(V(0.03, 1.32, TZ - 0.72), span(u, REL, HIT)); A.rotation.set(0, 0, 0); }
       const n = ((Math.floor(k) % 3) + 3) % 3; stuck.forEach((g, i) => { g.visible = i < n || (i === n && u >= HIT); g.position.set([0.03, -0.12, 0.1][i], 1.3 + [0.02, 0.1, -0.13][i], TZ - 0.72); const w = i === n ? Math.exp(-(u - HIT) * 14) * Math.sin((u - HIT) * 160) * 0.06 : 0; g.rotation.set(w + 0.03 * (i - 1), 0.04 * (1 - i), 0); }); void t;
+    } };
+  },
+
+  // the executioner's day off: cabbages on the block, one blow each, the halves roll off to either side
+  split(K) {
+    const { M, P } = K, Z = 0.98, TOP = 0.5, green = mat('#5f9a3c'), pale = mat('#dcebaa'), HIT = 0.5;
+    K.put(cylGeo(0.36, 0.41, TOP, 18), M.wood, 0, TOP / 2, Z); K.put(cylGeo(0.33, 0.33, 0.012, 18), mat('#c79a62'), 0, TOP + 0.004, Z); for (const a of [0.3, 1.4, 2.5]) K.put(boxGeo(0.4, 0.006, 0.012), M.woodDark, 0, TOP + 0.012, Z).rotation.y = a;
+    const whole = K.worked(K.grp(0, TOP + 0.18, Z)); K.put(new THREE.SphereGeometry(0.2, 18, 14), green, 0, 0, 0, whole); for (let i = 0; i < 6; i++) K.put(new THREE.TorusGeometry(0.2, 0.007, 5, 20, Math.PI), pale, 0, 0, 0, whole).rotation.set(0, i * 1.05, Math.PI / 2);
+    const halves = [-1, 1].map((s) => { const g = K.worked(K.grp()); K.put(new THREE.SphereGeometry(0.2, 16, 12, 0, Math.PI).rotateY((s * Math.PI) / 2), green, 0, 0, 0, g); K.put(new THREE.CircleGeometry(0.195, 22).rotateY((-s * Math.PI) / 2), mat('#dcebaa', { side: THREE.DoubleSide }), 0, 0, 0, g); for (let i = 0; i < 5; i++) K.put(new THREE.TorusGeometry(0.05 + 0.03 * i, 0.005, 5, 18, Math.PI * 1.3).rotateY(Math.PI / 2), mat('#a9c86a'), -s * 0.004, 0, 0, g); return { g, s }; });
+    const basket = K.grp(0.62, 0, 1.75); K.put(cylGeo(0.36, 0.28, 0.36, 16), M.wood, 0, 0.18, 0, basket); for (let i = 0; i < 5; i++) K.put(new THREE.SphereGeometry(0.17, 12, 9), green, 0.17 * Math.cos(i * 1.26), 0.42 + 0.1 * (i === 4), 0.17 * Math.sin(i * 1.26), basket);
+    for (let i = 0; i < 3; i++) K.put(new THREE.SphereGeometry(0.2, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), green, [-0.5, 0.55, -0.35][i], 0.01, [1.75, 0.55, 2.05][i]);
+    const A = new THREE.Group(), steel = mat('#d3dade', { metalness: 0.6, roughness: 0.3 }), sh = new THREE.Shape([[-0.07, 0], [0.07, 0], [0.17, 0.24], [0.09, 0.275], [-0.09, 0.275], [-0.17, 0.24]].map(([x, y]) => new THREE.Vector2(x, y))); K.put(cylGeo(0.02, 0.024, 1.0, 8).translate(0, 0.32, 0), M.wood, 0, 0, 0, A); K.put(new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.012, bevelSegments: 1 }).translate(0, 0, -0.01).rotateY(Math.PI / 2).rotateX(Math.PI / 2), steel, 0, 0.74, 0.02, A); K.worked(A);
+    const chips = K.bits(12, boxGeo(0.05, 0.008, 0.04), green, { from: () => V(0, TOP + 0.2, Z), v: (i) => V(2.2 * (K.rnd('cx', i) - 0.5), 1.4 + 1.2 * K.rnd('cy', i), 1.4 * (K.rnd('cz', i) - 0.5)), g: 6, life: 0.7 });
+    return { at: V(0, TOP + 0.2, Z), focus: V(0, 1.12, 0.7), update({ t, u, hit, period }) {
+      const h = hit ?? HIT, up = u < h - 0.09 ? ramp(u, 0.12, h - 0.2) : 1 - span(u, h - 0.09, h) ** 1.6, stuck = u >= h, back = ramp(u, h + 0.3, 0.98), k = stuck ? 0 : up, low = V(0, 0.86, 0.36), top = V(0, 1.62, 0.12), rest = V(0, 1.0, 0.36);
+      const G = (stuck ? low.clone().lerp(rest, back) : (u < h - 0.09 ? rest : low).clone().lerp(top, k)); const swing = stuck ? lerp(1.82, 1.15, back) : u < h - 0.09 ? lerp(1.15, -0.55, k) : lerp(1.82, -0.55, k); /* (the handle's angle from straight up, forward) */ const dir = V(0, Math.cos(swing), Math.sin(swing)), edge = V(0, -Math.sin(swing), Math.cos(swing)); K.body(0.24 - 0.3 * k * 1 + (stuck ? 0.05 * (1 - back) : 0), 0); eyesUp(P, 0.3 - 0.25 * k);
+      K.R('r', G.clone().addScaledVector(dir, 0.24)); K.R('l', G.clone().addScaledVector(dir, 0)); K.hold(A, 'l', dir, edge);
+      const a = (u - h) * period; whole.visible = u < h && u > 0.06; whole.position.y = TOP + 0.18 + 0.25 * (1 - ramp(u, 0.06, 0.16)); for (const { g, s } of halves) { const q = stuck ? a : 9; g.visible = stuck && q < 1.6; g.position.set(s * (0.03 + 1.15 * Math.min(q, 0.75)), Math.max(0.17, TOP + 0.19 + 1.3 * q - 6 * q * q), Z + s * 0.25 * Math.min(q, 0.8)); g.rotation.set(0, s * 0.5 * Math.min(1, q), -s * Math.min(3.5 * q, 1.6)); } chips(a, stuck); void t;
+    } };
+  },
+
+  // the falcon leaves the glove, rounds the meadow before him in one wide turn, comes in with its wings thrown open, and is fed
+  flight(K) {
+    const { M, P } = K, F = handFalcon({ scale: 0.29 }), H = handFalcon({ scale: 0.24, perched: true }), leather = mat('#7a4a26'), G = V(-0.26, 1.34, 0.6), SIT = G.clone().add(V(0, 0.13, 0.03)); K.props.add(F.g, H.g); K.worked(F.g);
+    H.hood.visible = true; H.g.position.set(1.05, 1.02, 1.55); H.g.rotation.y = -1.2; K.put(cylGeo(0.05, 0.07, 0.84, 10), M.woodDark, 1.05, 0.42, 1.55); K.put(cylGeo(0.16, 0.12, 0.08, 16), M.wood, 1.05, 0.86, 1.55); // the second bird waits under its hood
+    K.put(boxGeo(0.12, 0.24, 0.3), leather, 0.36, 0.8, -0.02); K.put(boxGeo(0.13, 0.12, 0.31), mat('#5c3519'), 0.36, 0.88, -0.02);
+    const glove = K.worked(new THREE.Group()); K.put(cylGeo(0.085, 0.1, 0.24, 12).translate(0, -0.1, 0), leather, 0, 0, 0, glove); K.put(new THREE.SphereGeometry(0.095, 12, 9), leather, 0, 0.02, 0, glove);
+    const meat = K.worked(K.put(boxGeo(0.05, 0.04, 0.12), mat('#b8403a'))), path = new THREE.CatmullRomCurve3([SIT, V(-0.5, 1.62, 1.15), V(-0.55, 1.95, 1.75), V(-0.1, 2.35, 2.05), V(0.45, 2.6, 1.55), V(0.5, 2.62, 0.75), V(0.2, 2.55, 0.0), V(-0.4, 2.35, -0.15), V(-0.75, 1.95, 0.3), V(-0.62, 1.62, 0.55), SIT.clone().add(V(-0.12, 0.05, 0))], false, 'centripetal'), v = V(), d = V(), d2 = V();
+    return { at: V(-0.26, 1.5, 0.6), focus: V(0, 1.62, 0.85), update({ t, u }) {
+      const A = 0.1, B = 0.7, fly = u > A && u < B, x = span(u, A, B), e = x < 0.12 ? (x * x) / 0.24 : x - 0.06, q = e / 0.94, land = ramp(u, B - 0.07, B - 0.01), feed = bump(u, 0.75, 0.93, 0.05), push = bump(u, 0.05, 0.14, 0.04) - 0.6 * bump(u, B - 0.02, B + 0.06, 0.03);
+      const g = G.clone().add(V(0, 0.09 * push, 0.06 * push)); K.body(-0.03, 0.1); K.R('l', g); K.hold(glove, 'l', V(0.02, 0.7, 0.5));
+      if (fly) { path.getPoint(clamp01(q), v); path.getTangent(clamp01(q), d); path.getTangent(clamp01(q + 0.05), d2); const yaw = Math.atan2(d.x, d.z), turn = Math.atan2(Math.sin(Math.atan2(d2.x, d2.z) - yaw), Math.cos(Math.atan2(d2.x, d2.z) - yaw)); F.g.position.copy(v); F.g.rotation.set(-Math.asin(d.y) * 0.7 * (1 - land) - 0.75 * land * (1 - ramp(u, B - 0.02, B)), yaw, -1.6 * turn * (1 - land), 'YXZ'); F.flap(t, x < 0.35 || land > 0.02 ? 1.15 : 0.18, 1 - ramp(u, A, A + 0.03)); }
+      else { const yaw = u >= B ? lerp(0.75, -0.35, ramp(u, 0.94, 1)) : -0.35 + 0.1 * Math.sin(t * 3); F.g.position.copy(SIT).add(V(0, 0.09 * push, 0.06 * push)); F.g.rotation.set(0.28 * feed * (0.6 + 0.4 * Math.sin(t * 17)), yaw, 0, 'YXZ'); F.flap(t, 0, u >= B ? ramp(u, B, B + 0.05) : 1); }
+      const pouch = V(0.36, 1.02, 0.06), mouth = SIT.clone().add(V(0.12, 0.2, 0.16)); K.R('r', V(0.44, 0.98, 0.2).lerp(pouch, ramp(u, 0.62, 0.7)).lerp(mouth, feed)); meat.visible = u > 0.7 && u < 0.86; meat.position.copy(K.at('r')).add(V(-0.05, 0.02, 0.03));
+      v.copy(F.g.position).sub(V(0, 1.5, 0.1)); eyesUp(P, -0.3 * clamp01(v.y), Math.max(-0.9, Math.min(0.9, Math.atan2(v.x, Math.max(0.3, v.z))))); H.g.rotation.y = -1.2 + 0.12 * Math.sin(t * 1.3);
+    } };
+  },
+
+  // a book pushed back into its row (room.js, the University's library: the shelf's front stands 0.55 m off on the far side): the row
+  // moves along and the last one falls out at the other end; or, `out`, the law book is taken down, read and put back
+  shelve(K, { out = false } = {}) {
+    const { M, P } = K, Y = 1.66, X0 = 0.72, cols = ['#a8322a', '#d0a13a', '#2f6f8f', '#8a3f7a', '#3f8f56'], book = (c, w = 0.065, h = 0.33, d = 0.27) => { const g = K.worked(K.grp()), m = mat(c, { roughness: 0.6 }); for (const s of [-1, 1]) K.put(boxGeo(d, h, 0.008), m, 0, h / 2, s * w / 2, g); K.put(boxGeo(0.012, h, w + 0.008), m, -d / 2, h / 2, 0, g); K.put(boxGeo(d - 0.03, h - 0.025, w - 0.012), M.clothIvory, 0.004, h / 2, 0, g); for (const y of [0.07, h - 0.07]) K.put(boxGeo(0.016, 0.014, w + 0.012), M.gold, -d / 2, y, 0, g); return g; };
+    const row = [0.33, 0.405, 0.48].map((z, i) => { const g = book(cols[i + 1]); g.position.set(X0, Y, z); g.z0 = z; return g; }), B = book(cols[0], 0.07, 0.35), last = row[2];
+    const open = K.worked(K.grp()); if (out) { for (const s of [-1, 1]) { K.put(boxGeo(0.27, 0.012, 0.35), mat(cols[0]), s * 0.14, 0, 0, open).rotation.z = s * 0.18; K.put(boxGeo(0.25, 0.03, 0.32), M.clothIvory, s * 0.135, 0.022, 0, open).rotation.z = s * 0.18; for (let i = 0; i < 6; i++) K.put(boxGeo(0.19, 0.003, 0.012), M.woodDark, s * 0.135, 0.041 + 0.0243 * 0, -0.11 + 0.044 * i, open).rotation.z = s * 0.18; } }
+    const pile = [0, 1, 2].map((i) => { const g = book(cols[(i + 2) % 5], 0.07); g.rotation.set(Math.PI / 2, 0, 0.15 * i, 'YXZ'); return g; }); pile.forEach((g) => { g.visible = !out; });
+    if (!out) for (let i = 0; i < 3; i++) { const g = book(cols[(i * 2 + 1) % 5]); g.position.set([0.12, 0.3, -0.05][i], 0.035 + 0.07 * (i === 1), [0.95, 1.1, 1.25][i]); g.rotation.set(Math.PI / 2, 0, i * 1.1 + 0.4, 'YXZ'); }
+    return { at: V(X0, Y + 0.17, 0.3), focus: V(0.2, 1.3, 0.3), update({ t, u }) {
+      const slot = V(X0, Y, 0.245);
+      if (out) { // taken down, opened, read with a nod, put back
+        const get = ramp(u, 0.02, 0.12), down = ramp(u, 0.14, 0.26) * (1 - ramp(u, 0.86, 0.96)), rd = u > 0.25 && u < 0.87; K.body(0.02, 0.35 * (1 - down)); eyesUp(P, lerp(-0.08, 0.34 + 0.04 * Math.sin(t * 7), down), 0.12 * Math.sin(t * 2.2) * down); const from = V(X0 - 0.12, Y + 0.12, 0.245), lap = V(0.02, 1.12, 0.46), c = from.clone().lerp(lap, down);
+        B.visible = !rd; B.position.copy(slot).lerp(V(0.1, 1.05, 0.42), down); B.rotation.set(0, -1.2 * down, 0); open.visible = rd; open.position.copy(lap); open.rotation.set(0.5, 0, 0); row.forEach((g) => { g.visible = true; }); K.R('r', V(0.34, 1.0, 0.2).lerp(c.clone().add(V(0.3 * down, -0.07 * down, 0)), u < 0.12 ? get : 1)); const pt = (t * 0.45) % 1; K.R('l', V(-0.34, 0.95, 0.15).lerp(V(-0.27, 1.05 + 0.01 * pt, 0.44), down)); return;
+      }
+      const lift1 = ramp(u, 0.02, 0.24), push = ramp(u, 0.26, 0.4), off = u - 0.4, fell = off > 0, a = Math.max(0, off) * 3.4, look = ramp(u, 0.46, 0.56) * (1 - ramp(u, 0.9, 0.99)); K.body(0.02 + 0.22 * look, 0.3 * (1 - look)); eyesUp(P, lerp(-0.1, 0.5, look), 0.1 * look);
+      const stack = V(-0.06, 0.98, 0.33), S = stack.clone().add(V(0, 0.24, 0)), pre = V(X0 - 0.3, Y, 0.245); B.position.copy(S.lerp(pre, lift1).lerp(slot, push)); B.rotation.set(0, 0, 0); const h = B.position.clone().add(V(-0.13, 0.13, -0.01)); K.R('r', u < 0.5 ? h.lerp(V(0.34, 1.2, 0.3), ramp(u, 0.42, 0.5)) : V(0.34, 1.2, 0.3).lerp(V(0.2, 1.28, 0.42), ramp(u, 0.88, 1))); K.R('l', stack.clone().add(V(0, -0.03, -0.02)));
+      pile.forEach((g, i) => { g.position.set(stack.x, stack.y + 0.04 + 0.072 * i, stack.z - 0.02); }); row.forEach((g) => { g.position.set(X0, Y, g.z0 + 0.055 * ramp(u, 0.32, 0.4)); g.rotation.set(0, 0, 0); });
+      last.position.z += 0.02; if (fell) { const y = Math.max(0.08, Y + 0.1 - 4.9 * a * a); last.position.set(X0 - Math.min(0.42, 0.75 * a), y + 0.03, 0.6 + 0.25 * Math.min(1, a)); last.rotation.set(Math.min(1.45, 3.2 * a), 0.5 * Math.min(1, a), Math.min(0.5, a)); }
     } };
   },
 

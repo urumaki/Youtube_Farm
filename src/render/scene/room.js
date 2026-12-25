@@ -66,7 +66,7 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt })
   const lights = [
     { l: new THREE.PointLight('#dfe6ee', 0, 9, 1.4), p: [X1 - 1.0, 1.9, Z0 + 2.4], i: 11 }, // daylight from the window
     { l: new THREE.PointLight('#ffd7a0', 0, 8, 1.6), p: [0.3, CEIL - 0.5, Z1 - 1.2], i: 5 },
-    { l: new THREE.PointLight('#ffe0b4', 0, 5, 1.5), p: [0.2, 1.7, Z0 + 2.3], i: 5 }, // a lamp by the hearth: black on black was not seen
+    { l: new THREE.PointLight('#ffe0b4', 0, 5, 1.5), p: [-0.3, 1.5, Z0 + 2.2], i: 8 }, // a lamp by the hearth: black on black was not seen
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
@@ -320,7 +320,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
       for (let u = 0.06, k = 0; u < len - 0.12; k++) {
         const key = `${len}:${li}:${k}`;
         const wd = 0.05 + 0.04 * r(`w${key}`), h = 0.28 + 0.14 * r(`h${key}`);
-        if (gap && li === gap.level && Math.abs(u - gap.u) < 0.15) { u += 0.3; continue; }
+        if (gap && li === gap.level && Math.abs(u - gap.u) < 0.21) { u = gap.u + 0.215; continue; }
         if (r(`e${key}`) < 0.04) { u += 0.15; continue; } // an empty slot now and then
         const lean = r(`l${key}`) < 0.06 ? 0.22 : 0;
         b.add(`spine${Math.floor(r(`c${key}`) * SPINES.length)}`, place(boxGeo(wd, h, SHELF.depth - 0.08).rotateZ(lean), u + wd / 2 + lean * 0.12, y + h / 2));
@@ -329,7 +329,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     });
   };
   // the back wall (along +x from X0) and the left wall (along +z from the back shelves, as far as the reading table)
-  const GAP = { level: 4, u: 2.8 }; // the shelf at 2.12 m, in reach of the librarian's raised arm
+  const GAP = { level: 3, u: 2.8 }; // the shelf at 1.62 m, at the height of the librarian's eyes
   const back = (geo, u, y) => geo.translate(X0 + 0.1 + u, y, Z0 + SHELF.depth / 2);
   const left = (geo, u, y) => geo.rotateY(Math.PI / 2).translate(X0 + SHELF.depth / 2, y, Z0 + SHELF.depth + 0.1 + u);
   shelves(W - 0.2, back, GAP);
@@ -364,7 +364,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.6, 1.0], i: 10 }, // daylight from the windows
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.6, 4.0], i: 8 },
     { l: new THREE.PointLight('#ffd7a0', 0, 7, 1.6), p: [TX, 2.3, TZ], i: 2 }, // the candles
-    { l: new THREE.PointLight('#ffe2b8', 0, 7, 1.5), p: [-0.2, 2.9, Z0 + 3.3], i: 7 }, // on the shelves
+    { l: new THREE.PointLight('#ffe2b8', 0, 7, 1.5), p: [-0.6, 2.5, Z0 + 3.4], i: 7 }, // on the shelves
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
@@ -377,15 +377,15 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     return { P, i };
   });
 
-  // the librarian at the back shelves, half turned to the camera, reaching up to the gap with the book
+  // the librarian along the back shelves, seen from the side (from behind it was a head without a face), at the gap with the book (acts.js, `shelve`)
   const LZ = Z0 + SHELF.depth + 0.55, GX = X0 + 0.1 + GAP.u;
   // (owner 2026-12-14: or the judge, reading the law there before the Hall of Justice stands)
-  const ws = buildWorkScene({ job, variant, anchor: toWorld(GX, 0, LZ), face: yaw + Math.PI + 0.55, M, seed, id });
+  const ws = buildWorkScene({ job, variant, anchor: toWorld(GX - 0.42, 0, LZ), face: yaw + Math.PI / 2, M, seed, id });
   room.attach(ws.group);
-  const look = toWorld(GX, 1.75, LZ);
+  const look = toWorld(GX - 0.15, 1.42, LZ);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(0.35, 0.05, k), THREE.MathUtils.lerp(1.9, 1.8, k), THREE.MathUtils.lerp(2.9, 1.85, k)), look, fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(-0.75, -0.95, k), THREE.MathUtils.lerp(1.95, 1.85, k), THREE.MathUtils.lerp(2.85, 2.4, k)), look, fov: FOV };
   };
   room.visible = false;
   return {
@@ -394,8 +394,8 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     room,
     cam,
     floorAt: () => room.position.y,
-    focus: toWorld(GX, 1.4, LZ),
-    labelPos: toWorld(GX, 2.75, LZ + 0.15),
+    focus: toWorld(GX - 0.15, 1.4, LZ),
+    labelPos: toWorld(GX - 0.35, 2.55, LZ + 0.15),
     update(t, inside) {
       room.visible = !!inside;
       ws.update(t);

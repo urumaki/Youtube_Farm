@@ -453,3 +453,7 @@ Still to do there: guard:shoot (the draw is not seen), jester:square (hands and 
 
 Finished videos at 03:35: greatsword 7.20, honeyhunt 7.20, armsschool 6.60, lastvoyage 5.80. Corrected after: the greatsword's crowd stands outside the circle, steps in and jumps back; nothing lies before the recruits of the arms
 school any more; the old fisherman rows again once the net is in the boat, and the young one holds the oars with the near hand. Work scenes told by hand: the longbow from the side (`shoot`), three clubs in a cascade (`juggle`).
+
+Finished videos at 03:56: seastorm 7.10, siege 6.40. Corrected after: the siege's camera turned to the gate, so the ram's head and the blow are in the picture, light inside, the doors open a crack at each blow; the rower gets up from the
+bench before he leaps; the apple's thief has the town's own skin (he was the only dark one). Work scenes told by hand: a cabbage split on the block (`split`), the falcon's round and its meat (`flight`), the librarian's row of books that
+pushes the last one out and the judge who reads the law (`shelve`); more light in the sweep's fireplace.

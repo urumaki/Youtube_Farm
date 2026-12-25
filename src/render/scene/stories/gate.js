@@ -148,16 +148,16 @@ export function buildSiege(args) {
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
     focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
-    cam: (u) => (u < CUT ? { pos: W(2.9 + 2.9 * ease(span(u, 0.1, 0.28)), 1.55 + 0.1 * u, -1.3 - 2.4 * ease(span(u, 0.1, 0.28))), look: W(-0.05, 1.0 + 0.1 * ease(span(u, 0.12, 0.3)), -7 + 4.9 * ease(span(u, 0.1, 0.28))), fov: 50 } /* (the blow itself in the picture: the ram's head and the gate) */
-      : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -4.6), look: W(0, 1.15, -2.2), fov: 52 }
+    cam: (u) => (u < CUT ? { pos: W(2.9 + 2.9 * ease(span(u, 0.1, 0.28)), 1.55 + 0.1 * u, -1.3 - 1.0 * ease(span(u, 0.1, 0.28))), look: W(-0.05, 1.0 + 0.1 * ease(span(u, 0.12, 0.3)), -7 + 5.65 * ease(span(u, 0.1, 0.28))), fov: 50 } /* (the blow itself in the picture: the ram's head and the gate) */
+      : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -2.5), look: W(0, 1.15, -1.4), fov: 52 }
       : u < OUT ? { pos: W(3.5 - 1.6 * (u - IN), 1.8, 5.9 - 1.6 * (u - IN)), look: W(0.1, 1.3, 0.8), fov: 50 }
-        : { pos: W(6.6 - 2.1 * ease(span(u, 0.8, 1)), 2.0 + 1.4 * ease(span(u, 0.8, 1)), -4.9 + 3.2 * ease(span(u, 0.8, 1))), look: W(0, 1.05 - 0.4 * ease(span(u, 0.8, 1)), -2.35 - 3.75 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
+        : { pos: W(6.6 - 2.1 * ease(span(u, 0.8, 1)), 2.0 + 1.4 * ease(span(u, 0.8, 1)), -4.1 + 2.4 * ease(span(u, 0.8, 1))), look: W(0, 1.05 - 0.4 * ease(span(u, 0.8, 1)), -1.9 - 4.2 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
-      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 17 : 0;
+      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 22 * span(u, 0.15, 0.28) : 21; inside.intensity = inn ? 34 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 3); // (seconds since the last blow)
-      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 2.4 : 3.4) * kick, t); crack.visible = inn && kick > 0.05; crack.scale.x = 1 + 5 * burst;
+      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 2.4 : 3.4) * kick, t); crack.visible = inn; crack.scale.x = 1 + 5 * burst;
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
       const tip = u < HITS[0] ? -7.6 + 7.3 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.3 - 0.6 * Math.min(1, since * 3) : (inn ? 0.75 : -0.3) - 2.1 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
