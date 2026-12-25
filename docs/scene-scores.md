@@ -469,3 +469,12 @@ one pole), the crossbow's hands on the hooks at the belt and the label on the st
 
 Corrected at 04:50 without a new score: chimneysweep:house has an act of its own (`flue`: the round brush comes down out of the flue), judge:study too (`seal`: the red wax, the seal, the paper on the pile), engineer:trebuchet still showed its
 scene of before `model`, the blacksmith's and the toolsmith's hammer stopped 30 cm above the anvil, the third recruit of bailiff:drill was cut by the picture's edge, a pale ball came out of the sleeping beggar's coat.
+
+A critic at 04:50: blacksmith:anvil 7.60, taxcollector:counting 6.90, mercenary:escort 6.70, chimneysweep:house 6.40, engineer:trebuchet 6.00, bailiff:drill 5.80, judge:study 5.60, merchant:stall 5.40, prisoner:cell 4.20; the stories seastorm
+7.60, siege 7.20, lastvoyage 6.30; the episode greatsword 7.40 (its labels hid the pans of the scales: corrected).
+
+Still to do (the owner had the PC shut down on 2026-12-25 at about 05:00):
+- To render again, corrected after their last render: the story armsschool; the episodes lance, crossbow, gatetrap, greatsword.
+- To correct: prisoner:cell (the cup's blow on the bar is not seen), merchant:stall (the counter fills the picture), bailiff:drill, judge:study (a higher stroke), seastorm (the lost oar stands upright in the water: it should lie flat), lastvoyage
+  (the net floats beside the boat, the handing over of the oars is still), honeyhunt 7.20.
+- Then the videos go to the owner for approval: the stories and the eleven episodes on war and armour stay `draft` until then.
