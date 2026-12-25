@@ -6,6 +6,7 @@
 // hand from the open chest, they turn to the hall and hold it up under a shower of coins. The informant is nobody's
 // villager: no name, never a commenter.
 import * as THREE from 'three';
+import { reach } from './masterpiece.js';
 import { JOBS } from '../../../sim/tiers.js';
 import { CASTLE } from '../../../sim/world.js';
 import { boxGeo, cylGeo } from '../kit.js';
@@ -130,7 +131,7 @@ export function buildPardon(args) {
         else {
           legPose(I, 0, -1.9 * kneel, 1.9 * kneel); legPose(I, 1, 1.05 * kneel, 0.52 * kneel);
           I.body.rotation.x = 0.4 * kneel + (torn ? -0.4 : 0); I.body.rotation.z = u < READ ? 0.035 * Math.sin(t * 31) : 0; // he flinches back at the tear
-          I.body.rotation.y = 0.55 * gulp; I.r.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? -0.2 : -0.5 - 0.05 * Math.sin(t * 26)); I.l.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? 0.2 : 0.5 + 0.05 * Math.sin(t * 26)); // the hands wrung, the eyes to one side and the other; then hands up: caught!
+          I.body.rotation.y = 0.55 * gulp; I.r.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? -0.2 : -0.5 - 0.05 * Math.sin(t * 26)); I.l.g.rotation.set(torn ? -2.6 : -1.15, 0, torn ? 0.2 : 0.5 + 0.05 * Math.sin(t * 26)); if (!torn) { const w = 0.03 * Math.sin(t * 17); I.root.updateWorldMatrix(true, true); reach(I, 'r', new THREE.Vector3(0.05, 0.98 + w, 0.44)); reach(I, 'l', new THREE.Vector3(-0.05, 0.98 - w, 0.44)); } else for (const k of ['r', 'l']) I[k].elbow?.rotation.set(0, 0, 0); // the hands wrung, the eyes to one side and the other; then hands up: caught!
         }
         I.root.visible = true;
         iTag.sub = torn ? 'He lied to the King!' : 'He told the King...';

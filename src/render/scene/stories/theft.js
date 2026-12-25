@@ -39,7 +39,7 @@ export function buildTheft(args) {
   // the thief: only a black sleeve and glove ever in the frame, out of the dark at the left of the cushion
   const T = person(M, '#0c0b10');
   if (T.hat) T.hat.visible = false;
-  const cloth = new THREE.MeshStandardMaterial({ color: '#39456e', roughness: 1, side: THREE.DoubleSide }), cloak = new THREE.MeshStandardMaterial({ color: '#262c47', roughness: 1 }), skin = new THREE.MeshStandardMaterial({ color: '#d2a184', roughness: 0.8 }), stripe = new THREE.MeshStandardMaterial({ color: '#14131a', roughness: 0.9 }), white = new THREE.MeshBasicMaterial({ color: '#f6f1e2' }), pupil = new THREE.MeshBasicMaterial({ color: '#0b0c12' });
+  const cloth = new THREE.MeshStandardMaterial({ color: '#39456e', roughness: 1, side: THREE.DoubleSide }), cloak = new THREE.MeshStandardMaterial({ color: '#262c47', roughness: 1 }), skin = new THREE.MeshStandardMaterial({ color: '#6f4d3a', roughness: 1 }), stripe = new THREE.MeshStandardMaterial({ color: '#14131a', roughness: 0.9 }), white = new THREE.MeshBasicMaterial({ color: '#f6f1e2' }), pupil = new THREE.MeshBasicMaterial({ color: '#0b0c12' });
   T.root.traverse((m) => { if (m.isMesh) m.material = cloak; });
   // a pointed hood with a rolled rim, a face in its shadow, a black band with the eyes on it
   const mask = new THREE.Group(); mask.position.set(0, 1.14, 0); T.body.add(mask);
@@ -79,6 +79,7 @@ export function buildTheft(args) {
   const clay = new THREE.MeshStandardMaterial({ color: '#a9bcc2', roughness: 0.45, side: THREE.DoubleSide }), jug = new THREE.Group(); jug.add(new THREE.Mesh(new THREE.LatheGeometry([[0.23, -0.16], [0.25, -0.14], [0.21, -0.06], [0.24, 0.04], [0.33, 0.2], [0.35, 0.34], [0.3, 0.5], [0.2, 0.6], [0, 0.62]].map(([x, y]) => new THREE.Vector2(x, y)), 28), clay));
   for (const x of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 16), clay); h.position.set(x * 0.3, 0.06, 0); jug.add(h); } const band = new THREE.Mesh(new THREE.TorusGeometry(0.338, 0.016, 6, 28).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2c4c86', roughness: 0.6 })); band.position.y = 0.24; jug.add(band);
   jug.scale.setScalar(0.88); jug.traverse((m) => { m.castShadow = true; }); G2.P.body.add(jug); if (G2.P.hat) G2.P.hat.visible = false;
+  const helm2 = G2.P.body.children.find((o) => o.isMesh && o.material === M.iron && o.geometry.type === 'SphereGeometry') || G2.P.body.children.find((o) => o.isMesh && o.material === M.iron); // (his helmet: it came through the jug)
   // what comes out of the chest: a boot, a pan, a cabbage, a shirt
   const mat = (c, metalness = 0, roughness = 0.9) => new THREE.MeshStandardMaterial({ color: c, metalness, roughness, side: THREE.DoubleSide }), thing = (...parts) => { const g = new THREE.Group(); for (const [geo, m] of parts) { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); } group.add(g); return g; }, boot = mat('#6b4427'), iron = mat('#55585e', 0.6, 0.45), leaf = mat('#7fae4c'), shirt = mat('#e8dcc0');
   const junk = [
@@ -179,7 +180,7 @@ export function buildTheft(args) {
       });
       // G2: looks into the jug... and it is over his head; he staggers, then sits and pulls, and it never comes off
       const sit = u >= CHEST, w2 = span(u, GONE, CHEST), stuck = ease(span(w2, 0.34, 0.5)), tug = sit || w2 > 0.6 ? Math.max(0, Math.sin(t * 9)) : 0, P2 = G2.P, peer = 1 - stuck;
-      jug.position.set(0, 1.1 + 0.035 * tug + 0.2 * peer, 0.5 * peer); jug.rotation.set(0.95 * peer, /* (tilted, not end on: from the bottom it was a grey ball) */ 0, 0.07 * Math.sin(t * 9) * stuck); if (P2.hat) P2.hat.visible = !sit && stuck < 0.2;
+      jug.position.set(0, 1.1 + 0.035 * tug + 0.2 * peer, 0.5 * peer); jug.rotation.set(0.95 * peer, /* (tilted, not end on: from the bottom it was a grey ball) */ 0, 0.07 * Math.sin(t * 9) * stuck); if (P2.hat) P2.hat.visible = !sit && stuck < 0.2; if (helm2) helm2.visible = !sit && stuck < 0.2;
       if (!sit) { const wob = span(w2, 0.55, 0.65); P2.root.position.set(-0.7 + 0.35 * stuck + 0.12 * wob * Math.sin(t * 7), 0, -3.6 + 0.1 * wob * Math.sin(t * 5)); P2.root.rotation.y = 1.25 - 0.55 * stuck + 0.3 * wob * Math.sin(t * 5); stride(P2, t * 9, 0.4 * wob); P2.body.rotation.x = 0.22 * peer - 0.12 * tug + 0.2 * Math.sin(Math.PI * stuck); P2.body.rotation.z = 0.12 * wob * Math.sin(t * 5); }
       else { P2.root.position.set(-0.85, -0.52, -4.5); P2.root.rotation.y = 0.45; stride(P2, 0, 0); legPose(P2, 0, -1.45 + 0.12 * tug, 0.1); legPose(P2, 1, -1.45 - 0.12 * tug, 0.1); P2.body.rotation.x = shrug ? 0.12 : -0.05 - 0.12 * tug; P2.body.rotation.z = 0; }
       for (const [k, sx] of [['r', 1], ['l', -1]]) { if (shrug) reach(P2, k, V(sx * 0.55, 0.85, 0.35)); else reach(P2, k, V(sx * 0.36, 1.72 - 0.12 * peer + 0.03 * tug, 0.05 + 0.42 * peer)); }

@@ -85,8 +85,8 @@ export function buildMerchants({ story, w, M, seed, yFn }) {
   function nap(t, u, T) {
     const { W, tag } = sleeper, wg = wagons[nW - 1].g, awake = ease(span(u, JOLT, JOLT + 0.04)), hop = Math.exp(-((((u - JOLT) * T - 0.08) / 0.09) ** 2)), fly = span(u, JUMP, LAND), s = (u - LAND) * T, run = Math.max(0, (u - RUN) * T), stand = ease(span(u, RUN - 0.04, RUN)), horror = span(u, JOLT + 0.06, JOLT + 0.1);
     wg.position.y += 0.13 * hop; wg.rotation.z = 0.05 * hop; wg.updateMatrixWorld(true); const ry = wg.rotation.y + Math.PI;
-    p.set(0.38, 0.72 + 0.35 * hop, -1.72); wg.localToWorld(p);
-    if (fly <= 0) { W.root.position.copy(p); W.root.rotation.y = ry + 0.5 * awake * Math.sin(t * 7) * (1 - horror); for (const j of [0, 1]) legPose(W, j, -1.45, 1.2 + 0.15 * Math.sin(t * 3 + j)); W.body.rotation.set(lerp(-0.22 + 0.05 * Math.sin(t * 2.2), 0.1, awake), 0, lerp(-0.34, 0, awake)); if (horror > 0) { reach(W, 'r', V(0.2, 1.82, 0.16)); reach(W, 'l', V(-0.2, 1.82, 0.16)); } else { reach(W, 'r', V(0.14, 1.0, 0.32)); reach(W, 'l', V(-0.14, 0.95, 0.34)); } nap.from = null; }
+    p.set(0.1, 0.8 + 0.35 * hop, -1.9); wg.localToWorld(p);
+    if (fly <= 0) { W.root.position.copy(p); W.root.rotation.y = ry + 0.5 * awake * Math.sin(t * 7) * (1 - horror); for (const j of [0, 1]) legPose(W, j, -1.45, 1.2 + 0.15 * Math.sin(t * 3 + j)); W.body.rotation.set(lerp(0.16 + 0.1 * Math.sin(t * 2.2), 0.1, awake), 0, lerp(-0.13 + 0.05 * Math.sin(t * 1.7), 0, awake)); if (horror > 0) { reach(W, 'r', V(0.2, 1.82, 0.16)); reach(W, 'l', V(-0.2, 1.82, 0.16)); } else { reach(W, 'r', V(0.14, 1.0, 0.32)); reach(W, 'l', V(-0.14, 0.95, 0.34)); } nap.from = null; }
     else {
       // (where he leaves the wagon, whatever the frame asked for)
       const sj = headS(T0 + JUMP * T, T0) + back * (9.6 + (nW - 1) * 8.5), roll = span(u, LAND - 0.02, RUN - 0.04); place(null, sj + back * (0.2 + 0.7 * fly + 0.7 * ease(roll) + 1.75 * Math.min(run, 1.5)), -0.38 + 0.3 * Math.min(1, run)); W.root.position.copy(P); W.root.position.y += (1 - fly) * 0.72 + 0.75 * Math.sin(Math.PI * fly) * 0.9 - 0.42 * (fly >= 1 ? 1 - stand : fly); W.root.rotation.y = ry;

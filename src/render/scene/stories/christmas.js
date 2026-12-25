@@ -13,7 +13,7 @@ import { softCloud } from './soft.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a)), TAU = Math.PI * 2;
 const hands = (P, r, l) => { P.root.updateWorldMatrix(true, true); if (r) reach(P, 'r', r); if (l) reach(P, 'l', l); };
-const LOG = 0.3, LEAP = 0.36; // the log is thrown; the fire leaps up
+const LOG = 0.2, LEAP = 0.26; // the log is thrown; the fire leaps up
 
 const CROWD = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#a0522d', '#56606e', '#b5476b'];
 

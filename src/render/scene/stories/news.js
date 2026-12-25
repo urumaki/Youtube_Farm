@@ -16,9 +16,9 @@ import { softCloud } from './soft.js';
 // for each place, in the lot's frame (+z its front): where the villager stands (y: 'ground' or metres over the lot's base),
 // the camera's start and end, where it looks
 const SPOTS = {
-  observatory: { at: [1.5, 'ground', 3.6], from: [6.4, 2.6, 15], to: [4.6, 2.3, 13.2], look: [1.3, 2.0, 6.4], play: tubPlay, floor: true },
+  observatory: { at: [1.5, 'ground', 3.6], from: [4.9, 2.3, 13.0], to: [3.7, 2.0, 11.8], look: [1.35, 1.55, 6.9], play: tubPlay, floor: true },
   mine: { at: [1.75, 0.05, 6.3], from: [4.9, 2.7, 14], to: [3.6, 2.3, 11.6], look: [0.5, 1.35, 4.2], play: cartPlay }, // close: the Mine is small
-  harbor: { at: [0.7, 0.73, 15], from: [-4.4, 2.7, 10.4], to: [-3.3, 2.5, 11.4], look: [1.0, 1.75, 15], play: netPlay }, // over the water beside the pier
+  harbor: { at: [0.7, 0.73, 15], from: [-3.6, 2.4, 11.1], to: [-2.5, 2.2, 12.1], look: [0.95, 1.55, 15], play: netPlay }, // over the water beside the pier
   dock: { at: [0, 0.75, 4], from: [8, 3.6, 17], to: [5, 2.9, 11.5], look: [0, 1.6, 3.5] },
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = THREE.MathUtils.lerp, span = (x, a, b) => clamp01((x - a) / (b - a)), TAU = Math.PI * 2;
@@ -77,6 +77,7 @@ function tubPlay({ g, P, at }) {
   const tub = new THREE.Group(); tub.position.copy(T); g.add(tub); mesh(tub, cylGeo(0.72, 0.62, 0.62, 26, 1, true), new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: 0.85, side: THREE.DoubleSide }), 0, 0.31, 0); for (const y of [0.14, 0.5]) mesh(tub, new THREE.TorusGeometry(0.66 + 0.09 * y, 0.025, 8, 36).rotateX(Math.PI / 2), paint('#3c4046'), 0, y, 0); const water = mesh(tub, cylGeo(0.68, 0.68, 0.02, 30), paint('#5aa3cc', { roughness: 0.15 }), 0, 0.52, 0);
   const quad = new THREE.Group(); g.add(quad); mesh(quad, new THREE.CylinderGeometry(0.34, 0.34, 0.03, 24, 1, false, 0, Math.PI / 2).rotateX(Math.PI / 2), brass); mesh(quad, boxGeo(0.4, 0.03, 0.05), wood, 0.17, 0.01, 0);
   const drop = burst(g, 40, new THREE.SphereGeometry(0.05, 8, 6), paint('#bfe4f7', { roughness: 0.1 }), (i, r) => [T.clone().add(V((r(0) - 0.5) * 0.9, 0.6, (r(1) - 0.5) * 0.9)), V((r(2) - 0.5) * 3.4, 2 + 2.6 * r(3), (r(4) - 0.5) * 3.4)], -0.02);
+  const sun = new THREE.PointLight('#ffe8c4', 22, 12, 1.3); sun.position.set(at.x + 2.4, 3.6, at.z + 5.2); g.add(sun); // (in the tower's shadow he was a dark spot)
   return { hits: [[FALL, 'splash']], play(s, t, sec) {
     const back = clamp01(s / FALL), z = lerp(at.z + 0.6, T.z - 0.62, back), f = ease(span(s, FALL - 0.05, FALL + 0.02)), after = (s - FALL) * sec;
     P.root.position.set(at.x, at.y - 0.12 * f, lerp(z, T.z + 0.02, f)); P.root.rotation.y = lerp(Math.PI, Math.PI + 0.0, f); P.body.rotation.set(-0.12 - 0.3 * f, 0, 0);

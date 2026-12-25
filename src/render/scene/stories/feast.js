@@ -112,7 +112,7 @@ export function buildFeast({ story, M, buildings, seed }) {
         const away = span(u, DOWN + 0.02, DOWN + 0.3), x = bx + (i ? -0.85 : 0.85) - 0.35 * set - 1.2 * away, z = lerp(-1.62, -1.42, set) - 0.7 * away; P.root.position.set(C.x + x, i === 0 ? -0.16 * trip : 0, C.z + z); P.root.rotation.y = Math.PI / 2 - (set > 0 ? 1.4 * set * (i ? -0.6 : 1) : 0); P.body.rotation.set(i === 0 ? 0.5 * trip : -0.12 * trip, 0, 0); stride(P, t * 13 + i * 2, run < 1 && !trip ? 0.62 : 0, { arms: false }); P.root.visible = u < DOWN + 0.05 || u > TOAST;
         if (set < 1) hands(P, V(0.22, by + 0.02 - P.root.position.y, 0.3 * (i ? 1 : -1)), V(-0.22, by + 0.02 - P.root.position.y, 0.3 * (i ? 1 : -1))); else hands(P, V(0.35, 1.9, 0.1), V(-0.35, 1.9, 0.1));
       });
-      for (let i = 0; i < 26; i++) { const w = (t * 0.7 + i * 0.381) % 1; steam.put(i, v.copy(board.position).add(V(0.35 * Math.sin(i * 2.4), 0.55 + 0.75 * w, 0.18 * Math.cos(i * 2.4))), 0.09 + 0.15 * w, 0.5 * (1 - w) * (trip ? 0 : 1)); } steam.end();
+      for (let i = 0; i < 26; i++) { const w = (t * 0.7 + i * 0.381) % 1; steam.put(i, v.copy(board.position).add(V(0.35 * Math.sin(i * 2.4), 0.55 + 0.75 * w, 0.18 * Math.cos(i * 2.4))), 0.07 + 0.1 * w, 0.26 * (1 - w) * (trip ? 0 : 1)); } steam.end();
       glow.position.set(C.x + (u > TOAST ? 0 : bx - 0.6), 2.7, C.z - 1.2); glow.intensity = 12;
       // the guests: eat; hands up at the fall; lean in and hold still; then the tankards, ale over the rim
       guests.forEach(({ P, ph }, i) => {
