@@ -221,7 +221,7 @@ test('levels: the purchase shot, after the signs, its scene, the banner, the nar
   assert.equal(levelVariant('fisherman', 6), 'boat');
   assert.equal(levelVariant('fisherman', 5), 'rod');
   assert.equal(levelVariant('guard', 3, (v) => v === 'dummy'), 'dummy');
-  assert.equal(levelVariant('tailor', 3), null);
+  assert.equal(levelVariant('tailor', 3), null); // (its first scene: timeline.js shows it, tests/split.test.js)
   assert.equal(levelVariant('bishop', 3), 'shrine');
   assert.equal(levelVariant('hunter', 3), 'stag');
   assert.equal(levelVariant('carpenter', 3), 'bench');

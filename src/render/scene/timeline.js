@@ -211,8 +211,9 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   for (const lv of diff.levels || []) {
     const n = named.find((x) => x.id === lv.id), piece = pieceName(lv.job, lv.level);
     if (!n || !piece) continue;
+    // (null: the trade's first scene. Owner 2026-12-26: it was taken for "no scene", so the levels of twenty-three trades, the adviser of
+    // day 72 first, were told by the narrator and never shown)
     const variant = levelVariant(lv.job, lv.level, (x) => sceneReady(state, x, lv.job));
-    if (!variant) continue;
     levelIds.add(n.id);
     const castleShot = AWAY_VARIANTS.has(variant), indoor = indoorScene(lv.job, variant);
     targets.splice(levelAt++, 0, {

@@ -11,14 +11,14 @@ export const MORE = {
   goal: [(n, g) => `${n} villagers more, and ${g}.`, (n, g) => `${n} to go, then ${g}.`],
   // owner 2026-12-24: what goes on in the tavern and in the church changes every time (sim/scenes.js indoorAct)
   act: {
-    wrestle: ['Arm wrestling at the tavern! Who is stronger?', 'Two arms, one barrel, and a crowd that shouts!', 'He almost lost... almost!'],
-    keg: ['A new keg at the tavern. Careful with the tap!', 'Three blows of the mallet, and everyone gets wet!', 'Quick, bring anything that holds ale!'],
-    dance: ['Tonight, the whole tavern dances!', 'Hand in hand, round and round, until someone falls!', 'The bard plays faster, and faster!'],
-    tale: ['The fish was this big. No, this big!', 'Every time they tell it, the fish grows.', 'And then a friend brings the real fish.'],
-    snore: ['Someone snores in the front pew. Not for long!', 'The priest has a cure for sleepy villagers.', 'Shh... the priest is coming, with the big book.'],
-    candles: ['One candle lights the whole church.', 'From hand to hand, the light reaches everyone.', 'Please, nobody sneeze!'],
-    dove: ['A dove flies into the church, and picks a hat!', 'Nobody move. The dove likes it there.', 'Two villagers, one dove, no luck.'],
-    choir: ['The choir stops. Well, almost all of it.', 'Four voices, and one that never stops!', 'Everyone is quiet. Except one.'],
+    wrestle: ['Arm wrestling at the tavern! Who is stronger?', 'Two arms, one barrel, and a crowd that shouts!'],
+    keg: ['A new keg at the tavern. Careful with the tap!', 'Three blows of the mallet, and everyone gets wet!'],
+    dance: ['Tonight, the whole tavern dances!', 'Arm in arm, faster and faster!'],
+    tale: ['The fish was this big. No, this big!', 'Every time they tell it, the fish grows.'],
+    snore: ['Someone snores in the front pew. Not for long!', 'The priest has a cure for sleepy villagers.'],
+    candles: ['One candle lights the whole church.', 'From hand to hand, the light reaches everyone.'],
+    dove: ['A dove flies into the church, and picks a hat!', 'A dove in the church. Hold on to your hats!'],
+    choir: ['Four voices, and one that never stops!', 'The choir sings. All four of them.'],
   },
   tavern: ['Over at the tavern, every stool is taken!', 'The tavern roars with songs tonight!'],
   church: {
@@ -34,16 +34,30 @@ export const MORE = {
   },
 };
 
-// the caravan's shot on a day the number of newcomers is not said
+// owner 2026-12-26 ("la voce non descrive la scena e rimane bloccata ad altre scene"): how the act ends, said when it happens: [the
+// moment in the shot (0 to 1), its lines]. The moments are those of indooracts.js (SLAM, SLIP, CUT...)
+export const ACT_END = {
+  wrestle: [0.6, ['Almost lost... almost!', 'Bang! Down goes the loser!']],
+  keg: [0.62, ['Plugged! Well, almost.', 'Hold it... hold it... oh no!']],
+  dance: [0.6, ['One slips, and down they all go!', 'And there goes the whole row!']],
+  tale: [0.68, ['And then a friend brings the real fish.', 'And here is the real one!']],
+  snore: [0.6, ['Good morning! Back to the sermon.', 'Awake now? Good.']],
+  candles: [0.66, ['Bless you! Light them again.', 'One sneeze, and out they go!']],
+  dove: [0.76, ['Two villagers, one dove, no luck.', 'Missed! The dove wins.']],
+  choir: [0.44, ['Everyone is quiet. Except one.', 'The choir stops. Well, almost all of it.']],
+};
+
+// the caravan's shot on a day the number of newcomers is not said (only what the shot shows: an ox, a wagon, its load, people on foot;
+// day 72 spoke of a dog that is not there)
 export const CARAVAN_QUIET = [
-  'Carts creak through the gate, loaded with whole lives.',
-  'New faces roll in, with bundles, baskets and a goat.',
-  'The gate swings open for another caravan of newcomers.',
-  'Wagons, mules and hopeful faces arrive at the gate.',
-  'A dog trots behind the newcomers’ cart, tail wagging.',
+  'An ox, a wagon, and a whole life packed in it.',
+  'Rolls of cloth, sacks and a chest: a new life in town.',
+  'There are new boots on the road today. Say hello!',
+  'Fresh from the road, and already home. Welcome!',
+  'The ox is tired, but the long road is over.',
   'Here they come, everything they own piled on a cart.',
   'Dusty boots and big dreams roll into town today.',
-  'The road brings us more neighbours, and their chickens.',
+  'The road brings us new neighbours today. Make room!',
 ]
 
 // over a caravan of a few newcomers that passes in 2 s in the middle of the video (owner 2026-12-22, timeline.js `arrange`)
@@ -84,7 +98,7 @@ export const WORK = {
   'baker:knead': ['The baker kneads tomorrow’s bread.', 'Flour everywhere, as always.'],
   guard: ['A guard keeps watch.', 'The guard stands firm at the post.'],
   'guard:shoot': ['Practice with the bow. Straight in!', 'Draw, hold... and in the target!'], // (day 71: "A guard keeps watch" over an archer)
-  'guard:walls': ['A guard walks the walls.', 'Eyes on the road, spear in hand.'],
+  'guard:walls': ['Eyes on the road. And on that crow!', 'A crow wants a word with the guard.'], // (wallwatch.js: it lands on the helmet)
   'guard:sparring': ['Two guards cross swords in practice.', 'Practice makes a better guard.'],
   'guard:dummy': ['Whack! The straw dummy loses again.', 'Sword drill on the straw dummy.'],
   'guard:night': ['A torch, a spear, a long night.', 'The night watch begins.'],

@@ -6,7 +6,7 @@ import { TAVERN_ACTS, CHURCH_ACTS, indoorAct, planScenes } from '../src/sim/scen
 import { TAVERN, CHURCH } from '../src/render/scene/indooracts.js';
 import { buildTavernInterior } from '../src/render/scene/tavern.js';
 import { buildChurchInterior } from '../src/render/scene/church.js';
-import { MORE } from '../src/audio/lines.js';
+import { MORE, ACT_END } from '../src/audio/lines.js';
 import { fakeMaterials, fakeCanvases } from './helpers/scene.js';
 
 test('each visit another act: none comes back before all the others', () => {
@@ -27,7 +27,7 @@ test('each visit another act: none comes back before all the others', () => {
 test('every act has its scene and its lines', () => {
   for (const [acts, scenes, quiet] of [[TAVERN_ACTS, TAVERN, 'evening'], [CHURCH_ACTS, CHURCH, 'prayer']]) {
     assert.deepEqual(acts.filter((a) => a !== quiet).sort(), Object.keys(scenes).sort());
-    for (const a of Object.keys(scenes)) assert.ok(MORE.act[a]?.length >= 3, a);
+    for (const a of Object.keys(scenes)) { assert.ok(MORE.act[a]?.length >= 2, a); assert.ok(ACT_END[a][0] > 0.3 && ACT_END[a][0] < 0.8 && ACT_END[a][1].length >= 2, a); }
   }
 });
 

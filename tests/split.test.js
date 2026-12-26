@@ -174,3 +174,10 @@ test('nobody sits in church on the day they come with the caravan or are in the 
   assert.deepEqual(seats(12), [3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.deepEqual(seats(5), [0, 1, 2, 3, 4], 'too few others: the pews are not left empty');
 });
+
+test('a level bought is always shown, in the trade\'s first scene too (owner 2026-12-26: the adviser\'s was told and never seen)', () => {
+  for (const job of ['adviser', 'tailor', 'cobbler', 'guard']) {
+    const { targets } = day({ levels: [{ id: 0, name: 'V0', level: 1, job }] });
+    assert.ok(targets.some((t) => t.levelUp?.level === 1), job);
+  }
+});

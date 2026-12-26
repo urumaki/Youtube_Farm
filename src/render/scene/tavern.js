@@ -162,7 +162,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   // warm light sources, switched on only while the camera is inside (see update)
   const lights = [
     { l: new THREE.PointLight('#ff9a48', 0, 9, 1.6), p: [fx, F + 0.8, fz - 0.8], i: 11 },
-    { l: new THREE.PointLight('#ffc27a', 0, 11, 1.6), p: [CH.x, CH.y - 0.1, CH.z], i: 16 },
+    { l: new THREE.PointLight('#ffc27a', 0, 11, 1.6), p: [CH.x, CH.y - 0.1, CH.z], i: A ? 6 : 16 }, // (an act's crowd stands right under it: white faces, 2026-12-26)
     { l: new THREE.PointLight('#ffb866', 0, 8, 1.6), p: [BAR_X + 0.2, CEIL - 0.6, -0.2], i: 12 },
     ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X - 1.0, F + 2.5, -2.6], i: 13 }] : []) // the barkeeper's own shot: he and his hands in the light,
   ];

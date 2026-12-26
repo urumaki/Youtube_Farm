@@ -6,7 +6,7 @@ import { RIDDLE } from '../sim/riddles.js';
 import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
 import { NARRATION_FROM, routineRoles, turn } from './rotation.js';
-import { MORE, CARAVAN_QUIET, CARAVAN_SHORT, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
 import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
@@ -485,7 +485,12 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   if (amb && L.ambient[amb.id]) addT(L.ambient[amb.id], [], 'ambient', 4); // the other line as an alt (a shorter one fits)
   const tavernToday = diff.scenes ? diff.scenes.tavern : tavernScene(state);
   const act = v2 && MORE.act[diff.scenes?.act];
-  if (act) addR(act, [], tavernToday ? 'tavern' : 'church', 6, 7);
+  if (act) {
+    addR(act, [], tavernToday ? 'tavern' : 'church', 6, 7);
+    const [when, ends] = ACT_END[diff.scenes.act];
+    addR(ends, [], tavernToday ? 'tavern' : 'church', 5, 7);
+    S.at(-1).when = when; // said when it happens (sentenceCues)
+  }
   else if (tavernToday && !v2) add(pick(L.tavern), 'tavern', 6);
   else if (tavernToday) addR([...L.tavern, ...MORE.tavern], [], 'tavern', 6, 6);
   if (act) { /* (told above) */ } else if (diff.scenes?.church && !v2) add(pick(L.church[diff.scenes.church]), 'church', 6);
@@ -587,7 +592,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   }
   if (shots.length) closeGap(S, shots);
   const text = S.map((s) => s.text).join(' ');
-  return { sentences: S.map(({ text, role, job: about, building, free, at }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
+  return { sentences: S.map(({ text, role, job: about, building, free, levelJob, when, at }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(levelJob ? { levelJob } : {}), ...(when ? { when } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
 }
 
 /**
@@ -1191,7 +1196,9 @@ function fitShots(S, shots, r, must = MUST) {
     const over = c ? (c.end ?? Infinity) + (c.second && s.role === 'work' ? 0 : 0.6) : (next?.at ?? Infinity) + 0.3;
     if (start + spokenLength(s.text) > over && !must.has(s.role)) return;
     // a line about a villager or a building whose shot another line took would be heard over some other shot
-    if (!c && (s.job || s.building) && !must.has(s.role)) return;
+    if (!c && (s.job || s.building || SEEN.has(s.role)) && !must.has(s.role)) return;
+    // (nor the weather in a room)
+    if (s.role === 'weather' && indoorsAt(shots, start)) return;
     out.push(s);
     kept.push({ s, start, end: start + spokenLength(s.text), anchored: !!c });
     t = start + spokenLength(s.text) + GAP;
@@ -1199,14 +1206,14 @@ function fitShots(S, shots, r, must = MUST) {
   // owner 2026-11-13: a line with no shot of its own (the new houses, the weather, market day, the apprentices...) dropped
   // where it stood is said in the first silence it fits in, before a line that waits for its shot (day 2026-11-06: 3 s of
   // silence over a villager shot while "It is market day, and the square is buzzing" was dropped)
-  const spare = S.filter((s, i) => !out.includes(s) && !cues[i] && !s.job && !s.building).sort((a, b) => b.priority - a.priority);
+  const spare = S.filter((s, i) => !out.includes(s) && !cues[i] && !s.job && !s.building && !SEEN.has(s.role)).sort((a, b) => b.priority - a.priority);
   for (const s of spare) {
     const texts = [s.text, ...[...(s.alts || [])].sort((a, b) => spokenLength(a) - spokenLength(b))];
     place: for (const text of texts) {
       if (kept.some((k) => k.s.text === text)) continue;
       for (let k = 0; k < kept.length; k++) {
         const from = (k ? kept[k - 1].end : FIRST - GAP) + GAP, len = spokenLength(text);
-        if (!kept[k].anchored || from + len + GAP > kept[k].start) continue;
+        if (!kept[k].anchored || from + len + GAP > kept[k].start || (s.role === 'weather' && indoorsAt(shots, from))) continue;
         s.text = text;
         kept.splice(k, 0, { s, start: from, end: from + len, anchored: false });
         break place;
@@ -1215,6 +1222,11 @@ function fitShots(S, shots, r, must = MUST) {
   }
   S.splice(0, S.length, ...kept.map((k) => k.s));
 }
+
+// owner 2026-12-26 (day 72: "our guard spots a fox on the walls" and "Level 1: a ledger of counsel!" over 11 s of the tavern): what
+// is told as seen is said over its own shot, or not at all
+const SEEN = new Set(['level', 'event', 'progress', 'houses', 'rebuilt', 'raised', 'abandoned', 'ruined', 'ambient', 'tavern', 'church']);
+const indoorsAt = (shots, t) => { const c = shots.find((x) => t >= x.t0 && t < x.t1); return !!c && (c.kind === 'tavern' || c.kind === 'church'); };
 
 // Which shot each kind of sentence talks about (see makePlan in src/render/scene/timeline.js).
 // (the caravan's line waits for the caravan only when another shot opens the video: at 0 s it follows the opening line)
@@ -1226,6 +1238,8 @@ const SHOT_OF = {
   story: (c) => c.kind === 'event' && c.part !== 'a' && !/^sign_/.test(c.id), completed: (c) => c.kind === 'building', unlocked: (c) => c.kind === 'building',
   // a villager's shot, and the shot of a level bought (timeline.js, `level` on its cue) for the 'level' line only
   requests: (c) => c.kind === 'villager' && !c.level, person: (c) => c.kind === 'villager' && !c.level, work: (c) => c.kind === 'villager' && !c.level, pair: (c) => c.kind === 'villager' && !c.level, level: (c) => c.kind === 'villager' && !!c.level, tavern: (c) => c.kind === 'tavern', church: (c) => c.kind === 'church', comment: (c) => c.kind === 'tavern', ambient: (c) => c.kind === 'ambient',
+  event: (c) => c.kind === 'story', // (a quiet day's own shot of it, timeline.js)
+  progress: (c) => c.kind === 'building',
   houses: (c) => c.kind === 'house' && !c.raised, rebuilt: (c) => c.kind === 'house' && !c.raised, raised: (c) => c.kind === 'house' && c.raised, abandoned: (c) => c.kind === 'loss', ruined: (c) => c.kind === 'loss',
 };
 // owner 2026-12-04: the end of the video moved from 23.5 s to 25 s (timeline.js UPDATE_END). The whole-video events' scripts
@@ -1266,6 +1280,7 @@ function sentenceCues(sentences, cues = []) {
     // (the critic, 2026-12-24: "10 villagers packed their things and left" was heard over the bees) the count of those who left waits for the event's end
     if (s.role === 'delta' && /\bleft\b/.test(s.text)) { const e = cues.find(SHOT_OF.story); return e ? { at: e.t1 + 0.1 } : null; }
     const match = SHOT_OF[s.role];
+    if (s.when) { const c = cues.find(match); return c ? { at: c.t0 + s.when * (c.t1 - c.t0), end: c.t1, second: true } : null; } // (how an act ends: ACT_END)
     // a sentence naming a job waits for that villager's shot (and for no other; a visiting villager is in
     // the host's shot); otherwise the next shot of its kind
     // a sentence naming a building waits for that building's shot, or for none

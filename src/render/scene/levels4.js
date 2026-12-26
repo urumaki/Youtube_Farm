@@ -886,8 +886,8 @@ const COBBLER = [
 // ---- the adviser: a ledger and a quill behind the ear (his cap and chain he has), then a council in the open ----
 const ADVISER = [
   { name: 'a ledger of counsel', kind: 'W', wear(P, M) {
-    const g = tagged(group(P.body), 1); g.position.set(0.3, 0.3, 0.05);
-    mesh(boxGeo(0.06, 0.32, 0.24), mat(M, '#5a1f2b'), g);
+    const g = tagged(group(P.body), 1); g.position.set(0.165, 0.45, 0.22); g.rotation.set(-0.1, -0.93, 0); // on the belt, in front (2026-12-26: at the hip the desk hid it)
+    mesh(boxGeo(0.06, 0.32, 0.24), mat(M, '#8a2436'), g);
     mesh(boxGeo(0.065, 0.3, 0.02).translate(0, 0, 0.12), mat(M, KINGDOM_GOLD), g);
   } },
   { name: 'a quill behind the ear', kind: 'W', wear(P, M) {

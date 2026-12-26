@@ -285,6 +285,18 @@ test('every story event bed uses sounds that exist (the honey hunt once asked fo
   }
 });
 
+test('what is told as seen is said over its own shot, or not at all (owner 2026-12-26: a level and a fox on the walls, told over the tavern)', async () => {
+  const fs = await import('node:fs');
+  const { migrate } = await import('../src/sim/state.js');
+  const { state, diff } = JSON.parse(fs.readFileSync(new URL('../state/history/2026-12-26.json', import.meta.url)));
+  const level = { kind: 'villager', job: 'adviser', level: 1, t0: 4.5, t1: 8.1 };
+  const roles = (...more) => buildScript(migrate(state), diff, { shots: [{ kind: 'caravan', id: 'caravan', t0: 0, t1: 4.5 }, ...more,
+    { kind: 'villager', job: 'guard', t0: 8.1, t1: 12.1 }, { kind: 'tavern', id: 'tavern', t0: 12.1, t1: 21 }, { kind: 'villager', job: 'scholar', t0: 21, t1: 25 }] }).sentences.map((x) => x.role);
+  assert.ok(roles(level).includes('level'));
+  assert.ok(!roles().includes('level') && !roles().includes('event'), 'no shot, no line');
+  assert.equal(roles(level).filter((x) => x === 'tavern').length, 2, 'the act and how it ends');
+});
+
 test('a second line on the work ends with the shot (owner 2026-12-23: the smith\'s hiss was heard over the guards of day 69)', async () => {
   const fs = await import('node:fs');
   const { migrate } = await import('../src/sim/state.js');
