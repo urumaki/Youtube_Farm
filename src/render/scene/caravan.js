@@ -133,7 +133,7 @@ export function buildCaravan({ w, named, M, seed, yFn }) {
         place(figures[i], s, file * 1.05);
         figures[i].position.y += Math.abs(Math.sin(t * 7 + i)) * 0.05;
         figures[i].userData.legs.forEach((l, j) => { l.rotation.x = (j ? -1 : 1) * 0.5 * Math.cos(t * 7 + i); });
-        labels[i].pos.copy(figures[i].position).add(new THREE.Vector3(0, 2.25 + (i % 3) * 0.45, 0)); // three heights, so more tags fit
+        labels[i].pos.copy(figures[i].position).add(new THREE.Vector3(0, people.length > 1 ? 2.25 + (i % 3) * 0.45 : 1.95, 0)); // three heights, so more tags fit (one alone: near the head, not over the ox)
       });
       wagons.forEach((wg, k) => {
         const s = sHead + rows * ROW + 6.6 + k * 9.5; // the ox walks behind the last row

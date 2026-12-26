@@ -294,7 +294,7 @@ test('what is told as seen is said over its own shot, or not at all (owner 2026-
     { kind: 'villager', job: 'guard', t0: 8.1, t1: 12.1 }, { kind: 'tavern', id: 'tavern', t0: 12.1, t1: 21 }, { kind: 'villager', job: 'scholar', t0: 21, t1: 25 }] }).sentences.map((x) => x.role);
   assert.ok(roles(level).includes('level'));
   assert.ok(!roles().includes('level') && !roles().includes('event'), 'no shot, no line');
-  assert.equal(roles(level).filter((x) => x === 'tavern').length, 2, 'the act and how it ends');
+  assert.equal(roles(level).filter((x) => x === 'tavern').length, 3, 'the act, how it goes on and how it ends');
 });
 
 test('a second line on the work ends with the shot (owner 2026-12-23: the smith\'s hiss was heard over the guards of day 69)', async () => {

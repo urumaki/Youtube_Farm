@@ -10,6 +10,7 @@ export const MORE = {
   cta: ['Subscribe, and a house waits for you.', 'Subscribe to live in the kingdom.', 'Subscribe, and walk in tomorrow.'],
   goal: [(n, g) => `${n} villagers more, and ${g}.`, (n, g) => `${n} to go, then ${g}.`],
   // owner 2026-12-24: what goes on in the tavern and in the church changes every time (sim/scenes.js indoorAct)
+  // (in this order: how it begins, how it goes on; then ACT_END)
   act: {
     wrestle: ['Arm wrestling at the tavern! Who is stronger?', 'Two arms, one barrel, and a crowd that shouts!'],
     keg: ['A new keg at the tavern. Careful with the tap!', 'Three blows of the mallet, and everyone gets wet!'],
@@ -17,8 +18,8 @@ export const MORE = {
     tale: ['The fish was this big. No, this big!', 'Every time they tell it, the fish grows.'],
     snore: ['Someone snores in the front pew. Not for long!', 'The priest has a cure for sleepy villagers.'],
     candles: ['One candle lights the whole church.', 'From hand to hand, the light reaches everyone.'],
-    dove: ['A dove flies into the church, and picks a hat!', 'A dove in the church. Hold on to your hats!'],
-    choir: ['Four voices, and one that never stops!', 'The choir sings. All four of them.'],
+    dove: ['A dove in the church. Hold on to your hats!', 'It wants the priest’s hat, of course.'],
+    choir: ['The choir has practised all week.', 'Every voice in tune. So far!'],
   },
   tavern: ['Over at the tavern, every stool is taken!', 'The tavern roars with songs tonight!'],
   church: {
@@ -33,6 +34,9 @@ export const MORE = {
     snow: ['Snow falls on the walls.', 'The streets turn white.', 'Snowflakes drift over the towers.'],
   },
 };
+
+// the second line over a villager at work, where something happens halfway through the shot (wallwatch.js: a crow lands on the helmet)
+export const WORK_THEN = { 'guard:walls': ['And a crow picks the helmet!', 'Shoo! Not on the helmet!'] };
 
 // owner 2026-12-26 ("la voce non descrive la scena e rimane bloccata ad altre scene"): how the act ends, said when it happens: [the
 // moment in the shot (0 to 1), its lines]. The moments are those of indooracts.js (SLAM, SLIP, CUT...)
@@ -61,7 +65,7 @@ export const CARAVAN_QUIET = [
 ]
 
 // over a caravan of a few newcomers that passes in 2 s in the middle of the video (owner 2026-12-22, timeline.js `arrange`)
-export const CARAVAN_SHORT = ['New neighbours at the gate!', 'Fresh faces on the road!', 'Make room, newcomers!', 'New villagers, right here!', 'And these ones just moved in!', 'Another cart, more friends!'];
+export const CARAVAN_SHORT = ['Someone new in town!', 'Fresh from the road!', 'Make room, everyone!', 'A new home awaits!', 'Somebody just moved in!', 'Another cart, more friends!'];
 
 // over the shot of a villager who got the job they asked for today
 const a = (j) => `${/^[aeiou]/i.test(j) ? 'an' : 'a'} ${j}`; // ("an explorer")
@@ -98,7 +102,7 @@ export const WORK = {
   'baker:knead': ['The baker kneads tomorrow’s bread.', 'Flour everywhere, as always.'],
   guard: ['A guard keeps watch.', 'The guard stands firm at the post.'],
   'guard:shoot': ['Practice with the bow. Straight in!', 'Draw, hold... and in the target!'], // (day 71: "A guard keeps watch" over an archer)
-  'guard:walls': ['Eyes on the road. And on that crow!', 'A crow wants a word with the guard.'], // (wallwatch.js: it lands on the helmet)
+  'guard:walls': ['A guard walks the walls.', 'Up on the wall, spear in hand.'],
   'guard:sparring': ['Two guards cross swords in practice.', 'Practice makes a better guard.'],
   'guard:dummy': ['Whack! The straw dummy loses again.', 'Sword drill on the straw dummy.'],
   'guard:night': ['A torch, a spear, a long night.', 'The night watch begins.'],
@@ -145,7 +149,7 @@ export const WORK = {
   'bishop:shrine': ['The bishop prays at the shrine.', 'Candles at the bishop’s shrine.'],
   scholar: ['The scholar reads by the window.', 'Books, ink and big ideas.'],
   'scholar:desk': ['The scholar writes by candlelight.', 'Quill scratching all day.'],
-  'scholar:lecture': ['The scholar teaches a full hall.', 'A lesson at the university.'],
+  'scholar:lecture': ['The scholar talks, the class writes.', 'A lesson at the university.'],
   mayor: ['The mayor signs the papers.', 'Busy day at the town hall.'],
   weaver: ['The weaver weaves new cloth.', 'Thread by thread, cloth grows.'],
   physician: ['The physician mixes a remedy.', 'Herbs and remedies for all.'],

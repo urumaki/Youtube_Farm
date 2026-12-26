@@ -139,8 +139,8 @@ function calmProblems(state, diff) {
   }
   const n = (diff.named || []).length, arrive = n ? 'caravan' : 'castle', turn = state.day % 4 < 2; // two wordings in turn
   if (SKY[diff.weather]) out.push({ kind: 'sky', line: SKY[diff.weather], opening: arrive });
-  if (n === 1) out.push({ kind: 'caravan', line: turn ? 'A stranger at the gate!' : 'Who is this stranger?', opening: arrive });
-  else if (n) out.push({ kind: 'caravan', line: turn ? `${NUM[n] || n} strangers at the gate!` : `Who are these ${NUM[n]?.toLowerCase() || n} strangers?`, opening: arrive });
+  if (n === 1) out.push({ kind: 'caravan', line: turn ? 'A stranger in town!' : 'Who is this stranger?', opening: arrive });
+  else if (n) out.push({ kind: 'caravan', line: turn ? `${NUM[n] || n} strangers in town!` : `Who are these ${NUM[n]?.toLowerCase() || n} strangers?`, opening: arrive });
   const short = diff.next?.remaining;
   out.push({ kind: 'short', opening: arrive,
     line: short === 1 ? 'We are still one villager short!' : short > 0 && short < 1000 ? (turn ? `We are still ${short} villagers short!` : `The kingdom needs ${short} more people!`) : 'We are still far too few!' });

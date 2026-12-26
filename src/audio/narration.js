@@ -6,7 +6,7 @@ import { RIDDLE } from '../sim/riddles.js';
 import { VOTE, voteWinner } from '../sim/votes.js';
 import { featuredPeople, visitItem } from '../sim/featured.js';
 import { NARRATION_FROM, routineRoles, turn } from './rotation.js';
-import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, WISH, WORK, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, WISH, WORK, WORK_THEN, PAYOFF, HOOK_LINES, HOOK_LINE_FROM } from './lines.js';
 import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
@@ -401,7 +401,10 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   // villagers named by commenters today are welcomed by job; otherwise up to two newcomers (special jobs first)
   if ((diff.named || []).length && !v2) addT(L.caravan, [diff.named.length], 'caravan', 9);
   else if (diff.pace && smallCaravan(shots)) addR(CARAVAN_SHORT, [], 'caravan', 9, 4); // (2 s of it: the shortest lines)
-  else if ((diff.named || []).length) addR(say.has('newcomers') ? L.caravan : CARAVAN_QUIET, [diff.named.length], 'caravan', 9, 4);
+  else if ((diff.named || []).length) {
+    addR(say.has('newcomers') ? L.caravan : CARAVAN_QUIET, [diff.named.length], 'caravan', 9, 4);
+    if (diff.pace) S.at(-1).alts = [turn(CARAVAN_SHORT, diff.day, 4)]; // (after the problem and the day there may be a second left: day 72 told of the ox over the adviser)
+  }
   const granted = (diff.requests || []).filter((q) => q.granted), waiting = (diff.requests || []).filter((q) => !q.granted);
   // the villagers the video shows at work (src/sim/featured.js): the narrator only names jobs on screen
   // (hosts and the guests who visit them)
@@ -457,7 +460,8 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
     const pool = (v && WORK[`${f.job}:${v}`]) || WORK[f.job] || WORK[mergedJob(f.job)];
     if (pool) addR(pool, [], 'work', 6, f.id, f.job);
     // a second line over a long shot (fitShots drops it when the shot has no time left for it)
-    if (pool?.length > 1) addR(pool, [], 'work', 3, f.id + 1, f.job);
+    if (WORK_THEN[`${f.job}:${v}`]) addR(WORK_THEN[`${f.job}:${v}`], [], 'work', 3, f.id, f.job);
+    else if (pool?.length > 1) addR(pool, [], 'work', 3, f.id + 1, f.job);
   }
   if (!(diff.named || []).length) {
     const special = diff.added.filter((v) => !['farmer', 'peasant'].includes(v.job));
@@ -486,10 +490,10 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const tavernToday = diff.scenes ? diff.scenes.tavern : tavernScene(state);
   const act = v2 && MORE.act[diff.scenes?.act];
   if (act) {
-    addR(act, [], tavernToday ? 'tavern' : 'church', 6, 7);
-    const [when, ends] = ACT_END[diff.scenes.act];
-    addR(ends, [], tavernToday ? 'tavern' : 'church', 5, 7);
-    S.at(-1).when = when; // said when it happens (sentenceCues)
+    const [when, ends] = ACT_END[diff.scenes.act], role = tavernToday ? 'tavern' : 'church';
+    add(act[0], role, 6);
+    add(act[1], role, 3); S.at(-1).until = when; // when there is time for it before the end
+    addR(ends, [], role, 5, 7); S.at(-1).when = when; // said when it happens (sentenceCues)
   }
   else if (tavernToday && !v2) add(pick(L.tavern), 'tavern', 6);
   else if (tavernToday) addR([...L.tavern, ...MORE.tavern], [], 'tavern', 6, 6);
@@ -592,7 +596,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   }
   if (shots.length) closeGap(S, shots);
   const text = S.map((s) => s.text).join(' ');
-  return { sentences: S.map(({ text, role, job: about, building, free, levelJob, when, at }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(levelJob ? { levelJob } : {}), ...(when ? { when } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
+  return { sentences: S.map(({ text, role, job: about, building, free, levelJob, when, until, at }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(levelJob ? { levelJob } : {}), ...(when ? { when } : {}), ...(until ? { until } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
 }
 
 /**
@@ -1193,7 +1197,7 @@ function fitShots(S, shots, r, must = MUST) {
     // past its own shot, or (with no shot of its own) into the time of the next sentence that waits for a shot
     // (owner 2026-12-23: a second line on the work itself, the hiss or the hammer, must end with the shot: day 69's "A red-hot blade hits the water",
     // after "A blacksmith, as requested!", was heard over the guards on the wall)
-    const over = c ? (c.end ?? Infinity) + (c.second && s.role === 'work' ? 0 : 0.6) : (next?.at ?? Infinity) + 0.3;
+    const over = c ? (c.end ?? Infinity) + (s.until ? 0.2 : c.second && s.role === 'work' ? 0 : 0.6) : (next?.at ?? Infinity) + 0.3;
     if (start + spokenLength(s.text) > over && !must.has(s.role)) return;
     // a line about a villager or a building whose shot another line took would be heard over some other shot
     if (!c && (s.job || s.building || SEEN.has(s.role)) && !must.has(s.role)) return;
@@ -1280,7 +1284,8 @@ function sentenceCues(sentences, cues = []) {
     // (the critic, 2026-12-24: "10 villagers packed their things and left" was heard over the bees) the count of those who left waits for the event's end
     if (s.role === 'delta' && /\bleft\b/.test(s.text)) { const e = cues.find(SHOT_OF.story); return e ? { at: e.t1 + 0.1 } : null; }
     const match = SHOT_OF[s.role];
-    if (s.when) { const c = cues.find(match); return c ? { at: c.t0 + s.when * (c.t1 - c.t0), end: c.t1, second: true } : null; } // (how an act ends: ACT_END)
+    // (how an act goes on and how it ends: ACT_END)
+    if (s.when || s.until) { const c = cues.find(match), u = c && c.t0 + (s.when || s.until) * (c.t1 - c.t0); return !c ? null : s.when ? { at: u, end: c.t1, second: true } : { at: c.t0 + 0.26, end: u, second: true }; }
     // a sentence naming a job waits for that villager's shot (and for no other; a visiting villager is in
     // the host's shot); otherwise the next shot of its kind
     // a sentence naming a building waits for that building's shot, or for none

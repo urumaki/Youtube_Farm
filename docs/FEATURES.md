@@ -931,7 +931,7 @@ Add new owner decisions here.
 - The narrator tells only what is on screen (owner 2026-12-26: day 72 told "our guard spots a fox on the walls" and "Level 1: a ledger of
   counsel!" over 11 s of the tavern). A line on something seen (a level, the day's small event, a house, a building's progress: `SEEN` in
   `narration.js`) is said over its own shot or not at all, and the weather is never told in a room. The acts in the tavern and in the church
-  have two lines: one as they begin (`MORE.act`), one on how they end, at that very moment (`ACT_END` in `lines.js`). The caravan's lines
+  have three lines: how they begin and go on (`MORE.act`, in that order), and how they end, at that very moment (`ACT_END` in `lines.js`). The caravan's lines
   name only what the caravan has. A level bought is always shown, also in the trades with one scene only (until then twenty-three of them were
   told and never seen). Tests: `tests/audio.test.js`, `tests/split.test.js`, `tests/indooracts.test.js`.
 - A "how it works" episode on a day the owner asks for: write it in `state/howto.json` with that date (`{ "id", "date", "villager" }`), and the

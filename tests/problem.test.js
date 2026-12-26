@@ -41,7 +41,7 @@ test('a calm day: what is true today, seen in the shot that opens', () => {
   assert.deepEqual(calm().p, { line: 'The kingdom needs 140 more people!', opening: 'castle' });
   // two wordings in turn, the sky when it is bad, a ward is nobody's workplace
   assert.equal(calm({}, { day: 68 }).p.line, 'We are still 140 villagers short!');
-  assert.equal(calm({ named: [{}, {}] }, { day: 68 }).p.line, 'Two strangers at the gate!');
+  assert.equal(calm({ named: [{}, {}] }, { day: 68 }).p.line, 'Two strangers in town!');
   assert.equal(calm({ weather: 'fog', named: [{}] }).p.line, 'Nobody can see the road today!');
   assert.match(calm({ featured: [{ id: 7, job: 'apprentice' }] }, { names: { 7: { name: 'B', wants: 'bard' } } }).p.line, /140/);
   assert.equal(calm({ next: { remaining: 1 } }).p.line, 'We are still one villager short!');
