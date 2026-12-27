@@ -469,7 +469,7 @@ export const JOB_SCENES = {
   stablehand: { period: 1.1, raise: -1.25, down: -1.0, bend: 0.1, sound: 'none', tool: null, props: 'stable', push: true, left: -0.3 },
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
-  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.45, 0.12] },
+  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.45, 0.12], frame: [0, 0.95], radius: 6.7 },
   // owner 2026-11-13, by request: the messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
   // sweeps leaves and straw into a heap with a broom; the Diplomat signs a treaty across a table from a foreign envoy,
   // then stands and shakes his hand, the two kingdoms' banners behind them
@@ -657,7 +657,7 @@ Object.assign(JOB_SCENES, {
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
   'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, arc: [0.0, -0.35], frame: [0, 0.6], faceBy: -1.3 }),
-  'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 5.4 }),
+  'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 6.0, frame: [0, 0.75] }),
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 7.2, frame: [0, 1.15], turn: 1.1 }),
   'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
@@ -934,7 +934,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       add(boxGeo(0.34, 0.035, 0.05).translate(0.02, 0.77, 0.62), M.ember);
       // a small forge with glowing coals and a quench bucket
       add(boxGeo(1.1, 0.8, 0.9).translate(-1.45, 0.4, -0.7), M.stoneDark);
-      add(boxGeo(0.8, 0.08, 0.6).translate(-1.45, 0.82, -0.7), M.ember);
+      add(boxGeo(0.86, 0.06, 0.66).translate(-1.45, 0.81, -0.7), M.gear); for (let i = 0; i < 20; i++) add(new THREE.IcosahedronGeometry(0.075 + 0.02 * (i % 3), 0).translate(-1.77 + (i % 5) * 0.16, 0.86 + 0.03 * (i % 2), -0.93 + Math.floor(i / 5) * 0.16), i % 3 ? M.ember : M.gear); // (coals: a flat red slab)
       add(cylGeo(0.22, 0.18, 0.4, 10).translate(1.0, 0.2, 0.4), M.wood);
       return new THREE.Vector3(0.02, 0.8, 0.62);
     }
@@ -2252,13 +2252,6 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   const tool = cfg.tool ? toolGeo(cfg.tool, M) : null;
   if (tool) P.r.hand.add(tool);
   if (cfg.pouch) { const pouch = toolGeo('sack', M); pouch.scale.setScalar(0.5); P.l.hand.add(pouch); }
-  if (cfg.hood) {
-    // the executioner's black hood over the head and shoulders
-    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.62, 12).translate(0, 1.14, 0), M.people.clone());
-    hood.material.color.set('#151214');
-    hood.castShadow = true;
-    P.body.add(hood);
-  }
   // calibrate: find the arm angle where the tool's face reaches the work surface, then slide the
   // props so the anvil/log/soil sits exactly under it
   const tipObj = tool?.userData.tip;
@@ -2607,7 +2600,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       if (cfg.drink) {
         // most of the time the bottle rests on the lap; every few seconds a long swig, head back
         const u = cycleU, lift = u < 0.14 ? ease(u / 0.14) : u < 0.42 ? 1 : u < 0.55 ? 1 - ease((u - 0.42) / 0.13) : 0;
-        P.r.g.rotation.set(lerp(down, cfg.raise, lift), 0, lerp(-0.05, -0.4, lift));
+        P.r.g.rotation.set(lerp(down, cfg.raise, lift), 0, lerp(-0.05, -0.4, lift)); if (P.r.elbow) { P.r.g.rotation.z = lerp(-0.05, 0.6, lift); P.r.elbow.rotation.set(-1.5 * lift, 0, -1.2 * lift); } // (the elbow out to the side: a straight arm across hid his face)
         P.body.rotation.set(cfg.bend - 0.18 * lift + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7));
         P.l.g.rotation.set(cfg.left, 0, 0.12);
       }

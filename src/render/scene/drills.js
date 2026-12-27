@@ -158,7 +158,7 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
   const worn = wearHero(P, { job, ladder, level }, M); // trade levels (owner 2026-12-02)
   const add = (parent, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   // the dummy: a post in the ground with a cross bar for arms, a stuffed sack for a body, a bucket helmet
-  const DZ = 1.4, DX = 0.3;
+  const DZ = 1.22, DX = 0.3;
   const dummy = new THREE.Group();
   dummy.position.set(DX, 0, DZ);
   group.add(dummy);
@@ -207,9 +207,9 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
       const { k, u } = cycle(t);
       // a diagonal cut: wind up high on the right, cut across the dummy, follow through low on the left
       let x, z;
-      if (u < 0.55) { const q = ease(u / 0.55); x = lerp(-1.0, -2.8, q); z = lerp(0.25, -0.35, q); }
-      else if (u < 0.72) { const q = ((u - 0.55) / 0.17) ** 2; x = lerp(-2.8, -0.7, q); z = lerp(-0.35, 0.25, q); }
-      else { const q = ease((u - 0.72) / 0.28); x = lerp(-0.7, -1.0, q); z = 0.25; }
+      if (u < 0.55) { const q = ease(u / 0.55); x = lerp(-1.75, -2.8, q); z = lerp(0.05, -0.35, q); } // (the blade stops in the straw and is drawn back: it swept on down beside the post)
+      else if (u < 0.72) { const q = ((u - 0.55) / 0.17) ** 2; x = lerp(-2.8, -1.4, q); z = lerp(-0.35, 0.1, q); }
+      else { const q = ease(clamp01((u - 0.8) / 0.2)); x = lerp(-1.4, -1.75, q); z = lerp(0.1, 0.05, q); }
       P.r.g.rotation.set(x, 0, z);
       P.l.g.rotation.set(-0.45, 0, 0.25);
       P.body.rotation.x = 0.15 * Math.sin(Math.PI * clamp01((u - 0.5) / 0.4));

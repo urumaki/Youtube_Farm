@@ -178,7 +178,7 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
     if (p) labels.push({ pos: toWorld(s.x, 1.95, s.z), title: p.name, sub: JOBS[p.job]?.label || p.job });
   });
   // the clerics: a bishop (always in the cathedral) or else the priest blesses from behind the altar, another named
-  // cleric reads at the lectern; a bishop wears a mitre and holds a crozier
+  // cleric reads at the lectern; a bishop wears a mitre (his outfit, outfits.js) and holds a crozier
   const lead = clergy.find((c) => c.job === 'bishop') || (big ? { name: null, job: 'bishop' } : clergy[0] || { name: null, job: 'priest' });
   const second = clergy.find((c) => c !== lead);
   const spots = [
@@ -192,10 +192,6 @@ export function buildChurchInterior({ item, kind, M, seed, clergy = [], worshipp
     P.root.rotation.y = sp.yaw;
     robe(P);
     if (sp.p.job === 'bishop') {
-      const mitre = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.62, 4).scale(1, 1, 0.7).translate(0, 1.47, 0), M.clothIvory);
-      const band = new THREE.Mesh(cylGeo(0.215, 0.225, 0.07, 12), M.gold);
-      band.position.y = 1.2;
-      P.body.add(mitre, band);
       const crozier = new THREE.Group();
       crozier.add(new THREE.Mesh(cylGeo(0.025, 0.025, 1.9, 6).translate(0, 0.35, 0), M.gold));
       crozier.add(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 5, 12, Math.PI * 1.4).translate(0.13, 1.3, 0), M.gold));

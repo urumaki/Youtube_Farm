@@ -55,7 +55,18 @@ const HATS = {
   hood: (O, mat) => [[new THREE.SphereGeometry(0.2, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62).rotateX(-0.8).scale(1.02, 1.12, 1.08).translate(0, 1.05, -0.02), mat],
     [new THREE.ConeGeometry(0.07, 0.34, 8).rotateX(-1.9).translate(0, 1.18, -0.3), mat], [cylGeo(0.2, 0.33, 0.24, 14).translate(0, 0.8, 0), mat]],
   // the executioner's hood, down over the face
-  executioner: (O) => [[new THREE.ConeGeometry(0.31, 0.74, 12).translate(0, 1.16, 0), O.black]],
+  // (2026-12-28: it was a tall cone, a wizard's: round and close on the head, two holes for the eyes, a cape on the shoulders)
+  executioner: (O) => [[new THREE.SphereGeometry(0.2, 18, 12).scale(1.02, 1.12, 1.06).translate(0, 1.05, 0), O.black], [cylGeo(0.17, 0.33, 0.3, 14).translate(0, 0.8, 0), O.black],
+    ...[-1, 1].map((s) => [new THREE.SphereGeometry(0.036, 10, 8).scale(1.25, 0.8, 0.5).translate(s * 0.078, 1.09, 0.196), O.white])],
+  // a priest's shaven crown: a ring of hair round a bare top
+  tonsure: (O) => [[new THREE.SphereGeometry(0.184, 18, 10, 0, Math.PI * 2, Math.PI * 0.24, Math.PI * 0.3).rotateX(-0.42).scale(1, 1.1, 1.05).translate(0, 1.05, -0.015), O.brown]],
+  // a bishop's mitre: two flat peaks, one before and one behind, a gold band and a gold stripe up the front
+  mitre: (O, gold) => {
+    const s = new THREE.Shape(); s.moveTo(-0.2, 0); s.lineTo(-0.23, 0.2); s.quadraticCurveTo(-0.17, 0.36, 0, 0.5); s.quadraticCurveTo(0.17, 0.36, 0.23, 0.2); s.lineTo(0.2, 0); s.closePath();
+    const peak = () => new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false });
+    return [[peak().rotateX(-0.25).translate(0, 1.18, 0.14), O.linen], [peak().rotateX(0.25).translate(0, 1.18, -0.17), O.linen], [new THREE.CylinderGeometry(0.2, 0.2, 0.16, 16, 1, true).translate(0, 1.24, 0), O.linen],
+      [cylGeo(0.208, 0.208, 0.06, 16).translate(0, 1.18, 0), gold], [boxGeo(0.045, 0.4, 0.012).translate(0, 0.21, 0.036).rotateX(-0.25).translate(0, 1.18, 0.14), gold]];
+  },
   // the scholar's round cap (a pileus)
   pileus: (O, mat) => [[new THREE.SphereGeometry(0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1).translate(0, 1.15, 0), mat],
     [new THREE.ConeGeometry(0.03, 0.08, 6).translate(0, 1.32, 0), mat]],
@@ -168,9 +179,8 @@ const OUTFITS = {
   judge: (O, M) => [HATS.coif(O, O.white), chain(O, M.gold), M.clothRed],
   bailiff: (O, M) => [HATS.flatCap(O, O.black), tabard(M.clothBlue, false)],
   // owner 2026-10-25: clergy (a red stole; the bishop a mitre with a gold band)
-  priest: (O, M) => [null, [[boxGeo(0.16, 0.85, 0.04).translate(0, 0.42, 0.29), M.clothRed]]],
-  bishop: (O, M) => [[[new THREE.ConeGeometry(0.23, 0.62, 4).scale(1, 1, 0.7).translate(0, 1.47, 0), M.clothIvory],
-    [cylGeo(0.215, 0.225, 0.07, 12).translate(0, 1.2, 0), M.gold]], [[boxGeo(0.16, 0.85, 0.04).translate(0, 0.42, 0.29), M.clothRed]]],
+  priest: (O, M) => [HATS.tonsure(O), [[boxGeo(0.16, 0.85, 0.04).translate(0, 0.42, 0.29), M.clothRed]]],
+  bishop: (O, M) => [HATS.mitre(O, M.gold), [[boxGeo(0.16, 0.85, 0.04).translate(0, 0.42, 0.29), M.clothRed]]],
   // owner 2026-10-23: the jester's cap (two-coloured horns with bells)
   jester: (O, M) => [jesterCap(M)],
   // owner 2026-11-04: the prisoner bareheaded in a drab tunic, a rope for a belt

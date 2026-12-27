@@ -162,7 +162,10 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     b.add('stoneDark', boxGeo(10, 5, 8), 0, 2.5, 0);
     b.add('slate', gableGeo(10.8, 9, 3.4), 0, 5, 0);
     b.add('stone', boxGeo(1.8, 10, 1.8), 3.2, 5, -1.5);
-    b.add('ember', boxGeo(3.2, 2.6, 0.2), -1.5, 1.5, 4.05);
+    // the hearth: a dark mouth with a bed of coals and flames (a whole wall of red read as a red board)
+    b.add('iron', boxGeo(3.2, 2.6, 0.2), -1.5, 1.5, 4.0); b.add('stone', boxGeo(3.7, 0.3, 0.4), -1.5, 2.95, 4.1); for (const s of [-1, 1]) b.add('stone', boxGeo(0.3, 2.8, 0.4), -1.5 + s * 1.72, 1.4, 4.1);
+    for (let i = 0; i < 16; i++) b.add(i % 3 ? 'ember' : 'iron', new THREE.IcosahedronGeometry(0.2 + 0.05 * (i % 4), 0), -2.8 + (i % 8) * 0.37, 0.38 + 0.2 * (i > 7), 4.12 + 0.05 * (i % 2));
+    for (let i = 0; i < 6; i++) b.add('flame', new THREE.ConeGeometry(0.15, 0.55 + 0.2 * (i % 3), 6), -2.55 + i * 0.42, 0.95 + 0.1 * (i % 3), 4.14);
     door(b, 1.9, 4.02, 1.2, 2.3); // the smith's door beside the hearth
     windowsRow(b, -3, 2.5, 2.6, -4.06, 2);
     windowsRow(b, -2.2, 2.2, 2.6, 5.06, 2, 'window', Math.PI / 2);

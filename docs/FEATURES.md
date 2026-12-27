@@ -1527,7 +1527,7 @@ Add new owner decisions here.
   collar and blue tabard (knight), plumed steel cap and red tabard (cavalier), white toque and apron (baker, cook), knitted
   cap (woodcutter, fisherman, cooper, brewer), linen coif (peasant, innkeeper, miller, apprentice, stonemason, potter,
   butcher, barber, apothecary), beret with a feather (bard, tailor with a measuring tape, fletcher with a quiver, crier
-  with a blue tabard, falconer with a leather glove on the left arm), hood with a short cape (beggar, rat catcher, hunter
+  with a blue tabard, falconer with a leather glove on the left arm), a shaven crown (priest), a two-peaked mitre (bishop), a close black hood with eyes (executioner: a tall cone read as a wizard's hat), hood with a short cape (beggar, rat catcher, hunter
   with a quiver, shepherd), wide felt hat and a purse (merchant), a navy round cap over a white coif (astronomer: under a pointed hood, a wizard), flat cap (carpenter, cobbler, bellfounder,
   engineer, chimney sweep with the soot), round scholar's cap and a long robe (scholar, physician, teacher; the
   clockmaker with spectacles and no robe), chaperon and robe (tax collector; the adviser with a gold chain), the
