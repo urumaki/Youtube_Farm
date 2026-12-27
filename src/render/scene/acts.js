@@ -657,8 +657,8 @@ export const ACTS = {
     // the tunic on the stand, a pair of shears, a reel
     K.put(cylGeo(0.03, 0.03, 1.5, 8), M.woodDark, 0.25, 0.75, 1.75); K.put(cylGeo(0.2, 0.34, 0.85, 14), mat('#3b6a8f'), 0.25, 1.15, 1.75); K.put(boxGeo(0.86, 0.16, 0.16), mat('#3b6a8f'), 0.25, 1.48, 1.75); K.put(cylGeo(0.215, 0.225, 0.06, 14), mat('#e2bd55'), 0.25, 1.2, 1.75); K.put(cylGeo(0.09, 0.09, 0.05, 12), mat('#e2bd55'), 0.25, 1.6, 1.75);
     K.put(cylGeo(0.05, 0.05, 0.1, 10), M.clothIvory, 0.42, y0 + 0.05, 0.9);
-    const needle = new THREE.Group(); K.put(cylGeo(0.012, 0.003, 0.2, 6).translate(0, 0.1, 0), mat('#eef2f4', { metalness: 0.8, roughness: 0.2 }), 0, 0, 0, needle); K.worked(needle);
-    const thread = K.line(0.011, mat('#fbf7ea', { emissive: '#8a8470', emissiveIntensity: 0.5 }));
+    const needle = new THREE.Group(); K.put(cylGeo(0.01, 0.003, 0.13, 6).translate(0, 0.065, 0), mat('#eef2f4', { metalness: 0.8, roughness: 0.2 }), 0, 0, 0, needle); K.worked(needle);
+    const thread = K.line(0.006, mat('#f2c14a', { emissive: '#8a6a20', emissiveIntensity: 0.6 }));
     return { at: V(-0.1, y0 + 0.05, 0.7), update({ t, k, u }) {
       const n = ((k % 9) + 9) % 9, z = 0.58 + n * 0.045, pull = bump(u, 0.12, 0.92, 0.36), p = V(-0.16, y0 + 0.04, z);
       K.body(0.24 - 0.06 * pull); eyesUp(P, 0.32 - 0.25 * pull); seam.forEach((s, i) => { s.visible = i <= n; });
@@ -893,7 +893,7 @@ export const ACTS = {
     for (let i = 0; i < 46; i++) { const a = i * 2.4, h = K.rnd('bu', i), r = 0.44 * Math.sqrt(1 - h * h * 0.8), o = K.put(new THREE.IcosahedronGeometry(0.13 + 0.07 * K.rnd('br', i), 0), mat(['#4f7f3c', '#41702f', '#5f9148'][i % 3]), r * Math.cos(a) * 0.75, 0.1 + 0.55 * h, r * 1.25 * Math.sin(a), bush); o.rotation.set(i, i * 2, 0); }
     K.put(boxGeo(0.31, 0.075, 0.3), mat('#1c1a1e'), 0, 1.0, 0.03, B.body); const club = K.worked(K.grp(0, 0, 0, B.r.hand)); K.put(cylGeo(0.06, 0.03, 0.55, 10).translate(0, 0.22, 0), M.wood, 0, 0, 0, club); K.worked(B.root); K.worked(C.root); // (nobody from the kingdom: a stranger with a cloth over his eyes)
     const S = new THREE.Group(); K.put(cylGeo(0.022, 0.022, 0.2, 8), M.gear, 0, 0, 0, S); K.put(new THREE.SphereGeometry(0.035, 10, 8), M.gold, 0, -0.12, 0, S); K.put(boxGeo(0.26, 0.035, 0.04), M.gold, 0, 0.11, 0, S); K.put(boxGeo(0.09, 0.64, 0.018).translate(0, 0.44, 0), mat('#a9b6bf', { metalness: 0.6, roughness: 0.3 }), 0, 0, 0, S); K.worked(S);
-    return { at: V(0, 1.0, 0.6), focus: V(0, 1.05, 0.72), update({ t, s: s0 }) {
+    return { at: V(0, 1.0, 0.6), focus: V(0, 1.05, 0.62), update({ t, s: s0 }) {
       const s = s0 % 7, UPS = 0.75, SEE = 1.05; const duck = ramp(s, 2.05, 2.25), off = 1.5 * Math.max(0, s - 2.4) * 0.55; B.root.visible = s > UPS - 0.02 && s < 5; bush.visible = s < 5; /* (he sinks behind the bush, and the bush tiptoes away) */ const up = ramp(s, UPS, UPS + 0.22) * (1 - 0.68 * duck), see = ramp(s, SEE, SEE + 0.25) * (1 - ramp(s, 4.1, 4.5)), caught = ramp(s, SEE + 0.3, SEE + 0.5), jab = Math.max(0, Math.sin((s - SEE - 0.5) * 6.5)) * caught * see * (1 - duck), z = 0.2 + 0.26 * Math.min(s, SEE), go = s < SEE ? 1 : 0, ph = (z / strideLength(0.42)) * Math.PI * 2;
       // he starts, the cart stops behind him; the sword comes down level at the bandit's nose
       P.root.position.z = z; stride(P, go ? ph : 0.6, go ? 0.42 : 0.3, { arms: false }); K.body(0.02 + 0.14 * see, 0.12 * see); eyesUp(P, 0.05, 0.25 * Math.sin(s * 4) * (1 - ramp(s, UPS, SEE)));

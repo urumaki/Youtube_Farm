@@ -465,7 +465,7 @@ export const JOB_SCENES = {
   teacher: { period: 2.4, raise: -2.2, down: -0.6, bend: 0, sound: 'none', tool: null, props: 'school', smooth: true, left: -0.4, turn: 0.9 },
   philosopher: { period: 3.2, raise: -2.0, down: -0.5, bend: -0.05, sound: 'none', tool: null, props: 'ponder', smooth: true, left: -1.0 },
   barber: { period: 1.4, raise: -1.45, down: -1.2, bend: 0.2, sound: 'none', tool: null, props: 'barberchair', stir: true, left: -1.1 },
-  astronomer: { period: 3.0, raise: -2.6, down: -1.1, bend: -0.1, sound: 'none', tool: null, props: 'armillary', smooth: true, left: -0.9, arc: [0.5, 0.2] },
+  astronomer: { period: 3.0, raise: -1.55, down: -1.1, bend: 0.06, sound: 'none', tool: null, props: 'armillary', smooth: true, left: -0.9, arc: [0.5, 0.2] },
   stablehand: { period: 1.1, raise: -1.25, down: -1.0, bend: 0.1, sound: 'none', tool: null, props: 'stable', push: true, left: -0.3 },
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
@@ -631,7 +631,7 @@ Object.assign(JOB_SCENES, {
   'jester:kids': ACT('juggle', { period: 1.7, radius: 6.0, labelH: 3.1, arc: [0.35, 0.0], actOpts: { kids: true } }),
   'crier:proclaim': ACT('proclaim', { radius: 6.4, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
   'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
-  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.9, arc: [0.3, -0.05] }),
+  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 7.3, arc: [0.3, -0.05] }),
   'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 7.3, arc: [0.3, -0.05] }),
   'cook:stall': ACT('hotsoup', { radius: 5.0, arc: [0.5, 0.35, 0.55] }),
   // 2026-12-27, the second half of that day's round (acts2.js)
@@ -653,7 +653,7 @@ Object.assign(JOB_SCENES, {
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
   'fletcher:fletch': ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
   clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
-  philosopher: ACT('philosopher', { period: 5, radius: 6.0, frame: [0, 1.2], arc: [0.2, 0.0] }),
+  philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 1.36], arc: [0.3, 0.16] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
   'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, frame: [0, 0.6], faceBy: -1.3 }),
