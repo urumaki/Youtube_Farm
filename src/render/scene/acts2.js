@@ -6,13 +6,39 @@ import { rig, nod, stride } from './work.js';
 import { reach } from './stories/masterpiece.js';
 import { horseModel } from './horse.js';
 import { goat, hound } from './beasts.js';
+import { JOBS } from '../../sim/tiers.js';
 import { V, lerp, clamp01, ease, ramp, bump, mat, table, eyesUp } from './acts.js';
 
+const JESTER = JOBS.jester.color;
 const ball = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
 /** A point of the props' frame in the frame of a person `m` who stands at (x, z) turned by yaw. */
 const toMan = (m, v) => v.clone().sub(m.root.position).applyAxisAngle(V(0, 1, 0), -m.root.rotation.y);
 
 export const ACTS2 = {
+  // a jester lifts a skep for the honey, the bees throw it over his own head, and he runs round the bench blind, the bees after him;
+  // the beekeeper points and holds his sides (2026-12-27: the jester was hidden behind the keeper, the bees were dots)
+  swarm(K) {
+    const { M, P } = K, cane = [mat('#d9ab52'), mat('#c4933d')], amber = mat('#e8a51c'), black = mat('#2a2018'), wing = mat('#f4f6fa', { transparent: true, opacity: 0.7 }), BZ = 1.35, KZ = -0.55;
+    K.put(boxGeo(0.62, 0.1, 1.6), M.wood, 0.15, 0.42, BZ); for (const x of [-0.08, 0.38]) for (const z of [-0.68, 0.68]) K.put(boxGeo(0.08, 0.38, 0.08), M.woodDark, x, 0.19, BZ + z);
+    const skep = (z) => { const g = K.grp(0.15, 0.47, z); for (let i = 0; i < 8; i++) { const a = i / 7.4; K.put(new THREE.TorusGeometry(Math.max(0.03, 0.255 * Math.sqrt(1 - a ** 2.4)), 0.042, 7, 22).rotateX(Math.PI / 2), cane[i % 2], 0, 0.04 + i * 0.062, 0, g); } K.put(ball(0.235, 18, 12).scale(1, 1.75, 1), cane[1], 0, 0.05, 0, g).geometry = new THREE.SphereGeometry(0.245, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.75, 1); K.put(cylGeo(0.055, 0.055, 0.03, 12).rotateX(Math.PI / 2), black, 0, 0.1, -0.27, g); return g; };
+    skep(BZ - 0.55); skep(BZ + 0.55); const S = K.worked(skep(BZ));
+    const J = K.man(JESTER, 1.15, BZ, -Math.PI / 2), plum = mat('#7a3aa8'), hue = new THREE.Color(JESTER).getHex(); J.root.traverse((m) => { if (m.material?.color?.getHex() === hue) m.material = plum; }); K.worked(J.root); // (the beekeeper wears yellow too)
+    const bees = Array.from({ length: 36 }, (_, i) => { const g = K.grp(); K.put(ball(0.042, 8, 6).scale(1, 0.95, 1.45), amber, 0, 0, 0, g); K.put(new THREE.TorusGeometry(0.038, 0.012, 5, 10), black, 0, 0, 0.005, g); K.put(ball(0.024, 6, 5), black, 0, 0, 0.06, g); for (const s of [-1, 1]) K.put(ball(0.035, 6, 5).scale(1.3, 0.15, 0.7), wing, s * 0.045, 0.045, 0, g); g.traverse((m) => { m.castShadow = false; }); return K.worked(g); });
+    const LIFT = 0.55, POP = 0.72, ON = 1.0, way = (s) => { const q = Math.max(0, s - ON) * 2.05; return V(0.15 + 1.0 * Math.cos(q), 0, BZ - 0.95 * Math.sin(q)); }, crown = V(), c = V();
+    return { at: V(0, 1.0, 1.0), focus: V(0, 1.1, 1.15), update({ t, s: s0 }) {
+      const s = s0 % 3.8, at = way(s), run = s > ON, next = way(s + 0.05), jump = bump(s, POP, ON + 0.05, 0.12);
+      J.root.position.copy(at); J.root.position.y = 0.22 * jump; J.root.rotation.y = run ? Math.atan2(next.x - at.x, next.z - at.z) : -Math.PI / 2; J.body.rotation.set(run ? 0.16 : 0.34 * (1 - jump), 0, run ? 0.1 * Math.sin(t * 9) : 0); stride(J, run ? s * 15 : 0, run ? 0.75 : 0, { arms: false });
+      const lift = ramp(s, 0.08, LIFT) * (1 - ramp(s, POP, POP + 0.05)), sk = V(0.15, 0.47, BZ).lerp(V(0.3, 0.98, BZ), lift); J.body.updateWorldMatrix(true, false); crown.copy(K.props.worldToLocal(J.body.localToWorld(V(0, 0.8, 0))));
+      if (s < POP) { S.position.copy(sk); S.rotation.set(0, 0, 0.6 * lift); } else if (s < ON) { const f = (s - POP) / (ON - POP); S.position.copy(V(0.3, 0.98, BZ)).lerp(crown, f); S.position.y += 2.2 * f * (1 - f); S.rotation.set(0, 0, 0.6 - 0.6 * f); } else { S.position.copy(crown); S.rotation.set(0.1, 0, 0.12 * Math.sin(t * 17)); }
+      S.scale.setScalar(1.12); J.hat.visible = s < ON - 0.05; nod(J, run ? 0 : 0.2 * (1 - jump));
+      const fl = Math.sin(t * 21); if (s < POP) { reach(J, 'r', toMan(J, V(sk.x + 0.12, sk.y + 0.12, sk.z - 0.28))); reach(J, 'l', toMan(J, V(sk.x + 0.12, sk.y + 0.12, sk.z + 0.28))); } else { reach(J, 'r', V(0.56, 1.5 + 0.28 * fl, 0.34)); reach(J, 'l', V(-0.56, 1.5 - 0.28 * fl, 0.34)); }
+      // out of the skep in a stream, then a ring of them round his head and a tail behind
+      bees.forEach((g, i) => { const age = s - LIFT + 0.05 - i * 0.012, tail = i % 3 === 0 ? 0.16 + 0.01 * i : 0.04, h = way(Math.max(ON, s) - tail), k = ease(clamp01(age / 0.35)), r = 0.42 + 0.26 * K.rnd('b', i), a = t * (4.5 + (i % 5)) * (i % 2 ? 1 : -1) + i * 2.4, y = 0.32 * Math.sin(t * 3 + i * 1.9);
+        g.visible = age > 0 || i % 6 === 0; if (age <= 0) { g.position.set(0.15 + 0.4 * Math.cos(a), 0.8 + 0.12 * y, BZ + 0.6 * Math.sin(a)); } else g.position.copy(c.set(0.2, 0.75, BZ)).lerp(V(h.x + r * Math.cos(a), 1.72 + y, h.z + r * Math.sin(a)), k); g.rotation.y = -a + (i % 2 ? Math.PI : 0); });
+      // the keeper: startled, then he points after him and shakes with laughter
+      const lol = ramp(s, ON + 0.05, ON + 0.35), yaw = run ? Math.atan2(at.x, at.z - KZ) : 0, d = V(Math.sin(yaw), 0, Math.cos(yaw)); P.root.position.z = KZ; P.root.rotation.y = 0.75 * yaw; K.body(-0.04 + (0.16 + 0.12 * Math.abs(Math.sin(t * 12))) * lol, 0); eyesUp(P, -0.12 * lol); reach(P, 'r', V(0.26, 1.02, 0.34).lerp(V(0.2, 1.5, 0.66), lol)); reach(P, 'l', V(-0.26, 1.02, 0.34).lerp(V(-0.08, 1.0, 0.36), lol)); void d;
+    } };
+  },
   // the physician picks herbs, and behind his back a goat eats them out of the basket as fast as he fills it
   goatherbs(K) {
     const { M, P } = K, green = [mat('#5f9a3c'), mat('#78ad4a')], lilac = mat('#a58ae0'), white = mat('#f3efe2'), H = 0.44;
@@ -24,15 +50,16 @@ export const ACTS2 = {
     const B = K.worked(K.grp(-0.12, H + 0.03, -0.72)); K.put(cylGeo(0.23, 0.17, 0.22, 16), mat('#c99a5e'), 0, 0.11, 0, B); K.put(new THREE.TorusGeometry(0.23, 0.022, 7, 22).rotateX(Math.PI / 2), mat('#a87542'), 0, 0.22, 0, B);
     const heap = [0, 1, 2, 3].map((i) => { const g = plant(i); g.position.set(0.1 * Math.cos(i * 1.6), 0.16, 0.1 * Math.sin(i * 1.6)); g.rotation.set(0.5 * Math.sin(i * 1.6), i, -0.5 * Math.cos(i * 1.6)); B.add(g); return g; });
     const G = goat(); G.g.scale.setScalar(1.12); G.g.position.set(-0.12, 0, -1.68); K.props.add(G.g); K.worked(G.g);
+    for (const [x, z, c, h] of [[-0.78, 0.62, '#c0392b', 0.2], [-0.8, 0.82, '#2f7fb8', 0.16], [-0.76, 1.02, '#e0b030', 0.22]]) { K.put(cylGeo(0.055, 0.06, h, 12), mat(c, { roughness: 0.25 }), x, h / 2, z); K.put(cylGeo(0.022, 0.03, 0.08, 8), mat(c, { roughness: 0.25 }), x, h + 0.04, z); K.put(cylGeo(0.026, 0.026, 0.035, 8), M.woodDark, x, h + 0.09, z); } // (the physician's bottles)
     const mine = K.worked(plant(1)), his = K.worked(plant(0)); K.props.add(mine, his); his.scale.setScalar(0.9);
-    return { at: V(0, 0.5, 0.9), focus: V(-0.05, 0.85, -0.25), update({ t, u, k }) {
+    return { at: V(0, 0.5, 0.9), focus: V(-0.05, 0.85, -0.42), update({ t, u, k }) {
       const n = ((Math.floor(k) % 3) + 3) % 3, down = 1 - ramp(u, 0.22, 0.46) * (1 - ramp(u, 0.74, 1)), back = ramp(u, 0.26, 0.5) * (1 - ramp(u, 0.74, 0.96)), at = row[n].position, pluck = V(at.x, 0.52, at.z);
       K.body(0.12 + 0.44 * down, 0.34 * back); if (P.legs2) P.body.position.y = 0.62 - 0.08 * down; eyesUp(P, 0.3 * down - 0.05, 0);
       K.R('r', V(0.2, 0.72, 0.62)); const drop = V(-0.36, 0.98, -0.4), hand = pluck.clone().add(V(-0.05, 0.14, -0.1)).lerp(drop, back); hand.y += 0.25 * Math.sin(Math.PI * back); K.R('l', hand);
       const held = u > 0.12 && u < 0.52, h = K.at('l'); mine.visible = held; mine.position.copy(h).add(V(0, -0.1, 0.02)); row.forEach((g, i) => { g.visible = !(i === n && u > 0.12) && i >= n; });
       // the goat: into the basket, up again with a plant between its teeth, chewing
-      const dip = bump(u, 0.56, 0.84, 0.1), chew = 1 - dip; G.head.rotation.x = 0.52 * dip - 0.08 * chew + 0.05 * Math.sin(t * 17) * chew; G.head.rotation.y = 0.1 * Math.sin(t * 6) * chew; G.g.position.y = 0; G.g.rotation.x = 0.06 * dip; heap.forEach((g, i) => { g.visible = i < 4 - n; g.rotation.y = i + 0.4 * dip * Math.sin(t * 22 + i); });
-      G.g.updateMatrixWorld(true); const m = K.props.worldToLocal(G.head.localToWorld(V(0, -0.1, 0.2))), bite = u < 0.62 ? 1 - 0.75 * clamp01(u / 0.6) : 1; his.visible = u > 0.74 || (n > 0 && u < 0.56); his.position.copy(m); his.rotation.set(1.3, 0.3, 0.9); his.scale.setScalar(0.95 * (u > 0.74 ? 1 : bite));
+      const dip = bump(u, 0.56, 0.84, 0.1), chew = 1 - dip; G.head.rotation.x = 0.68 * dip - 0.08 * chew + 0.05 * Math.sin(t * 17) * chew; G.head.rotation.y = 0.1 * Math.sin(t * 6) * chew; G.g.position.y = 0; G.g.rotation.x = 0.06 * dip; heap.forEach((g, i) => { g.visible = i < 4 - n; g.rotation.y = i + 0.4 * dip * Math.sin(t * 22 + i); });
+      G.g.updateMatrixWorld(true); const m = K.props.worldToLocal(G.head.localToWorld(V(0, -0.1, 0.2))), bite = u < 0.62 ? 1 - 0.75 * clamp01(u / 0.6) : 1; his.visible = u > 0.74 || (n > 0 && u < 0.56); his.position.copy(m); his.rotation.set(1.3, 0.3, 0.9); his.scale.setScalar(1.5 * (u > 0.74 ? 1 : bite));
     } };
   },
 
@@ -43,13 +70,13 @@ export const ACTS2 = {
     // the empty strongbox between them, its lid open
     const wood = mat('#8a5a34'); K.put(boxGeo(0.62, 0.36, 0.42), wood, 0.0, 0.18, 0.74); K.put(boxGeo(0.52, 0.02, 0.32), mat('#2b1f18'), 0, 0.365, 0.74); K.put(boxGeo(0.62, 0.42, 0.06), wood, 0.0, 0.54, 0.98).rotation.x = 0.25; for (const x of [-0.2, 0.2]) K.put(boxGeo(0.05, 0.38, 0.44), M.iron, x, 0.18, 0.74); for (let i = 0; i < 3; i++) K.put(cylGeo(0.045, 0.045, 0.014, 14), M.gold, -0.1 + 0.1 * i, 0.385, 0.72 + 0.05 * (i % 2)); // (three coins at the bottom)
     // the purse, its mouth at the origin, the belly along +y
-    const S = K.worked(K.grp()); K.put(new THREE.LatheGeometry([[0.13, -0.07], [0.1, -0.02], [0.05, 0.05], [0.09, 0.1], [0.155, 0.2], [0.18, 0.31], [0.15, 0.4], [0.07, 0.45], [0.001, 0.46]].map(([r, y]) => new THREE.Vector2(r, y)), 11), mat('#a06a38', { side: THREE.DoubleSide, flatShading: true }), 0, 0, 0, S); K.put(new THREE.TorusGeometry(0.058, 0.018, 6, 16).rotateX(Math.PI / 2), M.clothRed, 0, 0.05, 0, S); for (const x of [-1, 1]) K.put(cylGeo(0.009, 0.009, 0.2, 5).rotateZ(x * 0.5).translate(x * 0.08, -0.04, 0.05), M.clothRed, 0, 0, 0, S); void hide;
+    const S = K.worked(K.grp()); K.put(new THREE.LatheGeometry([[0.18, -0.09], [0.13, -0.03], [0.07, 0.05], [0.09, 0.1], [0.155, 0.2], [0.18, 0.31], [0.15, 0.4], [0.07, 0.45], [0.001, 0.46]].map(([r, y]) => new THREE.Vector2(r, y)), 11), mat('#a06a38', { side: THREE.DoubleSide, flatShading: true }), 0, 0, 0, S); K.put(new THREE.TorusGeometry(0.058, 0.018, 6, 16).rotateX(Math.PI / 2), M.clothRed, 0, 0.05, 0, S); for (const x of [-1, 1]) K.put(cylGeo(0.009, 0.009, 0.2, 5).rotateZ(x * 0.5).translate(x * 0.08, -0.04, 0.05), M.clothRed, 0, 0, 0, S); void hide;
     const F = K.worked(K.grp()), wing = mat('#a8845a', { side: THREE.DoubleSide, emissive: '#5a4024', emissiveIntensity: 0.5 }), hind = mat('#d8bd8e', { side: THREE.DoubleSide, emissive: '#6a5434', emissiveIntensity: 0.5 }), spot = mat('#3f2a1a', { side: THREE.DoubleSide }), flat = (pts) => new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-Math.PI / 2), wings = [-1, 1].map((s) => { const g = K.grp(0, 0, 0, F); K.put(flat([[0, 0.07], [s * 0.25, 0.19], [s * 0.27, 0.12], [s * 0.19, -0.03], [0, -0.03]]), wing, 0, 0, 0, g); K.put(flat([[0, 0], [s * 0.17, -0.03], [s * 0.15, -0.16], [s * 0.07, -0.19], [0, -0.06]]), hind, 0, -0.003, 0, g); for (const y of [0.004, -0.007]) { K.put(new THREE.CircleGeometry(0.022, 10).rotateX(-Math.PI / 2), spot, s * 0.17, y, -0.08, g); K.put(flat([[s * 0.215, 0.165], [s * 0.232, 0.178], [s * 0.21, 0.005], [s * 0.19, -0.015]]), spot, 0, y, 0, g); } g.userData.s = s; return g; }); K.put(ball(0.034, 10, 8).scale(1, 1, 3.4), mat('#5f432a'), 0, 0, 0.02, F); K.put(ball(0.034, 8, 6), spot, 0, 0, -0.11, F); for (const x of [-1, 1]) K.put(cylGeo(0.005, 0.005, 0.13, 4).rotateX(-Math.PI / 2 + 0.2).rotateY(-x * 0.5), spot, x * 0.035, 0.01, -0.17, F);
     return { at: V(0, 0.5, 0.74), focus: V(0.02, 1.12, 0.7), update({ t, s }) {
       const c = s % 4.6, turn = ramp(c, 0.35, 0.75) * (1 - ramp(c, 4.1, 4.5)), shake = turn * (c < 2.0 ? 1 : 0), a = clamp01((c - 1.0) / 2.6), out = c > 1.0 && c < 4.4;
       const h = V(-0.02, 1.42 + 0.05 * shake * Math.sin(t * 24), 0.86); reach(m, 'r', toMan(m, h.clone().add(V(0.04, 0.12, 0.12)))); reach(m, 'l', V(0.34, 1.2, 0.22).lerp(V(0.52, 1.35, 0.3), ramp(c, 1.9, 2.2)).multiply(V(-1, 1, 1))); // (then the other palm up: that is all)
       S.position.copy(h); S.rotation.set(0, 0, Math.PI * (1 - turn)); S.position.y += 0.26 * (1 - turn);
-      const w = c * 5.2, M0 = V(-0.02, 1.36, 0.86), E = V(-0.12 + 0.16 * Math.sin(w), 1.62 + 0.62 * a + 0.08 * Math.sin(w * 1.7), 0.62 - 0.3 * Math.sin(w * 0.55) * a); F.visible = out; F.position.copy(M0).lerp(E, ramp(c, 1.0, 1.5)); F.scale.setScalar(lerp(0.4, 1.45, ramp(c, 1.0, 1.35))); F.rotation.set(-0.35, 0.5 * Math.sin(w * 0.7), 1.0 + 0.2 * Math.sin(w)); /* (its wings toward the camera) */ wings.forEach((g) => { g.rotation.z = g.userData.s * (0.15 + 0.6 * Math.sin(t * 34)); });
+      const w = c * 5.2, M0 = V(-0.02, 1.36, 0.86), E = V(-0.16 + 0.16 * Math.sin(w), 1.78 + 0.62 * Math.sqrt(a) + 0.07 * Math.sin(w * 1.7), 0.66 - 0.34 * Math.sin(w * 0.55) * a); F.visible = out; F.position.copy(M0).lerp(E, ramp(c, 1.0, 1.5)); F.scale.setScalar(lerp(0.35, 0.95, ramp(c, 1.0, 1.35))); F.rotation.set(-0.35, 0.5 * Math.sin(w * 0.7), 1.0 + 0.2 * Math.sin(w)); /* (its wings toward the camera) */ wings.forEach((g) => { g.rotation.z = g.userData.s * (0.15 + 0.6 * Math.sin(t * 34)); });
       const f = out ? F.position : h; K.body(0.1 * (1 - a), 0); eyesUp(P, clamp01((1.62 - f.y) * 0.9 + 0.1) - 0.45 * clamp01((f.y - 1.62) * 1.6), 0); nod(m, 0.15 - 0.4 * clamp01((f.y - 1.6) * 1.4) * (out ? 1 : 0));
       K.R('l', V(-0.2, 1.12, 0.4)); K.hold(book, 'l', V(0, 0.85, 0.55), V(0, 0.55, -0.85)); K.R('r', V(0.26, 1.12, 0.52).lerp(V(0.34, 1.5, 0.3), ramp(c, 1.9, 2.3))); m.body.rotation.set(0.05, 0, 0.04 * shake * Math.sin(t * 24));
     } };
@@ -89,8 +116,8 @@ export const ACTS2 = {
       core.visible = b < 0.02; const sw = Math.sin(c * 9) * (1 - up);
       const b0 = b; L.forEach(({ o, p: h, v, w }, i) => { let b = b0; if (b <= 0) { o.position.copy(h); o.position.z += 0.02 * sw; o.rotation.set(-1.2 + 0.5 * Math.sin(w), 0, w); return; } if (i % 3 === 0 && b > 0.6) b = ((b - 0.6) % 0.62) + 0.001; const d = (1 - Math.exp(-2.4 * b)) / 2.4, y = h.y + v.y * d * 1.25 - 0.55 * b * b; const down = y < 0.045; o.position.set(h.x + v.x * d, Math.max(0.045, y), h.z + v.z * d); o.rotation.set(down ? -1.5 : b * 7 + w, down ? 0 : b * 4, w); });
       // sweeping the last leaves up; then the broom in one hand and both arms in the air
-      const tip = V(-0.04, 0.2, lerp(0.36, 0.74, 0.5 + 0.5 * sw)), top = V(0.12, 1.34, 0.18), dir = tip.clone().sub(top).normalize(); K.body(0.16 * (1 - up) - 0.1 * up, 0.12 * sw); eyesUp(P, 0.3 * (1 - up), -0.35 * up * Math.sin(Math.min(1.4, b * 1.2)));
-      K.R('r', top.clone().addScaledVector(dir, 0.12).lerp(V(0.46, 1.72, 0.34), up)); K.hold(B, 'r', dir.clone().lerp(V(0.25, 1, 0.1), up), V(1, 0, 0)); K.R('l', up < 0.05 ? K.at('r').addScaledVector(dir, 0.42) : V(-0.46, 2.12 + 0.04 * Math.sin(t * 12), 0.06));
+      const tip = V(-0.2, 0.2, lerp(0.3, 0.8, 0.5 + 0.5 * sw)), top = V(-0.3, 1.3, 0.22), dir = tip.clone().sub(top).normalize(); K.body(0.16 * (1 - up) - 0.1 * up, 0.12 * sw); eyesUp(P, 0.3 * (1 - up), -0.35 * up * Math.sin(Math.min(1.4, b * 1.2)));
+      const mad = 0.15 * Math.sin(t * 13) * up; K.R('l', top.clone().addScaledVector(dir, 0.16).lerp(V(-0.1, 2.2 + mad, 0.24), up)); K.hold(B, 'l', dir.clone().lerp(V(0, 0.12 + 2 * mad, 1), up), V(1, 0, 0)); K.R('r', up < 0.05 ? K.at('l').addScaledVector(dir, 0.34) : V(0.06, 2.18 - mad, -0.1));
     } };
   },
 
@@ -120,10 +147,11 @@ export const ACTS2 = {
     const hat = new THREE.Group(), straw = mat('#e3c26a'); K.put(cylGeo(0.33, 0.35, 0.025, 24), straw, 0, 0, 0, hat); K.put(cylGeo(0.15, 0.18, 0.15, 18), straw, 0, 0.085, 0, hat); K.put(cylGeo(0.184, 0.187, 0.045, 18), M.clothRed, 0, 0.035, 0, hat); K.props.add(K.worked(hat));
     return { at: V(0, 1.4, 0.6), focus: V(0.05, 1.22, 1.2), update({ t, s }) {
       const c = s % 5, bow = bump(c, 0.2, 1.25, 0.35), take = 0.95, near = ramp(c, 0.35, take), up = ramp(c, take + 0.05, take + 0.5), jump = up * Math.max(0, Math.sin((c - 1.5) * 7)) * (c > 1.5 ? 1 : 0);
+      const toss = up * Math.sin(t * 6.5); H.g.scale.setScalar(0.93); // (he tosses his head with it, up out of reach and down again)
       P.hat.visible = false; K.body(0.62 * bow - 0.12 * up); P.root.position.y = 0.14 * jump; eyesUp(P, 0.15 * bow - 0.4 * up);
-      H.g.position.set(0, 0, 2.02 - 0.12 * near + 0.08 * up); H.neck.rotation.x = 0.55 * near * (1 - up) - 0.16 * up + 0.05 * Math.sin(t * 5) * up; H.head.rotation.x = 0.1 * near * (1 - up) + 0.18 * up; H.head.rotation.y = 0.22 * Math.sin(t * 8) * up; H.legs.forEach((l, i) => { l.rotation.x = i === 0 ? -0.35 * Math.max(0, Math.sin(t * 6)) * up : 0; });
+      H.g.position.set(0, 0, 2.02 - 0.12 * near + 0.08 * up); H.neck.rotation.x = 0.55 * near * (1 - up) - (0.1 + 0.2 * Math.sin(t * 6.5)) * up; H.head.rotation.x = 0.1 * near * (1 - up) + 0.18 * up; H.head.rotation.y = 0.22 * Math.sin(t * 8) * up; H.legs.forEach((l, i) => { l.rotation.x = i === 0 ? -0.35 * Math.max(0, Math.sin(t * 6)) * up : 0; });
       H.g.updateMatrixWorld(true); const mouth = K.props.worldToLocal(H.head.localToWorld(V(0, -0.2, 0.36))); P.head.updateWorldMatrix(true, false); const crown = K.props.worldToLocal(P.head.localToWorld(V(0, 1.2, 0)));
-      hat.position.copy(c < take ? crown : crown.lerp(mouth.add(V(0, -0.1, -0.24)), ramp(c, take, take + 0.12))); hat.rotation.set(c < take ? P.body.rotation.x + P.head.rotation.x : lerp(0.7, 0.5, up), 0, 0.15 * Math.sin(t * 8) * up);
+      hat.position.copy(c < take ? crown : crown.lerp(mouth.add(V(0, -0.02 - 0.05 * toss, -0.24)), ramp(c, take, take + 0.12))); hat.rotation.set(c < take ? P.body.rotation.x + P.head.rotation.x : lerp(0.7, 0.5, up) + 0.45 * toss, 0, 0.15 * Math.sin(t * 8) * up);
       const grab = ramp(c, take + 0.25, take + 0.6); K.R('r', V(0.3, 1.0, 0.36).lerp(V(0.24, 2.12, 0.42), grab)); K.R('l', V(-0.3, 1.0, 0.36).lerp(V(-0.2, 2.02, 0.46), grab));
     } };
   },
@@ -132,10 +160,10 @@ export const ACTS2 = {
   tower(K) {
     const { M, P } = K, X = -0.34, Y = 1.1, Z = 0.98, gold = mat('#f2c64a', { metalness: 0.45, roughness: 0.32, emissive: '#5a3e08', emissiveIntensity: 0.6 }), edge = mat('#c99a2c', { metalness: 0.45, roughness: 0.4 }), h = 0.045, N0 = 7, N = 17, STEP = 0.21, FALL = 2.15;
     const coin = () => { const g = K.worked(K.grp()); K.put(cylGeo(0.095, 0.095, h * 0.92, 20), gold, 0, 0, 0, g); K.put(cylGeo(0.098, 0.098, h * 0.3, 20), edge, 0, 0, 0, g); g.traverse((o) => { o.userData.touch = true; }); return g; };
-    const C = Array.from({ length: N }, (_, i) => ({ g: coin(), dx: 0.018 * (K.rnd('cx', i) - 0.5), dz: 0.018 * (K.rnd('cz', i) - 0.5), v: V(-0.5 - 1.3 * K.rnd('fx', i), 0.7 * K.rnd('fy', i), 0.35 + 0.9 * K.rnd('fz', i)) })), low = [[0.05, 1.0, 3], [0.28, 1.02, 2], [0.5, 0.98, 4]]; for (const [x, z, n] of low) for (let i = 0; i < n; i++) { const g = coin(); g.position.set(x, Y + h * (i + 0.5), z); }
+    const C = Array.from({ length: N }, (_, i) => ({ g: coin(), dx: 0.018 * (K.rnd('cx', i) - 0.5), dz: 0.018 * (K.rnd('cz', i) - 0.5), v: V(0.2 + 0.9 * K.rnd('fx', i), 0.7 * K.rnd('fy', i), 0.35 + 0.9 * K.rnd('fz', i)) })), low = [[0.05, 1.0, 3], [0.28, 1.02, 2], [0.5, 0.98, 4]]; for (const [x, z, n] of low) for (let i = 0; i < n; i++) { const g = coin(); g.position.set(x, Y + h * (i + 0.5), z); }
     return { at: V(X, Y, Z), focus: V(-0.2, 1.42, 0.8), update({ t, s }) {
       const c = s % 4.6, n = Math.min(N, N0 + Math.floor(c / STEP)), u = c / STEP - Math.floor(c / STEP), fall = c - FALL, sway = 0.09 * clamp01((n - N0) / 8) * Math.sin(t * 6.5) + 0.5 * clamp01((c - FALL + 0.35) / 0.35) ** 2 * (fall < 0 ? 1 : 0);
-      const at = (i) => { const y = h * (i + 0.5); return V(X + C[i].dx - sway * (y ** 1.6), Y + y, Z + C[i].dz + 0.35 * sway * y); };
+      const at = (i) => { const y = h * (i + 0.5); return V(X + C[i].dx - -sway * (y ** 1.6), Y + y, Z + C[i].dz + 0.35 * sway * y); };
       C.forEach(({ g, v }, i) => { g.visible = i < n; const p = at(i), a = fall - 0.012 * (N - i); if (a <= 0) { g.position.copy(p); g.rotation.set(0, i, sway * 0.6 * (i / N)); return; } const up = i / N, y = p.y + v.y * up * a - 4.9 * a * a, f = i < 2; g.position.set(p.x + (f ? 0 : v.x * up * a), f ? p.y : Math.max(0.03, y), p.z + (f ? 0 : v.z * a)); g.rotation.set(f ? 0 : a * 9 * v.z, i, f ? 0 : a * 7); });
       const top = at(Math.max(0, n - 1)), oh = ramp(c, FALL - 0.12, FALL + 0.12), put = n < N ? ramp(u, 0.55, 1) : 0; K.body(0.1 - 0.12 * oh, 0.18 * (1 - oh)); eyesUp(P, 0.05 - 0.25 * clamp01((n - N0) / 10) + 0.4 * ramp(c, FALL, FALL + 0.4), -0.35);
       const L = V(0.05, Y + 0.12, 0.62).lerp(top.clone().add(V(0.07, 0.07, -0.05)), 0.35 + 0.65 * put); K.R('l', L.lerp(V(-0.34, 1.84 + 0.02 * Math.sin(t * 20), 0.24), oh)); K.R('r', V(0.32, Y + 0.12, 0.6).lerp(V(0.34, 1.84 + 0.02 * Math.sin(t * 20 + 1), 0.24), oh));
@@ -171,7 +199,7 @@ export const ACTS2 = {
       const catchY = 1.28, h = V(0, catchY - 0.16 * Math.sin(Math.PI * k), 0.52); L.visible = !on; hang.visible = on; hang.position.set(0, 1.74 + 0.0, 0.0);
       if (air) { const [q, H] = air, last = H > 0.9; L.position.set(0, lerp(catchY + 0.05, last ? 1.95 : catchY + 0.05, q) + 4 * H * 0.6 * q * (1 - q), lerp(0.52, last ? 0.05 : 0.52, q)); L.scale.set(1.35 + 0.25 * q, 0.42, 1.35 + 0.25 * q); L.rotation.set(0.25 * Math.sin(t * 9), t * 14, 0.2 * Math.cos(t * 9)); } else { L.position.copy(h).add(V(0, 0.09, 0)); L.scale.set(1.3, 0.5, 1.2); L.rotation.set(0, 0, 0); }
       const oh = ramp(c, HIT, HIT + 0.2) * (1 - ramp(c, 4.0, 4.3)), w = Math.sin(t * 6) * oh; K.body(on ? 0.04 : 0.02 - 0.1 * (air ? Math.sin(Math.PI * air[0]) * air[1] : 0), 0.35 * w, 0.06 * w); eyesUp(P, air ? -0.5 * Math.sin(Math.PI * Math.min(1, air[0])) * air[1] : 0.05); P.root.position.x = 0.07 * w;
-      P.body.updateWorldMatrix(true, false); hang.position.copy(K.props.worldToLocal(P.body.localToWorld(V(0, 1.13, 0)))); hang.rotation.set(0, 0.35 * w, 0.06 * w); hang.scale.set(1, 1 + 0.12 * Math.exp(-(c - HIT) * 5) * Math.sin((c - HIT) * 22), 1); P.hat.visible = !on;
+      P.body.updateWorldMatrix(true, false); hang.position.copy(K.props.worldToLocal(P.body.localToWorld(V(0, 1.13, 0)))); hang.rotation.set(0, 0.35 * w, 0.06 * w); hang.scale.set(1.12, 0.72 + 0.12 * Math.exp(-(c - HIT) * 5) * Math.sin((c - HIT) * 22), 1); P.hat.visible = !on;
       const open = air ? 1 : 0; for (const [q, x] of [['r', 1], ['l', -1]]) K.R(q, V(x * lerp(0.13, 0.26, open), h.y, 0.5).lerp(V(x * 0.62, 1.25 + 0.12 * Math.sin(t * 9 + x), 0.38), oh)); puff(c - HIT, on);
     } };
   },

@@ -36,7 +36,7 @@ export const MORE = {
 };
 
 // the second line over a villager at work, where something happens halfway through the shot (wallwatch.js: a crow lands on the helmet)
-const CROW = ['And a crow picks the helmet!', 'Shoo! Not on the helmet!'];
+const CROW = ['And a crow pecks the helmet!', 'Shoo! Not on the helmet!'];
 export const WORK_THEN = { 'guard:walls': CROW, 'knight:walls': CROW, 'cavalier:walls': CROW, 'warrior:walls': CROW };
 
 // owner 2026-12-26 ("la voce non descrive la scena e rimane bloccata ad altre scene"): how the act ends, said when it happens: [the
@@ -127,7 +127,7 @@ export const WORK = {
   'innkeeper:delivery': ['The barrels have their own plans!', 'Jump! Runaway barrels!'],
   priest: ['The priest blesses the faithful.', 'A quiet word from the priest.'],
   'priest:bless': ['The priest sprinkles holy water.', 'A blessing for the neighbours.'],
-  'priest:preach': ['One listener is fast asleep. Was.', 'The priest wakes up the whole square.'],
+  'priest:preach': ['One listener is fast asleep. Was.', 'The priest wakes up a sleeper.'],
   'priest:shrine': ['Candles at the little shrine.', 'The priest tends the shrine.'],
   miller: ['The miller grinds the grain.', 'Flour for the whole town.'],
   'miller:sacks': ['Flour sacks, piled by the mill.', 'The miller hauls another sack.'],
@@ -166,7 +166,7 @@ export const WORK = {
   'bard:inn': ['The dog sings louder than the bard.', 'A song for two. One is a dog.'],
   taxcollector: ['The banker counts the coins.', 'Every coin is counted twice.'],
   'taxcollector:counting': ['One coin too many on that tower.', 'The coin tower was so tall.'],
-  'taxcollector:rounds': ['A purse opens. Out flies a moth.', 'No coins here. Only a moth.'],
+  'taxcollector:rounds': ['A purse opens. Out flies a moth.', 'The purse holds only a moth.'],
   tailor: ['The tailor stitches bright red cloth.', 'Needle, thread and patience.'],
   potter: ['The potter shapes the wet clay.', 'Clay spins on the wheel.'],
   cobbler: ['The cobbler mends a boot.', 'Tap, tap: new soles.'],
@@ -174,7 +174,7 @@ export const WORK = {
   beekeeper: ['The beekeeper tends the hives.', 'Busy bees, sweet honey.'],
   'beekeeper:smoke': ['A puff of smoke, and the bees nap.', 'Smoke first, then the honey.'],
   'beekeeper:honey': ['A fresh comb, heavy with honey.', 'Fresh honey for the market.'],
-  'beekeeper:swarm': ['The bees swarm, the keeper stays calm.', 'Buzz! A whole swarm.'],
+  'beekeeper:swarm': ['The jester only wanted some honey.', 'That is one way to wear a beehive!'],
   bellfounder: ['He taps the shiny new bell.', 'Does the new bell sing?'],
   clockmaker: ['The clockmaker fits the great gears.', 'Tick, tock, almost done.'],
   chronicler: ['The chronicler writes it all down.', 'Today goes in the chronicle.'],
@@ -214,7 +214,7 @@ export const WORK = {
   falconer: ['The falcon lands on the falconer’s glove.', 'The falconer calls the bird.'],
   'falconer:meadow': ['The falconer flies his falcon.', 'The falconer calls the bird.'],
   cook: ['The cook stirs the big pot.', 'Stew for everyone!'],
-  'cook:stall': ['Careful, that soup is hot!', 'Who put pepper in the soup?'],
+  'cook:stall': ['Careful, that soup is hot!', 'One sip, and steam from the ears!'],
   'cook:cauldron': ['A big pot over the fire.', 'Stir and stir. Supper soon.'],
   hunter: ['The hunter takes aim.', 'Hold still... and loose!'],
   'hunter:boar': ['One arrow, and the boar is down.', 'The hunter takes aim at a boar.'],
@@ -225,11 +225,11 @@ export const WORK = {
   'engineer:site': ['The engineer checks the plans.', 'Measure twice, build once.'],
   'engineer:trebuchet': ["A little trebuchet first, then the big one.", "The engineer tests a little trebuchet."],
   shepherd: ["The shepherd pulls, the sheep says no.", "One sheep will not move today."],
-  'shepherd:pen': ['The shepherd feeds the flock.', 'Fresh straw for hungry sheep.'],
+  'shepherd:pen': ['One sheep wears its dinner.', 'Fresh straw for hungry sheep.'],
   'shepherd:pasture': ["The shepherd pulls, the sheep says no.", "One sheep will not move today."],
   tanner: ['The tanner scrapes a hide.', 'Leather for the cobbler.'],
   teacher: ["The teacher draws a hen on the slate.", "Lessons for the village children."],
-  philosopher: ['The philosopher puzzles his two listeners.', 'Big questions, no answers yet.'],
+  philosopher: ['The philosopher has it! No, wait...', 'Big questions, no answers yet.'],
   barber: ['Less beard with every snip.', 'That is a lot of beard.'],
   astronomer: ['The astronomer reads the stars.', 'Charting the night sky.'],
   stablehand: ['The stablehand mucks out the stable.', 'Fresh straw for the horses.'],
@@ -260,7 +260,7 @@ export const WORK = {
   physicist: ['The ball rolls, rings, and splashes.', 'Down the ramp, into the water.'],
   judge: ['The judge reads the law.', 'Order, order!'],
   'judge:hearing': ['The list of complaints has no end.', 'That is a long list, judge.'],
-  'judge:verdict': ['The judge brings down the gavel.', 'The verdict is in.'],
+  'judge:verdict': ['The judge brings down the gavel.', 'Bang! There goes the gavel head.'],
   'judge:study': ['The judge seals paper after paper.', 'Stamp, stamp! The judge at work.'],
   'judge:library': ['A law book from the shelf.', 'The judge looks up the law.'],
   bailiff: ["The bailiff trains two recruits.", "Watch the mace, recruits!"],

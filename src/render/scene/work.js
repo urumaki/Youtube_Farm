@@ -575,12 +575,11 @@ JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend:
 JOB_SCENES['beekeeper:apiary'] = { ...JOB_SCENES.beekeeper, props: 'bees' };
 // owner 2026-11-17: at the Mine (main.js), the miner and a mate push a cart of ore out of the adit along the plank way, tip it
 // onto the ore pile beside it (a thud and dust) and pull it back into the dark (cfg.adit); the scene starts as the shot does
-JOB_SCENES['miner:adit'] = { period: 4.2, hit: 0.46, raise: -1.4, down: -1.4, bend: 0.3, fx: 'dust', sound: 'hoe', tool: null, props: 'adit', smooth: true, once: true, adit: true, radius: 8.1 };
+JOB_SCENES['miner:adit'] = { period: 4.2, hit: 0.46, raise: -1.4, down: -1.4, bend: 0.3, fx: 'dust', sound: 'hoe', tool: null, props: 'adit', smooth: true, once: true, adit: true, frame: [0.3, 0.45], radius: 8.4 };
 // owner 2026-11-17, the beehives (in the croft, with skeps of its own): the beekeeper cuts a comb from an open skep and lays it in
-// the honey tub, honey dripping from it (cfg.drip); or a jester creeps up to the skeps for the honey, the bees pour out and chase
-// him off, arms flailing, while the beekeeper points and laughs (cfg.swarm)
+// the honey tub, honey dripping from it (cfg.drip); or a jester after the honey ends up with the skep on his own head, the
+// bees round him (ACT 'swarm')
 JOB_SCENES['beekeeper:honey'] = { radius: 4.8, period: 3.0, hit: 0.5, raise: -1.45, down: -0.75, bend: 0.45, fx: null, sound: 'none', tool: 'comb', props: 'honey', smooth: true, both: true, carry: true, drip: true };
-JOB_SCENES['beekeeper:swarm'] = { ...JOB_SCENES.beekeeper, props: 'swarm', period: 3.8, once: true, swarm: true, radius: 6.8 };
 // owner 2026-11-15: a guard who asked to be an archer shoots at a target in the croft (scenes.js BOW_VARIANTS)
 JOB_SCENES['guard:shoot'] = JOB_SCENES['fletcher:shoot'];
 // owner 2026-12-24, after the critic's scores (docs/scene-scores.md): the scenes told by hand, acts.js. `rest: false`: no pause of the
@@ -626,51 +625,52 @@ Object.assign(JOB_SCENES, {
   'beekeeper:smoke': ACT('smoker', { period: 3, radius: 5.8, arc: [0.4, 0.05] }),
   'merchant:cart': ACT('loadcart', { period: 1.05, radius: 7.0, arc: [0.4, 0.05] }),
   'jester:kids': ACT('juggle', { period: 1.7, radius: 6.0, labelH: 3.1, arc: [0.35, 0.0], actOpts: { kids: true } }),
-  'crier:proclaim': ACT('proclaim', { radius: 6.5, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
+  'crier:proclaim': ACT('proclaim', { radius: 5.7, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
   'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
-  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.6, arc: [0.3, -0.05] }),
-  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.6, arc: [0.3, -0.05] }),
+  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.3, arc: [0.3, -0.05] }),
+  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.9, arc: [0.3, -0.05] }),
   'cook:stall': ACT('hotsoup', { radius: 5.0, arc: [0.5, 0.35, 0.55] }),
   // 2026-12-27, the second half of that day's round (acts2.js)
-  'physician:herbs': ACT('goatherbs', { period: 1.9, radius: 6.6, arc: [0.3, -0.05] }),
+  'physician:herbs': ACT('goatherbs', { period: 1.9, radius: 6.9, arc: [0.3, -0.05] }),
   'taxcollector:rounds': ACT('moth', { radius: 5.6, arc: [0.4, 0.05], turn: 1.1 }),
   fletcher: ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
   'sweeper:street': ACT('leafdog', { radius: 6.6, arc: [0.35, 0.05] }),
   physicist: ACT('roll', { radius: 6.6, arc: [0.35, 0.05] }),
   'physicist:ramp': ACT('roll', { radius: 6.6, arc: [0.35, 0.05] }),
-  'stablehand:lunge': ACT('hatsteal', { radius: 7.4, arc: [0.3, 0.0], labelH: 2.6 }),
+  'stablehand:lunge': ACT('hatsteal', { radius: 7.8, arc: [0.3, 0.0], labelH: 2.6 }),
   'taxcollector:counting': ACT('tower', { queue: 'tax', arc: [0.6, 0.3], radius: 5.0, shopYaw: 0 }),
   'farmer:hoe': ACT('mole', { period: 1.35, hit: 0.5, sound: 'hoe', radius: 6.2, arc: [0.4, 0.0] }),
-  'hunter:boar': ACT('shoot', { period: 3.0, radius: 6.8, arc: [0.55, 0.3], actOpts: { prey: 'boar' } }),
+  'hunter:boar': ACT('shoot', { period: 3.0, radius: 6.1, arc: [0.4, 0.2], actOpts: { prey: 'boar' } }),
   'hunter:stag': ACT('shoot', { period: 3.0, radius: 7.4, arc: [0.55, 0.3], actOpts: { prey: 'stag' } }),
   'baker:knead': ACT('dough', { radius: 5.4, arc: [0.2, -0.1] }),
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
   'fletcher:fletch': ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
   clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
-  philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 0.85] }),
+  philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 0.85], arc: [0.2, 0.0] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
   'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.2, faceBy: -1.3 }),
   'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 5.4 }),
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
-  'shepherd:pen': ACT('fence', { period: 3, radius: 6.4, frame: [0, 0.85], turn: 1.1 }),
+  'shepherd:pen': ACT('fence', { period: 3, radius: 6.9, frame: [0, 0.85], turn: 1.1 }),
   'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
   'priest:shrine': ACT('candles', { radius: 5.6, frame: [0, 0.6], turn: 1.95 }),
   'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
   tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
   ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
-  'ratcatcher:alley': ACT('trap', { radius: 4.8, turn: -0.12, lamp: true }),
+  'ratcatcher:alley': ACT('trap', { radius: 4.2, turn: -0.12, lamp: true }),
   engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }),
   'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }), // (its scene of before still stood here)
   'chimneysweep:house': ACT('flue', { period: 1.7, lamp: true }),
   'judge:study': ACT('seal', { period: 1.3, hit: 0.44, sound: 'chop', radius: 4.9, arc: [0.35, 0.05, 1.75] }),
   'merchant:stall': ACT('toss', { period: 1.5, radius: 6.0, arc: [0.74, 0.58, 0.55] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
-  'mercenary:escort': ACT('escort', { walk: true, radius: 7.6 }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 9.6 }),
+  'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 7.6 }),
   'bailiff:doorway': ACT('usher', { radius: 6.4, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 2.6, radius: 7.7, arc: [0.1, -0.1, 0.8] }),
+  bailiff: ACT('recruits', { period: 2.8, radius: 7.9, arc: [0.1, -0.1, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });
@@ -1379,18 +1379,6 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
         }
       });
       return new THREE.Vector3(0, 0.5, 0.72);
-    }
-    case 'swarm': { // owner 2026-11-17: the skeps on their bench (as 'hives'), and a jester after the honey (cfg.swarm)
-      add(boxGeo(2.0, 0.5, 0.6).translate(0, 0.25, 0.9), M.woodDark);
-      for (const x of [-0.65, 0, 0.65]) add(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.3, 1).translate(x, 0.5, 0.9), M.hay);
-      const J = rig(M, JOBS.jester.color, { walk: true }), hue = new THREE.Color(JOBS.jester.color).getHex(), plum = new THREE.MeshStandardMaterial({ color: '#7a3aa8', roughness: 0.85 });
-      holder.add(J.root); J.root.traverse((m) => { if (m.material?.color?.getHex() === hue) m.material = plum; }); // (the beekeeper wears yellow too)
-      const N = 70, cloud = particles(N, '#e0a21a', 0.13, false);
-      cloud.material.opacity = 1;
-      holder.add(cloud);
-      const idle = [0, 1, 2, 3, 4, 5].map((k) => ({ m: add(new THREE.SphereGeometry(0.03, 6, 4), M.iron), k }));
-      holder.userData.swarm = { J, cloud, N, idle };
-      return new THREE.Vector3(0, 0.95, 0.8);
     }
     case 'adit': { // owner 2026-11-17: at the Mine's adit (buildings.js mine; this frame is the lot's, 2 m out from the adit along the
       // plank way): a cart of ore and the miner's mate, an ore pile beside the planks, the stones that fall onto it (cfg.adit)
@@ -2382,7 +2370,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     cyc = [];
     let s0 = -offset - 3 * cfg.period;
     for (let k = -3; s0 < 45; k++) {
-      const d = cfg.period * (1 + 0.18 * (rand01(seed, 'cyc', id, k) - 0.5));
+      const d = cfg.period * (cfg.act ? 1 : 1 + 0.18 * (rand01(seed, 'cyc', id, k) - 0.5)); // (an act keeps its own time: the boar's arrow was in the air and in the boar, 2026-12-27)
       const pause = cfg.rest !== false && !cfg.stir && !cfg.sweep && k > 0 && rand01(seed, 'rest', id, k) < 0.16 ? 1.4 + 0.8 * rand01(seed, 'restd', id, k) : 0;
       cyc.push({ k, s: s0, d, pause, kind: Math.floor(rand01(seed, 'restk', id, k) * 3), amp: 1 + 0.16 * (rand01(seed, 'amp', id, k) - 0.5) });
       s0 += d + pause;
@@ -2435,13 +2423,6 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   // honey running off the comb in drops (cfg.drip)
   const drips = cfg.drip ? particles(10, '#e3a21a', 0.05, false) : null;
   if (drips) group.add(drips);
-  // the jester's way (cfg.swarm, props 'swarm'), s seconds into the scene: creeping in behind the bench to the middle skep, then
-  // round and round the bench and the beekeeper with the bees after him (an ellipse round JC, ROUND radians a second)
-  const JFROM = new THREE.Vector3(0.9, 0, 3.2), JNEAR = new THREE.Vector3(0.1, 0, 1.55), JC = new THREE.Vector3(0.25, 0, 0.55);
-  const BURST = 1.35, RUN = 1.6, RX = 1.5, RZ = 1.75, ROUND = 2.0;
-  const loopAt = (s, out) => { const q = (s - RUN) * ROUND; return out.set(JC.x + RX * Math.sin(q), 0, JC.z + RZ * Math.cos(q)); };
-  const jesterAt = (s, out) => (s < 1.1 ? out.copy(JFROM).lerp(JNEAR, s / 1.1) : s < RUN ? out.copy(JNEAR)
-    : loopAt(s, out).sub(JNEAR).multiplyScalar(Math.min(1, (s - RUN) / 0.35)).add(JNEAR));
   // the archer's target is a few metres away: frame the archer and the target together
   group.updateMatrixWorld(true);
   // Owner 2026-11-25: what makes the worker look alive, added on top of the job's pose: elbows that bend on the backswing and
@@ -2512,7 +2493,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   // the work, not at the worker; cfg.frame [x, z] says where for the scenes whose props stand elsewhere
   // a lamp of the picture for those who work under an awning or in black: a tool against the dark is not seen (the critic, 2026-12-24)
   if (shop || cfg.hood || cfg.lamp) { const lamp = new THREE.PointLight('#ffe4bd', 11, 6.5, 1.5); lamp.position.set(0.9, 2.5, 2.3); group.add(lamp); }
-  const between = act?.focus ? act.focus.clone() : cfg.frame ? new THREE.Vector3(cfg.frame[0], 0, cfg.frame[1]) : cfg.archer || cfg.props === 'none' || cfg.errand || cfg.adit || cfg.haul || cfg.lunge || cfg.swarm || cfg.juggle || cfg.dance ? new THREE.Vector3() : new THREE.Vector3(impact.x, 0, impact.z).multiplyScalar(0.55).clampLength(0, 0.62);
+  const between = act?.focus ? act.focus.clone() : cfg.frame ? new THREE.Vector3(cfg.frame[0], 0, cfg.frame[1]) : cfg.archer || cfg.props === 'none' || cfg.errand || cfg.adit || cfg.haul || cfg.lunge || cfg.juggle || cfg.dance ? new THREE.Vector3() : new THREE.Vector3(impact.x, 0, impact.z).multiplyScalar(0.55).clampLength(0, 0.62);
   const focus = cfg.archer ? group.localToWorld(new THREE.Vector3(0, 1.1, 0).lerp(impact, 0.4)) : group.localToWorld(between.setY(cfg.focusH ?? 1.1));
   const ws = {
     group,
@@ -2744,7 +2725,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         // the two behind the cart, hands on its back
         const zp = zc - 0.95, tipping = s >= TIP[0] - 0.1 && s < HOLD + 0.35;
         // owner 2026-11-25: far enough apart that their arms do not go through each other
-        [[P, 0.4], [A.mate, -0.4]].forEach(([R, x], i) => {
+        [[P, 0.5], [A.mate, -0.5]].forEach(([R, x], i) => {
           R.root.position.set(x, 0, zp);
           R.root.rotation.set(0, 0, 0);
           R.root.visible = zp > -2.05;
@@ -2753,58 +2734,11 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
           R.body.rotation.set(back ? -0.05 : tipping ? 0.1 : 0.35, 0, 0);
           stride(R, ph, amp, { arms: false });
           R.r.g.position.x = 0.3;
-          const push = tipping ? 0.16 * Math.min(1, ang / 1.2) : 0; for (const [q, hx] of [['r', 0.17], ['l', -0.17]]) reach(R, q, new THREE.Vector3(hx, 0.78 + push + (back ? 0.02 * Math.sin(s * 9) : 0), 0.44 - 0.1 * push)); // (both hands on the cart's back all the way, up with it as it tips)
+          const lift = tipping ? Math.min(1, ang / 0.25) : 0, off = Math.min(1, Math.max(0, (ang - 0.9) / 0.3)); A.tip.updateMatrixWorld(true); R.root.updateMatrixWorld(true);
+          for (const [q, hx] of [['r', 0.15], ['l', -0.15]]) { const h = new THREE.Vector3(hx, 0.78 + (back ? 0.02 * Math.sin(s * 9) : 0), 0.44); if (lift > 0) h.lerp(R.root.worldToLocal(A.tip.localToWorld(new THREE.Vector3(-0.45 + 0.5 * x + hx, 0.46, -0.53))), lift).lerp(new THREE.Vector3(2.3 * hx, 0.88, 0.16), off); reach(R, q, h); } // (both hands on the cart's back all the way, on its rim as it tips)
         });
         group.updateMatrixWorld(true);
         labelPos.copy(group.localToWorld(v.set(0.27, 2.35, Math.max(zp, -1.6))));
-      }
-      if (cfg.swarm) {
-        // the jester creeps up and reaches for the honey; the bees pour out of the skep after him and he runs for it, arms
-        // flailing over his head; the beekeeper points and laughs
-        const S = propsG.userData.swarm, J = S.J, s = cycleU * cfg.period;
-        const pos = jesterAt(s, new THREE.Vector3());
-        J.body.rotation.set(0, 0, 0); J.r.g.rotation.set(0, 0, 0); J.l.g.rotation.set(0, 0, 0);
-        J.root.position.copy(pos);
-        let face, amp = 0, ph = 0;
-        if (s < 1.1) { // on tiptoe, hands out, leaning in
-          face = Math.atan2(JNEAR.x - JFROM.x, JNEAR.z - JFROM.z); amp = 0.3; ph = s * 6;
-          J.body.rotation.x = 0.35; J.r.g.rotation.set(-0.9, 0, -0.3); J.l.g.rotation.set(-0.9, 0, 0.3);
-        } else if (s < RUN) { // the hand into the skep; the bees out, a jump
-          face = Math.atan2(0 - JNEAR.x, 0.9 - JNEAR.z);
-          const jump = s > BURST ? Math.sin((Math.PI * (s - BURST)) / (RUN - BURST)) : 0;
-          J.root.position.y = 0.3 * jump;
-          J.body.rotation.x = s > BURST ? -0.2 : 0.3;
-          J.r.g.rotation.set(s > BURST ? -2.9 : -1.45, 0, 0); J.l.g.rotation.set(s > BURST ? -2.9 : -0.6, 0, 0.3);
-        } else { // running for it
-          const ahead = jesterAt(s + 0.05, new THREE.Vector3());
-          face = Math.atan2(ahead.x - pos.x, ahead.z - pos.z); amp = 0.8; ph = s * 16;
-          J.body.rotation.x = 0.25;
-          J.r.g.rotation.set(-2.7 + 0.6 * Math.sin(t * 22), 0, -0.4); J.l.g.rotation.set(-2.7 + 0.6 * Math.cos(t * 22), 0, 0.4);
-        }
-        J.root.rotation.y = face;
-        stride(J, ph, amp, { arms: false }); // on tiptoe, then running (owner 2026-12-04: knees and all)
-        // the swarm: out of the skep onto his head, then after him a step behind
-        const arr = S.cloud.geometry.attributes.position.array, skep = w.set(0, 0.8, 0.9);
-        for (let i = 0; i < S.N; i++) {
-          const age = s - BURST - (i / S.N) * 0.25;
-          if (age < 0) { arr[i * 3 + 1] = -1e4; continue; }
-          const head = jesterAt(Math.max(BURST, s - 0.22), v).add(new THREE.Vector3(0, 1.95, 0));
-          const k = ease(Math.min(1, age / 0.35)), r = 0.25 + 0.25 * rand01(seed, 'swarm', i);
-          const a = t * (6 + (i % 5)) + i * 2.4, b = t * (4 + (i % 3)) + i;
-          arr[i * 3] = lerp(skep.x, head.x, k) + r * Math.cos(a) * Math.cos(b);
-          arr[i * 3 + 1] = lerp(skep.y, head.y, k) + r * Math.sin(b) * 0.7;
-          arr[i * 3 + 2] = lerp(skep.z, head.z, k) + r * Math.sin(a) * Math.cos(b);
-        }
-        S.cloud.geometry.attributes.position.needsUpdate = true;
-        S.idle.forEach((b, i) => {
-          const x = [-0.65, 0, 0.65][i % 3], a = t * (2.5 + b.k * 0.4) + b.k * 1.6;
-          b.m.position.set(x + Math.cos(a) * 0.4, 0.8 + 0.15 * Math.sin(a * 1.7), 0.9 + Math.sin(a) * 0.4);
-        });
-        if (s > RUN) { // turning to follow him round, pointing, shaking with laughter
-          P.root.rotation.y = Math.atan2(pos.x, pos.z);
-          P.body.rotation.set(0.12 + 0.1 * Math.abs(Math.sin(t * 14)), 0, 0);
-          P.r.g.rotation.set(-1.55, 0, 0.1); P.l.g.rotation.set(-0.8, 0, 0.45);
-        }
       }
       if (drips) {
         // honey running off the comb while it is carried to the tub

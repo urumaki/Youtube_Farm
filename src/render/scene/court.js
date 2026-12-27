@@ -170,19 +170,20 @@ export function buildCourtJob({ variant, M, seed, id }) {
   const bailiff = standing(R, M, null, JOBS.bailiff.color, BAILIFF, Math.PI);
   bailiff.r.hand.add(toolGeo('mace', M));
   const pub = benches(R, M, [], 10);
-  const verdict = variant === 'verdict', gavel = new THREE.Group();
+  const verdict = variant === 'verdict', gavel = new THREE.Group(), loose = new THREE.Group();
   if (verdict) {
     gavel.add(new THREE.Mesh(cylGeo(0.018, 0.022, 0.34, 8).translate(0, 0.14, 0), M.wood), new THREE.Mesh(cylGeo(0.06, 0.06, 0.18, 14).rotateX(Math.PI / 2).translate(0, 0.31, 0), M.wood)); gavel.children[1].geometry.rotateY(Math.PI / 2);
     for (const s of [-1, 1]) gavel.add(new THREE.Mesh(cylGeo(0.064, 0.064, 0.025, 14).rotateZ(Math.PI / 2).translate(s * 0.075, 0.31, 0), M.gold));
+    gavel.scale.setScalar(1.35); loose.add(...gavel.children.slice(1).map((m) => m.clone())); loose.scale.setScalar(1.35); for (const m of loose.children) m.geometry = m.geometry.clone().translate(0, -0.31, 0); ws.rig.root.add(loose);
     ws.rig.root.add(gavel);
   }
   const block = new THREE.Mesh(cylGeo(0.13, 0.15, 0.08, 18), verdict ? new THREE.MeshStandardMaterial({ color: '#c99455', roughness: 0.7 }) : M.wood), scroll = new THREE.Group();
   if (verdict) { block.position.set(0.42, 1.55, JUDGE[2] + 0.81); R.group.add(block); }
   else {
-    const paper = new THREE.Mesh(boxGeo(0.4, 0.46, 0.008).translate(0, -0.2, 0), M.clothIvory); scroll.add(paper);
+    const paper = new THREE.Mesh(boxGeo(0.4, 0.46, 0.008).translate(0, -0.2, 0), M.clothIvory); scroll.add(paper); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(boxGeo(0.28, 0.018, 0.004), new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.9 })); m.position.set(0, -0.08 - 0.09 * i, 0.006); paper.add(m); }
     for (const y of [0.03, -0.43]) { scroll.add(new THREE.Mesh(cylGeo(0.026, 0.026, 0.42, 10).rotateZ(Math.PI / 2).translate(0, y, 0), M.clothIvory)); for (const s of [-1, 1]) scroll.add(new THREE.Mesh(cylGeo(0.018, 0.018, 0.08, 8).rotateZ(Math.PI / 2).translate(s * 0.25, y, 0), M.wood)); }
     scroll.add(new THREE.Mesh(cylGeo(0.05, 0.05, 0.02, 14).rotateX(Math.PI / 2).translate(0.1, -0.34, 0.012), M.clothRed)); // the seal
-    ws.rig.root.add(scroll);
+    ws.rig.root.add(scroll); scroll.children.slice(4).forEach((m) => { m.visible = false; }); // (one long sheet: from the hands to the bench and down its front)
     // the list of complaints: it unrolls over the bench and down its front, all the way to the floor (2026-12-27)
     const lines = new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.9 }), strip = new THREE.Group(); ws.rig.root.add(strip); scroll.userData.strip = strip;
     const flat = new THREE.Mesh(boxGeo(0.4, 0.008, 1).translate(0, 0, 0.5), M.clothIvory), front = new THREE.Mesh(boxGeo(0.4, 1, 0.01).translate(0, -0.5, 0), M.clothIvory), roll = new THREE.Mesh(cylGeo(0.055, 0.055, 0.44, 14).rotateZ(Math.PI / 2), M.clothIvory), marks = Array.from({ length: 16 }, () => new THREE.Mesh(boxGeo(0.28, 0.018, 0.004), lines)); strip.add(flat, front, roll, ...marks); Object.assign(strip.userData, { flat, front, roll, marks });
@@ -192,8 +193,8 @@ export function buildCourtJob({ variant, M, seed, id }) {
     const k = ease(u);
     // over the heads of the public, in toward the bench (2026-12-24: he was a dot at the end of the room)
     return verdict
-      ? { pos: R.toWorld(lerp(1.5, 1.2, k), lerp(2.35, 2.3, k), lerp(0.6, -0.1, k)), look, fov: 46 }
-      : { pos: R.toWorld(lerp(1.5, 1.2, k), lerp(2.3, 2.25, k), lerp(0.5, 0.1, k)), look: look.clone().setY(look.y - 0.5), fov: 50 };
+      ? { pos: R.toWorld(lerp(1.35, 1.1, k), lerp(2.4, 2.35, k), lerp(0.0, -0.5, k)), look: look.clone().setY(look.y - 0.12), fov: 46 }
+      : { pos: R.toWorld(lerp(1.3, 1.05, k), lerp(2.35, 2.3, k), lerp(0.0, -0.4, k)), look: look.clone().setY(look.y - 0.55), fov: 50 };
   };
   return {
     ...ws,
@@ -210,15 +211,18 @@ export function buildCourtJob({ variant, M, seed, id }) {
         const c = inside ? t - t0 : t % 5, drop = ease(Math.min(1, Math.max(0, (c - 0.7) / 1.1))), P = ws.rig, y = 1.36 + 0.02 * Math.sin(t * 5), z = 0.4, U = scroll.userData.strip.userData;
         reach(P, 'r', new THREE.Vector3(0.24, y, z)); reach(P, 'l', new THREE.Vector3(-0.24, y, z)); scroll.position.set(0, y, z + 0.03); scroll.rotation.x = -0.35;
         // bench frame of the Judge: its top at 1.0, its front edge at 1.03
-        const topY = 1.01, edge = 1.035, z0 = z + 0.2, len = 0.12 + 1.75 * drop, along = Math.min(edge - z0, len), fall = Math.max(0, len - along);
+        const topY = 1.03, edge = 1.1, z0 = z + 0.2, len = 0.12 + 1.75 * drop, along = Math.min(edge - z0, len), fall = Math.max(0, len - along);
         U.flat.position.set(0, topY, z0); U.flat.scale.z = Math.max(0.01, along); U.front.visible = fall > 0.01; U.front.position.set(0, topY, edge); U.front.scale.y = Math.max(0.01, fall); U.roll.position.set(0, fall > 0.01 ? topY - fall : topY + 0.05, fall > 0.01 ? edge + 0.05 : z0 + along); U.roll.rotation.x = len * 9; U.roll.scale.setScalar(1.35 - 0.55 * drop);
         U.marks.forEach((m, i) => { const d = 0.1 + i * 0.1; m.visible = d < len - 0.05; if (d < along) { m.rotation.x = -Math.PI / 2; m.position.set(0, topY + 0.008, z0 + d); } else { m.rotation.x = 0; m.position.set(0, topY - (d - along), edge + 0.009); } });
         const look = ease(Math.min(1, Math.max(0, (c - 1.7) / 0.3))); P.body.rotation.x = 0.04; P.body.rotation.y = 0.05 * Math.sin(t * 5) * (1 - look); P.head.rotation.y = 0.3 * Math.sin(t * 6) * (1 - look); nod(P, 0.14 * (1 - look) - 0.16 * look + 0.04 * Math.sin(t * 5));
       }
-      if (verdict) { // the gavel: two knocks, then its head points at the one in the dock (the critic, 2026-12-24: an empty hand went up once)
-        const P = ws.rig, c = (t % 2.8) / 2.8, blow = (a) => Math.min(1, Math.max(0, 1.55 - Math.abs(c - a) / 0.05)), down = Math.max(blow(0.1), blow(0.26), blow(0.42)) /* (the head rests on the block for a moment) */, point = c > 0.55 ? ease(Math.min(1, (c - 0.55) / 0.1)) * (1 - ease(Math.max(0, (c - 0.9) / 0.1))) : 0;
-        const up = new THREE.Vector3(0.56, 1.62, 0.3).lerp(new THREE.Vector3(0.42, 1.14, 0.5), ease(down)).lerp(new THREE.Vector3(0.66, 1.4, 0.5), point); P.body.rotation.x = 0.1 * down + 0.08 * point; reach(P, 'r', up); P.root.updateMatrixWorld(true); gavel.position.copy(P.root.worldToLocal(P.r.hand.getWorldPosition(up))); /* (the handle in the fist, also where the arm does not reach) */ reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5));
-        gavel.rotation.x = lerp(lerp(-0.35, 1.5, down), 0.9, point); nod(P, 0.12 * down - 0.2);
+      if (verdict) { // three blows on the block; at the third the gavel's head flies off, and the Judge looks at the stick in his hand (2026-12-27)
+        const P = ws.rig, c = inside ? t - t0 : t % 3.2, BLOWS = [0.45, 1.15, 1.9], sp = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))), last = BLOWS[2], down = Math.max(...BLOWS.map((a) => sp(c, a - 0.1, a) ** 2 * (1 - ease(sp(c, a + (a === last ? 0.3 : 0.2), a + (a === last ? 0.6 : 0.38)))))), stare = ease(sp(c, last + 0.35, last + 0.65)), off = c - last;
+        const hand = new THREE.Vector3(0.5, 1.74, 0.24).lerp(new THREE.Vector3(0.42, 1.17, 0.4), down).lerp(new THREE.Vector3(0.3, 1.5, 0.48), stare); P.body.rotation.x = 0.14 * down - 0.05 * stare; reach(P, 'r', hand); P.root.updateMatrixWorld(true); gavel.position.copy(P.root.worldToLocal(P.r.hand.getWorldPosition(hand))); /* (the handle in the fist, also where the arm does not reach) */
+        gavel.rotation.x = lerp(lerp(-0.45, 1.5, down), 0.1, stare); gavel.children.forEach((m, i) => { m.visible = i === 0 || off < 0; }); loose.visible = off >= 0;
+        if (off >= 0) { const q = Math.min(off, 0.86); loose.position.set(0.42 + 0.42 * q, 1.17 + 3.0 * q - 3.55 * q * q, 0.82 + 0.1 * q); loose.rotation.set(q * 9, q * 4, q * 5); if (off > 0.86) { loose.rotation.set(0, 0.6, 0); loose.position.y = 1.1; } }
+        block.position.y = 1.55 + BLOWS.reduce((m, a) => Math.max(m, c > a ? 0.05 * Math.max(0, Math.sin(Math.min(1, (c - a) / 0.16) * Math.PI)) * (a === last ? 1.6 : 1) : 0), 0) * (down < 0.95 ? 1 : 0);
+        reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5).lerp(new THREE.Vector3(-0.42, 1.45, 0.42), stare)); nod(P, 0.12 * down - 0.2 * (1 - stare) + 0.1 * stare); P.head.rotation.y = P.hat.rotation.y = 0.35 * stare + 0.12 * Math.sin(t * 7) * stare;
       }
       clerk.r.g.rotation.set(-0.95 + 0.06 * Math.sin(t * 7), 0, -0.1 * Math.sin(t * 2)); clerk.l.g.rotation.set(-0.9, 0, 0); nod(clerk, 0.4);
       accused.r.g.rotation.set(-0.2, 0, -0.1); accused.l.g.rotation.set(-0.2, 0, 0.1); nod(accused, verdict ? -0.15 : 0.1 * Math.sin(t * 0.8));

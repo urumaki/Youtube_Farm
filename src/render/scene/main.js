@@ -330,7 +330,7 @@ async function setup(data) {
     // owner 2026-11-17: the cart out of the adit along the plank way (the scene's frame is the lot's, 2 m out from the adit), seen
     // from the front and to the side of the ore pile
     if (variant === 'adit' && done('mine')) {
-      const it = done('mine'), o = it.toWorld([0, 0, 0]), ez = it.toWorld([0, 0, 1]).sub(o), cam = it.toWorld([0.75, 0, 0.66]).sub(o);
+      const it = done('mine'), o = it.toWorld([0, 0, 0]), ez = it.toWorld([0, 0, 1]).sub(o), cam = it.toWorld([0.9, 0, 0.44]).sub(o); // (from the side: the lot's own cart of ore stood cut in the corner)
       return { ...atLot(it, 0, 2.0), ax: cam.x, az: cam.z, face: Math.atan2(ez.x, ez.z) };
     }
     // owner 2026-12-14: the judge reads the law in the University's library, where the librarian's own room stands
@@ -669,7 +669,7 @@ async function setup(data) {
     walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`),
     // what each shot shows, for the sound effects track
     cues: plan?.targets.map((t, i) => ({
-      kind: t.kind, id: t.id ?? null, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
+      kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
       hasChapel: state.buildings.some((b) => (b.id === 'chapel' || b.id === 'cathedral') && b.status === 'done'),
       job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
     })) ?? [],

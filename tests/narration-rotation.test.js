@@ -156,3 +156,20 @@ test('no long silences after the change', async () => {
     assert.ok(s.words <= 85, `${s.words} words`);
   }
 });
+
+test('no weather line over a story (2026-12-27: "Not a cloud over the kingdom" while the old fisherman gave his cap away)', async () => {
+  const { schedule } = await import('../src/audio/tts/index.js');
+  const cues = [{ kind: 'event', id: 'pig', story: true, t0: 0, t1: 21 },
+    { kind: 'ambient', id: 'pasture', t0: 21, t1: 25 }];
+  const { BASE_POOLS, spokenLength, sentenceAnchors } = await import('../src/audio/narration.js'), { MORE } = await import('../src/audio/lines.js');
+  const W = BASE_POOLS.weather, sky = new Set(Object.keys(W).flatMap((k) => [W[k], ...MORE.weather[k]]));
+  let said = 0;
+  for (let day = 46; day < 70; day++) for (const flag of [true, false]) {
+    const { state, diff } = moved('2026-11-21', dec(day - 46), day), shots = cues.map((c) => (c.story ? { ...c, story: flag } : c));
+    const s = buildScript(state, diff, { shots }), len = s.sentences.map((x) => spokenLength(x.text)), starts = schedule(len, sentenceAnchors(s.sentences, shots), 29.5);
+    s.sentences.forEach((x, i) => { if (sky.has(x.text) && starts[i] < 21) { said++; assert.ok(!flag, `day ${day}: "${x.text}" at ${starts[i].toFixed(1)} s`); } });
+  }
+  assert.ok(said > 0, 'without the mark the line is heard there: the test sees it');
+  // the shots given to the narration carry the mark (main.js)
+  assert.match(fs.readFileSync('src/render/scene/main.js', 'utf8'), /cues: plan\?\.targets\.map[\s\S]{0,120}story: t\.kind === 'event' && !!t\.story/);
+});

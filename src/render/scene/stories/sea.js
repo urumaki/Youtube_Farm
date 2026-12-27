@@ -209,11 +209,11 @@ export function buildLastVoyage({ story, w, M, buildings }) {
     return { P, at: at([-1.3, -1.5, -1.35][i], [-0.95, -1.8, 3.0][i], deckY), tag: { ...castTag(c), P } };
   });
   const oTag = { ...castTag(oC, 'Fifty years on the water'), P: B.R, h: 1.5 }, yTag = { ...castTag(yC, 'The new fisherman'), P: Y };
-  const labels = [], GO = 0.29, SWING = 0.36, ROW = 0.435, CUT = 0.55, GIVE = [0.6, 0.71], END = 0.76;
+  const labels = [], GO = 0.29, SWING = 0.36, ROW = 0.435, CUT = 0.55, GIVE = [0.58, 0.66], END = 0.71;
   const yawOut = Math.atan2(out.x, out.z), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), q = new THREE.Quaternion();
   const tmp3 = new THREE.Matrix4(), capMid = (() => { const v = new THREE.Vector3(); if (!cap) return v; const b = new THREE.Box3(); cap.matrixAutoUpdate = true; cap.position.set(0, 0, 0); cap.rotation.set(0, 0, 0); cap.scale.set(1, 1, 1); group.remove(cap); b.setFromObject(cap); group.add(cap); cap.matrixAutoUpdate = false; b.getCenter(v); v.y = b.min.y + 0.3 * (b.max.y - b.min.y); return v; })(); // (where his hand holds it)
   const held = new THREE.Quaternion().setFromAxisAngle(out, 0.1), upright = new THREE.Quaternion(), yawA = Math.atan2(along.x, along.z), turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
-  const inFrame = (P, k, v = new THREE.Vector3()) => P.root.worldToLocal(group.localToWorld(v.copy(UP).multiplyScalar(k).applyQuaternion(pair.quaternion).add(pair.position))); // a grip on the oars, in the frame of the one who holds it
+  const inFrame = (P, k, v = new THREE.Vector3()) => P.root.worldToLocal(group.localToWorld(v.copy(UP).multiplyScalar(k).applyQuaternion(pair.quaternion).add(pair.position).addScaledVector(along, 0.09))); // (round one of the two shafts) a grip on the oars, in the frame of the one who holds it
   return {
     group, labels, banner: null, phase: 0.52,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? "The old fisherman's last voyage" : 'The oars pass on'),
@@ -243,21 +243,21 @@ export function buildLastVoyage({ story, w, M, buildings }) {
       oarsFollow(B, group, busy ? 0 : Math.cos(t * 4.2), busy);
       // at the pier: he holds the oars up, both have them for a moment, then he lets go; the young one stands them at his side
       if (!sea) {
-        const high = ease(span(u, 0.89, 0.93)), pump = high * 0.07 * Math.sin(t * 9), g = ease(span(u, GIVE[0], GIVE[1])), stand = ease(span(u, GIVE[1], END + 0.03)), bend = Math.sin(Math.PI * clamp01(span(u, CUT + 0.02, GIVE[1] + 0.03)));
-        const near2 = ease(span(u, 0.71, 0.77)), oldAt = at(0.15, -0.2 + 0.42 * near2, deckY), youngAt = at(0.15, 1.05, deckY);
+        const high = ease(span(u, 0.86, 0.9)), pump = high * 0.07 * Math.sin(t * 9), g = ease(span(u, GIVE[0], GIVE[1])), stand = ease(span(u, GIVE[1], END + 0.03)), bend = Math.sin(Math.PI * clamp01(span(u, CUT + 0.02, GIVE[1] + 0.03)));
+        const near2 = ease(span(u, 0.65, 0.7)), oldAt = at(0.15, -0.2 + 0.42 * near2, deckY), youngAt = at(0.15, 1.05, deckY);
         const from = 1 - ease(span(u, CUT, GIVE[0])), side2 = Math.sin(Math.PI * stand);
         pair.position.copy(oldAt).addScaledVector(along, 0.42 - 0.2 * from).addScaledVector(out, 0.14 * from).setY(deckY + 1.15 + 0.12 * from + 0.1 * Math.sin(Math.PI * g)).lerp(tmp.copy(youngAt).addScaledVector(along, -0.42).setY(deckY + 1.15), g).lerp(tmp2.copy(youngAt).addScaledVector(out, 0.16).addScaledVector(along, 0.42).setY(deckY + 1.12), stand).addScaledVector(out, 0.34 * side2).addScaledVector(UP, 0.22 * high + pump);
         pair.quaternion.copy(held).slerp(upright, stand); // (standing, the blades up: seen whole from the side)
-        const yy = turn(yawA + Math.PI, yawOut, 0.32 + 0.53 * stand), oy = turn(yawA, yawOut, 0.2 + 0.6 * ease(span(u, GIVE[1], 0.8))); standing(Y, { at: youngAt, yaw: yy, lean: 0.08 * bend }); standing(O, { at: oldAt, yaw: oy, lean: 0.08 }); group.updateMatrixWorld(true);
-        const grab = ease(span(u, CUT + 0.02, GIVE[0] + 0.05)), left = ease(span(u, GIVE[1] - 0.05, GIVE[1])), bye = ease(span(u, 0.87, 0.9)), take = ease(span(u, 0.735, 0.765)), give = ease(span(u, 0.775, 0.85));
+        const yy = turn(yawA + Math.PI, yawOut, 0.32 + 0.53 * stand), oy = turn(yawA, yawOut, 0.2 + 0.6 * ease(span(u, 0.79, 0.85))); standing(Y, { at: youngAt, yaw: yy, lean: 0.08 * bend }); standing(O, { at: oldAt, yaw: oy, lean: 0.08 }); group.updateMatrixWorld(true);
+        const grab = ease(span(u, CUT + 0.02, GIVE[0] + 0.05)), left = ease(span(u, GIVE[1] - 0.05, GIVE[1])), bye = ease(span(u, 0.85, 0.89)), take = ease(span(u, 0.665, 0.695)), give = ease(span(u, 0.705, 0.775)), rest = ease(span(u, 0.785, 0.83)); // (the arm back at his side as soon as the cap sits)
         const hi = 0.12 - 0.2 * stand, yh = [inFrame(Y, hi), inFrame(Y, hi - 0.36)], oh = [inFrame(O, 0.1), inFrame(O, -0.24)];
-        const Yr = new THREE.Vector3(0.37, 0.85, 0.1).lerp(yh[0], grab), Yl = new THREE.Vector3(-0.37, 0.85, 0.1).lerp(yh[1], grab * (1 - ease(span(stand, 0.45, 0.9)))), /* (he stands them on his other side: the far hand keeps them, the near one is free) */ Or = oh[0].lerp(new THREE.Vector3(0.37, 0.85, 0.1).lerp(new THREE.Vector3(0.62 + 0.14 * Math.sin(t * 8), 1.68, 0.12), bye), left), Ol = oh[1].lerp(new THREE.Vector3(-0.37, 0.85, 0.1), left);
+        const Yr = new THREE.Vector3(0.37, 0.85, 0.1).lerp(yh[0], grab), Yl = new THREE.Vector3(-0.37, 0.85, 0.1).lerp(yh[1], grab * (1 - ease(span(stand, 0.45, 0.9)))), /* (he stands them on his other side: the far hand keeps them, the near one is free) */ Or = oh[0].lerp(new THREE.Vector3(0.37, 0.85, 0.1), left), Ol = oh[1].lerp(new THREE.Vector3(-0.37, 0.85, 0.1).lerp(new THREE.Vector3(-0.42 - 0.1 * Math.sin(t * 8), 1.9, 0.16), bye), left); /* (he waves with the hand away from the young one) */
         standing(Y, { at: youngAt, yaw: yy, lean: 0.08 * bend - 0.06 * high, r: Yr, l: Yl }); // the cap: off his own head, over, and onto the young one's; his hand carries it
         if (cap) {
           standing(O, { at: oldAt, yaw: oy, lean: 0.08 }); group.updateMatrixWorld(true); capM.copy(group.matrixWorld).invert();
           tmp3.multiplyMatrices(capM, O.hat.matrixWorld).decompose(...capA); tmp3.multiplyMatrices(capM, Y.hat.matrixWorld).decompose(...capB);
           const c = capA[0].lerp(capB[0], give).addScaledVector(UP, 0.26 * Math.sin(Math.PI * give) + 0.0 * take); tmp3.compose(c, capA[1].slerp(capB[1], give), capA[2]); cap.matrix.copy(tmp3); cap.matrixWorldNeedsUpdate = true;
-          O.hat.visible = false; if (take > 0 && bye < 1) Or.lerp(O.root.worldToLocal(group.localToWorld(tmp.copy(capMid).applyMatrix4(cap.matrix).addScaledVector(along, -0.17).addScaledVector(out, 0.1))).clone(), take * (1 - bye));
+          O.hat.visible = false; if (take > 0 && rest < 1) Or.lerp(O.root.worldToLocal(group.localToWorld(tmp.copy(capMid).applyMatrix4(cap.matrix).addScaledVector(along, -0.17).addScaledVector(out, 0.1))).clone(), take * (1 - rest));
         }
         standing(O, { at: oldAt, yaw: oy, lean: 0.08, r: Or, l: Ol }); // (he turns half to us and waves)
       } else standing(Y, { at: at(0.2, 1, deckY), yaw: Math.atan2(p.x - Y.root.position.x, p.z - Y.root.position.z), r: new THREE.Vector3(0.36 + 0.16 * Math.sin(t * 7), 1.85, 0.3) });
