@@ -24,7 +24,7 @@ export function buildQueue(kind, { M, seed, id, stay = false }) { // stay: the o
   // the sack the first taxpayer leaves on the counter (worker frame: the counter's ledge, 1 m in front of the collector)
   const counterSack = toolGeo('sack', M);
   counterSack.scale.setScalar(0.55);
-  counterSack.position.set(0.12, 1.08, 1.0);
+  counterSack.position.set(0.12, 1.19, 0.86);
   counterSack.visible = false;
   if (kind === 'tax') group.add(counterSack);
   for (let i = 0; i < n; i++) {

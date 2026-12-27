@@ -36,7 +36,7 @@ export const MORE = {
 };
 
 // the second line over a villager at work, where something happens halfway through the shot (wallwatch.js: a crow lands on the helmet)
-const CROW = ['And a crow pecks the helmet!', 'Shoo! Not on the helmet!'];
+const CROW = ['And a crow lands on the helmet!', 'Shoo! Not on the helmet!'];
 export const WORK_THEN = { 'guard:walls': CROW, 'knight:walls': CROW, 'cavalier:walls': CROW, 'warrior:walls': CROW };
 
 // owner 2026-12-26 ("la voce non descrive la scena e rimane bloccata ad altre scene"): how the act ends, said when it happens: [the

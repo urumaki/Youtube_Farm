@@ -496,6 +496,22 @@ barber, cooper (`hoop`), stonemason:block (`mason`), woodcutter:fell (`timber`),
 the jester). Also: an act now begins at its beginning with the shot; explorer:mule and explorer:lookout stand in the open meadow; the sweep's face stays black; the gavel rests on its block; the spear on the walls is held upright.
 The narrator's lines of about 75 scenes were rewritten to say what the picture shows (`lines.js`).
 
+Scores of the second half of the day (two numbers: two critics who did not know of each other; they differ by up to one point):
+- 8.00 and more: merchant:cart 8.40, judge:verdict 8.40, stonemason:block 8.50, beekeeper:smoke 8.30, cook:stall, cooper, priest:preach and woodcutter:fell 8.20, taxcollector:rounds, physicist:ramp, crier:proclaim and fletcher:fletch 8.10,
+  carpenter:bench, judge:hearing, farmer:hoe and fisherman:rod 8.00, explorer:lookout 8.00/7.90, beggar:hat 7.80/8.20.
+- Under it, every one corrected after the vote: beekeeper:swarm 8.00/7.10, hunter:boar 7.90, guard:walls 7.80/7.80 and sweeper:street 7.80, bard:inn and explorer:mule 7.70, innkeeper:inside 7.60/7.70, physician:herbs 7.60, shepherd:pen 7.60/7.30,
+  miner:adit 7.40/7.60, physician:booth 7.40, taxcollector:counting 7.20/6.90, ratcatcher:alley 7.10, butcher 7.00, mercenary:escort 6.90, brewer:delivery 6.90/6.80, bailiff:drill 6.80/6.90, philosopher and chimneysweep:house 6.60,
+  stablehand:lunge 6.50. Not touched: jester:kids and baker:knead 7.90.
+- Stories: seastorm and armsschool 6.40. Episodes: lance 5.90, greatsword 5.80. All four corrected after, and rendered again.
+
+A new vote at 18:00 on 24 scenes, after those corrections: jester:kids 8.70, beggar:hat 8.60, bard:inn 8.50, explorer:lookout 8.40, beekeeper:swarm and miner:adit 8.20, butcher, physician:booth and baker:knead 8.10, stablehand:lunge 8.00;
+shepherd:pen and sweeper:street 7.90, chimneysweep:house and hunter:boar 7.80, ratcatcher:alley 7.70, brewer:delivery 7.60, innkeeper:inside 7.50, taxcollector:counting and explorer:mule 7.40, mercenary:escort 7.20, physician:herbs and
+bailiff:drill 7.00, guard:walls 6.90, philosopher 6.80 (all but the sweep, the boar and the innkeeper corrected again after it). Episodes: greatsword 5.80 (then: he swings from the first frame, his friend's hands on the handle, the whole man before the door), gatetrap 5.90
+(then: the men go in a file along the wall with the bare side to the archers, they turn over instead of snapping round, the bolts come out of the slits at an angle, a pebble falls when we look up, the loaves go through the bars).
+
+What was found on the way: the warriors wore another trade's clothes; the beret's feather floated beside the hat; the picture's centre always keeps the villager in it, so an act that stands beside them needs a larger `radius`, not another `focus`;
+an act keeps its own time (it begins with the shot); a weather line was read over a story.
+
 Still to do (the owner had the PC shut down on 2026-12-27):
 - A new score for the scenes above; then the rest under 8.00, the worst first: miner:adit (hands leave the cart, the pile does not grow), bard:inn (dark, still), toolsmith:bellows (the lever goes through the face), taxcollector:counting
   and rounds (nothing happens: hand the purse over), physician:herbs (the hands never reach a plant) and booth, ratcatcher:alley (nearer), shepherd:pen (close the pen), judge:hearing (the scroll covers the face), cavalier, knight and

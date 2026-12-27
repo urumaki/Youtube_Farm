@@ -151,7 +151,7 @@ export const EPISODES = [
     answer: 'Behind the gate lay a passage with a second gate, holes in the ceiling and slits in the walls: whoever ran in was shut in a box.',
     shots: [
       { id: 'ask', say: ['Why was walking through a castle gate a trap?'], hold: 0.5 },
-      { id: 'teller', say: ['A gate is a hole in my wall. It is the weakest place of all. So I made it the worst place to be.'], hold: 0.4 },
+      { id: 'teller', say: ['A gate is a hole in my wall. So I made it the worst place to be.'], hold: 0.4 },
       { id: 'turn', say: ['In some castles, the way in turns. So you cannot run at the door with a ram. And your side is open to my archers.'], hold: 0.8 },
       { id: 'passage', say: ['Behind the door, a long passage. The first men run in. They shout. They think they have won.'], hold: 0.6 },
       { id: 'shut', say: ['Then a heavy gate, oak and iron, falls in front of them. And another one falls behind. Now they are in a box.'], hold: 1 },
