@@ -14,7 +14,7 @@ import { softCloud } from './soft.js';
 import { rand01 } from '../../../sim/prng.js';
 
 const span = (u, a, b) => clamp01((u - a) / (b - a));
-const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.34], SLIP = [0.13, 0.24], PULL = 0.54, TOSS = 0.6, FALL = [0.62, 0.77], CATCH = 0.665, UPTO = 1.5, LEAN = 0.36, LATE = 0.86;
+const SMOKE = [0.0, 0.5], CLIMB = [0.0, 0.34], SLIP = [0.13, 0.24], PULL = 0.54, TOSS = 0.6, FALL = [0.62, 0.77], CATCH = 0.65, UPTO = 1.5, LEAN = 0.36, LATE = 0.82;
 
 export function buildHoneyHunt(args) {
   const { story, M, seed } = args;
@@ -78,7 +78,7 @@ export function buildHoneyHunt(args) {
   const tmp = new THREE.Vector3(), head = new THREE.Vector3();
   const NP = 22, dust = softCloud(F.group, NP, '#cdbd8e', 0.5);
   // the stands: the beekeeper by the trunk, the one who laughs behind; the ring the climber runs in
-  const STAND = [new THREE.Vector3(OX - 1.05, 0, OZ + 1.65), null, new THREE.Vector3(OX - 3.0, 0, OZ - 2.0)], RING = { x: OX - 3.4, z: OZ + 1.45, r: 0.8, a: Math.atan2(-1.45, 1.45) };
+  const STAND = [new THREE.Vector3(OX - 1.05, 0, OZ + 1.65), null, new THREE.Vector3(OX - 2.75, 0, OZ - 2.2)], RING = { x: OX - 3.4, z: OZ + 1.45, r: 0.8, a: Math.atan2(-1.45, 1.45) };
   const hand = (P, side, x, y, z) => { P.root.updateWorldMatrix(true, true); reach(P, side, P.root.worldToLocal(F.group.localToWorld(v.set(x, y, z))).clone()); };
   const rung = (h) => [LB.x + h * Math.sin(LEAN), LB.y + h * Math.cos(LEAN)]; // (h: along the ladder)
 
@@ -105,7 +105,7 @@ export function buildHoneyHunt(args) {
       if (u >= TOSS) { const yy = 1.12 + (caught ? 0.03 * Math.sin(t * 6) - 0.14 * Math.sin(Math.PI * span(u, CATCH, CATCH + 0.03)) : 0.1); reach(K, 'r', new THREE.Vector3(0.13, yy, 0.46)); reach(K, 'l', new THREE.Vector3(-0.13, yy, 0.46)); }
       else { const low = ease(span(u, SMOKE[1] + 0.045, TOSS - 0.01)); K.r.g.rotation.set(-2.2 + (puff ? 0.15 * Math.sin(t * 10) : 0) + 1.8 * low, 0, 0); K.l.g.rotation.set(-0.3 + 0.1 * low, 0, 0.2); } /* (down only when the smoke is gone) */
       // (dropped at the beekeeper's feet when both hands are needed for the comb: it used to vanish)
-      if (u < TOSS) { if (smoker.parent !== K.r.hand) { K.r.hand.add(smoker); smoker.position.set(0, 0, 0); smoker.rotation.set(0, 0, 0); } } else if (smoker.parent !== F.group) { F.group.add(smoker); smoker.position.copy(K.root.position).add(new THREE.Vector3(-0.42, 0.14, 0.12)); smoker.rotation.set(0, 0.6, 1.2); }
+      if (u < TOSS) { if (smoker.parent !== K.r.hand) { K.r.hand.add(smoker); smoker.position.set(0, 0, 0); smoker.rotation.set(0, 0, 0); } } else if (smoker.parent !== F.group) { F.group.add(smoker); } if (u >= TOSS) { const f = Math.min(1, ((u - TOSS) * (t1 - t0)) / 0.32); smoker.position.copy(K.root.position).add(new THREE.Vector3(-0.42 - 0.34 * f, 0.14 + 0.72 * (1 - f * f), 0.3 + 0.1 * f)); smoker.rotation.set(0, 0.6, 1.2 * f); } /* (it falls) */
       // the climber: up the rungs, a hand into the hollow, the comb, the bees, the jump, and round and round with the swarm behind
       const fall = span(u, FALL[0], FALL[1]), ph = RING.a + Math.max(0, u - FALL[1]) * (t1 - t0) * 3.1, on2 = (a) => [RING.x + RING.r * Math.cos(a), RING.z + RING.r * Math.sin(a)];
       C.root.rotation.order = 'YXZ'; C.body.rotation.x = 0;
@@ -129,7 +129,7 @@ export function buildHoneyHunt(args) {
         for (const k of ['r', 'l']) { const m = k === 'r' ? -1 : 1; C[k].g.rotation.set(air < 1 ? -2.3 + 0.6 * w * m : (0.45 * (1 - look) - 2.6 * look) * sit - 2.7 * off, 0, m * (0.55 - 0.1 * look)); }
       } else {
         const [x, z] = on2(ph); at(C, x, z); C.root.position.y += 0.07 * Math.abs(Math.sin(t * 11)); C.root.rotation.set(0, Math.atan2(-Math.sin(ph), Math.cos(ph)), 0); stride(C, t * 11, 0.85);
-        const fl = Math.sin(t * 22); C.body.rotation.x = 0.14; C.r.g.rotation.set(-2.6 + 0.5 * fl, 0, -0.45); C.l.g.rotation.set(-2.6 - 0.5 * fl, 0, 0.45);
+        const fl = Math.sin(t * 22); C.body.rotation.x = 0.14; C.r.g.rotation.set(-2.6 + 0.5 * fl, 0, -0.2); C.l.g.rotation.set(-2.6 - 0.5 * fl, 0, 0.2);
       }
       lump.visible = u > PULL + 0.05;
       for (const m of stings) m.scale.setScalar(0.4 + 0.75 * span(u, PULL + 0.05, 0.85));

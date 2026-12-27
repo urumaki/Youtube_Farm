@@ -135,7 +135,7 @@ const L = {
     pardon: ['Scandal at the castle! The King\'s informant lied about some of our villagers... and now the truth is out!',
       'The King\'s informant told tales! He swore some villagers had changed their trade... and none of it was true!'],
     // owner 2026-12-14: six stories in the throne room
-    seastorm: ['A storm on the water, and one boat is still out there! Lanterns up, ring the bell... row, row! Home at last!', 'Thunder and waves. A fisherman fights his way home, and the whole pier lights the way. Home at last!'],
+    seastorm: ['A storm on the water, and one boat is still out there! Lanterns up, ring the bell... One oar is gone. Row, row! Home at last!', 'Thunder and waves. A fisherman fights his way home, and the whole pier lights the way. Home at last!'],
     lastvoyage: ["Fifty years on the water. Today he rows out one last time... and then the oars pass on. And the cap, too!", "One last net, one last sunset. The old fisherman hands his oars to the youngest. And his cap, too!"],
     sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket. Splash! Good morning, soldier.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him. Double watch, all week!'],
     siege: ['An army at the gates! And they have brought a ram. Boom! Backs to the doors... hold the gate! And the ram breaks first.', 'The kingdom is under siege! The ram strikes, the guards push back... and the gate holds.'],

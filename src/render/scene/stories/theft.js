@@ -156,7 +156,7 @@ export function buildTheft(args) {
       // the King: at the empty cushion, fists up; then in the search, his head hung
       const s = u >= GONE;
       K.root.position.set(rest.x + 0.8, 0.6, rest.z - 0.7);
-      K.root.rotation.y = -0.3;
+      K.root.rotation.y = -0.3 + (u < CHEST ? 0.45 * Math.sin(t * 3.4) : 0); /* (he looks left, he looks right) */
       const fume = Math.sin(t * 9);
       K.body.rotation.x = u < SHRUG ? 0.1 * fume : 0.3; for (const [k, sx] of [['r', 1], ['l', -1]]) reach(K, k, V(sx * (0.3 + 0.02 * fume), u < SHRUG ? 1.72 : 1.6, u < SHRUG ? 0.12 : 0.42)); // his head in his hands
       labels.push(kTag);
@@ -175,9 +175,9 @@ export function buildTheft(args) {
       P1.root.updateWorldMatrix(true, true); tmp.set(0, -0.02, 0.06); P1.r.hand.localToWorld(tmp); group.worldToLocal(tmp);
       junk.forEach((g, k) => {
         const thrown = (k + 0.7) * BEAT, a = ts - thrown, side = k % 2 ? 1 : -1; g.visible = s && ts > (k + 0.28) * BEAT;
-        if (a < 0) { g.position.copy(tmp); g.rotation.set(0.2, 0.5, 0); return; }
+        if (a < 0) { g.position.copy(tmp); g.rotation.set(0.2, 0.5, 0); if (k === 1) { g.rotation.set(-0.25, Math.PI, 0); g.position.add(V(0, 0.1, 0.42)); } /* (the pan by its handle) */ return; }
         const F = 0.62, q = Math.min(1, a / F), x1 = side < 0 ? 0.62 - 0.12 * k : 1.55 + 0.18 * k, z1 = -6.2 + 0.3 * k; // (then it lies on the floor)
-        g.position.set(2.25 + (x1 - 2.25) * q, 2.4 + (0.72 - 2.4) * q + 1.6 * q * (1 - q), -7.4 + (z1 + 7.4) * q); g.rotation.set(q < 1 ? q * 9 : 0, k * 1.3 + q * 3, q < 1 ? q * 5 : k === 3 ? 0 : 0);
+        g.position.set(2.25 + (x1 - 2.25) * q, 2.4 + (0.72 - 2.4) * q + 3.4 * q * (1 - q), -7.4 + (z1 + 7.4) * q); g.rotation.set(q < 1 ? q * 9 : 0, k * 1.3 + q * 3, q < 1 ? q * 5 : k === 3 ? 0 : 0);
       });
       // G2: looks into the jug... and it is over his head; he staggers, then sits and pulls, and it never comes off
       const sit = u >= CHEST, w2 = span(u, GONE, CHEST), stuck = ease(span(w2, 0.5, 0.64)), tug = sit || w2 > 0.72 ? Math.max(0, Math.sin(t * 9)) : 0, P2 = G2.P, peer = 1 - stuck;
@@ -187,7 +187,7 @@ export function buildTheft(args) {
       for (const [k, sx] of [['r', 1], ['l', -1]]) { if (shrug) reach(P2, k, V(sx * 0.55, 0.85, 0.35)); else reach(P2, k, V(sx * 0.36, 1.72 - 0.12 * peer + 0.03 * tug, 0.05 + 0.42 * peer)); }
       for (const g of [G0, G1, G2]) {
         g.P.root.visible = s; // they come in for the search
-        if (g.tag && g.P.root.visible) { g.tag.sub = shrug ? 'Nothing!' : 'Searching...'; labels.push(g.tag); }
+        if (g.tag && g.P.root.visible) { g.tag.sub = shrug ? 'Nothing!' : 'Searching...'; if (g === G0) g.tag.h = 2.0; labels.push(g.tag); }
       }
       for (const c of crowd) { c.P.r.g.rotation.set(-0.8, 0, -0.5); c.P.l.g.rotation.set(-0.8, 0, 0.5); if (s && u < CHEST) labels.push(c.tag); } // (from near the throne their names would lie over the King)
       for (const l of labels) { l.P.root.getWorldPosition(tmp); l.pos.set(tmp.x, tmp.y + (l.h ?? 2.3), tmp.z); }

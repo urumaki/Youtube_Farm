@@ -126,7 +126,7 @@ export function buildSiege(args) {
     add(new THREE.Mesh(cylGeo(R, R, 2.5, 14).rotateX(Math.PI / 2).translate(0, 0, z), bark), g);
     for (const q of [-0.6, 0.6]) add(new THREE.Mesh(cylGeo(R + 0.025, R + 0.025, 0.12, 14).rotateX(Math.PI / 2).translate(0, 0, z + q), M.iron), g);
     const jag = new THREE.Group(); g.add(jag); g.userData.jag = jag;
-    for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), l = 0.08 + 0.26 * rand01(sn, 'sp', i, z); add(new THREE.Mesh(boxGeo(0.07, 0.045, l).rotateX(0.18 * Math.sin(i * 3)).rotateZ(a).translate(r * Math.cos(a), r * Math.sin(a), z + inner * (1.25 + l / 2 - 0.03)), split), jag); }
+    for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), l = 0.1 + 0.5 * rand01(sn, 'sp', i, z) ** 1.5; add(new THREE.Mesh(boxGeo(0.07, 0.045, l).rotateX(0.18 * Math.sin(i * 3)).rotateZ(a).translate(r * Math.cos(a), r * Math.sin(a), z + inner * (1.25 + l / 2 - 0.03)), split), jag); }
     F.group.add(g); return g;
   };
   // each half laid between its two ends (A: the end toward the gate)
@@ -142,7 +142,7 @@ export function buildSiege(args) {
   const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.09 + 0.16 * rand01(sn, 'du', i), 0.04, 0.03 + 0.05 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#d0a060' : '#8a6338', roughness: 1 })); F.group.add(m); return m; });
   // the wood gives a little more at each blow: dark cracks round the place it strikes
   const scars = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + 0.5 * rand01(sn, 'sc', i), l = 0.35 + 0.5 * rand01(sn, 'sl', i), m = new THREE.Mesh(boxGeo(0.035, l, 0.02).translate(0, l / 2 + 0.06, 0), new THREE.MeshStandardMaterial({ color: '#160d07', roughness: 1 })); m.rotation.z = a; m.position.set(0, 1.0, 0); F.group.add(m); return m; });
-  const labels = [], CUT = 0.45, IN = 0.45, OUT = 0.59, HITS = [0.385, 0.485, 0.55, 0.65], SNAP = HITS[3], RUN = 0.83; // (it breaks as the voice says so)
+  const labels = [], CUT = 0.45, IN = 0.45, OUT = 0.59, HITS = [0.385, 0.485, 0.55, 0.65], BACK = [0.27, 0.335], /* (they stop, swing it back, and in) */ SNAP = HITS[3], RUN = 0.83; // (it breaks as the voice says so)
   return {
     group: F.group, labels, banner: null, phase: 0.72,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
@@ -155,17 +155,17 @@ export function buildSiege(args) {
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT;
-      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 24 * span(u, 0.16, 0.3) : 24; inside.intensity = inn ? 26 : 0;
+      labels.length = 0; outside.intensity = inn ? 0 : u < CUT ? 46 - 24 * span(u, 0.16, 0.3) : 24; inside.intensity = inn ? 17 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 3); // (seconds since the last blow)
-      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 2.4 : 3.4) * kick, t); crack.visible = inn; crack.scale.x = 1 + 5 * burst;
+      const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 2.4 : 3.4) * kick, t); crack.visible = inn && burst > 0.06; crack.scale.x = 5 * burst; /* (shut again: no light) */
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
-      const tip = u < HITS[0] ? -7.6 + 7.3 * span(u, 0, HITS[0]) ** 1.25 : snap ? -0.3 - 0.6 * Math.min(1, since * 3) : (inn ? 0.75 : -0.3) - 2.1 * (1 - sw), run = u < HITS[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const tip = u < HITS[0] ? (u < BACK[0] ? -7.6 + 6.3 * span(u, 0, BACK[0]) ** 1.1 : u < BACK[1] ? -1.3 - 0.85 * ease(span(u, BACK[0], BACK[1])) : -2.15 + 1.85 * span(u, BACK[1], HITS[0]) ** 2) : snap ? -0.3 - 0.6 * Math.min(1, since * 3) : (inn ? 0.75 : -0.3) - 2.1 * (1 - sw), run = u < BACK[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
       const down = (z) => lerp(gy, F.ground(0, z), fall) - 0.04 * fall; /* (each end on the ground where it lies) */
-      lay(front, -1.25, V(0.1 * fall, down(tip) + outer, tip), V(-0.28 * fall, down(tip - 2.5) + mid, tip - 2.5 + part)); lay(back, -3.75, V(0.32 * fall, down(tip - 2.5) + mid, tip - 2.5 - part), V(-0.05 * fall, down(tip - 5) + outer, tip - 5));
+      lay(front, -1.25, V(0.1 * fall, down(tip) + outer, tip), V(-0.75 * fall, down(tip - 2.5) + mid, tip - 2.5 + part)); lay(back, -3.75, V(0.85 * fall, down(tip - 2.5) + mid, tip - 2.5 - part), V(-0.05 * fall, down(tip - 5) + outer, tip - 5));
       front.userData.jag.visible = back.userData.jag.visible = snap;
       crew.forEach(({ P, sx, z }, i) => {
         P.root.visible = !(sx > 0 && z > -2 && u >= OUT); /* (nobody before the place where it breaks) */ const go = Math.max(0, (u - RUN) * D - 0.16 * rand01(sn, 'cr', i)), zz = tip + z - 4.8 * go, x = sx * (0.52 + 0.75 * leap) + sx * 0.2 * go; at(P, x, zz, go > 0 ? Math.PI : snap ? -sx * 0.9 * leap : 0); if (snap && broken < 0.4) P.root.position.y += 0.22 * Math.sin(Math.PI * broken / 0.4); // (they jump clear of it)
@@ -185,7 +185,7 @@ export function buildSiege(args) {
       });
       const blows = HITS.filter((h) => u >= h).length; scars.forEach((m, i) => { m.visible = false; });
       // dust and splinters off the doors at each blow
-      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9 && (!inn || i % 4 === 0); if (!m.visible) return; if (!inn && (!snap || i % 2)) { const a = i * 2.4 + 1.3 * blows, s = (0.4 + 2.6 * rand01(sn, 'dz', i) ** 2) * q; /* (not a ring) */ m.position.set(0.24 * Math.cos(a) + Math.cos(a) * s, Math.max(0.03, 1.0 + 0.24 * Math.sin(a) + (1.4 + Math.sin(a)) * q - 4.9 * q * q), -0.35 - 0.9 * s); } /* (off the place it strikes) */ else m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.0 + 0.8 * rand01(sn, 'dy', i) + 0.3 * q - 6 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn && i % 2 === 0) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });
+      dust.forEach((m, i) => { const q = since - 0.12 * rand01(sn, 'dq', i), x = -2.2 + 4.4 * rand01(sn, 'dx', i), sd = inn ? 1 : -1; m.visible = q > 0 && q < 0.9 && (!inn || i % 4 === 0); if (!m.visible) return; if (!inn && (!snap || i % 2)) { const a = i * 2.4 + 1.3 * blows, s = 0.12 + (0.3 + 2.9 * rand01(sn, 'dz', i)) * q; /* (not a ring) */ m.position.set(Math.cos(a) * s, Math.max(0.03, 1.0 + 0.12 * Math.sin(a) + (0.4 + 2.4 * rand01(sn, 'dw', i)) * q - 7.5 * q * q), -0.3 - (0.3 + 1.6 * rand01(sn, 'dt', i)) * q); } /* (off the place it strikes) */ else m.position.set(x + 0.4 * q * Math.sin(i), Math.max(0.05, 2.0 + 0.8 * rand01(sn, 'dy', i) + 0.3 * q - 6 * q * q), sd * (0.35 + (0.5 + rand01(sn, 'dz', i)) * q)); if (snap && !inn && i % 2 === 0) m.position.set(1.6 * (rand01(sn, 'dx', i) - 0.5) * q * 2, gy + Math.max(0.03, h + (1 + 2.2 * rand01(sn, 'dy', i)) * q - 4.9 * q * q), tip - 2.5 + 2.4 * (rand01(sn, 'dz', i) - 0.5) * q); m.rotation.set(q * 9 + i, i, q * 7); });
       if (inn) labels.push(...guards.map((g, i) => { g.tag.sub = 'Holding the gate'; g.tag.h = i % 2 ? 2.42 : 2.1; return g.tag; }));
       follow(labels);
     },
