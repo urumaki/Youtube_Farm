@@ -465,7 +465,7 @@ export const JOB_SCENES = {
   teacher: { period: 2.4, raise: -2.2, down: -0.6, bend: 0, sound: 'none', tool: null, props: 'school', smooth: true, left: -0.4, turn: 0.9 },
   philosopher: { period: 3.2, raise: -2.0, down: -0.5, bend: -0.05, sound: 'none', tool: null, props: 'ponder', smooth: true, left: -1.0 },
   barber: { period: 1.4, raise: -1.45, down: -1.2, bend: 0.2, sound: 'none', tool: null, props: 'barberchair', stir: true, left: -1.1 },
-  astronomer: { period: 3.0, raise: -2.6, down: -1.1, bend: -0.1, sound: 'none', tool: null, props: 'armillary', smooth: true, left: -0.9 },
+  astronomer: { period: 3.0, raise: -2.6, down: -1.1, bend: -0.1, sound: 'none', tool: null, props: 'armillary', smooth: true, left: -0.9, arc: [0.5, 0.2] },
   stablehand: { period: 1.1, raise: -1.25, down: -1.0, bend: 0.1, sound: 'none', tool: null, props: 'stable', push: true, left: -0.3 },
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
@@ -632,7 +632,7 @@ Object.assign(JOB_SCENES, {
   'crier:proclaim': ACT('proclaim', { radius: 6.4, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
   'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
   'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.9, arc: [0.3, -0.05] }),
-  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.7, arc: [0.3, -0.05] }),
+  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 7.3, arc: [0.3, -0.05] }),
   'cook:stall': ACT('hotsoup', { radius: 5.0, arc: [0.5, 0.35, 0.55] }),
   // 2026-12-27, the second half of that day's round (acts2.js)
   'physician:herbs': ACT('goatherbs', { period: 1.9, radius: 6.3, arc: [0.3, -0.05] }),
@@ -674,7 +674,7 @@ Object.assign(JOB_SCENES, {
   potter: ACT('wheel', { radius: 5.4, arc: [0.5, 0.1] }),
   'blacksmith:quench': ACT('quench', { radius: 5.8, arc: [0.45, 0.05] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 5.4, turn: 1.1 }),
-  'mercenary:escort': ACT('escort', { walk: true, radius: 9.2 }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 9.2, arc: [0.2, 0.0] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
   'bailiff:doorway': ACT('usher', { radius: 7.1, turn: 1.1 }),
@@ -1704,9 +1704,9 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       return new THREE.Vector3(0, 1.35, 0.75);
     }
     case 'armillary': { // an armillary sphere on a stand turning slowly, a table with a star chart
-      add(cylGeo(0.05, 0.08, 1.0, 8).translate(0.2, 0.5, 0.75), M.woodDark);
+      add(cylGeo(0.05, 0.08, 0.9, 8).translate(0.2, 0.45, 0.85), M.woodDark);
       const sphere = new THREE.Group();
-      sphere.position.set(0.2, 1.3, 0.75);
+      sphere.position.set(0.2, 1.32, 0.85); sphere.scale.setScalar(1.45);
       holder.add(sphere);
       for (const [rx, rz] of [[0, 0], [Math.PI / 2, 0], [0.4, Math.PI / 2], [Math.PI / 2, 0.41]]) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.015, 6, 28), M.gold);
