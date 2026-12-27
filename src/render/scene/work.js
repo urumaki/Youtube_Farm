@@ -12,6 +12,7 @@ import { sheep, boar, stag, rat, fish } from './beasts.js';
 import { handFalcon } from './howto/raptor.js';
 import { dress } from './outfits.js';
 import { buildAct } from './acts.js';
+import { reach } from './stories/masterpiece.js';
 import { LADDERS, wearLevel, setPieces, setsIn, CAM_DIR } from './levels.js';
 
 const ease = (x) => x * x * (3 - 2 * x);
@@ -579,7 +580,7 @@ JOB_SCENES['miner:adit'] = { period: 4.2, hit: 0.46, raise: -1.4, down: -1.4, be
 // the honey tub, honey dripping from it (cfg.drip); or a jester creeps up to the skeps for the honey, the bees pour out and chase
 // him off, arms flailing, while the beekeeper points and laughs (cfg.swarm)
 JOB_SCENES['beekeeper:honey'] = { radius: 4.8, period: 3.0, hit: 0.5, raise: -1.45, down: -0.75, bend: 0.45, fx: null, sound: 'none', tool: 'comb', props: 'honey', smooth: true, both: true, carry: true, drip: true };
-JOB_SCENES['beekeeper:swarm'] = { ...JOB_SCENES.beekeeper, props: 'swarm', period: 3.8, once: true, swarm: true, radius: 7.5 };
+JOB_SCENES['beekeeper:swarm'] = { ...JOB_SCENES.beekeeper, props: 'swarm', period: 3.8, once: true, swarm: true, radius: 6.8 };
 // owner 2026-11-15: a guard who asked to be an archer shoots at a target in the croft (scenes.js BOW_VARIANTS)
 JOB_SCENES['guard:shoot'] = JOB_SCENES['fletcher:shoot'];
 // owner 2026-12-24, after the critic's scores (docs/scene-scores.md): the scenes told by hand, acts.js. `rest: false`: no pause of the
@@ -607,10 +608,10 @@ Object.assign(JOB_SCENES, {
   'judge:library': ACT('shelve', { period: 4, actOpts: { out: true } }),
   'explorer:lookout': ACT('spy', { period: 3.4, radius: 5.8, labelH: 2.85 }),
   shepherd: ACT('stubborn', { period: 3.4, radius: 6 }),
-  'explorer:mule': ACT('mule', { period: 3.3, radius: 7.6, arc: [0.35, 0.0] }),
+  'explorer:mule': ACT('mule', { period: 3.3, radius: 7.2, arc: [0.35, 0.0] }),
   'priest:preach': ACT('preach', { period: 4, radius: 6.8, turn: 1.05, arc: [0.5, 0.1] }),
   'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 5.8 }),
-  cooper: ACT('hoop', { period: 0.85, hit: 0.6, sound: 'chop', radius: 5.0, arc: [0.5, 0.12] }),
+  cooper: ACT('hoop', { lamp: true, period: 0.85, hit: 0.6, sound: 'chop', radius: 5.3, arc: [0.5, 0.12] }),
   apothecary: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
   'apothecary:shop': ACT('remedy', { period: 3.6, radius: 6.0, queue: 'sick', lamp: true }),
   barber: ACT('barber', { period: 1.6, radius: 5.2, arc: [0.5, 0.05] }),
@@ -618,26 +619,39 @@ Object.assign(JOB_SCENES, {
   carpenter: ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 5.2, arc: [0.45, 0.0] }),
   'carpenter:bench': ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 5.2, arc: [0.45, 0.0] }),
   'stonemason:block': ACT('mason', { period: 0.62, hit: 0.55, sound: 'chisel', radius: 5.2, arc: [0.45, 0.05] }),
-  'woodcutter:fell': ACT('timber', { period: 0.85, hit: 0.55, sound: 'chop', radius: 8.4, arc: [0.35, 0.05], walk: true }),
+  'woodcutter:fell': ACT('timber', { period: 0.85, hit: 0.55, sound: 'chop', radius: 7.9, arc: [0.35, 0.05], walk: true }),
   'woodcutter:chop': ACT('split', { period: 1.7, hit: 0.5, sound: 'chop', radius: 5.8, actOpts: { log: true } }),
   woodcutter: ACT('split', { period: 1.7, hit: 0.5, sound: 'chop', radius: 5.8, actOpts: { log: true } }),
-  'butcher:stall': ACT('dogchop', { period: 1.25, hit: 0.42, sound: 'chop', radius: 5.8, arc: [0.74, 0.58, 0.55] }),
+  'butcher:stall': ACT('dogchop', { period: 1.25, hit: 0.42, sound: 'chop', radius: 4.7, arc: [0.5, 0.35, 0.55] }),
   'beekeeper:smoke': ACT('smoker', { period: 3, radius: 5.8, arc: [0.4, 0.05] }),
-  'merchant:cart': ACT('loadcart', { period: 1.05, radius: 6.6, arc: [0.4, 0.05] }),
+  'merchant:cart': ACT('loadcart', { period: 1.05, radius: 7.0, arc: [0.4, 0.05] }),
   'jester:kids': ACT('juggle', { period: 1.7, radius: 6.0, labelH: 3.1, arc: [0.35, 0.0], actOpts: { kids: true } }),
-  'crier:proclaim': ACT('proclaim', { radius: 7.2, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
+  'crier:proclaim': ACT('proclaim', { radius: 6.5, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
   'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
-  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.8, arc: [0.3, -0.05] }),
-  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.8, arc: [0.3, -0.05] }),
-  'cook:stall': ACT('hotsoup', { radius: 5.8, arc: [0.74, 0.58, 0.55] }),
+  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.6, arc: [0.3, -0.05] }),
+  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.6, arc: [0.3, -0.05] }),
+  'cook:stall': ACT('hotsoup', { radius: 5.0, arc: [0.5, 0.35, 0.55] }),
+  // 2026-12-27, the second half of that day's round (acts2.js)
+  'physician:herbs': ACT('goatherbs', { period: 1.9, radius: 6.6, arc: [0.3, -0.05] }),
+  'taxcollector:rounds': ACT('moth', { radius: 5.6, arc: [0.4, 0.05], turn: 1.1 }),
+  fletcher: ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
+  'sweeper:street': ACT('leafdog', { radius: 6.6, arc: [0.35, 0.05] }),
+  physicist: ACT('roll', { radius: 6.6, arc: [0.35, 0.05] }),
+  'physicist:ramp': ACT('roll', { radius: 6.6, arc: [0.35, 0.05] }),
+  'stablehand:lunge': ACT('hatsteal', { radius: 7.4, arc: [0.3, 0.0], labelH: 2.6 }),
+  'taxcollector:counting': ACT('tower', { queue: 'tax', arc: [0.6, 0.3], radius: 5.0, shopYaw: 0 }),
+  'farmer:hoe': ACT('mole', { period: 1.35, hit: 0.5, sound: 'hoe', radius: 6.2, arc: [0.4, 0.0] }),
+  'hunter:boar': ACT('shoot', { period: 3.0, radius: 6.8, arc: [0.55, 0.3], actOpts: { prey: 'boar' } }),
+  'hunter:stag': ACT('shoot', { period: 3.0, radius: 7.4, arc: [0.55, 0.3], actOpts: { prey: 'stag' } }),
+  'baker:knead': ACT('dough', { radius: 5.4, arc: [0.2, -0.1] }),
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
-  'fletcher:fletch': ACT('fletch', { period: 2.8, radius: 4.9 }),
+  'fletcher:fletch': ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
   clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
   philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 0.85] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
-  'executioner:grind': ACT('grind', { hood: true, radius: 5.4, faceBy: -1.3 }),
+  'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.2, faceBy: -1.3 }),
   'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 5.4 }),
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 6.4, frame: [0, 0.85], turn: 1.1 }),
@@ -649,14 +663,14 @@ Object.assign(JOB_SCENES, {
   'ratcatcher:alley': ACT('trap', { radius: 4.8, turn: -0.12, lamp: true }),
   engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }),
   'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }), // (its scene of before still stood here)
-  'chimneysweep:house': ACT('flue', { period: 1.7 }),
+  'chimneysweep:house': ACT('flue', { period: 1.7, lamp: true }),
   'judge:study': ACT('seal', { period: 1.3, hit: 0.44, sound: 'chop', radius: 4.9, arc: [0.35, 0.05, 1.75] }),
   'merchant:stall': ACT('toss', { period: 1.5, radius: 6.0, arc: [0.74, 0.58, 0.55] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
-  'mercenary:escort': ACT('escort', { walk: true, radius: 8.8 }),
-  mercenary: ACT('escort', { walk: true, radius: 8.8 }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 7.6 }),
+  mercenary: ACT('escort', { walk: true, radius: 7.6 }),
   'bailiff:doorway': ACT('usher', { radius: 6.4, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 2.6, radius: 8.7, arc: [0.1, -0.1, 0.8] }),
+  bailiff: ACT('recruits', { period: 2.6, radius: 7.7, arc: [0.1, -0.1, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });
@@ -1369,9 +1383,9 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
     case 'swarm': { // owner 2026-11-17: the skeps on their bench (as 'hives'), and a jester after the honey (cfg.swarm)
       add(boxGeo(2.0, 0.5, 0.6).translate(0, 0.25, 0.9), M.woodDark);
       for (const x of [-0.65, 0, 0.65]) add(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.3, 1).translate(x, 0.5, 0.9), M.hay);
-      const J = rig(M, JOBS.jester.color, { walk: true });
-      holder.add(J.root);
-      const N = 70, cloud = particles(N, '#2b2412', 0.08, false);
+      const J = rig(M, JOBS.jester.color, { walk: true }), hue = new THREE.Color(JOBS.jester.color).getHex(), plum = new THREE.MeshStandardMaterial({ color: '#7a3aa8', roughness: 0.85 });
+      holder.add(J.root); J.root.traverse((m) => { if (m.material?.color?.getHex() === hue) m.material = plum; }); // (the beekeeper wears yellow too)
+      const N = 70, cloud = particles(N, '#e0a21a', 0.13, false);
       cloud.material.opacity = 1;
       holder.add(cloud);
       const idle = [0, 1, 2, 3, 4, 5].map((k) => ({ m: add(new THREE.SphereGeometry(0.03, 6, 4), M.iron), k }));
@@ -1395,8 +1409,8 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       const mate = rig(M, JOBS.miner.color, { walk: true });
       holder.add(mate.root);
       // the ore pile beside the planks, and the stones that tumble onto it
-      for (const [x, y, z, r] of [[1.45, 0.15, 1.2, 0.3], [1.75, 0.12, 1.55, 0.25], [1.3, 0.1, 1.65, 0.22], [1.6, 0.32, 1.35, 0.2], [1.9, 0.1, 1.1, 0.2]]) part(holder, new THREE.DodecahedronGeometry(r, 0), rock, x, y, z);
-      const falling = load.map(() => part(holder, new THREE.DodecahedronGeometry(0.13, 0), rock, 0, 0, 0));
+      for (const [x, y, z, r] of [[1.75, 0.08, 1.75, 0.14], [1.3, 0.07, 1.8, 0.12], [1.95, 0.07, 1.1, 0.13]]) part(holder, new THREE.DodecahedronGeometry(r, 0), rock, x, y, z);
+      const falling = load.map((_, i) => part(holder, new THREE.DodecahedronGeometry(0.19 + 0.03 * (i % 2), 0), rock, 0, 0, 0)); // (they stay on top: the pile grows)
       holder.userData.adit = { cart, tip, wheels, mate, load, falling };
       return new THREE.Vector3(1.5, 0.35, 1.35);
     }
@@ -2723,8 +2737,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
           m.visible = dt > 0 && s < BACK[1];
           if (!m.visible) return;
           const k = Math.min(1, dt / 0.45), ld = A.load[i].position;
-          const fx = 0.65, fz = Z1 + ld.z, ex = 1.3 + 0.15 * (i % 3), ez = Z1 - 0.25 + 0.15 * i;
-          m.position.set(lerp(fx, ex, k), lerp(0.75, 0.22 + 0.08 * (i % 2), k * k) + 0.25 * Math.sin(Math.PI * k), lerp(fz, ez, k));
+          const fx = 0.65, fz = Z1 + ld.z, ex = 1.35 + 0.2 * (i % 3), ez = Z1 - 0.32 + 0.17 * i;
+          m.position.set(lerp(fx, ex, k), lerp(0.75, 0.17 + 0.27 * (i % 2), k * k) + 0.25 * Math.sin(Math.PI * k), lerp(fz, ez, k));
           m.rotation.set(k * 5 + i, k * 3, i);
         });
         // the two behind the cart, hands on its back
@@ -2739,7 +2753,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
           R.body.rotation.set(back ? -0.05 : tipping ? 0.1 : 0.35, 0, 0);
           stride(R, ph, amp, { arms: false });
           R.r.g.position.x = 0.3;
-          const rest = clamp01((s - TIP[1]) / 0.15) * (1 - clamp01((s - BACK[0] + 0.2) / 0.2)), arm = lerp(tipping ? -1.25 : -0.92, i ? -0.25 : -2.5, rest); R.body.rotation.x *= 1 - rest; R.r.g.rotation.set(arm, 0, i ? -0.1 : 0.35 * rest - 0.1); R.l.g.rotation.set(lerp(tipping ? -1.25 : -0.92, -0.2, rest), 0, 0.1); // (one wipes his brow)
+          const push = tipping ? 0.16 * Math.min(1, ang / 1.2) : 0; for (const [q, hx] of [['r', 0.17], ['l', -0.17]]) reach(R, q, new THREE.Vector3(hx, 0.78 + push + (back ? 0.02 * Math.sin(s * 9) : 0), 0.44 - 0.1 * push)); // (both hands on the cart's back all the way, up with it as it tips)
         });
         group.updateMatrixWorld(true);
         labelPos.copy(group.localToWorld(v.set(0.27, 2.35, Math.max(zp, -1.6))));

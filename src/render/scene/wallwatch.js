@@ -49,6 +49,7 @@ function guard(M, color, archer) {
   const P = person(M, color);
   const helm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.18, 0), M.iron);
   helm.castShadow = true;
+  helm.visible = !P.hat?.children.some((c) => !c.visible); // (a trade with its own helmet wears that one alone: outfits.js)
   helm.userData.helm = true; // a level's helmet takes its place (levels.js)
   P.body.add(helm);
   if (archer) { P.l.hand.add(bow(M)); P.body.add(quiver(M)); } else { const sp = toolGeo('spear', M); sp.rotation.x = 0.35; P.r.hand.add(sp); } // (upright in a hand held 0.35 forward: it slanted across the body, the critic, 2026-12-27)
@@ -185,8 +186,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const banner = mode === 'change' ? 'Changing of the guard'
     : mode === 'night' ? (second ? 'Night on the Second Wall' : 'Night on the walls')
       : second ? 'Watch on the Second Wall' : 'Watch on the walls';
-  // the day and night watch: walk 3.5 m to the post (60% of the shot), turn and look out
-  const WALK = 3.5, STOP = 0.6;
+  // the day and night watch: walk 3.5 m to the post (60% of the shot, 38% by day), turn and look out
+  const DAY = mode === 'day', WALK = DAY ? 2.4 : 3.5, STOP = DAY ? 0.38 : 0.6; // (by day he is at the post sooner: the crow is the scene, 2026-12-27)
   const walkS = (u) => post - WALK + WALK * ease(clamp01(u / STOP));
   // the changing of the guard: the new guard marches up (to 35%), both salute (to 60%), the old guard
   // marches off along the wall while the new one steps onto the post and turns to look out
@@ -198,8 +199,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const bird = mode === 'day' ? crow() : null; if (bird) { bird.g.scale.multiplyScalar(1.1); group.add(bird.g); }
   const perch = at(post + 0.35, lane - 1.55).setY(a.y + 1.15), top = new THREE.Vector3(), gone = at(post + 1.5, -3).setY(a.y + 3.0);
   const crowAt = (u, t) => {
-    top.set(0, 1.42, 0).applyMatrix4(H.body.matrixWorld); const f = ease(clamp01((u - 0.52) / 0.1)), g = clamp01((u - 0.9) / 0.1), fly = Math.max(Math.sin(Math.PI * f), g > 0 ? 1 : 0);
-    bird.g.position.lerpVectors(perch, top, f).lerp(gone, g * g); bird.g.position.y += 0.5 * Math.sin(Math.PI * f); bird.g.rotation.y = faceOut + (f < 0.5 ? Math.PI : 0.6); bird.pose(fly > 0.05 ? 0.8 * Math.sin(t * 24) : 0, 1 - Math.min(1, fly * 3));
+    top.set(0, 1.42, 0).applyMatrix4(H.body.matrixWorld); const f = ease(clamp01((u - 0.34) / 0.1)), g = clamp01((u - 0.84) / 0.14), fly = Math.max(Math.sin(Math.PI * f), u > 0.72 ? 1 : 0);
+    bird.g.position.lerpVectors(perch, top, f).lerp(gone, g * g); const hop = clamp01((u - 0.72) / 0.03) * (1 - g); bird.g.position.y += 0.5 * Math.sin(Math.PI * f) + hop * (0.16 + 0.16 * Math.abs(Math.sin(t * 9))); bird.g.rotation.y = faceOut + (f < 0.5 ? Math.PI : 0.6); bird.pose(fly > 0.05 ? 0.8 * Math.sin(t * 24) : 0, 1 - Math.min(1, fly * 3));
   };
   return {
     group,
@@ -236,8 +237,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         stride(H, s * 3.2, moving ? 0.45 * (1 - clamp01((u - STOP + 0.08) / 0.08)) : 0, { arms: false });
         if (turn < 0.5) carry(H, s * 3.2); else lookOut(H, clamp01((u - STOP - 0.12) / 0.1), t);
         if (bird) {
-          const on = clamp01((u - 0.62) / 0.04) * (1 - clamp01((u - 0.92) / 0.05)), shoo = clamp01((u - 0.84) / 0.04), hand = H.archer ? H.r : H.l;
-          nod(H, -0.22 * on); if (u > 0.66) hand.g.rotation.set(lerp(-0.2, -2.9, shoo), 0, (H.archer ? -1 : 1) * (0.15 + 0.35 * Math.sin(t * 18)) * shoo);
+          const on = clamp01((u - 0.44) / 0.04) * (1 - clamp01((u - 0.88) / 0.05)), shoo = clamp01((u - 0.72) / 0.05), hand = H.archer ? H.r : H.l;
+          nod(H, -0.22 * on); H.head.rotation.y = 0.55 * Math.sin((u - 0.48) * 26) * on * (1 - shoo); if (u > 0.6) hand.g.rotation.set(lerp(-0.2, -2.9, shoo), 0, (H.archer ? -1 : 1) * (0.15 + 0.35 * Math.sin(t * 18)) * shoo);
           H.root.updateMatrixWorld(true); crowAt(u, t);
         }
       } else {

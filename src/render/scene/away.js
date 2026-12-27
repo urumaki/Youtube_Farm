@@ -8,6 +8,8 @@ import { JOBS } from '../../sim/tiers.js';
 import { boxGeo, cylGeo } from './kit.js';
 import { rig, toolGeo } from './work.js';
 import { wearHero, setPieces, rigBoat } from './levels.js';
+import { fish as bigFish } from './beasts.js';
+import { reach as grab } from './stories/masterpiece.js';
 import { person, stride, flameMaterial, flicker, ease, clamp01 } from './stories/common.js';
 
 /** A small rowing boat, bow at +z. */
@@ -253,44 +255,35 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     const rod = new THREE.Group();
     rod.position.set(0.12, 0.5, 0.42);
     P.body.add(rod);
-    rod.add(Object.assign(new THREE.Mesh(cylGeo(0.018, 0.042, 3, 8).translate(0, 1.5, 0), M.woodDark), { castShadow: true }));
+    rod.add(Object.assign(new THREE.Mesh(cylGeo(0.018, 0.042, 2.3, 8).translate(0, 1.15, 0), M.wood), { castShadow: true }));
     const tip = new THREE.Object3D();
-    tip.position.y = 3;
+    tip.position.y = 2.3;
     rod.add(tip);
     const float = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M.clothRed);
     group.add(float);
-    const CAST = 0.27, LAND = 0.38, BITE = 0.55, STRIKE = 0.68;
-    pose = (t, u) => {
-      // ready, the rod back over the shoulder, the cast, the wait, the bite, the strike
-      const r = u < 0.08 ? 0.6 : u < 0.2 ? lerp(0.6, -0.35, ease((u - 0.08) / 0.12)) : u < CAST ? lerp(-0.35, 1.0, ((u - 0.2) / 0.07) ** 2)
-        : u < STRIKE ? 1.0 : lerp(1.0, 0.15, ease(clamp01((u - STRIKE) / 0.1)));
-      const up = 1 - clamp01(r);
-      rod.rotation.set(r, 0, 0);
-      P.body.rotation.set(0.05 + 0.1 * clamp01(r), 0, 0);
-      P.r.g.rotation.set(-1.0 - 0.5 * up, 0, -0.3); P.l.g.rotation.set(-0.85 - 0.5 * up, 0, 0.3);
+    // 2026-12-27: something pulls; he pulls back, harder; out comes a fish as long as he is tall, straight into his arms
+    const BITE = 0.1, STRIKE = 0.46, HUG = 0.64, F = bigFish().g, from = new THREE.Quaternion(), to = new THREE.Quaternion(), arms = new THREE.Vector3(), Y = P.root.rotation.y, home0 = P.root.position.clone(); F.scale.setScalar(0.72); F.visible = false; group.add(F);
+    const drops = Array.from({ length: 30 }, (_, k) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.03 * ((k * 7) % 5) / 5, 8, 6), new THREE.MeshStandardMaterial({ color: '#d6ecf6', roughness: 0.15, emissive: '#3a6a80', emissiveIntensity: 0.4 })); d.visible = false; group.add(d); return { d, v: [Math.sin(k * 2.4) * (0.5 + ((k * 3) % 7) / 7), 2.6 + ((k * 5) % 9) / 4, Math.cos(k * 2.4) * (0.5 + ((k * 3) % 7) / 7)] }; });
+    pose = (t, u, dur = 3) => {
+      const bite = u > BITE ? 1 : 0, fight = bite * (u < STRIKE ? 1 : 0), tug = fight * Math.sin((u - BITE) * 38), fly = clamp01((u - STRIKE) / (HUG - STRIKE)), held = u >= HUG, a = (u - HUG) * dur, heave = ease(clamp01((u - STRIKE + 0.05) / 0.08));
+      const back = held ? 0.42 * (1 - Math.exp(-5 * a)) : 0, sway = held ? Math.sin(a * 9) * Math.exp(-a * 0.9) : 0;
+      P.root.position.copy(home0); P.root.position.x -= Math.sin(Y) * (back - 0.16 * fight * (0.5 + 0.5 * tug)); P.root.position.z -= Math.cos(Y) * (back - 0.16 * fight * (0.5 + 0.5 * tug)); P.root.position.y = 0;
+      const r = lerp(1.0 + 0.16 * tug, 0.2, heave); rod.rotation.set(r, 0, 0); rod.visible = !held;
+      P.body.rotation.set(held ? -0.24 + 0.05 * sway : lerp(0.12 + (0.1 * tug - 0.18) * bite, -0.2, heave), 0, 0.12 * sway);
+      P.r.g.rotation.set(-1.0 - 0.4 * (1 - clamp01(r)), 0, -0.3); P.l.g.rotation.set(-0.85 - 0.4 * (1 - clamp01(r)), 0, 0.3);
       group.updateMatrixWorld(true);
-      const tipW = tip.getWorldPosition(tmp);
-      if (u < CAST) {
-        float.position.copy(tipW).setY(tipW.y - 0.5); // dangling from the tip
-      } else if (u < LAND) {
-        const k = (u - CAST) / (LAND - CAST);
-        float.position.copy(tipW).lerp(water, k).setY(lerp(tipW.y - 0.3, water.y, k) + 2.2 * k * (1 - k));
-      } else if (u < STRIKE) {
-        const dip = u > BITE ? 0.07 * Math.abs(Math.sin(t * 14)) : 0;
-        float.position.copy(water).setY(water.y + 0.02 * Math.sin(t * 2) - dip);
-      } else {
-        // the fish comes up out of the water and swings on the line
-        const k = ease(clamp01((u - STRIKE) / 0.16));
-        float.position.copy(water).lerp(tmp2.copy(tipW).setY(tipW.y - 0.9), k);
-        float.position.x += 0.15 * Math.sin(t * 5) * k;
-      }
-      fish[0].visible = u >= STRIKE;
-      fish[0].position.copy(float.position).setY(float.position.y - 0.05);
-      fish[0].rotation.set(0, 0, 0.35 * Math.sin(t * 18));
-      setLine(tipW, float.position);
-      const rr = (t * 0.8) % 1;
-      ripple.scale.setScalar(1 + 5 * rr);
-      ripple.material.opacity = u > LAND && u < STRIKE + 0.05 ? 0.6 * (1 - rr) : 0;
+      const tipW = tip.getWorldPosition(tmp), dip = bite ? 0.12 + 0.06 * Math.sin(t * 30) : 0.02 * Math.sin(t * 5);
+      float.visible = !held && u < STRIKE; float.position.copy(water).setY(water.y + 0.04 - dip); if (fight) { float.position.addScaledVector(B.along, 0.35 * Math.sin((u - BITE) * 26)); }
+      F.visible = u >= STRIKE; const wag = Math.sin(t * 21);
+      P.root.localToWorld(arms.set(0.02 + 0.05 * sway, 1.12 + 0.03 * wag * Math.exp(-Math.max(0, a) * 0.6), 0.44));
+      from.setFromEuler(new THREE.Euler(0, Y, 1.3)); to.setFromEuler(new THREE.Euler(0, Math.atan2(5 * out.x - 3.5 * B.along.x, 5 * out.z - 3.5 * B.along.z), 1.45 + (held ? 0.16 * wag * Math.exp(-a * 0.8) : 0))); // (upright in his arms, its side to the camera: as tall as he is)
+      F.position.copy(water).lerp(arms, fly); F.position.y += 4 * 0.75 * fly * (1 - fly); F.quaternion.copy(from).slerp(to, ease(fly));
+      if (held) { P.root.updateWorldMatrix(true, false); grab(P, 'r', new THREE.Vector3(0.3, 1.06, 0.5)); grab(P, 'l', new THREE.Vector3(-0.3, 1.06, 0.5)); }
+      drops.forEach(({ d, v }, k) => { const q = (u - STRIKE) * dur, y = water.y + v[1] * q - 4.6 * q * q; d.visible = q > 0 && y > water.y; d.position.set(water.x + v[0] * q, y, water.z + v[2] * q); });
+      line.visible = !held; setLine(tipW, u < STRIKE ? float.position : F.position);
+      const rr = (t * (bite ? 2.2 : 0.8)) % 1;
+      ripple.scale.setScalar(1 + (bite ? 7 : 5) * rr);
+      ripple.material.opacity = u < HUG ? 0.7 * (1 - rr) : 0;
     };
   } else {
     // a round casting net: a flat cone of mesh, the rope tied at its top
@@ -353,9 +346,9 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     };
   }
   const labelPos = new THREE.Vector3(), labelPos2 = new THREE.Vector3();
-  const CATCH = mode === 'rod' ? 0.7 : 0.8;
+  const CATCH = mode === 'rod' ? 0.64 : 0.8;
   const stand = pier.localToWorld(new THREE.Vector3(0.15, 0, reach - 0.2));
-  const focus = stand.clone().lerp(water, 0.35).setY(B.deckY + 0.9);
+  const focus = stand.clone().lerp(water, mode === 'rod' ? 0.16 : 0.35).setY(B.deckY + 0.9);
   // with a guest, frame the two of them: the focus moves toward the guest, the camera steps back
   if (G) focus.lerp(G.root.getWorldPosition(new THREE.Vector3()).setY(B.deckY + 0.9), 0.55);
   // the camera low over the water, turned back toward the fisherman with the bank behind him (the bank
@@ -389,7 +382,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
       group.visible = t >= t0 - 0.1 && t <= t1 + 0.1;
       if (!group.visible) return;
       const u = clamp01((t - t0) / (t1 - t0));
-      pose(t, u);
+      pose(t, u, t1 - t0);
       worn?.(t);
       set.update(t);
       onJetty.update(t);

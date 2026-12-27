@@ -258,7 +258,7 @@ async function setup(data) {
       const anchor = at(x, 0.3), street = at(x, -1).sub(at(x, 0)).setY(0).normalize();
       anchor.y = yFn(anchor.x, anchor.z);
       // the camera looks down the alley from its street end, slowly in
-      const from = at(x, -o.D / 2 - 2.6), to = at(x, -o.D / 2 - 0.6), look = anchor.clone().setY(anchor.y + 0.8);
+      const from = at(x, -o.D / 2 - 1.2), to = at(x, -o.D / 2 + 0.7), look = anchor.clone().setY(anchor.y + 0.8);
       from.y = yFn(from.x, from.z) + 1.7; to.y = yFn(to.x, to.z) + 1.5;
       const cam = (u) => ({ pos: from.clone().lerp(to, u * u * (3 - 2 * u)), look });
       return { anchor, ax: street.x, az: street.z, floorAt: null, cam };
@@ -362,11 +362,7 @@ async function setup(data) {
     if (variant === 'lunge' && farField) {
       const anchor = new THREE.Vector3(farField.x + farField.hw + 13, 0, farField.z - 12);
       anchor.y = yFn(anchor.x, anchor.z);
-      const mid = anchor.clone().setY(anchor.y + 1.2), dir = new THREE.Vector3(0.94, 0, 0.34);
-      const from = mid.clone().addScaledVector(dir, 9.0), to = mid.clone().addScaledVector(dir, 8.4);
-      from.y = Math.max(from.y + 1.4, yFn(from.x, from.z) + 1.6); to.y = Math.max(to.y + 1.2, yFn(to.x, to.z) + 1.6);
-      const cam = (u) => ({ pos: from.clone().lerp(to, u * u * (3 - 2 * u)), look: mid });
-      return { anchor, ax: dir.x, az: dir.z, floorAt: null, cam };
+      return { anchor, ax: 0.94, az: 0.34, floorAt: null };
     }
     // the falconer in the same clearing, a few steps to one side, the falcon flying out over the grass
     if (variant === 'meadow') {
@@ -383,10 +379,8 @@ async function setup(data) {
     if (variant === 'boar' || variant === 'stag') {
       const { ox, oz } = hunt, anchor = new THREE.Vector3(hunt.x - ox * 3, 0, hunt.z - oz * 3);
       anchor.y = yFn(anchor.x, anchor.z);
-      // the camera behind the hunter's shoulder, looking down the line of the shot; the arrow flies along the hunter's
-      // -1.3 rad (work.js)
-      const k = Math.cos(0.3), q = Math.sin(0.3);
-      return { anchor, ax: -ox * k + oz * q, az: -oz * k - ox * q, floorAt: null, face: Math.atan2(ox, oz) + Math.atan2(Math.cos(1.3), Math.sin(1.3)) };
+      // side on (2026-12-27): the hunter, the arrow's whole flight and the animal in one picture (acts.js shoot)
+      return { anchor, ax: -ox, az: -oz, floorAt: null };
     }
     // owner 2026-12-20: the Explorer's table stands in the hunter's clearing, the camera looking out to the trees: behind him there is
     // room for the camp his levels buy (levels7.js), in a croft the house is 4 m away
@@ -510,7 +504,7 @@ async function setup(data) {
       tg.work = ws;
       tg.pos.copy(ws.focus);
       // where the villager stands (timeline.js keepActor: in the frame, never in the camera's face)
-      if (ws.rig?.root && !ws.room) { ws.rig.root.updateWorldMatrix(true, false); tg.actor = ws.rig.root.getWorldPosition(new THREE.Vector3()); }
+      if (ws.rig?.root && !ws.room) { ws.rig.root.updateWorldMatrix(true, false); tg.actor = ws.rig.root.getWorldPosition(new THREE.Vector3()); tg.act = !!ws.cfg?.act; }
       tg.labelPos.copy(ws.labelPos);
       if (ws.liveLabel) tg.labelPos = ws.labelPos; // the Dungeon's guard walks: his label goes with him
       if (ws.labels?.length) { tg.labels = ws.labels; tg.keepLabel = true; } // the named prisoners in the other cells
@@ -740,7 +734,7 @@ function applyFrame(ctx, t) {
   const inside = indoor > 0;
   if (ctx.tavern) ctx.tavern.update(t, ev.active?.kind === 'tavern', ctx.tavern.tg.t0, ctx.tavern.tg.t1);
   if (ctx.church) ctx.church.update(t, ev.active?.kind === 'church', ctx.church.tg.t0, ctx.church.tg.t1);
-  for (const { ws, tg } of ctx.interiors || []) ws.update(t, ev.active === tg);
+  for (const { ws, tg } of ctx.interiors || []) ws.update(t, ev.active === tg, tg.t0, tg.t1);
   // flights between shots can dip into a hill: keep the camera a few metres above the ground (less in the
   // villager shots, which film people from eye level and below)
   const low = !ev.flying && (ev.active?.kind === 'villager' || !!ev.active?.low);
@@ -830,7 +824,7 @@ async function galleryShot(i, t, turn = 0.25) {
   }
   // as the video films it (timeline.js orbitPose): the same distance, the same slow turn over the shot's 3 s
   const R = g.visit ? visitRadius(g.ws, g.visit) : Math.max(g.ws.radius ?? 6.1, g.ws.levelRadius ?? 0), root = g.ws.rig?.root;
-  const c = orbitPose({ kind: 'villager', away: angle - turn, variant: g.variant, pos: g.focus.clone(), radius: R, arc: g.ws.arc, actor: root ? root.getWorldPosition(new THREE.Vector3()) : null }, Math.min(1, t / 3));
+  const c = orbitPose({ kind: 'villager', away: angle - turn, variant: g.variant, pos: g.focus.clone(), radius: R, arc: g.ws.arc, act: !!g.ws.cfg?.act, actor: root ? root.getWorldPosition(new THREE.Vector3()) : null }, Math.min(1, t / 3));
   ctx.galleryFill = true;
   try { return await shot(c.pos.toArray(), c.look.toArray(), 10); } finally { ctx.galleryFill = false; }
 }

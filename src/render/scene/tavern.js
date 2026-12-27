@@ -8,6 +8,7 @@ import { JOBS } from '../../sim/tiers.js';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod, toolGeo, lute } from './work.js';
 import { reach } from './stories/masterpiece.js';
+import { hound } from './beasts.js';
 import { TAVERN } from './indooracts.js';
 
 const F = 0.3; // floor top above the lot level (above the neighbouring bakery's pad)
@@ -163,10 +164,11 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   const lights = [
     { l: new THREE.PointLight('#ff9a48', 0, 9, 1.6), p: [fx, F + 0.8, fz - 0.8], i: 11 },
     { l: new THREE.PointLight('#ffc27a', 0, 11, 1.6), p: [CH.x, CH.y - 0.1, CH.z], i: A ? 6 : 16 }, // (an act's crowd stands right under it: white faces, 2026-12-26)
-    { l: new THREE.PointLight('#ffb866', 0, 8, 1.6), p: [BAR_X + 0.2, CEIL - 0.6, -0.2], i: 12 },
-    ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X - 1.0, F + 2.5, -2.6], i: 13 }] : []) // the barkeeper's own shot: he and his hands in the light,
+    { l: new THREE.PointLight('#ffb866', 0, 8, 1.6), p: [BAR_X + 0.2, CEIL - 0.6, -0.2], i: bar ? 5 : 12 },
+    ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X - 1.4, F + 2.3, -2.9], i: 9 }] : []) // the barkeeper's own shot: he and his hands in the light,
   ];
   if (A) lights.push({ l: new THREE.PointLight('#ffdcae', 0, 8, 1.3), p: [0.2, F + 2.5, -3.0], i: 15 }); // tonight's act seen from the front
+  if (minstrel) lights.push({ l: new THREE.PointLight('#ffd9a0', 0, 8, 1.3), p: [-2.6, F + 2.4, 1.2], i: 13 }); // the bard, the dog and the corner in the light
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; group.add(l); }
 
   // ---------------------------------------------------------------- people
@@ -208,6 +210,14 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     B.body.add(lute(M));
     group.add(B.root);
     people.push({ P: B, kind: 'bard', y: F + at[1] });
+    if (minstrel) { // the inn's dog sings along, and he does not like it (2026-12-27, the critic: dark and still)
+      const D = hound({ coat: '#8a5a32' }); D.g.scale.setScalar(1.5); D.g.position.set(-3.72, F, 2.02); D.g.rotation.y = 2.5 - 0.75; group.add(D.g);
+      people.push({ P: B, kind: 'duet', pose: (t, t0) => {
+        const c = (t - t0) % 3.6, howl = Math.min(1, Math.max(0, (c - 0.7) / 0.2)) * Math.min(1, Math.max(0, (3.3 - c) / 0.2)), cross = ease(Math.min(1, Math.max(0, (c - 1.7) / 0.25))) * Math.min(1, Math.max(0, (3.4 - c) / 0.2));
+        D.head.rotation.x = -1.15 * howl + 0.07 * Math.sin(t * 24) * howl; D.g.rotation.x = -0.22 * howl; D.tail.rotation.z = 0.5 * Math.sin(t * 13);
+        B.body.rotation.y += -0.4 * cross; B.head.rotation.set(0.35 * cross, -0.55 * cross, 0); B.root.position.y = F + 0.06 * Math.abs(Math.sin(t * 6)) * (1 - cross);
+      } });
+    }
     if (bard && !minstrel) labels.push({ pos: toWorld(at[0], F + at[1] + 2.3, at[2]), title: bard.name, sub: bard.job === 'bard' ? JOBS.bard.label : 'Bard tonight' });
   }
   // barkeepers behind the counter, facing the room: one pours from the tap, one wipes the counter
@@ -262,9 +272,9 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
   const barFrom = toWorld(0.4, 2.3, -2.9), barTo = toWorld(1.1, 2.2, -2.5), barLook = toWorld(BAR_X + 0.4, F + 1.4, -1.15); // (2026-12-24: nearer, half the picture was the counter)
   const barCam = (u) => ({ pos: barFrom.clone().lerp(barTo, ease(u)), look: barLook.clone() });
   // the bard's own shot: from the middle of the room, high over the tables, slowly toward the corner
-  const bardFrom = toWorld(-0.95, 2.35, 0.62), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.2, F + 1.0, 2.9);
+  const bardFrom = toWorld(-0.95, 2.35, 0.62), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-4.05, F + 1.0, 2.5);
   if (minstrel) for (const p of people) if (p.kind !== 'bard' && Math.hypot(p.P.root.position.x + 1.7, p.P.root.position.z - 1.2) < 1.7) p.P.root.visible = false; // (right under the camera: a blurred shoulder in the picture's corner)
-  const bardCam = (u) => ({ pos: bardFrom.clone().lerp(bardTo, ease(u)), look: bardLook.clone() });
+  const bardCam = (u) => ({ pos: bardFrom.clone().lerp(bardTo, ease(u)), look: bardLook.clone(), fov: 44 });
 
   return {
     group,
@@ -309,6 +319,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.l.g.rotation.set(-1.05, 0, 0.1);
           P.body.rotation.x = 0.1 - 0.15 * lift;
         } else if (p.kind === 'tap') p.pose(t);
+        else if (p.kind === 'duet') p.pose(t, t0);
         else if (p.kind === 'pour') {
           // a mug under the tap, then set on the counter before the next one
           const c = (t / 2.6) % 1, give = c < 0.55 ? 0 : c < 0.68 ? ease((c - 0.55) / 0.13) : c < 0.86 ? 1 : 1 - ease((c - 0.86) / 0.14);

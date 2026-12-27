@@ -526,6 +526,7 @@ const HOOK_TO = { pos: new THREE.Vector3(72, 17, -13), look: new THREE.Vector3(C
 // metre of the farmer's coat. The villager (tg.actor, where they stand, main.js) stays near the middle of the frame and at
 // least ACTOR_NEAR metres from the camera.
 const ACTOR_NEAR = 3.0, ACTOR_ANGLE = 0.1;
+const ACT_ANGLE = 0.128; // (2026-12-27: a small act, acts.js, has its joke beside the villager, and the picture's edge cut it off)
 const UNDER_CARD = 20.9; // a villager's shot from here on has the coin card over it (overlay.js COIN_CARD)
 const LOWER = 0.16; // ...and how much lower it looks (a share of the distance)
 // (2026-12-25, the critic's most common fault: a small villager over a third of empty ground) the common shot stands this much nearer
@@ -541,7 +542,8 @@ export function keepActor(tg, pose) {
   }
   const head = new THREE.Vector3(A.x, A.y + 1.1, A.z);
   const ang = _toA.subVectors(head, pose.pos).normalize().angleTo(_toL.subVectors(pose.look, pose.pos).normalize());
-  if (ang > ACTOR_ANGLE) pose.look = pose.look.clone().lerp(head, 1 - ACTOR_ANGLE / ang);
+  const most = tg.act ? ACT_ANGLE : ACTOR_ANGLE;
+  if (ang > most) pose.look = pose.look.clone().lerp(head, 1 - most / ang);
   return pose;
 }
 /** The camera of a shot at `u` (0-1); a villager's shot under the coin card looks lower, so the work is seen above the card (day 71, 2026-12-25). */

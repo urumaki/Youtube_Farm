@@ -109,6 +109,8 @@ const OUTFITS = {
   innkeeper: (O) => [HATS.coif(O), apron(O.white)],
   miller: (O) => [HATS.coif(O, O.white), apron(O.white, 0.6)],
   carpenter: (O) => [HATS.flatCap(O, O.brown), apron(O.leatherLight, 0.6, 0.0)],
+  // 2026-12-27: the warrior had the butcher's colour, and so the butcher's apron: a steel helmet, a mail collar, a leather cuirass and a baldric
+  warrior: (O) => [HATS.bascinet(O), [...mailCollar(O), [new THREE.CylinderGeometry(0.262, 0.3, 0.42, 16, 1, true).translate(0, 0.6, 0), O.leather], [boxGeo(0.08, 0.6, 0.02).rotateZ(0.6).rotateX(-0.08).translate(0, 0.6, 0.3), O.brown], [cylGeo(0.05, 0.05, 0.03, 12).rotateX(Math.PI / 2).translate(0, 0.6, 0.315), O.steel]]],
   knight: (O, M) => [HATS.bascinet(O), [...mailCollar(O), ...tabard(M.clothBlue)]],
   cavalier: (O, M) => [HATS.plumed(O), [...mailCollar(O), ...tabard(M.clothRed, false)]],
   scholar: (O) => [HATS.pileus(O, O.black), [], O.black],

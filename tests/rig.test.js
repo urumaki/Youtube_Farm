@@ -93,14 +93,14 @@ test('strokes vary', () => {
 
 test('a farmer on the fields has no soil patch', () => {
   const soil = (ws) => { let n = 0; ws.props.traverse((m) => { if (m.name === 'soil') n++; }); return n; };
-  assert.equal(soil(workScene('farmer', 'hoe', { onField: true })), 0);
-  assert.ok(soil(workScene('farmer', 'hoe')) > 0);
+  assert.equal(soil(workScene('farmer', null, { onField: true })), 0);
+  assert.ok(soil(workScene('farmer', null)) > 0);
 });
 
 test('blows land on the work', () => {
-  // (the woodcutter and the stonemason are acts since 2026-12-27: acts.js places their tools by hand)
+  // (the woodcutter, the stonemason and the farmer with the hoe are acts since 2026-12-27: acts.js places their tools by hand)
   // the elbow is straight again at the blow: the tool's face is where the props were calibrated (owner 2026-11-25)
-  for (const [job, v] of [['blacksmith', null], ['miner', null], ['farmer', 'hoe']]) {
+  for (const [job, v] of [['blacksmith', null], ['miner', null]]) {
     const ws = workScene(job, v);
     const tip = ws.tool.userData.tip;
     for (const t of ws.strikeTimes(0, 12)) {
