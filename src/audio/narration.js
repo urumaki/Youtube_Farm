@@ -135,8 +135,8 @@ const L = {
     pardon: ['Scandal at the castle! The King\'s informant lied about some of our villagers... and now the truth is out!',
       'The King\'s informant told tales! He swore some villagers had changed their trade... and none of it was true!'],
     // owner 2026-12-14: six stories in the throne room
-    seastorm: ['A storm on the water, and one boat is still out there! Lanterns on the pier, ring the bell... row, row!', 'Thunder and waves. A fisherman fights his way home, and the whole pier lights the way.'],
-    lastvoyage: ["Fifty years on the water. Today the old fisherman rows out one last time... and then the oars pass on.", "One last net, one last sunset. The old fisherman hands his oars to the youngest."],
+    seastorm: ['A storm on the water, and one boat is still out there! Lanterns up, ring the bell... row, row! Home at last!', 'Thunder and waves. A fisherman fights his way home, and the whole pier lights the way. Home at last!'],
+    lastvoyage: ["Fifty years on the water. Today he rows out one last time... and then the oars pass on. And the cap, too!", "One last net, one last sunset. The old fisherman hands his oars to the youngest. And his cap, too!"],
     sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket. Splash! Good morning, soldier.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him. Double watch, all week!'],
     siege: ['An army at the gates! And they have brought a ram. Boom! Backs to the doors... hold the gate! And the ram breaks first.', 'The kingdom is under siege! The ram strikes, the guards push back... and the gate holds.'],
     armsschool: ['The school of arms! Wooden swords, new recruits... and ouch! The knight is not impressed. Spread out! Twenty push-ups... and no cheating!', 'Three new recruits, three wooden swords... and one sore knight. Spread out! Twenty push-ups... one of them is already tired.'],
@@ -1204,8 +1204,8 @@ function fitShots(S, shots, r, must = MUST) {
     if (start + spokenLength(s.text) > over && !must.has(s.role)) return;
     // a line about a villager or a building whose shot another line took would be heard over some other shot
     if (!c && (s.job || s.building || SEEN.has(s.role)) && !must.has(s.role)) return;
-    // (nor the weather in a room)
-    if (s.role === 'weather' && indoorsAt(shots, start)) return;
+    // (nor the weather in a room, nor over the end of a story: "Rain patters on the square" over a man just saved from the sea, 2026-12-27)
+    if (s.role === 'weather' && noSky(shots, start)) return;
     out.push(s);
     kept.push({ s, start, end: start + spokenLength(s.text), anchored: !!c });
     t = start + spokenLength(s.text) + GAP;
@@ -1220,7 +1220,7 @@ function fitShots(S, shots, r, must = MUST) {
       if (kept.some((k) => k.s.text === text)) continue;
       for (let k = 0; k < kept.length; k++) {
         const from = (k ? kept[k - 1].end : FIRST - GAP) + GAP, len = spokenLength(text);
-        if (!kept[k].anchored || from + len + GAP > kept[k].start || (s.role === 'weather' && indoorsAt(shots, from))) continue;
+        if (!kept[k].anchored || from + len + GAP > kept[k].start || (s.role === 'weather' && noSky(shots, from))) continue;
         s.text = text;
         kept.splice(k, 0, { s, start: from, end: from + len, anchored: false });
         break place;
@@ -1233,7 +1233,7 @@ function fitShots(S, shots, r, must = MUST) {
 // owner 2026-12-26 (day 72: "our guard spots a fox on the walls" and "Level 1: a ledger of counsel!" over 11 s of the tavern): what
 // is told as seen is said over its own shot, or not at all
 const SEEN = new Set(['level', 'event', 'progress', 'houses', 'rebuilt', 'raised', 'abandoned', 'ruined', 'ambient', 'tavern', 'church']);
-const indoorsAt = (shots, t) => { const c = shots.find((x) => t >= x.t0 && t < x.t1); return !!c && (c.kind === 'tavern' || c.kind === 'church'); };
+const noSky = (shots, t) => { const c = shots.find((x) => t >= x.t0 && t < x.t1); return !!c && (c.kind === 'tavern' || c.kind === 'church' || (c.kind === 'event' && !!c.story)); };
 
 // Which shot each kind of sentence talks about (see makePlan in src/render/scene/timeline.js).
 // (the caravan's line waits for the caravan only when another shot opens the video: at 0 s it follows the opening line)
