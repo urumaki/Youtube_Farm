@@ -51,7 +51,7 @@ function guard(M, color, archer) {
   helm.castShadow = true;
   helm.userData.helm = true; // a level's helmet takes its place (levels.js)
   P.body.add(helm);
-  if (archer) { P.l.hand.add(bow(M)); P.body.add(quiver(M)); } else P.r.hand.add(toolGeo('spear', M));
+  if (archer) { P.l.hand.add(bow(M)); P.body.add(quiver(M)); } else { const sp = toolGeo('spear', M); sp.rotation.x = 0.35; P.r.hand.add(sp); } // (upright in a hand held 0.35 forward: it slanted across the body, the critic, 2026-12-27)
   P.archer = archer;
   return P;
 }

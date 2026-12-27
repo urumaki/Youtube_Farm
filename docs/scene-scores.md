@@ -473,7 +473,7 @@ scene of before `model`, the blacksmith's and the toolsmith's hammer stopped 30 
 A critic at 04:50: blacksmith:anvil 7.60, taxcollector:counting 6.90, mercenary:escort 6.70, chimneysweep:house 6.40, engineer:trebuchet 6.00, bailiff:drill 5.80, judge:study 5.60, merchant:stall 5.40, prisoner:cell 4.20; the stories seastorm
 7.60, siege 7.20, lastvoyage 6.30; the episode greatsword 7.40 (its labels hid the pans of the scales: corrected).
 
-Still to do (the owner had the PC shut down on 2026-12-25 at about 05:00):
+Still to do on 2026-12-25 at about 05:00 (the list in force is at the end of this file):
 - To render again, corrected after their last render: the story armsschool; the episodes lance, crossbow, gatetrap, greatsword.
 - To correct: prisoner:cell (the cup's blow on the bar is not seen), merchant:stall (the counter fills the picture), bailiff:drill, judge:study (a higher stroke), seastorm (the lost oar stands upright in the water: it should lie flat), lastvoyage
   (the net floats beside the boat, the handing over of the oars is still), honeyhunt 7.20.
@@ -482,3 +482,27 @@ Still to do (the owner had the PC shut down on 2026-12-25 at about 05:00):
 The published video of day 71 (2026-12-25), a critic: 4.50. The voice was silent from 2 to 14 s (one line too long near the end made every line before it go: `earlyLine` in `narration.js` now drops only the lines from there on), a cloud stood between the wide shot's camera and the town (`env.js`), the rebel floated above the crate with an arm across his face and a pale crown nobody saw taken, the sleeper in the church jumped as high as his own legs, the tomato stayed on the executioner's hood, the coin card hid the last villager's work (`UNDER_CARD` in `timeline.js`). Corrected, and rendered again for the owner to upload.
 The corrected video of the same day: 6.90, "publish". Then put right too: the shadow that began half a metre from the feet in close shots (`env.js`, the
 offset follows the lit box), the donkey's saddlecloth, the newcomer asleep in church before the caravan brought them.
+
+## The round of 2026-12-27 (all 143 work scenes, with the narrator's lines beside them)
+
+Scores of the last sheets, before the corrections below: teacher 8.40, weirdo 8.20, miner:windlass 8.10, priest:bless and warrior:sparring 7.90, priest:shrine and tanner 7.80, miller:quern, peasant:spade and sweeper:square 7.60,
+miner:gallery, priest:preach, sailor:haul and warrior:walls 7.40, miner:face, scholar:lecture and stablehand:stable 7.30, peasant:laundry, sailor:coil, warrior:dummy and woodcutter:chop 7.20, miller:sacks, shepherd:pasture, tailor,
+toolsmith:anvil and woodcutter:fell 7.00, scholar:desk 6.90, potter, stonemason:stack and woodcutter:cart 6.80, physician:remedies and sweeper:street 6.70, toolsmith:quench 6.60, peasant:sow and stablehand:lunge 6.30, philosopher 6.20,
+physicist:ramp 6.10, physician:booth 6.00, shepherd:pen 5.80, ratcatcher:alley 5.70, physician:herbs, prisoner:cell and taxcollector:rounds 5.60, taxcollector:counting 5.50, toolsmith:bellows 5.40, miner:adit 5.20, stonemason:block 4.50.
+Episodes: gatetrap 6.40, lance 6.20 and crossbow 6.20 (lance corrected after). Story armsschool 6.40 (corrected after).
+
+Made again as acts of their own (`acts.js`), looked at in sheets, not scored yet: carpenter (`nails`), crier:proclaim (`proclaim`), beggar:hat (`alms`), the barrels of the innkeeper and the brewer (`dodge`), cook:stall (`hotsoup`),
+barber, cooper (`hoop`), stonemason:block (`mason`), woodcutter:fell (`timber`), woodcutter:chop (`split` with a log), butcher:stall (`dogchop`), beekeeper:smoke (`smoker`), merchant:cart (`loadcart`), jester:kids (children before
+the jester). Also: an act now begins at its beginning with the shot; explorer:mule and explorer:lookout stand in the open meadow; the sweep's face stays black; the gavel rests on its block; the spear on the walls is held upright.
+The narrator's lines of about 75 scenes were rewritten to say what the picture shows (`lines.js`).
+
+Still to do (the owner had the PC shut down on 2026-12-27):
+- A new score for the scenes above; then the rest under 8.00, the worst first: miner:adit (hands leave the cart, the pile does not grow), bard:inn (dark, still), toolsmith:bellows (the lever goes through the face), taxcollector:counting
+  and rounds (nothing happens: hand the purse over), physician:herbs (the hands never reach a plant) and booth, ratcatcher:alley (nearer), shepherd:pen (close the pen), judge:hearing (the scroll covers the face), cavalier, knight and
+  guard on the walls, physicist:ramp (a bigger ball), philosopher (the listeners' arms), farmer:fields, bailiff:drill, mercenary:escort, beekeeper:swarm, fletcher:fletch, baker:knead, bishop:preach, fisherman:rod, executioner:grind,
+  hunter (small, the arrow is not seen), sweeper:street (cobbles, the pile moves), stablehand:lunge (nearer).
+- gatetrap: take out the crooked street (33 to 39.6 s) and go from the stones to the baker; the bolts come out of the slits; the label "Slits" ends with its picture; oak gates shod with iron.
+- crossbow: one large, clear cut through the lock (the string on the nut, then let go); the foot in the stirrup seen; the council of 1139 forbade bows too; the ageing beard reads as a collar; stuck arrows read as red squares.
+- lance: in the oak shot the knight who flies is cut at the left edge. greatsword rendered on 12-27 (`output/howto/greatsword.mp4`), not yet seen by the critic. honeyhunt 7.20 and siege 7.20 not touched; appletheft without a new score.
+- To render again after their corrections: the episodes lance, crossbow and gatetrap; the stories armsschool, seastorm and lastvoyage.
+- Then the videos go to the owner for approval: the stories and the eleven episodes on war and armour stay `draft` until then.

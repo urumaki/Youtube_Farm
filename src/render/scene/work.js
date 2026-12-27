@@ -410,7 +410,7 @@ export const JOB_SCENES = {
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
   // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
-  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, turn: Math.PI / 2, radius: 7.4, arc: [-0.2, -0.6] },
+  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -1.55], turn: Math.PI / 2, radius: 7.8, arc: [0.15, -0.25] },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6 },
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
@@ -597,7 +597,7 @@ Object.assign(JOB_SCENES, {
   'peasant:sow': ACT('sow', { period: 1.7, radius: 5.8 }),
   'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 6.2, arc: [0.12, -0.2, 1.5] }),
   'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 5.8 }),
-  'innkeeper:barrel': ACT('pull', { period: 4.4, radius: 5.8 }),
+  'innkeeper:barrel': ACT('pull', { period: 3.3, radius: 6.0, arc: [0.3, -0.05] }),
   'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'jester:square': ACT('juggle', { period: 1.7, radius: 5.6, labelH: 3.1, turn: -0.75 }),
@@ -605,15 +605,31 @@ Object.assign(JOB_SCENES, {
   'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0, lamp: true }),
   'librarian:library': ACT('shelve', { period: 3.2 }),
   'judge:library': ACT('shelve', { period: 4, actOpts: { out: true } }),
-  'explorer:lookout': ACT('spy', { period: 3.8, radius: 5.2, labelH: 2.85 }),
+  'explorer:lookout': ACT('spy', { period: 3.4, radius: 5.8, labelH: 2.85 }),
   shepherd: ACT('stubborn', { period: 3.4, radius: 6 }),
-  'explorer:mule': ACT('mule', { period: 5, radius: 7.4 }),
+  'explorer:mule': ACT('mule', { period: 3.3, radius: 7.6, arc: [0.35, 0.0] }),
   'priest:preach': ACT('preach', { period: 4, radius: 6.8, turn: 1.05, arc: [0.5, 0.1] }),
   'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 5.8 }),
-  cooper: ACT('hoop', { period: 0.85, hit: 0.6, sound: 'chop', radius: 5.0 }),
+  cooper: ACT('hoop', { period: 0.85, hit: 0.6, sound: 'chop', radius: 5.0, arc: [0.5, 0.12] }),
   apothecary: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
   'apothecary:shop': ACT('remedy', { period: 3.6, radius: 6.0, queue: 'sick', lamp: true }),
-  barber: ACT('barber', { period: 1.6, radius: 5.4 }),
+  barber: ACT('barber', { period: 1.6, radius: 5.2, arc: [0.5, 0.05] }),
+  // 2026-12-27, the critic's look at every scene and at what the narrator says over it
+  carpenter: ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 5.2, arc: [0.45, 0.0] }),
+  'carpenter:bench': ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 5.2, arc: [0.45, 0.0] }),
+  'stonemason:block': ACT('mason', { period: 0.62, hit: 0.55, sound: 'chisel', radius: 5.2, arc: [0.45, 0.05] }),
+  'woodcutter:fell': ACT('timber', { period: 0.85, hit: 0.55, sound: 'chop', radius: 8.4, arc: [0.35, 0.05], walk: true }),
+  'woodcutter:chop': ACT('split', { period: 1.7, hit: 0.5, sound: 'chop', radius: 5.8, actOpts: { log: true } }),
+  woodcutter: ACT('split', { period: 1.7, hit: 0.5, sound: 'chop', radius: 5.8, actOpts: { log: true } }),
+  'butcher:stall': ACT('dogchop', { period: 1.25, hit: 0.42, sound: 'chop', radius: 5.8, arc: [0.74, 0.58, 0.55] }),
+  'beekeeper:smoke': ACT('smoker', { period: 3, radius: 5.8, arc: [0.4, 0.05] }),
+  'merchant:cart': ACT('loadcart', { period: 1.05, radius: 6.6, arc: [0.4, 0.05] }),
+  'jester:kids': ACT('juggle', { period: 1.7, radius: 6.0, labelH: 3.1, arc: [0.35, 0.0], actOpts: { kids: true } }),
+  'crier:proclaim': ACT('proclaim', { radius: 7.2, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
+  'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
+  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.8, arc: [0.3, -0.05] }),
+  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.8, arc: [0.3, -0.05] }),
+  'cook:stall': ACT('hotsoup', { radius: 5.8, arc: [0.74, 0.58, 0.55] }),
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
   'fletcher:fletch': ACT('fletch', { period: 2.8, radius: 4.9 }),
@@ -634,12 +650,13 @@ Object.assign(JOB_SCENES, {
   engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }),
   'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }), // (its scene of before still stood here)
   'chimneysweep:house': ACT('flue', { period: 1.7 }),
-  'judge:study': ACT('seal', { period: 3.2, hit: 0.42, sound: 'chop', radius: 5.4 }),
+  'judge:study': ACT('seal', { period: 1.3, hit: 0.44, sound: 'chop', radius: 4.9, arc: [0.35, 0.05, 1.75] }),
+  'merchant:stall': ACT('toss', { period: 1.5, radius: 6.0, arc: [0.74, 0.58, 0.55] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
   'mercenary:escort': ACT('escort', { walk: true, radius: 8.8 }),
   mercenary: ACT('escort', { walk: true, radius: 8.8 }),
   'bailiff:doorway': ACT('usher', { radius: 6.4, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 1.9, radius: 7.2, arc: [0.4, 0.05] }),
+  bailiff: ACT('recruits', { period: 2.6, radius: 8.7, arc: [0.1, -0.1, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });
@@ -2214,7 +2231,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; propsG.add(m); return m; };
   const anim = [];
   // a scene told by hand (acts.js): its own props, and the hands put on them after everything else
-  const act = cfg.act ? buildAct(cfg.act, { M: propMats(M), P, props: propsG, base: (kind) => buildProps(kind, M, add, anim, propsG, { onField, goods }), yaw: shop ? cfg.shopYaw ?? 1.0 : 0, t0, opts: cfg.actOpts }) : null;
+  const act = cfg.act ? buildAct(cfg.act, { M: propMats(M), P, props: propsG, base: (kind) => buildProps(kind, M, add, anim, propsG, { onField, goods }), yaw: shop ? cfg.shopYaw ?? 1.0 : 0, t0, goods, opts: cfg.actOpts }) : null;
   const impact = act ? act.at : buildProps(cfg.props === 'ovenmouth' && !variant ? 'clayoven' : cfg.props, M, add, anim, propsG, { onField, goods });
   propsG.visible = !bare;
   const tool = cfg.tool ? toolGeo(cfg.tool, M) : null;
@@ -2338,7 +2355,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     group.add(net);
   }
   // a scene that happens once (the hunter's one shot) starts its cycle as the shot starts, the bow about to be drawn
-  const offset = cfg.once ? cfg.period * 0.16 - t0 : rand01(seed, 'work', id) * cfg.period;
+  const offset = cfg.once ? cfg.period * 0.16 - t0 : cfg.act ? -t0 : /* (an act begins at its beginning: a 3 s shot of the mule never came to the carrot) */ rand01(seed, 'work', id) * cfg.period;
   // Owner 2026-11-25: a clock with some life in it. Every stroke a little longer or shorter and a little higher or lower, and now and
   // then a pause after a stroke (a hand to the brow, a stretch of the back, a look round). Strokes, particles and sounds follow it.
   const LIVE = !cfg.once && !cfg.archer && !cfg.errand && !cfg.adit && !cfg.sleep && !cfg.carry && !cfg.dance && !cfg.juggle && !cfg.net

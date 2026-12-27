@@ -308,7 +308,7 @@ async function setup(data) {
       const at = atLot(bakery, -2.7, -0.2), e = bakery.toWorld([1, 0, 0]).sub(bakery.toWorld([0, 0, 0]));
       return { ...at, ax: e.x, az: e.z, face: undefined };
     }
-    const apiary = job === 'beekeeper' && !['honey', 'swarm'].includes(variant) && done('apiary'); // owner 2026-11-17: those two in the croft
+    const apiary = job === 'beekeeper' && !['honey', 'swarm', 'smoke'].includes(variant) && done('apiary'); // owner 2026-11-17: those two in the croft
     if (apiary) {
       const e = apiary.toWorld([1, 0, 0]).sub(apiary.toWorld([0, 0, 0]));
       return { ...atLot(apiary, 2.55, 0.1), face: Math.atan2(-e.x, -e.z), as: 'apiary' };
@@ -390,7 +390,7 @@ async function setup(data) {
     }
     // owner 2026-12-20: the Explorer's table stands in the hunter's clearing, the camera looking out to the trees: behind him there is
     // room for the camp his levels buy (levels7.js), in a croft the house is 4 m away
-    if (job === 'explorer' && (variant ?? 'chart') === 'chart') {
+    if (job === 'explorer' && ['chart', 'lookout', 'mule'].includes(variant ?? 'chart')) { // (2026-12-27: the lookout too, it looked at a house wall)
       const { ox, oz } = hunt, anchor = new THREE.Vector3(hunt.x - ox * 3, 0, hunt.z - oz * 3);
       anchor.y = yFn(anchor.x, anchor.z);
       return { anchor, ax: -ox, az: -oz, floorAt: null };
@@ -452,7 +452,7 @@ async function setup(data) {
     // inside a building (the Bakery) the room stands on its floor
     if (indoorScene(job, variant)) {
       const build = { chimneysweep: buildSweepRoom, scholar: buildLectureRoom, librarian: buildLibraryRoom, judge: buildLibraryRoom }[job] || buildBakehouse;
-      return build({ job, variant, anchor, away, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), rig, color: JOBS.scholar.color, level });
+      return build({ job, variant, anchor, away, t0, M, seed: state.seed, id, heightAt: floorAt || ((x, z) => heightAt(w, x, z)), rig, color: JOBS.scholar.color, level });
     }
     const make = variant === 'dummy' ? buildDummyDrill : buildWorkScene;
     // scenes by the house (the beggar against its back wall): `home` metres out from the wall, facing the croft

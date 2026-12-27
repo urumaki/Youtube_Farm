@@ -177,7 +177,7 @@ export function buildCourtJob({ variant, M, seed, id }) {
     ws.rig.root.add(gavel);
   }
   const block = new THREE.Mesh(cylGeo(0.11, 0.13, 0.07, 18), M.wood), scroll = new THREE.Group();
-  if (verdict) { block.position.set(0.42, 1.53, JUDGE[2] + 0.82); R.group.add(block); }
+  if (verdict) { block.position.set(0.42, 1.55, JUDGE[2] + 0.81); R.group.add(block); }
   else {
     const paper = new THREE.Mesh(boxGeo(0.4, 0.46, 0.008).translate(0, -0.2, 0), M.clothIvory); scroll.add(paper);
     for (const y of [0.03, -0.43]) { scroll.add(new THREE.Mesh(cylGeo(0.026, 0.026, 0.42, 10).rotateZ(Math.PI / 2).translate(0, y, 0), M.clothIvory)); for (const s of [-1, 1]) scroll.add(new THREE.Mesh(cylGeo(0.018, 0.018, 0.08, 8).rotateZ(Math.PI / 2).translate(s * 0.25, y, 0), M.wood)); }
@@ -209,8 +209,8 @@ export function buildCourtJob({ variant, M, seed, id }) {
         P.body.rotation.x = 0.1 * low; P.body.rotation.y = (1 - low) * 0.05 * Math.sin(t * 5); nod(P, lerp(0.22 + 0.05 * Math.sin(t * 5), -0.02, low));
       }
       if (verdict) { // the gavel: two knocks, then its head points at the one in the dock (the critic, 2026-12-24: an empty hand went up once)
-        const P = ws.rig, c = (t % 2.8) / 2.8, blow = (a) => Math.max(0, 1 - Math.abs(c - a) / 0.075), down = Math.max(blow(0.12), blow(0.28)), point = c > 0.42 ? ease(Math.min(1, (c - 0.42) / 0.1)) * (1 - ease(Math.max(0, (c - 0.9) / 0.1))) : 0;
-        const up = new THREE.Vector3(0.56, 1.62, 0.3).lerp(new THREE.Vector3(0.42, 1.12, 0.5), ease(down)).lerp(new THREE.Vector3(0.66, 1.4, 0.5), point); reach(P, 'r', up); gavel.position.copy(up); reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5));
+        const P = ws.rig, c = (t % 2.8) / 2.8, blow = (a) => Math.min(1, Math.max(0, 1.55 - Math.abs(c - a) / 0.05)), down = Math.max(blow(0.12), blow(0.29)) /* (the head rests on the block for a moment) */, point = c > 0.42 ? ease(Math.min(1, (c - 0.42) / 0.1)) * (1 - ease(Math.max(0, (c - 0.9) / 0.1))) : 0;
+        const up = new THREE.Vector3(0.56, 1.62, 0.3).lerp(new THREE.Vector3(0.42, 1.14, 0.5), ease(down)).lerp(new THREE.Vector3(0.66, 1.4, 0.5), point); reach(P, 'r', up); gavel.position.copy(up); reach(P, 'l', new THREE.Vector3(-0.28, 1.18, 0.5));
         P.body.rotation.x = 0.1 * down + 0.08 * point; gavel.rotation.x = lerp(lerp(-0.35, 1.5, down), 0.9, point);
       }
       clerk.r.g.rotation.set(-0.95 + 0.06 * Math.sin(t * 7), 0, -0.1 * Math.sin(t * 2)); clerk.l.g.rotation.set(-0.9, 0, 0); nod(clerk, 0.4);

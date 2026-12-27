@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { Builder, boxGeo, cylGeo } from './kit.js';
 import { rig, nod } from './work.js';
+import { rat } from './beasts.js';
 import { setPieces, wearLevel } from './levels.js';
 import { person, stride, flameMaterial, flicker } from './stories/common.js';
 import { reach } from './stories/masterpiece.js';
@@ -107,7 +108,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   const lights = [
     { l: new THREE.PointLight('#c9d6e4', 0, 9, 1.4), p: [0, yTop + 0.6, zTop + 1.2], i: 3 }, // daylight down the stairs
     { l: new THREE.PointLight('#ffb05a', 0, 6, 1.6), p: [0.6, 2.0, Z1 - 0.5], i: 1.2 }, // the far sconce
-    ...(variant === 'cell' ? [{ l: new THREE.PointLight('#ffb05a', 0, 5, 1.4), p: [0.9, 2.2, CELLS[3].z + 1.7], i: 4 }] : []), // a lamp by the camera: his face and his cap
+    ...(variant === 'cell' ? [{ l: new THREE.PointLight('#ffb05a', 0, 5, 1.4), p: [0.9, 2.2, CELLS[3].z + 1.7], i: 7 }] : []), // a lamp by the camera: his face and his cap
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
   // his walk: from two steps up the stairs, along the corridor, at a guard's pace; in a 'cell' shot he stops at the cell
@@ -136,7 +137,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
       P.root.position.set(c.side * (atBars ? CW + 0.42 : CELL_X - 0.35), pose === 'bench' ? -0.03 : 0, c.z + (named?.hero ? HERO_Z : atBars ? 0.35 * (r(`z${i}`) - 0.5) : 0.1));
       P.root.rotation.y = -c.side * Math.PI / 2 + (atBars ? 0 : 0.25 * (r(`y${i}`) - 0.5));
     }
-    if (pose === 'cup' || named?.hero) { // (the named one rattles his cup too)
+    if (pose === 'cup') {
       const cup = new THREE.Mesh(cylGeo(0.07, 0.055, 0.14, 12).translate(0, -0.06, 0.02), new THREE.MeshStandardMaterial({ color: '#aeb6ba', metalness: 0.4, roughness: 0.45 }));
       P.l.hand.add(cup);
     }
@@ -148,6 +149,13 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   // (owner 2026-12-23: he is already in the corridor, two steps from the cell: his torch lights the prisoner in the first second,
   // before he only got there as the shot ended)
   if (heroCell) { stop = heroCell.c.z - 0.9; START = stop - 1.9; }
+  // owner's critic round, 2026-12-27: his supper on the hatch's ledge; a rat runs in along the rail, takes the bread and runs off, he after it with both arms
+  let thief = null;
+  if (heroCell) {
+    const c = heroCell.c, loaf = new THREE.Group(), R = rat({ coat: '#b7aa9b' }), crust = new THREE.MeshStandardMaterial({ color: '#d79a4e', roughness: 0.8 }), cut = new THREE.MeshStandardMaterial({ color: '#f2dcae', roughness: 0.9 });
+    loaf.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10).scale(0.8, 0.75, 1.45), crust)); for (let i = -1; i < 2; i++) { const s = new THREE.Mesh(boxGeo(0.1, 0.012, 0.022), cut); s.position.set(0, 0.07, 0.07 * i); s.rotation.y = 0.5; loaf.add(s); }
+    R.g.scale.setScalar(1.7); room.add(R.g, loaf); thief = { R, loaf, x: c.side * CW, y: HATCH.y0 + 0.03, z: c.z + HERO_Z };
+  }
   // the comforts he bought with his trade levels (owner 2026-12-03, levels6.js, frame 'cell'): the cell's floor centre, +x
   // toward the bars, the plank bed along the back wall
   let comforts = null;
@@ -196,7 +204,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
     room.updateMatrixWorld(true);
     flame.getWorldPosition(headAt);
     torchLight.position.copy(room.worldToLocal(headAt.clone())).add(new THREE.Vector3(0, 0.25, 0));
-    torchLight.intensity = inside ? 14 * (1 + 0.12 * Math.sin(t * 23) + 0.07 * Math.sin(t * 37)) : 0;
+    torchLight.intensity = inside ? (heroCell ? 7 : 14) * (1 + 0.12 * Math.sin(t * 23) + 0.07 * Math.sin(t * 37)) : 0;
     torchLight.visible = !!inside;
     // the prisoners: the torch near makes them look up
     for (const p of cast) {
@@ -208,8 +216,16 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
         P.l.g.rotation.set(-1.3, 0, p.hero ? 0.12 + 0.22 * Math.sin(t * 8) : 0.12);
         P.r.g.rotation.set(waving ? -1.75 : -1.3, 0, waving ? 0.3 + 0.12 * Math.sin(t * 9) : -0.12); if (P.r.elbow) { P.r.elbow.rotation.x = waving ? -1.15 : 0; P.r.elbow.rotation.z = waving ? 0.45 * Math.sin(t * 9) : 0; } // (2026-12-25: bent at the elbow, before the arm stood up like a log)
         nod(P, THREE.MathUtils.lerp(0.4, -0.08, near) + 0.03 * Math.sin(t * 0.8 + p.i));
-        if (p.hero) { // one hand on the rail, the other bangs the cup on the bar beside him: here! over here!
-          const b = Math.abs(Math.sin(t * 7)); reach(P, 'r', new THREE.Vector3(0.3, 1.22, 0.36)); reach(P, 'l', new THREE.Vector3(-0.2 - 0.25 * (1 - b), 1.42 + 0.04 * b, 0.36)); P.body.rotation.set(0.04, 0.12 * Math.sin(t * 2), 0.03 * Math.sin(t * 7));
+        if (p.hero) {
+          const u = Math.max(0, Math.min(1, (t - t0) / Math.min(3.4, t1 - t0))), T = thief, far = 1.5, near0 = 0.3;
+          const run = u < 0.36 ? THREE.MathUtils.lerp(far, near0, ease(u / 0.36)) : u < 0.5 ? near0 : near0 + (far + 0.3 - near0) * ((u - 0.5) / 0.38) ** 1.5, away = u > 0.46, gone = u > 0.88, step = Math.abs(Math.sin(t * 24)) * (u < 0.36 || u > 0.5 ? 1 : 0);
+          T.R.g.visible = !gone; T.R.g.position.set(T.x, T.y + 0.02 * step, T.z + run); T.R.g.rotation.set(0.12 * Math.sin(t * 24) * (step > 0), away ? 0 : Math.PI, 0);
+          T.loaf.visible = !gone; T.loaf.position.set(T.x, T.y + (away ? 0.13 + 0.02 * step : 0.06), T.z + (away ? run + 0.32 : 0.02)); T.loaf.rotation.set(0, away ? Math.PI / 2 : 0, 0);
+          // hands beside the bread, then after the rat, then up in the air
+          const grab = ease((u - 0.47) / 0.1) * (1 - ease((u - 0.78) / 0.08)), up = ease((u - 0.78) / 0.1), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+          const at = (dz, y) => P.root.worldToLocal(room.localToWorld(V3(T.x, y, T.z + dz))), rub = 0.03 * Math.sin(t * 9);
+          for (const [q, sx] of [['r', 1], ['l', -1]]) { const rest = V3(sx * (0.3 + rub), 1.3, 0.36), after = at(0.62 + 0.12 * sx, 1.32); after.z = Math.min(after.z, 0.62); const high = V3(sx * 0.42, 1.95 + 0.06 * Math.sin(t * 14), 0.3); reach(P, q, rest.lerp(after, grab).lerp(high, up)); }
+          const yaw = P.root.worldToLocal(room.localToWorld(V3(T.x, 1.3, T.z + 1))).x > 0 ? 1 : -1; P.body.rotation.set(0.06 + 0.16 * grab - 0.12 * up, 0.55 * yaw * grab, 0); nod(P, 0.28 - 0.2 * grab - 0.45 * up); P.head.rotation.y = P.hat.rotation.y = 0.7 * yaw * Math.max(grab, 0.8 * ease((u - 0.2) / 0.1) * (1 - up));
         }
       } else if (p.pose === 'cup') {
         P.l.g.rotation.set(-1.4, 0, 0.3 * Math.sin(t * 5 + p.i)); // the cup along the bars

@@ -1190,6 +1190,9 @@ function fitShots(S, shots, r, must = MUST) {
     const c = cues[i], start = Math.max(t, c?.at ?? t);
     const next = cues.slice(i + 1).find(Boolean);
     const end = Math.min(c?.end ?? Infinity, next?.at ?? Infinity);
+    // (2026-12-27: "10 villagers packed their things and left" was heard over a level just bought, and the level's own line had no room left:
+    // a line without a shot waits for a silence)
+    const nx = cues.findIndex((q, j) => j > i && q); if (!c && nx > 0 && S[nx].role === 'level' && start + spokenLength(s.text) > cues[nx].at) return;
     if (s.alts && spokenLength(s.text) > end - start) {
       const fit = s.alts.filter((a) => spokenLength(a) <= end - start && !out.some((o) => o.text === a));
       s.text = fit.length ? r.pick(fit) : s.alts.reduce((a, b) => (spokenLength(b) < spokenLength(a) ? b : a));

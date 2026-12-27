@@ -14,7 +14,7 @@ const X0 = -2.7, X1 = 2.7, Z0 = -0.75, Z1 = 4.0, CEIL = 3.0, WALL = 0.2;
 const FIRE = { hw: 1.05, depth: 0.95, h: 2.15 }; // the opening of the fireplace, from the back wall
 export const FOV = 70;
 
-export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt }) {
+export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt, t0 = 0 }) {
   const room = new THREE.Group();
   const yaw = Math.atan2(Math.cos(away), Math.sin(away)); // local +z along `away`
   room.rotation.y = yaw;
@@ -76,7 +76,7 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt })
   // (2026-12-25, the critic: a man with a stick) the soot comes down on him all at once, out into the room, and leaves his face black until he wipes it
   const dark = new THREE.Color('#2a2320'), fall = softCloud(room, 60, '#453d38', 0.85), at = new THREE.Vector3(), face = ws.rig.head, skin = face?.material?.color.clone(); if (skin) face.material = face.material.clone();
   const soot = (t) => {
-    const q = ((t % 3) + 3) % 3 - 0.7; if (skin) face.material.color.copy(skin).lerp(dark, q > 0.25 && q < 1.9 ? 0.92 : 0);
+    const q = t - t0 - 0.7; if (skin) face.material.color.copy(skin).multiplyScalar(0.6).lerp(dark, q > 0.25 ? 0.92 : 0); // (black to the end of the shot; the lamp made the clean face a white lamp)
     for (let i = 0; i < 60; i++) { const r = (k) => rand01('soot', i, k), g = q - 0.35 * r(0), k = g / 1.5; at.set((r(1) - 0.5) * (0.7 + 1.9 * Math.max(0, k)), Math.max(0.12 + 0.35 * r(2) * Math.min(1, Math.max(0, k) * 2), 2.3 - 4.2 * Math.max(0, g) ** 2), Z0 + 0.5 + 0.35 * (r(3) - 0.5) + 1.5 * r(4) * Math.max(0, k)); fall.put(i, at, 0.14 + 0.3 * Math.max(0, k), g > 0 && k < 1 ? 1 - k * k : 0); }
     fall.end();
   };

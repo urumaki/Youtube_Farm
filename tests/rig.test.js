@@ -98,8 +98,9 @@ test('a farmer on the fields has no soil patch', () => {
 });
 
 test('blows land on the work', () => {
+  // (the woodcutter and the stonemason are acts since 2026-12-27: acts.js places their tools by hand)
   // the elbow is straight again at the blow: the tool's face is where the props were calibrated (owner 2026-11-25)
-  for (const [job, v] of [['blacksmith', null], ['woodcutter', null], ['woodcutter', 'fell'], ['miner', null], ['farmer', 'hoe'], ['stonemason', 'block']]) {
+  for (const [job, v] of [['blacksmith', null], ['miner', null], ['farmer', 'hoe']]) {
     const ws = workScene(job, v);
     const tip = ws.tool.userData.tip;
     for (const t of ws.strikeTimes(0, 12)) {
