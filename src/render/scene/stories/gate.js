@@ -143,14 +143,16 @@ export function buildSiege(args) {
   // the wood gives a little more at each blow: dark cracks round the place it strikes
   const scars = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + 0.5 * rand01(sn, 'sc', i), l = 0.35 + 0.5 * rand01(sn, 'sl', i), m = new THREE.Mesh(boxGeo(0.035, l, 0.02).translate(0, l / 2 + 0.06, 0), new THREE.MeshStandardMaterial({ color: '#160d07', roughness: 1 })); m.rotation.z = a; m.position.set(0, 1.0, 0); F.group.add(m); return m; });
   const labels = [], CUT = 0.45, IN = 0.45, OUT = 0.59, HITS = [0.385, 0.485, 0.55, 0.65], BACK = [0.27, 0.335], /* (they stop, swing it back, and in) */ SNAP = HITS[3], RUN = 0.76, CHEER = 0.84; // (it breaks as the voice says so)
+  const jar = (u, c) => { for (const h of HITS) { const s = (u - h) * 11; /* (seconds, near enough) */ if (s < 0 || s > 0.5) continue; const k = 0.09 * Math.exp(-s * 8) * Math.cos(s * 48); c.pos.y += k; c.look.y -= 0.7 * k; } return c; };
   return {
     group: F.group, labels, banner: null, phase: 0.72,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
     focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
-    cam: (u) => (u >= CHEER ? { pos: W(1.3 - 2 * (u - CHEER), 1.7, 6.3), look: W(0.0, 1.35, 0.9), fov: 52 } /* (and those who held it) */ : u < CUT ? { pos: W(2.9 + 2.3 * ease(span(u, 0.16, 0.36)), 1.55 + 0.4 * ease(span(u, 0.16, 0.36)), -1.3 - 3.5 * ease(span(u, 0.16, 0.36))), look: W(-0.05, 1.0 + 0.15 * ease(span(u, 0.16, 0.36)), -7 + 5.25 * ease(span(u, 0.16, 0.36))), fov: 53 } /* (the blow itself in the picture: the ram's head and the gate) */
+    // (each blow shakes the picture itself: 2026-12-27, the critic felt no blow)
+    cam: (u) => jar(u, u >= CHEER ? { pos: W(0.9 - 2 * (u - CHEER), 1.9, 8.0), look: W(0.0, 1.35, 0.9), fov: 52 } /* (and those who held it) */ : u < CUT ? { pos: W(2.9 + 2.3 * ease(span(u, 0.16, 0.36)), 1.55 + 0.4 * ease(span(u, 0.16, 0.36)), -1.3 - 3.5 * ease(span(u, 0.16, 0.36))), look: W(-0.05, 1.0 + 0.15 * ease(span(u, 0.16, 0.36)), -7 + 5.25 * ease(span(u, 0.16, 0.36))), fov: 53 } /* (the blow itself in the picture: the ram's head and the gate) */
       : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -2.5), look: W(0, 1.15, -1.4), fov: 52 }
-      : u < OUT ? { pos: W(2.6 - 1.6 * (u - IN), 1.8, 6.4 - 1.6 * (u - IN)), look: W(0.0, 1.3, 0.8), fov: 52 }
+      : u < OUT ? { pos: W(1.9 - 1.6 * (u - IN), 1.85, 7.7 - 1.6 * (u - IN)), look: W(0.0, 1.3, 0.8), fov: 52 }
         : { pos: W(6.1 - 1.6 * ease(span(u, 0.8, 1)), 2.3 + 1.1 * ease(span(u, 0.8, 1)), -6.0 + 4.3 * ease(span(u, 0.8, 1))), look: W(0, 1.0 - 0.35 * ease(span(u, 0.8, 1)), -2.3 - 3.8 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
