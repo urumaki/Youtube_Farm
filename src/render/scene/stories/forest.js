@@ -94,7 +94,7 @@ export function buildArmsSchool(args) {
           // all of them still; the two point at the third, who points at nobody
           const tell = i < 2 ? ease(span(u, HIT + 0.035, HIT + 0.06)) * (1 - ease(span(u, ROAR - 0.01, ROAR + 0.02))) : 0, g = F.ground(X, z);
           P.r.g.rotation.set(-0.35, 0, 0); P.l.g.rotation.set(-0.05, 0, 0.05); r.stick.rotation.x = 1.0; P.body.rotation.x = -0.06 * scared; { const q = ease(span(u, HIT + 0.08 + 0.012 * i, HIT + 0.105 + 0.012 * i)) * (1 - go); P.body.rotation.z = -(0.24 - 0.04 * i) * q; P.root.position.y -= 0.05 * q; P.root.position.x += 0.012 * Math.sin(t * 38 + i) * q; } /* (away from him, and trembling) */
-          if (tell > 0) { P.body.rotation.y = 0.5 * tell; hand(P, 'l', X + 0.1 + 0.3 * tell, g + 0.8 + 0.72 * tell, z - 0.36 - 0.45 * tell); }
+          if (tell > 0) { P.body.rotation.y = 0.5 * tell; hand(P, 'l', X + 0.1 + 0.42 * tell, g + 0.8 + 0.62 * tell, z - 0.36 - 0.06 * tell); /* (out before him, toward the third: straight across, it went through the next one) */ }
           if (i === 2) { hand(P, 'r', X + 0.3, g + 1.62, z + 0.1); hand(P, 'l', X + 0.3, g + 1.6, z - 0.12); } /* (his hands before his mouth) */
         } else {
           // one thing at a time (the critic, 2026-12-24): the first hits the second on the head, the second gives it back, the third shows how it is done
@@ -110,7 +110,7 @@ export function buildArmsSchool(args) {
       const last = recruits.at(-1); loose.visible = !!last && u > SLIP;
       if (loose.visible) {
         const g = F.ground(X, Z), fly = span(u, SLIP, HIT); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 1.96, Z - KX - 0.1);
-        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 2.6 * fly * (1 - fly); loose.rotation.set(-1.57 - fly * 12.566, 0, 0); } else { const q = Math.min(0.85, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 2.1 + 1.6 * q - 4.9 * q * q), k = Math.min(1, q / 0.82); loose.position.set(X + 0.75 + 1.25 * k, g + y, Z - KX - 0.1 + 0.4 * k); loose.rotation.set(-6.283 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
+        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 2.6 * fly * (1 - fly); loose.rotation.set(-1.57 - fly * 12.566, 0, 0); } else { const q = Math.min(0.85, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 2.1 + 1.6 * q - 4.9 * q * q), k = Math.min(1, q / 0.82); loose.position.set(X + 0.75 + 1.25 * k, g + y, Z - KX - 0.1 + 0.95 * k); loose.rotation.set(-6.283 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
       }
       const sec = (a) => { const q = (u - a) * (t1 - t0); return q >= 0 ? q : -1; }, top = F.ground(X, Z) + 2.0;
       flash.burst(0, v.set(X + 0.3, top, Z - TIGHT[1] + 0.05), sec(OW[0])); flash.burst(1, v.set(X + 0.3, top, Z - TIGHT[0] - 0.05), sec(OW[1])); flash.burst(2, v.set(X + 0.75, top + 0.1, Z - KX - 0.05), sec(HIT)); flash.end();

@@ -515,6 +515,14 @@ rendered again (armsschool 6.80 on the new video, and corrected once more: the g
 chimneysweep:house and explorer:mule 7.60, taxcollector:counting and brewer:delivery 7.50, philosopher and mercenary:escort 7.20, bailiff:drill and innkeeper:inside 7.10; then corrected: the bailiff turns to the recruit behind him, the coins
 stay on the counter, a barrel less on the cart for each that runs away, the sheep eat the straw off the first one's head, the bandit leans back from every poke, lumps of soot, a candle on the bar.
 
+Later the same evening. Work scenes, second vote: hunter:boar 8.10, taxcollector:counting 7.60, chimneysweep:house 7.40, shepherd:pen 7.30, innkeeper:inside 7.20, explorer:mule 7.00, bailiff:drill 6.80, mercenary:escort 6.60, brewer:delivery 6.50
+(scenes with corrections that the first vote had asked for came out lower as often as higher: one critic's score is good to about a point). Six stories from sheets of 24 stills, one critic for all: appletheft 7.60, siege 7.00, seastorm 6.80, honeyhunt 6.60,
+armsschool 6.40, lastvoyage 6.30; all but the first corrected after it (one oar on each side and the handles apart, the paddle before the chest, the old man's wave out to the side, the sword that springs off to the left, a lighter ram in a wider picture).
+
+A quicker round, from now on: the critic looks at sheets of stills (`--stills`, 24 moments, about a minute a story) and the whole video is rendered once, when the scene is right; one critic takes six stories or nine work scenes;
+corrections go in groups, with the full tests once for each group. `node tests/helpers/framing.js [filter]` tells without a render who is cut by the picture's edge and how tall the villager is (`tests/framing.test.js`, all scenes in seconds):
+it found crier:proclaim, bailiff:doorway, priest:preach and bard:square, whose listeners were outside the picture.
+
 What was found on the way: the warriors wore another trade's clothes; the beret's feather floated beside the hat; the picture's centre always keeps the villager in it, so an act that stands beside them needs a larger `radius`, not another `focus`;
 an act keeps its own time (it begins with the shot); a weather line was read over a story.
 

@@ -142,20 +142,20 @@ export function buildSiege(args) {
   const dust = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(boxGeo(0.09 + 0.16 * rand01(sn, 'du', i), 0.04, 0.03 + 0.05 * rand01(sn, 'dv', i)), new THREE.MeshStandardMaterial({ color: i % 3 ? '#d0a060' : '#8a6338', roughness: 1 })); F.group.add(m); return m; });
   // the wood gives a little more at each blow: dark cracks round the place it strikes
   const scars = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + 0.5 * rand01(sn, 'sc', i), l = 0.35 + 0.5 * rand01(sn, 'sl', i), m = new THREE.Mesh(boxGeo(0.035, l, 0.02).translate(0, l / 2 + 0.06, 0), new THREE.MeshStandardMaterial({ color: '#160d07', roughness: 1 })); m.rotation.z = a; m.position.set(0, 1.0, 0); F.group.add(m); return m; });
-  const labels = [], CUT = 0.45, IN = 0.45, OUT = 0.59, HITS = [0.385, 0.485, 0.55, 0.65], BACK = [0.27, 0.335], /* (they stop, swing it back, and in) */ SNAP = HITS[3], RUN = 0.79, CHEER = 0.88; // (it breaks as the voice says so)
+  const labels = [], CUT = 0.45, IN = 0.45, OUT = 0.59, HITS = [0.385, 0.485, 0.55, 0.65], BACK = [0.27, 0.335], /* (they stop, swing it back, and in) */ SNAP = HITS[3], RUN = 0.76, CHEER = 0.84; // (it breaks as the voice says so)
   return {
     group: F.group, labels, banner: null, phase: 0.72,
     bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < CUT ? 'An army at the gates' : (t - t0) / (t1 - t0) < SNAP + 0.02 ? 'Hold the gate!' : 'The gate holds!'),
     focus: W(0, 1.5, -6), quietTown: true, // (nobody walks through the battle)
     // from the gate: the army, the ram coming at us; inside, the guards' faces; outside again, the ram in two and all of them off
-    cam: (u) => (u >= CHEER ? { pos: W(1.3 - 2 * (u - CHEER), 1.7, 6.3), look: W(0.0, 1.35, 0.9), fov: 52 } /* (and those who held it) */ : u < CUT ? { pos: W(2.9 + 2.3 * ease(span(u, 0.16, 0.36)), 1.55 + 0.4 * ease(span(u, 0.16, 0.36)), -1.3 - 3.5 * ease(span(u, 0.16, 0.36))), look: W(-0.05, 1.0 + 0.15 * ease(span(u, 0.16, 0.36)), -7 + 5.7 * ease(span(u, 0.16, 0.36))), fov: 50 } /* (the blow itself in the picture: the ram's head and the gate) */
+    cam: (u) => (u >= CHEER ? { pos: W(1.3 - 2 * (u - CHEER), 1.7, 6.3), look: W(0.0, 1.35, 0.9), fov: 52 } /* (and those who held it) */ : u < CUT ? { pos: W(2.9 + 2.3 * ease(span(u, 0.16, 0.36)), 1.55 + 0.4 * ease(span(u, 0.16, 0.36)), -1.3 - 3.5 * ease(span(u, 0.16, 0.36))), look: W(-0.05, 1.0 + 0.15 * ease(span(u, 0.16, 0.36)), -7 + 5.25 * ease(span(u, 0.16, 0.36))), fov: 53 } /* (the blow itself in the picture: the ram's head and the gate) */
       : u < IN ? { pos: W(6.4 - 2.4 * (u - CUT), 1.7, -2.5), look: W(0, 1.15, -1.4), fov: 52 }
       : u < OUT ? { pos: W(2.6 - 1.6 * (u - IN), 1.8, 6.4 - 1.6 * (u - IN)), look: W(0.0, 1.3, 0.8), fov: 52 }
         : { pos: W(6.1 - 1.6 * ease(span(u, 0.8, 1)), 2.3 + 1.1 * ease(span(u, 0.8, 1)), -6.0 + 4.3 * ease(span(u, 0.8, 1))), look: W(0, 1.0 - 0.35 * ease(span(u, 0.8, 1)), -2.3 - 3.8 * ease(span(u, 0.8, 1))), fov: 52 }), // (from the side: the ram, the gate and the break in one picture)
     update(t, t0, t1) {
       if (!on(t, t0, t1)) { outside.intensity = inside.intensity = 0; return; }
       const u = clamp01((t - t0) / (t1 - t0)), D = t1 - t0, inn = u >= IN && u < OUT, win = u >= CHEER;
-      labels.length = 0; const flee = ease(span(u, RUN, RUN + 0.05)); outside.position.z = -4.4 - 4 * flee; outside.intensity = inn || win ? 0 : u < CUT ? 46 - 24 * span(u, 0.16, 0.3) : 24 + 34 * flee; inside.intensity = inn || win ? 21 : 0;
+      labels.length = 0; const flee = ease(span(u, RUN, RUN + 0.05)); outside.position.z = -4.4 - 4 * flee; outside.intensity = inn || win ? 0 : u < CUT ? 46 - 14 * span(u, 0.16, 0.3) : 32 + 28 * flee; inside.intensity = inn || win ? 21 : 0;
       const since = Math.min(...HITS.map((h) => (u >= h ? (u - h) * D : 9))), kick = Math.exp(-since * 5), jolt = since < 0.16 ? 1 : Math.exp(-(since - 0.16) * 3); // (seconds since the last blow)
       const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 3.4 : 6) * kick, t); crack.visible = inn && burst > 0.06; crack.scale.x = 5 * burst; /* (shut again: no light) */
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps

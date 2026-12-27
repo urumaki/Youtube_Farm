@@ -686,8 +686,8 @@ export const BUILD = { // (exported for the overlap check, scripts/zfight.js)
     // straw skeps in a row on a long bench, a small shelter roof over them
     b.add('woodDark', boxGeo(4.0, 0.5, 0.8), 0, 0.25, 0);
     for (let i = 0; i < 5; i++) b.add('thatch', new THREE.SphereGeometry(0.38, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.3, 1), -1.6 + i * 0.8, 0.5, 0);
-    for (const x of [-1.9, 1.9]) b.add('woodDark', boxGeo(0.12, 1.9, 0.12), x, 0.95, -0.5);
-    b.add('thatch', boxGeo(4.4, 0.15, 1.6).rotateX(0.35), 0, 1.9, -0.1);
+    for (const x of [-1.9, 1.9]) b.add('woodDark', boxGeo(0.12, 2.35, 0.12), x, 1.17, -0.5);
+    b.add('thatch', boxGeo(4.4, 0.15, 1.6).rotateX(0.35), 0, 2.36, -0.1);
     out.focusH = 1.2;
   },
   bell_foundry(b, lot, out) {
