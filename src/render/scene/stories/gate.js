@@ -162,7 +162,7 @@ export function buildSiege(args) {
       const burst = inn ? Math.exp(-Math.max(0, since - 0.12) * 5) : 0; gate.set(inn ? 0.17 * burst : 0.3 * kick, (inn ? 3.4 : 6) * kick, t); crack.visible = inn && burst > 0.06; crack.scale.x = 5 * burst; /* (shut again: no light) */
       // the ram: at a run to the gate, back and in again for each blow; at the last it snaps
       const snap = u > SNAP, sw = Math.max(...HITS.map((h) => (u <= h ? span(u, h - 0.045, h) ** 2 : 1 - ease(span(u, h + 0.006, h + 0.062)))));
-      const tip = u < HITS[0] ? (u < BACK[0] ? -7.6 + 6.3 * span(u, 0, BACK[0]) ** 1.1 : u < BACK[1] ? -1.3 - 0.85 * ease(span(u, BACK[0], BACK[1])) : -2.15 + 1.85 * span(u, BACK[1], HITS[0]) ** 2) : snap ? -0.3 - 0.6 * Math.min(1, since * 3) : (inn ? 0.75 : -0.3) - 2.1 * (1 - sw), run = u < BACK[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
+      const tip = u < HITS[0] ? (u < BACK[0] ? -7.6 + 6.3 * span(u, 0, BACK[0]) ** 1.1 : u < BACK[1] ? -1.3 - 0.85 * ease(span(u, BACK[0], BACK[1])) : -2.15 + 1.85 * span(u, BACK[1], HITS[0]) ** 2) : snap ? -0.3 - 0.6 * Math.min(1, since * 3) : (inn ? -0.3 + 1.05 * Math.exp(-Math.max(0, since - 0.12) * 5) : -0.3) - 2.1 * (1 - sw) /* (inside only while the doors stand open) */, run = u < BACK[0], bob = run ? 0.04 * Math.sin(t * 22) : 0, h = 0.98 + bob, broken = snap ? (u - SNAP) * D : 0, fall = Math.min(1, (broken / 0.55) ** 2), leap = ease(Math.min(1, broken / 0.4));
       const gy = F.ground(0, tip - 2);
       // whole: one straight trunk; broken: the middle jumps up, the halves part and come down on the ground
       const outer = Math.max(R, h - (h - R) * fall), mid = snap ? Math.max(R, h + 2.6 * broken - 7.5 * broken * broken) : h, part = 0.42 * Math.min(1, broken * 2.2);
@@ -183,7 +183,7 @@ export function buildSiege(args) {
         const s = i - (guards.length - 1) / 2, x = s * 1.2, j = jolt * (1 - 0.15 * (i % 2)), w = Math.sin(t * 7 + i * 1.7); P.root.visible = inn || win; if (win) { const q = Math.max(0, Math.sin(t * 9 + i * 1.3)); at(P, x, 1.05 + 0.2 * (i % 2), 0.25 * s); P.root.position.y += 0.22 * q; P.body.rotation.set(-0.08, 0, 0); nod(P, -0.15); for (const n of [0, 1]) legPose(P, n, 0.25 * q, 0.5 * q); P.root.updateWorldMatrix(true, true); for (const [k, m] of [['r', 1], ['l', -1]]) reach(P, k, V(m * 0.36, 1.95 + 0.06 * Math.sin(t * 13 + m), 0.1)); return; } /* (arms in the air: it held) */
         const z = 0.66 + 0.95 * j; at(P, x, z, 0.12 * s); P.root.position.y += 0.2 * Math.max(0, Math.sin(Math.min(Math.PI, since * 9))) * (since < 0.4 ? 1 : 0) - 0.06 * (1 - j); P.body.rotation.set(-0.2 * (1 - j) + 0.42 * j + 0.02 * w, 0, 0.05 * w); nod(P, 0.12 - 0.2 * j);
         legPose(P, 0, (-0.62 + 0.1 * w) * (1 - j) - 0.7 * j, 0.25 + 0.3 * j); legPose(P, 1, (-0.38 - 0.1 * w) * (1 - j) + 0.5 * j, 0.15 + 0.3 * j);
-        P.root.updateWorldMatrix(true, true); for (const [k, q] of [['r', 1], ['l', -1]]) reach(P, k, V(q * 0.68, 1.12 + 0.03 * w * q, -0.06).lerp(V(q * 0.6, 1.3, 0.34), 0.75 * j));
+        P.root.updateWorldMatrix(true, true); for (const [k, q] of [['r', 1], ['l', -1]]) reach(P, k, V(q * 0.48, 1.02 + 0.03 * w * q, -0.08).lerp(V(q * 0.5, 1.3, 0.34), 0.75 * j));
       });
       const blows = HITS.filter((h) => u >= h).length; scars.forEach((m, i) => { m.visible = false; });
       // dust and splinters off the doors at each blow

@@ -88,7 +88,7 @@ export function buildArmsSchool(args) {
           // the body stiff from the feet, the hands on the ground under the shoulders; the last one lies there and rests... until the knight sees it
           const flat = i === 2 ? 1 - ease(span(u, FLAT - 0.01, FLAT + 0.015)) : 0, k = (0.5 - 0.5 * Math.cos(t * (i === 2 ? 15 : 7.5))) * (1 - flat), tilt = (0.02 + 0.44 * k) * (1 - 0.8 * flat);
           P.root.rotation.set((Math.PI / 2 - tilt) * down, yaw, 0); P.root.position.y += (0.2 - 0.03 * flat) * down;
-          const gz = z - 1.42 + 0.72 * flat, gy = F.ground(x0, gz) + 0.05; hand(P, 'r', x0 - 0.36 - 0.12 * flat, gy, gz); hand(P, 'l', x0 + 0.36 + 0.12 * flat, gy, gz); nod(P, -0.55 - 0.25 * flat);
+          const gz = z - 1.26 + 0.56 * flat, gy = F.ground(x0, gz) + 0.05; hand(P, 'r', x0 - 0.36 - 0.12 * flat, gy, gz); hand(P, 'l', x0 + 0.36 + 0.12 * flat, gy, gz); nod(P, -0.55 - 0.25 * flat);
           if (flat > 0) { hand(P, 'r', x0 - 0.14, gy + 0.12, z - 1.72); hand(P, 'l', x0 + 0.14, gy + 0.12, z - 1.72); P.root.position.y += 0.012 * Math.sin(t * 5); if (P.legs) P.legs.forEach((l, j) => { l.rotation.x = 0.35 * Math.max(0, Math.sin(t * 6 + 3.14 * j)) * flat; }); } /* (comfortable: his chin on his hands, his feet in the air) */
         } else if (scared > 0) {
           // all of them still; the two point at the third, who points at nobody
@@ -109,11 +109,11 @@ export function buildArmsSchool(args) {
       // the wooden sword: out of the last one's hand, over the others, onto the helmet, to the ground
       const last = recruits.at(-1); loose.visible = !!last && u > SLIP;
       if (loose.visible) {
-        const g = F.ground(X, Z), fly = span(u, SLIP, HIT); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.6, g + 1.96, Z - KX - 0.1);
-        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 2.6 * fly * (1 - fly); loose.rotation.set(-1.57 - fly * 12.566, 0, 0); } else { const q = Math.min(0.85, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 2.1 + 1.6 * q - 4.9 * q * q), k = Math.min(1, q / 0.82); loose.position.set(X + 0.75 + 1.25 * k, g + y, Z - KX - 0.1 + 0.95 * k); loose.rotation.set(-6.283 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
+        const g = F.ground(X, Z), fly = span(u, SLIP, HIT); from.set(X + 0.45, g + 2.0, Z - TIGHT[2]); to.set(X + 0.42, g + 1.8, Z - KX - 0.06);
+        if (fly < 1) { loose.position.lerpVectors(from, to, fly); loose.position.y += 2.6 * fly * (1 - fly); loose.rotation.set(-1.57 - fly * 12.566, 0, 0); } else { const q = Math.min(0.85, (u - HIT) * (t1 - t0)), y = Math.max(0.05, 1.85 + 1.0 * q - 4.4 * q * q), k = Math.min(1, q / 0.82); loose.position.set(X + 0.75 + 1.25 * k, g + y, Z - KX - 0.1 + 0.95 * k); loose.rotation.set(-6.283 * k, 0.6 * k, 0); } // (clonk: it springs off the helmet and falls in the grass)
       }
       const sec = (a) => { const q = (u - a) * (t1 - t0); return q >= 0 ? q : -1; }, top = F.ground(X, Z) + 2.0;
-      flash.burst(0, v.set(X + 0.3, top, Z - TIGHT[1] + 0.05), sec(OW[0])); flash.burst(1, v.set(X + 0.3, top, Z - TIGHT[0] - 0.05), sec(OW[1])); flash.burst(2, v.set(X + 0.75, top + 0.1, Z - KX - 0.05), sec(HIT)); flash.end();
+      flash.burst(0, v.set(X + 0.3, top, Z - TIGHT[1] + 0.05), sec(OW[0])); flash.burst(1, v.set(X + 0.3, top, Z - TIGHT[0] - 0.05), sec(OW[1])); flash.burst(2, v.set(X + 0.45, top - 0.12, Z - KX - 0.05), sec(HIT)); flash.end();
       labels.push(kTag, ...(u > SPREAD[0] && u < PUSH ? [] : recruits.map((r) => r.tag))); // (no names while they change places: one stood over another's head)
       follow(labels);
       if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + [1.45, 1.12, 1.1][r.i], Z - 0.5)); r.tag.pos.copy(v); }
