@@ -1528,7 +1528,7 @@ Add new owner decisions here.
   cap (woodcutter, fisherman, cooper, brewer), linen coif (peasant, innkeeper, miller, apprentice, stonemason, potter,
   butcher, barber, apothecary), beret with a feather (bard, tailor with a measuring tape, fletcher with a quiver, crier
   with a blue tabard, falconer with a leather glove on the left arm), hood with a short cape (beggar, rat catcher, hunter
-  with a quiver, shepherd, astronomer), wide felt hat and a purse (merchant), flat cap (carpenter, cobbler, bellfounder,
+  with a quiver, shepherd), wide felt hat and a purse (merchant), a navy round cap over a white coif (astronomer: under a pointed hood, a wizard), flat cap (carpenter, cobbler, bellfounder,
   engineer, chimney sweep with the soot), round scholar's cap and a long robe (scholar, physician, teacher; the
   clockmaker with spectacles and no robe), chaperon and robe (tax collector; the adviser with a gold chain), the
   executioner's black hood (no longer added by the pillory scene), bare head and leather apron (blacksmith, tanner), a

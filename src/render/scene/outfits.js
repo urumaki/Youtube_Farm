@@ -47,7 +47,7 @@ const HATS = {
   beret: (O, mat, feather = O.feather) => [[new THREE.SphereGeometry(0.24, 14, 8).scale(1, 0.32, 1).rotateZ(-0.15).translate(0.02, 1.22, 0), mat],
     [new THREE.ConeGeometry(0.035, 0.4, 6).rotateZ(0.7).translate(-0.17, 1.38, -0.05), feather]],
   // a close linen cap tied under the chin
-  coif: (O, mat = O.linen) => [[new THREE.SphereGeometry(0.188, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1, 1.05, 1.05).translate(0, 1.05, -0.01), mat]],
+  coif: (O, mat = O.linen) => [[new THREE.SphereGeometry(0.188, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.6).rotateX(-0.92).scale(1, 1.05, 1.05).translate(0, 1.05, -0.01), mat]], // (tilted back: level, it came down over the face)
   knit: (O, mat) => [[new THREE.SphereGeometry(0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.25, 1).translate(0, 1.12, 0), mat],
     [cylGeo(0.195, 0.195, 0.06, 14).translate(0, 1.13, 0), mat]],
   // a hood, its point falling back, and the short cape on the shoulders (tipped back, open over the face: owner 2026-12-16,

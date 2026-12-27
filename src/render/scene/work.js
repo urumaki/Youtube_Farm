@@ -608,7 +608,7 @@ Object.assign(JOB_SCENES, {
   'executioner:chop': ACT('split', { hood: true, period: 2, hit: 0.5, sound: 'chop', radius: 6 }),
   'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0, lamp: true }),
   'librarian:library': ACT('shelve', { period: 3.2 }),
-  'judge:library': ACT('shelve', { period: 4, lamp: true, arc: [0.95, 0.55], actOpts: { out: true } }),
+  'judge:library': ACT('shelve', { period: 4, arc: [0.95, 0.55], actOpts: { out: true } }),
   'explorer:lookout': ACT('spy', { period: 3.4, radius: 5.8, labelH: 2.85 }),
   shepherd: ACT('stubborn', { period: 3.4, radius: 6 }),
   'explorer:mule': ACT('mule', { period: 3.3, radius: 7.7, arc: [0.35, 0.0] }),
@@ -674,11 +674,11 @@ Object.assign(JOB_SCENES, {
   potter: ACT('wheel', { radius: 5.4, arc: [0.5, 0.1] }),
   'blacksmith:quench': ACT('quench', { radius: 5.8, arc: [0.45, 0.05] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 5.4, turn: 1.1 }),
-  'mercenary:escort': ACT('escort', { walk: true, radius: 9.2, arc: [0.2, 0.0] }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 8.7, arc: [0.75, 0.55] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
   'bailiff:doorway': ACT('usher', { radius: 7.1, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 2.8, radius: 9, arc: [0.1, -0.1, 0.8] }),
+  bailiff: ACT('recruits', { period: 2.8, radius: 8.3, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });

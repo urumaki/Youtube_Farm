@@ -387,7 +387,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
   const look = toWorld(GX - 0.15, 1.42, LZ);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(-0.75, -0.95, k), THREE.MathUtils.lerp(1.95, 1.85, k), THREE.MathUtils.lerp(2.85, 2.4, k)), look, fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(0.85, 0.5, k), /* (a little before him: beside him a cap hid his face) */ THREE.MathUtils.lerp(1.95, 1.85, k), THREE.MathUtils.lerp(2.85, 2.4, k)), look, fov: FOV };
   };
   room.visible = false;
   return {
@@ -401,7 +401,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
     update(t, inside) {
       room.visible = !!inside;
       ws.update(t);
-      const dim = job === 'judge' ? 0.5 : 1; // (a white wig and a white page: they burned)
+      const dim = job === 'judge' ? 0.55 : 1; // (a white wig and a white page: they burned)
       for (const { P, i } of readers) {
         const turn = Math.max(0, Math.sin(t * 0.6 + i * 2.1)) ** 6; // a page turned now and then
         P.r.g.rotation.set(-0.95 - 0.35 * turn, 0, -0.5 * turn);
