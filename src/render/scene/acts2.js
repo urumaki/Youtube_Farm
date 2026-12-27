@@ -24,7 +24,7 @@ export const ACTS2 = {
     skep(BZ - 0.55); skep(BZ + 0.55); const S = K.worked(skep(BZ));
     const J = K.man(JESTER, 1.15, BZ, -Math.PI / 2), plum = mat('#7a3aa8'), hue = new THREE.Color(JESTER).getHex(); J.root.traverse((m) => { if (m.material?.color?.getHex() === hue) m.material = plum; }); K.worked(J.root); // (the beekeeper wears yellow too)
     const bees = Array.from({ length: 36 }, (_, i) => { const g = K.grp(); K.put(ball(0.042, 8, 6).scale(1, 0.95, 1.45), amber, 0, 0, 0, g); K.put(new THREE.TorusGeometry(0.038, 0.012, 5, 10), black, 0, 0, 0.005, g); K.put(ball(0.024, 6, 5), black, 0, 0, 0.06, g); for (const s of [-1, 1]) K.put(ball(0.035, 6, 5).scale(1.3, 0.15, 0.7), wing, s * 0.045, 0.045, 0, g); g.traverse((m) => { m.castShadow = false; }); return K.worked(g); });
-    const LIFT = 0.55, POP = 0.72, ON = 1.0, way = (s) => { const q = Math.max(0, s - ON) * 2.05; return V(0.15 + 1.0 * Math.cos(q), 0, BZ - 0.95 * Math.sin(q)); }, crown = V(), c = V();
+    const LIFT = 0.55, POP = 0.72, ON = 1.0, way = (s) => { const q = Math.max(0, s - ON) * 1.7; return V(0.15 + 1.0 * Math.cos(q), 0, BZ - 0.95 * Math.sin(q)); }, crown = V(), c = V();
     return { at: V(0, 1.0, 1.0), focus: V(0, 1.1, 1.15), update({ t, s: s0 }) {
       const s = s0 % 3.8, at = way(s), run = s > ON, next = way(s + 0.05), jump = bump(s, POP, ON + 0.05, 0.12);
       J.root.position.copy(at); J.root.position.y = 0.22 * jump; J.root.rotation.y = run ? Math.atan2(next.x - at.x, next.z - at.z) : -Math.PI / 2; J.body.rotation.set(run ? 0.16 : 0.34 * (1 - jump), 0, run ? 0.1 * Math.sin(t * 9) : 0); stride(J, run ? s * 15 : 0, run ? 0.75 : 0, { arms: false });
@@ -52,10 +52,10 @@ export const ACTS2 = {
     const G = goat(); G.g.scale.setScalar(1.12); G.g.position.set(-0.12, 0, -1.68); K.props.add(G.g); K.worked(G.g);
     for (const [x, z, c, h] of [[-0.78, 0.62, '#c0392b', 0.2], [-0.8, 0.82, '#2f7fb8', 0.16], [-0.76, 1.02, '#e0b030', 0.22]]) { K.put(cylGeo(0.055, 0.06, h, 12), mat(c, { roughness: 0.25 }), x, h / 2, z); K.put(cylGeo(0.022, 0.03, 0.08, 8), mat(c, { roughness: 0.25 }), x, h + 0.04, z); K.put(cylGeo(0.026, 0.026, 0.035, 8), M.woodDark, x, h + 0.09, z); } // (the physician's bottles)
     const mine = K.worked(plant(1)), his = K.worked(plant(0)); K.props.add(mine, his); his.scale.setScalar(0.9);
-    return { at: V(0, 0.5, 0.9), focus: V(-0.05, 0.85, -0.42), update({ t, u, k }) {
+    return { at: V(0, 0.5, 0.9), focus: V(-0.05, 0.85, -0.32), update({ t, u, k }) {
       const n = ((Math.floor(k) % 3) + 3) % 3, down = 1 - ramp(u, 0.22, 0.46) * (1 - ramp(u, 0.74, 1)), back = ramp(u, 0.26, 0.5) * (1 - ramp(u, 0.74, 0.96)), at = row[n].position, pluck = V(at.x, 0.52, at.z);
       K.body(0.1 + 0.32 * down, 0.34 * back); if (P.legs2) P.body.position.y = 0.62 - 0.08 * down; eyesUp(P, 0.3 * down - 0.05, 0);
-      K.R('r', V(0.2, 0.72, 0.62)); const drop = V(-0.36, 0.98, -0.4), hand = pluck.clone().add(V(-0.05, 0.14, -0.1)).lerp(drop, back); hand.y += 0.25 * Math.sin(Math.PI * back); K.R('l', hand);
+      K.R('r', V(0.2, 0.72, 0.62)); const drop = V(-0.36, 0.98, -0.4), hand = pluck.clone().add(V(-0.05, 0.14, -0.1)).lerp(drop, back); hand.y += 0.25 * Math.sin(Math.PI * back); const shock = ramp(Math.floor(k) + u, 1.04, 1.14); K.R('l', hand); if (shock > 0) { const w = 0.06 * Math.sin(t * 24); K.body(-0.08 * shock, 2.3 * shock); eyesUp(P, 0.2 * shock); K.R('l', hand.clone().lerp(V(0.42, 1.95 + w, -0.2), shock)); K.R('r', V(0.2, 0.72, 0.62).lerp(V(-0.42, 1.95 - w, -0.2), shock)); }
       const held = u > 0.12 && u < 0.52, h = K.at('l'); mine.visible = held; mine.position.copy(h).add(V(0, -0.1, 0.02)); row.forEach((g, i) => { g.visible = !(i === n && u > 0.12) && i >= n; });
       // the goat: into the basket, up again with a plant between its teeth, chewing
       const dip = bump(u, 0.56, 0.84, 0.1), chew = 1 - dip; G.head.rotation.x = 0.9 * dip - 0.3 * chew + 0.06 * Math.sin(t * 17) * chew; G.head.rotation.y = 0.1 * Math.sin(t * 6) * chew; G.g.position.y = 0; G.g.rotation.x = 0.06 * dip; heap.forEach((g, i) => { g.visible = i < 4 - n; g.rotation.y = i + 0.4 * dip * Math.sin(t * 22 + i); });
@@ -103,7 +103,7 @@ export const ACTS2 = {
   leafdog(K) {
     const { M, P } = K, Z = 0.98, cols = ['#d98a2c', '#c4552a', '#e0b23c', '#9a5a2a'].map((c) => mat(c, { side: THREE.DoubleSide })), stone = [mat('#8f8a80'), mat('#a09a8e'), mat('#7f7b73')];
     K.put(boxGeo(3.5, 0.02, 5.2), mat('#5f5b54'), 0, 0.008, 1.2).castShadow = false; for (let i = 0; i < 13; i++) for (let j = 0; j < 7; j++) K.put(boxGeo(0.45, 0.03, 0.36), stone[(i * 5 + j * 7 + (i * j) % 4) % 3], -1.55 + 0.49 * j + (i % 2) * 0.24, 0.014, -1.2 + 0.4 * i).castShadow = false; // (a street has cobbles, not grass)
-    const leaf = () => new THREE.CircleGeometry(0.075, 6).scale(1, 0.72, 1), N = 110, L = Array.from({ length: N }, (_, i) => { const o = K.put(leaf(), cols[i % 4]); o.userData.touch = true; const a = i * 2.4, r = 0.4 * Math.sqrt(K.rnd('lr', i)), h = 0.36 * (1 - r / 0.42); return { o, p: V(r * Math.cos(a), 0.04 + h * Math.sqrt(K.rnd('lh', i)), Z + r * Math.sin(a)), v: V(2.6 * (K.rnd('la', i) - 0.5) - 0.3, 1.0 + 2.6 * K.rnd('lb', i), 2.4 * (K.rnd('lc', i) - 0.5) - 0.5), w: 6 * K.rnd('lw', i) }; });
+    const leaf = () => new THREE.CircleGeometry(0.075, 6).scale(1, 0.72, 1), N = 110, L = Array.from({ length: N }, (_, i) => { const o = K.put(leaf(), cols[i % 4]); o.userData.touch = true; const a = i * 2.4, r = 0.4 * Math.sqrt(K.rnd('lr', i)), h = 0.36 * (1 - r / 0.42); return { o, p: V(r * Math.cos(a), 0.04 + h * Math.sqrt(K.rnd('lh', i)), Z + r * Math.sin(a)), v: V(2.6 * (K.rnd('la', i) - 0.5) - 0.3, 0.8 + 1.7 * K.rnd('lb', i), 2.4 * (K.rnd('lc', i) - 0.5) - 0.5), w: 6 * K.rnd('lw', i) }; });
     const core = K.worked(K.put(new THREE.ConeGeometry(0.36, 0.34, 14), cols[3], 0, 0.17, Z));
     const D = hound(); D.g.scale.setScalar(1.25); K.props.add(D.g); K.worked(D.g);
     const B = new THREE.Group(); K.put(cylGeo(0.02, 0.022, 1.35, 8).translate(0, -0.35, 0), M.wood, 0, 0, 0, B); K.put(new THREE.ConeGeometry(0.17, 0.42, 14).translate(0, 1.0 * 0, 0), mat('#d9b04c'), 0, 0.42, 0, B).rotation.x = Math.PI; K.put(new THREE.TorusGeometry(0.05, 0.02, 6, 14).rotateX(Math.PI / 2), M.clothRed, 0, 0.27, 0, B); K.worked(B);
@@ -117,7 +117,7 @@ export const ACTS2 = {
       const b0 = b; L.forEach(({ o, p: h, v, w }, i) => { let b = b0; if (b <= 0) { o.position.copy(h); o.position.z += 0.02 * sw; o.rotation.set(-1.2 + 0.5 * Math.sin(w), 0, w); return; } if (i % 3 === 0 && b > 0.6) b = ((b - 0.6) % 0.62) + 0.001; const d = (1 - Math.exp(-2.4 * b)) / 2.4, y = h.y + v.y * d * 1.25 - 0.55 * b * b; const down = y < 0.045; o.position.set(h.x + v.x * d, Math.max(0.045, y), h.z + v.z * d); o.rotation.set(down ? -1.5 : b * 7 + w, down ? 0 : b * 4, w); });
       // sweeping the last leaves up; then the broom in one hand and both arms in the air
       const tip = V(-0.2, 0.09, lerp(0.34, 0.86, 0.5 + 0.5 * sw)), top = V(-0.3, 1.3, 0.22), dir = tip.clone().sub(top).normalize(); K.body(0.16 * (1 - up) - 0.1 * up, 0.12 * sw); eyesUp(P, 0.3 * (1 - up), -0.35 * up * Math.sin(Math.min(1.4, b * 1.2)));
-      const mad = 0.15 * Math.sin(t * 13) * up; K.R('l', top.clone().addScaledVector(dir, 0.16).lerp(V(-0.1, 2.2 + mad, 0.24), up)); K.hold(B, 'l', dir.clone().lerp(V(0, 0.12 + 2 * mad, 1), up), V(1, 0, 0)); K.R('r', up < 0.05 ? K.at('l').addScaledVector(dir, 0.34) : V(0.06, 2.18 - mad, -0.1));
+      const mad = 0.15 * Math.sin(t * 13) * up; K.R('l', top.clone().addScaledVector(dir, 0.16).lerp(V(-0.55, 1.8 + mad, 0.24), up)); K.hold(B, 'l', dir.clone().lerp(V(0, 1, 0.3 + 3.2 * mad), up), V(1, 0, 0)); K.R('r', up < 0.05 ? K.at('l').addScaledVector(dir, 0.34) : V(0.24, 1.5 - 1.6 * mad, 0.46)); /* (the broom shaken over his head at the dog, the other fist too) */
     } };
   },
 
@@ -147,12 +147,12 @@ export const ACTS2 = {
     const hat = new THREE.Group(), straw = mat('#e3c26a'); K.put(cylGeo(0.33, 0.35, 0.025, 24), straw, 0, 0, 0, hat); K.put(cylGeo(0.15, 0.18, 0.15, 18), straw, 0, 0.085, 0, hat); K.put(cylGeo(0.184, 0.187, 0.045, 18), M.clothRed, 0, 0.035, 0, hat); K.props.add(K.worked(hat));
     return { at: V(0, 1.4, 0.6), focus: V(0.05, 1.22, 1.2), update({ t, s }) {
       const c = s % 5, bow = bump(c, 0.2, 1.25, 0.35), take = 0.95, near = ramp(c, 0.35, take), up = ramp(c, take + 0.05, take + 0.5), jump = up * Math.max(0, Math.sin((c - 1.5) * 7)) * (c > 1.5 ? 1 : 0);
-      const toss = up * Math.sin(t * 6.5); H.g.scale.setScalar(0.93); // (he tosses his head with it, up out of reach and down again)
-      P.hat.visible = false; K.body(0.62 * bow - 0.12 * up); P.root.position.y = 0.14 * jump; eyesUp(P, 0.15 * bow - 0.4 * up);
-      H.g.position.set(0, 0, 2.02 - 0.12 * near + 0.08 * up); H.neck.rotation.x = 0.55 * near * (1 - up) - (0.1 + 0.2 * Math.sin(t * 6.5)) * up; H.head.rotation.x = 0.1 * near * (1 - up) + 0.18 * up; H.head.rotation.y = 0.22 * Math.sin(t * 8) * up; H.legs.forEach((l, i) => { l.rotation.x = i === 0 ? -0.35 * Math.max(0, Math.sin(t * 6)) * up : 0; });
+      const toss = 0.45 * up * Math.sin(t * 6.5); H.g.scale.setScalar(0.93); // (he tosses his head with it, up out of reach and down again)
+      P.hat.visible = false; K.body(0.45 * bow - 0.12 * up); P.root.position.y = 0.14 * jump; eyesUp(P, 0.15 * bow - 0.4 * up);
+      H.g.position.set(0, 0, 2.12 - 0.12 * near + 0.1 * up); H.neck.rotation.x = 0.55 * near * (1 - up) - (0.42 + 0.07 * Math.sin(t * 6.5)) * up; H.head.rotation.x = 0.1 * near * (1 - up) + 0.18 * up; H.head.rotation.y = 0.22 * Math.sin(t * 8) * up; H.legs.forEach((l, i) => { l.rotation.x = i === 0 ? -0.35 * Math.max(0, Math.sin(t * 6)) * up : 0; });
       H.g.updateMatrixWorld(true); const mouth = K.props.worldToLocal(H.head.localToWorld(V(0, -0.2, 0.36))); P.head.updateWorldMatrix(true, false); const crown = K.props.worldToLocal(P.head.localToWorld(V(0, 1.2, 0)));
-      hat.position.copy(c < take ? crown : crown.lerp(mouth.add(V(0, -0.02 - 0.05 * toss, -0.24)), ramp(c, take, take + 0.12))); hat.rotation.set(c < take ? P.body.rotation.x + P.head.rotation.x : lerp(0.7, 0.5, up) + 0.45 * toss, 0, 0.15 * Math.sin(t * 8) * up);
-      const grab = ramp(c, take + 0.25, take + 0.6); K.R('r', V(0.3, 1.0, 0.36).lerp(V(0.24, 2.12, 0.42), grab)); K.R('l', V(-0.3, 1.0, 0.36).lerp(V(-0.2, 2.02, 0.46), grab));
+      hat.rotation.set(c < take ? P.body.rotation.x + P.head.rotation.x : lerp(0.7, 0.5, up) + 0.45 * toss, 0, 0.15 * Math.sin(t * 8) * up); hat.position.copy(c < take ? crown : crown.lerp(mouth.add(V(0, 0, -0.29).applyEuler(hat.rotation)), ramp(c, take, take + 0.1)));
+      const grab = ramp(c, take + 0.25, take + 0.6); K.R('r', V(0.3, 1.0, 0.36).lerp(V(0.4, 1.82, 0.56), grab)); K.R('l', V(-0.3, 1.0, 0.36).lerp(V(-0.42, 1.74, 0.56), grab));
     } };
   },
 

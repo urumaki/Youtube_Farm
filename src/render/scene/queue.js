@@ -16,9 +16,9 @@ const TAX = 4.2; // seconds a taxpayer takes at the counter
  * @param kind  'tax' | 'sick' | 'customer'
  * @returns { group, update(t), mid } mid: a point in the middle of the queue (worker frame), for the camera
  */
-export function buildQueue(kind, { M, seed, id }) {
+export function buildQueue(kind, { M, seed, id, stay = false }) { // stay: the one who pays keeps standing there, two in line (a shot of three seconds: he was suddenly gone)
   const group = new THREE.Group();
-  const n = kind === 'customer' ? 1 : 4;
+  const n = kind === 'customer' ? 1 : stay ? 2 : 4;
   const people = [];
   const white = M.clothIvory;
   // the sack the first taxpayer leaves on the counter (worker frame: the counter's ledge, 1 m in front of the collector)
@@ -81,7 +81,7 @@ export function buildQueue(kind, { M, seed, id }) {
     group,
     people,
     counterSack,
-    mid: new THREE.Vector3(kind === 'customer' ? 0.35 : 0.6, 1.1, kind === 'customer' ? 0.9 : 0.9),
+    mid: new THREE.Vector3(kind === 'customer' ? 0.35 : 0.8, 1.1, kind === 'customer' ? 0.9 : 1.05),
     update(t) {
       for (const p of people) {
         const { P } = p;
@@ -94,14 +94,14 @@ export function buildQueue(kind, { M, seed, id }) {
           // step up one place, and a newcomer joins the end (a cycle of TAX seconds; the coats go round with the places)
           const c = t / TAX, k = Math.floor(c), u = c - k;
           const reach = u < 0.2 ? ease(u / 0.2) : u < 0.35 ? 1 : u < 0.45 ? 1 - ease((u - 0.35) / 0.1) : 0;
-          const leave = ease((u - 0.45) / 0.35), step = ease((u - 0.7) / 0.3);
+          const leave = stay ? 0 : ease((u - 0.45) / 0.35), step = stay ? 0 : ease((u - 0.7) / 0.3);
           P.tunic.color.set(COLORS[(Math.floor(rand01(seed, 'queue', id, 0, 0) * COLORS.length) + p.i + k) % COLORS.length]);
           if (p.i === 0) {
             P.r.g.rotation.set(lerp(-0.25, -1.35, reach), 0, 0);
             P.body.rotation.x = 0.12 * reach;
             p.purse.visible = u < 0.3;
             P.root.position.set(p.base.x + 3.0 * ease((leave - 0.25) / 0.75), 0, p.base.z + 1.7 * ease(leave / 0.5)); // (round behind the line: along the front he crossed the collector)
-            P.root.rotation.y = lerp(Math.atan2(-p.base.x, -p.base.z), Math.PI * 0.3, ease((u - 0.45) / 0.1));
+            P.root.rotation.y = lerp(Math.atan2(-p.base.x, -p.base.z), Math.PI * 0.3, stay ? 0 : ease((u - 0.45) / 0.1));
             P.root.visible = leave < 0.98;
           } else {
             P.r.g.rotation.set(-0.45 - 0.1 * Math.sin(t * 0.7 + p.off), 0, -0.1); // weighing the sack in the hand

@@ -139,7 +139,7 @@ const L = {
     lastvoyage: ["Fifty years on the water. Today he rows out one last time... and then the oars pass on. And the cap, too!", "One last net, one last sunset. The old fisherman hands his oars to the youngest. And his cap, too!"],
     sleepyguard: ['Night watch at the gate. Very quiet... too quiet. Snoring? Here comes the sergeant, with a bucket. Splash! Good morning, soldier.', 'One guard on watch, fast asleep. The sergeant has a cold surprise for him. Double watch, all week!'],
     siege: ['An army at the gates! And they have brought a ram. Boom! Backs to the doors... hold the gate! And the ram breaks first.', 'The kingdom is under siege! The ram strikes, the guards push back... and the gate holds.'],
-    armsschool: ['The school of arms! Wooden swords, new recruits... and ouch! The knight is not impressed. Spread out! Twenty push-ups... and no cheating!', 'Three new recruits, three wooden swords... and one sore knight. Spread out! Twenty push-ups... one of them is already tired.'],
+    armsschool: ['The school of arms! Wooden swords, new recruits... and ouch! The knight is not impressed. Spread out! Twenty push-ups... no cheating!', 'Three new recruits, three wooden swords... and one sore knight. Spread out! Twenty push-ups... one of them is already tired.'],
     dream: ['The King sleeps, and in his dream the castle crumbles... until he wakes with a start!', 'A nightmare in the royal bed: the towers are falling! Only a dream.'],
     oath: ['Night in the throne room. The new guards keep their vigil... and at dawn they swear to defend the kingdom.', 'Candles, swords and a vow: the new guards swear their oath to the kingdom.'],
     lesson: ['School day: the story of the Founder!', 'A history lesson: how the kingdom began!'], // (its own script: EVENT_LINES)
@@ -148,7 +148,7 @@ const L = {
     honeyhunt: ['A honey hunt in the forest! A wild hive in an old oak... a little smoke, a ladder, and... the bees are not happy!',
       'Wild honey in the old oak! One brave villager climbs up for it. The bees have other ideas.'],
     // owner 2026-12-14: the Golden Apple stolen, never found
-    appletheft: ['In the dead of night, a thief crept into the throne room... and the Golden Apple is gone! The guards search everywhere. Nothing.',
+    appletheft: ['In the dead of night, a thief creeps in... and the Golden Apple is gone! The guards search everywhere. Nothing.',
       'Someone stole the Golden Apple right from under the King\'s nose! The guards turn the castle upside down, and find nothing.'],
     // owner 2026-12-19: the Explorers' discovery: what they found (no direction, no name), then the King's map
     explore: [(s) => EXPLORE_FIND[s.zone] || 'The Explorers are back, with news of a new place!'],

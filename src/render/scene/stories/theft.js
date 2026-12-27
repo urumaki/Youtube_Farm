@@ -17,7 +17,7 @@ import { person, stride, legPose, castTag, ease, clamp01, flicker, castPerson, f
 import { reach } from './masterpiece.js';
 
 const KING = new THREE.Vector3(0, 0.6, -8.15);
-const NIGHT = 0.3, GONE = 0.4, CHEST = 0.54, HALL = 0.68, SHRUG = 0.77, PEEP = 0.83; // shares of the shot: the night, the empty cushion, the search, the shrug
+const NIGHT = 0.34, GONE = 0.44, CHEST = 0.56, HALL = 0.68, SHRUG = 0.77, PEEP = 0.83; // shares of the shot: the night, the empty cushion, the search, the shrug
 const span = (u, a, b) => clamp01((u - a) / (b - a));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -69,7 +69,8 @@ export function buildTheft(args) {
   lantern.position.set(0, -0.26, 0.06);
   G0.P.r.hand.add(lantern);
   const chest = new THREE.Group();
-  chest.add(new THREE.Mesh(boxGeo(1.0, 0.55, 0.6).translate(0, 0.275, 0), M.woodDark));
+  for (const [w, h, d, x, y, z] of [[1, 0.55, 0.06, 0, 0.275, 0.27], [1, 0.55, 0.06, 0, 0.275, -0.27], [0.06, 0.55, 0.48, 0.47, 0.275, 0], [0.06, 0.55, 0.48, -0.47, 0.275, 0], [1, 0.04, 0.6, 0, 0.02, 0]]) chest.add(new THREE.Mesh(boxGeo(w, h, d).translate(x, y, z), M.wood)); // (open and hollow)
+  chest.add(new THREE.Mesh(boxGeo(0.88, 0.02, 0.48).translate(0, 0.3, 0), new THREE.MeshBasicMaterial({ color: '#0d0805' }))); for (const x of [-0.36, 0.36]) chest.add(new THREE.Mesh(boxGeo(0.07, 0.56, 0.62).translate(x, 0.275, 0), M.iron));
   const lid = new THREE.Group(); lid.position.set(-0.62, 0.02, -0.3); lid.rotation.z = 1.25;
   lid.add(new THREE.Mesh(boxGeo(1.02, 0.1, 0.62).translate(0, 0.05, 0.31), M.wood));
   chest.add(lid);
@@ -81,12 +82,12 @@ export function buildTheft(args) {
   jug.scale.setScalar(0.78); jug.traverse((m) => { m.castShadow = true; }); G2.P.body.add(jug); if (G2.P.hat) G2.P.hat.visible = false;
   const helm2 = G2.P.body.children.find((o) => o.isMesh && o.material === M.iron && o.geometry.type === 'SphereGeometry') || G2.P.body.children.find((o) => o.isMesh && o.material === M.iron); // (his helmet: it came through the jug)
   // what comes out of the chest: a boot, a pan, a cabbage, a shirt
-  const mat = (c, metalness = 0, roughness = 0.9) => new THREE.MeshStandardMaterial({ color: c, metalness, roughness, side: THREE.DoubleSide }), thing = (...parts) => { const g = new THREE.Group(); for (const [geo, m] of parts) { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); } group.add(g); return g; }, boot = mat('#6b4427'), iron = mat('#55585e', 0.6, 0.45), leaf = mat('#7fae4c'), shirt = mat('#e8dcc0');
+  const mat = (c, metalness = 0, roughness = 0.9) => new THREE.MeshStandardMaterial({ color: c, metalness, roughness, side: THREE.DoubleSide }), thing = (...parts) => { const g = new THREE.Group(); for (const [geo, m] of parts) { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); } group.add(g); return g; }, boot = mat('#6b4427'), iron = mat('#55585e', 0.6, 0.45), leaf = mat('#7fae4c');
   const junk = [
     thing([cylGeo(0.085, 0.075, 0.3, 14).translate(0, 0.08, 0), boot], [new THREE.SphereGeometry(0.1, 14, 10).scale(0.85, 0.65, 1.7).translate(0, -0.09, 0.09), boot], [cylGeo(0.1, 0.1, 0.05, 14).translate(0, 0.22, 0), mat('#8d6238')]),
     thing([cylGeo(0.2, 0.17, 0.07, 22), iron], [cylGeo(0.17, 0.17, 0.02, 22).translate(0, 0.03, 0), mat('#2c2d31', 0.3, 0.7)], [boxGeo(0.05, 0.03, 0.36).translate(0, 0.01, 0.35), iron]),
     thing([new THREE.IcosahedronGeometry(0.16, 2), leaf], [new THREE.SphereGeometry(0.175, 14, 8, 0.4, 2.2, 0.6, 1.7), mat('#a8cc6c')], [new THREE.SphereGeometry(0.18, 14, 8, 3.4, 2.0, 0.5, 1.6), mat('#94bd5a')]),
-    thing([boxGeo(0.34, 0.4, 0.05), shirt], [boxGeo(0.62, 0.13, 0.05).translate(0, 0.13, 0), shirt], [boxGeo(0.12, 0.05, 0.06).translate(0, 0.19, 0), mat('#c79a3a')]),
+    thing([cylGeo(0.19, 0.19, 0.15, 24), mat('#e3b23c')], [cylGeo(0.195, 0.195, 0.03, 24).translate(0, 0.05, 0), mat('#b8402c')], [cylGeo(0.195, 0.195, 0.03, 24).translate(0, -0.05, 0), mat('#b8402c')]) /* (a round cheese: the shirt read as something else) */,
   ];
   // the crowd: the named villagers gather at the back of the hall in the morning
   const crowd = (story.crowd || []).slice(0, 4).map((c, i) => {
@@ -105,10 +106,10 @@ export function buildTheft(args) {
     cam(u) {
       if (u < NIGHT) return { pos: toWorld(V(rest.x + 1.0, rest.y + 0.32, rest.z + 1.75)), look: toWorld(V(rest.x - 0.2, rest.y + 0.18, rest.z)), fov: 44 }; // close on the cushion
       if (u < GONE) { const m = ease(span(u, NIGHT, GONE)); return { pos: toWorld(V(rest.x + 2.0 - 0.3 * m, 2.5, rest.z + 4.2 - 0.6 * m)), look: toWorld(V(rest.x + 0.9, 1.4, rest.z)), fov: 56 }; }
-      if (u < CHEST) { const m = span(u, GONE, CHEST); return { pos: toWorld(V(1.5 - 0.2 * m, 1.75, -0.75 - 0.35 * m)), look: toWorld(V(-0.2, 1.12, -3.6)), fov: 50 }; } // the head in the jug
+      if (u < CHEST) { const m = span(u, GONE, CHEST); return { pos: toWorld(V(1.5 - 0.2 * m, 1.75, -0.75 - 0.35 * m)), look: toWorld(V(-0.2, 1.4, -3.6)), fov: 52 }; } // the head in the jug
       if (u < HALL) { const m = span(u, CHEST, HALL); return { pos: toWorld(V(0.85 + 0.2 * m, 2.25, -3.7 - 0.25 * m)), look: toWorld(V(1.72, 1.62, -7.3)), fov: 50 }; } // everything out of the chest
       const m = ease(span(u, PEEP - 0.05, PEEP + 0.05)), l = (a, b) => a + (b - a) * m; // the hall with the three of them; then nearer, to the throne's side
-      return { pos: toWorld(V(l(0.6, 0.6), l(2.7, 2.35), l(-0.3, -4.5))), look: toWorld(V(l(0.5, 0.62), l(1.15, 1.85), -8.2)), fov: l(57, 54) };
+      return { pos: toWorld(V(l(0.6, 0.6), l(2.7, 2.35), l(-0.3, -4.5))), look: toWorld(V(l(0.1, 0.62), l(1.15, 1.85), -8.2)), fov: l(57, 54) };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -117,7 +118,7 @@ export function buildTheft(args) {
       const n = u / NIGHT, taken = night && n > 0.55; skin.color.set(night ? '#a3785a' : '#e0b48f'); // (the town's own skin; by night, a hand from the lamp, it burned white)
       for (const l of lights) {
         l.visible = on;
-        const base = l === glow ? (u < NIGHT ? (taken ? 1.1 : 2.5) : 0) : l === fill ? (night ? 1.6 : 14) : (night ? 0.5 : 10);
+        const base = l === glow ? (u < NIGHT ? (taken ? 0.7 : 1.3) : 0) : l === fill ? (night ? 1.6 : 14) : (night ? 0.5 : 10);
         l.intensity = on ? base * (1 + 0.08 * Math.sin(t * 11 + l.position.z)) : 0;
       }
       rim.intensity = on && night ? 15 : 0;
@@ -162,27 +163,27 @@ export function buildTheft(args) {
       const shrug = u > SHRUG;
       const shrugArms = (P, y) => { P.r.g.rotation.set(-0.5, 0, -0.9); P.l.g.rotation.set(-0.5, 0, 0.9); P.body.rotation.x = 0; legPose(P, 0, 0, 0); legPose(P, 1, 0, 0); P.root.position.y = y; };
       // G0: up and down before the throne, the lantern held out, looking left and right
-      const g0 = (t * 0.32) % 2, gx = g0 < 1 ? g0 : 2 - g0; G0.P.root.position.set(shrug ? -0.55 : -0.2 - 0.85 * gx, 0, -6.1); G0.P.root.rotation.y = shrug ? 0 : (g0 < 1 ? -1 : 1) * Math.PI / 2 + 0.5 * Math.sin(t * 4);
+      const g0 = (t * 0.32) % 2, gx = g0 < 1 ? g0 : 2 - g0; G0.P.root.position.set(shrug ? -0.2 : u < CHEST ? 1.7 - 0.4 * gx : u < HALL ? -0.4 - 0.65 * gx : 0.9 - 0.75 * gx, 0, -6.1); G0.P.root.rotation.y = shrug ? 0 : (g0 < 1 ? -1 : 1) * Math.PI / 2 + 0.5 * Math.sin(t * 4);
       if (!shrug) { stride(G0.P, t * 7, 0.45); G0.P.r.g.rotation.set(-1.45, 0, -0.1); G0.P.l.g.rotation.set(-0.5, 0, 0.2); G0.P.body.rotation.x = 0.12; } else { stride(G0.P, 0, 0); shrugArms(G0.P, 0); }
       { const a = -G0.P.r.g.rotation.x - G0.P.body.rotation.x; lantern.rotation.x = a; lantern.position.set(0, -0.06 - 0.24 * Math.cos(a), 0.02 - 0.24 * Math.sin(a)); } // (it hangs straight down from the fist)
       flicker(lf, t, 3);
       // G1: behind the chest, both arms in it; up he comes with something, looks at it, and over his shoulder it goes
       const ts = (u - CHEST) * (t1 - t0), BEAT = 0.72, n1 = Math.floor(ts / BEAT), q1 = ts / BEAT - n1, dig = shrug ? 0 : 1 - ease(span(q1, 0.3, 0.45)) * (1 - ease(span(q1, 0.86, 1))), P1 = G1.P;
-      P1.root.position.set(1.9, 0.6, -7.62); P1.root.rotation.y = 0; stride(P1, 0, 0);
+      P1.root.position.set(1.9 + 0.5 * ease(span(u, PEEP - 0.06, PEEP - 0.01)), 0.6, -7.62); P1.root.rotation.y = 0; stride(P1, 0, 0);
       if (shrug) shrugArms(P1, 0.6);
-      else { P1.body.rotation.x = 0.62 * dig; const sw = ease(span(q1, 0.6, 0.76)), w = 0.08 * Math.sin(t * 22) * dig; reach(P1, 'r', V(0.3 + 0.2 * sw, 0.62 + 0.8 * (1 - dig) + 0.3 * sw, 0.52 - 0.35 * sw + w)); reach(P1, 'l', V(-0.28, 0.62 + 0.3 * (1 - dig), 0.52 - 0.1 * (1 - dig) - w)); }
+      else { P1.body.rotation.x = 0.4 * dig; const sw = ease(span(q1, 0.6, 0.76)), w = 0.08 * Math.sin(t * 22) * dig; reach(P1, 'r', V(0.3 + 0.1 * sw, 0.5 + 0.92 * (1 - dig) + 0.2 * sw, 0.62 - 0.35 * sw + w)); reach(P1, 'l', V(-0.28, 0.5 + 0.42 * (1 - dig), 0.62 - 0.2 * (1 - dig) - w)); }
       P1.root.updateWorldMatrix(true, true); tmp.set(0, -0.02, 0.06); P1.r.hand.localToWorld(tmp); group.worldToLocal(tmp);
       junk.forEach((g, k) => {
         const thrown = (k + 0.7) * BEAT, a = ts - thrown, side = k % 2 ? 1 : -1; g.visible = s && ts > (k + 0.28) * BEAT;
         if (a < 0) { g.position.copy(tmp); g.rotation.set(0.2, 0.5, 0); return; }
-        const F = 0.62, q = Math.min(1, a / F), x1 = side < 0 ? 0.62 - 0.12 * k : 2.55 + 0.1 * k, z1 = -6.2 + 0.3 * k; // (then it lies on the floor)
-        g.position.set(2.42 + (x1 - 2.42) * q, 2.55 + (0.72 - 2.55) * q + 4.2 * q * (1 - q), -7.4 + (z1 + 7.4) * q); g.rotation.set(q < 1 ? q * 9 : 0, k * 1.3 + q * 3, q < 1 ? q * 5 : k === 3 ? 0 : 0); if (k === 3 && q === 1) g.rotation.x = Math.PI / 2;
+        const F = 0.62, q = Math.min(1, a / F), x1 = side < 0 ? 0.62 - 0.12 * k : 1.55 + 0.18 * k, z1 = -6.2 + 0.3 * k; // (then it lies on the floor)
+        g.position.set(2.25 + (x1 - 2.25) * q, 2.4 + (0.72 - 2.4) * q + 1.6 * q * (1 - q), -7.4 + (z1 + 7.4) * q); g.rotation.set(q < 1 ? q * 9 : 0, k * 1.3 + q * 3, q < 1 ? q * 5 : k === 3 ? 0 : 0);
       });
       // G2: looks into the jug... and it is over his head; he staggers, then sits and pulls, and it never comes off
-      const sit = u >= CHEST, w2 = span(u, GONE, CHEST), stuck = ease(span(w2, 0.34, 0.5)), tug = sit || w2 > 0.6 ? Math.max(0, Math.sin(t * 9)) : 0, P2 = G2.P, peer = 1 - stuck;
+      const sit = u >= CHEST, w2 = span(u, GONE, CHEST), stuck = ease(span(w2, 0.5, 0.64)), tug = sit || w2 > 0.72 ? Math.max(0, Math.sin(t * 9)) : 0, P2 = G2.P, peer = 1 - stuck;
       jug.position.set(0, 1.1 + 0.035 * tug + 0.2 * peer, 0.5 * peer); jug.rotation.set(0.95 * peer, /* (tilted, not end on: from the bottom it was a grey ball) */ 0, 0.07 * Math.sin(t * 9) * stuck); if (P2.hat) P2.hat.visible = !sit && stuck < 0.2; if (helm2) helm2.visible = !sit && stuck < 0.2;
-      if (!sit) { const wob = span(w2, 0.55, 0.65); P2.root.position.set(-0.7 + 0.35 * stuck + 0.12 * wob * Math.sin(t * 7), 0, -3.6 + 0.1 * wob * Math.sin(t * 5)); P2.root.rotation.y = 1.25 - 0.55 * stuck + 0.3 * wob * Math.sin(t * 5); stride(P2, t * 9, 0.4 * wob); P2.body.rotation.x = 0.22 * peer - 0.12 * tug + 0.2 * Math.sin(Math.PI * stuck); P2.body.rotation.z = 0.12 * wob * Math.sin(t * 5); }
-      else { P2.root.position.set(-0.85, -0.52, -4.5); P2.root.rotation.y = 0.45; stride(P2, 0, 0); legPose(P2, 0, -1.45 + 0.12 * tug, 0.1); legPose(P2, 1, -1.45 - 0.12 * tug, 0.1); P2.body.rotation.x = shrug ? 0.12 : -0.05 - 0.12 * tug; P2.body.rotation.z = 0; }
+      if (!sit) { const wob = span(w2, 0.68, 0.76); P2.root.position.set(-0.86 + 0.2 * stuck + 0.12 * wob * Math.sin(t * 7), 0, -3.6 + 0.1 * wob * Math.sin(t * 5)); P2.root.rotation.y = 1.25 - 0.55 * stuck + 0.3 * wob * Math.sin(t * 5); stride(P2, t * 9, 0.4 * wob); P2.body.rotation.x = 0.22 * peer - 0.12 * tug + 0.2 * Math.sin(Math.PI * stuck); P2.body.rotation.z = 0.12 * wob * Math.sin(t * 5); }
+      else { P2.root.position.set(-0.45, -0.52, -4.5); P2.root.rotation.y = 0.45; stride(P2, 0, 0); legPose(P2, 0, -1.45 + 0.12 * tug, 0.1); legPose(P2, 1, -1.45 - 0.12 * tug, 0.1); P2.body.rotation.x = shrug ? 0.12 : -0.05 - 0.12 * tug; P2.body.rotation.z = 0; }
       for (const [k, sx] of [['r', 1], ['l', -1]]) { if (shrug) reach(P2, k, V(sx * 0.55, 0.85, 0.35)); else reach(P2, k, V(sx * 0.36, 1.72 - 0.12 * peer + 0.03 * tug, 0.05 + 0.42 * peer)); }
       for (const g of [G0, G1, G2]) {
         g.P.root.visible = s; // they come in for the search

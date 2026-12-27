@@ -88,8 +88,9 @@ export function buildHoneyHunt(args) {
     focus: F.W(OX - 1.5, 2, OZ),
     // near the hollow, then back to see the whole clearing as the bees come out
     cam(u) {
-      const drop = ease(span(u, FALL[0] - 0.015, FALL[0] + 0.03)), k = ease(span(u, FALL[1] - 0.05, FALL[1] + 0.05)), l = (a, b) => a + (b - a) * k;
-      return { pos: F.W(l(OX - 5.4 - 0.7 * drop, OX - 7.6), l(3.0 - 0.9 * drop, 2.5), l(OZ + 4.6, OZ + 6.4)), look: F.W(l(OX - 1.05 - 1.5 * drop, OX - 2.55), l(2.5 - 1.05 * drop, 1.35), l(OZ + 0.4, OZ + 0.35)), fov: 48 + 3 * k };
+      const rise = 1 - ease(span(u, 0, 0.42)); // (up the tree with him: it used to stand still for five seconds)
+      const drop = ease(span(u, FALL[0] - 0.02, FALL[0] + 0.025)), k = ease(span(u, FALL[1] - 0.05, FALL[1] + 0.05)), l = (a, b) => a + (b - a) * k;
+      return { pos: F.W(l(OX - 5.4 - 1.7 * drop - 0.5 * rise, OX - 8.3), l(3.0 - 0.7 * drop - 1.3 * rise, 2.6), l(OZ + 4.6 + 1.2 * drop + 0.5 * rise, OZ + 7.1)), look: F.W(l(OX - 1.05 - 1.15 * drop, OX - 2.4), l(2.5 - 0.85 * drop - 0.55 * rise, 1.35), l(OZ + 0.4, OZ + 0.35)), fov: 48 + 3 * k };
     },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
@@ -102,8 +103,7 @@ export function buildHoneyHunt(args) {
       const puff = u >= SMOKE[0] && u < SMOKE[1];
       const caught = u >= CATCH;
       if (u >= TOSS) { const yy = 1.12 + (caught ? 0.03 * Math.sin(t * 6) - 0.14 * Math.sin(Math.PI * span(u, CATCH, CATCH + 0.03)) : 0.1); reach(K, 'r', new THREE.Vector3(0.13, yy, 0.46)); reach(K, 'l', new THREE.Vector3(-0.13, yy, 0.46)); }
-      else if (puff) { K.r.g.rotation.set(-2.2 + 0.15 * Math.sin(t * 10), 0, 0); K.l.g.rotation.set(-0.3, 0, 0.2); }
-      else { K.r.g.rotation.set(-0.4, 0, 0); K.l.g.rotation.set(-0.2, 0, 0.2); }
+      else { const low = ease(span(u, SMOKE[1] + 0.045, TOSS - 0.01)); K.r.g.rotation.set(-2.2 + (puff ? 0.15 * Math.sin(t * 10) : 0) + 1.8 * low, 0, 0); K.l.g.rotation.set(-0.3 + 0.1 * low, 0, 0.2); } /* (down only when the smoke is gone) */
       // (dropped at the beekeeper's feet when both hands are needed for the comb: it used to vanish)
       if (u < TOSS) { if (smoker.parent !== K.r.hand) { K.r.hand.add(smoker); smoker.position.set(0, 0, 0); smoker.rotation.set(0, 0, 0); } } else if (smoker.parent !== F.group) { F.group.add(smoker); smoker.position.copy(K.root.position).add(new THREE.Vector3(-0.42, 0.14, 0.12)); smoker.rotation.set(0, 0.6, 1.2); }
       // the climber: up the rungs, a hand into the hollow, the comb, the bees, the jump, and round and round with the swarm behind
@@ -122,8 +122,8 @@ export function buildHoneyHunt(args) {
       } else if (fall < 1) {
         // backwards off the ladder, arms and legs in the air, onto his seat in the grass; there he sits, sees them come, and is up and away
         const air = span(fall, 0, 0.3), land = fall >= 0.3 ? (fall - 0.3) * (FALL[1] - FALL[0]) * (t1 - t0) : 0, off = ease(span(fall, 0.8, 1)), [x0, y0] = rung(UPTO), [x1, z1] = on2(RING.a), sx = x1 + 0.35, g = g0(sx, z1), hop = land > 0 && land < 0.3 ? 0.16 * Math.sin((land / 0.3) * Math.PI) : 0, sit = 1 - off;
-        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.4 - y0) * air * air + 0.5 * Math.sin(Math.PI * air) : g - 0.4 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
-        C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.4)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -0.16 * sit;
+        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.4 - y0) * air * air + 0.12 * Math.sin(Math.PI * air) : g - 0.4 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
+        C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.4)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -0.5 * sit;
         const w = Math.sin(t * 20), look = span(fall, 0.5, 0.6);
         if (sit > 0.3) for (const k of [0, 1]) legPose(C, k, -1.45 + (air < 1 ? 0.3 * (k ? w : -w) : 0), air < 1 ? 0.5 : 0.12); else stride(C, 1.2, 0.5 * off);
         for (const k of ['r', 'l']) { const m = k === 'r' ? -1 : 1; C[k].g.rotation.set(air < 1 ? -2.3 + 0.6 * w * m : (0.45 * (1 - look) - 2.6 * look) * sit - 2.7 * off, 0, m * (0.55 - 0.1 * look)); }
@@ -134,14 +134,14 @@ export function buildHoneyHunt(args) {
       lump.visible = u > PULL + 0.05;
       for (const m of stings) m.scale.setScalar(0.4 + 0.75 * span(u, PULL + 0.05, 0.85));
       // the comb: in the hollow, then in the climber's hand, flying as he falls, into the beekeeper's hands
-      comb.visible = u > PULL - 0.02;
+      comb.visible = u > PULL - 0.035; comb.scale.setScalar(0.5 + 1.2 * ease(span(u, PULL - 0.035, PULL + 0.01))); /* (out of the dark of the hollow, in his hand) */
       if (u < TOSS) { C.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp); }
       else if (!caught) {
         const f = span(u, TOSS, CATCH);
         const a = new THREE.Vector3(rung(UPTO)[0] + 0.2, rung(UPTO)[1] + 1.37, LB.z + 0.89);
-        tmp.set(0, 1.1, 0.5); K.root.localToWorld(tmp); F.group.worldToLocal(tmp); // (into both his hands)
-        comb.position.set(a.x + (tmp.x - a.x) * f - 0.55 * Math.sin(f * Math.PI), a.y + (tmp.y - a.y) * f + 1.1 * f * (1 - f), a.z + (tmp.z - a.z) * f);
-        comb.rotation.z = f * 6.283;
+        tmp.set(0, 1.18, 0.46); K.root.localToWorld(tmp); F.group.worldToLocal(tmp); // (into both his hands)
+        comb.position.set(a.x + (tmp.x - a.x) * f - 0.25 * Math.sin(f * Math.PI), a.y + (tmp.y - a.y) * f + 1.1 * f * (1 - f), a.z + (tmp.z - a.z) * f);
+        comb.rotation.z = f * 6.283; if (f > 0.55) { const k = ease(span(f, 0.55, 1)); K.r.hand.getWorldPosition(v); F.group.worldToLocal(v); comb.position.y = Math.max(comb.position.y, v.y + 0.06 + 0.9 * (1 - k)); } /* (down into the hands, never under them) */
       } else { K.r.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.copy(tmp); K.l.hand.getWorldPosition(tmp); F.group.worldToLocal(tmp); comb.position.lerp(tmp, 0.5).add(v.set(0, 0.06, 0)); comb.rotation.set(0, 0, 0); }
       // the bees: a few round the hollow, then a cloud out after the climber's head, then drifting home
       C.root.updateWorldMatrix(true, true);

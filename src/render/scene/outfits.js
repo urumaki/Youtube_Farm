@@ -45,7 +45,7 @@ const HATS = {
   toque: (O) => [[cylGeo(0.21, 0.17, 0.34, 14).translate(0, 1.33, 0), O.white], [new THREE.SphereGeometry(0.21, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1).translate(0, 1.5, 0), O.white]],
   // a soft beret, tilted, with a feather
   beret: (O, mat, feather = O.feather) => [[new THREE.SphereGeometry(0.24, 14, 8).scale(1, 0.32, 1).rotateZ(-0.15).translate(0.02, 1.22, 0), mat],
-    [new THREE.ConeGeometry(0.035, 0.4, 6).rotateZ(-0.7).translate(-0.12, 1.36, -0.05), feather]],
+    [new THREE.ConeGeometry(0.035, 0.4, 6).rotateZ(0.7).translate(-0.17, 1.38, -0.05), feather]],
   // a close linen cap tied under the chin
   coif: (O, mat = O.linen) => [[new THREE.SphereGeometry(0.188, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.6).scale(1, 1.05, 1.05).translate(0, 1.05, -0.01), mat]],
   knit: (O, mat) => [[new THREE.SphereGeometry(0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.25, 1).translate(0, 1.12, 0), mat],

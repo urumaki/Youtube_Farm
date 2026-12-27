@@ -47,7 +47,7 @@ export const EPISODES = [
     answer: 'A weak lance takes the blow by breaking, so the riders live, and every broken lance gave points.',
     shots: [
       { id: 'ask', say: ['Why was a jousting lance made to break?'], hold: 0.5 },
-      { id: 'teller', say: ['For war, I want a lance that never breaks. For the joust, I want a bad one. A very bad one.'], hold: 0.4 },
+      { id: 'teller', say: ['For war, I want a lance that never breaks. For the joust, I want a very bad one.'], hold: 0.4 },
       { id: 'wood', say: ['So we take light, soft wood. We cut grooves all along it. Some lances were even hollow.'], hold: 0.7 },
       { id: 'crown', say: ['And no sharp point. A little crown, with three blunt teeth. They hold on to the steel, and share the blow.'], hold: 0.7 },
       { id: 'break', say: ['So at the hit, the lance bends, and it bursts. The wood breaks, so my ribs do not.'], hold: 1.1 },
@@ -64,7 +64,7 @@ export const EPISODES = [
       { id: 'weigh', say: ['On this side, my sword. On that side, my cat. And the cat wins.'], hold: 1 },
       { id: 'lever', say: ['Three kilos. And look at the long handle. One hand pulls, the other pushes. A little move here, a very big one up there.'], hold: 0.7 },
       { id: 'roll', say: ['And I never stop it. One cut rolls into the next. It is stopping that makes you tired.'], hold: 0.8 },
-      { id: 'circle', say: ['That is why guards loved it. One man, one big circle. And a whole crowd stays away from the master he guards. But only use it outside.'], hold: 0.6 },
+      { id: 'circle', say: ['That is why some guards loved it. One man, one big circle. And a whole crowd stays away from the master he guards. But only use it outside.'], hold: 0.6 },
       { id: 'beam', say: ['My friend tried it in the tavern. The sword is still there.'], hold: 1 },
       { id: 'joke', say: ['What is the worst enemy of a sword like this? A door.'], hold: 1.6 },
     ] },

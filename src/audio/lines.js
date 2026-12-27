@@ -210,7 +210,7 @@ export const WORK = {
   'brewer:delivery': ['The barrels have their own plans!', 'Jump! Runaway barrels!'],
   apprentice: ['An apprentice watches and learns.', 'Learning the trade, step by step.'],
   ratcatcher: ["Cheese in the trap, a rat inside.", "Squeak! One more."],
-  chimneysweep: ['A face full of soot.', 'One puff, and soot all over his face.'],
+  chimneysweep: ['A hat full of soot.', 'One puff, and soot all over his hat.'],
   falconer: ['The falcon lands on the falconer’s glove.', 'The falconer calls the bird.'],
   'falconer:meadow': ['The falconer flies his falcon.', 'The falconer calls the bird.'],
   cook: ['The cook stirs the big pot.', 'Stew for everyone!'],

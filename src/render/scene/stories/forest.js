@@ -61,7 +61,7 @@ export function buildArmsSchool(args) {
     group: F.group, labels, banner: null, phase: 0.3,
     bannerAt: (t, t0, t1) => { const u = (t - t0) / (t1 - t0); return u < 0.695 ? 'The school of arms' : u < PUSH - 0.02 ? 'Spread out!' : 'Twenty push-ups!'; },
     focus: F.W(X, 1.2, Z),
-    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 9.5 - 1.0 * k, 2.2 + 1.9 * k, Z + 0.02), look: F.W(X + 0.2 * k, 1.12 - 0.85 * k, Z + 0.02), fov: 45 }; },
+    cam: (u) => { const k = ease(span(u, SPREAD[0], PUSH + 0.02)); return { pos: F.W(X + 8.5 - 0.1 * k, 2.1 + 3.1 * k, Z + 0.02), look: F.W(X + 0.2 * k, 1.05 - 0.85 * k, Z + 0.02), fov: 45 }; },
     update(t, t0, t1) {
       const on = t >= t0 - 0.2 && t <= t1 + 0.2;
       F.show(on);
@@ -69,7 +69,7 @@ export function buildArmsSchool(args) {
       const u = clamp01((t - t0) / (t1 - t0));
       labels.length = 0;
       // the knight walks up and down beside them; the sword on his helmet; he turns slowly; he roars; he counts
-      const calm = u < HIT, scold = push0(u, FLAT), bonk = span(u, HIT, HIT + 0.01) * (1 - span(u, HIT + 0.03, HIT + 0.1)), roar = ease(span(u, ROAR - 0.01, ROAR + 0.015)) * (1 - ease(span(u, SPREAD[1], PUSH))), push = u > PUSH;
+      const calm = u < HIT, scold = push0(u, FLAT), bonk = span(u, HIT, HIT + 0.01) * (1 - span(u, HIT + 0.03, HIT + 0.1)), roar = ease(span(u, ROAR - 0.01, ROAR + 0.015)) * (1 - ease(span(u, SPREAD[0] + 0.02, SPREAD[0] + 0.055))), push = u > PUSH; /* (the arm down again before the last one passes in front) */
       const near = ease(span(u, HIT + 0.07, HIT + 0.1)) * (1 - ease(span(u, SPREAD[0], SPREAD[1]))); place(K, X + 0.55, Z - KX - 0.3 * near, Math.PI / 2 + (calm ? 0.25 : 0.25 + 0.75 * ease(span(u, HIT + 0.035, ROAR - 0.015))));
       stride(K, near > 0 && near < 1 ? t * 10 : 0, near > 0 && near < 1 ? 0.3 : 0); if (scold) K.root.rotation.y -= 0.75 * scold;
       const shake = roar * 0.12 * Math.sin(t * 30), sweep = u > SPREAD[0] && u < SPREAD[1] ? 0.35 * Math.sin(t * 9) : 0, count = push ? Math.sin(t * 5.5) : 0;
@@ -80,7 +80,7 @@ export function buildArmsSchool(args) {
         place(P, x0, z); P.root.rotation.set(0, yaw, 0); P.body.rotation.set(0, 0, 0);
         const walking = go > 0 && go < 1; stride(P, walking ? t * 9 + i : 0, walking ? 0.35 : 0); nod(P, 0);
         r.stick.visible = !(i === 2 && u > SLIP) && u < HIT + 0.02 + 0.012 * i; r.stick.rotation.set(0, 0, 0);
-        if (thrown[i]) { const q = (u - HIT - 0.02 - 0.012 * i) * (t1 - t0), gx = X + lerp(0.45, i ? 1.25 : 0.95, clamp01(q / 0.45)), gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 1.0 - 4.9 * q * q), gz); thrown[i].rotation.set(0, (i ? 0.22 : -0.25) + (0.45 - Math.min(q, 0.45)) * 1.2, 0); }
+        if (thrown[i]) { const q = (u - HIT - 0.02 - 0.012 * i) * (t1 - t0), gx = X + lerp(0.45, i ? 0.95 : 0.8, clamp01(q / 0.3)), gz = z0 - 0.15; thrown[i].visible = q >= 0; thrown[i].position.set(gx, F.ground(gx, gz) + Math.max(0.04, 0.8 - 8.5 * q * q), gz); thrown[i].rotation.set(0, Math.PI / 2 + (i ? 0.35 : -0.3), 0); }
         if (down > 0) {
           // the body stiff from the feet, the hands on the ground under the shoulders; the last one lies there and rests... until the knight sees it
           const flat = i === 2 ? 1 - ease(span(u, FLAT - 0.01, FLAT + 0.015)) : 0, k = (0.5 - 0.5 * Math.cos(t * (i === 2 ? 15 : 7.5))) * (1 - flat), tilt = (0.02 + 0.44 * k) * (1 - 0.8 * flat);
@@ -96,7 +96,7 @@ export function buildArmsSchool(args) {
         } else {
           // one thing at a time (the critic, 2026-12-24): the first hits the second on the head, the second gives it back, the third shows how it is done
           const g = F.ground(X, z), lift = (at) => ease(span(u, at - 0.075, at - 0.03)) * (1 - ease(span(u, at - 0.02, at))), mine = i < 2 && u > OW[i] - 0.085 && u < OW[i] + 0.035, sore = i === 1 ? span(u, OW[0], OW[0] + 0.01) * (1 - span(u, OW[0] + 0.07, OW[0] + 0.09)) : i === 0 ? span(u, OW[1], OW[1] + 0.01) * (1 - span(u, OW[1] + 0.11, OW[1] + 0.13)) : 0, show = i === 2 ? span(u, OW[1] + 0.05, OW[1] + 0.07) : 0;
-          if (mine) { const k = lift(OW[i]), way = i ? 1 : -1; hand(P, 'r', X + 0.34, g + 2.3 + 0.16 * k, z + 0.02 * way); r.stick.rotation.set(-0.1 - 0.9 * k, i ? -1.35 : 1.35, 0); P.body.rotation.x = -0.08 * k; }
+          if (mine) { const k = lift(OW[i]), way = i ? 1 : -1; hand(P, 'r', X + 0.34, g + 2.4 + 0.16 * k, z + 0.02 * way); r.stick.rotation.set(-0.1 - 0.9 * k, i ? -1.35 : 1.35, 0); P.body.rotation.x = -0.08 * k; }
           else if (sore > 0) { P.r.g.rotation.set(-0.55, 0, 0.05); hand(P, 'l', X + 0.14, g + 1.93, z + 0.1); P.body.rotation.x = 0.22 * sore; P.root.position.y -= 0.1 * sore; r.stick.rotation.x = 0.6; } // (a hand on the bump; his own sword hangs down)
           else if (show > 0) { const w = t * 13, q = span(u, SLIP - 0.02, SLIP); if (u < SLIP) { hand(P, 'r', X + 0.42 + 0.1 * Math.cos(w), g + 1.7 + 0.22 * Math.sin(w) + 0.3 * q, z - 0.25 + 0.2 * Math.cos(w)); r.stick.rotation.set(w, 0, 0); } else { hand(P, 'r', X + 0.35, g + 2.05, z + 0.05); hand(P, 'l', X + 0.4, g + 1.25, z - 0.3); P.body.rotation.x = -0.12; } }
           else { P.r.g.rotation.set(-0.9, 0, 0.05); P.l.g.rotation.set(-0.75, 0, 0.2); r.stick.rotation.x = -0.55 + 0.06 * Math.sin(t * 2.4 + i); P.body.rotation.x = 0.02 * Math.sin(t * 2 + i); }
@@ -113,7 +113,7 @@ export function buildArmsSchool(args) {
       flash.burst(0, v.set(X + 0.3, top, Z - TIGHT[1] + 0.05), sec(OW[0])); flash.burst(1, v.set(X + 0.3, top, Z - TIGHT[0] - 0.05), sec(OW[1])); flash.burst(2, v.set(X + 0.75, top + 0.1, Z - KX - 0.05), sec(HIT)); flash.end();
       labels.push(kTag, ...(u > SPREAD[0] && u < PUSH ? [] : recruits.map((r) => r.tag))); // (no names while they change places: one stood over another's head)
       follow(labels);
-      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + [1.4, 1.15, 0.85][r.i], Z - 0.35)); r.tag.pos.copy(v); }
+      if (u > PUSH) for (const r of recruits) { r.P.root.parent.localToWorld(v.set(X + ROW[r.i], F.ground(X, Z) + [1.12, 1.0, 0.8][r.i], Z - 0.4)); r.tag.pos.copy(v); }
     },
   };
 }

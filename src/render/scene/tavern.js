@@ -173,7 +173,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     { l: new THREE.PointLight('#ff9a48', 0, 9, 1.6), p: [fx, F + 0.8, fz - 0.8], i: 11 },
     { l: new THREE.PointLight('#ffc27a', 0, 11, 1.6), p: [CH.x, CH.y - 0.1, CH.z], i: A ? 6 : 16 }, // (an act's crowd stands right under it: white faces, 2026-12-26)
     { l: new THREE.PointLight('#ffb866', 0, 8, 1.6), p: [BAR_X + 0.2, CEIL - 0.6, -0.2], i: bar ? 5 : 12 },
-    ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X - 1.4, F + 2.3, -2.9], i: 9 }] : []) // the barkeeper's own shot: he and his hands in the light,
+    ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X + 1.5, F + 1.75, -2.2], i: 7 }] : []) // the barkeeper's own shot: he and his hands in the light,
   ];
   if (A) lights.push({ l: new THREE.PointLight('#ffdcae', 0, 8, 1.3), p: [0.2, F + 2.5, -3.0], i: 15 }); // tonight's act seen from the front
   if (bar) lights.push({ l: new THREE.PointLight('#ffc98a', 0, 5, 1.3), p: [BAR_X - 1.7, F + 0.7, -1.2], i: 2.6 }); // the counter's front, half the picture, was black
@@ -220,10 +220,10 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     group.add(B.root);
     people.push({ P: B, kind: 'bard', y: F + at[1] });
     if (minstrel) { // the inn's dog sings along, and he does not like it (2026-12-27, the critic: dark and still)
-      const D = hound({ coat: '#8a5a32' }); D.g.scale.setScalar(1.25); D.g.position.set(-3.55, F, 2.4); D.g.rotation.y = 2.5 - 1.5; group.add(D.g);
+      const D = hound({ coat: '#8a5a32' }); D.g.scale.setScalar(1.25); D.g.position.set(-3.55, F, 2.4); D.g.rotation.y = 2.5 - 1.5; group.add(D.g); const jaw = new THREE.Group(), cream = new THREE.MeshStandardMaterial({ color: '#a8987f', roughness: 0.95 }); jaw.position.set(0, -0.045, 0.07); jaw.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.08, 6, 12).rotateX(Math.PI / 2).scale(1.1, 0.6, 1).translate(0, -0.012, 0.06), cream), new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.06, 6, 10).rotateX(Math.PI / 2).scale(1, 0.5, 1).translate(0, 0.012, 0.062), new THREE.MeshStandardMaterial({ color: '#c8485a', roughness: 0.7 }))); D.head.add(jaw);
       people.push({ P: B, kind: 'duet', pose: (t, t0) => {
         const c = (t - t0) % 3.6, howl = Math.min(1, Math.max(0, (c - 0.7) / 0.2)) * Math.min(1, Math.max(0, (3.3 - c) / 0.2)), cross = ease(Math.min(1, Math.max(0, (c - 1.7) / 0.25))) * Math.min(1, Math.max(0, (3.4 - c) / 0.2));
-        D.head.rotation.x = (-1.0 - 0.22 * Math.sin(t * 9.5)) * howl; D.g.rotation.x = -0.22 * howl; D.tail.rotation.z = 0.5 * Math.sin(t * 13);
+        D.head.rotation.x = (-1.0 - 0.22 * Math.sin(t * 9.5)) * howl; D.g.rotation.x = -0.22 * howl; D.tail.rotation.z = 0.5 * Math.sin(t * 13); jaw.rotation.x = (0.6 + 0.2 * Math.sin(t * 9.5)) * howl; jaw.visible = howl > 0.05;
         B.body.rotation.y += -0.4 * cross; nod(B, 0.3 * cross); B.head.rotation.y = B.hat.rotation.y = -0.55 * cross; onNeck(B, t); B.root.position.y = F + 0.06 * Math.abs(Math.sin(t * 6)) * (1 - cross);
       } });
     }
@@ -241,15 +241,15 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     group.add(P.root);
     people.push({ P, kind: spot.kind });
     if (bar && spot.kind === 'pour') { // his own shot: he stands at the barrel, the ale runs into the mug, the mug goes over the counter (2026-12-24: he held a mug, nothing was poured)
-      P.root.position.z = -1.12;
+      P.root.position.z = -0.95; /* (near the barrel: his arm was a pole) */
       const mug = toolGeo('tankard', M), ale = new THREE.Mesh(cylGeo(0.026, 0.032, 1, 10).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#ffc23a', roughness: 0.3, emissive: '#a86a10', emissiveIntensity: 0.5 })), foam = mug.children[1];
       P.root.add(mug); ale.position.set(BAR_X + 0.1, F + 1.49, -0.57); group.add(ale);
       people[people.length - 1].kind = 'tap';
       people[people.length - 1].pose = (t) => {
         const c = (t / 3.0) % 1, on = c < 0.5, give = c < 0.5 ? 0 : c < 0.66 ? ease((c - 0.5) / 0.16) : c < 0.9 ? 1 : 1 - ease((c - 0.9) / 0.1);
-        const at = new THREE.Vector3(0.55, 1.2, 0.53).lerp(new THREE.Vector3(-0.12, 1.27, 0.62), give); at.y += 0.12 * Math.sin(Math.PI * give);
-        P.body.rotation.set(0.04 + 0.14 * give, 0.6 * (1 - give), 0); reach(P, 'l', at); mug.position.copy(at); mug.rotation.set(0, 0, 0);
-        reach(P, 'r', new THREE.Vector3(0.66, 1.62, 0.6).lerp(new THREE.Vector3(0.42, 1.18, 0.45), give)); // the hand on the tap's side turns it (the other one, across, was a bar before the face)
+        const at = new THREE.Vector3(0.38, 1.2, 0.53).lerp(new THREE.Vector3(-0.2, 1.27, 0.62), give); at.y += 0.12 * Math.sin(Math.PI * give);
+        P.body.rotation.set(0.04 + 0.14 * give, 0.6 * (1 - give), 0); reach(P, 'l', at.clone().add(new THREE.Vector3(-0.085, 0.02, 0))); mug.position.copy(at); /* (his hand on its side all the way) */ mug.rotation.set(0, 0, 0);
+        reach(P, 'r', new THREE.Vector3(0.49, 1.62, 0.6).lerp(new THREE.Vector3(0.42, 1.18, 0.45), give)); // the hand on the tap's side turns it (the other one, across, was a bar before the face)
         nod(P, -0.12 * (1 - give) - 0.32 * give); ale.visible = on; ale.scale.y = 0.31 - 0.12 * Math.min(1, c / 0.5); if (foam) foam.visible = !on || c > 0.3;
       };
     }
@@ -278,7 +278,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     return { pos: camFrom.clone().lerp(camTo, k), look: lookFrom.clone().lerp(lookTo, ease(Math.max(0, (u - 0.25) / 0.75))) };
   };
   // the barkeeper's own shot: in front of the counter, a slow dolly toward the one pouring
-  const barFrom = toWorld(1.3, 1.95, -2.25), barTo = toWorld(1.75, 1.9, -1.95), barLook = toWorld(BAR_X + 0.4, F + 1.5, -0.98); // (2026-12-24: nearer, half the picture was the counter)
+  const barFrom = toWorld(1.3, 1.95, -2.25), barTo = toWorld(1.75, 1.9, -1.95), barLook = toWorld(BAR_X + 0.4, F + 1.5, -0.84); // (2026-12-24: nearer, half the picture was the counter)
   const barCam = (u) => ({ pos: barFrom.clone().lerp(barTo, ease(u)), look: barLook.clone() });
   // the bard's own shot: from the middle of the room, high over the tables, slowly toward the corner
   const bardFrom = toWorld(-0.95, 2.35, 0.62), bardTo = toWorld(-1.6, 2.2, 1.1), bardLook = toWorld(-3.86, F + 1.0, 2.76);
