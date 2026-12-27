@@ -548,3 +548,9 @@ Still to do (the list of the morning of 2026-12-27; most of it done since, see t
 - lance: in the oak shot the knight who flies is cut at the left edge. greatsword rendered on 12-27 (`output/howto/greatsword.mp4`), not yet seen by the critic. honeyhunt 7.20 and siege 7.20 not touched; appletheft without a new score.
 - To render again after their corrections: the episodes lance, crossbow and gatetrap; the stories armsschool, seastorm and lastvoyage.
 - Then the videos go to the owner for approval: the stories and the eleven episodes on war and armour stay `draft` until then.
+
+The night of 2026-12-27, the list in force. The nine videos rendered again were looked at once more, only for what must be put right before publishing (a milder question than the votes above, so the numbers are higher): honeyhunt, seastorm and greatsword 8.90,
+lastvoyage, gatetrap and lance 8.80, siege and armsschool 8.70, all "ready"; crossbow 7.90 (the stock stood in the man's face, the hooks ended below the belt: corrected, rendered again).
+- With the owner for approval: the seven draft stories and the eleven episodes on war and armour. All stay `draft` until then.
+- To be scored again after their corrections: peasant:sow, miller:sacks, executioner:grind, philosopher, innkeeper:delivery, carpenter:cart, engineer:site, explorer:chart, physicist, tailor.
+- Under 8.00 and not touched since their last vote: brewer:delivery 6.50, judge:library 6.50, mercenary:escort 6.60, bailiff:drill 6.80, brewer:stir 6.90, explorer:mule and astronomer 7.00, innkeeper:inside 7.20, shepherd:pen 7.30, chimneysweep:house and librarian:library 7.40.
