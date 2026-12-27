@@ -9,7 +9,8 @@ import { sword, lay, wield, worker, ours, theirs, field, trail, act, sit } from 
 const BIG = { l: 1.32, h: 0.44, w: 0.062, guard: 0.36, lugs: true };
 
 export function buildGreatsword({ M, teller }) {
-  const T = tableSet(M, { power: 140 }), lamp = (s, x, y, z, p = 40) => { const l = new THREE.PointLight('#ffe6c4', p, 0, 2); l.position.set(x, y, z); s.add(l); };
+  const T = tableSet(M, { power: 180, candles: false }), lamp = (s, x, y, z, p = 40) => { const l = new THREE.PointLight('#ffe6c4', p, 0, 2); l.position.set(x, y, z); s.add(l); };
+  lamp(T.g, -3, 7, -9, 70); lamp(T.g, 4, 6, -9, 50); /* (the wall behind the scales) */
   // ---- the scale
   const wg = T.set('weigh'), brass = std('#c9a03c', { roughness: 0.3, metalness: 0.8 }), beam = group(wg, 0, 5.0, 0); lamp(wg, -2, 7, 7, 50); mesh(cylGeo(0.12, 0.16, 5.0, 16), brass, wg, 0, 2.5, -0.5); mesh(cylGeo(0.9, 1.05, 0.22, 32), brass, wg, 0, 0.11, -0.5); mesh(cylGeo(0.09, 0.09, 4.2, 14).rotateZ(Math.PI / 2), brass, beam); mesh(new THREE.SphereGeometry(0.2, 18, 14), brass, beam); const pans = [-1, 1].map((s) => { const g = group(wg); mesh(new THREE.SphereGeometry(1.0, 34, 12, 0, 6.2832, 1.95, 1.2).translate(0, 0.38, 0), std('#c9a03c', { roughness: 0.3, metalness: 0.8, side: THREE.DoubleSide }), g); const r = Array.from({ length: 3 }, () => rod(g, brass, 0.02, 6)); r.forEach((q, i) => { const a = i * 2.094 + 0.5; q.set(V(0, 2.6, 0), V(0.92 * Math.cos(a), 0.0, 0.92 * Math.sin(a))); }); return { g, s }; });
   const sw = sword(M, wg, BIG); sw.scale.setScalar(2.0); const kit = cat(), kg = group(wg); kg.add(kit.g || kit); kg.scale.setScalar(2.9);

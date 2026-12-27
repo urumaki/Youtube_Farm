@@ -223,7 +223,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
       const D = hound({ coat: '#8a5a32' }); D.g.scale.setScalar(1.25); D.g.position.set(-3.55, F, 2.4); D.g.rotation.y = 2.5 - 1.5; group.add(D.g);
       people.push({ P: B, kind: 'duet', pose: (t, t0) => {
         const c = (t - t0) % 3.6, howl = Math.min(1, Math.max(0, (c - 0.7) / 0.2)) * Math.min(1, Math.max(0, (3.3 - c) / 0.2)), cross = ease(Math.min(1, Math.max(0, (c - 1.7) / 0.25))) * Math.min(1, Math.max(0, (3.4 - c) / 0.2));
-        D.head.rotation.x = -1.15 * howl + 0.07 * Math.sin(t * 24) * howl; D.g.rotation.x = -0.22 * howl; D.tail.rotation.z = 0.5 * Math.sin(t * 13);
+        D.head.rotation.x = (-1.0 - 0.22 * Math.sin(t * 9.5)) * howl; D.g.rotation.x = -0.22 * howl; D.tail.rotation.z = 0.5 * Math.sin(t * 13);
         B.body.rotation.y += -0.4 * cross; nod(B, 0.3 * cross); B.head.rotation.y = B.hat.rotation.y = -0.55 * cross; onNeck(B, t); B.root.position.y = F + 0.06 * Math.abs(Math.sin(t * 6)) * (1 - cross);
       } });
     }
@@ -242,7 +242,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     people.push({ P, kind: spot.kind });
     if (bar && spot.kind === 'pour') { // his own shot: he stands at the barrel, the ale runs into the mug, the mug goes over the counter (2026-12-24: he held a mug, nothing was poured)
       P.root.position.z = -1.12;
-      const mug = toolGeo('tankard', M), ale = new THREE.Mesh(cylGeo(0.036, 0.042, 1, 10).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#ffc23a', roughness: 0.3, emissive: '#a86a10', emissiveIntensity: 0.5 })), foam = mug.children[1];
+      const mug = toolGeo('tankard', M), ale = new THREE.Mesh(cylGeo(0.026, 0.032, 1, 10).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#ffc23a', roughness: 0.3, emissive: '#a86a10', emissiveIntensity: 0.5 })), foam = mug.children[1];
       P.root.add(mug); ale.position.set(BAR_X + 0.1, F + 1.49, -0.57); group.add(ale);
       people[people.length - 1].kind = 'tap';
       people[people.length - 1].pose = (t) => {
@@ -318,7 +318,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.body.rotation.y = talk * 0.18 * Math.sin(t * 0.9 + p.offset);
           P.body.rotation.z = 0.03 * Math.sin(t * 1.7 + p.offset);
         } else if (p.kind === 'bard') {
-          P.r.g.rotation.set(-0.75 + 0.2 * Math.sin(t * 13), 0, -0.45 + 0.16 * Math.sin(t * 13));
+          P.r.g.rotation.set(-0.78 + 0.26 * Math.sin(t * 11), 0, -0.45 + 0.2 * Math.sin(t * 11));
           P.body.rotation.set(-0.05, 0.12 * Math.sin(t * 1.3), 0.05 * Math.sin(t * 2.6)); onNeck(P, t);
           P.root.position.y = p.y + (A ? 0.1 : 0.03) * Math.abs(Math.sin(t * (A ? 9.5 : 4.2))); // tapping along
         } else if (p.kind === 'guest') { // leans on the counter, a swig now and then

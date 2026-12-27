@@ -330,7 +330,7 @@ async function setup(data) {
     // owner 2026-11-17: the cart out of the adit along the plank way (the scene's frame is the lot's, 2 m out from the adit), seen
     // from the front and to the side of the ore pile
     if (variant === 'adit' && done('mine')) {
-      const it = done('mine'), o = it.toWorld([0, 0, 0]), ez = it.toWorld([0, 0, 1]).sub(o), cam = it.toWorld([0.9, 0, 0.44]).sub(o); // (from the side: the lot's own cart of ore stood cut in the corner)
+      const it = done('mine'), o = it.toWorld([0, 0, 0]), ez = it.toWorld([0, 0, 1]).sub(o), cam = it.toWorld([0.76, 0, 0.65]).sub(o); // (from the side: the lot's own cart of ore stood cut in the corner)
       return { ...atLot(it, 0, 2.0), ax: cam.x, az: cam.z, face: Math.atan2(ez.x, ez.z) };
     }
     // owner 2026-12-14: the judge reads the law in the University's library, where the librarian's own room stands

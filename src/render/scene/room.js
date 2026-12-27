@@ -73,10 +73,12 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt, t
   // the sweep, side on in the fireplace, pushing the brush up the flue
   const ws = buildWorkScene({ job: 'chimneysweep', color: '#3a3f4b', variant, anchor: toWorld(0, 0, Z0 + 0.45), face: yaw + Math.PI / 2, M, seed, id });
   room.attach(ws.group);
-  // (2026-12-25, the critic: a man with a stick) the soot comes down on him all at once, out into the room, and leaves his face black until he wipes it
-  const dark = new THREE.Color('#2a2320'), fall = softCloud(room, 60, '#453d38', 0.85), at = new THREE.Vector3(), face = ws.rig.head, skin = face?.material?.color.clone(); if (skin) face.material = face.material.clone();
+  // (2026-12-25, the critic: a man with a stick) the soot comes down on him all at once, out into the room, and leaves his face spotted with it
+  const fall = softCloud(room, 60, '#453d38', 0.85), at = new THREE.Vector3(), face = ws.rig.head, skin = face?.material?.color.clone(), grime = new THREE.Color('#77706a'); if (skin) face.material = face.material.clone();
+  // soot in patches on his face and his coat, where it hit him (a whole dark face read as another man's skin, the critic, 2026-12-27)
+  const sootMat = new THREE.MeshStandardMaterial({ color: '#0d0c0c', roughness: 1 }), marks = face ? Array.from({ length: 22 }, (_, i) => [-2.3 + 4.6 * rand01('smut', i, 0), -0.75 + 1.1 * rand01('smut', i, 1), 0.018 + 0.03 * rand01('smut', i, 2)]).map(([a, e, r]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8).scale(1.25, 1, 0.35), sootMat); face.geometry.computeBoundingSphere(); const { center: c, radius: R } = face.geometry.boundingSphere, n = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); m.position.copy(c).addScaledVector(n, R * 0.97); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); m.userData.touch = true; face.add(m); return m; }) : [];
   const soot = (t) => {
-    const q = t - t0 - 0.7; if (skin) face.material.color.copy(skin).multiplyScalar(0.6).lerp(dark, q > 0.25 ? 0.92 : 0); // (black to the end of the shot; the lamp made the clean face a white lamp)
+    const q = t - t0 - 0.7; marks.forEach((m, i) => { m.visible = q > 0.22 + 0.01 * i; }); if (skin) face.material.color.copy(skin).lerp(grime, q > 0.25 ? 0.45 : 0).multiplyScalar(0.62); /* (the lamp made the clean face a white lamp) */
     for (let i = 0; i < 60; i++) { const r = (k) => rand01('soot', i, k), g = q - 0.35 * r(0), k = g / 1.5; at.set((r(1) - 0.5) * (0.7 + 1.9 * Math.max(0, k)), Math.max(0.12 + 0.35 * r(2) * Math.min(1, Math.max(0, k) * 2), 2.3 - 4.2 * Math.max(0, g) ** 2), Z0 + 0.5 + 0.35 * (r(3) - 0.5) + 1.5 * r(4) * Math.max(0, k)); fall.put(i, at, 0.14 + 0.3 * Math.max(0, k), g > 0 && k < 1 ? 1 - k * k : 0); }
     fall.end();
   };

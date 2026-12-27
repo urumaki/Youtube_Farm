@@ -264,13 +264,13 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     // 2026-12-27: something pulls; he pulls back, harder; out comes a fish as long as he is tall, straight into his arms
     const BITE = 0.1, STRIKE = 0.46, HUG = 0.64, F = bigFish().g, from = new THREE.Quaternion(), to = new THREE.Quaternion(), arms = new THREE.Vector3(), Y = P.root.rotation.y, home0 = P.root.position.clone(); F.scale.setScalar(0.72); F.visible = false; group.add(F);
     const drops = Array.from({ length: 30 }, (_, k) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.03 * ((k * 7) % 5) / 5, 8, 6), new THREE.MeshStandardMaterial({ color: '#d6ecf6', roughness: 0.15, emissive: '#3a6a80', emissiveIntensity: 0.4 })); d.visible = false; group.add(d); return { d, v: [Math.sin(k * 2.4) * (0.5 + ((k * 3) % 7) / 7), 2.6 + ((k * 5) % 9) / 4, Math.cos(k * 2.4) * (0.5 + ((k * 3) % 7) / 7)] }; });
-    // the rod he let go of lies on the planks beside him
+    // the rod he let go of leans on the rail beside him
     const dropped = new THREE.Mesh(cylGeo(0.018, 0.042, 2.3, 8).rotateX(Math.PI / 2), M.wood); dropped.castShadow = true; dropped.visible = false; pier.add(dropped);
     pose = (t, u, dur = 3) => {
       const bite = u > BITE ? 1 : 0, fight = bite * (u < STRIKE ? 1 : 0), tug = fight * Math.sin((u - BITE) * 38), fly = clamp01((u - STRIKE) / (HUG - STRIKE)), held = u >= HUG, a = (u - HUG) * dur, heave = ease(clamp01((u - STRIKE + 0.05) / 0.08));
       const back = held ? 0.42 * (1 - Math.exp(-5 * a)) : 0, sway = held ? Math.sin(a * 9) * Math.exp(-a * 0.9) : 0;
       P.root.position.copy(home0); P.root.position.x -= Math.sin(Y) * (back - 0.16 * fight * (0.5 + 0.5 * tug)); P.root.position.z -= Math.cos(Y) * (back - 0.16 * fight * (0.5 + 0.5 * tug)); P.root.position.y = 0;
-      const r = lerp(1.0 + 0.16 * tug, 0.2, heave); rod.rotation.set(r, 0, 0); rod.visible = !held; { const f = clamp01(a / 0.3); dropped.visible = held; dropped.position.set(home0.x + 0.55, 0.06 + 1.1 * (1 - f * f), home0.z - 0.75 * f); dropped.rotation.set(-0.9 * (1 - f), 0.12, 0); }
+      const r = lerp(1.0 + 0.16 * tug, 0.2, heave); rod.rotation.set(r, 0, 0); rod.visible = !held; { const f = clamp01(a / 0.3); dropped.visible = held; dropped.position.set(home0.x + 0.6, 1.14, home0.z - 0.1 - 0.35 * f); dropped.rotation.set(-Math.PI / 2 + 0.12 + 0.5 * (1 - f), 0, 0.1); }
       P.body.rotation.set(held ? -0.24 + 0.05 * sway : lerp(0.12 + (0.1 * tug - 0.18) * bite, -0.2, heave), 0, 0.12 * sway);
       P.r.g.rotation.set(-1.0 - 0.4 * (1 - clamp01(r)), 0, -0.3); P.l.g.rotation.set(-0.85 - 0.4 * (1 - clamp01(r)), 0, 0.3);
       group.updateMatrixWorld(true);

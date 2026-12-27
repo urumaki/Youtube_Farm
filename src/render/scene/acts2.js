@@ -54,11 +54,11 @@ export const ACTS2 = {
     const mine = K.worked(plant(1)), his = K.worked(plant(0)); K.props.add(mine, his); his.scale.setScalar(0.9);
     return { at: V(0, 0.5, 0.9), focus: V(-0.05, 0.85, -0.42), update({ t, u, k }) {
       const n = ((Math.floor(k) % 3) + 3) % 3, down = 1 - ramp(u, 0.22, 0.46) * (1 - ramp(u, 0.74, 1)), back = ramp(u, 0.26, 0.5) * (1 - ramp(u, 0.74, 0.96)), at = row[n].position, pluck = V(at.x, 0.52, at.z);
-      K.body(0.12 + 0.44 * down, 0.34 * back); if (P.legs2) P.body.position.y = 0.62 - 0.08 * down; eyesUp(P, 0.3 * down - 0.05, 0);
+      K.body(0.1 + 0.32 * down, 0.34 * back); if (P.legs2) P.body.position.y = 0.62 - 0.08 * down; eyesUp(P, 0.3 * down - 0.05, 0);
       K.R('r', V(0.2, 0.72, 0.62)); const drop = V(-0.36, 0.98, -0.4), hand = pluck.clone().add(V(-0.05, 0.14, -0.1)).lerp(drop, back); hand.y += 0.25 * Math.sin(Math.PI * back); K.R('l', hand);
       const held = u > 0.12 && u < 0.52, h = K.at('l'); mine.visible = held; mine.position.copy(h).add(V(0, -0.1, 0.02)); row.forEach((g, i) => { g.visible = !(i === n && u > 0.12) && i >= n; });
       // the goat: into the basket, up again with a plant between its teeth, chewing
-      const dip = bump(u, 0.56, 0.84, 0.1), chew = 1 - dip; G.head.rotation.x = 0.68 * dip - 0.08 * chew + 0.05 * Math.sin(t * 17) * chew; G.head.rotation.y = 0.1 * Math.sin(t * 6) * chew; G.g.position.y = 0; G.g.rotation.x = 0.06 * dip; heap.forEach((g, i) => { g.visible = i < 4 - n; g.rotation.y = i + 0.4 * dip * Math.sin(t * 22 + i); });
+      const dip = bump(u, 0.56, 0.84, 0.1), chew = 1 - dip; G.head.rotation.x = 0.9 * dip - 0.3 * chew + 0.06 * Math.sin(t * 17) * chew; G.head.rotation.y = 0.1 * Math.sin(t * 6) * chew; G.g.position.y = 0; G.g.rotation.x = 0.06 * dip; heap.forEach((g, i) => { g.visible = i < 4 - n; g.rotation.y = i + 0.4 * dip * Math.sin(t * 22 + i); });
       G.g.updateMatrixWorld(true); const m = K.props.worldToLocal(G.head.localToWorld(V(0, -0.1, 0.2))), bite = u < 0.62 ? 1 - 0.75 * clamp01(u / 0.6) : 1; his.visible = u > 0.74 || (n > 0 && u < 0.56); his.position.copy(m); his.rotation.set(1.3, 0.3, 0.9); his.scale.setScalar(1.5 * (u > 0.74 ? 1 : bite));
     } };
   },
@@ -116,7 +116,7 @@ export const ACTS2 = {
       core.visible = b < 0.02; const sw = Math.sin(c * 9) * (1 - up);
       const b0 = b; L.forEach(({ o, p: h, v, w }, i) => { let b = b0; if (b <= 0) { o.position.copy(h); o.position.z += 0.02 * sw; o.rotation.set(-1.2 + 0.5 * Math.sin(w), 0, w); return; } if (i % 3 === 0 && b > 0.6) b = ((b - 0.6) % 0.62) + 0.001; const d = (1 - Math.exp(-2.4 * b)) / 2.4, y = h.y + v.y * d * 1.25 - 0.55 * b * b; const down = y < 0.045; o.position.set(h.x + v.x * d, Math.max(0.045, y), h.z + v.z * d); o.rotation.set(down ? -1.5 : b * 7 + w, down ? 0 : b * 4, w); });
       // sweeping the last leaves up; then the broom in one hand and both arms in the air
-      const tip = V(-0.2, 0.2, lerp(0.3, 0.8, 0.5 + 0.5 * sw)), top = V(-0.3, 1.3, 0.22), dir = tip.clone().sub(top).normalize(); K.body(0.16 * (1 - up) - 0.1 * up, 0.12 * sw); eyesUp(P, 0.3 * (1 - up), -0.35 * up * Math.sin(Math.min(1.4, b * 1.2)));
+      const tip = V(-0.2, 0.09, lerp(0.34, 0.86, 0.5 + 0.5 * sw)), top = V(-0.3, 1.3, 0.22), dir = tip.clone().sub(top).normalize(); K.body(0.16 * (1 - up) - 0.1 * up, 0.12 * sw); eyesUp(P, 0.3 * (1 - up), -0.35 * up * Math.sin(Math.min(1.4, b * 1.2)));
       const mad = 0.15 * Math.sin(t * 13) * up; K.R('l', top.clone().addScaledVector(dir, 0.16).lerp(V(-0.1, 2.2 + mad, 0.24), up)); K.hold(B, 'l', dir.clone().lerp(V(0, 0.12 + 2 * mad, 1), up), V(1, 0, 0)); K.R('r', up < 0.05 ? K.at('l').addScaledVector(dir, 0.34) : V(0.06, 2.18 - mad, -0.1));
     } };
   },
@@ -136,7 +136,7 @@ export const ACTS2 = {
       bells.forEach(({ g, k: b }) => { const a = c - (GO + ROLL * b ** (1 / 1.7)); g.rotation.x = a > 0 ? -0.75 * Math.exp(-a * 2.2) * Math.sin(a * 15) : 0; });
       drops.forEach(({ o, v }) => { const y = 0.36 + v.y * wet - 4.6 * wet * wet; o.visible = wet > 0 && y > 0.03; o.position.set(v.x * wet, y, T.z + v.z * wet); });
       K.body(0.1 - 0.16 * up, -0.05); eyesUp(P, 0.3 * (1 - up) - 0.05); const hold = 1 - ramp(c, GO, GO + 0.18);
-      K.R('r', V(0.1, 1.44, 0.3).lerp(V(0.36, 1.5, 0.34), 1 - hold).lerp(V(0.46, 2.12 + 0.05 * Math.sin(t * 13), 0.12), up)); K.R('l', V(-0.26, 1.2, 0.34).lerp(V(-0.46, 2.12 + 0.05 * Math.sin(t * 13 + 1), 0.12), up));
+      K.R('r', V(0.1, 1.44, 0.3).lerp(V(0.36, 1.5, 0.34), 1 - hold).lerp(V(0.5, 2.08 + 0.14 * Math.sin(t * 11), 0.12), up)); K.R('l', V(-0.26, 1.2, 0.34).lerp(V(-0.5, 2.08 + 0.14 * Math.sin(t * 11), 0.12), up));
     } };
   },
 
