@@ -11,7 +11,7 @@ import { reach } from './stories/masterpiece.js';
 import { horseModel } from './horse.js';
 import { sheep, rat, hound, boar, stag } from './beasts.js';
 import { hen } from './fowl.js';
-import { handFalcon } from './howto/raptor.js';
+import { crow, handFalcon } from './howto/raptor.js';
 import { rand01 } from '../../sim/prng.js';
 import { ACTS2 } from './acts2.js';
 
@@ -359,14 +359,15 @@ export const ACTS = {
   },
 
   // sowing: a handful out of the pouch, a wide throw, the seeds lie in the furrows; a hen comes along behind and eats them
-  sow(K) {
-    const { M, P } = K, soil = mat('#6a4526', { roughness: 1 }), wet = mat('#4b2f18', { roughness: 1 }), seed = mat('#ffd76a'), N = 14; K.put(boxGeo(2.6, 0.05, 2.6), wet, 0, 0.0, 1.55).userData.floor = true; for (let i = 0; i < 7; i++) K.put(cylGeo(0.13, 0.13, 2.6, 10).scale(1, 0.62, 1).rotateZ(Math.PI / 2), soil, 0, 0.02, 0.42 + 0.36 * i).userData.floor = true;
+  // (`field`: out in the ploughed fields, without the bed of earth, and the thief is a crow)
+  sow(K, { field = false } = {}) {
+    const { M, P } = K, soil = mat('#6a4526', { roughness: 1 }), wet = mat('#4b2f18', { roughness: 1 }), seed = mat('#ffd76a'), N = 14; if (!field) { K.put(new THREE.SphereGeometry(1, 36, 10).scale(1.62, 0.045, 1.5), wet, 0, 0.0, 1.55).userData.floor = true; for (let i = 0; i < 8; i++) { const w = 2.55 * Math.sqrt(1 - ((i - 3.5) / 4.6) ** 2); K.put(new THREE.CapsuleGeometry(0.14, w - 0.2 * K.rnd('fr', i), 5, 14).rotateZ(Math.PI / 2).scale(1, 0.48, 1), soil, 0.12 * (K.rnd('fx', i) - 0.5), 0.015, 0.5 + 0.3 * i).userData.floor = true; for (let j = 0; j < 9; j++) K.put(new THREE.DodecahedronGeometry(0.03 + 0.025 * K.rnd('cl', i, j), 0), j % 3 ? soil : wet, (K.rnd('cx', i, j) - 0.5) * w, 0.05, 0.5 + 0.3 * i + 0.2 * (K.rnd('cz', i, j) - 0.5)).userData.floor = true; } } // (low ridges of earth, with clods: it was a mat of logs on a board)
     const bag = K.worked(K.grp(-0.1, 0.24, 0.3, P.body)); K.put(new THREE.SphereGeometry(0.2, 14, 10).scale(1, 0.95, 0.75), mat('#cdb588'), 0, 0, 0, bag); K.put(new THREE.SphereGeometry(0.14, 12, 6).scale(1, 0.35, 0.8), seed, 0, 0.15, 0.02, bag); const strap = K.put(new THREE.TorusGeometry(0.3, 0.018, 6, 28).scale(1, 1.3, 1), mat('#8a6a3a'), 0.02, 0.14, -0.1, bag); strap.rotation.z = 0.5;
-    const land = (k, i) => V(-0.85 + 1.7 * K.rnd('sx', k, i), 0.1, 0.75 + 1.75 * K.rnd('sz', k, i)), lying = Array.from({ length: 4 * N }, (_, i) => { const m = K.worked(K.put(new THREE.SphereGeometry(0.026, 7, 5), seed)); m.userData.i = i; return m; }), fly = Array.from({ length: N }, () => K.worked(K.put(new THREE.SphereGeometry(0.03, 7, 5), seed))), H = hen({ color: '#b5673a' }); K.props.add(H.g); K.worked(H.g); H.g.scale.setScalar(1.35);
+    const land = (k, i) => V(-0.85 + 1.7 * K.rnd('sx', k, i), 0.1, 0.75 + 1.75 * K.rnd('sz', k, i)), lying = Array.from({ length: 4 * N }, (_, i) => { const m = K.worked(K.put(new THREE.SphereGeometry(field ? 0.034 : 0.026, 7, 5), seed)); m.userData.i = i; return m; }), fly = Array.from({ length: N }, () => K.worked(K.put(new THREE.SphereGeometry(field ? 0.042 : 0.03, 7, 5), seed))), H = field ? { ...crow(), head: new THREE.Group() } : hen({ color: '#b5673a' }); K.props.add(H.g); K.worked(H.g); H.g.scale.multiplyScalar(1.35); if (field) { H.pose(0, 1); H.g.rotation.order = 'YXZ'; }
     return { at: V(0, 0.9, 0.5), focus: V(0, 0.95, 0.72), update({ t, k, u }) {
       const dipIn = bump(u, 0.0, 0.3, 0.1), th = ramp(u, 0.36, 0.56), back = ramp(u, 0.78, 1); K.body(0.12 + 0.1 * th * (1 - back), lerp(-0.35, 0.4, th * (1 - back))); eyesUp(P, 0.25); K.R('l', V(-0.26, 0.92, 0.3));
       const A = V(-0.02, 0.98, 0.32), B = V(0.5, 1.15, 0.02), C = V(-0.3, 1.25, 0.62); K.R('r', dipIn > 0 && u < 0.3 ? A.lerp(B, 1 - dipIn) : B.clone().lerp(C, th).lerp(B, back)); const q = (u - 0.44) / 0.36; fly.forEach((m, i) => { const e = land(k, i); m.visible = q > 0 && q < 1; if (!m.visible) return; m.position.set(lerp(0.15, e.x, q), lerp(1.25, 0.1, q) + 1.5 * q * (1 - q), lerp(0.6, e.z, q)); });
-      lying.forEach((m) => { const j = Math.floor(m.userData.i / N), i = m.userData.i % N, kk = k - j - (q >= 1 ? 0 : 1); m.position.copy(land(kk, i)); }); const w = t * 0.45; H.g.position.set(-0.25 + 0.4 * Math.sin(w), 0.06, 1.3 + 0.3 * Math.cos(w * 1.3)); H.g.rotation.y = w * 1.2; H.head.rotation.x = 1.3 * Math.max(0, Math.sin(t * 9)); H.head.position.y = 0.33 - 0.09 * Math.max(0, Math.sin(t * 9));
+      lying.forEach((m) => { const j = Math.floor(m.userData.i / N), i = m.userData.i % N, kk = k - j - (q >= 1 ? 0 : 1); m.position.copy(land(kk, i)); }); const w = t * 0.45; H.g.position.set(-0.25 + 0.4 * Math.sin(w), 0.06, 1.3 + 0.3 * Math.cos(w * 1.3)); H.g.rotation.y = w * 1.2; H.head.rotation.x = 1.3 * Math.max(0, Math.sin(t * 9)); H.head.position.y = 0.33 - 0.09 * Math.max(0, Math.sin(t * 9)); if (field) { H.g.rotation.x = 0.7 * Math.max(0, Math.sin(t * 9)); H.g.position.y = 0.16; }
     } };
   },
 
@@ -532,15 +533,16 @@ export const ACTS = {
   // moves along and the last one falls out at the other end; or, `out`, the law book is taken down, read and put back
   shelve(K, { out = false } = {}) {
     const { M, P } = K, Y = 1.66, X0 = 0.72, cols = ['#a8322a', '#d0a13a', '#2f6f8f', '#8a3f7a', '#3f8f56'], book = (c, w = 0.065, h = 0.33, d = 0.27) => { const g = K.worked(K.grp()), m = mat(c, { roughness: 0.6 }); for (const s of [-1, 1]) K.put(boxGeo(d, h, 0.008), m, 0, h / 2, s * w / 2, g); K.put(boxGeo(0.012, h, w + 0.008), m, -d / 2, h / 2, 0, g); K.put(boxGeo(d - 0.03, h - 0.025, w - 0.012), M.clothIvory, 0.004, h / 2, 0, g); for (const y of [0.07, h - 0.07]) K.put(boxGeo(0.016, 0.014, w + 0.012), mat('#c9a24a'), -d / 2, y, 0, g); return g; };
-    const row = [0.33, 0.405, 0.48].map((z, i) => { const g = book(cols[i + 1]); g.position.set(X0, Y, z); g.z0 = z; return g; }), B = book(cols[0], 0.07, 0.35), last = row[2];
-    const open = K.worked(K.grp()); if (out) { for (const s of [-1, 1]) { K.put(boxGeo(0.27, 0.012, 0.35), mat(cols[0]), s * 0.14, 0, 0, open).rotation.z = s * 0.18; K.put(boxGeo(0.25, 0.03, 0.32), M.clothIvory, s * 0.135, 0.022, 0, open).rotation.z = s * 0.18; for (let i = 0; i < 6; i++) K.put(boxGeo(0.19, 0.003, 0.012), M.woodDark, s * 0.135, 0.041 + 0.0243 * 0, -0.11 + 0.044 * i, open).rotation.z = s * 0.18; } }
+    const row = [0.33, 0.405, 0.48].map((z, i) => { const g = book(cols[i + 1]); g.position.set(X0, Y, z); g.z0 = z; return g; }), B = book(cols[0], 0.07, 0.35), last = row[2]; if (out) B.traverse((o) => { if (o.material === mat(cols[0], { roughness: 0.6 })) o.material = mat('#2f5fa8', { roughness: 0.6 }); });
+    const open = K.worked(K.grp()); if (out) { for (const s of [-1, 1]) { K.put(boxGeo(0.3, 0.018, 0.39), mat('#2f5fa8'), s * 0.15, 0, 0, open).rotation.z = s * 0.18; K.put(boxGeo(0.25, 0.03, 0.32), M.clothIvory, s * 0.135, 0.022, 0, open).rotation.z = s * 0.18; for (let i = 0; i < 6; i++) K.put(boxGeo(0.19, 0.003, 0.012), M.woodDark, s * 0.135, 0.041 + 0.0243 * 0, -0.11 + 0.044 * i, open).rotation.z = s * 0.18; } }
+    const page = K.grp(0, 0.045, 0, open), paper = mat('#b3a684', { roughness: 1 }); if (out) { K.put(boxGeo(0.24, 0.004, 0.31).translate(0.12, 0, 0), paper, 0, 0, 0, page); open.traverse((o) => { if (o.material === M.clothIvory) o.material = paper; }); } // (duller than cloth: under the lamp the leaves shone white)
     const pile = [0, 1, 2].map((i) => { const g = book(cols[(i + 2) % 5], 0.07); g.rotation.set(Math.PI / 2, 0, 0.15 * i, 'YXZ'); return g; }); pile.forEach((g) => { g.visible = !out; });
     if (!out) for (let i = 0; i < 3; i++) { const g = book(cols[(i * 2 + 1) % 5]); g.position.set([0.12, 0.3, -0.05][i], 0.035 + 0.07 * (i === 1), [0.95, 1.1, 1.25][i]); g.rotation.set(Math.PI / 2, 0, i * 1.1 + 0.4, 'YXZ'); }
     return { at: V(X0, Y + 0.17, 0.3), focus: V(0.2, 1.3, 0.3), update({ t, u }) {
       const slot = V(X0, Y, 0.245);
       if (out) { // taken down, opened, read with a nod, put back
-        const get = ramp(u, 0.02, 0.12), down = ramp(u, 0.14, 0.26) * (1 - ramp(u, 0.86, 0.96)), rd = u > 0.25 && u < 0.87; K.body(0.02, 0.35 * (1 - down)); eyesUp(P, lerp(-0.08, 0.34 + 0.04 * Math.sin(t * 7), down), 0.12 * Math.sin(t * 2.2) * down); const from = V(X0 - 0.12, Y + 0.12, 0.245), lap = V(0.02, 1.12, 0.46), c = from.clone().lerp(lap, down);
-        B.visible = !rd; B.position.copy(slot).lerp(V(0.1, 1.05, 0.42), down); B.rotation.set(0, -1.2 * down, 0); open.visible = rd; open.position.copy(lap); open.rotation.set(0.55, -0.35, 0.3); row.forEach((g) => { g.visible = true; }); K.R('r', V(0.34, 1.0, 0.2).lerp(c.clone().add(V(0.3 * down, -0.07 * down, 0)), u < 0.12 ? get : 1)); const pt = (t * 0.45) % 1; K.R('l', V(-0.34, 0.95, 0.15).lerp(V(-0.27, 1.05 + 0.01 * pt, 0.44), down)); return;
+        const get = ramp(u, 0.02, 0.12), down = ramp(u, 0.14, 0.26) * (1 - ramp(u, 0.86, 0.96)), rd = u > 0.25 && u < 0.87; K.body(0.02, lerp(0.35, -0.5, down)); eyesUp(P, lerp(-0.08, 0.34 + 0.04 * Math.sin(t * 7), down), 0.12 * Math.sin(t * 2.2) * down); const from = V(X0 - 0.12, Y + 0.12, 0.245), lap = V(-0.16, 1.14, 0.44), c = from.clone().lerp(lap, down);
+        const leaf = ((t * 0.7) % 1 + 1) % 1; open.scale.set(0.12 + 0.88 * ramp(u, 0.25, 0.32) * (1 - ramp(u, 0.8, 0.87)), 1, 1); page.rotation.z = 0.2 + (Math.PI - 0.4) * ramp(leaf, 0.1, 0.55); page.visible = rd && leaf < 0.6; B.visible = !rd; B.position.copy(slot).lerp(V(0.1, 1.05, 0.42), down); B.rotation.set(0, -1.2 * down, 0); open.visible = rd; open.position.copy(lap); open.rotation.set(0.5, -0.75, 0.22); row.forEach((g) => { g.visible = true; }); K.R('r', V(0.34, 1.0, 0.2).lerp(c.clone().add(V(0.3 * down, -0.07 * down, 0)), u < 0.12 ? get : 1)); const pt = (t * 0.45) % 1; K.R('l', V(-0.34, 0.95, 0.15).lerp(V(-0.4, 1.06 + 0.01 * pt, 0.36), down)); return;
       }
       const lift1 = ramp(u, 0.02, 0.24), push = ramp(u, 0.26, 0.4), off = u - 0.4, fell = off > 0, a = Math.max(0, off) * 3.4, look = ramp(u, 0.46, 0.56) * (1 - ramp(u, 0.9, 0.99)); K.body(0.02 + 0.22 * look, 0.3 * (1 - look)); eyesUp(P, lerp(-0.1, 0.5, look), 0.1 * look);
       const stack = V(-0.06, 0.98, 0.33), S = stack.clone().add(V(0, 0.24, 0)), pre = V(X0 - 0.3, Y, 0.245); B.position.copy(S.lerp(pre, lift1).lerp(slot, push)); B.rotation.set(0, 0, 0); const h = B.position.clone().add(V(-0.13, 0.13, -0.01)); K.R('r', u < 0.5 ? h.lerp(V(0.34, 1.2, 0.3), ramp(u, 0.42, 0.5)) : V(0.34, 1.2, 0.3).lerp(V(0.2, 1.28, 0.42), ramp(u, 0.88, 1))); K.R('l', stack.clone().add(V(0, -0.03, -0.02)));
@@ -627,20 +629,20 @@ export const ACTS = {
 
   // a shoe upside down on the iron last: a nail in the sole at every blow, the other hand on the heel
   cobbler(K) {
-    const { M, P } = K, y0 = 0.72;
+    const { M, P } = K, y0 = 0.64;
     table(K, 1.15, 0.6, y0, 0.72);
-    K.put(cylGeo(0.035, 0.09, 0.2, 10), M.iron, 0, y0 + 0.1, 0.66);
-    const shoe = K.worked(K.grp(0, y0 + 0.2, 0.66)), leather = mat('#a45f2c');
-    K.put(new THREE.SphereGeometry(0.11, 12, 8).scale(0.8, 0.55, 1.35).translate(0, 0.02, 0.1), leather, 0, 0, 0, shoe); K.put(cylGeo(0.075, 0.08, 0.14, 12).translate(0, -0.02, -0.1), leather, 0, 0, 0, shoe);
-    K.put(boxGeo(0.15, 0.03, 0.42).translate(0, 0.085, 0.03), mat('#5b3216'), 0, 0, 0, shoe); K.put(boxGeo(0.14, 0.05, 0.11).translate(0, 0.12, -0.13), mat('#5b3216'), 0, 0, 0, shoe);
+    K.put(cylGeo(0.035, 0.09, 0.28, 10), M.iron, 0, y0 + 0.14, 0.7);
+    const shoe = K.worked(K.grp(0, y0 + 0.27, 0.66)), leather = mat('#8e2f24'); shoe.scale.setScalar(1.3); // (a red boot upside down, its pale new sole up: it was a flat orange board)
+    K.put(new THREE.SphereGeometry(0.11, 12, 8).scale(0.8, 0.55, 1.35).translate(0, 0.02, 0.1), leather, 0, 0, 0, shoe); K.put(cylGeo(0.078, 0.092, 0.24, 16).translate(0, -0.065, -0.1), leather, 0, 0, 0, shoe); K.put(cylGeo(0.1, 0.1, 0.035, 16).translate(0, -0.17, -0.1), mat('#d9b27a'), 0, 0, 0, shoe);
+    K.put(boxGeo(0.15, 0.03, 0.42).translate(0, 0.085, 0.03), mat('#d9b27a'), 0, 0, 0, shoe); K.put(boxGeo(0.14, 0.05, 0.11).translate(0, 0.12, -0.13), mat('#5b3216'), 0, 0, 0, shoe);
     const nails = Array.from({ length: 6 }, (_, i) => K.put(cylGeo(0.013, 0.013, 0.02, 6), mat('#e8c25a', { metalness: 0.7, roughness: 0.3 }), i % 2 ? 0.045 : -0.045, 0.107, 0.0 + 0.045 * i - 0.03, shoe));
-    for (const [x, z, c] of [[-0.42, 0.86, '#7b2f26'], [-0.24, 0.9, '#7b2f26'], [0.36, 0.9, '#3e5a3a']]) { K.put(new THREE.SphereGeometry(0.1, 10, 8).scale(0.75, 0.6, 1.35), mat(c), x, y0 + 0.06, z + 0.05); K.put(cylGeo(0.06, 0.075, 0.17, 10), mat(c), x, y0 + 0.13, z - 0.05); }
+    for (const [x, z, c] of [[0.3, 0.88, '#3e5a3a'], [0.47, 0.88, '#3e5a3a']]) { K.put(new THREE.SphereGeometry(0.1, 10, 8).scale(0.75, 0.6, 1.35), mat(c), x, y0 + 0.06, z + 0.05); K.put(cylGeo(0.06, 0.075, 0.17, 10), mat(c), x, y0 + 0.13, z - 0.05); }
     for (let i = 0; i < 3; i++) K.put(cylGeo(0.06, 0.06, 0.7, 10).rotateZ(Math.PI / 2), mat(['#a45f2c', '#7b2f26', '#c9a26a'][i]), 0.1, 0.12 + (i > 1 ? 0.11 : 0), 0.62 + (i % 2) * 0.13 + (i > 1 ? 0.06 : 0)); // rolls of leather under the bench
     const H = hammer(K, (g, l) => { K.put(boxGeo(0.07, 0.07, 0.19), mat('#aeb8be', { metalness: 0.6, roughness: 0.35 }), 0, l, 0, g); });
-    return { at: V(0, y0 + 0.31, 0.68), update({ t, k, u, hit }) {
+    return { at: V(0, y0 + 0.41, 0.68), update({ t, k, u, hit }) {
       const h = lift(u, hit); K.body(0.04 + 0.1 * (1 - h)); eyesUp(P, 0.3);
-      K.R('l', V(-0.07, y0 + 0.27, 0.5)); K.R('r', V(0.12, y0 + 0.4 + 0.3 * h, 0.36 - 0.06 * h)); K.hold(H, 'r', V(-0.3 * (1 - h), 0.02 + 1.1 * h, 1), V(0, -1, 1.1 * h));
-      shoe.position.y = y0 + 0.2 - 0.012 * (1 - h); nails.forEach((n, i) => { n.visible = i < (((k % 6) + 6) % 6) + (u > hit ? 1 : 0); });
+      K.R('l', V(-0.12, y0 + 0.3, 0.5)); K.R('r', V(0.12, y0 + 0.5 + 0.3 * h, 0.36 - 0.06 * h)); K.hold(H, 'r', V(-0.3 * (1 - h), 0.02 + 1.1 * h, 1), V(0, -1, 1.1 * h));
+      shoe.position.y = y0 + 0.27 - 0.012 * (1 - h); nails.forEach((n, i) => { n.visible = i < (((k % 6) + 6) % 6) + (u > hit ? 1 : 0); });
     } };
   },
 
@@ -747,10 +749,10 @@ export const ACTS = {
   // the edge held on the turning stone, sparks flying from it; `blade`: the executioner's axe or a sword
   grind(K, { blade = 'axe' } = {}) {
     const { M, P } = K, steel = mat('#dfe6ea', { metalness: 0.7, roughness: 0.25 }), Y0 = 0.74, Z0 = 0.98, RR = 0.42;
-    const w = K.worked(K.grp(0, Y0, Z0)); K.put(cylGeo(RR, RR, 0.16, 36).rotateZ(Math.PI / 2), mat('#a8a196'), 0, 0, 0, w); for (let i = 0; i < 5; i++) K.put(boxGeo(0.17, 0.05, 0.06), mat('#8f887d'), 0, 0.27 * Math.cos(i * 1.257), 0.27 * Math.sin(i * 1.257), w); K.put(cylGeo(0.03, 0.03, 0.6, 8).rotateZ(Math.PI / 2), M.iron, 0, 0, 0, w);
+    const w = K.worked(K.grp(0, Y0, Z0)); K.put(cylGeo(RR, RR, 0.16, 36).rotateZ(Math.PI / 2), mat('#a8a196'), 0, 0, 0, w); for (let i = 0; i < 5; i++) K.put(boxGeo(0.17, 0.05, 0.06), mat('#8f887d'), 0, 0.27 * Math.cos(i * 1.257), 0.27 * Math.sin(i * 1.257), w); K.put(cylGeo(0.03, 0.03, 0.6, 8).rotateZ(Math.PI / 2), M.iron, 0, 0, 0, w); for (let i = 0; i < 2; i++) K.put(boxGeo(0.168, 0.76, 0.05).rotateX(i * 1.571), mat('#5f5a52'), 0, 0, 0, w); // (a cross on it: it goes round)
     for (const x of [-0.2, 0.2]) for (const s of [-1, 1]) { const b = K.put(boxGeo(0.06, 0.95, 0.07), M.wood, x, 0.4, Z0 + s * 0.22); b.rotation.x = -s * 0.5; } K.put(boxGeo(0.34, 0.14, 0.62), M.woodDark, 0, 0.24, Z0); // the trough of water
     const T = new THREE.Group(); let C, dir, face, grip, second;
-    if (blade === 'axe') { K.put(cylGeo(0.022, 0.026, 0.95, 8).translate(0, 0.35, 0), M.wood, 0, 0, 0, T); const sh = new THREE.Shape([[-0.1, 0], [0.1, 0], [0.17, 0.2], [0, 0.235], [-0.17, 0.2]].map(([x, y]) => new THREE.Vector2(x, y))); K.put(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }).translate(0, 0, -0.015).rotateY(Math.PI / 2).rotateX(Math.PI / 2), steel, 0, 0.72, 0, T); C = V(0, Y0 + RR * 0.82, Z0 - RR * 0.57); dir = V(-0.12, 0.42, 1); face = V(0, -0.86, 0.5); grip = [0.72, 0.225]; second = 0.4; }
+    if (blade === 'axe') { K.put(cylGeo(0.022, 0.026, 0.95, 8).translate(0, 0.35, 0), M.wood, 0, 0, 0, T); const sh = new THREE.Shape([[-0.1, 0], [0.1, 0], [0.25, 0.27], [0, 0.32], [-0.25, 0.27]].map(([x, y]) => new THREE.Vector2(x, y))); K.put(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }).translate(0, 0, -0.015).rotateY(Math.PI / 2).rotateX(Math.PI / 2), steel, 0, 0.72, 0, T); C = V(0, Y0 + RR * 0.82, Z0 - RR * 0.57); dir = V(-0.12, 0.42, 1); face = V(0, -0.86, 0.5); grip = [0.72, 0.31]; second = 0.4; }
     else { K.put(cylGeo(0.022, 0.022, 0.2, 8).translate(0, 0, 0), M.gear, 0, 0, 0, T); K.put(new THREE.SphereGeometry(0.035, 10, 8), M.gold, 0, -0.12, 0, T); K.put(boxGeo(0.04, 0.035, 0.26), M.gold, 0, 0.11, 0, T); const dark = mat('#7d8a93', { metalness: 0.6, roughness: 0.35 }); K.put(boxGeo(0.018, 0.92, 0.09).translate(0, 0.58, 0), dark, 0, 0, 0, T); K.put(new THREE.ConeGeometry(0.046, 0.12, 4).scale(0.25, 1, 1), dark, 0, 1.1, 0, T); C = V(0, Y0 + RR, Z0 - 0.03); dir = V(-0.05, 0.05, 1); face = V(0, -1, 0.05); grip = [0.78, 0.036]; second = 0.52; }
     K.worked(T);
     dir.normalize(); const fz = face.clone().sub(dir.clone().multiplyScalar(face.dot(dir))).normalize();
@@ -875,10 +877,10 @@ export const ACTS = {
     const mx = 0.02, mz = 1.08, pale = mat('#e2c08a'), parts = []; const piece = (geo, m, y) => { const o = K.worked(K.put(geo, m, mx, y, mz)); parts.push({ o, y }); }; piece(boxGeo(0.32, 0.2, 0.32), M.stone, y0 + 0.1); piece(boxGeo(0.27, 0.18, 0.27), M.stone, y0 + 0.29); piece(boxGeo(0.24, 0.16, 0.24), pale, y0 + 0.46); piece(boxGeo(0.32, 0.06, 0.32), M.wood, y0 + 0.57); piece(new THREE.ConeGeometry(0.24, 0.26, 4).rotateY(Math.PI / 4), mat('#a84a32'), y0 + 0.73);
     const D = new THREE.Group(), legs = [-1, 1].map((s) => { const g = K.grp(0, 0, 0, D); K.put(cylGeo(0.012, 0.004, 0.3, 6).translate(0, 0.15, 0).rotateX(0), M.iron, 0, 0, 0, g); g.userData.s = s; return g; }); K.put(new THREE.SphereGeometry(0.025, 8, 6), M.gold, 0, 0, 0, D); K.worked(D);
     return { at: V(-0.1, y0, 0.8), update({ t, k, u }) {
-      const n = 1 + (((k % 4) + 4) % 4), place = bump(u, 0.45, 0.95, 0.16), set = ramp(u, 0.62, 0.74), walk = Math.floor(u / 0.1) % 2 ? 0.1 : -0.1; K.body(0.26 - 0.1 * place); eyesUp(P, 0.26);
-      parts.forEach(({ o, y }, i) => { o.visible = i < n || (i === n && u > 0.5); if (i === n) o.position.set(lerp(0.3, mx, set), lerp(y0 + 0.62, y, set) + 0.1 * (1 - set), lerp(0.55, mz, set)); else o.position.set(mx, y, mz); });
-      const hx = n < 5 ? parts[Math.min(4, n)].o.position : V(mx, y0 + 0.7, mz); K.R('l', V(-0.34, y0 + 0.3, 0.52 + 0.05 * Math.sin(u * 20) * (1 - place))); K.hold(D, 'l', V(-0.05, -1, 0.2), V(1, 0, 0)); for (const g of legs) g.rotation.x = g.userData.s * (0.18 + walk * 0.5);
-      K.R('r', V(0.18, y0 + 0.12, 0.5).lerp(hx.clone().add(V(0.12, 0.04, -0.12)), place));
+      const n = 1 + (((k % 4) + 4) % 4), place = bump(u, 0.24, 0.95, 0.16), set = ramp(u, 0.44, 0.74), walk = Math.floor(u / 0.1) % 2 ? 0.1 : -0.1; K.body(0.26 - 0.1 * place); eyesUp(P, 0.26);
+      parts.forEach(({ o, y }, i) => { o.visible = i < n || (i === n && u > 0.5); if (i === n) { o.visible = true; o.position.set(lerp(0.5, mx, set), lerp(y0 + 0.1, y, set) + 1.1 * set * (1 - set), lerp(0.7, mz, set)); } else o.position.set(mx, y, mz); });
+      const hx = n < 5 ? parts[Math.min(4, n)].o.position : V(mx, y0 + 0.7, mz); K.R('l', V(-0.34, y0 + 0.3, 0.52 + 0.05 * Math.sin(u * 20) * (1 - place))); K.hold(D, 'l', V(-0.05, -1, 0.2), V(1, 0, 0)); for (const g of legs) g.rotation.x = g.userData.s * (0.22 + walk);
+      K.R('r', V(0.18, y0 + 0.12, 0.5).lerp(hx.clone().add(V(0.15, 0.03, -0.14)), place));
     } };
   },
 

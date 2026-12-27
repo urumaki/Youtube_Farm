@@ -203,4 +203,51 @@ export const ACTS2 = {
       const open = air ? 1 : 0; for (const [q, x] of [['r', 1], ['l', -1]]) K.R(q, V(x * lerp(0.13, 0.26, open), h.y, 0.5).lerp(V(x * 0.62, 1.25 + 0.12 * Math.sin(t * 9 + x), 0.38), oh)); puff(c - HIT, on);
     } };
   },
+
+  // the potter's pot grows taller and taller under his hands, begins to sway, and falls on itself; he starts again
+  wheel(K) {
+    const { M, P } = K, Y = 0.74, Z = 0.74, N = 12, clay = mat('#b8643c', { roughness: 0.55 }), wet = mat('#a4552f', { roughness: 0.45 }); K.put(boxGeo(0.62, 0.5, 0.56), M.wood, 0, 0.25, Z); K.put(cylGeo(0.05, 0.05, 0.24, 10), M.woodDark, 0, 0.6, Z); const W = K.worked(K.grp(0, Y - 0.03, Z)); K.put(cylGeo(0.33, 0.33, 0.05, 28), M.woodDark, 0, 0, 0, W); K.put(boxGeo(0.5, 0.052, 0.05), M.wood, 0, 0.001, 0, W);
+    const rings = Array.from({ length: N }, (_, i) => K.worked(K.put(cylGeo(1, 1, 1, 22), i % 2 ? clay : wet))); for (const [x, z, s] of [[-0.72, 1.15, 1], [-0.5, 1.45, 0.8], [0.62, 1.4, 1.1]]) { K.put(ball(0.15 * s, 18, 12).scale(1, 1.15, 1), clay, x, 0.17 * s, z); K.put(cylGeo(0.1 * s, 0.07 * s, 0.08 * s, 16), clay, x, 0.36 * s, z); } K.put(cylGeo(0.13, 0.1, 0.18, 14), M.woodDark, 0.5, 0.09, 0.95); // (three that did well, a bowl of water)
+    const spat = K.bits(12, ball(0.028, 7, 5), clay, { from: () => V(0, Y + 0.25, Z), v: (i) => V(2.4 * (K.rnd('wx', i) - 0.5), 1.2 + 1.3 * K.rnd('wy', i), 2.4 * (K.rnd('wz', i) - 0.5)), g: 6, life: 0.7 }), LOOP = 3.7, SWAY = 1.55, FALL = 2.15, OH = 2.4;
+    const jar = (k) => 0.12 + 0.07 * Math.sin(Math.PI * Math.min(1, k * 1.25)) - 0.035 * k; // the outline of the pot from foot to lip
+    return { at: V(0, Y + 0.2, Z), focus: V(0, 1.0, 0.45), update({ t, s }) {
+      const c = s % LOOP, grow = ramp(c, 0.1, 1.75), sway = ramp(c, SWAY, FALL), down = clamp01((c - FALL) / 0.28) ** 2, again = ramp(c, LOOP - 0.45, LOOP), H = lerp(lerp(lerp(0.17, 0.74, grow), 0.13, down), 0.17, again), lean = (0.16 * sway * Math.sin(t * 11) + 0.1 * sway) * (1 - down), slump = down * (1 - again);
+      W.rotation.y = -t * 13 * (1 - 0.8 * slump); rings.forEach((m, i) => { const k = (i + 0.5) / N, lump = 0.17 * Math.sqrt(1 - (k * 0.9) ** 2), r = lerp(lerp(lump, jar(k), grow), lerp(0.29, 0.1, k) + 0.02 * Math.sin(i * 2.3), slump), y = k * H; m.scale.set(r, H / N + 0.004, r); m.position.set(lean * k * k * 1.6 + 0.05 * slump * Math.sin(i * 1.7), Y + y, Z - 0.6 * lean * k * k + 0.04 * slump * Math.cos(i * 2.1)); m.rotation.set(0, -t * 13, slump * 0.12 * Math.sin(i * 1.3)); });
+      const oh = ramp(c, OH, OH + 0.25) * (1 - ramp(c, LOOP - 0.55, LOOP - 0.25)), shake = oh * Math.sin(t * 5), hk = 0.72, hr = lerp(0.16, jar(hk), grow) + 0.035, top = Y + Math.max(0.12, H * hk); K.body(0.24 - 0.06 * grow - 0.16 * oh, 0.18 * shake); eyesUp(P, 0.3 - 0.2 * grow * (1 - down) + 0.12 * oh, 0.25 * shake);
+      for (const [q, x] of [['r', 1], ['l', -1]]) K.R(q, V(x * hr + lean * 0.8, top, Z - 0.05).lerp(V(x * 0.27, 1.72, 0.12), oh)); spat(c - FALL - 0.12, c > FALL + 0.12);
+    } };
+  },
+
+  // the hot blade goes into the water: a hiss, a cloud that hides him, and out it comes, dark and hard
+  // the comb comes up out of the tub, as large as his chest, the honey runs from it in a thick thread, the bees go round it (2026-12-27: its combs
+  // were four yellow sticks and nobody saw honey)
+  honey(K) {
+    const { M, P } = K, gold = mat('#f0a51e', { roughness: 0.22, emissive: '#6a3a00', emissiveIntensity: 0.55 }), wax = mat('#d59a34', { roughness: 0.7 }), dark = mat('#8a5310', { roughness: 0.6 }), Z = 0.7, pool = 0.45;
+    K.put(cylGeo(0.36, 0.31, 0.5, 22, 1, true), M.wood, 0, 0.25, Z); for (const y of [0.1, 0.42]) K.put(new THREE.TorusGeometry(y > 0.3 ? 0.362 : 0.33, 0.014, 6, 28).rotateX(Math.PI / 2), M.iron, 0, y, Z); K.worked(K.put(cylGeo(0.34, 0.34, 0.02, 24), gold, 0, pool, Z));
+    K.put(boxGeo(0.55, 0.42, 1.6), M.woodDark, 0.98, 0.21, 1.15); for (const z of [0.72, 1.5]) { for (let i = 0; i < 5; i++) K.put(new THREE.TorusGeometry(0.27 - 0.012 * i * i, 0.05, 8, 24).rotateX(Math.PI / 2), M.hay, 0.98, 0.47 + 0.085 * i, z); K.put(new THREE.SphereGeometry(0.12, 12, 8).scale(1, 0.6, 1), M.hay, 0.98, 0.86, z); K.put(boxGeo(0.02, 0.07, 0.12), mat('#2a1a0e'), 0.665, 0.47, z); } // two skeps of coiled straw, each with its little door
+    const C = K.worked(K.grp()), sh = new THREE.Shape(); sh.moveTo(-0.27, 0); sh.lineTo(0.27, 0); sh.bezierCurveTo(0.29, -0.26, 0.14, -0.42, 0, -0.42); sh.bezierCurveTo(-0.14, -0.42, -0.29, -0.26, -0.27, 0); K.put(new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }).translate(0, -0.03, -0.035), wax, 0, 0, 0, C); K.put(boxGeo(0.68, 0.05, 0.06), M.woodDark, 0, 0, 0, C);
+    for (let r = 0; r < 7; r++) for (let c = -4; c <= 4; c++) { const x = 0.06 * c + (r % 2 ? 0.03 : 0), y = -0.075 - 0.052 * r; if (Math.abs(x) > 0.25 * Math.sqrt(Math.max(0, 1 - ((y + 0.02) / 0.42) ** 2)) - 0.012) continue; K.put(cylGeo(0.028, 0.028, 0.014, 6).rotateX(Math.PI / 2), (r * 5 + c * 3 + 40) % 4 ? gold : dark, x, y, 0.05, C); }
+    const run = K.worked(K.put(cylGeo(0.026, 0.014, 1, 10).translate(0, -0.5, 0), gold)), ring = K.worked(K.put(new THREE.TorusGeometry(0.1, 0.012, 6, 28).rotateX(Math.PI / 2), wax, 0, pool + 0.012, Z)), drops = [0, 1, 2].map(() => K.worked(K.put(new THREE.SphereGeometry(0.018, 8, 6).scale(1, 1.5, 1), gold)));
+    const bees = Array.from({ length: 8 }, (_, i) => { const g = K.worked(K.grp()); K.put(new THREE.SphereGeometry(0.026, 10, 8).scale(1, 0.9, 1.5), mat('#d9951a'), 0, 0, 0, g); for (const z of [-0.016, 0.014]) K.put(new THREE.TorusGeometry(0.0235, 0.006, 6, 14), mat('#2a1a0e'), 0, 0, z, g); const w = K.put(boxGeo(0.1, 0.003, 0.03), mat('#eef3f5'), 0, 0.026, 0, g); return { g, w, i }; });
+    return { at: V(0, 1.1, Z), focus: V(0, 1.0, Z), update({ t, u }) {
+      const up = ramp(u, 0.0, 0.24) * (1 - ramp(u, 0.86, 1)), Y = lerp(0.96, 1.42, up), turn = -0.72 + 0.16 * Math.sin(t * 1.8) * up; K.body(0.3 - 0.26 * up); eyesUp(P, lerp(0.42, 0.02, up)); C.position.set(0, Y, Z - 0.04); C.rotation.set(0, turn, 0.05 * Math.sin(t * 2.6) * up); C.updateMatrixWorld(true);
+      const e = (x) => V(x, 0.0, 0).applyEuler(C.rotation).add(C.position); K.R('l', e(-0.31)); K.R('r', e(0.31)); const low = Y - 0.46; run.visible = up > 0.2; run.position.set(0.012 * Math.sin(t * 3), low + 0.02, Z - 0.04); run.scale.set(1 + 0.25 * Math.sin(t * 5), Math.max(0.01, low + 0.02 - pool), 1); const q = (t * 1.3) % 1; ring.visible = run.visible; ring.scale.set(0.4 + 1.9 * q, 1, 0.4 + 1.9 * q);
+      drops.forEach((m, i) => { const k = (t * 1.5 + i / 3) % 1, x = [-0.13, 0.11, 0.2][i]; m.visible = up > 0.5; m.position.copy(V(x, -0.36 + 0.4 * x * x * 6, 0).applyEuler(C.rotation).add(C.position)); m.position.y = Math.max(pool, m.position.y - 0.95 * k * k); });
+      bees.forEach(({ g, w, i }) => { const a = t * (1.9 + 0.17 * i) + i * 0.9, r = 0.46 + 0.05 * (i % 4); g.position.set(r * Math.cos(a) * 0.9, 1.15 + 0.11 * (i % 5) + 0.07 * Math.sin(a * 2.3), Z + 0.12 + r * Math.sin(a)); if (g.position.z < 0.5) g.position.z = 1.0 - g.position.z; g.rotation.y = -a; w.rotation.z = 0.7 * Math.sin(t * 90 + i); });
+    } };
+  },
+  quench(K) {
+    const { M, P } = K, Z = 1.0, TOP = 0.52; for (const s of [-1, 1]) { K.put(boxGeo(0.96, TOP, 0.05), M.wood, 0, TOP / 2, Z + s * 0.27); K.put(boxGeo(0.05, TOP, 0.5), M.wood, s * 0.455, TOP / 2, Z); K.put(boxGeo(0.05, TOP + 0.03, 0.62), M.iron, s * 0.3, TOP / 2, Z).scale.set(1, 1, 0.99); } const water = K.worked(K.put(boxGeo(0.86, 0.02, 0.49), mat('#4f8fae', { roughness: 0.15 }), 0, TOP - 0.07, Z));
+    const T = new THREE.Group(), hot = new THREE.MeshStandardMaterial({ color: '#59636b', roughness: 0.4, metalness: 0.4, emissive: '#ff6a14', emissiveIntensity: 0 }); for (const s of [-1, 1]) K.put(cylGeo(0.013, 0.013, 0.52, 7), M.iron, s * 0.018, 0.18, 0, T).rotation.z = s * 0.03; K.put(boxGeo(0.075, 0.5, 0.022), hot, 0, 0.62, 0, T); K.put(new THREE.ConeGeometry(0.053, 0.13, 4).rotateY(Math.PI / 4).scale(1, 1, 0.3), hot, 0, 0.93, 0, T); K.worked(T);
+    const fog = new THREE.MeshStandardMaterial({ color: '#eef1f2', transparent: true, opacity: 0.3, roughness: 1, depthWrite: false }), puffs = Array.from({ length: 30 }, () => { const m = K.worked(K.put(ball(0.13, 12, 9), fog)); m.castShadow = m.receiveShadow = false; return m; }), drops = K.bits(14, ball(0.02, 6, 5), mat('#cfe6f2'), { from: () => V(0.1, TOP, Z), v: (i) => V(1.8 * (K.rnd('qx', i) - 0.5), 1.4 + 1.3 * K.rnd('qy', i), 1.2 * (K.rnd('qz', i) - 0.5)), g: 6, life: 0.6 });
+    const LOOP = 3.6, IN = 0.85, OUT = 2.0, red = new THREE.Color('#ff7a1c'), cold = new THREE.Color('#59636b');
+    return { at: V(0.1, TOP, Z), focus: V(0, 1.05, 0.55), update({ t, s }) {
+      const c = s % LOOP, dip = ramp(c, IN - 0.22, IN) * (1 - ramp(c, OUT, OUT + 0.35)), heat = 1 - ramp(c, IN, IN + 0.45) + ramp(c, LOOP - 0.25, LOOP), wave = bump(c, IN + 0.25, OUT + 0.1, 0.2), look = ramp(c, OUT + 0.25, OUT + 0.5) * (1 - ramp(c, LOOP - 0.35, LOOP - 0.1)); hot.emissiveIntensity = 1.9 * heat; hot.color.copy(cold).lerp(red, heat);
+      K.body(0.06 + 0.24 * dip - 0.3 * wave - 0.04 * look, 0.12 * look); eyesUp(P, 0.18 * dip - 0.25 * wave + 0.05 * look, 0.45 * wave * Math.sin(t * 5));
+      K.R('r', V(0.2, 1.22, 0.42).lerp(V(0.1, 1.06, 0.62), dip).lerp(V(0.16, 1.32, 0.4), look)); K.hold(T, 'r', V(-0.1, 0.35, 0.9).lerp(V(0, -0.92, 0.36), dip).lerp(V(-0.35, 0.95, 0.35), look), V(1, 0, 0.2).lerp(V(-1, 0, 0.3), look));
+      K.R('l', V(-0.36, 0.98, 0.24).lerp(V(-0.2 + 0.24 * Math.sin(t * 13), 1.52, 0.42), wave)); // (he fans the steam from his face)
+      puffs.forEach((m, i) => { const a = c - IN - 0.032 * i, k = a / 1.25; m.visible = k > 0 && k < 1; if (!m.visible) return; m.position.set(0.05 + 0.8 * (K.rnd('fx', i) - 0.5) * (0.4 + k), TOP + 0.1 + 1.45 * k * (0.7 + 0.5 * K.rnd('fy', i)), Z - 0.05 - 0.45 * k * K.rnd('fz', i)); m.scale.setScalar((0.7 + 2.0 * k) * (1 - 0.75 * k ** 4)); }); fog.opacity = 0.3 * (1 - 0.7 * ramp(c, 2.1, 3.1));
+      water.position.y = TOP - 0.07 + 0.012 * Math.sin(t * 24) * bump(c, IN, OUT, 0.1); drops(c - IN, c > IN);
+    } };
+  },
 };
