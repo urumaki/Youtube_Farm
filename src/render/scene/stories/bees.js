@@ -105,7 +105,7 @@ export function buildHoneyHunt(args) {
       if (u >= TOSS) { const yy = 1.12 + (caught ? 0.03 * Math.sin(t * 6) - 0.14 * Math.sin(Math.PI * span(u, CATCH, CATCH + 0.03)) : 0.1); reach(K, 'r', new THREE.Vector3(0.13, yy, 0.46)); reach(K, 'l', new THREE.Vector3(-0.13, yy, 0.46)); }
       else { const low = ease(span(u, SMOKE[1] + 0.045, TOSS - 0.01)); K.r.g.rotation.set(-2.2 + (puff ? 0.15 * Math.sin(t * 10) : 0) + 1.8 * low, 0, 0); K.l.g.rotation.set(-0.3 + 0.1 * low, 0, 0.2); } /* (down only when the smoke is gone) */
       // (dropped at the beekeeper's feet when both hands are needed for the comb: it used to vanish)
-      if (u < TOSS) { if (smoker.parent !== K.r.hand) { K.r.hand.add(smoker); smoker.position.set(0, 0, 0); smoker.rotation.set(0, 0, 0); } } else if (smoker.parent !== F.group) { F.group.add(smoker); } if (u >= TOSS) { const f = Math.min(1, ((u - TOSS) * (t1 - t0)) / 0.32); smoker.position.copy(K.root.position).add(new THREE.Vector3(-0.42 - 0.34 * f, 0.14 + 0.72 * (1 - f * f), 0.3 + 0.1 * f)); smoker.rotation.set(0, 0.6, 1.2 * f); } /* (it falls) */
+      if (u < TOSS) { if (smoker.parent !== K.r.hand) { K.r.hand.add(smoker); smoker.position.set(0, 0, 0); smoker.rotation.set(0, 0, 0); } } else if (smoker.parent !== F.group) { F.group.add(smoker); } if (u >= TOSS) { const f = Math.min(1, ((u - TOSS) * (t1 - t0)) / 0.5); smoker.position.copy(K.root.position).add(new THREE.Vector3(-0.42 - 0.34 * f, 0.14 + 0.72 * (1 - f * f), 0.3 + 0.1 * f)); smoker.rotation.set(0, 0.6, 1.2 * f); } /* (it falls) */
       // the climber: up the rungs, a hand into the hollow, the comb, the bees, the jump, and round and round with the swarm behind
       const fall = span(u, FALL[0], FALL[1]), ph = RING.a + Math.max(0, u - FALL[1]) * (t1 - t0) * 3.1, on2 = (a) => [RING.x + RING.r * Math.cos(a), RING.z + RING.r * Math.sin(a)];
       C.root.rotation.order = 'YXZ'; C.body.rotation.x = 0;
@@ -122,8 +122,8 @@ export function buildHoneyHunt(args) {
       } else if (fall < 1) {
         // backwards off the ladder, arms and legs in the air, onto his seat in the grass; there he sits, sees them come, and is up and away
         const air = span(fall, 0, 0.3), land = fall >= 0.3 ? (fall - 0.3) * (FALL[1] - FALL[0]) * (t1 - t0) : 0, off = ease(span(fall, 0.8, 1)), [x0, y0] = rung(UPTO), [x1, z1] = on2(RING.a), sx = x1 + 0.35, g = g0(sx, z1), hop = land > 0 && land < 0.3 ? 0.16 * Math.sin((land / 0.3) * Math.PI) : 0, sit = 1 - off;
-        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.4 - y0) * air * air + 0.12 * Math.sin(Math.PI * air) : g - 0.4 * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
-        C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.4)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -0.5 * sit;
+        C.root.position.set(x0 - 0.24 + (sx - x0 + 0.24) * air ** 0.6 + (x1 - sx) * off, air < 1 ? y0 + (g - 0.4 - y0) * air * air + 0.12 * Math.sin(Math.PI * air) : g - (0.4 + 0.16 * span(fall, 0.3, 0.36)) * sit + hop, LB.z + (z1 - LB.z) * Math.min(1, air * 1.8));
+        C.root.rotation.set((LEAN - 0.75 * Math.sin(Math.PI * air) - 0.1) * (1 - span(fall, 0.3, 0.36)), Math.PI / 2 - 1.1 * air + (0.55 - Math.PI + 0.55) * off, 0); stride(C, 0, 0); C.body.rotation.x = -(air < 1 ? 0.5 : 0.5 - 0.36 * span(fall, 0.3, 0.4)) * sit; /* (sitting up in the grass: he lay on the air at half height) */
         const w = Math.sin(t * 20), look = span(fall, 0.5, 0.6);
         if (sit > 0.3) for (const k of [0, 1]) legPose(C, k, -1.45 + (air < 1 ? 0.3 * (k ? w : -w) : 0), air < 1 ? 0.5 : 0.12); else stride(C, 1.2, 0.5 * off);
         for (const k of ['r', 'l']) { const m = k === 'r' ? -1 : 1; C[k].g.rotation.set(air < 1 ? -2.3 + 0.6 * w * m : (0.45 * (1 - look) - 2.6 * look) * sit - 2.7 * off, 0, m * (0.55 - 0.1 * look)); }

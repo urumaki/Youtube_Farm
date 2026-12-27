@@ -628,7 +628,7 @@ Object.assign(JOB_SCENES, {
   'crier:proclaim': ACT('proclaim', { radius: 5.7, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
   'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
   'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.3, arc: [0.3, -0.05] }),
-  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 7.1, arc: [0.3, -0.05] }),
+  'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.7, arc: [0.3, -0.05] }),
   'cook:stall': ACT('hotsoup', { radius: 5.0, arc: [0.5, 0.35, 0.55] }),
   // 2026-12-27, the second half of that day's round (acts2.js)
   'physician:herbs': ACT('goatherbs', { period: 1.9, radius: 6.3, arc: [0.3, -0.05] }),

@@ -477,6 +477,9 @@ function roleCast(state, r, jobs, n, exclude = []) {
   return out;
 }
 
+/** The named villagers who are not in the Dungeon: a prisoner does not climb a tree in the forest or stand in a crowd. */
+const atLarge = (state) => namedVillagers(state).filter((v) => v.job !== 'prisoner');
+
 export const NEWS_PLACES = ['observatory', 'mine', 'harbor'];
 
 const BUILD = {
@@ -780,14 +783,14 @@ const BUILD = {
   seastorm(state, r) {
     const fisher = roleCast(state, r, ['fisherman'], 1)[0];
     if (!fisher) return null;
-    const crowd = namedVillagers(state).filter((n) => n.id !== fisher.id).slice(0, 4);
+    const crowd = atLarge(state).filter((n) => n.id !== fisher.id).slice(0, 4);
     return { fisher: strip(fisher), crowd: crowd.map(strip), cast: [fisher, ...crowd].map(strip) };
   },
   lastvoyage(state) {
     const fishers = namedVillagers(state).filter((n) => n.job === 'fisherman').sort((a, b) => a.day - b.day || a.id - b.id);
     if (fishers.length < 2) return null;
     const old = fishers[0], young = fishers[fishers.length - 1];
-    const crowd = namedVillagers(state).filter((n) => n.id !== old.id && n.id !== young.id).slice(0, 3);
+    const crowd = atLarge(state).filter((n) => n.id !== old.id && n.id !== young.id).slice(0, 3);
     return { old: strip(old), young: strip(young), crowd: crowd.map(strip), cast: [old, young, ...crowd].map(strip) };
   },
   sleepyguard(state, r) {
@@ -804,7 +807,7 @@ const BUILD = {
   },
   armsschool(state, r) {
     const knight = roleCast(state, r, ['knight'], 1)[0] || null; // owner 2026-12-15: always a knight
-    const recruits = namedVillagers(state).filter((n) => n.id !== knight?.id).sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
+    const recruits = atLarge(state).filter((n) => n.id !== knight?.id).sort((a, b) => b.day - a.day || b.id - a.id).slice(0, 4);
     if (recruits.length < 4) return null;
     const cast = [...(knight ? [knight] : []), ...recruits];
     return { knight: knight && strip(knight), recruits: recruits.map(strip), cast: cast.map(strip) };
@@ -831,7 +834,7 @@ const BUILD = {
   },
   honeyhunt(state, r) {
     const keeper = roleCast(state, r, ['beekeeper'], 1)[0] || null;
-    const rest = namedVillagers(state).filter((n) => n.id !== keeper?.id).slice(0, 14);
+    const rest = atLarge(state).filter((n) => n.id !== keeper?.id).slice(0, 14);
     const pick = () => (rest.length ? rest.splice(r.int(0, rest.length - 1), 1)[0] : null);
     const climber = pick(), laugher = pick();
     if (!climber) return null;
@@ -841,7 +844,7 @@ const BUILD = {
   appletheft(state, r) {
     const guards = roleCast(state, r, ['guard'], 2);
     if (!guards.length) return null;
-    const crowd = namedVillagers(state).filter((n) => !guards.some((g) => g.id === n.id)).slice(0, 6);
+    const crowd = atLarge(state).filter((n) => !guards.some((g) => g.id === n.id)).slice(0, 6);
     state.goldenApple = 'stolen'; // owner 2026-12-14: never found
     return { guards: guards.map(strip), crowd: crowd.map(strip), cast: [...guards, ...crowd].map(strip) };
   },

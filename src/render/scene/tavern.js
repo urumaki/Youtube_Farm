@@ -257,7 +257,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
         const at = new THREE.Vector3(0.23, 1.2, 0.53).lerp(new THREE.Vector3(-0.2, 1.27, 0.6), give); at.y += 0.12 * Math.sin(Math.PI * give);
         P.body.rotation.set(0.04 + 0.14 * give, 0.6 * (1 - give), 0); reach(P, 'l', at.clone().add(new THREE.Vector3(-0.085, 0.02, 0))); mug.position.copy(at); /* (his hand on its side all the way) */ mug.rotation.set(0, 0, 0);
         reach(P, 'r', new THREE.Vector3(0.34, 1.62, 0.6).lerp(new THREE.Vector3(0.42, 1.18, 0.45), give)); // the hand on the tap's side turns it (the other one, across, was a bar before the face)
-        nod(P, -0.12 * (1 - give) - 0.32 * give); ale.visible = on; ale.scale.y = 0.31 - 0.12 * Math.min(1, c / 0.5); if (foam) foam.visible = !on || c > 0.3;
+        nod(P, -0.12 * (1 - give) - 0.32 * give); if (P.hat) { const a = P.hat.rotation.x, b = a - 0.42, y = 1.24; P.hat.rotation.x = b; P.hat.position.y += y * (Math.cos(a) - Math.cos(b)); P.hat.position.z += y * (Math.sin(a) - Math.sin(b)); } /* (the cap pushed back about the middle of the head: it hid his whole face) */ ale.visible = on; ale.scale.y = 0.31 - 0.12 * Math.min(1, c / 0.5); if (foam) foam.visible = !on || c > 0.3;
       };
     }
     if (k && !bar) labels.push({ pos: toWorld(BAR_X + 0.75, F + 2.45, spot.z), title: k.name, sub: JOBS[k.job]?.label || k.job });
