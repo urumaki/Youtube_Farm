@@ -656,7 +656,7 @@ Object.assign(JOB_SCENES, {
   philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 1.36], arc: [0.3, 0.16] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
-  'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, frame: [0, 0.6], faceBy: -1.3 }),
+  'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, arc: [0.0, -0.35], frame: [0, 0.6], faceBy: -1.3 }),
   'mercenary:grind': ACT('grind', { actOpts: { blade: 'sword' }, radius: 5.4 }),
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 7.2, frame: [0, 1.15], turn: 1.1 }),
@@ -674,11 +674,11 @@ Object.assign(JOB_SCENES, {
   potter: ACT('wheel', { radius: 5.4, arc: [0.5, 0.1] }),
   'blacksmith:quench': ACT('quench', { radius: 5.8, arc: [0.45, 0.05] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 5.4, turn: 1.1 }),
-  'mercenary:escort': ACT('escort', { walk: true, radius: 8.7, arc: [0.75, 0.55] }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 9.2, arc: [0.75, 0.55] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
   'bailiff:doorway': ACT('usher', { radius: 7.1, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 2.8, radius: 8.3, arc: [0.75, 0.55, 0.8] }),
+  bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });

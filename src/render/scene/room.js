@@ -387,7 +387,7 @@ export function buildLibraryRoom({ job = 'librarian', variant, anchor, away, M, 
   const look = toWorld(GX - 0.15, 1.42, LZ);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(0.85, 0.5, k), /* (a little before him: beside him a cap hid his face) */ THREE.MathUtils.lerp(1.95, 1.85, k), THREE.MathUtils.lerp(2.85, 2.4, k)), look, fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(0.85, 0.5, k), /* (a little before him: beside him a cap hid his face) */ THREE.MathUtils.lerp(1.95, 1.85, k), THREE.MathUtils.lerp(2.55, 2.1, k)), look, fov: FOV };
   };
   room.visible = false;
   return {

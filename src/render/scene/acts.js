@@ -758,7 +758,7 @@ export const ACTS = {
     dir.normalize(); const fz = face.clone().sub(dir.clone().multiplyScalar(face.dot(dir))).normalize();
     const spark = mat('#ffcf6a', { emissive: '#ff9a2a', emissiveIntensity: 2.4 }), fly = Array.from({ length: 5 }, (_, j) => K.bits(9, boxGeo(0.012, 0.05, 0.012), spark, { from: () => C, v: (i) => V(1.6 * (K.rnd('gx', i, j) - 0.5), 1.0 + 1.9 * K.rnd('gy', i, j), (blade === 'axe' ? 0.8 : 1.7) + 1.4 * K.rnd('gz', i, j)), g: 7, life: 0.5 }));
     return { at: C, update({ t }) {
-      const slide = 0.12 * Math.sin(t * 3.2); w.rotation.x = t * 9; K.body(0.2 + 0.03 * Math.sin(t * 3.2)); eyesUp(P, 0.26);
+      const slide = 0.16 * Math.sin(t * 3.2); w.rotation.x = t * 9; K.body(0.2 + 0.03 * Math.sin(t * 3.2)); eyesUp(P, 0.26);
       const g = C.clone().addScaledVector(dir, -(grip[0] + slide)).addScaledVector(fz, -grip[1]); if (blade !== 'axe') g.x += 0.02;
       K.R('r', g); K.hold(T, 'r', dir, fz); K.R('l', K.at('r').addScaledVector(dir, second).add(V(-0.03, 0.03, 0)));
       fly.forEach((f, j) => f(((t * 2 + j / 5) % 1) * 0.5));
@@ -942,7 +942,7 @@ export const ACTS = {
     // the arm and the tool of one blow: k 1 = lifted behind the head, 0 = struck in front
     const blow = (k, d = 1) => ({ hand: V(lerp(0.3, 0.4, k), lerp(lerp(1.15, 1.12, d), 1.98, k), lerp(lerp(0.36, 0.6, d), 0.0, k) + 0.18 * Math.sin(Math.PI * k)), tilt: lerp(lerp(0.15, 1.4, d), -0.75, k) }), down = (u, h) => (u < h - 0.08 ? 0 : 1 - ramp(u, h + 0.12, h + 0.26)); // (d 1: the tool out in front as it lands, 0: upright before the chest)
     const phase = (u, a, up, hit) => (u < a ? 0 : u < a + up ? ramp(u, a, a + up) : u < hit - 0.07 ? 1 : u < hit ? 1 - span(u, hit - 0.07, hit) ** 1.5 : 0);
-    return { at: V(0, 1.2, 1.0), focus: V(0, 1.12, 0.42), update({ t, u }) {
+    return { at: V(0, 1.2, 1.0), focus: V(0, 1.12, 0.26), update({ t, u }) {
       const b = phase(u, 0.02, 0.14, 0.24), B = blow(b, down(u, 0.24)), fl = bump(u, 0.2, 0.36, 0.05), tn = ramp(u, 0.64, 0.74) * (1 - ramp(u, 0.93, 1)), palm = ramp(u, 0.74, 0.8) * (1 - ramp(u, 0.9, 0.96)); P.root.rotation.y = -2.7 * tn; /* (he turns to the one behind him, and covers his eyes) */ P.body.rotation.set(0.1 * (1 - b) * bump(u, 0.18, 0.44, 0.06) - 0.12 * b + 0.1 * palm, 0, 0); F[0].root.position.z = 1.88 + 0.08 * fl; eyesUp(P, -0.04 + 0.2 * palm, 0.3 * Math.sin(t * 9) * palm); reach(P, 'r', B.hand.lerp(V(0.42, 0.86, 0.05), tn)); aim(P, mace, lerp(B.tilt, 2.7, tn)); /* (it hangs down while he looks: it stood before the other's face) */ reach(P, 'l', V(-0.36, 1.0, 0.12).lerp(V(-0.06, 1.68, 0.27), palm));
       const c = phase(u, 0.26, 0.18, 0.54), C = blow(c, 0.55 * down(u, 0.54)); F[0].body.rotation.set(0.2 * (1 - c) * bump(u, 0.48, 0.76, 0.06) - 0.08 * c - 0.18 * fl, 0, 0); reach(F[0], 'r', C.hand); aim(F[0], clubs[0], C.tilt); reach(F[0], 'l', V(-0.3, 1.05, 0.3)); nod(F[0], 0.02);
       // the second: up, too far back, the club on his own crown; he sways, a hand to his head
