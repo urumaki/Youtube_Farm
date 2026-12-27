@@ -523,6 +523,18 @@ A quicker round, from now on: the critic looks at sheets of stills (`--stills`, 
 corrections go in groups, with the full tests once for each group. `node tests/helpers/framing.js [filter]` tells without a render who is cut by the picture's edge and how tall the villager is (`tests/framing.test.js`, all scenes in seconds):
 it found crier:proclaim, bailiff:doorway, priest:preach and bard:square, whose listeners were outside the picture.
 
+The night of 2026-12-27, eighteen more work scenes, one vote: innkeeper:barrel 8.30, blacksmith:bellows 8.20, blacksmith:quench 8.10, potter and farmer:sow 8.00, physician:remedies 7.80, cook:cauldron 7.70, librarian:library and explorer:chart 7.40,
+executioner:grind and brewer:stir 7.20, astronomer 7.00, peasant:sow 6.90, engineer:site 6.80, cobbler 6.70, judge:library 6.60, beekeeper:honey 6.20, carpenter:cart 5.80. Made again after it: the honey (it runs from a comb lifted out of the tub), the
+carpenter's cart (pale boards, the hen on top), the judge's book, the ridges of the sown field, the shoe on the cobbler's last, the grindstone, the vat and the cauldron (rings of foam, flames round the pot), the engineer's stone in the hand.
+
+The four arms episodes from sheets of 32 stills, three votes in one night, corrected after each: crossbow 5.90, 6.30, 5.60; lance 5.70, 6.05, 5.70; greatsword 5.80, 6.20, 6.10; gatetrap 5.10, 6.75, 6.40. The votes no longer rise with the
+corrections: what the critic asks for now is another telling, not a mistake put right (the counter shots are still, the lock is dim, the ending of the lance is two lances on a table, the passage and the cutaway of the gate do not look like one place).
+The end of the lance is told again after the third vote: two real passes in the lists, a gold disc on the post for the broken lance, only a little bit of wood on the ground for the tip.
+Nineteen work scenes, second vote the same night: merchant:cart 7.80, beekeeper:honey 7.75, cobbler 7.60, clockmaker 7.50, cook:cauldron 7.40, tanner 7.20, tailor 7.00, brewer:stir 6.90, physicist 6.80, engineer:site and explorer:chart 6.60,
+judge:library 6.50, carpenter:cart 6.40, innkeeper:delivery 6.20, philosopher 6.10, executioner:grind and miller:sacks 6.00, peasant:sow 5.80. Corrected after it: the seeds leave the hand and fall on a strip of field, the sack before stays on the pile, a real
+axe on the stone, the whole cart in the picture, the engineer and the pupils nearer, a thread that is seen; three lines of the narrator. Not touched: judge:library (dark), brewer:stir (half behind the vat), explorer:chart (the quill above the sheet), physicist (small).
+Five draft stories, second vote: seastorm 7.60 (6.80), honeyhunt 7.40 (6.60), siege 7.10 (7.00), lastvoyage 7.00 (6.30), armsschool 6.40 (6.40); corrected once more after it and rendered as whole videos.
+
 What was found on the way: the warriors wore another trade's clothes; the beret's feather floated beside the hat; the picture's centre always keeps the villager in it, so an act that stands beside them needs a larger `radius`, not another `focus`;
 an act keeps its own time (it begins with the shot); a weather line was read over a story.
 
