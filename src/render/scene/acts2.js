@@ -17,6 +17,21 @@ const toMan = (m, v) => v.clone().sub(m.root.position).applyAxisAngle(V(0, 1, 0)
 export const ACTS2 = {
   // a jester lifts a skep for the honey, the bees throw it over his own head, and he runs round the bench blind, the bees after him;
   // the beekeeper points and holds his sides (2026-12-27: the jester was hidden behind the keeper, the bees were dots)
+  chart(K) {
+    // the way drawn on the chart as the pen goes, over the river and round the hills to a red cross; then he looks at it, very pleased (2026-12-28, the critic: the quill wrote in the air)
+    const { M, P } = K, y0 = 0.84, ys = y0 + 0.05, skin = mat('#e6d3a0', { roughness: 0.95 }), ink = mat('#4a3524'), red = mat('#c22f22', { emissive: '#5a0f08', emissiveIntensity: 0.4 }); K.put(boxGeo(1.4, 0.07, 0.86), M.wood, 0, y0 - 0.035, 0.84); for (const x of [-0.6, 0.6]) for (const z of [0.52, 1.16]) K.put(boxGeo(0.08, y0 - 0.07, 0.08), M.woodDark, x, (y0 - 0.07) / 2, z);
+    K.put(boxGeo(1.16, 0.014, 0.7), skin, 0, y0 + 0.012, 0.84); for (const x of [-0.58, 0.58]) K.put(cylGeo(0.032, 0.032, 0.74, 12).rotateX(Math.PI / 2), skin, x, y0 + 0.032, 0.84); K.put(boxGeo(0.3, 0.004, 0.68), mat('#6fa3c0', { roughness: 0.9 }), 0.4, y0 + 0.021, 0.84);
+    const seg = (pts, m, w) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; K.put(boxGeo(Math.hypot(b[0] - a[0], b[1] - a[1]) + w * 0.7, 0.005, w).rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0])), m, (a[0] + b[0]) / 2, y0 + 0.024, (a[1] + b[1]) / 2); } };
+    seg([[0.25, 0.5], [0.2, 0.62], [0.28, 0.74], [0.22, 0.86], [0.3, 0.98], [0.24, 1.18]], ink, 0.02); seg([[-0.5, 1.12], [-0.3, 1.04], [-0.12, 1.08], [0.08, 0.98], [0.28, 0.98]], mat('#3f7fae'), 0.022); for (const [x, z, h] of [[-0.18, 0.72, 0.09], [-0.09, 0.67, 0.12], [0.0, 0.73, 0.08]]) K.put(new THREE.ConeGeometry(0.05, h, 5), M.stone, x, y0 + 0.02 + h / 2, z); for (const x of [-0.3, -0.24]) K.put(boxGeo(0.05, 0.05, 0.05), mat('#a84a32'), x - 0.14, y0 + 0.045, 0.62 + 0.3 * (x + 0.3));
+    const way = new THREE.CatmullRomCurve3([[-0.4, 0.7], [-0.3, 0.86], [-0.14, 0.92], [0.04, 0.86], [0.12, 0.7], [0.06, 0.58]].map(([x, z]) => V(x, y0 + 0.026, z))), N = 22, dots = Array.from({ length: N }, (_, i) => { const a = way.getPointAt(i / N), b = way.getPointAt((i + 0.62) / N), m = K.worked(K.put(boxGeo(a.distanceTo(b), 0.008, 0.024), red)); m.position.copy(a).add(b).multiplyScalar(0.5); m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); return m; }), end = way.getPointAt(1), cross = [-1, 1].map((s) => { const m = K.worked(K.put(boxGeo(0.12, 0.009, 0.028), red)); m.position.copy(end); m.rotation.y = s * 0.785; return m; });
+    K.put(cylGeo(0.045, 0.055, 0.08, 12), M.iron, 0.46, y0 + 0.06, 1.1); const Q = new THREE.Group(), LEN = 0.17; K.put(cylGeo(0.007, 0.002, LEN, 6).translate(0, LEN / 2, 0), mat('#f3ead2'), 0, 0, 0, Q); K.put(new THREE.SphereGeometry(0.5, 12, 8).scale(0.09, 0.34, 0.02).translate(0, -0.17, 0), mat('#fbf6e6', { side: THREE.DoubleSide }), 0, 0, 0, Q); K.worked(Q);
+    return { at: V(0, ys, 0.8), update({ t, u }) {
+      const go = ramp(u, 0.04, 0.46), g = clamp01((u - 0.04) / 0.42), x1 = ramp(u, 0.47, 0.5), x2 = ramp(u, 0.51, 0.54), glad = ramp(u, 0.57, 0.64) * (1 - ramp(u, 0.92, 1)); void go; dots.forEach((m, i) => { m.visible = g * N > i + 0.5; }); cross[0].visible = u > 0.49; cross[1].visible = u > 0.53;
+      const tip = way.getPointAt(g); tip.y += 0.004 + 0.012 * Math.abs(Math.sin(g * N * Math.PI)); tip.x += 0.05 * (bump(u, 0.46, 0.51, 0.02) - bump(u, 0.51, 0.55, 0.02)); void x1; void x2; const dir = V(0.28, -1, 0.34).normalize(), h = tip.clone().addScaledVector(dir, -LEN).lerp(V(0.42, 1.62 + 0.05 * Math.sin(t * 11), 0.3), glad);
+      K.body(0.3 - 0.34 * glad, 0.05); eyesUp(P, 0.3 * (1 - glad)); K.R('r', h); K.hold(Q, 'r', V(0.28, lerp(-1, 1, glad), 0.34), V(1, 0, 0)); K.R('l', V(-0.46, y0 + 0.07, 0.56).lerp(V(-0.34, 1.05, 0.12), glad));
+    } };
+  },
+
   swarm(K) {
     const { M, P } = K, cane = [mat('#d9ab52'), mat('#c4933d')], amber = mat('#e8a51c'), black = mat('#2a2018'), wing = mat('#f4f6fa', { transparent: true, opacity: 0.7 }), BZ = 1.35, KZ = -0.55;
     K.put(boxGeo(0.62, 0.1, 1.6), M.wood, 0.15, 0.42, BZ); for (const x of [-0.08, 0.38]) for (const z of [-0.68, 0.68]) K.put(boxGeo(0.08, 0.38, 0.08), M.woodDark, x, 0.19, BZ + z);
