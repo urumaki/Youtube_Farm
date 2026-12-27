@@ -16,7 +16,15 @@ const HX = 6.3, HZ = 4.3, CEIL = 3.5; // inner half sizes and ceiling height
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const PATRON_COLORS = ['#7b3b2a', '#3f5a7a', '#5d6b35', '#8a6a3a', '#6a4a6e', '#9a8a6a', '#4a6a64', '#a0522d', '#56606e', '#7a5a4a'];
 
+/** The bard's left hand on the neck of the lute, sliding from note to note. */
+function onNeck(P, t) {
+  const k = 0.42 + 0.07 * Math.sin(t * 2.1);
+  P.body.updateMatrix();
+  reach(P, 'l', new THREE.Vector3(0.08 - 1.1 * k, 0.5 + 0.785 * k, 0.33).applyMatrix4(P.body.matrix));
+}
+
 // tables (centre x, z); a bench on each long side, two seats per bench
+
 export const TABLES = [[-2.2, -1.2], [1.2, -1.0], [-1.0, 2.2], [1.8, 2.4]];
 const BAR_X = 3.5;
 const SITTERS = 14;
@@ -216,7 +224,7 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
       people.push({ P: B, kind: 'duet', pose: (t, t0) => {
         const c = (t - t0) % 3.6, howl = Math.min(1, Math.max(0, (c - 0.7) / 0.2)) * Math.min(1, Math.max(0, (3.3 - c) / 0.2)), cross = ease(Math.min(1, Math.max(0, (c - 1.7) / 0.25))) * Math.min(1, Math.max(0, (3.4 - c) / 0.2));
         D.head.rotation.x = -1.15 * howl + 0.07 * Math.sin(t * 24) * howl; D.g.rotation.x = -0.22 * howl; D.tail.rotation.z = 0.5 * Math.sin(t * 13);
-        B.body.rotation.y += -0.4 * cross; nod(B, 0.3 * cross); B.head.rotation.y = B.hat.rotation.y = -0.55 * cross; B.root.position.y = F + 0.06 * Math.abs(Math.sin(t * 6)) * (1 - cross);
+        B.body.rotation.y += -0.4 * cross; nod(B, 0.3 * cross); B.head.rotation.y = B.hat.rotation.y = -0.55 * cross; onNeck(B, t); B.root.position.y = F + 0.06 * Math.abs(Math.sin(t * 6)) * (1 - cross);
       } });
     }
     if (bard && !minstrel) labels.push({ pos: toWorld(at[0], F + at[1] + 2.3, at[2]), title: bard.name, sub: bard.job === 'bard' ? JOBS.bard.label : 'Bard tonight' });
@@ -310,9 +318,8 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
           P.body.rotation.y = talk * 0.18 * Math.sin(t * 0.9 + p.offset);
           P.body.rotation.z = 0.03 * Math.sin(t * 1.7 + p.offset);
         } else if (p.kind === 'bard') {
-          P.r.g.rotation.set(-0.75 + 0.12 * Math.sin(t * 13), 0, -0.45 + 0.1 * Math.sin(t * 13));
-          P.l.g.rotation.set(-1.35 + 0.08 * Math.sin(t * 2.1), 0, -0.25);
-          P.body.rotation.set(-0.05, 0.12 * Math.sin(t * 1.3), 0.05 * Math.sin(t * 2.6));
+          P.r.g.rotation.set(-0.75 + 0.2 * Math.sin(t * 13), 0, -0.45 + 0.16 * Math.sin(t * 13));
+          P.body.rotation.set(-0.05, 0.12 * Math.sin(t * 1.3), 0.05 * Math.sin(t * 2.6)); onNeck(P, t);
           P.root.position.y = p.y + (A ? 0.1 : 0.03) * Math.abs(Math.sin(t * (A ? 9.5 : 4.2))); // tapping along
         } else if (p.kind === 'guest') { // leans on the counter, a swig now and then
           const u = (t / 3.6) % 1, lift = u < 0.15 ? ease(u / 0.15) : u < 0.35 ? 1 : u < 0.45 ? 1 - ease((u - 0.35) / 0.1) : 0;

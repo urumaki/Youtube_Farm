@@ -101,7 +101,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
   const tmp = new THREE.Vector3();
   return {
     group, labels, banner: null, phase: 0.74, fog: 0.02,
-    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < HOME ? 'A storm on the water!' : 'Home safe!'),
+    bannerAt: (t, t0, t1) => ((t - t0) / (t1 - t0) < HOME + 0.02 ? 'A storm on the water!' : 'Home safe!'),
     focus: at(6, 8, WATER_LEVEL + 0.8),
     // low over the water beside the pier, the crowd at the side of the frame, the boat coming at us
     // (2026-12-27, the critic: he floated up out of the boat and through the rail; now the picture cuts, and he is on the boards among them)
@@ -128,7 +128,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       B.oars[0].scale.y = paddles ? 0.8 : 1;
       if (paddles) { // one end high over the head, the blade in the water beside him from the bow to the stern; then over to the other side
         const n = Math.floor(beat), f = beat - n, sd = n % 2 ? -1 : 1, over = ease(span(f, 0.62, 1)), pull = ease(span(f, 0.05, 0.6)), sx = sd * (1 - 2 * over), lift = Math.sin(Math.PI * over);
-        const blade = new THREE.Vector3(sx * 0.98, -0.42 + 1.2 * lift, -1.25 + 1.5 * pull * (1 - over)), top = new THREE.Vector3(-sx * 0.3, 1.14 + 0.1 * lift, -0.62 + 0.28 * pull * (1 - over)), dir = blade.clone().sub(top).normalize();
+        const blade = new THREE.Vector3(sx * 0.98, -0.42 + 1.0 * lift, -1.25 + 1.5 * pull * (1 - over) - 1.3 * lift), top = new THREE.Vector3(-sx * 0.3, 1.14 + 0.1 * lift, -0.62 + 0.28 * pull * (1 - over)), dir = blade.clone().sub(top).normalize();
         B.oars[0].quaternion.setFromUnitVectors(UP, dir); B.oars[0].position.copy(blade).addScaledVector(dir, -2.35 * 0.8);
         B.R.body.rotation.x = 0.3 - 0.5 * pull * (1 - over); B.R.body.rotation.z = -0.14 * sx; group.updateMatrixWorld(true);
         const near = B.R.root.worldToLocal(B.boat.localToWorld(top.clone().addScaledVector(dir, 0.12))), far = B.R.root.worldToLocal(B.boat.localToWorld(top.clone().addScaledVector(dir, 0.62))); reach(B.R, 'l', near.x < far.x ? near : far); reach(B.R, 'r', near.x < far.x ? far : near);
@@ -137,14 +137,14 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       // home: a hand from the pier, a jump, and he stands among them
       const out = 0.7 + 0.3 * span(u, HOME + 0.035, SAFE), up = u > HOME + 0.02; B.R.root.visible = !up; ashore.root.visible = up;
       if (up) { // a real jump: down on his knees in the boat, the arms back; off, one leg before the other; down on the boards bent double; then up, his arms with him
-        const h0 = p.clone().setY(p.y + 0.42), h1 = at(0.1, -0.75, deckY), e = span(out, 0.14, 0.7), air = Math.sin(Math.PI * e), crouch = 0.45 * Math.sin(Math.PI * Math.min(1, out / 0.3)) /* (deeper, he sank through the bottom) */, land = e >= 1 ? 1 - ease(span(out, 0.72, 1)) : 0, low = Math.max(e < 0.5 ? crouch : 0, land), w = Math.sin(t * 10), done = out >= 1;
-        ashore.root.position.lerpVectors(h0, h1, e).y = THREE.MathUtils.lerp(h0.y, h1.y, e) + 1.15 * air - 0.3 * low; const face = Math.atan2(h1.x - h0.x, h1.z - h0.z), to = at(3.5, -6, 0), us = Math.atan2(to.x - h1.x, to.z - h1.z), rise = ease(span(out, 0.72, 1)); ashore.root.rotation.set(0, face + Math.atan2(Math.sin(us - face), Math.cos(us - face)) * Math.max(0.35, rise), 0); if (done) ashore.root.position.y += 0.16 * Math.abs(Math.sin(t * 7));
-        legPose(ashore, 0, -1.15 * air - 0.9 * low, 0.6 * air + 1.5 * low); legPose(ashore, 1, 0.75 * air - 0.9 * low, 0.7 * air + 1.5 * low); ashore.body.rotation.x = 0.35 * air + 0.75 * low;
+        const h0 = p.clone().setY(p.y + 0.42), h1 = at(0.1, -0.55, deckY), e = span(out, 0.14, 0.7), air = Math.sin(Math.PI * e), crouch = 0.45 * Math.sin(Math.PI * Math.min(1, out / 0.3)) /* (deeper, he sank through the bottom) */, land = e >= 1 ? 1 - ease(span(out, 0.78, 0.98)) : 0, low = Math.max(e < 0.5 ? crouch : 0, 0.3 * land) /* (after the cut he stands on the boards, bent, out of breath; then up: lower down his legs were in the planks) */, w = Math.sin(t * 10), done = out >= 1;
+        ashore.root.position.lerpVectors(h0, h1, e).y = THREE.MathUtils.lerp(h0.y, h1.y, e) + 1.15 * air - 0.3 * low; const face = Math.atan2(h1.x - h0.x, h1.z - h0.z), to = at(3.5, -6, 0), us = Math.atan2(to.x - h1.x, to.z - h1.z), rise = ease(span(out, 0.78, 0.98)); ashore.root.rotation.set(0, face + Math.atan2(Math.sin(us - face), Math.cos(us - face)) * Math.max(0.35, rise), 0); if (done) ashore.root.position.y += 0.16 * Math.abs(Math.sin(t * 7));
+        legPose(ashore, 0, -1.15 * air - 0.9 * low, 0.6 * air + 1.5 * low); legPose(ashore, 1, 0.75 * air - 0.9 * low, 0.7 * air + 1.5 * low); ashore.body.rotation.x = 0.35 * air + 0.75 * (e < 0.5 ? low : 0) + 0.42 * land;
         for (const [k, sx] of [['r', 1], ['l', -1]]) reach(ashore, k, new THREE.Vector3(sx * 0.32, 0.95, 0.15).lerp(new THREE.Vector3(sx * 0.3, 1.0, -0.4), crouch * (e > 0 ? 0 : 1)).lerp(new THREE.Vector3(sx * 0.4, 1.65, 0.5), air).lerp(new THREE.Vector3(sx * (0.36 + 0.1 * w), 1.95, 0.12), rise)); }
       tag.P = up ? ashore : B.R;
       // the wave tears the oar out of his hand: it goes over and over through the air towards us, falls in with a splash and is taken away
       const gone = (u - LOST) * (t1 - t0), k0 = ease(span(LOST, 0.05, HOME)), fl = clamp01(gone / 1.0); lostOar.visible = gone > 0 && gone < 1.9;
-      if (lostOar.visible) { const a = at(4 - 3 * k0 - 1.1, 9.4 - 9 * k0, WATER_LEVEL + 1.0), b = at(4 - 3 * k0 - 1.9, 4.4 - 6 * k0, WATER_LEVEL + 0.35); lostOar.position.lerpVectors(a, b, fl); lostOar.position.y += 3.0 * fl * (1 - fl); if (fl >= 1) { lostOar.position.copy(at(4 - 3 * k0 - 1.9 - 0.9 * (gone - 1), 4.4 - 6 * k0, WATER_LEVEL)); lostOar.position.y += calm * swell(lostOar.position.x, lostOar.position.z, t) - 0.7 * ease(span(gone, 1.4, 1.9)); } lostOar.rotation.set(0, 0.5 * fl, 0.6 + 8.82 * fl); if (fl >= 1) lostOar.rotation.set(0, 0.5 + 0.5 * (gone - 1), 9.42 - Math.PI / 2 + 0.12 * Math.sin(t * 3)); else if (fl > 0.8) lostOar.rotation.z = THREE.MathUtils.lerp(0.6 + 8.82 * 0.8, 9.42 - Math.PI / 2, (fl - 0.8) / 0.2); lostOar.translateY(-0.95 * (1 - fl) * 0); }
+      if (lostOar.visible) { const a = at(4 - 3 * k0 - 1.1, 9.4 - 9 * k0, WATER_LEVEL + 1.0), b = at(4 - 3 * k0 - 1.9, 4.4 - 6 * k0, WATER_LEVEL + 0.35); lostOar.position.lerpVectors(a, b, fl); lostOar.position.y += 1.6 * fl * (1 - fl); if (fl >= 1) { lostOar.position.copy(at(4 - 3 * k0 - 1.9 - 0.9 * (gone - 1), 4.4 - 6 * k0, WATER_LEVEL)); lostOar.position.y += calm * swell(lostOar.position.x, lostOar.position.z, t) - 0.7 * ease(span(gone, 1.4, 1.9)); } lostOar.rotation.set(0, fl < 1 ? 0.5 - 5.2 * (1 - fl) : 0.5 + 0.5 * (gone - 1), Math.PI / 2 + (fl < 1 ? 0.35 * (1 - fl) : 0.12 * Math.sin(t * 3))); /* (it spins away flat: end over end it stood up before his name) */ lostOar.translateY(-0.95); }
       { const sp = seaGeo.attributes.position; for (let i = 0; i < sp.count; i++) { const h = calm * swell(sp.getX(i) + mid.x, sp.getZ(i) + mid.z, t), c = clamp01((h - 0.02 * calm) / (0.96 * calm)), w2 = c > 0.86 ? (c - 0.86) * 4 : 0; sp.setY(i, h); seaCol[3 * i] = 0.018 + 0.06 * c + 0.5 * w2; seaCol[3 * i + 1] = 0.05 + 0.12 * c + 0.5 * w2; seaCol[3 * i + 2] = 0.08 + 0.15 * c + 0.48 * w2; } sp.needsUpdate = true; seaGeo.attributes.color.needsUpdate = true; seaGeo.computeVertexNormals(); }
       flicker(bl.f, t, 2);
       bl.g.rotation.z = 0.5 * Math.sin(t * 3);
@@ -166,7 +166,7 @@ export function buildSeaStorm({ story, w, M, buildings, seed }) {
       for (let i = 0; i < NC; i++) { const a = rand01(sn, 'sc', i) * Math.PI * 2, f = (t * 1.5 + rand01(sn, 'sc', i, 2)) % 1, rr = 0.75 + (0.4 + rand01(sn, 'sc', i, 1)) * f; tmp.set(p.x + Math.cos(a) * rr, 0, p.z + Math.sin(a) * rr); if (gone > 1 && gone < 1.7 && i % 3) { tmp.copy(lostOar.position); const g = gone - 1, a3 = i * 2.4; tmp.x += Math.cos(a3) * g * 1.6; tmp.z += Math.sin(a3) * g * 1.6; tmp.y = WATER_LEVEL + 0.4 + (1.2 + 1.6 * rand01(sn, 'sq', i)) * g - 4.4 * g * g; caps.setMatrixAt(i, mt.compose(tmp, qt, sc.setScalar(1.3 * (1 - g) * Math.min(1, g * 7)))); continue; }
         tmp.y = WATER_LEVEL + calm * swell(tmp.x, tmp.z, t) + (0.2 + 0.7 * rand01(sn, 'sc', i, 3)) * 4 * f * (1 - f) * (calm + 1.6 * hit); caps.setMatrixAt(i, mt.compose(tmp, qt, sc.setScalar((0.5 + rand01(sn, 'sc', i, 4)) * (1 - f) * (1 + 1.2 * hit)))); }
       caps.instanceMatrix.needsUpdate = true;
-      tag.h = up ? 2.2 : 2.45; tag.sub = u > HOME ? 'Home safe!' : u > LOST + 0.13 ? 'One oar left!' : 'Out in the storm';
+      tag.h = up ? 2.2 : 2.45; tag.sub = up ? 'Home safe!' : u > LOST + 0.13 ? 'One oar left!' : 'Out in the storm';
       labels.push(tag, ...(u > HOME ? [] : crowd.slice(0, 2).map((c) => c.tag))); // (at the end he stands before them: only his name)
       group.updateMatrixWorld(true);
       for (const l of labels) { l.P.root.getWorldPosition(l.pos); l.pos.y += l.h ?? 2.3; }

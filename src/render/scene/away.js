@@ -264,21 +264,23 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     // 2026-12-27: something pulls; he pulls back, harder; out comes a fish as long as he is tall, straight into his arms
     const BITE = 0.1, STRIKE = 0.46, HUG = 0.64, F = bigFish().g, from = new THREE.Quaternion(), to = new THREE.Quaternion(), arms = new THREE.Vector3(), Y = P.root.rotation.y, home0 = P.root.position.clone(); F.scale.setScalar(0.72); F.visible = false; group.add(F);
     const drops = Array.from({ length: 30 }, (_, k) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.03 * ((k * 7) % 5) / 5, 8, 6), new THREE.MeshStandardMaterial({ color: '#d6ecf6', roughness: 0.15, emissive: '#3a6a80', emissiveIntensity: 0.4 })); d.visible = false; group.add(d); return { d, v: [Math.sin(k * 2.4) * (0.5 + ((k * 3) % 7) / 7), 2.6 + ((k * 5) % 9) / 4, Math.cos(k * 2.4) * (0.5 + ((k * 3) % 7) / 7)] }; });
+    // the rod he let go of lies on the planks beside him
+    const dropped = new THREE.Mesh(cylGeo(0.018, 0.042, 2.3, 8).rotateX(Math.PI / 2), M.wood); dropped.castShadow = true; dropped.visible = false; pier.add(dropped);
     pose = (t, u, dur = 3) => {
       const bite = u > BITE ? 1 : 0, fight = bite * (u < STRIKE ? 1 : 0), tug = fight * Math.sin((u - BITE) * 38), fly = clamp01((u - STRIKE) / (HUG - STRIKE)), held = u >= HUG, a = (u - HUG) * dur, heave = ease(clamp01((u - STRIKE + 0.05) / 0.08));
       const back = held ? 0.42 * (1 - Math.exp(-5 * a)) : 0, sway = held ? Math.sin(a * 9) * Math.exp(-a * 0.9) : 0;
       P.root.position.copy(home0); P.root.position.x -= Math.sin(Y) * (back - 0.16 * fight * (0.5 + 0.5 * tug)); P.root.position.z -= Math.cos(Y) * (back - 0.16 * fight * (0.5 + 0.5 * tug)); P.root.position.y = 0;
-      const r = lerp(1.0 + 0.16 * tug, 0.2, heave); rod.rotation.set(r, 0, 0); rod.visible = !held;
+      const r = lerp(1.0 + 0.16 * tug, 0.2, heave); rod.rotation.set(r, 0, 0); rod.visible = !held; { const f = clamp01(a / 0.3); dropped.visible = held; dropped.position.set(home0.x + 0.55, 0.06 + 1.1 * (1 - f * f), home0.z - 0.75 * f); dropped.rotation.set(-0.9 * (1 - f), 0.12, 0); }
       P.body.rotation.set(held ? -0.24 + 0.05 * sway : lerp(0.12 + (0.1 * tug - 0.18) * bite, -0.2, heave), 0, 0.12 * sway);
       P.r.g.rotation.set(-1.0 - 0.4 * (1 - clamp01(r)), 0, -0.3); P.l.g.rotation.set(-0.85 - 0.4 * (1 - clamp01(r)), 0, 0.3);
       group.updateMatrixWorld(true);
       const tipW = tip.getWorldPosition(tmp), dip = bite ? 0.12 + 0.06 * Math.sin(t * 30) : 0.02 * Math.sin(t * 5);
       float.visible = !held && u < STRIKE; float.position.copy(water).setY(water.y + 0.04 - dip); if (fight) { float.position.addScaledVector(B.along, 0.35 * Math.sin((u - BITE) * 26)); }
       F.visible = u >= STRIKE; const wag = Math.sin(t * 21);
-      P.root.localToWorld(arms.set(0.02 + 0.05 * sway, 1.12 + 0.03 * wag * Math.exp(-Math.max(0, a) * 0.6), 0.44));
+      P.root.localToWorld(arms.set(0.02 + 0.05 * sway, 1.06 + 0.03 * wag * Math.exp(-Math.max(0, a) * 0.6), 0.56));
       from.setFromEuler(new THREE.Euler(0, Y, 1.3)); to.setFromEuler(new THREE.Euler(0, Math.atan2(5 * out.x - 3.5 * B.along.x, 5 * out.z - 3.5 * B.along.z), 1.45 + (held ? 0.16 * wag * Math.exp(-a * 0.8) : 0))); // (upright in his arms, its side to the camera: as tall as he is)
       F.position.copy(water).lerp(arms, fly); F.position.y += 4 * 0.75 * fly * (1 - fly); F.quaternion.copy(from).slerp(to, ease(fly));
-      if (held) { P.root.updateWorldMatrix(true, false); grab(P, 'r', new THREE.Vector3(0.3, 1.06, 0.5)); grab(P, 'l', new THREE.Vector3(-0.3, 1.06, 0.5)); }
+      if (held) { P.root.updateWorldMatrix(true, false); grab(P, 'r', new THREE.Vector3(0.28, 1.04, 0.6)); grab(P, 'l', new THREE.Vector3(-0.28, 1.04, 0.6)); }
       drops.forEach(({ d, v }, k) => { const q = (u - STRIKE) * dur, y = water.y + v[1] * q - 4.6 * q * q; d.visible = q > 0 && y > water.y; d.position.set(water.x + v[0] * q, y, water.z + v[2] * q); });
       line.visible = !held; setLine(tipW, u < STRIKE ? float.position : F.position);
       const rr = (t * (bite ? 2.2 : 0.8)) % 1;
