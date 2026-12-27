@@ -46,7 +46,6 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt, t
   b.add('sooty', boxGeo(2 * FIRE.hw, FIRE.h, 0.04), 0, FIRE.h / 2, Z0 + 0.02);
   b.add('stoneDark', boxGeo(2 * FIRE.hw + 0.7, 0.06, FIRE.depth + 0.35), 0, 0.03, Z0 + (FIRE.depth + 0.35) / 2);
   b.add('stoneDark', new THREE.SphereGeometry(0.4, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.4, 0.35, 1), 0.55, 0.06, Z0 + 0.4); // the ashes
-  for (const x of [-0.45, 0.15]) b.add('iron', boxGeo(0.06, 0.25, 0.5), x, 0.15, Z0 + 0.45); // the firedogs
   // the dust sheet in front, a table and a stool pushed aside, a window with daylight, a jug on the table
   b.add('gear', boxGeo(2.2, 0.02, 1.1), 0, 0.02, Z0 + FIRE.depth + 0.75);
   b.add('wood', boxGeo(1.3, 0.07, 0.75), X0 + 0.9, 0.76, Z1 - 1.2);
@@ -74,13 +73,14 @@ export function buildSweepRoom({ variant, anchor, away, M, seed, id, heightAt, t
   const ws = buildWorkScene({ job: 'chimneysweep', color: '#3a3f4b', variant, anchor: toWorld(0, 0, Z0 + 0.45), face: yaw + Math.PI / 2, M, seed, id });
   room.attach(ws.group);
   // (2026-12-25, the critic: a man with a stick) the soot comes down on him all at once, out into the room, and leaves his face spotted with it
-  const fall = softCloud(room, 60, '#453d38', 0.85), at = new THREE.Vector3(), face = ws.rig.head, skin = face?.material?.color.clone(), grime = new THREE.Color('#77706a'); if (skin) face.material = face.material.clone();
+  const fall = softCloud(room, 60, '#453d38', 0.5), lumps = Array.from({ length: 46 }, (_, i) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.03 + 0.035 * rand01('lump', i, 0), 0), new THREE.MeshStandardMaterial({ color: i % 3 ? '#1d1917' : '#4a423c', roughness: 1 })); m.castShadow = true; m.visible = false; room.add(m); return m; }) /* (the cloud alone was a smudge on the picture: the critic, 2026-12-27) */, at = new THREE.Vector3(), face = ws.rig.head, skin = face?.material?.color.clone(), grime = new THREE.Color('#77706a'); if (skin) face.material = face.material.clone();
   // a heap of it on his hat and shoulders, a grey face with a smudge on the nose (2026-12-27: spots on the face read as holes)
   const sootMat = new THREE.MeshStandardMaterial({ color: '#2b2623', roughness: 1 }), sootHat = new THREE.MeshStandardMaterial({ color: '#5a514a', roughness: 1 }) /* (blacker, it was lost against the back of the hearth) */, marks = face ? Array.from({ length: 34 }, (_, i) => { const r = (k) => rand01('smut', i, k), a = i * 2.4, up = i < 24, d = 0.2 * Math.sqrt(r(0)); const m = new THREE.Mesh(new THREE.IcosahedronGeometry(up ? 0.03 + 0.03 * r(1) : 0.05 + 0.03 * r(1), 1), sootMat); if (up) m.position.set(d * Math.cos(a), 1.5 - 1.3 * d + 0.05 * r(2), d * Math.sin(a)); else m.position.set((i % 2 ? 1 : -1) * (0.14 + 0.12 * r(2)), 0.86 + 0.03 * r(3), 0.1 * (r(4) - 0.5)); m.userData.touch = true; m.castShadow = true; (up ? ws.rig.hat : ws.rig.body).add(m); return m; }) : [], hatM = []; ws.rig.hat?.traverse((o) => { if (o.isMesh && o.material !== sootMat) hatM.push([o, o.material]); }); // (the hat itself goes black, its shape still there)
   const soot = (t) => {
     const q = t - t0 - 0.7; marks.forEach((m, i) => { m.visible = q > 0.22 + 0.01 * i; }); hatM.forEach(([o, m]) => { o.material = q > 0.25 ? sootHat : m; }); if (skin) face.material.color.copy(skin).lerp(grime, q > 0.25 ? 0.4 : 0).multiplyScalar(0.62); /* (the lamp made the clean face a white lamp) */
     for (let i = 0; i < 60; i++) { const r = (k) => rand01('soot', i, k), g = q - 0.35 * r(0), k = g / 1.15; at.set((r(1) - 0.5) * (0.7 + 1.9 * Math.max(0, k)), Math.max(0.12 + 0.35 * r(2) * Math.min(1, Math.max(0, k) * 2), 2.3 - 4.2 * Math.max(0, g) ** 2), Z0 + 0.5 + 0.35 * (r(3) - 0.5) + 1.5 * r(4) * Math.max(0, k)); fall.put(i, at, 0.14 + 0.3 * Math.max(0, k), g > 0 && k < 1 ? 1 - k * k : 0); }
     fall.end();
+    lumps.forEach((m, i) => { const r = (k) => rand01('lump', i, k), g = q - 0.3 * r(1), T = 0.68, b = Math.max(0, g - T); m.visible = g > 0; const f = Math.min(g, T); m.position.set((r(2) - 0.5) * (0.7 + 0.5 * f) + (r(2) - 0.5) * 0.9 * Math.min(0.35, b), Math.max(0.06, 2.3 - 4.9 * f * f + (b > 0 && b < 0.35 ? 1.2 * b * (1 - b / 0.35) : 0)), Z0 + 0.5 + 0.5 * (r(3) - 0.3) + 0.7 * r(3) * Math.min(0.35, b)); m.rotation.set(5 * f + i, 3 * f, i); });
   };
   const cam = (u) => {
     const k = ease(u);

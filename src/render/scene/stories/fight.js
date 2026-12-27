@@ -45,9 +45,9 @@ export function blow(A, B, a, b, f, k = 0) {
 export const metAt = (f) => (f >= BEAT ? f - BEAT : -1);
 
 /** Sparks that fly off where two weapons meet: burst(slot, place, age in seconds); call end() once a frame. */
-export function sparks(group, slots, per = 16) {
+export function sparks(group, slots, per = 16, big = 0.16) {
   const n = slots * per, m = new THREE.InstancedMesh(new THREE.BoxGeometry(0.018, 0.13, 0.018), new THREE.MeshBasicMaterial({ color: '#ffdf8c' }), n), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), d = V(0, 0, 0), s = V(0, 0, 0), p = V(0, 0, 0);
-  const flash = Array.from({ length: slots }, () => { const f = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0).scale(1, 1.7, 1), new THREE.MeshBasicMaterial({ color: '#fff3c4' })); f.visible = false; group.add(f); return f; });
+  const flash = Array.from({ length: slots }, () => { const f = new THREE.Mesh(new THREE.OctahedronGeometry(big, 0).scale(1, 1.7, 1), new THREE.MeshBasicMaterial({ color: '#fff3c4' })); f.visible = false; group.add(f); return f; });
   m.frustumCulled = false; group.add(m);
   return {
     burst(slot, at, age) {

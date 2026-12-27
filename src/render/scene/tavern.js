@@ -176,7 +176,14 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     ...(bar ? [{ l: new THREE.PointLight('#ffd9a0', 0, 6, 1.4), p: [BAR_X + 1.5, F + 1.75, -2.2], i: 7 }] : []) // the barkeeper's own shot: he and his hands in the light,
   ];
   if (A) lights.push({ l: new THREE.PointLight('#ffdcae', 0, 8, 1.3), p: [0.2, F + 2.5, -3.0], i: 15 }); // tonight's act seen from the front
-  if (bar) lights.push({ l: new THREE.PointLight('#ffc98a', 0, 5, 1.3), p: [BAR_X - 1.7, F + 0.7, -1.2], i: 2.6 }); // the counter's front, half the picture, was black
+  if (bar) { // on the counter before him: a candle on a dish, two empty mugs, coins (its bare dark front was a third of the picture: the critic, 2026-12-27)
+    const put = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(BAR_X + x, F + 1.13 + y, z); o.castShadow = true; group.add(o); return o; }, tallow = new THREE.MeshStandardMaterial({ color: '#f3e6c4', roughness: 0.7 }), flame = new THREE.MeshBasicMaterial({ color: '#ffd27a' });
+    put(cylGeo(0.09, 0.07, 0.025, 18), M.iron, -0.36, 0.012, -1.56); put(cylGeo(0.032, 0.036, 0.17, 14), tallow, -0.36, 0.1, -1.56); put(new THREE.SphereGeometry(0.02, 10, 8).scale(1, 2.2, 1), flame, -0.36, 0.225, -1.56).castShadow = false;
+    for (const [x, z] of [[-0.3, -0.35], [-0.38, -0.56]]) { const m = toolGeo('tankard', M); m.position.set(BAR_X + x, F + 1.13 + 0.1, z); if (m.children[1]) m.children[1].visible = false; group.add(m); }
+    for (let i = 0; i < 5; i++) put(cylGeo(0.03, 0.03, 0.01, 14), M.gold, -0.4 + 0.05 * (i % 3), 0.006 + 0.01 * (i > 2), -1.0 + 0.055 * (i % 2) + 0.02 * i);
+    lights.push({ l: new THREE.PointLight('#ffb866', 0, 4, 1.4), p: [BAR_X - 0.75, F + 1.5, -1.5], i: 1.8 });
+  }
+  if (bar) lights.push({ l: new THREE.PointLight('#ffc98a', 0, 5, 1.3), p: [BAR_X - 1.7, F + 0.7, -1.2], i: 4.2 }); // the counter's front, half the picture, was black
   if (minstrel) lights.push({ l: new THREE.PointLight('#ffd9a0', 0, 8, 1.3), p: [-2.6, F + 2.4, 1.2], i: 13 }); // the bard, the dog and the corner in the light
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; group.add(l); }
 
@@ -241,15 +248,15 @@ export function buildTavernInterior({ item, M, seed, patrons = [], keepers = [],
     group.add(P.root);
     people.push({ P, kind: spot.kind });
     if (bar && spot.kind === 'pour') { // his own shot: he stands at the barrel, the ale runs into the mug, the mug goes over the counter (2026-12-24: he held a mug, nothing was poured)
-      P.root.position.z = -0.95; /* (near the barrel: his arm was a pole) */
+      P.root.position.z = -0.8; /* (near the barrel: his arm was a pole) */
       const mug = toolGeo('tankard', M), ale = new THREE.Mesh(cylGeo(0.026, 0.032, 1, 10).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#ffc23a', roughness: 0.3, emissive: '#a86a10', emissiveIntensity: 0.5 })), foam = mug.children[1];
       P.root.add(mug); ale.position.set(BAR_X + 0.1, F + 1.49, -0.57); group.add(ale);
       people[people.length - 1].kind = 'tap';
       people[people.length - 1].pose = (t) => {
         const c = (t / 3.0) % 1, on = c < 0.5, give = c < 0.5 ? 0 : c < 0.66 ? ease((c - 0.5) / 0.16) : c < 0.9 ? 1 : 1 - ease((c - 0.9) / 0.1);
-        const at = new THREE.Vector3(0.38, 1.2, 0.53).lerp(new THREE.Vector3(-0.2, 1.27, 0.62), give); at.y += 0.12 * Math.sin(Math.PI * give);
+        const at = new THREE.Vector3(0.23, 1.2, 0.53).lerp(new THREE.Vector3(-0.2, 1.27, 0.6), give); at.y += 0.12 * Math.sin(Math.PI * give);
         P.body.rotation.set(0.04 + 0.14 * give, 0.6 * (1 - give), 0); reach(P, 'l', at.clone().add(new THREE.Vector3(-0.085, 0.02, 0))); mug.position.copy(at); /* (his hand on its side all the way) */ mug.rotation.set(0, 0, 0);
-        reach(P, 'r', new THREE.Vector3(0.49, 1.62, 0.6).lerp(new THREE.Vector3(0.42, 1.18, 0.45), give)); // the hand on the tap's side turns it (the other one, across, was a bar before the face)
+        reach(P, 'r', new THREE.Vector3(0.34, 1.62, 0.6).lerp(new THREE.Vector3(0.42, 1.18, 0.45), give)); // the hand on the tap's side turns it (the other one, across, was a bar before the face)
         nod(P, -0.12 * (1 - give) - 0.32 * give); ale.visible = on; ale.scale.y = 0.31 - 0.12 * Math.min(1, c / 0.5); if (foam) foam.visible = !on || c > 0.3;
       };
     }

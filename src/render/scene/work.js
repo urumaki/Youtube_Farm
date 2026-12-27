@@ -666,11 +666,11 @@ Object.assign(JOB_SCENES, {
   'judge:study': ACT('seal', { period: 1.3, hit: 0.44, sound: 'chop', radius: 4.9, arc: [0.35, 0.05, 1.75] }),
   'merchant:stall': ACT('toss', { period: 1.5, radius: 6.0, arc: [0.74, 0.58, 0.55] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 6.2, turn: 1.1 }),
-  'mercenary:escort': ACT('escort', { walk: true, radius: 8.6 }),
+  'mercenary:escort': ACT('escort', { walk: true, radius: 9.2 }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
-  mercenary: ACT('escort', { walk: true, radius: 8.6 }),
+  mercenary: ACT('escort', { walk: true, radius: 9.2 }),
   'bailiff:doorway': ACT('usher', { radius: 6.4, turn: 1.1 }),
-  bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.1, -0.1, 0.8] }),
+  bailiff: ACT('recruits', { period: 2.8, radius: 9, arc: [0.1, -0.1, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
 });

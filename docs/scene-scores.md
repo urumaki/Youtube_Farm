@@ -509,10 +509,16 @@ shepherd:pen and sweeper:street 7.90, chimneysweep:house and hunter:boar 7.80, r
 bailiff:drill 7.00, guard:walls 6.90, philosopher 6.80 (all but the sweep, the boar and the innkeeper corrected again after it). Episodes: greatsword 5.80 (then: he swings from the first frame, his friend's hands on the handle, the whole man before the door), gatetrap 5.90
 (then: the men go in a file along the wall with the bare side to the archers, they turn over instead of snapping round, the bolts come out of the slits at an angle, a pebble falls when we look up, the loaves go through the bars).
 
+The evening of 2026-12-27, one critic for each video: appletheft 7.35, honeyhunt 6.80, siege 6.60, lastvoyage, seastorm and armsschool 6.40; lance 6.20, greatsword 6.10, gatetrap 5.90, crossbow 5.60. All ten corrected after it and
+rendered again (armsschool 6.80 on the new video, and corrected once more: the grip over the hat's brim, splinters without the pale flash, the sword that springs off to the left). The teller's shot of an episode now shows the things it speaks of
+(two lances, one of them snaps; the cat waits beside the great sword). Fifteen work scenes at 21:15: sweeper:street and baker:knead 8.30, guard:walls and physician:herbs 8.00, ratcatcher:alley 7.80, hunter:boar and shepherd:pen 7.70,
+chimneysweep:house and explorer:mule 7.60, taxcollector:counting and brewer:delivery 7.50, philosopher and mercenary:escort 7.20, bailiff:drill and innkeeper:inside 7.10; then corrected: the bailiff turns to the recruit behind him, the coins
+stay on the counter, a barrel less on the cart for each that runs away, the sheep eat the straw off the first one's head, the bandit leans back from every poke, lumps of soot, a candle on the bar.
+
 What was found on the way: the warriors wore another trade's clothes; the beret's feather floated beside the hat; the picture's centre always keeps the villager in it, so an act that stands beside them needs a larger `radius`, not another `focus`;
 an act keeps its own time (it begins with the shot); a weather line was read over a story.
 
-Still to do (the owner had the PC shut down on 2026-12-27):
+Still to do (the list of the morning of 2026-12-27; most of it done since, see the two votes above):
 - A new score for the scenes above; then the rest under 8.00, the worst first: miner:adit (hands leave the cart, the pile does not grow), bard:inn (dark, still), toolsmith:bellows (the lever goes through the face), taxcollector:counting
   and rounds (nothing happens: hand the purse over), physician:herbs (the hands never reach a plant) and booth, ratcatcher:alley (nearer), shepherd:pen (close the pen), judge:hearing (the scroll covers the face), cavalier, knight and
   guard on the walls, physicist:ramp (a bigger ball), philosopher (the listeners' arms), farmer:fields, bailiff:drill, mercenary:escort, beekeeper:swarm, fletcher:fletch, baker:knead, bishop:preach, fisherman:rod, executioner:grind,
