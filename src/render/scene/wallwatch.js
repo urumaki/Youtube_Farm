@@ -273,7 +273,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         const so = oldS(u);
         old.root.position.copy(at(so, lerp(lane, -0.5, ease(clamp01((u - 0.66) / 0.1))))); // leaves on the outer side
         const toNew = ease(clamp01((u - 0.28) / 0.08)), away = ease(clamp01((u - 0.58) / 0.12)); // (an about-turn, not a spin: owner 2026-12-23)
-        old.root.rotation.y = u < 0.58 ? turnTo(faceOut, faceBack, toNew) : faceBack + Math.PI * away; // an about-turn
+        const half = turnTo(faceOut, faceBack, 0.4 * toNew); old.root.rotation.y = u < 0.58 ? half : turnTo(half, faceAlong, away); // (half a turn to the new one, then along the wall: with a whole one the spear went behind his back)
         stride(old, so * 3.2, u > 0.68 ? 0.45 : 0, { arms: false });
         if (u < 0.3) lookOut(old, 1, t + 2);
         else if (salute > 0) salute1(old, salute);
@@ -288,7 +288,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
 
 /** The salute: the spear raised in front, or the right hand to the brow (an archer). */
 function salute1(P, q) {
-  P.body.rotation.x = 0.3 * q; // (a bow to each other: with the spears alone the greeting was not seen, the critic, 2026-12-28)
+  P.body.rotation.x = 0.16 * q; // (a bow to each other: with the spears alone the greeting was not seen, the critic, 2026-12-28)
   if (P.archer) { P.free.g.rotation.set(lerp(0, -2.5, q), 0, lerp(0, 0.6, q) * P.sd); P.main.g.rotation.set(-HOLD, 0, OUT * P.sd); }
-  else { P.main.g.rotation.set(-HOLD + 0.3 * q, 0, 0); P.free.g.rotation.set(-0.5 * q, 0, 0); }
+  else { P.main.g.rotation.set(-HOLD + 0.16 * q, 0, 0); P.free.g.rotation.set(-2.3 * q, 0, -0.3 * P.sd * q); /* (a hand up: hello) */ }
 }

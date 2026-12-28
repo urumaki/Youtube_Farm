@@ -9,7 +9,7 @@ import { goat, hound } from './beasts.js';
 import { JOBS } from '../../sim/tiers.js';
 import { V, lerp, clamp01, ease, ramp, bump, mat, table, eyesUp } from './acts.js';
 
-const JESTER = JOBS.jester.color;
+const JESTER = JOBS.jester.color, UP = new THREE.Vector3(0, 1, 0);
 const ball = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
 /** A point of the props' frame in the frame of a person `m` who stands at (x, z) turned by yaw. */
 const toMan = (m, v) => v.clone().sub(m.root.position).applyAxisAngle(V(0, 1, 0), -m.root.rotation.y);
@@ -263,6 +263,57 @@ export const ACTS2 = {
       K.R('l', V(-0.36, 0.98, 0.24).lerp(V(-0.2 + 0.24 * Math.sin(t * 13), 1.52, 0.42), wave)); // (he fans the steam from his face)
       puffs.forEach((m, i) => { const a = c - IN - 0.032 * i, k = a / 1.25; m.visible = k > 0 && k < 1; if (!m.visible) return; m.position.set(0.05 + 0.8 * (K.rnd('fx', i) - 0.5) * (0.4 + k), TOP + 0.1 + 1.45 * k * (0.7 + 0.5 * K.rnd('fy', i)), Z - 0.05 - 0.45 * k * K.rnd('fz', i)); m.scale.setScalar((0.7 + 2.0 * k) * (1 - 0.75 * k ** 4)); }); fog.opacity = 0.3 * (1 - 0.7 * ramp(c, 2.1, 3.1));
       water.position.y = TOP - 0.07 + 0.012 * Math.sin(t * 24) * bump(c, IN, OUT, 0.1); drops(c - IN, c > IN);
+    } };
+  },
+  // the diplomat signs a treaty as big as the table, shakes hands on it, and the envoy counts his fingers after (the critic, 2026-12-28: nothing was read in the old one)
+  treaty(K) {
+    const { M, P } = K, y0 = 0.86, Z = 0.86; table(K, 1.2, 0.6, y0, Z);
+    const sheet = K.worked(K.grp(-0.12, y0 + 0.02, Z)); K.put(boxGeo(0.72, 0.014, 0.46), mat('#f4ead0'), 0, 0, 0, sheet); const ink = mat('#3a2c22'); for (let i = 0; i < 5; i++) K.put(boxGeo(0.44, 0.006, 0.016), ink, 0.06, 0.01, 0.17 - i * 0.055, sheet); for (const q of [-1, 1]) K.put(cylGeo(0.028, 0.028, 0.5, 10).rotateX(Math.PI / 2), mat('#d9c79a'), q * 0.37, 0.02, 0, sheet);
+    const sign = Array.from({ length: 9 }, (_, i) => K.put(boxGeo(0.05, 0.008, 0.02), mat('#1f3f8a'), -0.14 + 0.042 * i, 0.012, -0.15 + 0.022 * (i % 2 ? 1 : -1), sheet)); sign.forEach((m, i) => { m.rotation.y = i % 2 ? 0.7 : -0.7; });
+    K.put(cylGeo(0.05, 0.06, 0.09, 12), M.woodDark, 0.44, y0 + 0.045, Z - 0.1); for (const q of [-0.1, 0.12]) K.put(cylGeo(0.045, 0.045, 0.02, 14), mat('#b3262c'), -0.32, y0 + 0.035, Z + q);
+    const quill = new THREE.Group(); K.put(cylGeo(0.012, 0.006, 0.5, 6).translate(0, 0.17, 0), mat('#efe6cf'), 0, 0, 0, quill); K.put(ball(0.07).scale(0.25, 2.6, 1), mat('#ffffff'), 0, 0.32, 0.02, quill); K.worked(quill);
+    const E = K.man('#3d7a4e', 0, 1.74, Math.PI); E.hat.traverse((m) => { if (m.isMesh) m.visible = false; }); { const h = K.grp(0, 1.13, 0, E.body); K.put(cylGeo(0.32, 0.32, 0.025, 22), mat('#2b3f8a'), 0, 0, 0, h); K.put(cylGeo(0.16, 0.19, 0.17, 18), mat('#2b3f8a'), 0, 0.09, 0, h); K.put(cylGeo(0.194, 0.194, 0.04, 18), M.gold, 0, 0.03, 0, h); } K.worked(E.root);
+    return { at: V(0, y0, Z), focus: V(0, 1.1, 0.88), update({ t, u }) {
+      const w = clamp01((u - 0.04) / 0.32), done = ramp(u, 0.36, 0.44), sh = bump(u, 0.46, 0.78, 0.07), cnt = ramp(u, 0.8, 0.86) * (1 - ramp(u, 0.96, 1)), n = Math.floor(w * 9.99);
+      sign.forEach((m, i) => { m.visible = i < n; });
+      K.body(0.24 * (1 - done) + 0.22 * sh, 0.1 * sh); eyesUp(P, 0.24 * (1 - done) - 0.05 * sh);
+      const pen = V(-0.26 + 0.38 * w, y0 + 0.12 + 0.02 * Math.sin(t * 30) * (1 - done), Z - 0.18 + 0.03 * Math.sin(t * 24) * (1 - done)), clasp = V(0.0, 1.2 + 0.08 * Math.sin(t * 13) * sh, Z + 0.01);
+      K.R('r', pen.lerp(V(0.4, y0 + 0.16, Z - 0.16), done).lerp(clasp, sh)); if (u < 0.45) K.hold(quill, 'r', V(0.2, 0.9, -0.5), V(-1, 0, 0)); else { if (quill.parent !== K.props) K.props.add(quill); quill.position.set(0.44, y0 + 0.06, Z - 0.1); quill.rotation.set(-0.35, 0, -0.15); }
+      K.R('l', V(-0.4, y0 + 0.06, Z - 0.2).lerp(V(-0.4, 1.0, 0.2), done));
+      E.body.rotation.x = 0.22 * sh; nod(E, 0.22 * (1 - done) + 0.35 * cnt); const own = V(-0.1 + 0.03 * Math.sin(t * 16), 1.42, 0.44);
+      reach(E, 'r', V(0.36, 1.0, 0.14).lerp(toMan(E, clasp), sh).lerp(own, cnt)); reach(E, 'l', V(-0.36, 1.0, 0.14).lerp(V(-0.02 - 0.05 * Math.sin(t * 16), 1.3, 0.4), cnt)); // (are they all there?)
+    } };
+  },
+  // the adviser and his papers: no, no... yes: two plans fly over his shoulder, the third gets the seal
+  advise(K) {
+    const { M, P } = K, y0 = 0.86, Z = 0.86; table(K, 1.2, 0.62, y0, Z); const paper = mat('#f4ead0', { side: THREE.DoubleSide }), ink = mat('#3a2c22');
+    for (let i = 0; i < 6; i++) K.put(boxGeo(0.34, 0.012, 0.42), paper, 0.4 + 0.02 * (i % 2), y0 + 0.01 + 0.014 * i, Z + 0.02).rotation.y = 0.12 * ((i % 3) - 1); K.put(cylGeo(0.04, 0.04, 0.2, 12), mat('#f3ead2'), -0.46, y0 + 0.1, Z + 0.2); K.put(ball(0.035).scale(0.8, 1.9, 0.8), mat('#ffb84d', { emissive: '#ff9a2a', emissiveIntensity: 2 }), -0.46, y0 + 0.25, Z + 0.2);
+    const sheets = [0, 1, 2].map((j) => { const g = K.worked(K.grp()); g.rotation.order = 'YXZ'; K.put(boxGeo(0.4, 0.5, 0.012), paper, 0, 0, 0, g); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) K.put(boxGeo(0.28 - 0.05 * ((i + j) % 3), 0.018, 0.006), ink, 0, 0.17 - 0.055 * i, s * 0.008, g); return g; });
+    const wax = K.put(cylGeo(0.055, 0.055, 0.02, 14).rotateX(Math.PI / 2), mat('#c0262c'), 0.09, -0.17, -0.014, sheets[2]), S = new THREE.Group(); K.put(cylGeo(0.055, 0.055, 0.06, 14), M.gold, 0, 0, 0, S); K.put(cylGeo(0.026, 0.034, 0.16, 10).translate(0, 0.1, 0), M.woodDark, 0, 0, 0, S); K.put(ball(0.045), M.woodDark, 0, 0.2, 0, S); K.worked(S);
+    const T = [[0.0, 0.05, 0.24], [0.27, 0.32, 0.47], [0.5, 0.56, 0.68]], PILE = V(0.38, y0 + 0.12, Z), READ = V(0.02, 1.36, 0.6), flat = V(-0.14, y0 + 0.03, Z - 0.04), yaw = 0.75;
+    return { at: V(0, y0, Z), focus: V(0, 1.05, 0.28), update({ t, u }) {
+      const j = u < 0.27 ? 0 : u < 0.5 ? 1 : 2, [a, b, c] = T[j], up = ramp(u, a, b + 0.03), th = j < 2 ? ramp(u, c - 0.05, c) : 0, back = j < 2 ? ramp(u, c + 0.005, c + 0.03) : 0, no = j < 2 ? bump(u, b + 0.02, c - 0.03, 0.03) : 0, lay = j === 2 ? ramp(u, 0.67, 0.74) : 0, h = u < 0.76 ? 0 : u < 0.84 ? ramp(u, 0.76, 0.84) : u < 0.87 ? 1 - ((u - 0.84) / 0.03) ** 2 : 0, seal = u >= 0.87;
+      const pos = PILE.clone().lerp(READ, up).lerp(V(-0.46, 1.72, 0.16), th).lerp(flat, lay);
+      sheets.forEach((g, i) => { const c0 = T[i][2], f = i < 2 ? clamp01((u - c0) / 0.2) : 0; g.visible = i === j ? u > a + 0.01 : i < j; if (!g.visible) return; if (i === j && f <= 0) { g.position.copy(pos); g.rotation.set(lerp(lerp(-1.5, -0.12, up), -Math.PI / 2, lay), yaw * up * (1 - lay), 0.06 * Math.sin(t * 20) * no); } else { const e = V(-0.35 - 0.3 * i, 0.03, -0.85 - 0.25 * i); g.position.copy(V(-0.46, 1.72, 0.16)).lerp(e, f); g.position.y += 0.9 * f * (1 - f); g.position.x += 0.18 * Math.sin(f * 9) * (1 - f); g.rotation.set(-Math.PI / 2 * f + 0.8 * Math.sin(f * 8) * (1 - f), yaw, 0); } }); // (they flutter down behind him)
+      wax.visible = seal; K.body(0.1 * (1 - up) + 0.2 * lay - 0.12 * th * (1 - back) + 0.08 * (seal ? 1 - ramp(u, 0.87, 0.95) : 0), 0.12 * up * (1 - lay)); eyesUp(P, lerp(0.12, 0.3, lay), 0.42 * Math.sin(t * 15) * no); if (j === 2) nod(P, 0.14 + 0.2 * lay + 0.16 * Math.abs(Math.sin(t * 9)) * bump(u, 0.58, 0.7, 0.03));
+      const side = V(0.19 * Math.cos(yaw), -0.12, -0.19 * Math.sin(yaw)), grab = pos.clone().add(side.clone().multiplyScalar(up * (1 - lay))), other = pos.clone().add(V(-side.x, side.y, -side.z)), rest = V(-0.36, y0 + 0.06, Z - 0.22), stamp = V(-0.05, y0 + 0.08 + 0.55 * h, Z + 0.13);
+      K.R('l', rest.clone().lerp(other, up * (1 - back) * (1 - lay)).lerp(V(-0.34, y0 + 0.06, Z - 0.1), lay)); K.R('r', (back > 0 ? grab.lerp(PILE, back) : grab).lerp(stamp.add(V(0, 0.1, 0)), j === 2 ? ramp(u, 0.7, 0.76) : 0));
+      if (j === 2 && u > 0.73 && u < 0.97) { K.hold(S, 'r', UP, V(0, 0, 1)); S.position.set(0, 0, 0); S.children.forEach((m, i) => { m.position.y = [-0.1, -0.1, 0.1][i]; }); } else { if (S.parent !== K.props) K.props.add(S); S.children.forEach((m, i) => { m.position.y = [0, 0, 0.2][i]; }); S.position.set(0.12, y0 + 0.03, Z + 0.22); S.rotation.set(0, 0, 0); }
+    } };
+  },
+  // firewood: from the pile behind him onto the cart, log after log, and the cart fills up
+  loadlogs(K) {
+    const { M, P } = K, R0 = 0.115, bark = mat('#7a4f2c'), cut = mat('#e0bd84'), log = () => { const g = K.worked(K.grp()); K.put(cylGeo(R0, R0, 0.72, 12).rotateZ(Math.PI / 2), bark, 0, 0, 0, g); for (const s of [-1, 1]) { K.put(cylGeo(R0 * 0.86, R0 * 0.86, 0.012, 12).rotateZ(Math.PI / 2), cut, s * 0.362, 0, 0, g); K.put(new THREE.TorusGeometry(R0 * 0.45, 0.007, 5, 14).rotateY(Math.PI / 2), bark, s * 0.369, 0, 0, g); } return g; };
+    const BED = 0.62, Z1 = 0.92, slot = (i) => (i < 5 ? V(0, BED + R0 + 0.02, Z1 + 0.13 + 0.235 * i) : i < 9 ? V(0, BED + R0 * 2.75 + 0.02, Z1 + 0.25 + 0.235 * (i - 5)) : V(0, BED + R0 * 4.5 + 0.02, Z1 + 0.37 + 0.235 * (i - 9)));
+    K.put(boxGeo(0.86, 0.06, 1.24), M.wood, 0, BED - 0.03, Z1 + 0.6); for (const z of [Z1 - 0.02, Z1 + 1.22]) K.put(boxGeo(0.86, 0.3, 0.05), M.wood, 0, BED + 0.12, z); for (const x of [-0.5, 0.5]) { K.put(new THREE.TorusGeometry(0.27, 0.04, 8, 26).rotateY(Math.PI / 2), M.woodDark, x, 0.31, Z1 + 0.6); for (let i = 0; i < 4; i++) K.put(boxGeo(0.035, 0.52, 0.045).rotateX((i * Math.PI) / 4), M.wood, x, 0.31, Z1 + 0.6); } for (const x of [-0.34, 0.34]) K.put(boxGeo(0.05, 0.05, 0.95), M.woodDark, x, 0.3, Z1 + 1.62).rotation.x = 0.62;
+    const PZ = -0.72, heap = [[0, 0], [1, 0], [2, 0], [3, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, 2]].map(([a, r]) => { const g = log(); g.position.set(0, R0 + r * R0 * 1.75, PZ - 0.42 + 0.235 * a); return g; }), load = Array.from({ length: 12 }, log), carried = log();
+    return { at: V(0, 0.8, 1.2), focus: V(0, 0.95, 0.5), update({ k, u }) {
+      const n = 3 + (((k % 6) + 6) % 6), near = ramp(u, 0.1, 0.2), turn = ramp(u, 0.26, 0.48) * (1 - ramp(u, 0.8, 1)), toss = ramp(u, 0.5, 0.6), fly = clamp01((u - 0.58) / 0.12), yaw = Math.PI * (1 - turn), low = (1 - near) * (1 - ramp(u, 0.26, 0.34)) + 0 * near, dn = u < 0.1 ? ramp(u, 0, 0.1) : 1 - near;
+      load.forEach((g, i) => { g.visible = i < n || (i === n && fly >= 1); g.position.copy(slot(i)); }); heap.forEach((g, i) => { g.visible = i < 9 - (n - 3) - (u > 0.1 ? 1 : 0); });
+      P.root.rotation.y += -yaw; stride(P, u * 26, 0.22 * (bump(u, 0.26, 0.5, 0.05) + bump(u, 0.8, 1, 0.05)), { arms: false }); const q = 1 - near * (u > 0.1 ? 1 : 0), stoop = u > 0.7 ? ramp(u, 0.9, 1) * 0.4 : Math.max(dn, 0.4 * (1 - near)); K.body(0.72 * stoop * q + 0.24 * toss * (1 - ramp(u, 0.7, 0.8)) + 0.04, 0); eyesUp(P, 0.16); void low;
+      const f = V(0, 0, 1).applyAxisAngle(UP, -yaw), sx = V(1, 0, 0).applyAxisAngle(UP, -yaw), y = lerp(lerp(0.66, 1.02, near), 1.22, toss), r = lerp(0.52, 0.6, toss), c = f.clone().multiplyScalar(r).setY(y), gone = ramp(u, 0.62, 0.72);
+      for (const [h, s] of [['r', 1], ['l', -1]]) K.R(h, c.clone().addScaledVector(sx, s * 0.3).add(V(0, -0.05, 0)).lerp(V(0, 0, 0).addScaledVector(sx, s * 0.4).addScaledVector(f, 0.12).setY(0.95), gone));
+      carried.visible = u > 0.1 && fly < 1; const e = slot(n); carried.position.copy(c).lerp(e, fly); carried.position.y += 1.0 * fly * (1 - fly); carried.rotation.set(-6 * fly * (fly < 1 ? 1 : 0), -yaw * (1 - fly), 0);
     } };
   },
 };
