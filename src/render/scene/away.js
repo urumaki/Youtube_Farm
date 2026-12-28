@@ -233,7 +233,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   // on the jetty behind him, watching, and cheers at the catch
   const G = guest ? rig(M, JOBS[guest.job]?.color || '#7a6a55') : null;
   if (G) { G.root.position.set(mode === 'rod' ? -0.6 : 0.55, 0, reach - (mode === 'rod' ? 0.75 : 1.1)); G.root.rotation.y = mode === 'rod' ? 0.3 : -0.3; pier.add(G.root); }
-  const water = base.clone().addScaledVector(out, reach + (mode === 'net' ? 2.6 : 3.2)).addScaledVector(B.along, mode === 'net' ? 0.6 : 0.9);
+  const water = base.clone().addScaledVector(out, reach + (mode === 'net' ? 1.5 : 3.2)).addScaledVector(B.along, mode === 'net' ? 0.6 : 0.9);
   water.y = WATER_LEVEL + 0.03;
   pier.updateMatrixWorld(true);
   const wl = pier.worldToLocal(water.clone());
@@ -368,7 +368,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
   // the camera low over the water, turned back toward the fisherman with the bank behind him (the bank
   // itself has houses and roofs that would stand in front of a camera on land)
   const side = mode === 'net' ? -1 : 1; // the float lies a little downstream, the camera is on the other side
-  const camBase = stand.clone().addScaledVector(out, G ? 6.6 : 5.0).addScaledVector(B.along, -3.5 * side); // (2026-12-25, the critic: a small figure on a pier; nearer and a little higher)
+  const camBase = stand.clone().addScaledVector(out, G ? 6.6 : mode === 'net' ? 5.6 : 5.0).addScaledVector(B.along, -3.5 * side); // (2026-12-25, the critic: a small figure on a pier; nearer and a little higher)
   camBase.y = WATER_LEVEL + 2.3;
   // the bank pieces (levels.js, frame 'river': x across the view, z < 0 back from the water): on the bank behind him as
   // the camera sees him, from where the line from the camera through him reaches dry ground, each facing the camera
@@ -390,7 +390,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     focus,
     cam(u) {
       const pos = camBase.clone().addScaledVector(B.along, 1.2 * side * ease(u)).addScaledVector(out, -0.8 * u);
-      return { pos, look: mode === 'net' ? focus.clone().setY(focus.y - 0.45) : focus }; // (the net under the water was below the picture)
+      return { pos, look: mode === 'net' ? focus.clone().setY(focus.y - 1.1) : focus }; // (the net under the water was below the picture)
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.1 && t <= t1 + 0.1;

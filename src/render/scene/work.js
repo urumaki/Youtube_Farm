@@ -600,7 +600,7 @@ Object.assign(JOB_SCENES, {
   'peasant:sow': ACT('sow', { period: 1.7, radius: 5.9 }),
   'farmer:sow': ACT('sow', { period: 1.7, radius: 6.0, actOpts: { field: true } }),
   'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 5.8, arc: [0.12, -0.2, 1.9] }),
-  'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 5.8 }),
+  'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 5.8, arc: [0.35, 0.15] }),
   'innkeeper:barrel': ACT('pull', { period: 3.3, radius: 6.0, arc: [0.3, -0.05] }),
   'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 7.6, arc: [0.85, 0.72] }),
@@ -1170,7 +1170,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       const quill = new THREE.Group(), feather = new THREE.Shape([[0, 0], [0.05, 0.08], [0.06, 0.24], [0, 0.36], [-0.03, 0.22], [-0.02, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)));
       for (const [g, m] of [[cylGeo(0.008, 0.004, 0.24, 6).translate(0, 0.12, 0), M.woodDark], [new THREE.ExtrudeGeometry(feather, { depth: 0.008, bevelEnabled: false }).rotateY(-0.9).translate(0, 0.18, 0), M.clothIvory]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; quill.add(o); }
       holder.add(quill); quill.rotation.order = 'YXZ'; holder.userData.quill = quill; for (let i = 0; i < 4; i++) add(boxGeo(0.24, 0.004, 0.012).rotateX(-0.25).translate(0.13, 0.975 + 0.02 * i, 0.5 + 0.07 * i), M.woodDark);
-      anim.push((t, c) => { quill.position.set(-0.04 + 0.34 * c, 0.985 + 0.006 * Math.sin(t * 24), 0.56 + 0.012 * Math.sin(t * 17)); quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
+      anim.push((t, c) => { const lerp = THREE.MathUtils.lerp, d = ((t + 0.3) % 2) / 2, dip = d > 0.62 ? Math.sin(Math.PI * (d - 0.62) / 0.38) : 0; quill.position.set(lerp(-0.06 + 0.5 * d, 0.42, dip), lerp(0.985 + 0.006 * Math.sin(t * 24), 1.0, dip) + 0.1 * Math.sin(Math.PI * dip), lerp(0.56 + 0.012 * Math.sin(t * 17), 0.45, dip)); /* a line written, then the pen to the inkpot */ quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
       add(cylGeo(0.05, 0.06, 0.08, 8).translate(0.42, 0.88, 0.45), M.iron); // the inkpot
       for (let i = 0; i < 3; i++) add(boxGeo(0.34 - i * 0.03, 0.08, 0.25).rotateY(i * 0.25).translate(0.45, 0.88 + i * 0.08, 0.8), [M.clothRed, M.clothBlue, M.woodDark][i]);
       add(cylGeo(0.035, 0.035, 0.18, 8).translate(-0.5, 0.93, 0.85), M.clothIvory); // the candle
@@ -1804,7 +1804,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       const rock = (rockMat ??= new THREE.MeshStandardMaterial({ color: '#77736b', roughness: 0.95, flatShading: true }));
       const mouth = (mineDark ??= new THREE.MeshStandardMaterial({ color: '#141210', roughness: 1 }));
       // the face the pick strikes is at z 1.05 (each rock's front: z - 0.8 r)
-      for (const [x, y, z, r] of [[0, 0.6, 1.55, 0.75], [-0.8, 0.5, 1.8, 0.65], [0.55, 1.45, 1.85, 0.6], [-0.4, 1.5, 1.9, 0.62], [2.3, 0.7, 1.9, 0.75], [1.5, 2.05, 2.0, 0.6]]) {
+      for (const [x, y, z, r] of [[0, 0.6, 1.49, 0.75], [-0.8, 0.5, 1.8, 0.65], [0.55, 1.45, 1.85, 0.6], [-0.4, 1.5, 1.9, 0.62], [2.3, 0.7, 1.9, 0.75], [1.5, 2.05, 2.0, 0.6]]) {
         add(new THREE.DodecahedronGeometry(r, 0).scale(1.1, 1, 0.8).rotateY(x).translate(x, y, z), rock);
       }
       add(boxGeo(0.8, 1.5, 0.1).translate(1.35, 0.75, 1.55), mouth);
