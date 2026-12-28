@@ -429,7 +429,7 @@ export const JOB_SCENES = {
   tailor: { period: 0.9, raise: -1.55, down: -1.08, bend: 0.15, sound: 'none', tool: null, props: 'sewing', smooth: true, left: -1.05 },
   physician: { period: 1.3, raise: -1.15, down: -1.15, bend: 0.2, fx: 'dust', sound: 'none', tool: null, props: 'remedies', stir: true, left: -0.95 },
   // the University's scholars (owner 2026-10-22): writing in a book at a sloped desk
-  scholar: { period: 1.2, raise: -1.3, down: -1.08, bend: 0.18, sound: 'none', tool: null, props: 'desk', smooth: true, left: -1.05 },
+  scholar: { period: 1.8, raise: -1.3, down: -1.08, bend: 0.18, sound: 'none', tool: null, props: 'desk', smooth: true, left: -1.05, radius: 4.8 },
   taxcollector: { period: 0.75, raise: -1.3, down: -1.05, bend: 0.12, sound: 'none', tool: null, props: 'ledger', smooth: true, left: -1.1 },
   // goals added 2026-10-22: the potter at the wheel (the pot grows), the cobbler and the cooper hammering,
   // the beekeeper puffing smoke over the hives, the bell founder striking a new bell, the clockmaker at a
@@ -1166,9 +1166,11 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       add(boxGeo(0.8, 0.06, 0.5).rotateX(-0.25).translate(-0.05, 0.92, 0.6), M.woodDark); // the sloped top
       add(boxGeo(0.66, 0.03, 0.42).rotateX(-0.25).translate(-0.05, 0.96, 0.6), M.clothIvory); // the open book
       add(boxGeo(0.02, 0.04, 0.42).rotateX(-0.25).translate(-0.05, 0.97, 0.6), M.woodDark);
-      const quill = add(new THREE.ConeGeometry(0.025, 0.3, 5).rotateX(-0.9).translate(0, 0.1, 0.05), M.clothIvory);
-      quill.position.set(-0.2, 0.98, 0.55);
-      anim.push((t, c) => { quill.position.x = -0.25 + 0.22 * c; quill.rotation.z = Math.sin(c * Math.PI * 8) * 0.12; });
+      // a goose feather one can see, its nib on the page, held in his right hand (the hand waved over the book beside a splinter, 2026-12-28)
+      const quill = new THREE.Group(), feather = new THREE.Shape([[0, 0], [0.05, 0.08], [0.06, 0.24], [0, 0.36], [-0.03, 0.22], [-0.02, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)));
+      for (const [g, m] of [[cylGeo(0.008, 0.004, 0.24, 6).translate(0, 0.12, 0), M.woodDark], [new THREE.ExtrudeGeometry(feather, { depth: 0.008, bevelEnabled: false }).rotateY(-0.9).translate(0, 0.18, 0), M.clothIvory]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; quill.add(o); }
+      holder.add(quill); quill.rotation.order = 'YXZ'; holder.userData.quill = quill; for (let i = 0; i < 4; i++) add(boxGeo(0.24, 0.004, 0.012).rotateX(-0.25).translate(0.13, 0.975 + 0.02 * i, 0.5 + 0.07 * i), M.woodDark);
+      anim.push((t, c) => { quill.position.set(0.02 + 0.22 * c, 0.985 + 0.006 * Math.sin(t * 24), 0.56 + 0.012 * Math.sin(t * 17)); quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
       add(cylGeo(0.05, 0.06, 0.08, 8).translate(0.42, 0.88, 0.45), M.iron); // the inkpot
       for (let i = 0; i < 3; i++) add(boxGeo(0.34 - i * 0.03, 0.08, 0.25).rotateY(i * 0.25).translate(0.45, 0.88 + i * 0.08, 0.8), [M.clothRed, M.clothBlue, M.woodDark][i]);
       add(cylGeo(0.035, 0.035, 0.18, 8).translate(-0.5, 0.93, 0.85), M.clothIvory); // the candle
@@ -2822,6 +2824,10 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         pts.material.opacity = fx.op ?? (fx.add ? 1 : 0.85);
       }
       life(t, a, c, cycleU);
+      if (propsG.userData.quill) { // the pen in his right hand, the left flat on the page
+        const at = (x, y, z, o = propsG) => P.root.worldToLocal(o.localToWorld(new THREE.Vector3(x, y, z))); propsG.updateMatrixWorld(true);
+        reach(P, 'r', at(0, 0.15, 0, propsG.userData.quill)); reach(P, 'l', at(-0.3, 0.97, 0.5));
+      }
       if (cfg.props === 'anvil') { // the tongs from his free hand to the hot iron (it reached out to nothing)
         const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
         const G = (propsG.userData.tongs ??= (() => { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(cylGeo(0.013, 0.015, 1.16, 6).rotateZ(s * 0.03).translate(s * 0.014, 0.44, 0), M.iron); m.castShadow = true; g.add(m); } propsG.add(g); return g; })());
