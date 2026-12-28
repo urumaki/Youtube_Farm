@@ -109,7 +109,7 @@ export const WORK = {
   'guard:dummy': ['Whack! The straw dummy loses again.', 'Sword drill on the straw dummy.'],
   'guard:night': ['A lantern, a spear, a long night.', 'The night watch begins.'],
   'guard:wallnight': ['A guard keeps watch by the fire.', 'Up on the wall, a guard keeps watch.'],
-  'guard:change': ['Changing of the guard!', 'One guard off, one guard on.'],
+  'guard:change': ['Changing of the guard!', 'One guard comes, one guard goes.'],
   'guard:wall2': ['A crow visits the guard.', 'The Second Wall has its watchman.'],
   'guard:wall2night': ['Firelight on the Second Wall.', 'Night watch on the new wall.'],
   'guard:wall2change': ['Changing of the guard on the new wall.', 'Fresh guards for the Second Wall.'],

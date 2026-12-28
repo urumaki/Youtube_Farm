@@ -180,6 +180,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   // (kept clear of the towers at both ends of the walk: `free`)
   const post = Math.max(free[0] + BEHIND + 0.5, Math.min(mid + 0.8, free[1] - AHEAD - 0.5));
   const fire = mode === 'night' ? brazier(M) : null;
+  if (mode !== 'night' && where === 'castle') { const fill = new THREE.PointLight('#fff0d6', 16, 9, 1.4); fill.position.copy(at(post, lane + 1.6)).y += 3; group.add(fill); } // (the walk stands in the castle's shade: two dark coats on dark stones)
   if (fire) {
     fire.group.position.copy(at(post + 0.1, lane - 1.0));
     group.add(fire.group);
