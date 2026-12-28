@@ -125,7 +125,7 @@ export const WORK = {
   'innkeeper:tavern': ["One mug poured, one mug gone.", "The innkeeper pours, the guest drinks."],
   'innkeeper:barrel': ["Straight from the barrel, straight down.", "The innkeeper pours, the guest drinks."],
   'innkeeper:delivery': ['The barrels have their own plans!', 'Jump! Runaway barrels!'],
-  priest: ['The priest blesses the faithful.', 'A quiet word from the priest.'],
+  priest: ['The priest blesses the faithful.', 'A blessing for everyone.'],
   'priest:bless': ['The priest sprinkles holy water.', 'A blessing for the neighbours.'],
   'priest:preach': ['One listener is fast asleep. Was.', 'The priest wakes up a sleeper.'],
   'priest:shrine': ['Candles at the little shrine.', 'The priest tends the shrine.'],

@@ -202,7 +202,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   const lights = [
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.4, 1.6], i: 11 }, // daylight from the windows
     { l: new THREE.PointLight('#dfe6ee', 0, 12, 1.3), p: [X1 - 1.0, 2.4, 4.2], i: 8 },
-    { l: new THREE.PointLight('#ffd7a0', 0, 7, 1.6), p: [-1.6, 1.8, 0.1], i: 4 },
+    { l: new THREE.PointLight('#ffd7a0', 0, 7, 1.6), p: [-1.6, 1.8, 0.1], i: 4 }, { l: new THREE.PointLight('#ffe9cc', 0, 7, 1.4), p: [0.7, 2.6, 1.6], i: 4 },
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
@@ -214,10 +214,10 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
     P.root.rotation.y = Math.PI + (x ? -Math.sign(x) * 0.12 : 0);
     P.l.hand.add(quill(M)); // the rig's `l` arm is the right hand (it faces +z)
     room.add(P.root);
-    if (master && r) P.root.visible = false; // (the camera stands over the back row: an arm and a quill of it came into the picture)
+    if (master && (r || k === 2)) P.root.visible = false; // (the camera stands over the back row: an arm and a quill of it came into the picture)
     students.push({ P, i: r * 3 + k });
   }));
-  const hand = master ? 2 * (id % 2) : 1 + (id % 5); // which student asks a question
+  const hand = master ? 0 : 1 + (id % 5); // which student asks a question
 
   // the master, standing at the front facing the class, pointing at the slate and gesturing
   // (owner 2026-12-14: `master` false: no master of its own, the founder's lesson brings its teacher, stories/lesson.js)

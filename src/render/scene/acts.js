@@ -682,11 +682,12 @@ export const ACTS = {
     const hand = K.grp(-0.135, 1.72, Z - 0.1); K.put(boxGeo(0.02, 0.19, 0.03).translate(0, 0.08, 0), M.clothRed, 0, 0, 0, hand);
     const bar = K.grp(0.1, 2.06, Z); K.put(boxGeo(0.04, 0.04, 1.0), iron, 0, 0, 0, bar); for (const s of [-1, 1]) K.put(cylGeo(0.05, 0.05, 0.12, 8), brass, 0, -0.08, s * 0.44, bar);
     const rope = K.line(0.012, M.hay), stone = K.put(cylGeo(0.1, 0.1, 0.24, 10), M.stone, -0.08, 0.6, Z - 0.28);
-    return { at: V(-0.1, 1.0, Z - 0.1), update({ t, s }) {
-      const a = -s * 3.4; w1.rotation.x = a; w2.rotation.x = -a * 1.85; w3.rotation.x = -a * 2.4; hand.rotation.x = s * 0.9; bar.rotation.y = 0.5 * Math.sin(t * 5.2);
+    return { at: V(-0.1, 1.0, Z - 0.1), update({ t, u, period }) {
+      // the last wheel is missing: he sets it on its axle, everything starts to turn, and he throws up a hand (the critic, 2026-12-28: a hand resting on a rim)
+      const set = ramp(u, 0.1, 0.32), s = Math.max(0, u - 0.36) * period, run = ramp(u, 0.36, 0.42), joy = ramp(u, 0.44, 0.54), a = -s * 3.4; w1.position.set(lerp(-0.42, -0.08, set), lerp(1.12, 0.98, set) + 0.03 * Math.sin(t * 3) * (1 - set), lerp(0.62, Z - 0.02, set)); w1.rotation.x = a; w2.rotation.x = -a * 1.85; w3.rotation.x = -a * 2.4; hand.rotation.x = s * 0.9; bar.rotation.y = 0.5 * Math.sin(s * 5.2);
       stone.position.y = 0.42 + ((s * 0.05) % 0.35); rope.set(V(-0.08, stone.position.y + 0.1, Z - 0.28), V(-0.08, 0.98, Z - 0.27));
-      K.body(0.14 + 0.05 * Math.cos(a)); eyesUp(P, 0.12);
-      K.R('l', V(-0.2, 0.98 + 0.16 * Math.cos(a), Z - 0.02 + 0.16 * Math.sin(a) - 0.04)); K.R('r', V(0.12, 1.5, Z - 0.5));
+      K.body(0.02 + 0.14 * set * (1 - joy)); eyesUp(P, 0.12 - 0.22 * joy); void run; const c = w1.position;
+      K.R('l', V(c.x - 0.02, c.y + 0.12, c.z - 0.24).lerp(V(-0.46, 1.78 + 0.05 * Math.sin(t * 11), 0.24), joy)); K.R('r', V(c.x + 0.05, c.y - 0.12, c.z - 0.24).lerp(V(0.42, 1.76 + 0.05 * Math.sin(t * 11 + 1), 0.24), joy));
     } };
   },
 
@@ -699,8 +700,8 @@ export const ACTS = {
     const pupils = [['#8a5a2f', -0.05, 1.7, 0]] /* (one is enough: the near one always hid the other) */.map(([c, x, z, i]) => { const m = K.man(c, x, z, Math.PI + (i ? 0.35 : -0.1), { ground: true }); m.root.children.forEach((o) => { if (o.isMesh) o.visible = false; }); /* (on their knees under the robe: the legs were loose blocks) */ return m; });
     return { at: V(0.05, 1.1, 0.6), update({ t, u }) {
       // he looks the skull in the face, tilts his head (it tilts too), and nods (it nods too): good advice. One pupil listens, the other falls asleep (the critic, 2026-12-28: with the hands up it was a school)
-      const up = ramp(u, 0.0, 0.1), til = Math.sin(clamp01((u - 0.1) / 0.36) * Math.PI * 2), ear = 0, aha = bump(u, 0.5, 0.96, 0.05), nd = Math.sin(t * 8) * aha * 0.5, boo = bump(u, 0.56, 0.9, 0.06); K.body(0.03 + 0.12 * boo, 0.1); eyesUp(P, 0.05 + 0.2 * nd, 0); P.head.rotation.z = P.hat.rotation.z = 0.34 * til;
-      K.R('l', V(-0.14, 1.16, 0.5).lerp(V(-0.16, 1.45 + 0.05 * nd + 0.06 * Math.abs(til), 0.66), up).lerp(V(-0.2, 1.34 + 0.06 * nd, 0.78), boo)); K.hold(skull, 'l', V(-0.55 * til, 1, 0.3 * nd), V(-0.7, 0, -0.7 + 1.4 * boo)); /* (and shows it to the pupil who sleeps) */ K.R('r', V(0.05, 1.46 + 0.025 * Math.sin(t * 9) * (1 - ear), 0.27)); // (the other hand strokes his chin)
+      const up = ramp(u, 0.0, 0.1), til = Math.sin(clamp01((u - 0.1) / 0.36) * Math.PI * 2), ear = 0, aha = bump(u, 0.5, 0.96, 0.05), nd = Math.sin(t * 8) * aha * 0.5, boo = bump(u, 0.56, 0.9, 0.06); K.body(0.1 * up - 0.04 + 0.08 * boo, 0.1); eyesUp(P, 0.05 + 0.2 * nd, 0); P.head.rotation.z = P.hat.rotation.z = 0.34 * til;
+      K.R('l', V(-0.14, 1.16, 0.6).lerp(V(-0.2, 1.36 + 0.05 * nd + 0.03 * Math.abs(til), 0.74), up).lerp(V(-0.2, 1.34 + 0.06 * nd, 0.78), boo)); K.hold(skull, 'l', V(-0.55 * til, 1, 0.3 * nd), V(-0.7, 0, -0.7 + 1.4 * boo)); /* (and shows it to the pupil who sleeps) */ K.R('r', V(0.05, 1.46 + 0.025 * Math.sin(t * 9) * (1 - ear), 0.27)); // (the other hand strokes his chin)
       pupils.forEach((m, i) => { const y = m.body.position.y, z = i ? 0 : clamp01((u - 0.12) / 0.5), jolt = i ? 0 : ramp(u, 0.62, 0.65) * (1 - ramp(u, 0.92, 1)), nap = z * (1 - ramp(u, 0.61, 0.64)); nod(m, i ? -0.12 + 0.12 * Math.sin(t * 3) : 0.65 * nap + 0.06 * Math.sin(t * 5) * nap - 0.25 * jolt); m.body.rotation.set(0.24 * nap - 0.34 * jolt, 0, i ? 0 : 0.34 * nap); reach(m, 'r', V(0.17, y + 0.42, 0.34).lerp(V(0.06, y + 0.98, 0.3), i).lerp(V(0.42, y + 1.12, 0.3), jolt)); reach(m, 'l', V(-0.17, y + 0.42, 0.34).lerp(V(-0.42, y + 1.12, 0.3), jolt)); });
     } };
   },

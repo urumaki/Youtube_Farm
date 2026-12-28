@@ -655,11 +655,11 @@ Object.assign(JOB_SCENES, {
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
   'fletcher:fletch': ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
-  clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
+  clockmaker: ACT('clock', { period: 3.8, radius: 5.8, focusH: 1.2 }),
   adviser: ACT('advise', { period: 3.4, radius: 5.6, arc: [0.45, 0.12] }),
   diplomat: ACT('treaty', { period: 3.4, radius: 5.8, arc: [0.4, 0.22] }),
   'woodcutter:cart': ACT('loadlogs', { walk: true, period: 1.7, hit: 0.7, sound: 'chop', radius: 7.0 }),
-  philosopher: ACT('philosopher', { period: 3.8, radius: 5.8, frame: [0, 1.5], arc: [0.3, 0.16] }),
+  philosopher: ACT('philosopher', { period: 3.8, radius: 6.0, frame: [0, 1.6], arc: [0.3, 0.16] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
   'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, arc: [0.0, -0.35], frame: [0, 0.6], faceBy: -1.3 }),
@@ -690,7 +690,7 @@ Object.assign(JOB_SCENES, {
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)
 });
 // the plain scene of a trade is its told one (the old crier had a scroll floating at his hip, the falcon was out of the picture: the critic, 2026-12-28)
-for (const [k, v] of [['crier', 'proclaim'], ['beekeeper', 'smoke'], ['falconer', 'meadow']]) JOB_SCENES[k] = JOB_SCENES[`${k}:${v}`];
+for (const [k, v] of [['crier', 'proclaim'], ['beekeeper', 'smoke'], ['falconer', 'meadow'], ['priest', 'bless']]) JOB_SCENES[k] = JOB_SCENES[`${k}:${v}`];
 for (const [from, to] of [['toolsmith', 'blacksmith'], ['brewer', 'innkeeper'], ['bishop', 'priest']]) {
   for (const k of Object.keys(JOB_SCENES)) if (k === to || k.startsWith(to + ':')) JOB_SCENES[from + k.slice(to.length)] ??= JOB_SCENES[k];
 }
