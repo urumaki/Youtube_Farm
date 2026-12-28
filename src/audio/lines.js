@@ -152,7 +152,7 @@ export const WORK = {
   'bishop:shrine': ['The bishop lights the shrine candles.', 'Candles at the bishop’s shrine.'],
   scholar: ['The scholar reads by the window.', 'Books, ink and big ideas.'],
   'scholar:desk': ['The scholar writes at his desk.', 'Quill scratching all day.'],
-  'scholar:lecture': ['The scholar talks, the class writes.', 'A lesson at the university.'],
+  'scholar:lecture': ['The scholar teaches a student.', 'A lesson at the university.'],
   mayor: ['The mayor signs the papers.', 'Busy day at the town hall.'],
   weaver: ['The weaver weaves new cloth.', 'Thread by thread, cloth grows.'],
   physician: ['The physician mixes a remedy.', 'Herbs and remedies for all.'],

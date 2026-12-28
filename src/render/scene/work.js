@@ -578,7 +578,7 @@ JOB_SCENES['explorer:lookout'] = { period: 3.6, raise: -0.25, down: -0.25, bend:
 JOB_SCENES['bailiff:doorway'] = { period: 1.6, raise: -1.4, down: -0.9, bend: 0, sound: 'none', tool: 'mace', props: 'none', smooth: true, turn: 0.3 };
 JOB_SCENES['stablehand:lunge'] = { period: 6.0, raise: -1.35, down: -1.35, bend: 0, sound: 'none', tool: null, props: 'lunge', smooth: true, lunge: true, radius: 6.2 };
 // at the Apiary (owner 2026-10-25): its own bench of skeps, so only the bees (main.js puts him at the bench's end)
-JOB_SCENES['beekeeper:apiary'] = { ...JOB_SCENES.beekeeper, props: 'bees', raise: -1.02, down: -0.72, left: -0.35 }; // (the smoker under the eaves: higher, the roof hid it)
+JOB_SCENES['beekeeper:apiary'] = { ...JOB_SCENES.beekeeper, props: 'bees', fx: 'hivesmoke', raise: -1.02, down: -0.72, left: -0.35, frame: [0, 0.95], radius: 6.4 }; // (the smoker under the eaves: higher, the roof hid it)
 // owner 2026-11-17: at the Mine (main.js), the miner and a mate push a cart of ore out of the adit along the plank way, tip it
 // onto the ore pile beside it (a thud and dust) and pull it back into the dark (cfg.adit); the scene starts as the shot does
 JOB_SCENES['miner:adit'] = { period: 4.2, hit: 0.46, raise: -1.4, down: -1.4, bend: 0.3, fx: 'dust', sound: 'hoe', tool: null, props: 'adit', smooth: true, once: true, adit: true, frame: [0.3, 0.45], radius: 7.4 };
@@ -614,7 +614,7 @@ Object.assign(JOB_SCENES, {
   'judge:library': ACT('shelve', { period: 4, arc: [0.95, 0.55], actOpts: { out: true } }),
   'explorer:lookout': ACT('spy', { period: 3.4, radius: 5.8, labelH: 2.85 }),
   shepherd: ACT('stubborn', { period: 3.4, radius: 6 }),
-  'explorer:mule': ACT('mule', { period: 3.3, radius: 7.2, arc: [0.35, 0.0] }),
+  'explorer:mule': ACT('mule', { period: 3.3, radius: 6.7, arc: [0.35, 0.0] }),
   'priest:preach': ACT('preach', { period: 4, radius: 7.2, turn: 1.05, arc: [0.5, 0.1] }),
   'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 7.2 }),
   cooper: ACT('hoop', { lamp: true, period: 0.85, hit: 0.6, sound: 'chop', radius: 5.3, arc: [0.5, 0.3] }),
@@ -623,7 +623,7 @@ Object.assign(JOB_SCENES, {
   barber: ACT('barber', { period: 1.6, radius: 5.2, arc: [0.5, 0.05] }),
   // 2026-12-27, the critic's look at every scene and at what the narrator says over it
   carpenter: ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 5.2, arc: [0.45, 0.0] }),
-  'carpenter:bench': ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 5.2, arc: [0.45, 0.0] }),
+  'carpenter:bench': ACT('nails', { period: 0.85, hit: 0.5, sound: 'chop', radius: 4.9, arc: [0.45, 0.0] }),
   'stonemason:block': ACT('mason', { period: 0.62, hit: 0.55, sound: 'chisel', radius: 5.2, arc: [0.45, 0.05] }),
   'woodcutter:fell': ACT('timber', { period: 0.85, hit: 0.55, sound: 'chop', radius: 7.9, arc: [0.35, 0.05], walk: true }),
   'woodcutter:chop': ACT('split', { period: 1.7, hit: 0.5, sound: 'chop', radius: 5.8, actOpts: { log: true } }),
@@ -634,7 +634,7 @@ Object.assign(JOB_SCENES, {
   'jester:kids': ACT('juggle', { period: 1.7, radius: 6.0, labelH: 3.1, arc: [0.35, 0.0], actOpts: { kids: true } }),
   'crier:proclaim': ACT('proclaim', { radius: 6.4, labelH: 2.9, turn: 0.45, arc: [0.4, 0.05] }),
   'beggar:hat': ACT('alms', { seated: true, radius: 6.0, arc: [0.4, 0.0], labelH: 2.1 }),
-  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.7, arc: [0.3, -0.05] }),
+  'innkeeper:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 6.3, arc: [0.3, -0.05] }),
   'brewer:delivery': ACT('dodge', { period: 1.35, hit: 0.5, sound: 'hoe', walk: true, radius: 7.3, arc: [0.3, -0.05] }),
   'cook:stall': ACT('hotsoup', { radius: 5.0, arc: [0.5, 0.35, 0.55] }),
   // 2026-12-27, the second half of that day's round (acts2.js)
@@ -659,7 +659,7 @@ Object.assign(JOB_SCENES, {
   adviser: ACT('advise', { period: 3.4, radius: 5.6, arc: [0.45, 0.12] }),
   diplomat: ACT('treaty', { period: 3.4, radius: 5.8, arc: [0.4, 0.22] }),
   'woodcutter:cart': ACT('loadlogs', { walk: true, period: 1.7, hit: 0.7, sound: 'chop', radius: 7.0 }),
-  philosopher: ACT('philosopher', { period: 3.8, radius: 5.8, frame: [0, 1.52], arc: [0.3, 0.16] }),
+  philosopher: ACT('philosopher', { period: 3.8, radius: 5.8, frame: [0, 1.5], arc: [0.3, 0.16] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
   'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, arc: [0.0, -0.35], frame: [0, 0.6], faceBy: -1.3 }),
@@ -667,7 +667,7 @@ Object.assign(JOB_SCENES, {
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 7.2, frame: [0, 1.15], turn: 1.1 }),
   'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
-  'priest:shrine': ACT('candles', { radius: 5.2, frame: [0, 0.6], turn: -1.7, arc: [-0.45, -0.15] }),
+  'priest:shrine': ACT('candles', { radius: 4.8, frame: [0, 0.6], turn: -1.7, arc: [-0.45, -0.15] }),
   'sailor:coil': ACT('laycoil', { period: 0.95, radius: 5.4, frame: [0, 0.6], arc: [0.3, -0.05] }),
   'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
   tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
@@ -1356,11 +1356,11 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
     }
     case 'bees': { // bees circling the Apiary's skeps in front of him (lot x 1.6, 0.8, 0)
       const bees = [];
-      for (const z of [1.0, 1.8, 2.6]) for (let k = 0; k < 4; k++) bees.push({ m: add(new THREE.SphereGeometry(0.036, 8, 6), k % 2 ? M.gold : M.hay), z, k });
+      for (const z of [1.0, 1.8, 2.6]) for (let k = 0; k < 7; k++) { const m = add(new THREE.SphereGeometry(0.05, 10, 8).scale(0.85, 0.85, 1.35), M.gold); m.add(new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.012, 5, 14), M.iron)); bees.push({ m, z, k }); }
       anim.push((t) => {
         for (const b of bees) {
           const a = t * (2.5 + b.k * 0.4) + b.k * 1.6 + b.z * 3;
-          b.m.position.set(Math.cos(a) * (0.35 + 0.1 * b.k), 0.85 + 0.15 * Math.sin(a * 1.7), b.z + Math.sin(a) * (0.3 + 0.08 * b.k));
+          b.m.position.set(Math.cos(a) * (0.38 + 0.05 * b.k), 0.98 + 0.05 * b.k + 0.15 * Math.sin(a * 1.7), b.z + Math.sin(a) * (0.32 + 0.05 * b.k)); b.m.rotation.y = -a;
         }
       });
       return new THREE.Vector3(0, 0.95, 0.9); // the smoke over the nearest skep
@@ -2197,6 +2197,7 @@ const FX = {
   seeds: { n: 30, color: '#eadc9a', size: 0.05, add: false, speed: [1.2, 2.6], up: [0.3, 1.2], life: 0.75 },
   hay: { n: 24, color: '#d9c27a', size: 0.08, add: false, speed: [1.0, 2.5], up: [0.8, 2.0], life: 0.8 },
   // (owner 2026-12-23: wide, thin and soft, one cloud: it was a bunch of white balls)
+  hivesmoke: { n: 26, color: '#e9edf0', size: 0.42, add: false, speed: [0.05, 0.35], up: [0.02, 0.22], life: 1.1, g: -0.05, bias: 0, op: 0.34, soft: true }, // (low over the skeps: the steam went up to the roof)
   steam: { n: 22, color: '#e9edf0', size: 0.55, add: false, speed: [0.05, 0.3], up: [0.5, 1.0], life: 1.6, g: -0.2, bias: 0, op: 0.3, soft: true },
   flour: { n: 22, color: '#f1ede2', size: 0.09, add: false, speed: [0.3, 1.0], up: [0.4, 1.2], life: 1.0, g: 1.5 },
   sawdust: { n: 20, color: '#e2c48e', size: 0.05, add: false, speed: [0.1, 0.5], up: [-0.2, 0.3], life: 0.7 },

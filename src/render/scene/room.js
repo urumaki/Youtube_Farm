@@ -214,9 +214,10 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
     P.root.rotation.y = Math.PI + (x ? -Math.sign(x) * 0.12 : 0);
     P.l.hand.add(quill(M)); // the rig's `l` arm is the right hand (it faces +z)
     room.add(P.root);
+    if (master && r) P.root.visible = false; // (the camera stands over the back row: an arm and a quill of it came into the picture)
     students.push({ P, i: r * 3 + k });
   }));
-  const hand = 1 + (id % 5); // which student asks a question
+  const hand = master ? 2 * (id % 2) : 1 + (id % 5); // which student asks a question
 
   // the master, standing at the front facing the class, pointing at the slate and gesturing
   // (owner 2026-12-14: `master` false: no master of its own, the founder's lesson brings its teacher, stories/lesson.js)
@@ -225,7 +226,7 @@ export function buildLectureRoom({ variant, anchor, away, M, seed, id, heightAt,
   room.attach(ws.group);
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(0.95, 0.75, k), THREE.MathUtils.lerp(2.6, 2.45, k), THREE.MathUtils.lerp(3.3, 2.75, k)), look: toWorld(0.05, 1.42, 0.3), fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(1.25, 1.1, k), THREE.MathUtils.lerp(2.75, 2.6, k), THREE.MathUtils.lerp(4.3, 3.9, k)), look: toWorld(-0.02, 1.25, 0.7), fov: FOV };
   };
   room.visible = false;
   return {

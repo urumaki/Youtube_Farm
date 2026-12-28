@@ -272,12 +272,12 @@ export const ACTS2 = {
     const sign = Array.from({ length: 9 }, (_, i) => K.put(boxGeo(0.05, 0.008, 0.02), mat('#1f3f8a'), -0.14 + 0.042 * i, 0.012, -0.15 + 0.022 * (i % 2 ? 1 : -1), sheet)); sign.forEach((m, i) => { m.rotation.y = i % 2 ? 0.7 : -0.7; });
     K.put(cylGeo(0.05, 0.06, 0.09, 12), M.woodDark, 0.44, y0 + 0.045, Z - 0.1); for (const q of [-0.1, 0.12]) K.put(cylGeo(0.045, 0.045, 0.02, 14), mat('#b3262c'), -0.32, y0 + 0.035, Z + q);
     const quill = new THREE.Group(); K.put(cylGeo(0.012, 0.006, 0.5, 6).translate(0, 0.17, 0), mat('#efe6cf'), 0, 0, 0, quill); K.put(ball(0.07).scale(0.25, 2.6, 1), mat('#ffffff'), 0, 0.32, 0.02, quill); K.worked(quill);
-    const E = K.man('#3d7a4e', 0, 1.74, Math.PI); E.hat.traverse((m) => { if (m.isMesh) m.visible = false; }); { const h = K.grp(0, 1.13, 0, E.body); K.put(cylGeo(0.32, 0.32, 0.025, 22), mat('#2b3f8a'), 0, 0, 0, h); K.put(cylGeo(0.16, 0.19, 0.17, 18), mat('#2b3f8a'), 0, 0.09, 0, h); K.put(cylGeo(0.194, 0.194, 0.04, 18), M.gold, 0, 0.03, 0, h); } K.worked(E.root);
-    return { at: V(0, y0, Z), focus: V(0, 1.1, 0.98), update({ t, u }) {
-      const w = clamp01((u - 0.04) / 0.32), done = ramp(u, 0.36, 0.44), sh = bump(u, 0.46, 0.78, 0.07), cnt = ramp(u, 0.8, 0.86) * (1 - ramp(u, 0.96, 1)), n = Math.floor(w * 9.99);
+    const E = K.man('#3d7a4e', 0, 1.62, Math.PI); E.hat.traverse((m) => { if (m.isMesh) m.visible = false; }); { const h = K.grp(0, 1.13, 0, E.body); K.put(cylGeo(0.32, 0.32, 0.025, 22), mat('#2b3f8a'), 0, 0, 0, h); K.put(cylGeo(0.16, 0.19, 0.17, 18), mat('#2b3f8a'), 0, 0.09, 0, h); K.put(cylGeo(0.194, 0.194, 0.04, 18), M.gold, 0, 0.03, 0, h); } K.worked(E.root);
+    return { at: V(0, y0, Z), focus: V(0, 1.1, 0.92), update({ t, u }) {
+      const w = clamp01((u - 0.04) / 0.32), done = ramp(u, 0.36, 0.44), sh = bump(u, 0.44, 0.82, 0.05), cnt = ramp(u, 0.83, 0.88) * (1 - ramp(u, 0.96, 1)), n = Math.floor(w * 9.99);
       sign.forEach((m, i) => { m.visible = i < n; });
       K.body(0.24 * (1 - done) + 0.26 * sh, 0.12 * sh); eyesUp(P, 0.24 * (1 - done) - 0.05 * sh);
-      const pen = V(-0.26 + 0.38 * w, y0 + 0.12 + 0.02 * Math.sin(t * 30) * (1 - done), Z - 0.18 + 0.03 * Math.sin(t * 24) * (1 - done)), clasp = V(0.0, 1.2 + 0.08 * Math.sin(t * 13) * sh, Z + 0.01);
+      const pen = V(-0.26 + 0.38 * w, y0 + 0.12 + 0.02 * Math.sin(t * 30) * (1 - done), Z - 0.18 + 0.03 * Math.sin(t * 24) * (1 - done)), clasp = V(0.0, 1.22 + 0.11 * Math.sin(t * 10) * sh, Z - 0.05);
       K.R('r', pen.lerp(V(0.4, y0 + 0.16, Z - 0.16), done).lerp(clasp, sh)); if (u < 0.45) K.hold(quill, 'r', V(0.2, 0.9, -0.5), V(-1, 0, 0)); else { if (quill.parent !== K.props) K.props.add(quill); quill.position.set(0.5, y0 + 0.02, Z - 0.2); quill.rotation.set(1.5, 0, 0); /* (laid down: upright, it stood before the two hands) */ }
       K.R('l', V(-0.4, y0 + 0.06, Z - 0.2).lerp(V(-0.4, 1.0, 0.2), done));
       E.body.rotation.x = 0.22 * sh; nod(E, 0.22 * (1 - done) + 0.35 * cnt); const own = V(-0.1 + 0.03 * Math.sin(t * 16), 1.42, 0.44);

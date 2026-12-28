@@ -202,7 +202,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   // marches off along the wall while the new one steps onto the post and turns to look out
   const GAP = 1.9; // between the two as they salute: nearer, their spears made one bundle (the critic, 2026-12-28)
   const newS = (u) => (u < 0.35 ? lerp(post - 4.1, post - GAP, u / 0.35) : u < 0.6 ? post - GAP : lerp(post - GAP, post, ease(clamp01((u - 0.6) / 0.2))));
-  const oldS = (u) => (u < 0.68 ? post : post + (u - 0.68) * 5);
+  const oldS = (u) => (u < 0.68 ? post : post + (u - 0.68) * 5.2);
   const focus = at(post - 1, 0).setY(a.y + 1.2);
   const tmp = new THREE.Vector3();
   // (2026-12-25, the critic: a guard who only stands there) a crow on the parapet: it flies up and settles on the helmet, and is waved off
@@ -238,7 +238,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       fire?.update(t, on);
       if (!on) return;
       worn?.(t);
-      const u0 = clamp01((t - t0) / (t1 - t0)), u = mode === 'change' ? 0.13 + 0.87 * u0 : u0; // (the change begins with the new guard near: the handover was read only at the end)
+      const u0 = clamp01((t - t0) / (t1 - t0)), u = mode === 'change' ? (u0 < 0.5 ? 0.2 + 0.8 * u0 : 0.6 + 0.8 * (u0 - 0.5)) : u0; // (the change begins with the new guard near: the handover was read only at the end)
       if (mode !== 'change') {
         const s = walkS(u), moving = u < STOP;
         H.root.position.copy(at(s));

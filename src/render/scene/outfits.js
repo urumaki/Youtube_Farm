@@ -100,7 +100,7 @@ const quiver = (O) => [[cylGeo(0.07, 0.06, 0.55, 8).rotateZ(-0.35).translate(0.0
   ...[-0.03, 0.02, 0.07].map((x) => [new THREE.ConeGeometry(0.03, 0.09, 4).translate(x + 0.2, 1.02, -0.27), O.feather])];
 const chain = (O, gold) => [[new THREE.TorusGeometry(0.2, 0.025, 6, 20).rotateX(Math.PI / 2 - 0.35).translate(0, 0.76, 0.06), gold],
   [new THREE.SphereGeometry(0.05, 8, 6).translate(0, 0.58, 0.26), gold]];
-const tape = (O) => [[boxGeo(0.035, 0.5, 0.012).translate(0.09, 0.56, 0.255), O.straw], [boxGeo(0.035, 0.42, 0.012).translate(-0.09, 0.6, 0.25), O.straw],
+const tape = (O) => [[boxGeo(0.035, 0.5, 0.012).rotateX(-0.22).translate(0.09, 0.56, 0.262), O.straw], [boxGeo(0.035, 0.42, 0.012).rotateX(-0.22).translate(-0.09, 0.6, 0.255), O.straw],
   [cylGeo(0.2, 0.2, 0.035, 14, 4, true).translate(0, 0.83, 0), O.straw]];
 const spectacles = (O) => [-0.06, 0.06].map((x) => [new THREE.TorusGeometry(0.035, 0.008, 6, 12).translate(x, 1.06, 0.18), O.felt]);
 const veil = (O) => [[cylGeo(0.36, 0.3, 0.42, 16, 4, true).translate(0, 0.98, 0), O.veil]];
