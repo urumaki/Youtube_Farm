@@ -216,8 +216,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       if (mode === 'change') {
         // down the wall walk from ahead, above the inner parapet: the new guard marching up, both guards
         // face to face, the old one leaving past the camera on the outer side
-        const c = at(post + 5.5 - 1.0 * u, 1.3);
-        return { pos: c.setY(a.y + 2.6), look: at(post - 1.5, 0).setY(a.y + 1.0) };
+        const c = at(post + 4.3 - 0.9 * u, 3.3); // (from over the town side: from straight ahead the one hid the other)
+        return { pos: c.setY(a.y + 3.1), look: at(post - 1.0, 0).setY(a.y + 1.0) };
       }
       // ahead of the guard and over the town side, looking back at them; it slows with them at the post
       const g = at(walkS(u), 0);

@@ -96,7 +96,8 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   room.add(G.root);
   // the torch held up in his fist, its flame above the hand (the arm reaches up: the hand's -y is up)
   G.l.hand.add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.6, 6).translate(0, -0.18, 0), M.woodDark));
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 8).translate(0, 0.17, 0).rotateX(Math.PI), flameMaterial('#ffb347'));
+  const flame = new THREE.Group(), tongue = (r, h, color) => flame.add(new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.75, 0.12], [1, 0.3], [0.8, 0.52], [0.4, 0.78], [0.001, 1]].map(([x, y]) => new THREE.Vector2(x * r, y * h)), 14).rotateX(Math.PI), flameMaterial(color)));
+  tongue(0.1, 0.4, '#ff8a2a'); tongue(0.06, 0.25, '#ffd98a'); // (a drop of fire with a bright heart: a hard cone before)
   flame.position.y = -0.46;
   G.l.hand.add(flame);
   const keys = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 5, 14), M.iron);
@@ -217,15 +218,16 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
         P.r.g.rotation.set(waving ? -1.75 : -1.3, 0, waving ? 0.3 + 0.12 * Math.sin(t * 9) : -0.12); if (P.r.elbow) { P.r.elbow.rotation.x = waving ? -1.15 : 0; P.r.elbow.rotation.z = waving ? 0.45 * Math.sin(t * 9) : 0; } // (2026-12-25: bent at the elbow, before the arm stood up like a log)
         nod(P, THREE.MathUtils.lerp(0.4, -0.08, near) + 0.03 * Math.sin(t * 0.8 + p.i));
         if (p.hero) {
-          const u = Math.max(0, Math.min(1, (t - t0) / Math.min(3.4, t1 - t0))), T = thief, far = 1.5, near0 = 0.3;
-          const run = u < 0.36 ? THREE.MathUtils.lerp(far, near0, ease(u / 0.36)) : u < 0.5 ? near0 : near0 + (far + 0.3 - near0) * ((u - 0.5) / 0.38) ** 1.5, away = u > 0.46, gone = u > 0.88, step = Math.abs(Math.sin(t * 24)) * (u < 0.36 || u > 0.5 ? 1 : 0);
-          T.R.g.visible = !gone; T.R.g.position.set(T.x, T.y + 0.02 * step, T.z + run); T.R.g.rotation.set(0.12 * Math.sin(t * 24) * (step > 0), away ? 0 : Math.PI, 0);
-          T.loaf.visible = !gone; T.loaf.position.set(T.x, T.y + (away ? 0.13 + 0.02 * step : 0.06), T.z + (away ? run + 0.32 : 0.02)); T.loaf.rotation.set(0, away ? Math.PI / 2 : 0, 0);
+          const u = Math.max(0, Math.min(1, (t - t0) / Math.min(3.4, t1 - t0))), T = thief, far = 1.5, near0 = 0.46;
+          const run = u < 0.36 ? THREE.MathUtils.lerp(far, near0, ease(u / 0.36)) : u < 0.5 ? near0 : near0 - (far + 0.3 + near0) * ((u - 0.5) / 0.38) ** 1.6, away = u > 0.4, about = Math.PI, // (it runs on past him with the bread in its teeth: back the way it came it was out of the picture at once)
+            gone = u > 0.88, step = Math.abs(Math.sin(t * 24)) * (u < 0.36 || u > 0.5 ? 1 : 0);
+          T.R.g.visible = !gone; T.R.g.position.set(T.x, T.y + 0.02 * step, T.z + run); T.R.g.rotation.set(0.12 * Math.sin(t * 24) * (step > 0), about, 0);
+          T.loaf.visible = !gone; T.loaf.position.set(T.x + (away ? 0.44 * Math.sin(about) : 0), T.y + (away ? 0.15 + 0.02 * step : 0.06), T.z + (away ? run + 0.38 * Math.cos(about) : 0.02)); T.loaf.rotation.set(0, away ? about + Math.PI / 2 : 0, 0);
           // hands beside the bread, then after the rat, then up in the air
           const grab = ease((u - 0.47) / 0.1) * (1 - ease((u - 0.78) / 0.08)), up = ease((u - 0.78) / 0.1), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
           const at = (dz, y) => P.root.worldToLocal(room.localToWorld(V3(T.x, y, T.z + dz))), rub = 0.03 * Math.sin(t * 9);
-          for (const [q, sx] of [['r', 1], ['l', -1]]) { const rest = V3(sx * (0.3 + rub), 1.3, 0.36), after = at(0.62 + 0.12 * sx, 1.32); after.z = Math.min(after.z, 0.62); const high = V3(sx * 0.42, 1.95 + 0.06 * Math.sin(t * 14), 0.3); reach(P, q, rest.lerp(after, grab).lerp(high, up)); }
-          const yaw = P.root.worldToLocal(room.localToWorld(V3(T.x, 1.3, T.z + 1))).x > 0 ? 1 : -1; P.body.rotation.set(0.06 + 0.16 * grab - 0.12 * up, 0.55 * yaw * grab, 0); nod(P, 0.28 - 0.2 * grab - 0.45 * up); P.head.rotation.y = P.hat.rotation.y = 0.7 * yaw * Math.max(grab, 0.8 * ease((u - 0.2) / 0.1) * (1 - up));
+          for (const [q, sx] of [['r', 1], ['l', -1]]) { const rest = V3(sx * (0.3 + rub), 1.3, 0.36), after = at(-0.62 + 0.12 * sx, 1.32); after.z = Math.min(after.z, 0.62); const high = V3(sx * 0.42, 1.95 + 0.06 * Math.sin(t * 14), 0.3); reach(P, q, rest.lerp(after, grab).lerp(high, up)); }
+          const yaw = P.root.worldToLocal(room.localToWorld(V3(T.x, 1.3, T.z - 1))).x > 0 ? 1 : -1; P.body.rotation.set(0.06 + 0.16 * grab - 0.12 * up, 0.55 * yaw * grab, 0); nod(P, 0.28 - 0.2 * grab - 0.45 * up); P.head.rotation.y = P.hat.rotation.y = 0.7 * yaw * Math.max(grab, 0.8 * ease((u - 0.2) / 0.1) * (1 - up));
         }
       } else if (p.pose === 'cup') {
         P.l.g.rotation.set(-1.4, 0, 0.3 * Math.sin(t * 5 + p.i)); // the cup along the bars

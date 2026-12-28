@@ -385,7 +385,7 @@ export const JOB_SCENES = {
   carpenter: { period: 0.6, hit: 0.75, raise: -1.9, down: -1.0, bend: 0.2, fx: 'chips', sound: 'chop', tool: 'hammer', props: 'bench', left: -0.9 },
   // the baker works inside the bakehouse (bakery.js), which builds the oven around the mouth; the peel is
   // highest when pushed into the oven and carries a loaf in
-  baker: { period: 1.8, hit: 0.55, raise: -1.12, down: -1.05, slide: [-0.45, 0.55], bend: 0.1, fx: 'embers', sound: 'none', tool: 'peel', props: 'ovenmouth', frame: [0, 1.15], radius: 6.4, both: true, push: true, loaf: true },
+  baker: { period: 1.8, hit: 0.55, raise: -1.12, down: -1.05, slide: [-0.8, 0.5], bend: 0.1, fx: 'embers', sound: 'none', tool: 'peel', props: 'ovenmouth', frame: [0, 1.15], radius: 6.4, both: true, push: true, loaf: true },
   fisherman: { period: 2.6, hit: 0.5, raise: -2.2, down: -1.12, bend: 0.05, fx: 'splash', sound: 'none', tool: 'rod', props: 'pond', both: true },
   miller: { period: 1.5, hit: 0.6, raise: -1.6, down: -1.0, bend: 0.25, fx: 'dust', sound: 'none', tool: 'sack', props: 'sacks', both: true },
   guard: { period: 3.2, hit: 0.5, raise: -0.25, down: -0.25, bend: 0, fx: null, sound: 'none', tool: 'spear', props: 'post', left: -0.6, look: true },
@@ -473,7 +473,7 @@ export const JOB_SCENES = {
   // owner 2026-11-13, by request: the messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
   // sweeps leaves and straw into a heap with a broom; the Diplomat signs a treaty across a table from a foreign envoy,
   // then stands and shakes his hand, the two kingdoms' banners behind them
-  messenger: { period: 3.0, raise: -1.3, down: -1.3, bend: 0, sound: 'none', tool: null, props: 'letterdoor', smooth: true, errand: true },
+  messenger: { period: 3.0, raise: -1.3, down: -1.3, bend: 0, sound: 'none', tool: null, props: 'letterdoor', smooth: true, errand: true, frame: [0, 0.55], radius: 6.6, arc: [0.5, 0.25] },
   sweeper: { period: 1.5, hit: 0.5, raise: -0.8, down: -0.8, bend: 0.2, fx: 'dust', sound: 'none', tool: 'broom', props: 'litter', sweep: true, both: true },
   // owner 2026-11-15: the one Physicist rolls a bronze ball down a ramp past four bells (props 'ramp')
   physicist: { period: 4.0, raise: -1.2, down: -0.55, bend: 0.1, sound: 'none', tool: null, props: 'ramp', smooth: true, left: -0.45 },
@@ -599,11 +599,11 @@ Object.assign(JOB_SCENES, {
   'beekeeper:honey': ACT('honey', { period: 4, radius: 5.4, arc: [0.55, 0.15] }),
   'peasant:sow': ACT('sow', { period: 1.7, radius: 5.9 }),
   'farmer:sow': ACT('sow', { period: 1.7, radius: 6.0, actOpts: { field: true } }),
-  'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 6.2, arc: [0.12, -0.2, 1.5] }),
+  'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 5.8, arc: [0.12, -0.2, 1.9] }),
   'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 5.8 }),
   'innkeeper:barrel': ACT('pull', { period: 3.3, radius: 6.0, arc: [0.3, -0.05] }),
   'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
-  'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
+  'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 7.6, arc: [0.85, 0.72] }),
   'jester:square': ACT('juggle', { period: 1.7, radius: 5.6, labelH: 3.1, turn: -0.75 }),
   'executioner:chop': ACT('split', { hood: true, period: 2, hit: 0.5, sound: 'chop', radius: 6 }),
   'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0, lamp: true }),
@@ -670,7 +670,7 @@ Object.assign(JOB_SCENES, {
   'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }), // (its scene of before still stood here)
   'chimneysweep:house': ACT('flue', { period: 1.7, lamp: true, radius: 5.0 }),
   'judge:study': ACT('seal', { period: 1.3, hit: 0.44, sound: 'chop', radius: 4.9, arc: [0.35, 0.05, 1.75] }),
-  'merchant:stall': ACT('toss', { period: 1.5, radius: 6.0, arc: [0.74, 0.58, 0.55] }),
+  'merchant:stall': ACT('toss', { period: 1.5, radius: 5.6, arc: [0.74, 0.58, 0.55] }),
   potter: ACT('wheel', { radius: 5.4, arc: [0.5, 0.1] }),
   'blacksmith:quench': ACT('quench', { radius: 5.8, arc: [0.45, 0.05] }),
   'engineer:site': ACT('plan', { period: 2.6, radius: 5.4, turn: 1.1 }),
@@ -680,7 +680,7 @@ Object.assign(JOB_SCENES, {
   'bailiff:doorway': ACT('usher', { radius: 7.1, turn: 1.1 }),
   bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
-  'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0 }), // (from his right side: the hand and the saw were behind him)
+  'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)
 });
 for (const [from, to] of [['toolsmith', 'blacksmith'], ['brewer', 'innkeeper'], ['bishop', 'priest']]) {
   for (const k of Object.keys(JOB_SCENES)) if (k === to || k.startsWith(to + ':')) JOB_SCENES[from + k.slice(to.length)] ??= JOB_SCENES[k];
@@ -766,7 +766,7 @@ export function toolGeo(kind, town) {
     put(boxGeo(0.34, 0.4, 0.02).translate(0, -1.5, 0), M.wood);
     g.userData.axis = new THREE.Vector3(0, -Math.cos(0.6), Math.sin(0.6)); // along the handle, toward the blade
     const end = new THREE.Object3D(); end.position.set(0, -1.7, 0); p.add(end); g.userData.end = end; // the blade's far edge (clipcheck.js)
-    g.userData.loaf = put(new THREE.SphereGeometry(0.12, 10, 8).scale(1.4, 1.1, 0.6).translate(0, -1.5, 0.08), M.hay);
+    g.userData.loaf = put(new THREE.SphereGeometry(0.15, 12, 9).scale(1.1, 1.35, 0.7).translate(0, -1.46, 0.1), M.hay);
   } else if (kind === 'rod') {
     add(cylGeo(0.012, 0.025, 2.6, 6).translate(0, -1.2, 0), wood);
   } else if (kind === 'spear') {
@@ -1128,9 +1128,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       return new THREE.Vector3(0.25, 1.15, 1.05);
     }
     case 'wall': { // a dry-stone wall going up, a pile of stones beside it
-      const s = [];
-      for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) s.push(boxGeo(0.48, 0.26, 0.4).translate(-0.75 + i * 0.5 + r * 0.25, 0.13 + r * 0.27, 0.95));
-      add(merged(s), M.stone);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) add(boxGeo(0.46, 0.25, 0.4 - 0.03 * ((i + r) % 2)).translate(-0.75 + i * 0.5 + r * 0.25, 0.13 + r * 0.27, 0.95), M.stone); // (stone by stone: merged they lost the stone's drawing and were near black)
       for (let i = 0; i < 5; i++) add(boxGeo(0.45, 0.25, 0.35).translate(-1.3 + (i % 3) * 0.3, 0.13 + Math.floor(i / 3) * 0.26, -0.1 + (i % 2) * 0.2), M.stone);
       return new THREE.Vector3(0, 0.6, 0.9);
     }

@@ -117,7 +117,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
     focus,
     cam(u) {
       const pos = camBase.clone().addScaledVector(along, 1.6 * u).addScaledVector(toLand, -0.8 * ease(u));
-      return { pos, look: focus.clone().addScaledVector(toLand, -0.3).setY(WATER_LEVEL + 0.8) };
+      return { pos, look: focus.clone().addScaledVector(toLand, -0.3).setY(WATER_LEVEL + 1.05) };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.1 && t <= t1 + 0.1;
@@ -132,7 +132,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
       const BITE = 0.45, STRIKE = 0.6;
       const yank = ease(clamp01((u - STRIKE) / 0.08));
       P.body.rotation.set(-0.1 - 0.15 * yank, 0, 0);
-      rod.rotation.set(1.05 - 0.75 * yank, 0, 0); // out over the water, raised at the strike
+      rod.rotation.set(1.05 - 0.45 * yank, 0, 0); // out over the water, raised at the strike
       P.r.g.rotation.set(-1.0 - 0.6 * yank, 0, -0.35); P.l.g.rotation.set(-0.85 - 0.6 * yank, 0, 0.3);
       boat.updateMatrixWorld(true);
       const tipW = tip.getWorldPosition(tmp);
@@ -143,7 +143,7 @@ export function buildBoat({ w, M, hero, home, heightAt, shift = 0 }) {
       } else {
         // the fish swings up on the line toward the boat
         const k = ease(clamp01((u - STRIKE) / 0.2));
-        float.position.copy(water).lerp(tmp2.copy(tipW).setY(tipW.y - 0.6), k);
+        float.position.copy(water).lerp(tmp2.copy(tipW).setY(tipW.y - 0.95), k);
         fish.visible = true;
         fish.position.copy(float.position).setY(float.position.y - 0.05);
         fish.rotation.set(0, 0, 0.3 * Math.sin(t * 18));
@@ -289,8 +289,11 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     };
   } else {
     // a round casting net: a flat cone of mesh, the rope tied at its top
-    const net = new THREE.Mesh(new THREE.ConeGeometry(1, 0.6, 18, 3, true).translate(0, -0.3, 0),
-      new THREE.MeshBasicMaterial({ color: '#efe8d8', wireframe: true, transparent: true }));
+    // (cords with a thickness: drawn as hairlines the net could not be seen against the water, 2026-12-28)
+    const cord = new THREE.MeshStandardMaterial({ color: '#f3e3b4', roughness: 0.9, transparent: true }), net = new THREE.Group(), LONG = Math.hypot(1, 0.6);
+    net.material = cord;
+    for (let i = 0; i < 16; i++) for (const lean of [-0.28, 0.28]) { const a = (i / 16) * Math.PI * 2, foot = new THREE.Vector3(Math.sin(a + lean), -0.6, Math.cos(a + lean)), m = new THREE.Mesh(cylGeo(0.012, 0.012, LONG, 4), cord); m.position.copy(foot).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), foot.normalize()); net.add(m); }
+    for (const q of [0.35, 0.68, 1]) net.add(new THREE.Mesh(new THREE.TorusGeometry(q, q === 1 ? 0.028 : 0.012, 5, 28).rotateX(Math.PI / 2).translate(0, -0.6 * q, 0), cord));
     group.add(net);
     const bundle = toolGeo('net', M);
     P.r.hand.add(bundle);
@@ -333,12 +336,12 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
         const k = ease(clamp01((u - HAUL) / 0.36));
         const end = handW.clone().addScaledVector(out, 0.5).setY(handW.y - 0.25);
         net.position.copy(water).lerp(end, k).setY(lerp(water.y + 0.05, end.y, k ** 2));
-        net.scale.set(lerp(1.3, 0.32, k), lerp(0.25, 1.1, k), lerp(1.3, 0.32, k));
+        net.scale.set(lerp(1.3, 0.4, k), lerp(0.25, 1.35, k), lerp(1.3, 0.4, k));
         net.material.opacity = lerp(0.4, 0.95, k);
       }
       fish.forEach((f, i) => {
         f.visible = u > HAUL + 0.2;
-        f.position.copy(net.position).add(tmp2.set(0.08 * (i ? 1 : -1), -0.35 * net.scale.y - 0.15, 0));
+        f.position.copy(net.position).add(tmp2.set(0.08 * (i ? 1 : -1), -0.34 * net.scale.y, 0));
         f.rotation.set(0, i * 1.4, 0.4 * Math.sin(t * 16 + i * 2));
       });
       setLine(handW, net.visible ? net.position : handW);
@@ -514,7 +517,7 @@ export function buildNightWatch({ w, M, hero, home, heightAt }) {
     cam(u) {
       // ahead of the guard and a little to the side, looking back down the street
       const s = at(T0 + u * (T1 - T0), T0);
-      const { v: g } = place(s), { v: ahead } = place(s + 4.6, 1.4);
+      const { v: g } = place(s), { v: ahead } = place(s + 5.4 - 1.9 * u, 1.4); // (he comes nearer: at one distance all along he seemed to walk on the spot)
       return { pos: ahead.clone().setY(ahead.y + 1.9), look: g.clone().setY(g.y + 1.25) };
     },
     update(t, t0, t1) {
@@ -529,7 +532,9 @@ export function buildNightWatch({ w, M, hero, home, heightAt }) {
       stride(P, (t - t0) * 3.6, 0.42, { arms: false });
       worn?.(t);
       P.r.g.rotation.set(-0.35, 0, 0); // spear upright
-      P.l.g.rotation.set(-1.1 + 0.05 * Math.sin(t * 3.6), 0, 0.15); // lantern held out in front
+      // lantern held out in front; half way a noise in the dark: he lifts it high and looks to that side
+      const q = (t - t0) / Math.max(0.1, t1 - t0), hark = ease(clamp01((q - 0.34) / 0.1)) * (1 - ease(clamp01((q - 0.76) / 0.1)));
+      P.l.g.rotation.set(-1.1 - 0.75 * hark + 0.05 * Math.sin(t * 3.6), 0, 0.15 - 0.5 * hark); P.body.rotation.y = 0.45 * hark; P.head.rotation.y = P.hat.rotation.y = (0.45 + 0.15 * Math.sin(t * 5)) * hark;
       hang.rotation.set(-P.l.g.rotation.x, 0, -P.l.g.rotation.z); // hangs straight down whatever the arm does
       flicker(flame, t, 1);
       light.intensity = 6 * (1 + 0.08 * Math.sin(t * 13) + 0.05 * Math.sin(t * 31));
