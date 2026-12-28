@@ -181,7 +181,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   const post = Math.max(free[0] + BEHIND + 0.5, Math.min(mid + 0.8, free[1] - AHEAD - 0.5));
   const fire = mode === 'night' ? brazier(M) : null;
   if (fire) {
-    fire.group.position.copy(at(post + 1.1, lane - 0.9));
+    fire.group.position.copy(at(post + 0.1, lane - 1.0));
     group.add(fire.group);
   }
   // the changing of the guard: the old guard stands at the post when the new one marches up

@@ -573,5 +573,8 @@ warrior:sparring, brewer:inside, woodcutter:chop, stablehand:stable, sweeper:squ
 - **Fourth vote (03:00):** baker:oven 8.20, guard:dummy 8.10, executioner:chop 8.00, prisoner:cell 7.80, blacksmith:anvil 7.70, shepherd:pasture 7.60, beggar:wall 7.40, miner:face 7.30, messenger:letter 7.20, fisherman:net 7.00, guard:wallnight 6.90, guard:change 6.70. Corrected after it, not voted again: the smiths hold the iron with tongs,
   the messenger's door swings open outward, the wall guards' hand flat at the brow with the elbow bent, the quiver lower, the net under the water in the picture, a browner longer loaf, the rock face whole.
 - **Also corrected (03:40), not voted again:** scholar:desk (nearer, a goose feather in his hand, writing on the page).
+- **Fifth vote (04:00):** guard:walls 8.20, blacksmith:anvil 8.00, messenger:letter 7.60, priest:bless 7.40, beggar:wall 7.30, guard:wallnight and fisherman:net 7.20, scholar:desk, guard:change and bishop:shrine 6.80, miner:face 6.60, miner:gallery 6.40. Corrected after it, not voted again: the shrine's candles catch one by one and the cross stays in view,
+  the brazier in the picture from the first second, the rock face nearer the pick, the mine filmed from higher.
+- **Left from that vote:** guard:change (the leaving guard's spear behind his head), miner:gallery (brown on brown), scholar:desk (little movement), fisherman:net (the throw), beggar:wall (still for long).
 - **Still to do:** fletcher:shoot (the drawing hand), farmer:wheat 7.10, guard:wall2 7.20, sailor:coil, innkeeper:tavern, crier:stand, butcher:stall 7.30, peasant:laundry, engineer:trebuchet 7.40.
   The villagers' default pointed brown hat was called "a wizard's" once: the owner's choice.

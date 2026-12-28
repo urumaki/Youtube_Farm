@@ -661,7 +661,7 @@ Object.assign(JOB_SCENES, {
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 7.2, frame: [0, 1.15], turn: 1.1 }),
   'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
-  'priest:shrine': ACT('candles', { radius: 5.6, frame: [0, 0.6], turn: 1.95 }),
+  'priest:shrine': ACT('candles', { radius: 5.2, frame: [0, 0.6], turn: 1.95, arc: [0.6, 0.2] }),
   'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
   tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
   ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
@@ -1804,7 +1804,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       const rock = (rockMat ??= new THREE.MeshStandardMaterial({ color: '#77736b', roughness: 0.95, flatShading: true }));
       const mouth = (mineDark ??= new THREE.MeshStandardMaterial({ color: '#141210', roughness: 1 }));
       // the face the pick strikes is at z 1.05 (each rock's front: z - 0.8 r)
-      for (const [x, y, z, r] of [[0, 0.6, 1.65, 0.75], [-0.8, 0.5, 1.8, 0.65], [0.55, 1.45, 1.85, 0.6], [-0.4, 1.5, 1.9, 0.62], [2.3, 0.7, 1.9, 0.75], [1.5, 2.05, 2.0, 0.6]]) {
+      for (const [x, y, z, r] of [[0, 0.6, 1.55, 0.75], [-0.8, 0.5, 1.8, 0.65], [0.55, 1.45, 1.85, 0.6], [-0.4, 1.5, 1.9, 0.62], [2.3, 0.7, 1.9, 0.75], [1.5, 2.05, 2.0, 0.6]]) {
         add(new THREE.DodecahedronGeometry(r, 0).scale(1.1, 1, 0.8).rotateY(x).translate(x, y, z), rock);
       }
       add(boxGeo(0.8, 1.5, 0.1).translate(1.35, 0.75, 1.55), mouth);

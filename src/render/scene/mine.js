@@ -138,7 +138,7 @@ export function buildMine({ anchor, away, M, seed, id, heightAt, mates = [], t0 
   // from the gallery's middle, a few steps past the named miner, looking at him and down the gallery behind him
   const cam = (u) => {
     const k = ease(u);
-    return { pos: toWorld(THREE.MathUtils.lerp(-1.35, -1.15, k), THREE.MathUtils.lerp(1.95, 1.85, k), hero.sp.z + THREE.MathUtils.lerp(4.3, 3.7, k)), look: toWorld(hero.sp.x + 0.05, 1.12, hero.sp.z + 0.5), fov: FOV };
+    return { pos: toWorld(THREE.MathUtils.lerp(-1.35, -1.15, k), THREE.MathUtils.lerp(2.3, 2.2, k), hero.sp.z + THREE.MathUtils.lerp(4.3, 3.7, k)), look: toWorld(hero.sp.x + 0.05, 1.12, hero.sp.z + 0.5), fov: FOV };
   };
   const labelPos = new THREE.Vector3(), tmp = new THREE.Vector3();
   const labels = [];

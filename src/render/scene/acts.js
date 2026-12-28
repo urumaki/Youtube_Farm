@@ -816,8 +816,8 @@ export const ACTS = {
     const flames = [0, 1, 2, 3, 4].map((i) => { const x = -0.42 + i * 0.12 + (i > 2 ? 0.45 : 0), h = 0.16 + 0.05 * (i % 2); K.worked(K.put(cylGeo(0.026, 0.028, h, 8), M.clothIvory, x, 0.83 + h / 2, 0.88)); const f = K.worked(K.put(new THREE.ConeGeometry(0.03, 0.12, 8), mat('#ffd27a', { emissive: '#ffa53a', emissiveIntensity: 2.6 }), x, 0.83 + h + 0.06, 0.88)); return { f, x, y: 0.83 + h + 0.03 }; });
     const T = new THREE.Group(); K.put(cylGeo(0.01, 0.014, 0.3, 6).translate(0, 0.13, 0), M.clothIvory, 0, 0, 0, T); K.put(new THREE.ConeGeometry(0.022, 0.08, 8), mat('#ffd27a', { emissive: '#ffa53a', emissiveIntensity: 2.6 }), 0, 0.31, 0, T); K.worked(T);
     return { at: V(0, 0.95, 0.9), update({ t, s }) {
-      const c = Math.min(5.4, (s + 0.35) / 0.62), i = Math.min(4, Math.floor(c)), u = c - Math.floor(c), n = Math.min(4, i + 1), pray = ramp(c, 5.0, 5.4), go = ramp(u, 0.55, 1), tx = lerp(flames[i].x, flames[n].x, go), ty = lerp(flames[i].y, flames[n].y, go) + 0.1 * Math.sin(Math.PI * go);
-      flames.forEach(({ f }, j) => { f.visible = c > j + 0.35; f.scale.set(1, 0.85 + 0.2 * Math.sin(t * 17 + j * 2), 1); });
+      const c = Math.max(0, Math.min(5.4, (s - 0.05) / 0.55)), i = Math.min(4, Math.floor(c)), u = c - Math.floor(c), n = Math.min(4, i + 1), pray = ramp(c, 5.0, 5.4), go = ramp(u, 0.55, 1), tx = lerp(flames[i].x, flames[n].x, go), ty = lerp(flames[i].y, flames[n].y, go) + 0.1 * Math.sin(Math.PI * go);
+      flames.forEach(({ f }, j) => { f.visible = c > j + 0.35; const lit = 1 + 1.4 * Math.max(0, 1 - Math.abs(c - j - 0.5) / 0.2); f.scale.set(1.5 * lit, (1.35 + 0.2 * Math.sin(t * 17 + j * 2)) * lit, 1.5 * lit); }); // (each flares up as the taper touches it)
       K.body(0.16 * (1 - pray), 0.06 * Math.sin(t)); eyesUp(P, 0.18); const tip = V(tx, ty + 0.03, 0.86), dir = V(-0.25, -0.25, 1).normalize();
       K.R('r', tip.addScaledVector(dir, -0.3).lerp(V(0.03, 1.3, 0.34), pray)); K.hold(T, 'r', dir.clone().lerp(UP, pray), V(1, 0, 0)); K.R('l', V(-0.1, 1.14, 0.4).lerp(V(-0.03, 1.3, 0.34), pray));
     } };
