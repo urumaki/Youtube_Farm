@@ -295,6 +295,10 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     for (let i = 0; i < 16; i++) for (const lean of [-0.28, 0.28]) { const a = (i / 16) * Math.PI * 2, foot = new THREE.Vector3(Math.sin(a + lean), -0.6, Math.cos(a + lean)), m = new THREE.Mesh(cylGeo(0.012, 0.012, LONG, 4), cord); m.position.copy(foot).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), foot.normalize()); net.add(m); }
     for (const q of [0.35, 0.68, 1]) net.add(new THREE.Mesh(new THREE.TorusGeometry(q, q === 1 ? 0.028 : 0.012, 5, 28).rotateX(Math.PI / 2).translate(0, -0.6 * q, 0), cord));
     group.add(net);
+    // hauled up it is a bag closed at the bottom, the fish inside
+    const bag = new THREE.Group(); bag.visible = false; group.add(bag);
+    const side = [[0, 0], [0.45, -0.3], [0.85, -0.75], [1, -1.2], [0.8, -1.6], [0, -1.85]];
+    for (let i = 0; i < 12; i++) for (const lean of [-0.5, 0.5]) { const a = (i / 12) * Math.PI * 2; bag.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(side.map(([r, y], k) => new THREE.Vector3(r * Math.sin(a + lean * k * 0.3), y, r * Math.cos(a + lean * k * 0.3)))), 14, 0.022, 4), cord)); }
     const bundle = toolGeo('net', M);
     P.r.hand.add(bundle);
     const THROW = 0.22, LAND = 0.36, HAUL = 0.56;
@@ -336,15 +340,20 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
         const k = ease(clamp01((u - HAUL) / 0.36));
         const end = handW.clone().addScaledVector(out, 0.5).setY(handW.y - 0.25);
         net.position.copy(water).lerp(end, k).setY(lerp(water.y + 0.05, end.y, k ** 2));
-        net.scale.set(lerp(1.3, 0.4, k), lerp(0.25, 1.35, k), lerp(1.3, 0.4, k));
+        net.scale.set(lerp(1.3, 0.4, k), lerp(0.25, 1.35, k), lerp(1.3, 0.4, k)); bag.position.copy(net.position); bag.scale.set(lerp(1.0, 0.44, k), lerp(0.2, 0.6, k), lerp(1.0, 0.44, k)); bag.rotation.y = 0.5 * k;
         net.material.opacity = lerp(0.4, 0.95, k);
+      }
+      bag.visible = u >= HAUL; if (bag.visible) net.visible = false; bundle.rotation.z = 0.1 * Math.sin(t * 5);
+      if (u >= HAUL) { // hand over hand, both on the rope
+        const w = (t * 1.6) % 1, a = new THREE.Vector3(0.02, 0.98, 0.42), q = P.root.worldToLocal(net.position.clone()).sub(a).normalize(), on = (h) => { const z = (w + h) % 1, pull = z < 0.6 ? 1 - z / 0.6 : (z - 0.6) / 0.4; return a.clone().addScaledVector(q, 0.02 + 0.3 * pull).add(new THREE.Vector3(0, z < 0.6 ? 0 : 0.08 * Math.sin((Math.PI * (z - 0.6)) / 0.4), 0)); };
+        grab(P, 'r', on(0)); grab(P, 'l', on(0.5)); P.root.localToWorld(handW.copy(a));
       }
       fish.forEach((f, i) => {
         f.visible = u > HAUL + 0.2;
-        f.position.copy(net.position).add(tmp2.set(0.08 * (i ? 1 : -1), -0.34 * net.scale.y, 0));
+        f.position.copy(net.position).add(tmp2.set(0.07 * (i ? 1 : -1), -0.45 * bag.scale.y, 0));
         f.rotation.set(0, i * 1.4, 0.4 * Math.sin(t * 16 + i * 2));
       });
-      setLine(handW, net.visible ? net.position : handW);
+      setLine(handW, net.visible || bag.visible ? net.position : handW);
       const rr = (t * 0.8) % 1;
       ripple.scale.setScalar(1.5 + 4 * rr);
       ripple.material.opacity = u > LAND && u < HAUL + 0.1 ? 0.6 * (1 - rr) : 0;

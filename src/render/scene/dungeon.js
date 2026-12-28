@@ -222,7 +222,7 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
           const run = u < 0.36 ? THREE.MathUtils.lerp(far, near0, ease(u / 0.36)) : u < 0.5 ? near0 : near0 - (far + 0.3 + near0) * ((u - 0.5) / 0.38) ** 1.6, away = u > 0.4, about = Math.PI, // (it runs on past him with the bread in its teeth: back the way it came it was out of the picture at once)
             gone = u > 0.88, step = Math.abs(Math.sin(t * 24)) * (u < 0.36 || u > 0.5 ? 1 : 0);
           T.R.g.visible = !gone; T.R.g.position.set(T.x, T.y + 0.02 * step, T.z + run); T.R.g.rotation.set(0.12 * Math.sin(t * 24) * (step > 0), about, 0);
-          T.loaf.visible = !gone; T.loaf.position.set(T.x + (away ? 0.44 * Math.sin(about) : 0), T.y + (away ? 0.15 + 0.02 * step : 0.06), T.z + (away ? run + 0.38 * Math.cos(about) : 0.02)); T.loaf.rotation.set(0, away ? about + Math.PI / 2 : 0, 0);
+          T.loaf.visible = !gone; T.loaf.position.set(T.x + (away ? 0.44 * Math.sin(about) : 0), T.y + (away ? 0.12 + 0.02 * step : 0.06), T.z + (away ? run + 0.29 * Math.cos(about) : 0.02)); T.loaf.rotation.set(0, away ? about + Math.PI / 2 : 0, 0);
           // hands beside the bread, then after the rat, then up in the air
           const grab = ease((u - 0.47) / 0.1) * (1 - ease((u - 0.78) / 0.08)), up = ease((u - 0.78) / 0.1), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
           const at = (dz, y) => P.root.worldToLocal(room.localToWorld(V3(T.x, y, T.z + dz))), rub = 0.03 * Math.sin(t * 9);

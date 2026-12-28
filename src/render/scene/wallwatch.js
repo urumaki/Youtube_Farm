@@ -193,7 +193,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   // the changing of the guard: the new guard marches up (to 35%), both salute (to 60%), the old guard
   // marches off along the wall while the new one steps onto the post and turns to look out
   const newS = (u) => (u < 0.35 ? lerp(post - BEHIND, post - 1.4, u / 0.35) : u < 0.6 ? post - 1.4 : lerp(post - 1.4, post, ease(clamp01((u - 0.6) / 0.2))));
-  const oldS = (u) => (u < 0.68 ? post : post + (u - 0.68) * 10);
+  const oldS = (u) => (u < 0.68 ? post : post + (u - 0.68) * 7);
   const focus = at(post - 1, 0).setY(a.y + 1.2);
   const tmp = new THREE.Vector3();
   // (2026-12-25, the critic: a guard who only stands there) a crow on the parapet: it flies up and settles on the helmet, and is waved off

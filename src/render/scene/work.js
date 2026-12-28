@@ -647,7 +647,7 @@ Object.assign(JOB_SCENES, {
   'taxcollector:counting': ACT('tower', { queue: 'tax', stay: true, arc: [0.6, 0.3], radius: 5.0, shopYaw: 0 }),
   'farmer:hoe': ACT('mole', { period: 1.35, hit: 0.5, sound: 'hoe', radius: 6.2, arc: [0.4, 0.0] }),
   'hunter:boar': ACT('shoot', { period: 3.0, radius: 5.5, arc: [0.4, 0.2], actOpts: { prey: 'boar' } }),
-  'hunter:stag': ACT('shoot', { period: 3.0, radius: 7.9, arc: [0.55, 0.3], actOpts: { prey: 'stag' } }),
+  'hunter:stag': ACT('shoot', { period: 3.0, radius: 7.2, arc: [0.55, 0.3], actOpts: { prey: 'stag' } }),
   'baker:knead': ACT('dough', { radius: 5.4, arc: [0.2, -0.1] }),
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
@@ -825,7 +825,8 @@ export function toolGeo(kind, town) {
     add(boxGeo(0.06, 0.14, 0.12).translate(0, 0, 0.06), wood);
     add(boxGeo(0.012, 0.7, 0.15).translate(0, -0.42, 0.1), iron);
   } else if (kind === 'net') {
-    add(new THREE.SphereGeometry(0.12, 8, 6).scale(1.4, 0.8, 1).translate(-0.28, -0.06, 0.1), M.hay); // the folded net
+    // the folded net: loops of cord hanging from the hand (a brown ball could not be told)
+    for (let i = 0; i < 7; i++) add(new THREE.TorusGeometry(0.15 + 0.015 * (i % 3), 0.012, 5, 18).scale(0.62, 1.5, 1).rotateY(i * 0.42).translate(-0.1, -0.24, 0.08), M.hay);
   } else if (kind === 'paddle') {
     add(cylGeo(0.025, 0.025, 1.5, 6).translate(-0.12, -0.4, 0.03), wood); // between the hands, both on the shaft
     add(boxGeo(0.12, 0.35, 0.03).translate(-0.12, -1.2, 0.03), M.wood);
@@ -870,8 +871,8 @@ export function toolGeo(kind, town) {
     add(new THREE.SphereGeometry(0.07, 10, 8).translate(0, 0.6, 0.1), M.gold);
     add(cylGeo(0.035, 0.035, 0.05, 8).translate(0, -0.18, 0.1), M.gold);
   } else if (kind === 'letter') { // a folded letter with a red wax seal, held up in the hand
-    add(boxGeo(0.2, 0.02, 0.14).translate(0, -0.03, 0.1), M.clothIvory);
-    add(cylGeo(0.03, 0.03, 0.012, 10).translate(0, -0.015, 0.1), M.clothRed);
+    add(boxGeo(0.28, 0.02, 0.2).translate(0, -0.03, 0.12), M.clothIvory);
+    add(cylGeo(0.045, 0.045, 0.012, 12).translate(0, -0.015, 0.12), M.clothRed);
   } else if (kind === 'broom') { // a long handle on from the hands, a bundle of twigs bound at the far end
     add(cylGeo(0.022, 0.022, 1.25, 6).translate(0, -0.37, 0.02), wood);
     add(new THREE.ConeGeometry(0.16, 0.36, 9).translate(0, -1.16, 0.02), M.hay);
@@ -2694,6 +2695,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         const s = t - t0, D = propsG.userData.door, run = s < 1.1, sph = s * 11;
         P.root.position.z = run ? -3.2 * (1 - s / 1.1) : 0;
         P.root.position.y = 0;
+        const near = ease(THREE.MathUtils.clamp((s - 2.2) / 0.25, 0, 1)) * (1 - ease(THREE.MathUtils.clamp((s - 2.95) / 0.3, 0, 1))); if (!run) P.root.position.z = 0.3 * near; // (a step closer: the hands meet on the letter)
         const give = THREE.MathUtils.clamp((s - 2.3) / 0.4, 0, 1), handed = s > 2.75, bow = THREE.MathUtils.clamp((s - 2.9) / 0.3, 0, 1) * (1 - THREE.MathUtils.clamp((s - 3.5) / 0.3, 0, 1));
         P.body.rotation.set(run ? 0.2 : 0.4 * bow, 0, 0);
         P.r.g.rotation.set(run ? 0.7 * Math.sin(sph) : s < 1.9 ? -1.5 + 0.2 * Math.abs(Math.sin((s - 1.1) * Math.PI * 3.6)) : -0.1, 0, 0);
@@ -2705,6 +2707,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         D.H.root.visible = open > 0.3;
         D.H.r.g.rotation.set(lerp(-0.2, -1.4, THREE.MathUtils.clamp((s - 2.35) / 0.4, 0, 1)) + (handed ? 0.5 * THREE.MathUtils.clamp((s - 2.8) / 0.4, 0, 1) : 0), 0, 0);
         D.letter.visible = handed;
+        if (near > 0.3) { const meet = propsG.localToWorld(new THREE.Vector3(0.08, 1.05, 0.9)); reach(P, 'l', P.root.worldToLocal(meet.clone())); D.H.root.updateWorldMatrix(true, true); reach(D.H, 'r', D.H.root.worldToLocal(meet)); }
         nod(D.H, handed ? 0.3 : 0);
       }
       if (cfg.adit) {
