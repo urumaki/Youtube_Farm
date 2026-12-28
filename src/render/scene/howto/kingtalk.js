@@ -111,7 +111,7 @@ export function buildKingtalk({ M, seed }) {
 
   // ---- in the grey the hall's lights throw hardly a shadow: a soft dark spot under whoever and whatever stands there
   const soft = (() => { const n = 48, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n) - n / 2 + 0.5, Math.floor(i / n) - n / 2 + 0.5) / (n / 2); d[i * 4 + 3] = Math.round(190 * (1 - ease(clamp01(r)))); } const x = new THREE.DataTexture(d, n, n); x.magFilter = x.minFilter = THREE.LinearFilter; x.needsUpdate = true; return new THREE.MeshBasicMaterial({ map: x, transparent: true, depthWrite: false }); })();
-  const spot = (parent, w, l, x = 0, y = 0.02, z = 0) => { const m = mesh(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2), soft, parent, x, y, z); m.castShadow = m.receiveShadow = false; return m; };
+  const spot = (parent, w, l, x = 0, y = 0.036, z = 0) => { const m = mesh(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2), soft, parent, x, y, z); m.castShadow = m.receiveShadow = false; return m; };
   const under = spot(G, 0.95, 0.8);
 
   // ---- the tower: one coin for all our views, as many as it takes to reach the new gate, all of the same size
@@ -125,12 +125,12 @@ export function buildKingtalk({ M, seed }) {
   const gate = group(G, -0.5, 0, 0.1), planks = [-0.4, -0.2, 0, 0.2, 0.4].map((x) => mesh(boxGeo(0.19, 1, 0.07).translate(0, 0.5, 0), M.wood, gate, x)), posts = [-0.7, 0.7].map((x) => mesh(cylGeo(0.2, 0.23, 1, 20).translate(0, 0.5, 0), std('#8b8983', { roughness: 0.95 }), gate, x)), caps = [-0.7, 0.7].map((x) => { const g = group(gate, x); mesh(cylGeo(0.26, 0.22, 0.14, 20), M.stoneDark, g, 0, 0.07); mesh(new THREE.ConeGeometry(0.27, 0.42, 20), M.clothBlue || M.clothRed, g, 0, 0.35); return g; });
   const bands = [0.45, 1.35, 2.25, 3.15, 4.05].map((y) => mesh(boxGeo(1.0, 0.09, 0.09), M.iron || M.woodDark, gate, 0, y)), top = group(gate), boardPage = sheet(800, 300, drawBoard);
   mesh(boxGeo(1.3, 0.12, 0.22), M.woodDark, top, 0, 0.06); const sign = group(top, 0, 0.45, 0.25); mesh(boxGeo(1.7, 0.66, 0.05), M.woodDark, sign); mesh(new THREE.PlaneGeometry(1.64, 0.615), boardPage.mat, sign, 0, 0, 0.03); for (const x of [-0.5, 0.5]) mesh(boxGeo(0.1, 0.7, 0.05), M.woodDark, sign, x, -0.5, -0.04);
-  for (const x of [-0.7, 0.7]) spot(gate, 0.9, 0.9, x, 0.021); spot(gate, 1.7, 0.6, 0, 0.022, 0.1);
+  for (const x of [-0.7, 0.7]) spot(gate, 0.95, 0.95, x, 0.036, 0.06); spot(gate, 1.7, 0.6, 0, 0.038, 0.1);
   const LOW = (COINS * THICK) / 2, HIGH = COINS * THICK;
   const rises = (k) => { const h = lerp(LOW, HIGH, k); for (const p of planks) p.scale.y = h; for (const p of posts) p.scale.y = h + 0.1; for (const c of caps) c.position.y = h + 0.1; bands.forEach((b) => { b.visible = b.position.y < h - 0.1; }); top.position.y = h; const high = k > 0.5 ? 1 : 0; if (gate.high !== high) { gate.high = high; boardPage.redraw(high); } };
 
   // ---- three days on a stand, one like the other
-  const stand = group(G, -0.5, 0, 0.35); mesh(boxGeo(0.07, 2.4, 0.07), M.woodDark, stand, 0, 1.2, -0.08); mesh(boxGeo(0.7, 0.07, 0.5), M.woodDark, stand, 0, 0.05, -0.08); spot(stand, 1.15, 0.95, 0, 0.021, -0.08);
+  const stand = group(G, -0.5, 0, 0.35); mesh(boxGeo(0.07, 2.4, 0.07), M.woodDark, stand, 0, 1.2, -0.08); mesh(boxGeo(0.7, 0.07, 0.5), M.woodDark, stand, 0, 0.05, -0.08); spot(stand, 1.15, 0.95, 0, 0.036, -0.08);
   const days = [62, 63, 64].map((d, i) => { const g = group(stand, 0, 2.1 - i * 0.62, 0); mesh(boxGeo(0.86, 0.58, 0.04), M.woodDark, g, 0, 0, -0.03); mesh(new THREE.PlaneGeometry(0.77, 0.55), sheet(700, 500, drawDay(d)).mat, g); return g; });
 
   // ---- the purse, its mouth up at rest: empty but for a moth
@@ -170,14 +170,14 @@ export function buildKingtalk({ M, seed }) {
     K.root.position.copy(at); K.root.rotation.set(0, Math.atan2(cam.x - at.x, cam.z - at.z), 0);
     K.body.rotation.set(lean + 0.012 * Math.sin(t * 2.1), 0.04 * Math.sin(t * 1.1), 0.02 * Math.sin(t * 0.9));
     if (ph === null) for (const i of [0, 1]) legPose(K, i, i ? -0.05 : 0.04); else stride(K, (ph / strideLength(0.42)) * 2 * Math.PI, 0.42, { arms: false });
-    under.visible = at.y < 0.02 || at.y > 0.5; under.position.set(at.x, at.y + 0.023, at.z);
+    under.visible = at.y < 0.02 || at.y > 0.5; under.position.set(at.x, at.y + 0.04, at.z + 0.06); // (the carpet's top is 2.5 cm up)
     nod(K, tilt); lamp.position.copy(at).add(V(0.6, 2.5, 1.7)); lamp.intensity = lerp(3, 9, ramp(at.z, -7.4, -6)); // (by the throne its gold would blaze)
   };
   const says = (t) => 0.05 * Math.sin(t * 5.3) + 0.04 * Math.sin(t * 3.1);
   const REST = { r: V(0.36, 0.86, 0.16), l: V(-0.36, 0.86, 0.16) };
   const hands = (r, l) => { reach(K, 'r', r); reach(K, 'l', l); };
   /** The King's hand `side` points along `dir` (his own frame). */
-  const points = (side, dir) => { K.root.updateWorldMatrix(true, true); dirQ.setFromAxisAngle(UP, K.root.rotation.y); const d = dir.clone().normalize().applyQuaternion(dirQ); finger.visible = true; finger.position.copy(G.worldToLocal(K[side].hand.getWorldPosition(V()))).addScaledVector(d, 0.02); finger.quaternion.setFromUnitVectors(UP, d); };
+  const points = (side, dir, out = 0.02) => { K.root.updateWorldMatrix(true, true); dirQ.setFromAxisAngle(UP, K.root.rotation.y); const d = dir.clone().normalize().applyQuaternion(dirQ); finger.visible = true; finger.position.copy(G.worldToLocal(K[side].hand.getWorldPosition(V()))).addScaledVector(d, out); finger.quaternion.setFromUnitVectors(UP, d); };
   /** Moves a parchment to the King's two hands, its upper roll between them at `y`, `z` before him; `turn` PI: the writing toward him. */
   const between = (p, y, z, half, turn = 0, tip = 0) => {
     hands(V(half, y, z), V(-half, y, z)); K.root.updateWorldMatrix(true, false);
@@ -293,7 +293,7 @@ export function buildKingtalk({ M, seed }) {
       hits: (line) => [[line.word('nothing'), 'moth']],
     }),
     friends: S({ // the friends push the cart with the kingdom on it, the King rides in front and waves
-      cam: (u, t) => { const z = cartZ(0.45 * t), c = cartZ(t); return { pos: V(3.65, 3.3, z + 6.1), look: V(-0.03, 1.0, c - 0.3), fov: 54 + 1.3 * t }; }, // (slower than the cart: it comes at us)
+      cam: (u, t) => { const z = cartZ(0.45 * t), c = cartZ(t); return { pos: V(3.65, 3.3, z + 6.1), look: V(-0.03, 1.0, c - 0.3), fov: 50.5 + 1.2 * t }; }, // (slower than the cart: it comes at us)
       update(t, u, line) {
         frozen(); show({ cart: true }); const p = line.word('push'), z = cartZ(t) + 0.16 * ramp(u, p - 0.02, p + 0.07); rolls(z, t, during(u, p - 0.05, p + 0.12, 0.05)); const w = during(u, line.word('wave') - 0.06, 1.2, 0.05), back = during(u, 0.05, line(1), 0.06);
         stands(V(-0.5, 0.55, z + 0.66), V(3.25, 0, z + 5), { t, tilt: says(t) }); K.body.rotation.z += 0.015 * Math.sin(t * 7);
@@ -310,10 +310,10 @@ export function buildKingtalk({ M, seed }) {
         const news = during(u, line.word('changing') - 0.01, line.word('rules') + 0.03, 0.015); sign.rotation.z = 0.05 * news * Math.sin(t * 34); sign.scale.setScalar(1 + 0.12 * during(u, line.word('higher') - 0.01, line.word('higher') + 0.06, 0.02)); // (the board rattles: something is about to change) pile.visible = pile.count > 0;
         const put = u >= line(1) - 0.012, climb = ramp(u, line.word('twenty') - 0.02, line.word('ninety')), dip = ramp(u, line.word('twenty') - 0.07, line.word('twenty') - 0.01) - climb; // (his eyes go up with the coins)
         stands(put ? HOLDS : SIDE, V(put ? 0.45 : 0.1, 0, 5), { t, tilt: put ? 0.1 + says(t) : says(t) - 0.42 * up + 0.5 * dip - 0.3 * news }); const shows = during(u, 0.02, line.word('gets'), 0.03);
-        hands(REST.r, REST.l.clone().lerp(V(-0.62, 1.4, 0.24), shows).lerp(V(-0.5, 1.72 - 0.5 * dip, 0.3), up).lerp(V(-0.4, 1.4, 0.42), hold)); coin.visible = put; sign.position.y = put ? 0.72 : 0.45;
+        hands(REST.r, REST.l.clone().lerp(V(-0.62, 1.4, 0.24), shows).lerp(V(-0.5, 1.72 - 0.5 * dip, 0.3), up).lerp(V(-0.5, 1.4, 0.4), hold)); coin.visible = put; sign.position.y = put ? 0.72 : 0.45;
         if (put) { K.body.rotation.y += 0.12; K.root.updateWorldMatrix(true, true); coin.position.copy(G.worldToLocal(K.l.hand.getWorldPosition(V()))).add(V(0, 0.2, 0.03)); } coin.rotation.set(Math.PI / 2 - 0.12, 0, 0); // (between his fingers, face to us: the same size as each of the tower's)
       },
-      notes: [note('us: 155,000', () => coin.position.clone().add(V(-0.2, 0.19, 0)), (l) => l(1) + 0.03, 1)],
+      notes: [note('us: 155,000', () => coin.position.clone().add(V(-0.05, 0.19, 0)), (l) => l(1) + 0.03, 1)],
       hits: (line) => [[line.word('changing'), 'thud'], [line.word('higher') - 0.02, 'thud'], [line.word('earn'), 'coins'], [line.word('twenty'), 'coins'], [line.word('million'), 'coins'], [line.word('views'), 'coins'], [line(1) + 0.02, 'coins']],
     }),
     same: S({ // one day hangs there; the next two drop beside it as he reads them out, one like the other
@@ -333,7 +333,7 @@ export function buildKingtalk({ M, seed }) {
       update(t, u, line) {
         frozen(); show(); const open = during(u, line.word('yours') - 0.05, line(1), 0.07), tell = during(u, line.word('want') - 0.02, line(1) - 0.02, 0.05), below = ramp(u, line(1) - 0.05, line(1) + 0.02) * (1 - ramp(u, line.word('i') - 0.02, line.word('i') + 0.05)), ear = ramp(u, line.word('i') - 0.03, line.word('i') + 0.08);
         stands(NEAR, V(0.05, 0, 5), { t, lean: 0.05 + 0.1 * ear, tilt: says(t) * (1 - ear) }); K.body.rotation.z += 0.09 * ear;
-        hands(REST.r.clone().lerp(V(0.5, 1.34, 0.36), open).lerp(V(0.14, 1.36, 0.62), tell).lerp(V(0.32, 1.3 + 0.07 * Math.sin(t * 11), 0.5), below), REST.l.clone().lerp(V(-0.5, 1.34, 0.36), open).lerp(V(-0.38, 1.5, 0.24), ear)); if (below > 0.5 && ear < 0.2) points('r', V(0, -1, 0.15)); else if (tell > 0.6) points('r', V(0.15, 0.75, 0.7));
+        hands(REST.r.clone().lerp(V(0.5, 1.34, 0.36), open).lerp(V(0.14, 1.36, 0.62), tell).lerp(V(0.3, 1.24 + 0.06 * Math.sin(t * 11), 0.54), below), REST.l.clone().lerp(V(-0.5, 1.34, 0.36), open).lerp(V(-0.38, 1.5, 0.24), ear)); if (below > 0.5 && ear < 0.2) points('r', V(-0.1, -1, 0.75), 0.05); else if (tell > 0.6) points('r', V(0.15, 0.75, 0.7));
       },
     }),
     end: S({
@@ -341,9 +341,9 @@ export function buildKingtalk({ M, seed }) {
       cam(u, t) { return u < this.line.word('and') + 0.03 ? move(t, 0, 3, [V(0.35, 1.75, -4.1), V(0, 1.95, -7.45), 50], [V(0.3, 1.75, -4.35), V(0, 1.95, -7.45), 50]) : move(t, 0, 7, [FAR, V(-0.32, 1.25, -6.3), 46], [V(0.1, 2.3, 0.0), V(-0.32, 1.25, -6.3), 46]); }, // (the call to subscribe stands above him, the messenger falls below)
       update(t, u, line, d) {
         const s = line.word('were') * d + 0.25, a = t - s; show({ letter: true }); burn(a > 0 ? a + 9 : 3.21); flies(1, clamp01((a - 0.3) / 0.38)); { const up = during(a, 0.95, 1.95, 0.2); if (up > 0) { nod(F, lerp(-0.1, -0.85, up)); F.body.rotation.x -= 0.16 * up; reach(F, 'r', V(0.36, 1.98, 0.16).lerp(V(0.4, 1.8, -0.36 + 0.07 * Math.sin(a * 14)), up)); } } grey.value = a > 0 ? 22 * (1 - a / 0.4) : 40; // (first the colour, then the fall)
-        const sly = ramp(a, 0.7, 1.0), sees = during(a, 0.62, 1.7, 0.2); const home = V(0, 0.3, lerp(HOME.z + 0.28, HOME.z, ramp(t, 0, 0.55))); stands(home, V(0, 0, 9), { t, ph: t < 0.55 ? -0.28 * ramp(t, 0, 0.55) : null, tilt: a > 0 ? 0.42 * sees : says(t) }); K.root.rotation.y = -0.35 * sly; K.body.rotation.y += 0.16 * sees * Math.sin((a - 0.8) * 10); letter.open(0); // (he looks down at the man on the floor and shakes his head)
-        const low = V(-0.3, 0.98, 0.3), snap = during(t, s - 0.7, s + 0.35, 0.2); hands(REST.r.clone().lerp(V(0.42, 1.66, 0.34), snap), low); K.root.updateWorldMatrix(true, false);
-        letter.g.position.copy(G.worldToLocal(K.root.localToWorld(low.clone().add(V(0, 0.02, 0.05))))); letter.g.rotation.set(0, K.root.rotation.y + Math.PI / 2 + 0.5, 0);
+        const sly = ramp(a, 0.7, 1.0), sees = during(a, 0.62, 1.7, 0.2); const home = V(0, 0.3, lerp(HOME.z + 0.28, HOME.z, ramp(t, 0, 0.55))); stands(home, V(0, 0, 9), { t, ph: t < 0.55 ? -0.28 * ramp(t, 0, 0.55) : null, tilt: a > 0 ? 0.42 * sees : says(t) }); K.root.rotation.y = -0.35 * sly; K.body.rotation.y += 0.16 * sees * Math.sin((a - 0.8) * 10); letter.open(0); const low = V(-0.3, 0.98, 0.34); // (he looks down at the man on the floor and shakes his head)
+        const snap = during(t, s - 0.7, s + 0.35, 0.2); hands(REST.r.clone().lerp(V(0.42, 1.66, 0.34), snap), low); K.root.updateWorldMatrix(true, false);
+        letter.g.position.copy(G.worldToLocal(K.root.localToWorld(low.clone().add(V(0, 0.03, 0.09))))); letter.g.rotation.set(0, 0.42 + 0.1 * sly, 0.12); // (across his fist: end on it was gone)
       },
       hits: (line, d) => [[line.word('were') + 0.25 / d, 'chisel'], [Math.min(0.98, line.word('were') + 0.92 / d), 'thud']],
     }),
