@@ -1915,6 +1915,10 @@ Add new owner decisions here.
   `SPECIALS`: the narrator's voice made higher, a second speaker), and the shots follow one another after 0.1-0.3 s; only the sigh keeps a second.
   After the critic (8.00): the line on the letter is drawn while he speaks; the days drop on their stand one by one, as he names them; our one coin
   is in his hand, as big as each coin of the tower, with the number over it; the sign "Subscribe" goes away before the last joke (`ctaTo`).
+  Owner, the same day: the King must say that YouTube is changing these rules, that the channel is not monetized yet and that a group of friends
+  runs it. So two shots more: `purse` (the King's purse turned upside down: a moth) and `friends` (four friends push the cart with the kingdom
+  on it, the King rides and waves; they are outside the story, so they keep their colours). In every scene of the throne room the red carpet of the
+  dais now ends on the upper step (it hung in the air, through the legs of the King on the lower one) and the long one lies flat on the floor.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 - Owner 2026-12-28 (day 73: "la voce va troppo veloce e in alcune scene non c'è"), the pace of the voice:

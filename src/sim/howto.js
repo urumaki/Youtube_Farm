@@ -469,14 +469,17 @@ export const EPISODES = [
 export const SPECIALS = [
   { id: 'kingtalk', king: true, draft: true, title: 'The kingdom is doomed!',
     video: 'The King Stopped Time to Tell You This', tags: '#medieval #animation #story #kingdom #shorts',
-    answer: 'Our Shorts stop at about a thousand views, and from February 1, 2027 a new channel needs 20 million Shorts views in 90 days (or 8,000 watch hours) to earn from ads. Tell the King what you want to see.',
+    answer: 'This channel is not monetized yet: a group of friends keeps it going. Our Shorts stop at about a thousand views, and YouTube is changing its rules: from February 1, 2027 a new channel needs 20 million Shorts views in 90 days (or 8,000 watch hours) to earn from ads, twice as many as before. Tell the King what you want to see.',
     shots: [
       // (owner 2026-12-28: a strong first second, what is happening said at once, short pauses between the shots; `pitch`: the messenger's own voice)
       { id: 'ask', say: ['The kingdom is doomed!', 'Doomed? Give me that.'], pitch: [1.17], hold: 0.1 },
       { id: 'read', say: ['Our videos are dying. Hardly anybody watches us any more.', 'Oh, no.'], hold: 1.0 },
       { id: 'stop', say: ['Stop. Everybody, stop.', 'You, with the phone. Come closer. I will tell you everything.'], hold: 0.1 },
       { id: 'views', say: ['Once, twelve thousand people watched one single day of my kingdom.', 'Now almost every video stops at about a thousand.'], hold: 0.15 },
-      { id: 'gate', say: ['And in February, the gate gets higher. To earn from Shorts, a new channel needs twenty million views in ninety days.', 'We have one hundred and fifty five thousand. In total.'], hold: 0.3 },
+      // (owner 2026-12-28: say that YouTube is changing these rules, that the channel is not monetized yet and that a group of friends runs it)
+      { id: 'purse', say: ['And this channel is not monetized yet. YouTube pays us nothing.'], hold: 0.5 },
+      { id: 'friends', say: ['It is run by a group of friends.', 'They push. I wave.'], hold: 0.3 },
+      { id: 'gate', say: ['Now YouTube is changing the rules. In February, the gate gets higher. To earn from Shorts, a channel like ours will need twenty million views in ninety days. Twice as many as today.', 'We have one hundred and fifty five thousand. In total.'], hold: 0.3 },
       { id: 'same', say: ['And our videos must not all look the same.', 'Day sixty two. Day sixty three. Day sixty four.', 'Even I mix them up.'], hold: 0.15 },
       { id: 'you', say: ['But this kingdom is yours too. So tell me, what do you want to see here?', 'Write it below. I am listening.'], hold: 0.3 },
     ],

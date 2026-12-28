@@ -204,7 +204,7 @@ export function throneHall(M, group, { apple = false } = {}) {
   const b = new Builder();
   const daylight = new THREE.MeshBasicMaterial({ color: '#dfe6ee' });
   b.add('stoneDark', boxGeo(2 * HX, 0.3, 2 * HZ), 0, -0.15, 0);
-  b.add('clothRed', boxGeo(2.2, 0.03, 17.5), 0, 0.015, 1.5); // the carpet, from the door to the dais
+  b.add('clothRed', boxGeo(2.2, 0.03, 17.5), 0, -0.005, 1.5); // the carpet, from the door to the dais (its top 1 cm up: higher, the feet sank in it)
   for (const s of [-1, 1]) {
     b.add('stone', boxGeo(0.4, H, 2 * HZ), s * (HX + 0.2), H / 2, 0);
     for (const z of [-6, -2, 2, 6]) {
@@ -221,7 +221,7 @@ export function throneHall(M, group, { apple = false } = {}) {
   // the dais: two steps, the throne at the back under the royal arms
   b.add('stone', boxGeo(6.2, 0.3, 3.4), 0, 0.15, -8.7);
   b.add('stone', boxGeo(4.6, 0.3, 2.4), 0, 0.45, -9.2);
-  b.add('clothRed', boxGeo(2.2, 0.03, 3.2), 0, 0.615, -8.9);
+  b.add('clothRed', boxGeo(1.9, 0.03, 2.3), 0, 0.595, -9.2); // (it ends on the upper step: longer, it hung in the air through the legs of whoever stood before it)
   b.add('gold', boxGeo(1.3, 0.55, 1.0), 0, 0.88, -9.7); // the throne's seat, its back, its arms
   b.add('clothRed', boxGeo(1.1, 0.1, 0.85), 0, 1.2, -9.65);
   b.add('gold', boxGeo(1.4, 2.6, 0.25), 0, 1.9, -10.15);

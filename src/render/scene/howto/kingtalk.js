@@ -127,10 +127,35 @@ export function buildKingtalk({ M, seed }) {
   const stand = group(G, -0.5, 0, 0.35); mesh(boxGeo(0.07, 2.4, 0.07), M.woodDark, stand, 0, 1.2, -0.08); mesh(boxGeo(0.7, 0.07, 0.5), M.woodDark, stand, 0, 0.05, -0.08);
   const days = [62, 63, 64].map((d, i) => { const g = group(stand, 0, 2.1 - i * 0.62, 0); mesh(boxGeo(0.86, 0.58, 0.04), M.woodDark, g, 0, 0, -0.03); mesh(new THREE.PlaneGeometry(0.77, 0.55), sheet(700, 500, drawDay(d)).mat, g); return g; });
 
+  // ---- the purse, its mouth up at rest: empty but for a moth
+  const purse = group(G), hide = std('#6e4526', { roughness: 0.95 }), dark = std('#22140a', { roughness: 1, side: THREE.BackSide }), bag = [[0.001, -0.17], [0.09, -0.165], [0.15, -0.1], [0.155, -0.02], [0.11, 0.07], [0.07, 0.11], [0.1, 0.15], [0.125, 0.19]].map(([x, y]) => new THREE.Vector2(x, y));
+  { const g = new THREE.LatheGeometry(bag, 72), p = g.attributes.position; // leather in folds, deeper toward the cord
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.13 * clamp01((y + 0.1) / 0.2) * Math.cos(9 * Math.atan2(z, x)); p.setXYZ(i, x * k, y + 0.012 * clamp01((y - 0.1) / 0.08) * Math.sin(5 * Math.atan2(z, x)), z * k); }
+    g.computeVertexNormals(); mesh(g, hide, purse); mesh(g, dark, purse);
+    mesh(new THREE.TorusGeometry(0.078, 0.014, 8, 28).rotateX(Math.PI / 2), M.clothRed, purse, 0, 0.11, 0); for (const s of [-1, 1]) mesh(cylGeo(0.009, 0.009, 0.15, 6), M.clothRed, purse, s * 0.03, 0.05, 0.135).rotation.set(0.25, 0, s * 0.25); }
+  const moth = group(G), wings = [-1, 1].map((s) => { const w = group(moth); mesh(new THREE.CircleGeometry(0.075, 14).scale(1, 0.75, 1).rotateX(-Math.PI / 2).translate(s * 0.07, 0, 0), std('#a89878', { roughness: 1, side: THREE.DoubleSide }), w); return w; }); mesh(cylGeo(0.012, 0.016, 0.11, 8).rotateX(Math.PI / 2), std('#7b684c'), moth);
+
+  // ---- the kingdom on a cart, and the four friends who push it: they stand outside the story, so they keep their colours
+  const cart = group(G), wheels = [], stone = std('#b9b4a8', { roughness: 0.95 }), roof = std('#3f5f9a', { roughness: 0.7 });
+  mesh(boxGeo(1.4, 0.1, 2.1), M.wood, cart, 0, 0.5, 0); for (const s of [-1, 1]) mesh(boxGeo(0.08, 0.16, 2.1), M.woodDark, cart, s * 0.68, 0.6, 0);
+  mesh(boxGeo(2.7, 0.09, 0.09), M.woodDark, cart, 0, 1.08, -1.05); for (const s of [-1, 1]) mesh(boxGeo(0.08, 0.62, 0.08), M.woodDark, cart, s * 0.6, 0.8, -1.05); // the bar they push
+  for (const z of [-0.68, 0.68]) { mesh(cylGeo(0.035, 0.035, 1.7, 8).rotateZ(Math.PI / 2), M.woodDark, cart, 0, 0.36, z); for (const s of [-1, 1]) { const w = group(cart, s * 0.82, 0.36, z); mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 26).rotateY(Math.PI / 2), M.woodDark, w); mesh(cylGeo(0.07, 0.07, 0.13, 12).rotateZ(Math.PI / 2), M.wood, w); for (let i = 0; i < 4; i++) mesh(boxGeo(0.035, 0.62, 0.045), M.wood, w).rotation.x = (i * Math.PI) / 4; wheels.push(w); } }
+  { const c = group(cart, 0.12, 0.55, -0.4); c.scale.setScalar(0.72); mesh(boxGeo(0.86, 0.42, 0.62), stone, c, 0, 0.21, 0); mesh(boxGeo(0.4, 0.85, 0.36), stone, c, 0, 0.425, -0.08); mesh(new THREE.ConeGeometry(0.31, 0.36, 4).rotateY(Math.PI / 4), roof, c, 0, 1.03, -0.08);
+    for (const x of [-0.43, 0.43]) for (const z of [-0.31, 0.31]) { mesh(cylGeo(0.12, 0.13, 0.66, 14), stone, c, x, 0.33, z); mesh(new THREE.ConeGeometry(0.17, 0.3, 14), roof, c, x, 0.81, z); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) mesh(boxGeo(0.02, 0.12, 0.07), M.woodDark, c, s * 0.431, 0.24, -0.14 + i * 0.14); }
+  const friends = [['#4f9a48', -1.05, -1.64], ['#2f7fb8', -0.35, -1.64], ['#d98324', 0.35, -1.64], ['#8a55a8', 1.05, -1.64]].map(([color, x, z], i) => ({ P: person(M, color), x, z, i })); for (const f of friends) G.add(f.P.root);
+  const rolls = (z, t) => { // the cart at `z`, and all four with it, step by step
+    cart.position.set(0, 0, z); for (const w of wheels) w.rotation.x = z / 0.36;
+    for (const { P, x, z: dz, i } of friends) {
+      P.root.position.set(x, 0, z + dz); P.root.rotation.y = 0; P.body.rotation.set(0.3 + 0.03 * Math.sin(t * 5 + i * 2), 0, 0); nod(P, -0.2); stride(P, (z / strideLength(0.4)) * 2 * Math.PI + i * 1.7, 0.4, { arms: false });
+      reach(P, 'r', V(0.2, 1.1, -1.12 - dz)); reach(P, 'l', V(-0.2, 1.1, -1.12 - dz));
+    }
+  };
+
   const finger = mesh(cylGeo(0.024, 0.02, 0.15).translate(0, 0.075, 0), M.skin, G), UP = V(0, 1, 0), dirQ = new THREE.Quaternion();
   const lamp = new THREE.PointLight('#ffe9c8', 0, 9, 1.6); G.add(lamp); // on the King, wherever he goes
   const trunk = K.body.children.filter((o) => o !== K.r.g && o !== K.l.g), bodyOn = (on) => { for (const o of trunk) o.visible = on; }; // (seen with his own eyes: only his arms)
-  const show = (o = {}) => { bodyOn(true); F.root.visible = true; letter.g.visible = !!o.letter; chart.g.visible = !!o.chart; tower.visible = gate.visible = coin.visible = !!o.tower; finger.visible = false; stand.visible = !!o.stand; letterStill.g.visible = !!o.carried; };
+  const show = (o = {}) => { bodyOn(true); F.root.visible = true; letter.g.visible = !!o.letter; chart.g.visible = !!o.chart; tower.visible = gate.visible = coin.visible = !!o.tower; finger.visible = false; stand.visible = !!o.stand; purse.visible = !!o.purse; moth.visible = false; cart.visible = !!o.cart; for (const f of friends) f.P.root.visible = !!o.cart; letterStill.g.visible = !!o.carried; };
   const burn = (t) => { hall.flames.forEach((f, k) => flicker(f, t, k * 2)); for (const l of hall.lights) l.intensity = (l === hall.fill ? 14 : 10) * (1 + 0.06 * Math.sin(t * 11 + l.position.z)); };
   /** The King at `at`, turned to `cam`, on foot after `ph` metres (null: standing). */
   const stands = (at, cam, { ph = null, lean = 0.03, tilt = 0, t = 0 } = {}) => {
@@ -186,6 +211,7 @@ export function buildKingtalk({ M, seed }) {
   const eye = (p0, l0, p1, l1, a, b, fov = 42) => (t) => { const k = ramp(t, a, b); return { pos: p0.clone().lerp(p1, k), look: l0.clone().lerp(l1, k), fov }; };
   /** From one framing to the next: [pos, look, fov]. */
   const move = (t, a, b, [p0, l0, f0], [p1, l1, f1]) => { const k = ramp(t, a, b); return { pos: p0.clone().lerp(p1, k), look: l0.clone().lerp(l1, k), fov: lerp(f0, f1, k) }; };
+  const cartZ = (t) => -1.7 + 0.42 * t; // where the cart is
   const FAR = V(0.1, 2.35, 0.25), WIDE = [V(0.1, 2.2, -0.45), V(-0.12, 1.12, -6.3), 38], HIS = V(0.74, 0, -3.4), CHART = V(0.42, 0, -2.6), SIDE = V(0.58, 0, 0.4), HERE = V(0.5, 0, 0.4), HOLDS = V(0.68, 0, 1.45), NEAR = V(0, 0, 1.2);
   return {
     ask: S({
@@ -243,6 +269,26 @@ export function buildKingtalk({ M, seed }) {
         chart.open(Math.max(0.05, ramp(t, 0, 0.3)));
         if (k !== chart.k) { chart.k = k; chart.page.redraw(k); }
         stands(CHART, V(0.42, 0, 2), { t, tilt: 0.06 + says(t) + 0.22 * during(u, line.word('kingdom'), line(1), 0.05) }); between(chart, 1.31, 0.45, 0.4, 0, -0.08);
+      },
+    }),
+    purse: S({ // he shows us the purse, turns its mouth to us, then upside down: a moth
+      cam: (u, t) => eye(V(0.05, 1.68, 4.05), V(0, 1.36, 1.2), V(0.05, 1.66, 3.75), V(0, 1.38, 1.2), 0, 5)(t),
+      update(t, u, line, d) {
+        frozen(); show({ purse: true }); const a = line.word('not') - 0.03, b = line.word('pays') - 0.02, tip = 0.5 * ramp(u, a, a + 0.12) + 0.5 * ramp(u, b, b + 0.1), n = line.word('nothing'), shake = during(u, b + 0.1, n + 0.1, 0.03) * Math.sin(t * 24);
+        const y = 1.2 + 0.1 * tip + 0.03 * shake, z = 0.5;
+        stands(NEAR, V(0.05, 0, 5), { t, tilt: 0.12 + says(t) - 0.35 * ramp(u, n, n + 0.12) }); hands(V(0.17, y, z), V(-0.17, y, z)); K.root.updateWorldMatrix(true, false);
+        purse.position.copy(G.worldToLocal(K.root.localToWorld(V(0, y, z)))); purse.rotation.set(Math.PI * tip, K.root.rotation.y, 0, 'YXZ');
+        const f = (u - n + 0.02) * d; moth.visible = f > 0; const out = ease(clamp01(f / 0.35)), up = Math.max(0, f - 0.25);
+        moth.position.copy(purse.position).add(V(0.04 * Math.sin(t * 9) + 0.32 * ease(clamp01(up / 0.9)), -0.12 - 0.12 * out + 0.72 * up, 0.12 * out + 0.12 * ease(clamp01(up)))); moth.rotation.set(0.7, 0.5 * Math.sin(t * 4), 0); wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * (0.35 + 0.75 * Math.sin(t * 38)); });
+      },
+      hits: (line) => [[line.word('nothing'), 'moth']],
+    }),
+    friends: S({ // the friends push the cart with the kingdom on it, the King rides in front and waves
+      cam: (u, t) => { const z = cartZ(t); return { pos: V(2.9, 3.0, z + 4.7), look: V(0.02, 1.05, z - 0.5), fov: 52 }; },
+      update(t, u, line) {
+        frozen(); show({ cart: true }); const z = cartZ(t); rolls(z, t); const w = during(u, line.word('wave') - 0.06, 1.2, 0.05), back = during(u, 0.05, line(1), 0.06);
+        stands(V(-0.38, 0.55, z + 0.62), V(3.25, 0, z + 5), { t, tilt: says(t) }); K.body.rotation.z += 0.015 * Math.sin(t * 7);
+        hands(REST.r.clone().lerp(V(0.62, 1.12, -0.12), back).lerp(V(0.5 + 0.1 * Math.sin(t * 11), 1.88, 0.2), w), REST.l);
       },
     }),
     gate: S({ // first the gate rises, the camera draws back to show all of it; then the coins it asks for; then his one

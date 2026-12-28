@@ -480,7 +480,7 @@ export const SCENES = {
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
   // owner 2026-12-22, the "how it works" Shorts (howto/): quiet, the voice explains; the strikes are synced hits, the pigeon's air is heard and the owl's is not
-  ev_howto: [], ev_howto_kingtalk_ask: [['fire', 0.3], ['chatter', 0.25]], ev_howto_kingtalk_read: [['fire', 0.3]], ev_howto_owl_pigeon: [['breeze', 0.9]],
+  ev_howto: [], ev_howto_kingtalk_ask: [['fire', 0.3], ['chatter', 0.25]], ev_howto_kingtalk_read: [['fire', 0.3]], ev_howto_kingtalk_friends: [['creak', 0.5]], ev_howto_owl_pigeon: [['breeze', 0.9]],
   ev_howto_arrows_whistle: [['breeze', 0.6]], ev_howto_arrows_fire: [['fire', 0.5]],
   ev_howto_sword_ask: [['fire', 0.45]], ev_howto_sword_teller: [['fire', 0.3]], ev_howto_sword_carbon: [['fire', 0.4]], ev_howto_sword_colour: [['fire', 0.5]], ev_howto_sword_temper: [['fire', 0.35]],
   ev_howto_rock_fire: [['fire', 0.7]], ev_howto_rock_heat: [['fire', 0.8]], ev_howto_rock_wood: [['fire', 0.6]], ev_howto_rock_joke: [['fire', 0.45]], ev_howto_rock_end: [['fire', 0.45]],
@@ -742,7 +742,7 @@ export const SCENES = {
 /** One impact, synced to a strike in the animation (blacksmith, woodcutter, farmer, mason, guards training). */
 const AXE_LEAD = 0.22; // the axe's whoosh before the blow
 function hit(kind, r) {
-  const o = buf(kind === 'anvil' ? 0.9 : kind === 'axe' || kind === 'ram' ? 0.8 : kind === 'crash' || kind === 'sigh' || kind === 'halt' ? 1.2 : kind === 'handbell' ? 0.9 : 0.4);
+  const o = buf(kind === 'anvil' ? 0.9 : kind === 'axe' || kind === 'ram' ? 0.8 : kind === 'crash' || kind === 'sigh' || kind === 'halt' || kind === 'moth' ? 1.2 : kind === 'handbell' ? 0.9 : 0.4);
   if (kind === 'anvil') {
     const f = r.float(1050, 1180), a = r.float(0.4, 0.5);
     modes(o, 0, [[f, 0.5, 0.45], [f * 2.76, 0.32, 0.22], [f * 5.4, 0.18, 0.1], [f * 8.93, 0.1, 0.05], [f * 0.5, 0.15, 0.3]], a, r);
@@ -797,6 +797,9 @@ function hit(kind, r) {
   } else if (kind === 'sigh') { // a long tired breath out (owner 2026-12-28, the King reads the numbers)
     const bp = new Biquad('bp', 850, 0.9), lp = new Biquad('lp', 1500);
     for (let i = 0; i < o.length; i++) { const x = i / o.length; o[i] += lp.run(bp.run(r.float(-1, 1))) * 1.5 * Math.min(1, x * 9) * (1 - x) ** 1.6; }
+  } else if (kind === 'moth') { // small wings, near (owner 2026-12-28, out of the King's empty purse)
+    const bp = new Biquad('bp', 1300, 0.8);
+    for (let i = 0; i < o.length; i++) { const x = i / o.length; o[i] += bp.run(r.float(-1, 1)) * 0.9 * Math.max(0, Math.sin((2 * Math.PI * 21 * i) / RATE)) ** 2 * Math.min(1, x * 12) * (1 - x) ** 1.2; }
   } else if (kind === 'halt') { // time stops: everything runs down to a low hum
     let ph = 0;
     for (let i = 0; i < o.length; i++) { const x = i / o.length; ph += (2 * Math.PI * (46 + 330 * Math.exp(-6 * x))) / RATE; o[i] += 0.75 * Math.sin(ph) * (1 - x) ** 1.3; }
