@@ -158,7 +158,7 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
   const worn = wearHero(P, { job, ladder, level }, M); // trade levels (owner 2026-12-02)
   const add = (parent, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   // the dummy: a post in the ground with a cross bar for arms, a stuffed sack for a body, a bucket helmet
-  const DZ = 1.22, DX = 0.3;
+  const DZ = 1.25, DX = 0.52;
   const dummy = new THREE.Group();
   dummy.position.set(DX, 0, DZ);
   group.add(dummy);
@@ -184,7 +184,7 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
   const period = 1.25, hit = 0.68;
   const offset = rand01(seed, 'drill', id) * period;
   const cycle = (t) => { const c = (t + offset) / period, k = Math.floor(c); return { c, k, u: c - k }; };
-  const impact = new THREE.Vector3(DX, 1.3, DZ - 0.22);
+  const impact = new THREE.Vector3(DX - 0.24, 1.42, DZ - 0.1);
   group.updateMatrixWorld(true);
   return {
     group,
@@ -207,17 +207,17 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
       const { k, u } = cycle(t);
       // a diagonal cut: wind up high on the right, cut across the dummy, follow through low on the left
       let x, z;
-      if (u < 0.55) { const q = ease(u / 0.55); x = lerp(-1.75, -2.8, q); z = lerp(0.05, -0.35, q); } // (the blade stops in the straw and is drawn back: it swept on down beside the post)
-      else if (u < 0.72) { const q = ((u - 0.55) / 0.17) ** 2; x = lerp(-2.8, -1.4, q); z = lerp(-0.35, 0.1, q); }
-      else { const q = ease(clamp01((u - 0.8) / 0.2)); x = lerp(-1.4, -1.75, q); z = lerp(0.1, 0.05, q); }
+      if (u < 0.55) { const q = ease(u / 0.55); x = lerp(-1.95, -2.8, q); z = lerp(0.05, -0.35, q); } // (the blade comes down on the dummy's near shoulder and stops there: it went through him)
+      else if (u < 0.72) { const q = ((u - 0.55) / 0.17) ** 2; x = lerp(-2.8, -1.86, q); z = lerp(-0.35, 0, q); }
+      else { const q = ease(clamp01((u - 0.8) / 0.2)); x = lerp(-1.86, -1.95, q); z = lerp(0, 0.05, q); }
       P.r.g.rotation.set(x, 0, z);
-      P.l.g.rotation.set(-0.45, 0, 0.25);
+      P.l.g.rotation.set(0.45, 0, -0.45); // the free arm back and out, for balance
       P.body.rotation.x = 0.15 * Math.sin(Math.PI * clamp01((u - 0.5) / 0.4));
-      P.body.rotation.y = lerp(0.3, -0.3, clamp01((u - 0.55) / 0.2));
+      P.body.rotation.y = lerp(0.3, -0.04, clamp01((u - 0.55) / 0.14));
       P.legs[0].rotation.x = 0.3; P.legs[1].rotation.x = -0.25; // fighting stance, one foot forward
       // the dummy rocks back after each cut
       const age = (u - hit) * period + (u < hit ? period : 0);
-      dummy.rotation.x = 0.22 * Math.exp(-age * 3.5) * Math.sin(age * 13);
+      dummy.rotation.x = 0.26 * Math.exp(-age * 3.2) * Math.sin(age * 13); dummy.rotation.z = -0.14 * Math.exp(-age * 3.2) * Math.sin(age * 13);
       const arr = straw.geometry.attributes.position.array;
       const sAge = (u - hit) * period;
       for (let i = 0; i < 30; i++) {

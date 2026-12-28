@@ -188,7 +188,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
     : mode === 'night' ? (second ? 'Night on the Second Wall' : 'Night on the walls')
       : second ? 'Watch on the Second Wall' : 'Watch on the walls';
   // the day and night watch: walk 3.5 m to the post (60% of the shot, 38% by day), turn and look out
-  const DAY = mode === 'day', WALK = DAY ? 2.4 : 3.5, STOP = DAY ? 0.38 : 0.6; // (by day he is at the post sooner: the crow is the scene, 2026-12-27)
+  const DAY = mode === 'day', WALK = DAY ? 2.4 : 2.7, STOP = DAY ? 0.38 : 0.5; // (by day he is at the post sooner: the crow is the scene, 2026-12-27)
   const walkS = (u) => post - WALK + WALK * ease(clamp01(u / STOP));
   // the changing of the guard: the new guard marches up (to 35%), both salute (to 60%), the old guard
   // marches off along the wall while the new one steps onto the post and turns to look out
@@ -217,7 +217,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         // down the wall walk from ahead, above the inner parapet: the new guard marching up, both guards
         // face to face, the old one leaving past the camera on the outer side
         const c = at(post + 4.3 - 0.9 * u, 3.3); // (from over the town side: from straight ahead the one hid the other)
-        return { pos: c.setY(a.y + 3.1), look: at(post - 1.0, 0).setY(a.y + 1.0) };
+        return { pos: c.setY(a.y + 3.6), look: at(post - 1.0, 0).setY(a.y + 1.0) };
       }
       // ahead of the guard and over the town side, looking back at them; it slows with them at the post
       const g = at(walkS(u), 0);
@@ -245,7 +245,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       } else {
         // the new guard (the hero)
         const s = newS(u);
-        H.root.position.copy(at(s));
+        H.root.position.copy(at(s, lane + 0.45 * (1 - ease(clamp01((u - 0.68) / 0.12))))); // (beside the old one, not behind him: the two spears crossed)
         const walking = u < 0.35 || (u > 0.6 && u < 0.8);
         const turnOut = ease(clamp01((u - 0.8) / 0.1));
         H.root.rotation.y = turnTo(faceAlong, faceOut, turnOut);

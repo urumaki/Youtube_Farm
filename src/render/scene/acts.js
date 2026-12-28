@@ -559,8 +559,8 @@ export const ACTS = {
     return { at: V(0, 0.75, 0.75), focus: V(0.15, 0.85, 0.85), update({ t, u }) {
       const push = ramp(u, 0.08, 0.2) * (1 - ramp(u, GO, GO + 0.04)), heave = push * (0.5 + 0.5 * Math.sin(t * 9)), hop = span(u, GO, GO + 0.13), slip = bump(u, GO, GO + 0.2, 0.05), back = ramp(u, 0.92, 1), z = 0.98 + 0.02 * heave + 0.75 * hop * (1 - back); // (it lets itself be driven back for the next turn)
       S.g.position.set(-0.04, 0.42 * Math.sin(Math.PI * hop), z); S.g.rotation.set(-0.35 * Math.sin(Math.PI * hop), 0, 0.03 * heave); S.head.rotation.set(hop > 0 && hop < 1 ? -0.3 : 0.35 + 0.12 * Math.sin(t * 11), hop > 0 ? 0 : -0.5 * bump(u, 0.35, 0.6, 0.06), 0); S.legs.forEach((l, i) => { l.rotation.x = Math.sin(Math.PI * hop) * (i < 2 ? 0.7 : -0.7) + 0.1 * push * (i < 2 ? -1 : 1); });
-      P.root.position.z = -0.12 * push + 0.22 * slip; K.body(0.5 * push + 0.85 * slip + 0.06, 0); eyesUp(P, 0.1 * push - 0.3 * slip); const run = Math.sin(t * 13); if (P.legs) { P.legs[0].rotation.x = 0.55 * push * (0.5 + 0.5 * run) + 0.5 * slip; P.legs[1].rotation.x = 0.55 * push * (0.5 - 0.5 * run) - 0.5 * slip; }
-      const rump = V(0, 1.1, z - 0.62), free = 1 - push, w = Math.sin(t * 16); for (const [k, x] of [['r', 0.14], ['l', -0.17]]) K.R(k, rump.clone().add(V(x, 0, 0)).lerp(V(x * 2.4, slip > 0.02 ? 1.0 + 0.3 * slip * (1 + 0.4 * w * Math.sign(x)) : 0.92, 0.12 + 0.45 * slip), free));
+      P.root.position.z = -0.12 * push + 0.05 * slip; K.body(0.5 * push + 0.55 * slip + 0.06, 0); eyesUp(P, 0.1 * push - 0.3 * slip); const run = Math.sin(t * 13); if (P.legs) { P.legs[0].rotation.x = 0.55 * push * (0.5 + 0.5 * run) + 0.5 * slip; P.legs[1].rotation.x = 0.55 * push * (0.5 - 0.5 * run) - 0.5 * slip; }
+      const rump = V(0, 1.02, Math.min(z, 1.05) - 0.42), free = 1 - push, w = Math.sin(t * 16); for (const [k, x] of [['r', 0.14], ['l', -0.17]]) K.R(k, rump.clone().add(V(x, 0, 0)).lerp(V(x * 2.4, slip > 0.02 ? 1.0 + 0.3 * slip * (1 + 0.4 * w * Math.sign(x)) : 0.92, 0.12 + 0.45 * slip), free));
       others.forEach(({ o, i }) => { o.head.rotation.x = u > GO && u < 0.9 ? -0.15 : 0.7 + 0.12 * Math.sin(t * 6 + i * 2); });
     } };
   },

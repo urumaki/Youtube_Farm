@@ -469,7 +469,7 @@ export const JOB_SCENES = {
   stablehand: { period: 1.1, raise: -1.25, down: -1.0, bend: 0.1, sound: 'none', tool: null, props: 'stable', push: true, left: -0.3 },
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
-  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.45, 0.12], frame: [0, 0.95], radius: 6.7 },
+  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.4, 0.2], frame: [0, 1.25], radius: 6.7 },
   // owner 2026-11-13, by request: the messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
   // sweeps leaves and straw into a heap with a broom; the Diplomat signs a treaty across a table from a foreign envoy,
   // then stands and shakes his hand, the two kingdoms' banners behind them
@@ -797,7 +797,7 @@ export function toolGeo(kind, town) {
   } else if (kind === 'bottle') {
     // held so that at the top of a swig (the beggar's arm at -2.1, -0.4) the neck is at the mouth
     const b = new THREE.Group();
-    b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.48, 0.86, 0.19).normalize());
+    b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.48, 0.86, 0.19).normalize()); g.userData.bottle = b; b.userData.rest = b.quaternion.clone();
     g.add(b);
     for (const geo of [cylGeo(0.06, 0.065, 0.24, 10).translate(0, 0.1, 0), cylGeo(0.022, 0.05, 0.15, 8).translate(0, 0.29, 0)]) b.add(Object.assign(new THREE.Mesh(geo, M.greens), { castShadow: true }));
   } else if (kind === 'handbell') {
@@ -2377,7 +2377,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     let s0 = -offset - 3 * cfg.period;
     for (let k = -3; s0 < 45; k++) {
       const d = cfg.period * (cfg.act ? 1 : 1 + 0.18 * (rand01(seed, 'cyc', id, k) - 0.5)); // (an act keeps its own time: the boar's arrow was in the air and in the boar, 2026-12-27)
-      const pause = cfg.rest !== false && !cfg.stir && !cfg.sweep && k > 0 && rand01(seed, 'rest', id, k) < 0.16 ? 1.4 + 0.8 * rand01(seed, 'restd', id, k) : 0;
+      const pause = cfg.rest !== false && !cfg.stir && !cfg.sweep && k > 0 && rand01(seed, 'rest', id, k) < 0.16 ? 0.45 + 0.45 * rand01(seed, 'restd', id, k) : 0; // (2026-12-28: it was up to 2.2 s, and in a shot of 3 s the hammer hung in the air)
       cyc.push({ k, s: s0, d, pause, kind: Math.floor(rand01(seed, 'restk', id, k) * 3), amp: 1 + 0.16 * (rand01(seed, 'amp', id, k) - 0.5) });
       s0 += d + pause;
     }
@@ -2599,7 +2599,16 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       if (cfg.drink) {
         // most of the time the bottle rests on the lap; every few seconds a long swig, head back
         const u = cycleU, lift = u < 0.14 ? ease(u / 0.14) : u < 0.42 ? 1 : u < 0.55 ? 1 - ease((u - 0.42) / 0.13) : 0;
-        P.r.g.rotation.set(lerp(down, cfg.raise, lift), 0, lerp(-0.05, -0.4, lift)); if (P.r.elbow) { P.r.g.rotation.z = lerp(-0.05, 0.6, lift); P.r.elbow.rotation.set(-1.5 * lift, 0, -1.2 * lift); } // (the elbow out to the side: a straight arm across hid his face)
+        P.r.g.rotation.set(lerp(down, cfg.raise, lift), 0, lerp(-0.05, -0.4, lift)); if (P.r.elbow) { P.r.g.rotation.z = lerp(-0.05, 0.6, lift); P.r.elbow.rotation.set(-1.5 * lift, 0, -1.2 * lift); }
+        const flask = tool?.userData.bottle;
+        if (flask) flask.quaternion.copy(flask.userData.rest);
+        if (flask && lift > 0.02) { // the neck to his mouth, the bottom up
+          P.body.rotation.set(cfg.bend - 0.18 * lift + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7)); P.root.updateMatrixWorld(true);
+          const V3 = (x, y, z) => new THREE.Vector3(x, y, z), low = P.root.worldToLocal(P.r.hand.getWorldPosition(V3(0, 0, 0))), high = P.root.worldToLocal(P.body.localToWorld(V3(0.17, 1.1, 0.42)));
+          reach(P, 'r', low.lerp(high, lift)); P.root.updateMatrixWorld(true);
+          const mouth = P.body.localToWorld(V3(0, 0.98, 0.2)), at = flask.getWorldPosition(V3(0, 0, 0)), q = flask.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+          flask.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), mouth.sub(at).normalize().applyQuaternion(q)), lift);
+        } // (the elbow out to the side: a straight arm across hid his face)
         P.body.rotation.set(cfg.bend - 0.18 * lift + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7));
         P.l.g.rotation.set(cfg.left, 0, 0.12);
       }
