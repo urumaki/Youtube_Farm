@@ -237,7 +237,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       fire?.update(t, on);
       if (!on) return;
       worn?.(t);
-      const u = clamp01((t - t0) / (t1 - t0));
+      const u0 = clamp01((t - t0) / (t1 - t0)), u = mode === 'change' ? 0.13 + 0.87 * u0 : u0; // (the change begins with the new guard near: the handover was read only at the end)
       if (mode !== 'change') {
         const s = walkS(u), moving = u < STOP;
         H.root.position.copy(at(s));
@@ -247,8 +247,9 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         if (turn < 0.5) carry(H, s * 3.2); else lookOut(H, fire ? 0 : clamp01((u - STOP - 0.12) / 0.1), t); // (at night no hand at the brow: it was lost behind the head)
         if (fire && turn >= 0.5) { // the night watch warms the free hand over the fire, then looks along the wall both ways (the critic, 2026-12-28)
           const warm = clamp01((u - STOP - 0.08) / 0.08) * (1 - clamp01((u - 0.8) / 0.06)), sd = H.sd;
-          if (warm > 0) reach(H, H.freeSide, new THREE.Vector3(sd * 0.36, 0.72, 0.1).lerp(new THREE.Vector3(sd * 0.02, 1.3 + 0.04 * Math.sin(t * 5), 0.62), ease(warm)));
+          if (warm > 0) reach(H, H.freeSide, new THREE.Vector3(sd * 0.36, 0.72, 0.1).lerp(new THREE.Vector3(sd * 0.02, 1.28 + 0.1 * Math.sin(t * 5), 0.62), ease(warm)));
           H.head.rotation.y = 0.8 * Math.sin(clamp01((u - 0.45) / 0.55) * Math.PI * 2); nod(H, 0.2 * warm);
+          H.body.rotation.x = 0.14 * warm; stride(H, t * 7, 0.28 * warm, { arms: false }); // (he leans to the fire and stamps his cold feet: he stood still)
         }
         if (bird) {
           const on = clamp01((u - 0.44) / 0.04) * (1 - clamp01((u - 0.88) / 0.05)), shoo = clamp01((u - 0.72) / 0.05), hand = H.free;

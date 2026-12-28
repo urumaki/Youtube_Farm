@@ -417,7 +417,7 @@ export const JOB_SCENES = {
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
   // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
-  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -3.7], turn: Math.PI / 2, radius: 8.8, arc: [0.3, 0.05] },
+  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -4.05], turn: Math.PI / 2, radius: 8.8, arc: [0.3, 0.05] },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6, arc: [0.3, -0.1] },
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
@@ -600,8 +600,8 @@ Object.assign(JOB_SCENES, {
   'physician:booth': ACT('remedy', { period: 2.9, radius: 5.9, queue: 'sick', lamp: true }),
   weirdo: ACT('henDance', { period: 1.0, radius: 5.4 }),
   'beekeeper:honey': ACT('honey', { period: 4, radius: 5.4, arc: [0.55, 0.15] }),
-  'peasant:sow': ACT('sow', { period: 1.7, radius: 5.9 }),
-  'farmer:sow': ACT('sow', { period: 1.7, radius: 6.0, actOpts: { field: true } }),
+  'peasant:sow': ACT('sow', { period: 1.45, radius: 5.9 }),
+  'farmer:sow': ACT('sow', { period: 1.45, radius: 6.0, actOpts: { field: true } }),
   'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 5.8, arc: [0.12, -0.2, 1.9] }),
   'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 6, arc: [0.35, 0.15] }),
   'innkeeper:barrel': ACT('pull', { period: 3.3, radius: 6.0, arc: [0.3, -0.05] }),
@@ -617,7 +617,7 @@ Object.assign(JOB_SCENES, {
   'explorer:mule': ACT('mule', { period: 3.3, radius: 7.7, arc: [0.35, 0.0] }),
   'priest:preach': ACT('preach', { period: 4, radius: 7.2, turn: 1.05, arc: [0.5, 0.1] }),
   'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 6.7 }),
-  cooper: ACT('hoop', { lamp: true, period: 0.85, hit: 0.6, sound: 'chop', radius: 5.3, arc: [0.5, 0.12] }),
+  cooper: ACT('hoop', { lamp: true, period: 0.85, hit: 0.6, sound: 'chop', radius: 5.3, arc: [0.5, 0.3] }),
   apothecary: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
   'apothecary:shop': ACT('remedy', { period: 3.6, radius: 6.0, queue: 'sick', lamp: true }),
   barber: ACT('barber', { period: 1.6, radius: 5.2, arc: [0.5, 0.05] }),
@@ -656,7 +656,7 @@ Object.assign(JOB_SCENES, {
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
   'fletcher:fletch': ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
   clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
-  philosopher: ACT('philosopher', { period: 5, radius: 6.2, frame: [0, 1.36], arc: [0.3, 0.16] }),
+  philosopher: ACT('philosopher', { period: 5, radius: 5.8, frame: [0, 1.52], arc: [0.3, 0.16] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
   'executioner:grind': ACT('grind', { hood: true, lamp: true, radius: 5.7, arc: [0.0, -0.35], frame: [0, 0.6], faceBy: -1.3 }),
@@ -682,7 +682,7 @@ Object.assign(JOB_SCENES, {
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
   'bailiff:doorway': ACT('usher', { radius: 6.3, turn: 1.1, arc: [-0.12, -0.2] }),
-  bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.75, 0.55, 0.8] }),
+  bailiff: ACT('recruits', { period: 2.8, radius: 8.4, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95], arc: [0.45, 0.12] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)
 });
