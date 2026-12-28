@@ -379,7 +379,7 @@ export function particles(count, color, size, additive, soft = false) {
 // = forward/up); fx: particles at the impact; sound: sound effect per impact.
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const JOB_SCENES = {
-  farmer: { period: 1.35, hit: 0.7, raise: -2.5, down: -0.75, bend: 0.32, fx: 'dirt', sound: 'hoe', tool: 'hoe', props: 'field', both: true },
+  farmer: { period: 1.35, hit: 0.7, raise: -2.0, down: -0.75, bend: 0.32, fx: 'dirt', sound: 'hoe', tool: 'hoe', props: 'field', both: true },
   peasant: { period: 1.5, hit: 0.7, raise: -2.2, down: -0.8, bend: 0.3, fx: 'dirt', sound: 'hoe', tool: 'spade', props: 'garden', both: true },
   blacksmith: { period: 0.8, hit: 0.72, raise: -2.6, down: -0.82, bend: 0.16, fx: 'sparks', sound: 'anvil', tool: 'hammer', props: 'anvil', left: -1.0 },
   // owner 2026-10-21: only the woodcutter's axe arm moves; the body and the other arm stay still
@@ -417,7 +417,7 @@ export const JOB_SCENES = {
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
   // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
-  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -2.7], turn: Math.PI / 2, radius: 8.4, arc: [0.45, 0.1] },
+  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -3.6], turn: Math.PI / 2, radius: 8.8, arc: [0.45, 0.1] },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6, arc: [0.3, -0.1] },
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
@@ -603,7 +603,7 @@ Object.assign(JOB_SCENES, {
   'peasant:sow': ACT('sow', { period: 1.7, radius: 5.9 }),
   'farmer:sow': ACT('sow', { period: 1.7, radius: 6.0, actOpts: { field: true } }),
   'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 5.8, arc: [0.12, -0.2, 1.9] }),
-  'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 5.8, arc: [0.35, 0.15] }),
+  'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 6, arc: [0.35, 0.15] }),
   'innkeeper:barrel': ACT('pull', { period: 3.3, radius: 6.0, arc: [0.3, -0.05] }),
   'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 7.6, arc: [0.85, 0.72] }),
@@ -664,13 +664,14 @@ Object.assign(JOB_SCENES, {
   'stablehand:stable': ACT('brush', { period: 1.8, radius: 6.6, frame: [0.2, 0.8] }),
   'shepherd:pen': ACT('fence', { period: 3, radius: 7.2, frame: [0, 1.15], turn: 1.1 }),
   'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
-  'priest:shrine': ACT('candles', { radius: 5.2, frame: [0, 0.6], turn: 1.95, arc: [0.6, 0.2] }),
+  'priest:shrine': ACT('candles', { radius: 5.2, frame: [0, 0.6], turn: -1.7, arc: [-0.45, -0.15] }),
+  'sailor:coil': ACT('laycoil', { period: 1.5, radius: 5.6, frame: [0, 0.6] }),
   'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
   tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
   ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
   'ratcatcher:alley': ACT('trap', { radius: 3.7, turn: -0.12, lamp: true }),
   engineer: ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }),
-  'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.6, frame: [0, 0.8], lamp: true }), // (its scene of before still stood here)
+  'engineer:trebuchet': ACT('model', { period: 3.6, hit: 0.2, sound: 'chop', radius: 5.9, frame: [0, 1.15], lamp: true }), // (its scene of before still stood here)
   'chimneysweep:house': ACT('flue', { period: 1.7, lamp: true, radius: 5.0 }),
   'judge:study': ACT('seal', { period: 1.3, hit: 0.44, sound: 'chop', radius: 4.9, arc: [0.35, 0.05, 1.75] }),
   'merchant:stall': ACT('toss', { period: 1.5, radius: 5.6, arc: [0.74, 0.58, 0.55] }),
@@ -680,9 +681,9 @@ Object.assign(JOB_SCENES, {
   'mercenary:escort': ACT('escort', { walk: true, radius: 9.2, arc: [0.75, 0.55] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
-  'bailiff:doorway': ACT('usher', { radius: 7.1, turn: 1.1 }),
+  'bailiff:doorway': ACT('usher', { radius: 6.1, turn: 1.1, arc: [-0.36, -0.62] }),
   bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.75, 0.55, 0.8] }),
-  'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95] }),
+  'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95], arc: [0.45, 0.12] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)
 });
 for (const [from, to] of [['toolsmith', 'blacksmith'], ['brewer', 'innkeeper'], ['bishop', 'priest']]) {
@@ -1003,7 +1004,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
     case 'slump': { // an upturned hat with a few coins, empty bottles lying about
       add(cylGeo(0.2, 0.16, 0.12, 10).translate(0.55, 0.06, 0.45), M.gear);
       for (let i = 0; i < 3; i++) add(cylGeo(0.035, 0.035, 0.01, 8).translate(0.5 + i * 0.05, 0.12, 0.43), M.gold);
-      for (const [x, z, r] of [[-0.6, 0.35, 0.4], [-0.75, 0.6, 2.1], [0.9, 0.9, 1.2]]) add(emptyBottle().rotateY(r).translate(x, 0.065, z), M.greens);
+      for (const [x, z, r] of [[-0.6, 0.35, 0.4], [-1.0, 0.75, 2.6], [0.9, 0.9, 1.2]]) add(emptyBottle().rotateY(r).translate(x, 0.065, z), M.greens);
       return new THREE.Vector3(0, 0.9, 0.3);
     }
     case 'stool': { // a three-legged stool, an open lute case, a hat for coins
@@ -2609,16 +2610,16 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         // most of the time the bottle rests on the lap; every few seconds a long swig, head back
         const u = cycleU, lift = u < 0.14 ? ease(u / 0.14) : u < 0.42 ? 1 : u < 0.55 ? 1 - ease((u - 0.42) / 0.13) : 0;
         P.r.g.rotation.set(lerp(down, cfg.raise, lift), 0, lerp(-0.05, -0.4, lift)); if (P.r.elbow) { P.r.g.rotation.z = lerp(-0.05, 0.6, lift); P.r.elbow.rotation.set(-1.5 * lift, 0, -1.2 * lift); }
-        const flask = tool?.userData.bottle, gulp = 0.16 * lift * Math.max(0, Math.sin(t * 7)); // (two or three gulps: he held still for half of the shot)
+        const flask = tool?.userData.bottle, gulp = 0.09 * lift * Math.max(0, Math.sin(t * 7)); // (two or three gulps: he held still for half of the shot)
         if (flask) flask.quaternion.copy(flask.userData.rest);
         if (flask && lift > 0.02) { // the neck to his mouth, the bottom up
-          P.body.rotation.set(cfg.bend - 0.18 * lift - gulp + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7)); P.root.updateMatrixWorld(true);
+          P.body.rotation.set(cfg.bend - 0.09 * lift - gulp + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7)); P.root.updateMatrixWorld(true);
           const V3 = (x, y, z) => new THREE.Vector3(x, y, z), low = P.root.worldToLocal(P.r.hand.getWorldPosition(V3(0, 0, 0))), high = P.root.worldToLocal(P.body.localToWorld(V3(0.17, 1.1, 0.42)));
           reach(P, 'r', low.lerp(high, lift)); P.root.updateMatrixWorld(true);
           const mouth = P.body.localToWorld(V3(0, 0.98, 0.2)), at = flask.getWorldPosition(V3(0, 0, 0)), q = flask.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
           flask.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), mouth.sub(at).normalize().applyQuaternion(q)), lift);
         } // (the elbow out to the side: a straight arm across hid his face)
-        P.body.rotation.set(cfg.bend - 0.18 * lift - gulp + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7));
+        P.body.rotation.set(cfg.bend - 0.09 * lift - gulp + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7));
         P.l.g.rotation.set(cfg.left, 0, 0.12);
       }
       if (cfg.sleep) {

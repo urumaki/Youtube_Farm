@@ -584,5 +584,9 @@ warrior:sparring, brewer:inside, woodcutter:chop, stablehand:stable, sweeper:squ
   side on (`archer()`). Also corrected: halberd (all four shots), linen, gatetrap, cannon, trebuchet, moat, oil, arch, lance, pigface. `node tests/helpers/armcheck.js <episode>` lists what is left;
   the same check on the kingdom's scenes: guard:shoot, fletcher:shoot, hunter:boar and hunter:stag (side on, the bow in the leading hand, the chest to the camera), farmer:hoe, peasant:spade, executioner:grind,
   mercenary:grind, miner:windlass, carpenter:saw, engineer:trebuchet (a step back from the work: the hands before the coat). Not voted again. `tests/howto-arms.test.js` stops it from coming back.
-- **Still to do:** farmer:wheat 7.10, guard:wall2 7.20, sailor:coil 7.30, peasant:laundry, engineer:trebuchet 7.40.
+- **Seventh vote (2026-12-28, 04:15), the twelve lowest:** judge:study 8.20, bishop:preach, knight:dummy and knight:walls 8.10, bishop:bless 8.00, brewer:tavern 7.90, toolsmith:bellows and guard:sparring 7.70, guard:wall2night and
+  carpenter:cart 7.50, bailiff:doorway and guard:wall2change 7.40. Corrected after: the two who spar hold sword and shield at the grip and the blow lands on the shield; the night guard warms a hand at the fire.
+- **Eighth vote (04:35), twenty-one scenes, a stricter critic:** fisherman:net 8.20, beggar:wall and farmer:hoe 8.10, bishop:shrine 7.90 (filmed from his right), toolsmith:bellows 7.80, sailor:coil (an act of its own, `laycoil`) and peasant:laundry 7.70,
+  guard:sparring, brewer:tavern and fletcher:shoot 7.60, farmer:wheat 7.50, cavalier:sparring 7.40, guard:wall2 7.20, engineer:trebuchet 7.10, carpenter:cart 7.00, guard:wall2change 6.90, guard:wallnight 6.80, scholar:desk 6.60, guard:change 6.50,
+  guard:wall2night 6.20, bailiff:doorway 4.80 (filmed from behind the two who wait: worse than before).
   The villagers' default pointed brown hat was called "a wizard's" once: the owner's choice.

@@ -10,6 +10,8 @@ import { cylGeo, boxGeo } from './kit.js';
 import { particles, rig } from './work.js';
 import { wearHero, setPieces, setsIn, CAM_DIR } from './levels.js';
 import { person, stride, castTag, ease, clamp01 } from './stories/common.js';
+import { reach } from './stories/masterpiece.js';
+import { struck } from './howto/arms.js';
 
 const lerp = THREE.MathUtils.lerp;
 
@@ -57,6 +59,17 @@ export function attackArm(u) {
   return lerp(-1.8, -1.1, ease((u - HIT) / (1 - HIT)));
 }
 
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** The hand of arm `side` at `at`, what it holds pointing along `dir` (root frame): a blade its edge up and down, a shield its face. */
+function holdAt(P, side, at, dir) {
+  reach(P, side, at); P.root.updateWorldMatrix(true, true);
+  const y = dir.clone().normalize().negate(), x = V(0, 1, 0).addScaledVector(y, -y.y).normalize(), z = V().crossVectors(x, y), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  P[side].hand.quaternion.copy(P[side].hand.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(P.root.getWorldQuaternion(new THREE.Quaternion())).multiply(q));
+}
+// the blow lands on the top of the other's raised shield (owner 2026-12-28: weapons held at the grip, stopped by what they hit; the blades went
+// through the bodies with the arms straight as poles)
+const LANDS = { at: V(0.24, 1.53, 0.5), dir: V(0, 0.03, 1) }, READY = { at: V(0.38, 1.06, 0.36), dir: V(-0.05, 0.62, 0.8) };
+
 /**
  * Two guards sparring in the castle courtyard, circling each other; the camera circles with them. Knights spar in the
  * lists of the Tournament Ground once it stands (`at`, owner 2026-10-25).
@@ -99,7 +112,7 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
     focus: center.clone().setY(G + 1.2),
     work: { strikeTimes, sound: 'clang' },
     cam(u) {
-      const a = spin(u) + 0.45 - 0.7 * u, r = 5.6 - 1.0 * ease(u);
+      const a = spin(u) + 0.45 - 0.7 * u, r = 5.75 - 0.3 * ease(u);
       return { pos: center.clone().add(new THREE.Vector3(Math.sin(a) * r, 1.5, Math.cos(a) * r)), look: center.clone().add(new THREE.Vector3(0, 1.2, 0)) };
     },
     update(t, t0, t1) {
@@ -113,19 +126,14 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
         const side = i === 0 ? -1 : 1; // A on -x facing +x, B on +x facing -x
         const attacking = P === attacker;
         const lunge = attacking ? 0.34 * Math.sin(Math.PI * clamp01((u - 0.3) / 0.55)) : -0.14 * Math.sin(Math.PI * clamp01((u - 0.35) / 0.5));
-        P.root.position.set(side * (0.98 - lunge), 0, 0);
+        P.root.position.set(side * (1.05 - lunge), 0, 0);
         P.root.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         stride(P, (t - t0) * 5.5 + i * 1.3, 0.16, { arms: false }); // light footwork
-        if (attacking) {
-          P.r.g.rotation.set(attackArm(u), 0, -0.12);
-          P.l.g.rotation.set(-1.15, 0, 0.35);
-          P.body.rotation.x = 0.16 * Math.sin(Math.PI * clamp01((u - 0.35) / 0.45));
-        } else {
-          const q = ease(clamp01(1 - Math.abs(u - HIT) / 0.38));
-          P.r.g.rotation.set(lerp(-1.1, -2.3, q), 0, lerp(0, 0.55, q));
-          P.l.g.rotation.set(lerp(-1.15, -1.75, q), 0, lerp(0.35, 0.15, q));
-          P.body.rotation.x = -0.1 * q;
-        }
+        const up = ease(clamp01(u / 0.36)), fall = clamp01((u - 0.41) / (HIT - 0.41)) ** 2, back = ease(clamp01((u - 0.72) / 0.28)), guard = ease(clamp01((u - 0.1) / 0.3)) * (1 - ease(clamp01((u - 0.72) / 0.26))), knock = u > HIT ? Math.exp(-(u - HIT) * 14) : 0;
+        P.body.rotation.set(attacking ? 0.16 * fall * (1 - back) - 0.05 * up * (1 - fall) : -0.06 * guard - 0.05 * knock, attacking ? (0.35 * up - 0.7 * fall) * (1 - back) : 0.3 * guard, 0);
+        const blow = struck({ ...LANDS, up: V(0, 1, 0) }, 1.5 * (1 - fall), V(0.43, 1.8, 0.1)), w = attacking ? up * (1 - back) : 0;
+        holdAt(P, 'r', READY.at.clone().lerp(blow.at, w).add(V(0, 0, 0.16 * Math.sin(Math.PI * w) * (u < 0.36 ? 1 : 0))), READY.dir.clone().lerp(blow.dir, w));
+        holdAt(P, 'l', V(-0.3, 1.02, 0.44).lerp(V(-0.24, 1.18 - 0.05 * knock, 0.54 - 0.04 * knock), attacking ? 0 : guard), V(0, 0.08, 1));
       });
       // sparks where the blades meet, for a quarter second after each clash
       const arr = sparks.geometry.attributes.position.array;
@@ -135,9 +143,9 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
         if (age < 0 || age > 0.28) { arr[j] = arr[j + 1] = arr[j + 2] = 1e4; continue; }
         const r = (q) => rand01(seed, 'spar', k, i, q);
         const ang = r(0) * Math.PI * 2, sp = 1.5 + 2.5 * r(1);
-        arr[j] = (k % 2 ? -0.15 : 0.15) + Math.cos(ang) * sp * age;
-        arr[j + 1] = 1.75 + (1 + 2 * r(2)) * age - 4.9 * age * age;
-        arr[j + 2] = Math.sin(ang) * sp * age;
+        arr[j] = (k % 2 ? -0.63 : 0.63) + Math.cos(ang) * sp * age;
+        arr[j + 1] = 1.52 + (1 + 2 * r(2)) * age - 4.9 * age * age;
+        arr[j + 2] = (k % 2 ? 0.24 : -0.24) + Math.sin(ang) * sp * age;
       }
       sparks.geometry.attributes.position.needsUpdate = true;
       pair.updateMatrixWorld(true);

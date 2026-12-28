@@ -147,8 +147,8 @@ export const WORK = {
   cavalier: ['The cavalier trains in the yard.', 'A cavalier never stops training.'],
   'cavalier:walls': ['The cavalier keeps watch on the wall.', 'A cavalier, up on the walls.'],
   bishop: ['The bishop blesses the town.', 'A blessing from the bishop.'],
-  'bishop:bless': ['A splash of holy water.', 'Heads bow for the bishop.'],
-  'bishop:preach': ['One listener is fast asleep. Was.', 'The bishop wakes up the whole square.'],
+  'bishop:bless': ['A splash of holy water.', 'The bishop blesses his flock.'],
+  'bishop:preach': ['One listener is fast asleep. Was.', 'The bishop wakes a sleepy listener.'],
   'bishop:shrine': ['The bishop lights the shrine candles.', 'Candles at the bishop’s shrine.'],
   scholar: ['The scholar reads by the window.', 'Books, ink and big ideas.'],
   'scholar:desk': ['The scholar writes at his desk.', 'Quill scratching all day.'],
@@ -264,7 +264,7 @@ export const WORK = {
   'judge:study': ['The judge seals paper after paper.', 'Stamp, stamp! The judge at work.'],
   'judge:library': ['A law book from the shelf.', 'The judge looks up the law.'],
   bailiff: ["The bailiff trains two recruits.", "Watch the mace, recruits!"],
-  'bailiff:doorway': ['The bailiff guards the court door.', 'Nobody passes the bailiff.'],
+  'bailiff:doorway': ['The bailiff guards the court door.', 'Papers first, then the judge.'],
   'bailiff:drill': ['The bailiff trains two recruits.', 'Watch the mace, recruits!'],
 };
 
