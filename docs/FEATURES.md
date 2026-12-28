@@ -1919,11 +1919,11 @@ Add new owner decisions here.
   on it, the King rides and waves; they are outside the story, so they keep their colours). In every scene of the throne room the red carpet of the
   dais now ends on the upper step (it hung in the air, through the legs of the King on the lower one) and the long one lies flat on the floor.
   Owner, the same day ("cambia la voce del messaggero"): the messenger has a voice of his own, no longer the narrator's made higher: `voice` of a
-  line in `SPECIALS` names the reference recording `assets/audio/voice/<voice>_ref.wav`, read with more heart.
+  line in `SPECIALS` names one of `VOICES` (`src/audio/tts/index.js`).
   Owner, the same day ("subito nell'istante in cui si apre lo short deve parlare", "usa la terza voce per il messaggero e fallo urlare"): this Short speaks
-  from the first frame (`atOnce` of the episode: no music before the voice, `voiceDelay` in `src/howto.js`; the other videos keep their 0.35 s), and the
-  messenger shouts: am_liam's timbre, the reference itself raised to a shout, bite and the echo of the hall after it (`VOICES`, `src/audio/tts/index.js`).
-  A heart of 1.2 is the most that keeps the words clear (at 1.8 half of the takes were garbled).
+  from the first frame (`atOnce` of the episode: no music before the voice, `voiceDelay` in `src/howto.js`; the other videos keep their 0.35 s).
+  The shout made with filters on that third voice sounded awful to them; from five takes without filters they chose the second: the voice that comes with
+  Chatterbox (a person's), exaggeration 1.3, weight 0.4, seed 11. Changing a voice: let the owner hear takes first, in one mp4 with the numbers on it.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 - Owner 2026-12-28 (day 73: "la voce va troppo veloce e in alcune scene non c'è"), the pace of the voice:

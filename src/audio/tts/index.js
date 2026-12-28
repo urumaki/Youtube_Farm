@@ -80,16 +80,11 @@ export function chatterboxConfig(env = process.env) {
   };
 }
 
-/** The reference recording of a second speaker (src/sim/howto.js). */
-export const voiceRef = (voice) => path.join(ROOT, 'assets', 'audio', 'voice', `${voice}_ref.wav`);
-
 /**
- * How a second speaker reads: the heart put into it (exaggeration), the take (seed: the same on any day) and what is done to the sound. Owner 2026-12-28 ("fallo urlare"): the messenger
- * shouts. The reference itself is a shout (higher, bright, squeezed flat), and so comes out what is read after it; then more bite and the echo of the hall.
+ * How a second speaker reads, with the voice that comes with Chatterbox (a person's, not the narrator's): the heart put into it (exaggeration), the
+ * weight and the take (seed: the same on any day). The messenger's is the second of five the owner listened to (2026-12-28).
  */
-const VOICES = {
-  messenger: { exaggeration: 1.2, seed: 2007, filter: 'highpass=f=160,equalizer=f=260:t=q:w=1:g=-4,equalizer=f=1500:t=q:w=0.8:g=4,equalizer=f=3000:t=q:w=1:g=5,acompressor=threshold=0.06:ratio=8:attack=2:release=60:makeup=5,volume=1.6,asoftclip=type=tanh,aecho=0.9:0.7:38|71|113:0.16|0.11|0.07,alimiter=limit=0.95' },
-};
+const VOICES = { messenger: { exaggeration: 1.3, cfg: 0.4, seed: 11 } };
 
 /** Generate each sentence once (raw_<i>.wav, the model's pace); the tempo is applied by ffmpeg, so a retry is cheap. */
 function chatterboxRaw(sentences, { outDir, seed }) {
@@ -97,8 +92,8 @@ function chatterboxRaw(sentences, { outDir, seed }) {
   if (!fs.existsSync(cfg.python)) throw new Error(`chatterbox python not found at ${cfg.python} (run npm run setup:chatterbox)`);
   const script = path.join(ROOT, 'scripts', 'py', 'chatterbox_tts.py');
   const r = spawnSync(cfg.python, [script, cfg.ref, String(cfg.exaggeration), String(cfg.cfg), String(seed), path.resolve(outDir)], {
-    // (`voice`: someone else speaks, with a reference of their own, assets/audio/voice/<voice>_ref.wav)
-    input: sentences.map((s) => (s.voice ? `${voiceRef(s.voice)}\t${VOICES[s.voice].exaggeration}\t${VOICES[s.voice].seed}\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
+    // (`voice`: someone else speaks, VOICES)
+    input: sentences.map((s) => (s.voice ? `${VOICES[s.voice].exaggeration}\t${VOICES[s.voice].cfg}\t${VOICES[s.voice].seed}\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
   });
   if (r.status !== 0) throw new Error(`chatterbox failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
 }
@@ -108,7 +103,7 @@ function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
   let lines = sentences.map((s, i) => { const b = speechBounds(readWav(path.resolve(outDir, `raw_${i}.wav`))); return { s, i, raw: b.end - b.start + 0.09 }; });
   for (;;) {
     const at = lines.map((l) => l.s.at), pauses = lines.map((l) => l.s.pause), p = paces(lines.map((l) => l.raw), at, limit, pauses, tempo);
-    lines.forEach((l, k) => { l.tempo = p[k]; });
+    lines.forEach((l, k) => { l.tempo = l.s.voice ? 1 : p[k]; }); // (a second speaker: as the owner heard it)
     const drop = lineToDrop(lines.map((l) => l.s), schedule(lines.map((l) => l.raw / l.tempo), at, limit, pauses));
     if (drop < 0) break;
     log?.log?.(`[tts] no time for "${lines[drop].s.text}"`);
@@ -117,7 +112,7 @@ function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
   sentences = lines.map((l) => l.s);
   const parts = lines.map(({ s, i, tempo }) => {
     const out = path.resolve(outDir, `tts_${i}.wav`);
-    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `${s.voice ? `${VOICES[s.voice].filter},` : ''}atempo=${tempo.toFixed(4)}`, '-c:a', 'pcm_s16le', out]);
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `atempo=${tempo.toFixed(4)}`, '-c:a', 'pcm_s16le', out]);
     if (r.status !== 0) throw new Error(`ffmpeg atempo failed: ${String(r.stderr).slice(-200)}`);
     return readWav(out);
   });
