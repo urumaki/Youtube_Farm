@@ -409,7 +409,7 @@ export const JOB_SCENES = {
   // hurt in the kingdom) chops cabbages on the block
   crier: { period: 0.42, raise: -2.75, down: -2.2, bend: 0, sound: 'none', tool: 'handbell', props: 'notice', smooth: true, left: -1.3 },
   // owner 2026-10-23: up on the Crier's Stand (its own bell and notice board), half turned to the square
-  'crier:stand': { period: 0.42, raise: -2.75, down: -2.2, bend: 0, sound: 'none', tool: 'handbell', props: 'none', smooth: true, left: -1.3, turn: 0.4, radius: 6.2 },
+  'crier:stand': { period: 0.42, raise: -2.75, down: -2.2, bend: 0, sound: 'none', tool: 'handbell', props: 'none', smooth: true, left: -1.3, turn: 0.4, radius: 6.2, arc: [0.5, 0.2] },
   // owner 2026-10-23, more scenes away from the croft: the carpenter hauls a handcart of planks along (`haul`); the bard
   // plays the flute in the market square for a couple of listeners (`flute`); the jester juggles three burning torches
   // there (`torches`); the rat catcher chases rats in an alley between two houses; the chimney sweep sweeps a flue from a
@@ -616,7 +616,7 @@ Object.assign(JOB_SCENES, {
   shepherd: ACT('stubborn', { period: 3.4, radius: 6 }),
   'explorer:mule': ACT('mule', { period: 3.3, radius: 7.2, arc: [0.35, 0.0] }),
   'priest:preach': ACT('preach', { period: 4, radius: 7.2, turn: 1.05, arc: [0.5, 0.1] }),
-  'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 6.7 }),
+  'miller:sacks': ACT('stack', { period: 2.6, hit: 0.5, sound: 'hoe', radius: 7.2 }),
   cooper: ACT('hoop', { lamp: true, period: 0.85, hit: 0.6, sound: 'chop', radius: 5.3, arc: [0.5, 0.3] }),
   apothecary: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
   'apothecary:shop': ACT('remedy', { period: 3.6, radius: 6.0, queue: 'sick', lamp: true }),
@@ -658,7 +658,7 @@ Object.assign(JOB_SCENES, {
   clockmaker: ACT('clock', { radius: 6, focusH: 1.2 }),
   adviser: ACT('advise', { period: 3.4, radius: 5.6, arc: [0.45, 0.12] }),
   diplomat: ACT('treaty', { period: 3.4, radius: 5.8, arc: [0.4, 0.22] }),
-  'woodcutter:cart': ACT('loadlogs', { walk: true, period: 1.7, hit: 0.7, sound: 'chop', radius: 6.6 }),
+  'woodcutter:cart': ACT('loadlogs', { walk: true, period: 1.7, hit: 0.7, sound: 'chop', radius: 7.0 }),
   philosopher: ACT('philosopher', { period: 3.8, radius: 5.8, frame: [0, 1.52], arc: [0.3, 0.16] }),
   'peasant:spade': ACT('dig', { period: 2.4, hit: 0.24, sound: 'hoe', fx: 'dirt', radius: 6, frame: [0, 0.75] }),
   'farmer:scythe': ACT('scythe', { period: 1.7, radius: 6.4, walk: true, frame: [0, 0.95] }),
@@ -689,6 +689,8 @@ Object.assign(JOB_SCENES, {
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95], arc: [0.45, 0.12] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)
 });
+// the plain scene of a trade is its told one (the old crier had a scroll floating at his hip, the falcon was out of the picture: the critic, 2026-12-28)
+for (const [k, v] of [['crier', 'proclaim'], ['beekeeper', 'smoke'], ['falconer', 'meadow']]) JOB_SCENES[k] = JOB_SCENES[`${k}:${v}`];
 for (const [from, to] of [['toolsmith', 'blacksmith'], ['brewer', 'innkeeper'], ['bishop', 'priest']]) {
   for (const k of Object.keys(JOB_SCENES)) if (k === to || k.startsWith(to + ':')) JOB_SCENES[from + k.slice(to.length)] ??= JOB_SCENES[k];
 }
