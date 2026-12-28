@@ -35,10 +35,10 @@ export function reach(P, side, target) {
   const L = THREE.MathUtils.clamp(d.length(), 0.06, A + B - 1e-3);
   const dh = d.lengthSq() > 1e-8 ? d.clone().normalize() : v3(0, -1, 0);
   // the elbow's side: out, down and back, square to the line from the shoulder to the hand
-  const pole = v3(sx * 0.45, -1, -0.35);
-  const p = pole.sub(dh.clone().multiplyScalar(pole.dot(dh)));
-  if (p.lengthSq() < 1e-6) p.set(0, 0, -1);
-  p.normalize();
+  // (owner 2026-12-28: one fixed direction for the elbow made it jump from side to side when a hand went up before the face. Now the elbow of an
+  // arm held out in front, down and out, turns together with the arm: up it points forward, hanging it points back; no jump but straight behind)
+  const front = v3(sx * 0.1, 0, 1).normalize(), p = v3(sx * 0.41, -0.91, 0).addScaledVector(front, -0.41 * 0.1 / 1.005).normalize();
+  if (dh.dot(front) > -0.999) p.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(front, dh));
   const al = Math.acos(THREE.MathUtils.clamp((A * A + L * L - B * B) / (2 * A * L), -1, 1));
   const u = dh.clone().multiplyScalar(Math.cos(al)).addScaledVector(p, Math.sin(al)); // the upper arm
   const f = dh.clone().multiplyScalar(L).addScaledVector(u, -A).normalize(); // the forearm

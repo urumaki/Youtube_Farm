@@ -25,6 +25,8 @@ const merged = (parts) => mergeGeometries(parts.map(flat));
  * seated: hips at seat height (0.47), thighs forward and shins down to the floor (for benches).
  */
 let rigCount = 0;
+/** The person whose root is the key: for the checks of the arms (tests/helpers/armcheck.js). */
+export const RIGS = new WeakMap();
 export function rig(M, color, { seated = false, walk = false, ground = false } = {}) {
   const root = new THREE.Group();
   root.userData.person = true; // for the checks (tests/helpers/howtocheck.js)
@@ -121,6 +123,7 @@ export function rig(M, color, { seated = false, walk = false, ground = false } =
   };
   const P = { root, body, r: arm(1), l: arm(-1), legs: walkLegs, tunic, hat, head, legs2 };
   if (walkLegs) { settleAfterStride(P); P.seed = (rigCount++ * 2.39996) % (Math.PI * 2); } // stride()'s idle, out of step
+  RIGS.set(root, P);
   P.gait = null; // stride(): a person's own size and gait (stories/common.js castPerson)
   dress(P, color, M, { seated, ground });
   return P;

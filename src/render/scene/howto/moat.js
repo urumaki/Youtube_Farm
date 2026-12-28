@@ -82,7 +82,7 @@ export function buildMoat({ M, teller }) {
   const water = mesh(new THREE.TorusGeometry(0.3, 0.06, 8, 40).rotateX(Math.PI / 2).scale(1.12, 0.35, 0.92), std('#3f86a6', { roughness: 0.15 }), toy, 0, 0.012, 0); water.castShadow = false;
 
   const out = { indoor: 0, phase: 0.3, radius: 15 };
-  const dig = (P, t, x, y, k) => { const s = (t * 1.1 + k) % 1, h = s < 0.6 ? ease(s / 0.6) : 1 - ease((s - 0.6) / 0.18); act(P, t, { at: [x, y, -0.8], yaw: Math.PI / 2, lean: 0.2 + 0.25 * (1 - h), dip: 0.06, r: V(0.22, 0.95 + 0.65 * h, 0.35), l: V(-0.05, 0.9 + 0.6 * h, 0.45) }); return s; };
+  const dig = (P, t, x, y, k) => { const s = (t * 1.1 + k) % 1, h = s < 0.6 ? ease(s / 0.6) : 1 - ease((s - 0.6) / 0.18); act(P, t, { at: [x, y, -0.8], yaw: Math.PI / 2, lean: 0.2 + 0.25 * (1 - h), dip: 0.06, r: V(0.26, 0.95 + 0.6 * h, 0.52), l: V(-0.05, 0.9 + 0.55 * h, 0.58) }); return s; };
   return {
     ask: { flash: [{ of: 'flood', at: (l) => l.word('water'), before: 0.35, lasts: 1.6 }, { of: 'fall', at: (l) => l.word('falls') + 0.02, before: 0.2 }] }, // the moat bursts into the tunnel; then the wall that had no moat,
     teller: S.shot({ update(t, u) { const p = ramp(u, 0.45, 0.6); talk(S.P, t, { r: V(lerp(0.34, 0.1, p), lerp(1.0, 1.2, p), lerp(0.42, 0.6, p)), lean: 0.12 * p, turn: -0.1 * p }); } }),
@@ -128,7 +128,7 @@ export function buildMoat({ M, teller }) {
           const e = line.word('ram') + 0.05, q = clamp01(u / e), rx = lerp(-9.5, -5.0, q), v = (u - e) * d, T = 0.55, w = clamp01(v / T), g3 = goes(e); ram.visible = true;
           if (v < 0) { ram.position.set(rx, 1.0 + 0.03 * Math.sin(rx * 6), 0.15 - 0.6); ram.rotation.set(0, 0, 0); } else { ram.position.set(lerp(-5.0, -1.9, w), v < T ? 1.0 + 0.5 * v - 5.2 * v * v : -0.42 + 0.06 * Math.sin(t * 3) - 0.35 * Math.exp(-(v - T) * 3), -0.45); ram.rotation.set(0, 0, v < T ? -0.75 * w : -0.75 * Math.exp(-(v - T) * 2.5) + 0.05 * Math.sin(t * 2.3)); }
           plop3(v - T);
-          [3, 4].forEach((n, i) => act(crew[n], t, { at: [rx - 0.95 + 1.5 * i - 3.6 * g3, 0, -0.75], yaw: g3 > 0 ? -Math.PI / 2 : Math.PI / 2, ph: rx * 5 + i + g3 * 11, amp: q < 1 ? 1.3 : g3 > 0 ? 1.1 : 0, lean: q < 1 ? 0.25 : g3 > 0 ? 0.1 : -0.16 * Math.exp(-v), r: v < 0 ? V(-0.1, 1.0, 0.36) : g3 > 0 ? null : V(0.4, 1.35, 0.4), l: v < 0 ? V(-0.36, 1.0, 0.1) : g3 > 0 ? null : V(-0.4, 1.35, 0.4), look: v < 0 ? 0 : 0.25 }));
+          [3, 4].forEach((n, i) => act(crew[n], t, { at: [rx - 0.95 + 1.5 * i - 3.6 * g3, 0, -0.75], yaw: g3 > 0 ? -Math.PI / 2 : Math.PI / 2, ph: rx * 5 + i + g3 * 11, amp: q < 1 ? 1.3 : g3 > 0 ? 1.1 : 0, lean: q < 1 ? 0.25 : g3 > 0 ? 0.1 : -0.16 * Math.exp(-v), r: v < 0 ? V(-0.14, 1.02, 0.48) : g3 > 0 ? null : V(0.4, 1.35, 0.4), l: v < 0 ? V(-0.36, 1.0, 0.1) : g3 > 0 ? null : V(-0.4, 1.35, 0.4), look: v < 0 ? 0 : 0.25 }));
         }
         act(mate, t, { at: [WX - 0.1, 5.62, -0.75], yaw: -1.1, r: V(0.36 + 0.1 * Math.sin(t * 7) * ramp(u, stop, stop + 0.05), lerp(1.0, 1.72, ramp(u, stop, stop + 0.06)), 0.2), look: 0.15 }); act(crew[1], t, { at: [x - 1.75, 0, -3.6], yaw: Math.PI / 2, ph: x * 6 + 1, amp: k < 1 ? 1 : 0, lean: k < 1 ? 0.35 : 0.05, r: V(0.25, 1.15, 0.5), l: V(-0.25, 1.15, 0.5) });
       },

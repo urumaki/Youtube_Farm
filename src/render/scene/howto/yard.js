@@ -17,11 +17,18 @@ export function soldier(M, color = '#7c3b30') {
   return P;
 }
 
+/** A point for a hand, moved out to the coat when it is inside the body (owner 2026-12-28: no hand goes into the body); call when the body is posed. */
+const clear = (P, side, p) => {
+  P.root.updateWorldMatrix(true, true); const S = V(side === 'r' ? 0.3 : -0.3, 0.8, 0), q = P.body.worldToLocal(P.root.localToWorld(p.clone())), d = q.clone().sub(S); if (d.length() > 0.655) q.copy(S).add(d.setLength(0.655)); // (as far as the arm goes)
+  const h = q.clone().sub(V(0, 1.04, 0)), R = lerp(0.33, 0.19, clamp01((q.y + 0.09) / 0.9)) - 0.01, k = Math.hypot(q.x, q.z);
+  if (h.length() < 0.18) q.copy(h.lengthSq() < 1e-4 ? V(0, 0, 1) : h).setLength(0.18).add(V(0, 1.04, 0)); else if (q.y > -0.09 && q.y < 0.86 && k < R) { if (k < 0.02) q.z = R; else { q.x *= R / k; q.z *= R / k; } } else return p;
+  return P.root.worldToLocal(P.body.localToWorld(q));
+};
 /**
  * Puts a person at `at` looking along `yaw` and moves them: ph the walk's phase (distance times 7), amp how long the steps are, dip the
  * knees bent, lean forward, r and l the hands (root frame; hanging and swinging if null), roll the whole body on its side.
  */
-export function act(P, t, { at = [0, 0, 0], yaw = 0, ph = 0, amp = 0, r = null, l = null, lean = 0, dip = 0, roll = 0, pitch = 0, look = 0, turn = 0 } = {}) {
+export function act(P, t, { at = [0, 0, 0], yaw = 0, ph = 0, amp = 0, r = null, l = null, lean = 0, dip = 0, roll = 0, pitch = 0, look = 0, turn = 0, held = false } = {}) {
   P.root.visible = true;
   P.root.position.set(...at); P.root.rotation.set(pitch, yaw, roll, 'YXZ');
   const s = amp * Math.sin(ph), breath = 0.012 * Math.sin(t * 2.1 + at[0]);
@@ -30,7 +37,7 @@ export function act(P, t, { at = [0, 0, 0], yaw = 0, ph = 0, amp = 0, r = null, 
   legIK(P, [[-0.1, 0.24 * s], [0.1, -0.24 * s]]);
   nod(P, look);
   if (P.cap) { P.cap.rotation.x = look; P.cap.position.set(0, 1.04 * (1 - Math.cos(look)), -1.04 * Math.sin(look)); }
-  reach(P, 'r', r || V(0.37, 0.85, 0.1 - 0.2 * s)); reach(P, 'l', l || V(-0.37, 0.85, 0.1 + 0.2 * s));
+  reach(P, 'r', r ? (held ? r : clear(P, 'r', r)) : V(0.37, 0.85, 0.1 - 0.2 * s)); reach(P, 'l', l ? (held ? l : clear(P, 'l', l)) : V(-0.37, 0.85, 0.1 + 0.2 * s));
 }
 
 /** Where a hand of P is, in the frame of `g`. */

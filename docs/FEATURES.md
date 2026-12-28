@@ -1966,6 +1966,8 @@ Add new owner decisions here.
     - Both use the event shots in timeline.js (`EVENT_SHOTS`; step 'day' for stories without steps) and the narration's `EVENT_LINES`.
   - Owner 2026-12-14 also asked for Claude's own ideas ("fai anche quelle che hai suggerito tu"). That gave 18 more one-shot stories,
     about 9 s each.
+    - Owner 2026-12-28: no hand or forearm goes into the body, no elbow turns over, a weapon is held at its grip and stops on what it hits, and
+      everybody the line speaks of stays in the picture to the end of the shot (`tests/howto-arms.test.js`, `tests/helpers/armcheck.js`).
     - They are all `draft` until the owner approves the test renders ("creami i render quando sono pronte tutte le storie e dopo le
       approverò").
     - Test any of them with `npm run render -- --real --subs 3250 --story <id> --stills 3.5,6.5,9.5`.

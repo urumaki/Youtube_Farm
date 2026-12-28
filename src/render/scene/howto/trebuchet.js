@@ -155,7 +155,7 @@ export function buildTrebuchet({ M, teller }) {
     joke: S.shot({ update(t, u, line, d) { // the little engine takes the hat off his head
       const go = line.word('front') - 0.02, s = (u - go) * d; toy.set(Math.min(s * 0.9 - 0.02, T0 + 0.1)); toy.rock.visible = s < T0 / 0.9; const h = s - T0 / 0.9 - 0.13, fl = clamp01(h / 0.13 + 1); pebble.visible = h > -0.13 && h < 0.9; { const R = FLY.out[Math.round(T0 * 240)], p0 = V(-0.64 + 0.082 * R[1], S.top + 0.082 * R[2], 0.72), p1 = V(-0.1, 1.85, 0.16); if (h < 0) pebble.position.lerpVectors(p0, p1, fl); else pebble.position.set(p1.x + 2.4 * h, p1.y + 1.6 * h - 4.9 * h * h, p1.z - 1.2 * h); } S.P.hat.visible = h < 0.02;
       cap.visible = h >= 0.02 && h < 1.1; if (cap.visible) { cap.position.set(0.9 * h, 1.78 + 2.2 * h - 4.4 * h * h, 0.05 - 1.3 * h); cap.rotation.set(-h * 6, 0, h * 4); }
-      const f = ramp(h, 0.3, 0.7); talk(S.P, t, { r: V(lerp(0.36, 0.16, f), lerp(1.0, 1.76, f), lerp(0.42, 0.06, f)), l: V(-0.36, 1.0, 0.36) });
+      const f = ramp(h, 0.3, 0.7); talk(S.P, t, { r: V(lerp(0.36, 0.16, f), lerp(1.0, 1.76, f), lerp(0.42, 0.06, f) + 0.25 * Math.sin(Math.PI * f)), l: V(-0.36, 1.0, 0.36) });
     }, hits: (l, d) => [[Math.min(0.97, l.word('front') - 0.02 + (T0 / 0.9 + 0.13) / d), 'thud']] }),
     end: S.end(() => { S.P.hat.visible = false; cap.visible = pebble.visible = false; toy.set(-1); }),
   };

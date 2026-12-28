@@ -433,7 +433,7 @@ export const ACTS = {
     return { at: V(0, 0.8, 0), focus: V(0, 0.78, -1.15), update({ t }) {
       const c = t / 2.6, u = c - Math.floor(c), br = u < 0.45 ? ease(u / 0.45) : 1 - ease((u - 0.45) / 0.4), snort = bump(u, 0.36, 0.56, 0.04); P.root.rotation.x = -Math.PI / 2; P.root.position.set(0, 0.68, 0.85); P.hat.visible = false; P.head.position.set(0, -0.09, 0.02); /* (the hood hid the sleeping face: a grey heap; without it the head stood off the shoulders) */ K.body(0, 0, 0.03 * Math.sin(t)); P.head.rotation.set(-0.16 * snort, 0.35 + 0.12 * Math.sin(t * 9) * snort, 0);
       if (P.legs) { const kick = bump((t * 0.31) % 1, 0.3, 0.42, 0.04); P.legs[0].rotation.x = -0.25 - 0.5 * kick; P.legs[1].rotation.x = 0.12; }
-      belly.position.y = 0.72 + 0.1 * br; belly.scale.set(1.05, 0.8 + 0.4 * br, 1.05); K.R('l', V(-0.56, 0.3 + 0.03 * Math.sin(t * 1.7), -0.42)); K.hold(bottle, 'l', V(-0.1, -1, 0.35)); K.R('r', V(0.42, 0.62, -0.7));
+      belly.position.y = 0.72 + 0.1 * br; belly.scale.set(1.05, 0.8 + 0.4 * br, 1.05); K.R('l', V(-0.66, 0.42 + 0.03 * Math.sin(t * 1.7), -0.42)); K.hold(bottle, 'l', V(-0.1, -1, 0.35)); K.R('r', V(0.42, 0.62, -0.7));
       H.g.position.set(0, 0.86 + 0.18 * br, 0.02); H.g.rotation.set(0, -1.9 + 0.3 * Math.sin(t * 0.8), 0.06 * Math.sin(t * 2.4)); H.head.rotation.x = 0.25 * Math.sin(t * 5) * (1 - br); H.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * 0.8 * snort * Math.abs(Math.sin(t * 20)); });
       zs.forEach((g, i) => { const q = (((c + i / 3) % 1) + 1) % 1; g.position.set(-0.1, 1.05 + 1.0 * q, -0.75 - 0.25 * Math.sin(q * 5)); g.scale.setScalar(0.5 + 0.9 * q); g.m.opacity = Math.sin(Math.PI * q); });
     } };

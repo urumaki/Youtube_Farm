@@ -60,7 +60,15 @@ export function wield(P, t, w, { at, dir, up, kl = 0, kr = null, ...o }) {
   lay(w, at, dir, up); w.updateMatrix();
   const on = (k) => V(0, 0, k).applyMatrix4(w.matrix), held = [];
   if (kl !== null) { o.l = on(kl); held.push({ hand: P.l.hand, at: V(0, 0, kl) }); } if (kr !== null) { o.r = on(kr); held.push({ hand: P.r.hand, at: V(0, 0, kr) }); }
-  w.userData.held = held; act(P, t, o);
+  w.userData.held = held; act(P, t, { ...o, held: true });
+}
+/**
+ * An archer with a bow: side on to the target, the string drawn past the front of the chest to the chin (owner 2026-12-28: square to it the hand went
+ * into the body). k 0..1 how far it is drawn; `dir` where the arrow goes; free: the hand is off the string (0..1 of its way to rest).
+ */
+export function archer(P, t, bow, k, { dir = V(0, 0.03, 1), free = null, ...o } = {}) {
+  bow.draw(0.72 * k); const n = dir.clone().normalize(), at = V(-0.24, 1.44, 0.08).addScaledVector(n, 0.72), up = V(0, 1, 0).addScaledVector(n, -n.y).normalize(), nock = at.clone().addScaledVector(n, bow.nock().z).add(V(-0.03, 0, 0));
+  wield(P, t, bow, { at, dir: n, up, kl: null, kr: 0, l: free === null ? nock : V(-0.3, 1.46, -0.02).lerp(nock, ease(clamp01(free))), turn: -1.05, ...o });
 }
 /** Several poses one after the other: at(u) for keys [[u, {at, dir, ...}], ...]; vectors and numbers go from one to the next, `pow` sharpens the blow. */
 export function poses(keys) {
@@ -74,6 +82,11 @@ export function axe(M, parent, { L = 0.75, k = 1 } = {}) {
 }
 /** A pose of wield() turned back by `a` radians round the shoulder (0: the blow has landed): the hand stays as far from the shoulder as it was. */
 export const swung = ({ at, dir, up = V(0, 1, 0), ...o }, a, shoulder = V(-0.25, 1.38, 0)) => { const X = V(1, 0, 0); return { ...o, at: at.clone().sub(shoulder).applyAxisAngle(X, -a).add(shoulder), dir: dir.clone().applyAxisAngle(X, -a), up: up.clone().applyAxisAngle(X, -a) }; };
+/**
+ * A one-handed blow, `a` radians before it lands (0: landed, 1.5: wound up): the hand goes up in front of the shoulder to a point over it and out,
+ * clear of the head, and the elbow opens as it comes down (owner 2026-12-28: turned round the shoulder like swung() the hand went into the neck).
+ */
+export const struck = ({ at, dir, up = V(0, 1, 0), ...o }, a, raised = V(-0.43, 1.8, 0.1)) => { const X = V(1, 0, 0), k = ease(clamp01(a / 1.5)), mid = V((at.x + raised.x) / 2 - 0.04, Math.max(at.y, raised.y) + 0.06, Math.max(at.z, raised.z) * 0.95), q = at.clone().lerp(mid, k), r = mid.clone().lerp(raised, k); return { ...o, at: q.lerp(r, k), dir: dir.clone().applyAxisAngle(X, -a), up: up.clone().applyAxisAngle(X, -a) }; };
 /** Fixes `w` in `to` exactly where it is now; the matrix it returns puts it back there later (stuck(w, to, m)). */
 export const relTo = (w, to) => { w.updateWorldMatrix(true, false); to.updateWorldMatrix(true, false); return to.matrixWorld.clone().invert().multiply(w.matrixWorld); };
 export const stuck = (w, to, m) => { if (w.parent !== to) to.add(w); m.decompose(w.position, w.quaternion, w.scale); w.userData.held = null; };

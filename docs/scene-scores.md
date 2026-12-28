@@ -579,5 +579,9 @@ warrior:sparring, brewer:inside, woodcutter:chop, stablehand:stable, sweeper:squ
   fletcher:shoot, guard:shoot and the hunter's shots (side on, the elbow back), butcher:stall (the whole dog in the picture, its face too), crier:stand (a proclamation in the free hand).
 - **Sixth vote (05:30):** butcher:stall 8.30, hunter:stag 8.20, miner:gallery and miner:face 7.90, crier:stand 7.80, beggar:wall 7.60, guard:change 7.40, fisherman:net 7.30, guard:wallnight 7.20, fletcher:shoot 7.10, scholar:desk 7.00, bishop:shrine 6.60. Corrected after it, not voted again: the shrine's five candles side by side,
   the night guard beside the fire from the first moment, the net cast nearer and seen in the water, the pen to the inkpot after each line, the bow held drawn for longer, the change of the guard framed wider, the rock face nearer, the fallen stag whole, the innkeeper's table from one side only.
+- **Arms and grips (owner 2026-12-28, on shield, crossbow and fullplate):** weapons held at the neck, a hand drawn into the body, elbows that snap over. Causes corrected
+  for everybody: `reach()` turns the elbow with the arm, `act()` keeps free hands out of the body, one-handed blows go through `struck()`, every archer of the episodes stands
+  side on (`archer()`). Also corrected: halberd (all four shots), linen, gatetrap, cannon, trebuchet, moat, oil, arch, lance, pigface. `node tests/helpers/armcheck.js <episode>` lists what is left;
+  `tests/howto-arms.test.js` stops it from coming back.
 - **Still to do:** farmer:wheat 7.10, guard:wall2 7.20, sailor:coil 7.30, peasant:laundry, engineer:trebuchet 7.40.
   The villagers' default pointed brown hat was called "a wizard's" once: the owner's choice.
