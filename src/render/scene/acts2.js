@@ -197,8 +197,8 @@ export const ACTS2 = {
       const n = Math.floor(k), H = hills[order[((n % 6) + 6) % 6]], Nx = hills[order[(((n + 1) % 6) + 6) % 6]], HIT = 0.5, up = ramp(u, 0.02, 0.34), down = u > HIT - 0.1 ? clamp01((u - HIT + 0.1) / 0.1) ** 2 : 0, l = up * (1 - down) * (u < HIT ? 1 : 0), gone = u > HIT - 0.07;
       const out = gone ? ramp(u, HIT + 0.1, HIT + 0.2) : 1, W = gone ? Nx : H; T.position.set(W.x, lerp(-0.12, 0.24, out), W.z); T.rotation.set(-0.1, Math.PI + 0.9 * Math.sin(t * 5) * (gone ? 1 : 0.4) + 0.4, 0); T.visible = out > 0.02;
       const rest = u > HIT ? ramp(u, HIT + 0.12, 1) : 0, turn = Math.atan2(H.x, H.z); K.body(lerp(0.42, -0.08, l) - 0.2 * rest, turn * 0.8); eyesUp(P, gone && u > HIT + 0.15 ? 0.2 : 0.25, clamp01((u - HIT - 0.12) * 6) * (Math.atan2(Nx.x, Nx.z) - turn) * 0.9);
-      const lowA = V(H.x * 0.45 + 0.1, 0.95, H.z - 0.52), highA = V(0.16, 1.72, 0.2), a = lowA.clone().lerp(highA, l), head = V(H.x, 0.14, H.z).lerp(V(0.05, 2.45, -0.38), l); if (u > HIT) { a.lerp(V(0.14, 1.2, 0.36), rest); head.lerp(V(H.x * 0.6, 0.9, 1.05), rest); }
-      const dir = head.clone().sub(a).normalize(); K.R('r', a); K.hold(Hoe, 'r', dir, V(0, -1, 0.0001).add(V(0, 0, -l))); K.R('l', K.at('r').addScaledVector(dir, 0.36));
+      const lowA = V(H.x * 0.45 + 0.1, 0.95, H.z - 0.52), highA = V(0.06, 1.62, 0.34), a = lowA.clone().lerp(highA, l), head = V(H.x, 0.14, H.z).lerp(V(-0.02, 2.45, 0.0), l); if (u > HIT) { a.lerp(V(0.14, 1.2, 0.36), rest); head.lerp(V(H.x * 0.6, 0.9, 1.05), rest); }
+      const dir = head.clone().sub(a).normalize(); P.root.position.z = -0.14; K.R('r', a); K.hold(Hoe, 'r', dir, V(0, -1, 0.0001).add(V(0, 0, -l))); K.R('l', K.at('r').addScaledVector(dir, 0.36));
       const age = (u - HIT) * period; H0 = H; dirt(age, u > HIT);
     } };
   },

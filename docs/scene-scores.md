@@ -582,6 +582,7 @@ warrior:sparring, brewer:inside, woodcutter:chop, stablehand:stable, sweeper:squ
 - **Arms and grips (owner 2026-12-28, on shield, crossbow and fullplate):** weapons held at the neck, a hand drawn into the body, elbows that snap over. Causes corrected
   for everybody: `reach()` turns the elbow with the arm, `act()` keeps free hands out of the body, one-handed blows go through `struck()`, every archer of the episodes stands
   side on (`archer()`). Also corrected: halberd (all four shots), linen, gatetrap, cannon, trebuchet, moat, oil, arch, lance, pigface. `node tests/helpers/armcheck.js <episode>` lists what is left;
-  `tests/howto-arms.test.js` stops it from coming back.
+  the same check on the kingdom's scenes: guard:shoot, fletcher:shoot, hunter:boar and hunter:stag (side on, the bow in the leading hand, the chest to the camera), farmer:hoe, peasant:spade, executioner:grind,
+  mercenary:grind, miner:windlass, carpenter:saw, engineer:trebuchet (a step back from the work: the hands before the coat). Not voted again. `tests/howto-arms.test.js` stops it from coming back.
 - **Still to do:** farmer:wheat 7.10, guard:wall2 7.20, sailor:coil 7.30, peasant:laundry, engineer:trebuchet 7.40.
   The villagers' default pointed brown hat was called "a wizard's" once: the owner's choice.
