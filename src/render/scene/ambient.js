@@ -104,7 +104,7 @@ export function buildWheat({ w, M, seed, hero, month }) {
     people.push({ P: L, ph: 0.6, kind: 'load', sheaf: lifted });
   } else {
     // spring: hoeing between the green rows, one sowing the last strip
-    [[-6, 0.8, 'hoe'], [-3.2, 2.5, 'hoe'], [0, 0.9, 'sow'], [3, 1.8, 'hoe'], [6, 1.0, 'sow']].forEach(([lx, lz, vr], i) =>
+    [[-6, 0.8, 'hoe'], [-3.1, 2.05, 'hoe'], [0, 0.9, 'sow'], [3, 1.8, 'hoe'], [6, 1.0, 'sow']].forEach(([lx, lz, vr], i) =>
       person(i === 0 && hero?.job === 'peasant' ? 'peasant' : 'farmer', vr === 'sow' ? 'sow' : null, lx, edge + lz, vr === 'sow' ? 0.3 : Math.PI + 0.2 * (i % 2 ? 1 : -1), 9001 + i));
   }
   const lead = crew[0];

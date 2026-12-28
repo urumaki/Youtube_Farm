@@ -417,7 +417,7 @@ export const JOB_SCENES = {
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
   // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
-  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -3.5], turn: Math.PI / 2, radius: 9.2, arc: [0.0, -0.3] },
+  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -3.7], turn: Math.PI / 2, radius: 8.8, arc: [0.3, 0.05] },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6, arc: [0.3, -0.1] },
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
@@ -665,7 +665,7 @@ Object.assign(JOB_SCENES, {
   'shepherd:pen': ACT('fence', { period: 3, radius: 7.2, frame: [0, 1.15], turn: 1.1 }),
   'priest:bless': ACT('bless', { period: 2, radius: 6.4, frame: [0, 0.8], turn: 0.95 }),
   'priest:shrine': ACT('candles', { radius: 5.2, frame: [0, 0.6], turn: -1.7, arc: [-0.45, -0.15] }),
-  'sailor:coil': ACT('laycoil', { period: 1.5, radius: 5.6, frame: [0, 0.6] }),
+  'sailor:coil': ACT('laycoil', { period: 0.95, radius: 5.4, frame: [0, 0.6], arc: [0.3, -0.05] }),
   'sailor:haul': ACT('hoist', { period: 1.7, radius: 7, focusH: 1.45, frame: [0, 0.8] }),
   tanner: ACT('scrape', { period: 1.7, radius: 6, frame: [0, 0.85] }),
   ratcatcher: ACT('trap', { radius: 5.8, frame: [0, 0.65] }),
@@ -681,7 +681,7 @@ Object.assign(JOB_SCENES, {
   'mercenary:escort': ACT('escort', { walk: true, radius: 9.2, arc: [0.75, 0.55] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
-  'bailiff:doorway': ACT('usher', { radius: 6.5, turn: 1.1, arc: [0.12, -0.12] }),
+  'bailiff:doorway': ACT('usher', { radius: 6.3, turn: 1.1, arc: [-0.12, -0.2] }),
   bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95], arc: [0.45, 0.12] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)

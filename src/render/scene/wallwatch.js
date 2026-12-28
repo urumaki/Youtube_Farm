@@ -224,8 +224,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       if (mode === 'change') {
         // down the wall walk from ahead, above the inner parapet: the new guard marching up, both guards
         // face to face, the old one leaving past the camera on the outer side
-        const c = at(post + 4.9 - 0.8 * u, second ? 3.7 : 2.5); // (from over the town side: from straight ahead the one hid the other)
-        return { pos: c.setY(a.y + (second ? 4.1 : 5.1)), look: at(post - 1.35 + 2.0 * ease(clamp01((u - 0.55) / 0.3)), 0).setY(a.y + 1.0) };
+        const c = at(post + 4.5 - 0.7 * u, second ? 3.7 : 2.5); // (from over the town side: from straight ahead the one hid the other)
+        return { pos: c.setY(a.y + (second ? 3.7 : 4.6)), look: at(post - 1.35 + 2.0 * ease(clamp01((u - 0.55) / 0.3)), 0).setY(a.y + 1.0) };
       }
       // ahead of the guard and over the town side, looking back at them; it slows with them at the post
       const g = at(walkS(u), 0);
@@ -244,11 +244,11 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         const turn = ease(clamp01((u - STOP) / 0.12));
         H.root.rotation.y = turnTo(faceAlong, faceOut, turn);
         stride(H, s * 3.2, moving ? 0.45 * (1 - clamp01((u - STOP + 0.08) / 0.08)) : 0, { arms: false });
-        if (turn < 0.5) carry(H, s * 3.2); else lookOut(H, clamp01((u - STOP - 0.12) / 0.1), t);
+        if (turn < 0.5) carry(H, s * 3.2); else lookOut(H, fire ? 0 : clamp01((u - STOP - 0.12) / 0.1), t); // (at night no hand at the brow: it was lost behind the head)
         if (fire && turn >= 0.5) { // the night watch warms the free hand over the fire, then looks along the wall both ways (the critic, 2026-12-28)
-          const warm = clamp01((u - STOP - 0.08) / 0.08) * (1 - clamp01((u - 0.66) / 0.06)), sd = H.sd;
-          if (warm > 0) reach(H, H.freeSide, new THREE.Vector3(sd * 0.36, 0.72, 0.1).lerp(new THREE.Vector3(sd * 0.1, 1.24 + 0.03 * Math.sin(t * 5), 0.56), ease(warm)));
-          H.head.rotation.y = 0.8 * Math.sin(clamp01((u - 0.68) / 0.32) * Math.PI * 2); nod(H, 0.2 * warm);
+          const warm = clamp01((u - STOP - 0.08) / 0.08) * (1 - clamp01((u - 0.8) / 0.06)), sd = H.sd;
+          if (warm > 0) reach(H, H.freeSide, new THREE.Vector3(sd * 0.36, 0.72, 0.1).lerp(new THREE.Vector3(sd * 0.02, 1.3 + 0.04 * Math.sin(t * 5), 0.62), ease(warm)));
+          H.head.rotation.y = 0.8 * Math.sin(clamp01((u - 0.45) / 0.55) * Math.PI * 2); nod(H, 0.2 * warm);
         }
         if (bird) {
           const on = clamp01((u - 0.44) / 0.04) * (1 - clamp01((u - 0.88) / 0.05)), shoo = clamp01((u - 0.72) / 0.05), hand = H.free;
@@ -257,6 +257,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         }
       } else {
         // the new guard (the hero)
+        H.body.rotation.x = old.body.rotation.x = 0;
         const s = newS(u);
         H.root.position.copy(at(s, lane + 0.45 * (1 - ease(clamp01((u - 0.68) / 0.12))))); // (beside the old one, not behind him: the two spears crossed)
         const walking = u < 0.35 || (u > 0.6 && u < 0.8);
@@ -286,6 +287,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
 
 /** The salute: the spear raised in front, or the right hand to the brow (an archer). */
 function salute1(P, q) {
+  P.body.rotation.x = 0.3 * q; // (a bow to each other: with the spears alone the greeting was not seen, the critic, 2026-12-28)
   if (P.archer) { P.free.g.rotation.set(lerp(0, -2.5, q), 0, lerp(0, 0.6, q) * P.sd); P.main.g.rotation.set(-HOLD, 0, OUT * P.sd); }
-  else { P.main.g.rotation.set(lerp(-HOLD, -1.05, q), 0, 0); P.free.g.rotation.set(0, 0, 0); }
+  else { P.main.g.rotation.set(-HOLD + 0.3 * q, 0, 0); P.free.g.rotation.set(-0.5 * q, 0, 0); }
 }
