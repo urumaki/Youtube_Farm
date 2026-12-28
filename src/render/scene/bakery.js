@@ -127,7 +127,7 @@ export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt, l
   // warm light, on only while the camera is inside
   const lights = [
     { l: new THREE.PointLight('#ff8a3a', 0, 7, 1.6), p: [x0 - 0.25, hearth + 0.1, OVEN.z], i: 10 },
-    { l: new THREE.PointLight('#ffc27a', 0, 9, 1.6), p: variant === 'knead' ? [LAMP.x + 1.2, LAMP.y - 0.5, LAMP.z + 1.6] : [LAMP.x, LAMP.y - 0.1, LAMP.z], i: variant === 'knead' ? 7 : 3.4 }, // (over his head it burnt his hat white)
+    { l: new THREE.PointLight('#ffc27a', 0, 9, 1.6), p: variant === 'knead' ? [LAMP.x + 1.2, LAMP.y - 0.5, LAMP.z + 1.6] : [LAMP.x, LAMP.y - 0.1, LAMP.z], i: variant === 'knead' ? 7 : 2.2 }, // (over his head it burnt his hat white)
   ];
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
@@ -142,7 +142,8 @@ export function buildBakehouse({ variant, anchor, away, M, seed, id, heightAt, l
   // it turns toward the door as they come in
   const cam = (u, guest) => {
     const k = ease(u);
-    const pos = toWorld(THREE.MathUtils.lerp(1.35, 0.85, k), THREE.MathUtils.lerp(1.55, 1.4, k), THREE.MathUtils.lerp(Z1 - 0.3, Z1 - 0.75, k));
+    // (at the oven from behind his side of the room: from the front wall the mouth was edge-on and the loaf never seen going in, 2026-12-28)
+    const side = variant === 'oven' && !guest, pos = toWorld(side ? THREE.MathUtils.lerp(-0.75, -1.05, k) : THREE.MathUtils.lerp(1.35, 0.85, k), side ? 1.75 : THREE.MathUtils.lerp(1.55, 1.4, k), THREE.MathUtils.lerp(Z1 - 0.3, Z1 - 0.75, k));
     const lx = guest ? THREE.MathUtils.lerp(0.9, -0.3, ease((u - 0.18) / 0.22)) : variant === 'knead' ? 0.3 : 0.9;
     return { pos, look: toWorld(lx, 1.15, guest ? 0.2 : 0), fov: FOV };
   };

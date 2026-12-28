@@ -605,7 +605,7 @@ Object.assign(JOB_SCENES, {
   'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 7.6, arc: [0.85, 0.72] }),
   'jester:square': ACT('juggle', { period: 1.7, radius: 5.6, labelH: 3.1, turn: -0.75 }),
-  'executioner:chop': ACT('split', { hood: true, period: 2, hit: 0.5, sound: 'chop', radius: 6 }),
+  'executioner:chop': ACT('split', { hood: true, lamp: true, period: 2, hit: 0.5, sound: 'chop', radius: 6, arc: [0.35, 0.1] }),
   'falconer:meadow': ACT('flight', { period: 4.4, radius: 6.6, labelH: 3.0, lamp: true }),
   'librarian:library': ACT('shelve', { period: 3.2 }),
   'judge:library': ACT('shelve', { period: 4, arc: [0.95, 0.55], actOpts: { out: true } }),
@@ -1826,6 +1826,10 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       put(boxGeo(1.1, 2.0, 0.3).translate(0, 1.0, -0.19), M.woodDark); // the doorway
       put(boxGeo(1.3, 0.12, 0.5).translate(0, 0.06, 0.2), M.stone); // the step
       put(boxGeo(0.6, 0.5, 0.06).translate(1.05, 1.9, -0.05), M.woodDark); // a window
+      // the house behind it (a bare wall before, like a board in the grass)
+      put(boxGeo(3.3, 3.0, 2.4).translate(0, 1.5, -1.5), M.plaster); put(boxGeo(3.36, 0.35, 2.46).translate(0, 0.17, -1.5), M.stone);
+      for (const x of [-1.62, 1.62]) { put(boxGeo(0.14, 3.0, 0.18).translate(x, 1.5, -2.6), M.woodDark); put(boxGeo(0.1, 0.16, 2.4).translate(x, 1.7, -1.5), M.woodDark); }
+      put(gableGeo(3.9, 3.2, 1.3).translate(0, 3.0, -1.35), M.roofTile);
       const door = new THREE.Group(); // hinged at its left edge
       door.position.set(-0.5, 0, -0.02);
       front.add(door);
