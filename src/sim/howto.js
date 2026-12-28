@@ -471,8 +471,8 @@ export const SPECIALS = [
     video: 'The King Stopped Time to Tell You This', tags: '#medieval #animation #story #kingdom #shorts',
     answer: 'This channel is not monetized yet: a group of friends keeps it going. Our Shorts stop at about a thousand views, and YouTube is changing its rules: from February 1, 2027 a new channel needs 20 million Shorts views in 90 days (or 8,000 watch hours) to earn from ads, twice as many as before. Tell the King what you want to see.',
     shots: [
-      // (owner 2026-12-28: a strong first second, what is happening said at once, short pauses between the shots; `pitch`: the messenger's own voice)
-      { id: 'ask', say: ['The kingdom is doomed!', 'Doomed? Give me that.'], pitch: [1.17], hold: 0.1 },
+      // (owner 2026-12-28: a strong first second, what is happening said at once, short pauses between the shots; `voice`: who else speaks, line by line: the messenger has a voice of his own)
+      { id: 'ask', say: ['The kingdom is doomed!', 'Doomed? Give me that.'], voice: ['messenger'], hold: 0.1 },
       { id: 'read', say: ['Our videos are dying. Hardly anybody watches us any more.', 'Oh, no.'], hold: 1.0 },
       { id: 'stop', say: ['Stop. Everybody, stop.', 'You, with the phone. Come closer. I will tell you everything.'], hold: 0.1 },
       { id: 'views', say: ['Once, twelve thousand people watched one single day of my kingdom.', 'Now almost every video stops at about a thousand.'], hold: 0.15 },
@@ -488,7 +488,7 @@ export const SPECIALS = [
 export const EPISODE = Object.fromEntries([...EPISODES, ...SPECIALS].map((e) => [e.id, e]));
 export const shotsOf = (ep) => [...ep.shots, ep.end || END];
 /** The lines in order, each with the shot it belongs to. */
-export const linesOf = (ep) => shotsOf(ep).flatMap((s, i) => s.say.map((text, k) => ({ text, shot: i, ...(s.pitch?.[k] ? { pitch: s.pitch[k] } : {}) })));
+export const linesOf = (ep) => shotsOf(ep).flatMap((s, i) => s.say.map((text, k) => ({ text, shot: i, ...(s.voice?.[k] ? { voice: s.voice[k] } : {}) })));
 
 /** Who tells it: of the first of its trades that has any, the named villager who commented last; { id, name, job } or null. */
 export function tellerOf(state, ep, blocked = {}) {
