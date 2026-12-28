@@ -575,6 +575,7 @@ warrior:sparring, brewer:inside, woodcutter:chop, stablehand:stable, sweeper:squ
 - **Also corrected (03:40), not voted again:** scholar:desk (nearer, a goose feather in his hand, writing on the page).
 - **Fifth vote (04:00):** guard:walls 8.20, blacksmith:anvil 8.00, messenger:letter 7.60, priest:bless 7.40, beggar:wall 7.30, guard:wallnight and fisherman:net 7.20, scholar:desk, guard:change and bishop:shrine 6.80, miner:face 6.60, miner:gallery 6.40. Corrected after it, not voted again: the shrine's candles catch one by one and the cross stays in view,
   the brazier in the picture from the first second, the rock face nearer the pick, the mine filmed from higher.
-- **Left from that vote:** guard:change (the leaving guard's spear behind his head), miner:gallery (brown on brown), scholar:desk (little movement), fisherman:net (the throw), beggar:wall (still for long).
-- **Still to do:** fletcher:shoot (the drawing hand), farmer:wheat 7.10, guard:wall2 7.20, sailor:coil, innkeeper:tavern, crier:stand, butcher:stall 7.30, peasant:laundry, engineer:trebuchet 7.40.
+- **Also corrected (05:00):** guard:change (filmed from farther and higher, the spear held off in the about-turn), miner:gallery (a clearer light on the miner), scholar:desk (his eyes follow the line), fisherman:net (the net opens in the air), beggar:wall (gulps, and a second swig),
+  fletcher:shoot, guard:shoot and the hunter's shots (side on, the elbow back), butcher:stall (the whole dog in the picture, its face too), crier:stand (a proclamation in the free hand).
+- **Still to do:** farmer:wheat 7.10, guard:wall2 7.20, sailor:coil, innkeeper:tavern 7.30, peasant:laundry, engineer:trebuchet 7.40.
   The villagers' default pointed brown hat was called "a wizard's" once: the owner's choice.

@@ -223,8 +223,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
       if (mode === 'change') {
         // down the wall walk from ahead, above the inner parapet: the new guard marching up, both guards
         // face to face, the old one leaving past the camera on the outer side
-        const c = at(post + 4.3 - 0.9 * u, 3.3); // (from over the town side: from straight ahead the one hid the other)
-        return { pos: c.setY(a.y + 3.6), look: at(post - 1.0, 0).setY(a.y + 1.0) };
+        const c = at(post + 4.9 - 0.8 * u, 3.7); // (from over the town side: from straight ahead the one hid the other)
+        return { pos: c.setY(a.y + 4.1), look: at(post - 1.0, 0).setY(a.y + 1.0) };
       }
       // ahead of the guard and over the town side, looking back at them; it slows with them at the post
       const g = at(walkS(u), 0);
@@ -270,6 +270,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         if (u < 0.3) lookOut(old, 1, t + 2);
         else if (salute > 0) salute1(old, salute);
         else carry(old, so * 3.2);
+        old.r.g.rotation.z -= 0.45 * Math.sin(Math.PI * clamp01((u - 0.52) / 0.24)); // the spear held off to his side in the about-turn (it stood behind his head)
       }
       H.root.getWorldPosition(tmp);
       labelPos.copy(tmp).setY(a.y + 2.45);

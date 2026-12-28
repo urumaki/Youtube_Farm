@@ -131,6 +131,7 @@ export function buildMine({ anchor, away, M, seed, id, heightAt, mates = [], t0 
   // the lanterns' light (the nearest three: a light each costs render time), and a little daylight at the shaft
   const lights = lamps.sort((a, c) => Math.abs(a[2] - 0.5) - Math.abs(c[2] - 0.5)).slice(0, 3).map((p) => ({ l: new THREE.PointLight('#ffb866', 0, 9, 1.3), p, i: 6.5 }));
   lights.push({ l: new THREE.PointLight('#cfdcea', 0, 8, 1.4), p: [0.2, CEIL - 0.4, Z0 + 1.2], i: 5 });
+  lights.push({ l: new THREE.PointLight('#fff0d8', 0, 7, 1.2), p: [hero.sp.x * 0.35, 2.0, hero.sp.z + 2.4], i: 7 }); // a clearer light on the named miner: brown on brown he was lost against the rock (2026-12-28)
   for (const { l, p } of lights) { l.position.set(...p); l.visible = false; room.add(l); }
 
   const CART0 = -8.2, CART_PACE = 1.15;

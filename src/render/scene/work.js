@@ -395,7 +395,7 @@ export const JOB_SCENES = {
   // the town beggar (owner 2026-10-20): sitting against the back wall of his house, swigging from a
   // bottle; 'collapsed' is asleep on the ground, snoring; 'hat' stands by a crate raising a mug. `home`:
   // metres out from the house wall (not in the croft), `homeTurn`: yaw from facing the croft
-  beggar: { period: 4.6, raise: -2.1, down: -0.6, bend: -0.2, sound: 'none', tool: 'bottle', props: 'slump', drink: true, left: -0.35, ground: true, home: 0.42, focusH: 0.75, labelH: 1.75, radius: 4.6 },
+  beggar: { period: 3.0, raise: -2.1, down: -0.6, bend: -0.2, sound: 'none', tool: 'bottle', props: 'slump', drink: true, left: -0.35, ground: true, home: 0.42, focusH: 0.75, labelH: 1.75, radius: 4.6 },
   // owner 2026-11-04: a prisoner waiting for the Dungeon (or for its cells to be dug) sulks against the back wall of his
   // house, arms on his knees; in the Dungeon he is seen in his cell (dungeon.js)
   prisoner: { period: 5.2, raise: -0.75, down: -0.55, bend: 0.1, sound: 'none', tool: null, props: 'none', smooth: true, ground: true, home: 0.42, focusH: 0.75, labelH: 1.75, radius: 4.6 },
@@ -1170,7 +1170,7 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       const quill = new THREE.Group(), feather = new THREE.Shape([[0, 0], [0.05, 0.08], [0.06, 0.24], [0, 0.36], [-0.03, 0.22], [-0.02, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)));
       for (const [g, m] of [[cylGeo(0.008, 0.004, 0.24, 6).translate(0, 0.12, 0), M.woodDark], [new THREE.ExtrudeGeometry(feather, { depth: 0.008, bevelEnabled: false }).rotateY(-0.9).translate(0, 0.18, 0), M.clothIvory]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; quill.add(o); }
       holder.add(quill); quill.rotation.order = 'YXZ'; holder.userData.quill = quill; for (let i = 0; i < 4; i++) add(boxGeo(0.24, 0.004, 0.012).rotateX(-0.25).translate(0.13, 0.975 + 0.02 * i, 0.5 + 0.07 * i), M.woodDark);
-      anim.push((t, c) => { quill.position.set(0.02 + 0.22 * c, 0.985 + 0.006 * Math.sin(t * 24), 0.56 + 0.012 * Math.sin(t * 17)); quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
+      anim.push((t, c) => { quill.position.set(-0.04 + 0.34 * c, 0.985 + 0.006 * Math.sin(t * 24), 0.56 + 0.012 * Math.sin(t * 17)); quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
       add(cylGeo(0.05, 0.06, 0.08, 8).translate(0.42, 0.88, 0.45), M.iron); // the inkpot
       for (let i = 0; i < 3; i++) add(boxGeo(0.34 - i * 0.03, 0.08, 0.25).rotateY(i * 0.25).translate(0.45, 0.88 + i * 0.08, 0.8), [M.clothRed, M.clothBlue, M.woodDark][i]);
       add(cylGeo(0.035, 0.035, 0.18, 8).translate(-0.5, 0.93, 0.85), M.clothIvory); // the candle
@@ -2606,16 +2606,16 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         // most of the time the bottle rests on the lap; every few seconds a long swig, head back
         const u = cycleU, lift = u < 0.14 ? ease(u / 0.14) : u < 0.42 ? 1 : u < 0.55 ? 1 - ease((u - 0.42) / 0.13) : 0;
         P.r.g.rotation.set(lerp(down, cfg.raise, lift), 0, lerp(-0.05, -0.4, lift)); if (P.r.elbow) { P.r.g.rotation.z = lerp(-0.05, 0.6, lift); P.r.elbow.rotation.set(-1.5 * lift, 0, -1.2 * lift); }
-        const flask = tool?.userData.bottle;
+        const flask = tool?.userData.bottle, gulp = 0.16 * lift * Math.max(0, Math.sin(t * 7)); // (two or three gulps: he held still for half of the shot)
         if (flask) flask.quaternion.copy(flask.userData.rest);
         if (flask && lift > 0.02) { // the neck to his mouth, the bottom up
-          P.body.rotation.set(cfg.bend - 0.18 * lift + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7)); P.root.updateMatrixWorld(true);
+          P.body.rotation.set(cfg.bend - 0.18 * lift - gulp + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7)); P.root.updateMatrixWorld(true);
           const V3 = (x, y, z) => new THREE.Vector3(x, y, z), low = P.root.worldToLocal(P.r.hand.getWorldPosition(V3(0, 0, 0))), high = P.root.worldToLocal(P.body.localToWorld(V3(0.17, 1.1, 0.42)));
           reach(P, 'r', low.lerp(high, lift)); P.root.updateMatrixWorld(true);
           const mouth = P.body.localToWorld(V3(0, 0.98, 0.2)), at = flask.getWorldPosition(V3(0, 0, 0)), q = flask.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
           flask.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), mouth.sub(at).normalize().applyQuaternion(q)), lift);
         } // (the elbow out to the side: a straight arm across hid his face)
-        P.body.rotation.set(cfg.bend - 0.18 * lift + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7));
+        P.body.rotation.set(cfg.bend - 0.18 * lift - gulp + 0.03 * Math.sin(t * 1.1), 0, 0.05 * Math.sin(t * 0.7));
         P.l.g.rotation.set(cfg.left, 0, 0.12);
       }
       if (cfg.sleep) {
@@ -2824,9 +2824,14 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         pts.material.opacity = fx.op ?? (fx.add ? 1 : 0.85);
       }
       life(t, a, c, cycleU);
+      if (job === 'crier' && variant === 'stand') { // the proclamation unrolled in his free hand, read out between the strokes of the bell
+        if (!P.l.scroll) { const g = P.l.scroll = new THREE.Group(); for (const [o, m] of [[boxGeo(0.34, 0.44, 0.012).translate(0, -0.24, 0), M.clothIvory], [cylGeo(0.025, 0.025, 0.42, 8).rotateZ(Math.PI / 2), M.woodDark], [cylGeo(0.03, 0.03, 0.42, 8).rotateZ(Math.PI / 2).translate(0, -0.47, 0), M.clothIvory], ...[0, 1, 2, 3, 4].map((i) => [boxGeo(0.24, 0.014, 0.016).translate(0, -0.1 - 0.065 * i, 0), M.woodDark])]) { const q = new THREE.Mesh(o, m); q.castShadow = true; g.add(q); } propsG.add(g); }
+        const g = P.l.scroll, at = new THREE.Vector3(-0.3, 1.24 + 0.015 * Math.sin(t * 5), 0.5); reach(P, 'l', at); P.root.updateMatrixWorld(true);
+        propsG.worldToLocal(P.l.hand.getWorldPosition(g.position)); g.rotation.set(-0.25, 0, 0); nod(P, 0.22 + 0.08 * Math.sin(t * 2.6)); P.head.rotation.y = P.hat.rotation.y = -0.3;
+      }
       if (propsG.userData.quill) { // the pen in his right hand, the left flat on the page
         const at = (x, y, z, o = propsG) => P.root.worldToLocal(o.localToWorld(new THREE.Vector3(x, y, z))); propsG.updateMatrixWorld(true);
-        reach(P, 'r', at(0, 0.15, 0, propsG.userData.quill)); reach(P, 'l', at(-0.3, 0.97, 0.5));
+        reach(P, 'r', at(0, 0.15, 0, propsG.userData.quill)); reach(P, 'l', at(-0.3, 0.97, 0.5)); nod(P, 0.3 + 0.07 * Math.sin(t * 3.4)); P.head.rotation.y = P.hat.rotation.y = -0.9 * propsG.userData.quill.position.x; // his eyes follow the line
       }
       if (cfg.props === 'anvil') { // the tongs from his free hand to the hot iron (it reached out to nothing)
         const V3 = (x, y, z) => new THREE.Vector3(x, y, z);

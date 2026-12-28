@@ -301,7 +301,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     for (let i = 0; i < 12; i++) for (const lean of [-0.5, 0.5]) { const a = (i / 12) * Math.PI * 2; bag.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(side.map(([r, y], k) => new THREE.Vector3(r * Math.sin(a + lean * k * 0.3), y, r * Math.cos(a + lean * k * 0.3)))), 14, 0.022, 4), cord)); }
     const bundle = toolGeo('net', M);
     P.r.hand.add(bundle);
-    const THROW = 0.22, LAND = 0.36, HAUL = 0.56;
+    const THROW = 0.2, LAND = 0.4, HAUL = 0.56;
     const handW = new THREE.Vector3();
     pose = (t, u) => {
       // wind up to the side, throw, let it sink, haul it in hand over hand
@@ -328,7 +328,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
         const k = (u - THROW) / (LAND - THROW);
         net.visible = true;
         net.position.copy(handW).lerp(water, k).setY(lerp(handW.y, water.y + 0.3, k) + 2.0 * k * (1 - k));
-        net.scale.set(lerp(0.2, 1.3, ease(k)), lerp(0.6, 0.25, k), lerp(0.2, 1.3, ease(k)));
+        const op = ease(clamp01((k - 0.12) / 0.8)); net.scale.set(lerp(0.12, 1.3, op), lerp(0.75, 0.25, op), lerp(0.12, 1.3, op)); // (leaves the hand as a bundle and opens in the air)
         net.rotation.y = k * 1.5;
       } else if (u < HAUL) {
         const k = (u - LAND) / (HAUL - LAND);
