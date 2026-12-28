@@ -145,7 +145,7 @@ export const ACTS2 = {
     const T = V(0, 0, 2.18); K.put(cylGeo(0.34, 0.27, 0.42, 20, 1, true), mat('#9a6a3e', { side: THREE.DoubleSide }), 0, 0.21, T.z); for (const y of [0.09, 0.34]) K.put(new THREE.TorusGeometry(0.29 + 0.13 * y, 0.016, 6, 26).rotateX(Math.PI / 2), M.iron, 0, y, T.z); K.put(cylGeo(0.31, 0.3, 0.02, 20), mat('#5f9cc4', { roughness: 0.2 }), 0, 0.33, T.z);
     const Bl = K.worked(K.put(ball(R, 22, 16), bronze)), water = mat('#a9d6f2', { roughness: 0.1, emissive: '#2f5f86', emissiveIntensity: 0.5 }), drops = Array.from({ length: 34 }, (_, i) => { const o = K.put(ball(0.026 + 0.02 * K.rnd('dr', i), 8, 6), water); o.userData.touch = true; o.castShadow = false; return { o, v: V(2.2 * (K.rnd('dx', i) - 0.5), 2.6 + 2.2 * K.rnd('dy', i), 2.0 * (K.rnd('dz', i) - 0.6)) }; });
     K.put(boxGeo(0.42, 0.5, 0.36), M.wood, -0.62, 0.25, 0.1); const next = [0, 1, 2].map((i) => K.worked(K.put(ball(R * 0.9, 16, 12), bronze, -0.72 + 0.2 * i - (i === 2 ? 0.3 : 0), 0.61 + (i === 2 ? 0.17 : 0), 0.1)));
-    return { at: V(0, 1, 1), focus: V(0, 0.98, 1.6), update({ t, s }) {
+    return { at: V(0, 1, 1), focus: V(0, 0.98, 1.72), update({ t, s }) {
       const GO = 0.3, ROLL = 0.95, FLY = 0.28, c = s % 3.6, k = clamp01((c - GO) / ROLL) ** 1.7, f = clamp01((c - GO - ROLL) / FLY), wet = c - GO - ROLL - FLY, up = ramp(wet, 0.02, 0.25) * (1 - ramp(c, 3.1, 3.5));
       Bl.visible = f < 1; Bl.position.copy(f > 0 ? B.clone().lerp(V(0, 0.34, T.z), f).add(V(0, 0.42 * f * (1 - f) * 4 * 0.4, 0)) : A.clone().lerp(B, k)); Bl.rotation.x = k * len / R; void next;
       bells.forEach(({ g, k: b }) => { const a = c - (GO + ROLL * b ** (1 / 1.7)); g.rotation.x = a > 0 ? -0.75 * Math.exp(-a * 2.2) * Math.sin(a * 15) : 0; });
@@ -166,7 +166,7 @@ export const ACTS2 = {
       P.hat.visible = false; K.body(0.45 * bow - 0.12 * up); P.root.position.y = 0.14 * jump; eyesUp(P, 0.15 * bow - 0.4 * up);
       H.g.position.set(0, 0, 2.12 - 0.12 * near + 0.1 * up); H.neck.rotation.x = 0.55 * near * (1 - up) - (0.42 + 0.07 * Math.sin(t * 6.5)) * up; H.head.rotation.x = 0.1 * near * (1 - up) + 0.18 * up; H.head.rotation.y = 0.22 * Math.sin(t * 8) * up; H.legs.forEach((l, i) => { l.rotation.x = i === 0 ? -0.35 * Math.max(0, Math.sin(t * 6)) * up : 0; });
       H.g.updateMatrixWorld(true); const mouth = K.props.worldToLocal(H.head.localToWorld(V(0, -0.2, 0.36))); P.head.updateWorldMatrix(true, false); const crown = K.props.worldToLocal(P.head.localToWorld(V(0, 1.2, 0)));
-      hat.rotation.set(c < take ? P.body.rotation.x + P.head.rotation.x : lerp(0.7, 0.5, up) + 0.45 * toss, 0, 0.15 * Math.sin(t * 8) * up); hat.position.copy(c < take ? crown : crown.lerp(mouth.add(V(0, 0, -0.29).applyEuler(hat.rotation)), ramp(c, take, take + 0.1)));
+      hat.rotation.set(c < take ? P.body.rotation.x + P.head.rotation.x : lerp(0.7, 0.5, up) + 0.45 * toss, 0, 0.15 * Math.sin(t * 8) * up); hat.position.copy(c < take ? crown : crown.lerp(mouth.add(V(0, 0, -0.22).applyEuler(hat.rotation)), ramp(c, take, take + 0.1)));
       const grab = ramp(c, take + 0.25, take + 0.6); K.R('r', V(0.3, 1.0, 0.36).lerp(V(0.4, 1.82, 0.56), grab)); K.R('l', V(-0.3, 1.0, 0.36).lerp(V(-0.42, 1.74, 0.56), grab));
     } };
   },
@@ -334,7 +334,7 @@ export const ACTS2 = {
   mugs(K) {
     const { M, P } = K, y0 = 0.8, Z = 0.62, H = 0.155, N = 5, clay = [mat('#b8763a'), mat('#d39a55')]; table(K, 0.95, 0.62, y0, 0.72);
     const mug = (i) => { const g = K.worked(K.grp()); K.put(cylGeo(0.088, 0.08, H, 16), clay[i % 2], 0, H / 2, 0, g); K.put(cylGeo(0.092, 0.092, 0.02, 16), M.iron, 0, H * 0.2, 0, g); K.put(cylGeo(0.072, 0.072, 0.006, 16), mat('#3a2412'), 0, H + 0.001, 0, g); K.put(new THREE.TorusGeometry(0.05, 0.015, 7, 16), clay[i % 2], (i % 2 ? 1 : -1) * 0.105, H / 2, 0, g); return g; };
-    const tower = Array.from({ length: N }, (_, i) => mug(i)), last = mug(N), G = K.man('#4f7f3c', 0.05, 1.95, Math.PI); K.worked(G.root); for (const x of [-0.36, 0.38]) mug(1).position.set(x, y0, 0.9);
+    const tower = Array.from({ length: N }, (_, i) => mug(i)), last = mug(N), G = K.man('#4f7f3c', 0.05, 1.75, Math.PI); K.worked(G.root); for (const x of [-0.36, 0.38]) mug(1).position.set(x, y0, 0.9);
     return { at: V(0, y0 + 0.4, Z), focus: V(0, 1.1, 1.2), update({ t, u }) {
       const put = ramp(u, 0.06, 0.26), go = ramp(u, 0.28, 0.38), hug = ramp(u, 0.56, 0.64) * (1 - ramp(u, 0.94, 1)), swing = go * (1 - hug) * (0.08 + 0.2 * ramp(u, 0.3, 0.56)) * Math.sin((u - 0.28) * 34), top = V(0, y0, Z);
       tower.forEach((g, i) => { const q = (i / N) ** 1.5; g.position.set(0.25 * swing * q + 0.02 * (i % 2), y0 + H * i, Z + 1.35 * swing * q); g.rotation.set(0.9 * swing * q, 0.5 * i, 0); top.set(g.position.x, y0 + H * N, Z + 1.35 * swing); });

@@ -156,7 +156,7 @@ export const WORK = {
   mayor: ['The mayor signs the papers.', 'Busy day at the town hall.'],
   weaver: ['The weaver weaves new cloth.', 'Thread by thread, cloth grows.'],
   physician: ['The physician mixes a remedy.', 'Herbs and remedies for all.'],
-  'physician:booth': ['Patients wait while the physician grinds.', 'A queue at the physician’s stall.'],
+  'physician:booth': ['The patient would rather not.', 'A remedy at the physician’s stall.'],
   'physician:herbs': ['The goat eats the physician’s herbs.', 'Fresh herbs. The goat agrees.'],
   'physician:remedies': ['A bandaged patient waits for medicine.', 'The physician mixes a remedy.'],
   apothecary: ["Drink up, and do not ask what is in it.", "The patient saw what went in."],

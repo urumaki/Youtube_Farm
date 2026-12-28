@@ -597,7 +597,7 @@ Object.assign(JOB_SCENES, {
   'miller:quern': ACT('quern', { period: 1.3, radius: 5.0 }),
   physician: ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
   'physician:remedies': ACT('remedy', { period: 3.6, radius: 5.8, actOpts: { patient: true } }),
-  'physician:booth': ACT('remedy', { period: 2.9, radius: 5.9, queue: 'sick', lamp: true }),
+  'physician:booth': ACT('remedy', { period: 2.9, radius: 5.9, lamp: true, actOpts: { patient: true } }), // (one patient in the clear: the queue stood behind the stall)
   weirdo: ACT('henDance', { period: 1.0, radius: 5.4 }),
   'beekeeper:honey': ACT('honey', { period: 4, radius: 5.4, arc: [0.55, 0.15] }),
   'peasant:sow': ACT('sow', { period: 1.45, radius: 5.9 }),
@@ -646,7 +646,7 @@ Object.assign(JOB_SCENES, {
   explorer: ACT('chart', { period: 5, radius: 5.2 }),
   'explorer:chart': ACT('chart', { period: 5, radius: 5.2 }),
   physicist: ACT('roll', { radius: 6.4, arc: [0.35, 0.05] }),
-  'physicist:ramp': ACT('roll', { radius: 6.5, arc: [0.35, 0.05] }),
+  'physicist:ramp': ACT('roll', { radius: 6.0, arc: [0.35, 0.05] }),
   'stablehand:lunge': ACT('hatsteal', { radius: 6.5, arc: [0.3, 0.0], labelH: 2.6 }),
   'taxcollector:counting': ACT('tower', { queue: 'tax', stay: true, arc: [0.6, 0.3], radius: 5.0, shopYaw: 0 }),
   'farmer:hoe': ACT('mole', { period: 1.35, hit: 0.5, sound: 'hoe', radius: 6.2, arc: [0.4, 0.0] }),

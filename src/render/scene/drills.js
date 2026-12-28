@@ -84,7 +84,7 @@ export function buildSparring({ M, seed, hero, tag = true, at = null }) {
   pair.position.copy(center);
   group.add(pair);
   const A = fighter(M, hero ? JOBS[hero.job]?.color || ROYAL.blue : ROYAL.blue);
-  const B = fighter(M, ROYAL.blue);
+  const B = fighter(M, '#8f2f2b'); // (the sparring partner in red: two in the same blue could not be told apart, the critic, 2026-12-28)
   pair.add(A.root, B.root);
   const worn = wearHero(A, hero, M); // trade levels (owner 2026-12-02)
   const sparks = particles(28, '#ffd27a', 0.05, true);
@@ -219,7 +219,7 @@ export function buildDummyDrill({ job, anchor, face, M, seed, id, level = 0, lad
       else if (u < 0.72) { const q = ((u - 0.55) / 0.17) ** 2; x = lerp(-2.8, -1.86, q); z = lerp(-0.35, 0, q); }
       else { const q = ease(clamp01((u - 0.8) / 0.2)); x = lerp(-1.86, -1.95, q); z = lerp(0, 0.05, q); }
       P.r.g.rotation.set(x, 0, z);
-      P.l.g.rotation.set(0.45, 0, -0.45); // the free arm back and out, for balance
+      if (P.l.elbow) { P.l.g.rotation.set(0.25, 0, -0.5); P.l.elbow.rotation.set(-1.25, 0, 0.5); } else P.l.g.rotation.set(0.45, 0, -0.45); // the free arm bent at the hip, out of the way (straight back, it was a loose log)
       P.body.rotation.x = 0.15 * Math.sin(Math.PI * clamp01((u - 0.5) / 0.4));
       P.body.rotation.y = lerp(0.3, -0.04, clamp01((u - 0.55) / 0.14));
       P.legs[0].rotation.x = 0.3; P.legs[1].rotation.x = -0.25; // fighting stance, one foot forward
