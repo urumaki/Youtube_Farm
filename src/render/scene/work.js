@@ -510,7 +510,7 @@ Object.assign(JOB_SCENES, {
   'beggar:collapsed': { period: 3.8, raise: 0, down: 0, bend: 0, sound: 'none', tool: null, props: 'asleep', sleep: true, home: 2.4, homeTurn: Math.PI / 2, focusH: 0.45, labelH: 1.15, radius: 5.4, frame: [0, -1.6], arc: [0.35, 0.1, 1.6] },
   'beggar:hat': { period: 3.4, raise: -1.5, down: -0.35, bend: 0.28, sound: 'none', tool: 'tankard', props: 'begging', smooth: true, left: -0.15, sway: true },
   'innkeeper:barrel': { period: 2.6, hit: 0.4, raise: -1.15, down: -0.95, bend: 0.1, fx: 'ale', sound: 'none', tool: 'tankard', props: 'keg', smooth: true, left: -0.7 },
-  'brewer:stir': { period: 2.0, wrist: 0.3, stirA: 0.08, stirZ: 0.14, hit: 0.5, raise: -1.4, down: -1.4, bend: 0.2, fx: 'steam', sound: 'none', tool: 'paddle', props: 'vat', stir: true, both: true, arc: [0.5, 0.0] },
+  'brewer:stir': { period: 2.0, wrist: 0.3, stirA: 0.08, stirZ: 0.14, hit: 0.5, raise: -1.4, down: -1.4, bend: 0.2, fx: 'hivesmoke', sound: 'none', tool: 'paddle', props: 'vat', stir: true, both: true, arc: [0.5, 0.0] },
   // owner 2026-10-23: at their own place, with people queueing in front of them (queue.js; `queue`): the tax collector at
   // the door of the Counting House with taxpayers holding their purses, the apothecary at the Apothecary's Shop with the
   // sick and the lame, the merchant behind a market stall weighing goods for a haggling customer
@@ -604,7 +604,8 @@ Object.assign(JOB_SCENES, {
   'farmer:sow': ACT('sow', { period: 1.45, radius: 6.0, actOpts: { field: true } }),
   'beggar:collapsed': ACT('sleepOff', { home: 2.4, homeTurn: Math.PI / 2, labelH: 1.9, radius: 5.8, arc: [0.12, -0.2, 1.9] }),
   'innkeeper:tavern': ACT('pull', { period: 4.4, radius: 6, arc: [0.35, 0.15] }),
-  'innkeeper:barrel': ACT('pull', { period: 3.3, radius: 6.0, arc: [0.3, -0.05] }),
+  'innkeeper:barrel': ACT('mugs', { period: 3.6, radius: 6.0, arc: [0.35, 0.05] }),
+  'brewer:barrel': ACT('pull', { period: 3.3, radius: 5.7, arc: [0.3, -0.05] }),
   'guard:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 8, arc: [0.62, 0.4] }),
   'fletcher:shoot': ACT('shoot', { period: 2.8, hit: 0.68, sound: 'straw', radius: 7.6, arc: [0.85, 0.72] }),
   'jester:square': ACT('juggle', { period: 1.7, radius: 5.6, labelH: 3.1, turn: -0.75 }),
@@ -684,6 +685,7 @@ Object.assign(JOB_SCENES, {
   'mercenary:escort': ACT('escort', { walk: true, radius: 9.6, arc: [0.75, 0.55] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
+  'bard:square': ACT('jig', { walk: true, radius: 7.3, arc: [0.4, 0.1], turn: 0.45 }),
   'bailiff:doorway': ACT('usher', { radius: 6.3, turn: 1.1, arc: [-0.12, -0.2] }),
   bailiff: ACT('recruits', { period: 2.8, radius: 8.4, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95], arc: [0.45, 0.12] }),

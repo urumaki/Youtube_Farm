@@ -2,7 +2,7 @@
 // scored lowest. Each is one small story of 3 seconds that needs no word to be understood.
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from './kit.js';
-import { rig, nod, stride } from './work.js';
+import { rig, nod, stride, lute } from './work.js';
 import { reach } from './stories/masterpiece.js';
 import { horseModel } from './horse.js';
 import { goat, hound } from './beasts.js';
@@ -314,6 +314,35 @@ export const ACTS2 = {
       const f = V(0, 0, 1).applyAxisAngle(UP, -yaw), sx = V(1, 0, 0).applyAxisAngle(UP, -yaw), y = lerp(lerp(0.66, 1.02, near), 1.22, toss), r = lerp(0.52, 0.6, toss), c = f.clone().multiplyScalar(r).setY(y), gone = ramp(u, 0.68, 0.8);
       for (const [h, s] of [['r', 1], ['l', -1]]) K.R(h, c.clone().addScaledVector(sx, s * 0.3).add(V(0, -0.05, 0)).lerp(V(0, 0, 0).addScaledVector(sx, s * 0.4).addScaledVector(f, 0.12).setY(0.95), gone));
       carried.visible = u > 0.1 && fly < 1; const e = slot(n); carried.position.copy(c).lerp(e, fly); carried.position.y += 1.0 * fly * (1 - fly); carried.rotation.set(-6 * fly * (fly < 1 ? 1 : 0), -yaw * (1 - fly), 0);
+    } };
+  },  // the bard plays the lute in the square and two neighbours cannot keep still: hand in hand they whirl round (2026-12-28, the
+  // critic: a thin pipe, and two listeners who stood)
+  jig(K) {
+    const { M, P } = K, L = lute(M); P.body.add(L); K.worked(L); const CX = 0.15, CZ = 2.0, R = 0.44, skin = V();
+    K.put(cylGeo(0.2, 0.15, 0.12, 14), M.gear, -0.5, 0.06, 0.85); for (let i = 0; i < 6; i++) K.put(cylGeo(0.035, 0.035, 0.012, 10), M.gold, -0.5 + 0.09 * Math.cos(i * 1.05), 0.125, 0.85 + 0.09 * Math.sin(i * 1.05));
+    const D = [['#3f6fa8', 0], ['#4f7f3c', Math.PI]].map(([c, a]) => ({ m: K.man(c, CX, CZ, 0, {}), a })); D.forEach(({ m }) => K.worked(m.root));
+    const onLute = (v) => { P.root.updateMatrixWorld(true); return P.root.worldToLocal(L.localToWorld(v)); };
+    return { at: V(0, 1.0, 0.4), focus: V(0, 1.05, 1.42), update({ t }) {
+      // he sways and taps his foot, one hand strums, the other runs along the neck
+      const beat = Math.abs(Math.sin(t * 7)); P.root.rotation.y -= 0.55; P.body.rotation.set(-0.04 + 0.05 * beat, 0.1 * Math.sin(t * 3.5), 0.09 * Math.sin(t * 3.5)); nod(P, 0.16 * beat); if (P.legs) P.legs[0].rotation.x = -0.32 * beat;
+      reach(P, 'r', onLute(skin.set(0.04 + 0.07 * Math.sin(t * 14), 0.02, 0.05))); reach(P, 'l', onLute(V(0, 0.36 + 0.09 * Math.sin(t * 3.1), 0.06)));
+      // round and round, a hop on each beat, leaning out against each other's hands
+      const w = t * 3.4, hop = Math.abs(Math.sin(t * 7)); for (const { m, a } of D) { const q = w + a; m.root.position.set(CX + R * Math.sin(q), 0.13 * hop, CZ + R * Math.cos(q)); m.root.rotation.y = q + Math.PI; stride(m, t * 7 + a, 0.5, { arms: false }); m.body.rotation.set(-0.14, 0, 0.06 * Math.sin(t * 7)); nod(m, -0.12); reach(m, 'r', V(0.2, 1.22, R + 0.0)); reach(m, 'l', V(-0.2, 1.22, R + 0.0)); }
+    } };
+  },
+  // one mug too many: the innkeeper sets a last mug on the tower, it sways, and he throws his arms round it; the guest dares not look
+  mugs(K) {
+    const { M, P } = K, y0 = 0.8, Z = 0.62, H = 0.155, N = 5, clay = [mat('#b8763a'), mat('#d39a55')]; table(K, 0.95, 0.62, y0, 0.72);
+    const mug = (i) => { const g = K.worked(K.grp()); K.put(cylGeo(0.088, 0.08, H, 16), clay[i % 2], 0, H / 2, 0, g); K.put(cylGeo(0.092, 0.092, 0.02, 16), M.iron, 0, H * 0.2, 0, g); K.put(cylGeo(0.072, 0.072, 0.006, 16), mat('#3a2412'), 0, H + 0.001, 0, g); K.put(new THREE.TorusGeometry(0.05, 0.015, 7, 16), clay[i % 2], (i % 2 ? 1 : -1) * 0.105, H / 2, 0, g); return g; };
+    const tower = Array.from({ length: N }, (_, i) => mug(i)), last = mug(N), G = K.man('#4f7f3c', 0.05, 1.95, Math.PI); K.worked(G.root); for (const x of [-0.36, 0.38]) mug(1).position.set(x, y0, 0.9);
+    return { at: V(0, y0 + 0.4, Z), focus: V(0, 1.1, 1.2), update({ t, u }) {
+      const put = ramp(u, 0.06, 0.26), go = ramp(u, 0.28, 0.38), hug = ramp(u, 0.56, 0.64) * (1 - ramp(u, 0.94, 1)), swing = go * (1 - hug) * (0.08 + 0.2 * ramp(u, 0.3, 0.56)) * Math.sin((u - 0.28) * 34), top = V(0, y0, Z);
+      tower.forEach((g, i) => { const q = (i / N) ** 1.5; g.position.set(0.25 * swing * q + 0.02 * (i % 2), y0 + H * i, Z + 1.35 * swing * q); g.rotation.set(0.9 * swing * q, 0.5 * i, 0); top.set(g.position.x, y0 + H * N, Z + 1.35 * swing); });
+      const h = V(0.3, 1.2, 0.36).lerp(top.clone().add(V(0, 0.1 * (1 - put), 0)), put); last.position.copy(h); last.rotation.set(1.0 * swing, 0, 0);
+      K.body(0.02 + 0.12 * put * (1 - go) + 0.2 * hug, 0); eyesUp(P, -0.12 * (1 - hug), 0.55 * hug); P.root.position.z = -0.08 + 0.1 * hug;
+      const free = V(0.34, 1.55 + 0.05 * Math.sin(t * 19), 0.32), hold = last.position.clone().add(V(0.09, 0.06, -0.06)); K.R('r', hold.lerp(free, go).lerp(V(0.13, 1.36, Z + 0.06), hug)); K.R('l', V(-0.32, 1.05, 0.25).lerp(V(-0.34, 1.5 + 0.05 * Math.sin(t * 19 + 1), 0.32), go).lerp(V(-0.13, 1.08, Z + 0.06), hug));
+      // the guest leans back, then covers his eyes
+      const f = ramp(u, 0.34, 0.46) * (1 - ramp(u, 0.86, 0.96)); G.body.rotation.x = -0.12 * f; reach(G, 'r', V(0.34, 1.0, 0.16).lerp(V(0.08, 1.66, 0.26), f)); reach(G, 'l', V(-0.34, 1.0, 0.16).lerp(V(-0.08, 1.66, 0.26), f));
     } };
   },
 };

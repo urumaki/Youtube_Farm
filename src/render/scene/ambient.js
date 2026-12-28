@@ -158,14 +158,14 @@ export function buildFields({ w, M, seed, hero }) {
   // owner 2026-11-25: on the field itself, no patch of soil laid over it (onField)
   const farmer = buildWorkScene({ job: hero?.job === 'peasant' ? 'peasant' : 'farmer', anchor, face, M, seed, id: 9001, onField: true });
   const side = new THREE.Vector3(Math.cos(f.rot), 0, Math.sin(f.rot));
-  const a2 = anchor.clone().addScaledVector(side, 3.2);
+  const a2 = anchor.clone().addScaledVector(side, 2.0);
   a2.y = y(a2.x, a2.z);
   const helper = buildWorkScene({ job: 'peasant', anchor: a2, face: face + 0.4, M, seed, id: 9002, onField: true });
   const group = new THREE.Group();
   group.add(farmer.group, helper.group);
   group.visible = false;
   const labels = hero ? [{ pos: farmer.labelPos.clone(), title: hero.name, sub: castTag(hero).sub }] : [];
-  const focus = farmer.focus.clone().lerp(helper.focus, 0.35);
+  const focus = farmer.focus.clone().lerp(helper.focus, 0.5);
   return {
     group,
     labels,
@@ -174,7 +174,7 @@ export function buildFields({ w, M, seed, hero }) {
     focus,
     cam(u) {
       const ang = face + 0.9 - 0.7 * u;
-      return { pos: focus.clone().add(new THREE.Vector3(Math.sin(ang) * 7.5, 1.6, Math.cos(ang) * 7.5)), look: focus.clone().add(new THREE.Vector3(0, -0.1, 0)) };
+      return { pos: focus.clone().add(new THREE.Vector3(Math.sin(ang) * 6.6, 1.6, Math.cos(ang) * 6.6)), look: focus.clone().add(new THREE.Vector3(0, -0.1, 0)) };
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.2 && t <= t1 + 0.2;
