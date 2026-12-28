@@ -483,7 +483,7 @@ export const SPECIALS = [
       { id: 'same', say: ['And our videos must not all look the same.', 'Day sixty two. Day sixty three. Day sixty four.', 'Even I mix them up.'], hold: 0.15 },
       { id: 'you', say: ['But this kingdom is yours too. So tell me, what do you want to see here?', 'Write it below. I am listening.'], hold: 0.3 },
     ],
-    end: { id: 'end', say: ['Subscribe. Stay with us. And everybody else, as you were.'], hold: 2.4 } },
+    end: { id: 'end', say: ['Subscribe. Stay with us. And everybody else, as you were.'], hold: 1.9 } },
 ];
 export const EPISODE = Object.fromEntries([...EPISODES, ...SPECIALS].map((e) => [e.id, e]));
 export const shotsOf = (ep) => [...ep.shots, ep.end || END];
