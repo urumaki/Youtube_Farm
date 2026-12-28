@@ -111,7 +111,7 @@ export function buildLaundry({ w, M, hero }) {
   const sheets = ['#f1ece0', '#b5476b', '#e9e3d2', '#3f6b8a', '#e3b23c'].map((c, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.75).translate(0, -0.37, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: 0.9 }));
     // (a gap in the line between the camera and the one hanging it: owner 2026-12-16, a sheet hung over her face)
-    m.position.copy(a).lerp(b, [0.07, 0.21, 0.35, 0.49, 0.62][i]);
+    m.position.copy(a).lerp(b, [0.05, 0.18, 0.31, 0.44, 0.56][i]);
     m.rotation.y = frame.rotation.y;
     m.castShadow = true;
     group.add(m);
@@ -120,7 +120,7 @@ export function buildLaundry({ w, M, hero }) {
   // two bend over the tubs, scrubbing; the third hangs the washing (the named villager scrubs at the first tub)
   const washers = [hero ? JOBS[hero.job]?.color || '#8a7a5c' : '#9b5a3c', '#5f7a8a', '#7a5b7d'].map((c, i) => {
     const P = person(M, c);
-    P.root.position.copy(i < 2 ? ground([-1.3, 0.9][i], -0.05) : ground(-0.4, LZ + 0.45));
+    P.root.position.copy(i < 2 ? ground([-1.3, 0.9][i], -0.05) : ground(-0.6, LZ + 0.45));
     P.root.rotation.y = frame.rotation.y + (i < 2 ? 0 : Math.PI);
     if (i < 2) { // (2026-12-25, the critic: hands that never reach the water) the linen between the two hands, the drops that fall from it, the suds
       const wash = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; P.root.add(o); return o; };

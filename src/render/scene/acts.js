@@ -908,12 +908,12 @@ export const ACTS = {
   // at the door of the court: a paper to read, and the way shown inside; the next one waits, hat in hand
   usher(K) {
     const { M, P } = K, F = [['#7b5a3a', 0], ['#4f6f8a', 1]].map(([c, i]) => { const m = K.man(c, 0, 1.5 + i, Math.PI); return m; }), papers = F.map(() => { const g = new THREE.Group(); K.put(boxGeo(0.2, 0.27, 0.006).translate(0, 0.12, 0), mat('#f3ecd8'), 0, 0, 0, g); K.put(cylGeo(0.03, 0.03, 0.01, 10).rotateX(Math.PI / 2), M.clothRed, 0.05, 0.03, 0.006, g); K.worked(g); return g; });
-    F.forEach((m, i) => { m.r.hand.add(papers[i]); papers[i].rotation.x = 1.4; }); const mace = new THREE.Group(); K.put(cylGeo(0.022, 0.022, 1.5, 8).translate(0, 0.1, 0), M.wood, 0, 0, 0, mace); K.put(new THREE.SphereGeometry(0.075, 12, 10), M.gold, 0, 0.88, 0, mace); for (let i = 0; i < 6; i++) K.put(boxGeo(0.02, 0.12, 0.07).translate(0, 0, 0.07).rotateY(i * 1.047), M.gold, 0, 0.88, 0, mace); K.worked(mace);
-    return { at: V(0, 1.1, 0.8), focus: V(0, 1.1, 1.15), update({ t, s }) {
-      const T = 4.4, c = s % T, stop = bump(c, 0.0, 1.5, 0.2), read = bump(c, 1.3, 2.5, 0.2), wave = bump(c, 2.5, 3.9, 0.25), go = ramp(c, 2.9, 4.2), next = ramp(c, 3.3, 4.4), k = Math.floor(s / T);
-      F.forEach((m, i) => { const first = (i + k) % 2 === 0, x = first ? -0.95 * Math.sin(Math.min(1, go * 1.6) * Math.PI / 2) : 0, z = first ? 1.35 - 2.6 * Math.max(0, go * 1.3 - 0.3) : 2.35 - 1.0 * next; m.root.position.set(x, 0, z); m.root.rotation.y = Math.PI + (first ? -0.5 * bump(go, 0.02, 0.6, 0.2) + 0.0 : 0); const w = first ? (go > 0 && go < 1 ? 1 : 0) : next > 0 && next < 1 ? 1 : 0; stride(m, t * 9, w * 0.4, { arms: false }); m.body.rotation.x = first ? 0.1 * read : 0.02; reach(m, 'r', V(0.12, 1.12 + 0.12 * (first ? stop + read : 0), 0.34 + 0.14 * (first ? read : 0))); reach(m, 'l', V(-0.14, 1.08, 0.32)); m.root.visible = !(first && go >= 1); });
+    F.forEach((m, i) => { m.r.hand.add(papers[i]); papers[i].rotation.x = 1.4; }); const mace = new THREE.Group(); K.put(cylGeo(0.022, 0.022, 1.5, 8).translate(0, 0.1, 0), M.wood, 0, 0, 0, mace); K.put(new THREE.SphereGeometry(0.075, 12, 10), M.gold, 0, 0.88, 0, mace); for (let i = 0; i < 6; i++) K.put(boxGeo(0.02, 0.12, 0.07).translate(0, 0, 0.07).rotateY(i * 1.047), M.gold, 0, 0.88, 0, mace); K.worked(mace); const sheet = new THREE.Group(); K.put(boxGeo(0.24, 0.32, 0.006), mat('#f3ecd8'), 0, 0, 0, sheet); K.put(cylGeo(0.035, 0.035, 0.012, 10).rotateX(Math.PI / 2), M.clothRed, 0.05, -0.1, 0, sheet); for (let i = 0; i < 4; i++) K.put(boxGeo(0.16, 0.012, 0.01), M.woodDark, 0, 0.1 - 0.045 * i, 0, sheet); K.worked(sheet); K.props.add(sheet); // (the paper goes into his hand, he reads it, and it goes back)
+    return { at: V(0, 1.1, 0.8), focus: V(0, 1.1, 1.35), update({ t, s }) {
+      const T = 4.4, c = s % T, stop = bump(c, 0.0, 0.5, 0.15), read = bump(c, 0.45, 2.3, 0.3), wave = bump(c, 2.5, 3.9, 0.25), go = ramp(c, 2.9, 4.2), next = ramp(c, 3.3, 4.4), k = Math.floor(s / T);
+      F.forEach((m, i) => { const first = (i + k) % 2 === 0, x = first ? -0.95 * Math.sin(Math.min(1, go * 1.6) * Math.PI / 2) : 0, z = first ? 1.35 - 2.6 * Math.max(0, go * 1.3 - 0.3) : 2.35 - 1.0 * next; m.root.position.set(x, 0, z); m.root.rotation.y = Math.PI + (first ? -0.5 * bump(go, 0.02, 0.6, 0.2) + 0.0 : 0); const w = first ? (go > 0 && go < 1 ? 1 : 0) : next > 0 && next < 1 ? 1 : 0; stride(m, t * 9, w * 0.4, { arms: false }); m.body.rotation.x = first ? 0.1 * read : 0.02; reach(m, 'r', V(0.12, 1.12 + 0.12 * (first ? stop + read : 0), 0.34 + 0.14 * (first ? read : 0))); reach(m, 'l', V(-0.14, 1.08, 0.32)); m.root.visible = !(first && go >= 1); papers[i].visible = !(first && c > 0.75 && c < 2.15); }); sheet.visible = c > 0.75 && c < 2.15;
       K.body(0.12 * read, -0.1 * wave); eyesUp(P, 0.06 * read, -0.35 * wave); K.R('l', V(-0.42, 1.12, 0.16)); K.hold(mace, 'l', V(-0.03, 1, 0.02), V(0, 0, 1));
-      K.R('r', V(0.22, 1.42, 0.52).lerp(V(0.2, 1.25, 0.5), read).lerp(V(-0.34, 1.35, 0.42), wave));
+      const rh = V(0.2, 1.38, 0.5).lerp(V(0.14, 1.16, 0.72), bump(c, 0.5, 1.0, 0.2) + bump(c, 1.95, 2.4, 0.2)).lerp(V(0.16, 1.32, 0.42), bump(c, 0.9, 2.05, 0.2)); sheet.position.copy(rh).add(V(-0.06, 0.12, 0.05)); sheet.rotation.set(-0.2, -1.0, 0.05 * Math.sin(t * 7) * read); K.R('r', rh.lerp(V(-0.34, 1.35, 0.42), wave));
     } };
   },
 
@@ -922,12 +922,12 @@ export const ACTS = {
   laycoil(K) {
     const { M, P } = K, hemp = mat('#b98a3e'), C = V(-0.14, 0, 0.82), R = 0.3, post = V(0.95, 0.5, 0.95);
     K.put(cylGeo(0.11, 0.13, 0.6, 12), M.iron, post.x, 0.3, post.z); K.put(cylGeo(0.17, 0.17, 0.07, 12), M.iron, post.x, 0.62, post.z); K.put(new THREE.TorusGeometry(0.13, 0.03, 6, 18).rotateX(Math.PI / 2), hemp, post.x, 0.48, post.z);
-    K.put(cylGeo(0.27, 0.24, 0.74, 14), M.wood, 0.85, 0.37, -0.15); K.put(new THREE.TorusGeometry(0.27, 0.018, 4, 18).rotateX(Math.PI / 2), M.iron, 0.85, 0.62, -0.15);
-    const rings = Array.from({ length: 7 }, (_, i) => K.worked(K.put(new THREE.TorusGeometry(R - 0.008 * i, 0.034, 8, 28).rotateX(Math.PI / 2), hemp, C.x, 0.04 + 0.06 * i, C.z))), a = K.line(0.024, hemp), b = K.line(0.024, hemp), c = K.line(0.024, hemp), d = K.line(0.024, hemp);
+    K.put(cylGeo(0.27, 0.24, 0.74, 14), M.wood, 1.25, 0.37, -0.75); K.put(new THREE.TorusGeometry(0.27, 0.018, 4, 18).rotateX(Math.PI / 2), M.iron, 1.25, 0.62, -0.75);
+    const rings = Array.from({ length: 7 }, (_, i) => K.worked(K.put(new THREE.TorusGeometry(R - 0.008 * i, 0.034, 8, 28).rotateX(Math.PI / 2), hemp, C.x, 0.04 + 0.06 * i, C.z))), a = K.line(0.024, hemp), b = K.line(0.024, hemp), c = K.line(0.024, hemp), d = K.line(0.024, hemp), e = K.line(0.024, hemp);
     return { at: V(0, 0.9, 0.6), update({ s, period }) {
       const n = Math.min(6, 2 + Math.floor(s / period)), A = (s / period) * Math.PI * 2, top = 0.04 + 0.06 * n; rings.forEach((r, i) => { r.visible = i < n; });
       const down = V(C.x + R * Math.sin(A), top, C.z + R * Math.cos(A)), l = V(-0.14 + 0.13 * Math.sin(A), 0.86, 0.54 + 0.09 * Math.cos(A)), r = V(0.26 + 0.08 * Math.sin(A + 0.6), 1.02 + 0.05 * Math.cos(A), 0.44), sag = V(0.62, 0.55, 0.75);
-      K.body(0.24 + 0.03 * Math.cos(A), 0.06 * Math.sin(A)); eyesUp(P, 0.05); K.R('r', r); K.R('l', l); a.set(down, l); b.set(l, r); c.set(r, sag); d.set(sag, V(post.x - 0.1, 0.48, post.z));
+      K.body(0.24 + 0.03 * Math.cos(A), 0.06 * Math.sin(A)); eyesUp(P, 0.05); K.R('r', r); K.R('l', l); const mid = down.clone().lerp(l, 0.45).add(V(0.05 * Math.cos(A), -0.07, 0.06)); a.set(down, mid); e.set(mid, l); b.set(l, r); c.set(r, sag); d.set(sag, V(post.x - 0.1, 0.48, post.z));
     } };
   },
   model(K) {
@@ -941,7 +941,7 @@ export const ACTS = {
       arm.rotation.x = -a; const end = tipOf(a, 0.82), cw = tipOf(a, -0.22); box.position.copy(cw); box.rotation.x = 0.25 * Math.sin(q * 9) * Math.exp(-Math.max(0, q) * 2) * (q > 0 ? 1 : 0);
       const s = q > 0.3 && u < 0.9 ? 1 : 0, g = q - 0.3; turnip.visible = !(s && g > 0.85) ; if (s) turnip.position.set(0.1 * g, 1.95 + 1.5 * g - 4.9 * g * g, Z + 0.1 + 2.6 * g); else turnip.position.copy(end).add(V(0, q > 0 ? 0.05 : -0.08, q > 0 ? -0.05 : 0.12)); if (back > 0 && back < 1) turnip.visible = false; rope.set(end, turnip.visible && !s ? turnip.position : end.clone().add(V(0, -0.2, 0))); pin.position.y = y0 + (q > 0 && back < 0.95 ? 0.045 : 0.09);
       { const j = bump(q, 0.04, 0.95, 0.09); P.root.position.z = -0.34 * j; P.root.position.y = 0.1 * bump(q, 0.04, 0.2, 0.07); K.body(lerp(0.22 * (1 - 0.5 * thr), -0.2, j), 0.0); } /* (he jumps back: the turnip goes past his nose, it went through his face) */ eyesUp(P, 0.25 - 0.45 * thr * (1 - back)); const w = ramp(u, 0.6, 0.68) * (1 - ramp(u, 0.94, 1));
-      K.R('r', V(0.14, y0 + 0.3 + 0.42 * h, 0.34 - 0.04 * h).lerp(V(0.22, 1.25, 0.32), 0.5 * thr * (1 - back))); K.hold(H, 'r', V(-0.3 * (1 - h), -0.02 + 1.2 * h, 1), V(0, -1, 1.2 * h)); K.R('l', V(-0.26, y0 + 0.03, 0.46).lerp(end, w * (end.z < 0.95 && end.z > 0.3 ? 1 : 0.4)));
+      K.R('r', V(0.2, y0 + 0.3 + 0.26 * h, 0.36 - 0.04 * h).lerp(V(0.22, 1.25, 0.32), 0.5 * thr * (1 - back))); K.hold(H, 'r', V(-0.3 * (1 - h), -0.02 + 1.2 * h, 1), V(0, -1, 1.2 * h)); K.R('l', V(-0.26, y0 + 0.03, 0.46).lerp(V(end.x - 0.05, Math.min(end.y, 1.22), Math.min(end.z, 0.62)), w * (end.z < 0.95 && end.z > 0.3 ? 1 : 0.4)));
     } };
   },
 

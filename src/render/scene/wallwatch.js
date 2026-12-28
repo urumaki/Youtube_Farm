@@ -48,15 +48,15 @@ function quiver(M) {
 const OUT = -0.3; // ...and the bow's arm how far to the side
 const HOLD = 0.8; // how far forward the arm with the spear is held: lower, the hand was lost against the coat (the critic, 2026-12-27)
 /** A guard with a helmet and a spear, or (archer) a bow and a quiver. */
-function guard(M, color, archer) {
+function guard(M, color, archer, main = archer ? 'l' : 'r') { // main: the hand with the weapon, the one toward the camera (from behind the body the spear seemed to stand alone, the critic, 2026-12-28)
   const P = person(M, color);
   const helm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.18, 0), M.iron);
   helm.castShadow = true;
   helm.visible = !P.hat?.children.some((c) => !c.visible); // (a trade with its own helmet wears that one alone: outfits.js)
   helm.userData.helm = true; // a level's helmet takes its place (levels.js)
   P.body.add(helm);
-  if (archer) { const b = bow(M), up = new THREE.Group(); up.add(b); up.rotation.x = HOLD; P.l.hand.add(up); /* (upright in the hand held before him: at his side it hung through the coat, the critic, 2026-12-28) */ const q = quiver(M); q.position.y -= 0.14; P.body.add(q); /* (the arrows' ends stood beside his cheek) */ } else { const sp = toolGeo('spear', M); sp.rotation.x = HOLD; sp.translateY(-0.12); P.r.hand.add(sp); } // (upright in a hand held 0.35 forward: it slanted across the body, the critic, 2026-12-27)
-  P.archer = archer;
+  if (archer) { const b = bow(M), up = new THREE.Group(); up.add(b); up.rotation.x = HOLD; P[main].hand.add(up); /* (upright in the hand held before him: at his side it hung through the coat, the critic, 2026-12-28) */ const q = quiver(M); q.position.y -= 0.14; P.body.add(q); /* (the arrows' ends stood beside his cheek) */ } else { const sp = toolGeo('spear', M); sp.rotation.x = HOLD; sp.translateY(-0.12); P[main].hand.add(sp); } // (upright in a hand held 0.35 forward: it slanted across the body, the critic, 2026-12-27)
+  P.archer = archer; P.main = P[main]; P.free = P[main === 'r' ? 'l' : 'r']; P.freeSide = main === 'r' ? 'l' : 'r'; P.sd = main === 'r' ? -1 : 1; // (sd: the free hand's side)
   return P;
 }
 
@@ -64,22 +64,20 @@ function guard(M, color, archer) {
 function carry(P, ph) {
   P.r.elbow?.rotation.set(0, 0, 0); P.l.elbow?.rotation.set(0, 0, 0);
   const s = Math.sin(ph);
-  if (P.archer) { P.l.g.rotation.set(-HOLD, 0, OUT); P.r.g.rotation.set(-0.3 * s, 0, 0); }
-  else { P.r.g.rotation.set(-HOLD, 0, 0); P.l.g.rotation.set(0.3 * s, 0, 0); }
+  P.main.g.rotation.set(-HOLD, 0, P.archer ? OUT * P.sd : 0); P.free.g.rotation.set(0.3 * P.sd * -s, 0, 0);
 }
 
 /** Standing and looking out: the free hand shades the eyes now and then. */
 function lookOut(P, q, t) {
   const shade = q * clamp01(Math.sin(t * 0.9) * 3 + 1.5);
-  const hand = P.archer ? P.r : P.l;
-  const sx = P.archer ? 1 : -1;
+  const hand = P.free;
+  const sx = P.sd;
   hand.elbow?.rotation.set(0, 0, 0); hand.g.rotation.set(0, 0, 0);
   if (shade > 0.01) { // the flat hand at the brow, the elbow bent (a straight arm stood up beside the helmet)
     P.root.updateMatrixWorld(true); const at = (x, y, z) => P.root.worldToLocal(P.body.localToWorld(new THREE.Vector3(x, y, z)));
-    reach(P, P.archer ? 'r' : 'l', at(sx * 0.34, 0.2, 0.08).lerp(at(sx * 0.09, 1.12, 0.3), shade));
+    reach(P, P.freeSide, at(sx * 0.34, 0.2, 0.08).lerp(at(sx * 0.09, 1.12, 0.3), shade));
   }
-  if (P.archer) P.l.g.rotation.set(-HOLD, 0, OUT);
-  else P.r.g.rotation.set(-HOLD, 0, 0);
+  P.main.g.rotation.set(-HOLD, 0, P.archer ? OUT * P.sd : 0);
 }
 
 /** A fire basket on three legs, lit at dusk. Returns { group, update(t) }. */
@@ -100,7 +98,7 @@ function brazier(M) {
     group.add(f);
     return f;
   });
-  const light = new THREE.PointLight('#ff9a4a', 18, 16, 1.8);
+  const light = new THREE.PointLight('#ff9a4a', 11, 16, 1.8);
   light.position.y = 1.5;
   group.add(light);
   return {
@@ -108,7 +106,7 @@ function brazier(M) {
     update(t, on) {
       light.visible = on;
       for (const f of flames) flicker(f, t, f.userData.k * 3);
-      light.intensity = 18 * (1 + 0.1 * Math.sin(t * 17) + 0.06 * Math.sin(t * 29));
+      light.intensity = 11 * (1 + 0.1 * Math.sin(t * 17) + 0.06 * Math.sin(t * 29));
     },
   };
 }
@@ -173,7 +171,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   // owner 2026-11-15: a guard who asked to be an archer always carries the bow (names[id].bow)
   const archer = (id) => hero?.job === 'guard' && (!!state.names?.[id]?.bow || rand01(seed, 'bow', id) < BOW_SHARE);
   const heroColor = hero ? JOBS[hero.job]?.color || ROYAL.blue : ROYAL.blue;
-  const H = guard(M, heroColor, hero ? archer(hero.id) : rand01(seed, 'bow', state.day) < BOW_SHARE);
+  const near = -inside.z * dir.x + inside.x * dir.z > 0 ? 'r' : 'l'; // the hand on the camera's side, walking along the wall or looking out
+  const H = guard(M, heroColor, hero ? archer(hero.id) : rand01(seed, 'bow', state.day) < BOW_SHARE, near);
   group.add(H.root);
   const worn = wearHero(H, hero, M); // trade levels (owner 2026-12-02)
   const mid = len / 2;
@@ -186,7 +185,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
     group.add(fire.group);
   }
   // the changing of the guard: the old guard stands at the post when the new one marches up
-  const old = mode === 'change' ? guard(M, ROYAL.blue, !H.archer && rand01(seed, 'bow2', state.day) < 0.5) : null;
+  const old = mode === 'change' ? guard(M, ROYAL.blue, !H.archer && rand01(seed, 'bow2', state.day) < 0.5, near) : null;
   if (old) group.add(old.root);
   const sub = mode === 'change' ? 'Changing of the guard' : mode === 'night' ? 'Night watch' : 'On patrol';
   const labels = hero && tag ? [castTag(hero, sub)] : [];
@@ -226,7 +225,7 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         // down the wall walk from ahead, above the inner parapet: the new guard marching up, both guards
         // face to face, the old one leaving past the camera on the outer side
         const c = at(post + 4.9 - 0.8 * u, second ? 3.7 : 2.5); // (from over the town side: from straight ahead the one hid the other)
-        return { pos: c.setY(a.y + (second ? 4.1 : 4.5)), look: at(post - 1.35 + 1.65 * ease(clamp01((u - 0.55) / 0.3)), 0).setY(a.y + 1.0) };
+        return { pos: c.setY(a.y + (second ? 4.1 : 5.1)), look: at(post - 1.35 + 2.0 * ease(clamp01((u - 0.55) / 0.3)), 0).setY(a.y + 1.0) };
       }
       // ahead of the guard and over the town side, looking back at them; it slows with them at the post
       const g = at(walkS(u), 0);
@@ -247,13 +246,13 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         stride(H, s * 3.2, moving ? 0.45 * (1 - clamp01((u - STOP + 0.08) / 0.08)) : 0, { arms: false });
         if (turn < 0.5) carry(H, s * 3.2); else lookOut(H, clamp01((u - STOP - 0.12) / 0.1), t);
         if (fire && turn >= 0.5) { // the night watch warms the free hand over the fire, then looks along the wall both ways (the critic, 2026-12-28)
-          const warm = clamp01((u - STOP - 0.08) / 0.08) * (1 - clamp01((u - 0.66) / 0.06)), sd = H.archer ? 1 : -1;
-          if (warm > 0) reach(H, H.archer ? 'r' : 'l', new THREE.Vector3(sd * 0.36, 0.72, 0.1).lerp(new THREE.Vector3(sd * 0.1, 1.24 + 0.03 * Math.sin(t * 5), 0.56), ease(warm)));
+          const warm = clamp01((u - STOP - 0.08) / 0.08) * (1 - clamp01((u - 0.66) / 0.06)), sd = H.sd;
+          if (warm > 0) reach(H, H.freeSide, new THREE.Vector3(sd * 0.36, 0.72, 0.1).lerp(new THREE.Vector3(sd * 0.1, 1.24 + 0.03 * Math.sin(t * 5), 0.56), ease(warm)));
           H.head.rotation.y = 0.8 * Math.sin(clamp01((u - 0.68) / 0.32) * Math.PI * 2); nod(H, 0.2 * warm);
         }
         if (bird) {
-          const on = clamp01((u - 0.44) / 0.04) * (1 - clamp01((u - 0.88) / 0.05)), shoo = clamp01((u - 0.72) / 0.05), hand = H.archer ? H.r : H.l;
-          nod(H, -0.22 * on); H.head.rotation.y = 0.55 * Math.sin((u - 0.48) * 26) * on * (1 - shoo); if (u > 0.72) { hand.elbow?.rotation.set(0, 0, 0); hand.g.rotation.set(lerp(-0.2, -2.75, shoo), 0, (H.archer ? -1 : 1) * (0.05 + 0.4 * Math.sin(t * 18)) * shoo); }
+          const on = clamp01((u - 0.44) / 0.04) * (1 - clamp01((u - 0.88) / 0.05)), shoo = clamp01((u - 0.72) / 0.05), hand = H.free;
+          nod(H, -0.22 * on); H.head.rotation.y = 0.55 * Math.sin((u - 0.48) * 26) * on * (1 - shoo); if (u > 0.72) { hand.elbow?.rotation.set(0, 0, 0); hand.g.rotation.set(lerp(-0.2, -2.75, shoo), 0, -H.sd * (0.05 + 0.4 * Math.sin(t * 18)) * shoo); }
           H.root.updateMatrixWorld(true); crowAt(u, t);
         }
       } else {
@@ -277,7 +276,6 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
         if (u < 0.3) lookOut(old, 1, t + 2);
         else if (salute > 0) salute1(old, salute);
         else carry(old, so * 3.2);
-        old.r.g.rotation.z -= 0.06 * Math.sin(Math.PI * clamp01((u - 0.52) / 0.24)); // the spear held off to his side in the about-turn (it stood behind his head)
       }
       H.root.getWorldPosition(tmp);
       labelPos.copy(tmp).setY(a.y + 2.45);
@@ -288,6 +286,6 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
 
 /** The salute: the spear raised in front, or the right hand to the brow (an archer). */
 function salute1(P, q) {
-  if (P.archer) { P.r.g.rotation.set(lerp(0, -2.5, q), 0, lerp(0, 0.6, q)); P.l.g.rotation.set(-HOLD, 0, OUT); }
-  else { P.r.g.rotation.set(lerp(-HOLD, -1.05, q), 0, 0); P.l.g.rotation.set(0, 0, 0); }
+  if (P.archer) { P.free.g.rotation.set(lerp(0, -2.5, q), 0, lerp(0, 0.6, q) * P.sd); P.main.g.rotation.set(-HOLD, 0, OUT * P.sd); }
+  else { P.main.g.rotation.set(lerp(-HOLD, -1.05, q), 0, 0); P.free.g.rotation.set(0, 0, 0); }
 }

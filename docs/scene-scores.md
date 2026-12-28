@@ -589,4 +589,6 @@ warrior:sparring, brewer:inside, woodcutter:chop, stablehand:stable, sweeper:squ
 - **Eighth vote (04:35), twenty-one scenes, a stricter critic:** fisherman:net 8.20, beggar:wall and farmer:hoe 8.10, bishop:shrine 7.90 (filmed from his right), toolsmith:bellows 7.80, sailor:coil (an act of its own, `laycoil`) and peasant:laundry 7.70,
   guard:sparring, brewer:tavern and fletcher:shoot 7.60, farmer:wheat 7.50, cavalier:sparring 7.40, guard:wall2 7.20, engineer:trebuchet 7.10, carpenter:cart 7.00, guard:wall2change 6.90, guard:wallnight 6.80, scholar:desk 6.60, guard:change 6.50,
   guard:wall2night 6.20, bailiff:doorway 4.80 (filmed from behind the two who wait: worse than before).
+- **Ninth vote (05:00), fifteen scenes, stricter still (under a point between two critics is noise):** peasant:laundry 7.90, woodcutter:chop 7.75, shepherd:pasture 7.55, scholar:desk 7.15, guard:wall2 and sailor:coil 7.00, engineer:trebuchet and
+  farmer:wheat 6.90, carpenter:cart 6.70, guard:wall2change and bailiff:drill 6.55, guard:wallnight 6.50, guard:wall2night 6.40, bailiff:doorway 6.30 (he takes the paper and reads it), guard:change 6.20. On the walls the weapon is in the hand on the camera's side.
   The villagers' default pointed brown hat was called "a wizard's" once: the owner's choice.

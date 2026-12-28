@@ -417,7 +417,7 @@ export const JOB_SCENES = {
   // one under hanging hams; the hunter shoots at a boar or a stag at the edge of a field outside the walls, the arrow
   // hits and the animal goes down (owner 2026-12-16, viewers: "still missing at point-blank"; `once`: one shot per scene); the shepherd leans on the gate of
   // a sheep pen; the engineer checks the plan on a parchment in front of a building going up (`read`)
-  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -3.6], turn: Math.PI / 2, radius: 8.8, arc: [0.45, 0.1] },
+  'carpenter:cart': { period: 1.0, hit: 0.5, raise: 0.3, down: 0.3, bend: 0.18, sound: 'none', tool: null, props: 'none', haul: true, lamp: true, frame: [0, -3.5], turn: Math.PI / 2, radius: 9.2, arc: [0.0, -0.3] },
   'bard:square': { period: 0.6, hit: 0.5, raise: -1.3, down: -1.3, bend: -0.04, sound: 'none', tool: null, props: 'busk', flute: true, turn: 0.45, radius: 6.6, arc: [0.3, -0.1] },
   'jester:square': { period: 0.75, raise: -1.4, down: -0.7, bend: 0, sound: 'none', tool: null, props: 'busk', juggle: true, torches: true, turn: 0.45, radius: 6.6, labelH: 3.4 },
   'ratcatcher:alley': { period: 1.3, hit: 0.65, raise: -2.4, down: -0.6, bend: 0.35, fx: 'dirt', sound: 'hoe', tool: 'sack', props: 'alley', both: true, turn: Math.PI * 0.85, radius: 5.6 },
@@ -681,7 +681,7 @@ Object.assign(JOB_SCENES, {
   'mercenary:escort': ACT('escort', { walk: true, radius: 9.2, arc: [0.75, 0.55] }),
   'beekeeper:swarm': ACT('swarm', { period: 3.8, radius: 7.4, arc: [0.12, -0.05, 1.0] }),
   mercenary: ACT('escort', { walk: true, radius: 9.2 }),
-  'bailiff:doorway': ACT('usher', { radius: 6.1, turn: 1.1, arc: [-0.36, -0.62] }),
+  'bailiff:doorway': ACT('usher', { radius: 6.5, turn: 1.1, arc: [0.12, -0.12] }),
   bailiff: ACT('recruits', { period: 2.8, radius: 8.5, arc: [0.75, 0.55, 0.8] }),
   'blacksmith:bellows': ACT('bellows', { period: 1.7, radius: 7, frame: [0, 0.95], arc: [0.45, 0.12] }),
   'carpenter:saw': ACT('saw', { period: 0.8, radius: 5.0, shopYaw: -1.0, arc: [0.5, 0.2] }), // (from his right side: the hand and the saw were behind him)
@@ -1174,8 +1174,10 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       const quill = new THREE.Group(), feather = new THREE.Shape([[0, 0], [0.05, 0.08], [0.06, 0.24], [0, 0.36], [-0.03, 0.22], [-0.02, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)));
       for (const [g, m] of [[cylGeo(0.008, 0.004, 0.24, 6).translate(0, 0.12, 0), M.woodDark], [new THREE.ExtrudeGeometry(feather, { depth: 0.008, bevelEnabled: false }).rotateY(-0.9).translate(0, 0.18, 0), M.clothIvory]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; quill.add(o); }
       holder.add(quill); quill.rotation.order = 'YXZ'; holder.userData.quill = quill; for (let i = 0; i < 4; i++) add(boxGeo(0.24, 0.004, 0.012).rotateX(-0.25).translate(0.13, 0.975 + 0.02 * i, 0.5 + 0.07 * i), M.woodDark);
-      anim.push((t, c) => { const lerp = THREE.MathUtils.lerp, d = ((t + 0.3) % 2) / 2, dip = d > 0.62 ? Math.sin(Math.PI * (d - 0.62) / 0.38) : 0; quill.position.set(lerp(-0.06 + 0.5 * d, 0.42, dip), lerp(0.985 + 0.006 * Math.sin(t * 24), 1.0, dip) + 0.1 * Math.sin(Math.PI * dip), lerp(0.56 + 0.012 * Math.sin(t * 17), 0.45, dip)); /* a line written, then the pen to the inkpot */ quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
+      anim.push((t, c) => { const lerp = THREE.MathUtils.lerp, d = ((t + 0.3) % 2) / 2, dip = d > 0.62 ? Math.sin(Math.PI * (d - 0.62) / 0.38) : 0; quill.position.set(lerp(-0.26 + 0.75 * d, 0.42, dip), lerp(0.985 + 0.01 * Math.sin(t * 24), 1.0, dip) + 0.2 * Math.sin(Math.PI * dip), lerp(0.56 + 0.012 * Math.sin(t * 17), 0.45, dip)); /* a line written, then the pen to the inkpot */ quill.rotation.set(-0.5, 0, -0.25 + Math.sin(t * 15) * 0.1); });
       add(cylGeo(0.05, 0.06, 0.08, 8).translate(0.42, 0.88, 0.45), M.iron); // the inkpot
+      for (let i = 0; i < 6; i++) add(boxGeo(0.44 - 0.02 * (i % 3), 0.1, 0.34).rotateY(0.35 * Math.sin(i * 2.1)).translate(1.05, 0.05 + 0.1 * i, 0.5), [M.clothRed, M.woodDark, M.clothBlue, M.clothIvory][i % 4]); // the books he still has to read, on the floor
+      add(cylGeo(0.24, 0.24, 0.05, 14).translate(-0.05, 0.5, -0.62), M.wood); for (let i = 0; i < 3; i++) add(cylGeo(0.022, 0.028, 0.5, 6).translate(-0.05 + 0.15 * Math.cos(i * 2.1), 0.25, -0.62 + 0.15 * Math.sin(i * 2.1)), M.woodDark); // his stool, pushed back
       for (let i = 0; i < 3; i++) add(boxGeo(0.34 - i * 0.03, 0.08, 0.25).rotateY(i * 0.25).translate(0.45, 0.88 + i * 0.08, 0.8), [M.clothRed, M.clothBlue, M.woodDark][i]);
       add(cylGeo(0.035, 0.035, 0.18, 8).translate(-0.5, 0.93, 0.85), M.clothIvory); // the candle
       add(new THREE.SphereGeometry(0.025, 6, 4).scale(1, 1.6, 1).translate(-0.5, 1.05, 0.85), M.lamp);
