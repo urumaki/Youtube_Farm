@@ -1908,7 +1908,8 @@ Add new owner decisions here.
   Owner 2026-12-28: a Short in which the King himself tells the viewer how the channel is doing (`kingtalk`, list `SPECIALS` in
   `src/sim/howto.js`, scene `howto/kingtalk.js`): a messenger brings a parchment, the King unrolls it, sighs, looks into the camera, and the
   world stands still in grey while he talks (`freeze` and `thaw` of a shot; the music falls to 10%, `hush` in `src/audio/mix.js`). Specials are
-  never drawn: they come out only on the day the owner names in `state/howto.json`, have their own `end`, and their numbers are true on the
+  never drawn: they come out only when the owner says so, beside the day's video or in its place (`node scripts/publish-special.js kingtalk --at HH:MM`, UTC;
+  their entry in `state/published.json` is their id; `kingtalk` was scheduled for 2026-12-28 21:00 UTC), have their own `end`, and their numbers are true on the
   day they were written (2026-12-28: 155,000 views; YouTube's rules from 2027-02-01): look at them again before.
   Owner, the same day, after the first version: the pauses between the scenes are too long, the length does not matter, say at once what is
   happening, a strong scene in the first second ("The kingdom is doomed!"). So the messenger runs at the camera shouting it, and the shots follow one another after 0.1-0.3 s; only the sigh keeps a second.

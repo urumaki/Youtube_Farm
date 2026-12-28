@@ -467,7 +467,7 @@ export const EPISODES = [
  * have an ending of their own (`end`). Their numbers are true on the day they are written: look at them again before they come out.
  */
 export const SPECIALS = [
-  { id: 'kingtalk', king: true, atOnce: true, draft: true, title: 'The kingdom is doomed!',
+  { id: 'kingtalk', king: true, atOnce: true, title: 'The kingdom is doomed!',
     video: 'The King Stopped Time to Tell You This', tags: '#medieval #animation #story #kingdom #shorts',
     answer: 'This channel is not monetized yet: a group of friends keeps it going. Our Shorts stop at about a thousand views, and YouTube is changing its rules: from February 1, 2027 a new channel needs 20 million Shorts views in 90 days (or 8,000 watch hours) to earn from ads, twice as many as before. Tell the King what you want to see.',
     shots: [

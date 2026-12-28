@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { publish, metadata, MAX_HASHTAGS, HASHTAGS } from '../src/publish/index.js';
+import { EPISODE } from '../src/sim/howto.js';
 // owner 2026-11-16: a week without hashtags (HASHTAGS false): the titles end without ' #shorts'
 const SH = HASHTAGS ? ' #shorts' : '';
 import { publishAtFor, videoResource } from '../src/publish/youtube.js';
@@ -58,6 +59,24 @@ test('publish uploads to YouTube once per day', async () => {
   const again = [];
   await publish({ video, ...sample(), env, stateDir: dir, fetchImpl: mockFetch(again), log: quiet });
   assert.equal(again.length, 0, 'second run must not upload again');
+});
+
+test('a Short beside the day\'s video has an entry of its own and leaves the day\'s alone', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pub-')), video = path.join(dir, 'v.mp4');
+  fs.writeFileSync(video, Buffer.alloc(1024));
+  const env = { PUBLISH_TARGETS: 'youtube', YT_OAUTH_CLIENT_ID: 'id', YT_OAUTH_CLIENT_SECRET: 'sec', YT_OAUTH_REFRESH_TOKEN: 'rt', YT_PUBLISH_AT: '21:00' };
+  const calls = [], now = new Date('2026-12-28T19:40:00Z'), day = { '2026-10-16_en': { youtube: 'day' } };
+  fs.writeFileSync(path.join(dir, 'published.json'), JSON.stringify(day));
+  const args = { video, state: sample().state, diff: { howto: EPISODE.kingtalk }, key: 'kingtalk', env, stateDir: dir, log: quiet, now };
+  await publish({ ...args, fetchImpl: mockFetch(calls) });
+  const body = JSON.parse(calls.find((c) => c.url.includes('uploadType=resumable')).init.body);
+  assert.deepEqual([body.status.privacyStatus, body.status.publishAt, body.snippet.title], ['private', '2026-12-28T21:00:00Z', EPISODE.kingtalk.video]);
+  assert.ok(!/a villager explains/.test(body.snippet.description));
+  const ledger = JSON.parse(fs.readFileSync(path.join(dir, 'published.json'), 'utf8'));
+  assert.deepEqual([ledger['2026-10-16_en'], ledger.kingtalk.youtube], [day['2026-10-16_en'], 'vid123']);
+  const again = [];
+  await publish({ ...args, fetchImpl: mockFetch(again) });
+  assert.equal(again.length, 0, 'never twice');
 });
 
 test('publish never throws when credentials are missing', async () => {

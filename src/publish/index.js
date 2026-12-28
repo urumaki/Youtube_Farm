@@ -58,7 +58,9 @@ function withHashtags({ state, diff }) {
   // owner 2026-12-22: a "how it works" day (src/sim/howto.js): a title of its own, no day number and no count;
   // owner 2026-12-23: a title that makes one curious and hashtags on the subject, 5 at most
   if (diff.howto) {
-    const { title, video = title, tags, answer } = diff.howto;
+    const { title, video = title, tags, answer, king } = diff.howto;
+    // owner 2026-12-28: the King's own Shorts come beside the day's video: nobody explains a trade in them
+    if (king) return { title: video, description: `${answer}\n\n${INTRO}\n\n${JOIN}\n\n${tags}`, tags: [...tags.replace(/#/g, '').split(' '), 'subscriber kingdom'] };
     return { title: video, description: `${answer}\n\n${INTRO} Today a villager explains how something works; tomorrow the kingdom goes on.\n\n${JOIN}\n\n${tags}`,
       tags: [...tags.replace(/#/g, '').split(' ').filter((t) => !['shorts', 'medieval'].includes(t)), 'how it works', 'middle ages', 'medieval history', 'subscriber kingdom', 'medieval', 'shorts'] };
   }
@@ -123,7 +125,8 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; }
 }
 
-export async function publish({ video, state, diff, log = console, env = process.env, stateDir = 'state', fetchImpl = fetch, now = new Date() }) {
+/** `key`: the video's entry in state/published.json, the day's own (it ends in _en) unless given (a Short that comes beside the day's video). */
+export async function publish({ video, state, diff, key = `${state.date}_en`, log = console, env = process.env, stateDir = 'state', fetchImpl = fetch, now = new Date() }) {
   const meta = metadata({ state, diff });
   fs.writeFileSync(video.replace(/\.mp4$/, '.publish.json'), JSON.stringify({ video, ...meta }, null, 1));
   const targets = (env.PUBLISH_TARGETS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -133,7 +136,6 @@ export async function publish({ video, state, diff, log = console, env = process
     if (t !== 'youtube') { log.log(`[publish] target "${t}" is not implemented`); continue; }
     const ledgerFile = path.join(stateDir, 'published.json');
     const ledger = readJson(ledgerFile);
-    const key = `${state.date}_en`; // the ledger keys of the days already published end in _en
     if (ledger[key]?.youtube) { log.log(`[publish] youtube: ${key} already uploaded (${ledger[key].youtube})`); continue; }
     try {
       const token = await accessToken({ clientId: env.YT_OAUTH_CLIENT_ID, clientSecret: env.YT_OAUTH_CLIENT_SECRET, refreshToken: env.YT_OAUTH_REFRESH_TOKEN, fetchImpl });
