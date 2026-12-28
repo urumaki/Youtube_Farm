@@ -469,7 +469,7 @@ export const JOB_SCENES = {
   stablehand: { period: 1.1, raise: -1.25, down: -1.0, bend: 0.1, sound: 'none', tool: null, props: 'stable', push: true, left: -0.3 },
   adviser: { period: 2.2, raise: -1.3, down: -1.08, bend: 0.25, sound: 'none', tool: null, props: 'mapdesk', smooth: true, left: -1.05 },
   // asked for in the comments of 2026-10-28 (owner 2026-10-29): the miner swings a pick at a rock face by a timbered mine mouth
-  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.4, 0.2], frame: [0, 1.25], radius: 6.7 },
+  miner: { period: 1.6, hit: 0.72, raise: -2.8, down: -0.9, bend: 0.25, fx: 'dust', sound: 'chisel', tool: 'pick', props: 'rockface', both: true, arc: [0.4, 0.2], frame: [0, 1.4], radius: 7.4 },
   // owner 2026-11-13, by request: the messenger runs up to a door with a sealed letter, knocks, and hands it to the householder who opens; the street sweeper
   // sweeps leaves and straw into a heap with a broom; the Diplomat signs a treaty across a table from a foreign envoy,
   // then stands and shakes his hand, the two kingdoms' banners behind them
@@ -1830,11 +1830,11 @@ function buildProps(kind, town, add, anim = [], holder = null, { onField = false
       put(boxGeo(3.3, 3.0, 2.4).translate(0, 1.5, -1.5), M.plaster); put(boxGeo(3.36, 0.35, 2.46).translate(0, 0.17, -1.5), M.stone);
       for (const x of [-1.62, 1.62]) { put(boxGeo(0.14, 3.0, 0.18).translate(x, 1.5, -2.6), M.woodDark); put(boxGeo(0.1, 0.16, 2.4).translate(x, 1.7, -1.5), M.woodDark); }
       put(gableGeo(3.9, 3.2, 1.3).translate(0, 3.0, -1.35), M.roofTile);
-      const door = new THREE.Group(); // hinged at its left edge
-      door.position.set(-0.5, 0, -0.02);
+      const door = new THREE.Group(); // hinged at its right edge, away from the messenger
+      door.position.set(0.5, 0, -0.02);
       front.add(door);
-      put(boxGeo(1.0, 1.95, 0.08).translate(0.5, 0.98, 0), M.wood, door);
-      put(new THREE.SphereGeometry(0.04, 6, 5).translate(0.88, 1.0, 0.06), M.iron, door);
+      put(boxGeo(1.0, 1.95, 0.08).translate(-0.5, 0.98, 0), M.wood, door);
+      put(new THREE.SphereGeometry(0.04, 6, 5).translate(-0.88, 1.0, 0.06), M.iron, door);
       const H = rig(M, '#8a6a3a');
       H.root.position.set(0, 0.12, 0.05);
       front.add(H.root);
@@ -2716,7 +2716,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         stride(P, sph, run ? 0.75 : 0, { arms: false }); // a run (owner 2026-12-04: the knees bend, the feet leave the ground)
         letterOut.visible = !handed;
         const open = THREE.MathUtils.clamp((s - 1.9) / 0.4, 0, 1);
-        D.door.rotation.y = 1.7 * ease(open); // inward (owner 2026-11-25: it swung into the messenger's bow)
+        D.door.rotation.y = 2.75 * ease(open); // outward and round against the wall, on the side away from the messenger's bow (inward it vanished in the wall: the householder stood before a door that never opened, 2026-12-28)
         D.H.root.visible = open > 0.3;
         D.H.r.g.rotation.set(lerp(-0.2, -1.4, THREE.MathUtils.clamp((s - 2.35) / 0.4, 0, 1)) + (handed ? 0.5 * THREE.MathUtils.clamp((s - 2.8) / 0.4, 0, 1) : 0), 0, 0);
         D.letter.visible = handed;
@@ -2822,6 +2822,14 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         pts.material.opacity = fx.op ?? (fx.add ? 1 : 0.85);
       }
       life(t, a, c, cycleU);
+      if (cfg.props === 'anvil') { // the tongs from his free hand to the hot iron (it reached out to nothing)
+        const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+        const G = (propsG.userData.tongs ??= (() => { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(cylGeo(0.013, 0.015, 1.16, 6).rotateZ(s * 0.03).translate(s * 0.014, 0.44, 0), M.iron); m.castShadow = true; g.add(m); } propsG.add(g); return g; })());
+        const iron = V3(-0.12, 0.79, 0.62), near = P.root.worldToLocal(propsG.localToWorld(iron.clone()));
+        reach(P, 'l', V3(-0.24, near.y + 0.2, Math.min(near.z - 0.3, 0.5))); P.root.updateMatrixWorld(true);
+        const hand = propsG.worldToLocal(P.l.hand.getWorldPosition(V3(0, 0, 0))), d = iron.sub(hand);
+        G.position.copy(hand); G.scale.set(1, d.length(), 1); G.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
+      }
       act?.update({ t, s: Math.max(0, t - t0), k: cycleK, u: cycleU, hit: cfg.hit ?? 0.5, period: cfg.period });
     },
   };

@@ -153,8 +153,8 @@ export function buildDungeon({ variant, anchor, away, M, seed, id, heightAt, cel
   // owner's critic round, 2026-12-27: his supper on the hatch's ledge; a rat runs in along the rail, takes the bread and runs off, he after it with both arms
   let thief = null;
   if (heroCell) {
-    const c = heroCell.c, loaf = new THREE.Group(), R = rat({ coat: '#b7aa9b' }), crust = new THREE.MeshStandardMaterial({ color: '#d79a4e', roughness: 0.8 }), cut = new THREE.MeshStandardMaterial({ color: '#f2dcae', roughness: 0.9 });
-    loaf.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10).scale(0.8, 0.75, 1.45), crust)); for (let i = -1; i < 2; i++) { const s = new THREE.Mesh(boxGeo(0.1, 0.012, 0.022), cut); s.position.set(0, 0.07, 0.07 * i); s.rotation.y = 0.5; loaf.add(s); }
+    const c = heroCell.c, loaf = new THREE.Group(), R = rat({ coat: '#b7aa9b' }), crust = new THREE.MeshStandardMaterial({ color: '#9a5f2c', roughness: 0.8 }), cut = new THREE.MeshStandardMaterial({ color: '#f2dcae', roughness: 0.9 });
+    loaf.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10).scale(0.75, 0.68, 1.75), crust)); for (let i = -1; i < 2; i++) { const s = new THREE.Mesh(boxGeo(0.1, 0.012, 0.022), cut); s.position.set(0, 0.07, 0.07 * i); s.rotation.y = 0.5; loaf.add(s); }
     R.g.scale.setScalar(1.7); room.add(R.g, loaf); thief = { R, loaf, x: c.side * CW, y: HATCH.y0 + 0.03, z: c.z + HERO_Z };
   }
   // the comforts he bought with his trade levels (owner 2026-12-03, levels6.js, frame 'cell'): the cell's floor centre, +x

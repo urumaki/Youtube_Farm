@@ -390,7 +390,7 @@ export function buildRiverbank({ w, M, hero, home, heightAt, mode = 'rod', guest
     focus,
     cam(u) {
       const pos = camBase.clone().addScaledVector(B.along, 1.2 * side * ease(u)).addScaledVector(out, -0.8 * u);
-      return { pos, look: focus };
+      return { pos, look: mode === 'net' ? focus.clone().setY(focus.y - 0.45) : focus }; // (the net under the water was below the picture)
     },
     update(t, t0, t1) {
       group.visible = t >= t0 - 0.1 && t <= t1 + 0.1;
