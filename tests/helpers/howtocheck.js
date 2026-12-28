@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { fakeMaterials } from './scene.js';
 import { EPISODE, tellerOf } from '../../src/sim/howto.js';
-import { estimatedTimes, planShots, voiceLines } from '../../src/howto.js';
+import { estimatedTimes, planShots, voiceDelay, voiceLines } from '../../src/howto.js';
 import { buildShots, play } from '../../src/render/scene/howto/index.js';
 import { noteSpan, noteSeen } from '../../src/render/scene/howto/kit.js';
 
@@ -17,7 +17,7 @@ const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return f
 
 export function shotsFor(id) {
   const ep = EPISODE[id], lines = voiceLines(ep), teller = tellerOf({ villagers: [{ id: 0, job: ep.jobs?.[0] }], names: { 0: { name: 'Villager', author: 'a', day: 1 } } }, ep);
-  return buildShots({ id, teller, shots: planShots(ep, lines, estimatedTimes(lines)) }, { M: fakeMaterials(), seed: 7 });
+  return buildShots({ id, teller, shots: planShots(ep, lines, estimatedTimes(lines, voiceDelay(ep))) }, { M: fakeMaterials(), seed: 7 });
 }
 
 export function howtoFindings(id, { moves = true, fps = FPS } = {}) {

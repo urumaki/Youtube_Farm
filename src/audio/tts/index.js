@@ -83,14 +83,22 @@ export function chatterboxConfig(env = process.env) {
 /** The reference recording of a second speaker (src/sim/howto.js). */
 export const voiceRef = (voice) => path.join(ROOT, 'assets', 'audio', 'voice', `${voice}_ref.wav`);
 
+/**
+ * How a second speaker reads: the heart put into it (exaggeration), the take (seed: the same on any day) and what is done to the sound. Owner 2026-12-28 ("fallo urlare"): the messenger
+ * shouts. The reference itself is a shout (higher, bright, squeezed flat), and so comes out what is read after it; then more bite and the echo of the hall.
+ */
+const VOICES = {
+  messenger: { exaggeration: 1.2, seed: 2007, filter: 'highpass=f=160,equalizer=f=260:t=q:w=1:g=-4,equalizer=f=1500:t=q:w=0.8:g=4,equalizer=f=3000:t=q:w=1:g=5,acompressor=threshold=0.06:ratio=8:attack=2:release=60:makeup=5,volume=1.6,asoftclip=type=tanh,aecho=0.9:0.7:38|71|113:0.16|0.11|0.07,alimiter=limit=0.95' },
+};
+
 /** Generate each sentence once (raw_<i>.wav, the model's pace); the tempo is applied by ffmpeg, so a retry is cheap. */
 function chatterboxRaw(sentences, { outDir, seed }) {
   const cfg = chatterboxConfig();
   if (!fs.existsSync(cfg.python)) throw new Error(`chatterbox python not found at ${cfg.python} (run npm run setup:chatterbox)`);
   const script = path.join(ROOT, 'scripts', 'py', 'chatterbox_tts.py');
   const r = spawnSync(cfg.python, [script, cfg.ref, String(cfg.exaggeration), String(cfg.cfg), String(seed), path.resolve(outDir)], {
-    // (`voice`: someone else speaks, with a reference of their own, assets/audio/voice/<voice>_ref.wav, and more heart)
-    input: sentences.map((s) => (s.voice ? `${voiceRef(s.voice)}\t1.0\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
+    // (`voice`: someone else speaks, with a reference of their own, assets/audio/voice/<voice>_ref.wav)
+    input: sentences.map((s) => (s.voice ? `${voiceRef(s.voice)}\t${VOICES[s.voice].exaggeration}\t${VOICES[s.voice].seed}\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
   });
   if (r.status !== 0) throw new Error(`chatterbox failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
 }
@@ -107,9 +115,9 @@ function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
     lines = lines.filter((_, k) => k !== drop);
   }
   sentences = lines.map((l) => l.s);
-  const parts = lines.map(({ s, i, tempo }) => { // (a second speaker's reference comes out quieter than the narrator's)
+  const parts = lines.map(({ s, i, tempo }) => {
     const out = path.resolve(outDir, `tts_${i}.wav`);
-    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `${s.voice ? 'volume=1.35,alimiter=limit=0.95,' : ''}atempo=${tempo.toFixed(4)}`, '-c:a', 'pcm_s16le', out]);
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `${s.voice ? `${VOICES[s.voice].filter},` : ''}atempo=${tempo.toFixed(4)}`, '-c:a', 'pcm_s16le', out]);
     if (r.status !== 0) throw new Error(`ffmpeg atempo failed: ${String(r.stderr).slice(-200)}`);
     return readWav(out);
   });

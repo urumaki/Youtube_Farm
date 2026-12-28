@@ -11,6 +11,9 @@ import { renderVideo, renderStills, FPS } from './render/capture.js';
 const LEAD = 0.15; // a shot begins this much before its first word
 const MAX = 170; // seconds: YouTube takes a Short of up to three minutes
 
+/** When the voice begins: at once where the episode says so (`atOnce`, owner 2026-12-28; a line's file has 0.03 s before its first sound). */
+export const voiceDelay = (ep) => (ep.atOnce ? -0.03 : VOICE_DELAY);
+
 export const shownFile = (dir) => path.join(dir, 'howto.json');
 export function loadShown(dir) {
   try { return JSON.parse(fs.readFileSync(shownFile(dir), 'utf8')).shown || []; } catch { return []; }
@@ -35,18 +38,18 @@ export function voiceLines(ep) {
 }
 
 /** When each line is heard, from the voice's timed words (seconds of the video): [[start, end, [[word, start], ...]], ...]. */
-export function lineTimes(lines, words) {
+export function lineTimes(lines, words, delay = VOICE_DELAY) {
   let k = 0;
   return lines.map((l) => {
-    const said = l.text.split(/\s+/).filter(Boolean), n = said.length, a = words[k], b = words[k + n - 1], at = said.map((w, i) => [w, words[k + i].s + VOICE_DELAY]);
+    const said = l.text.split(/\s+/).filter(Boolean), n = said.length, a = words[k], b = words[k + n - 1], at = said.map((w, i) => [w, words[k + i].s + delay]);
     k += n;
-    return [a.s + VOICE_DELAY, b.e + VOICE_DELAY, at];
+    return [a.s + delay, b.e + delay, at];
   });
 }
 
 /** The same without a voice, for stills. */
-export function estimatedTimes(lines) {
-  let t = VOICE_DELAY;
+export function estimatedTimes(lines, delay = VOICE_DELAY) {
+  let t = Math.max(0, delay);
   return lines.map((l) => { const a = t + l.pause, b = a + spokenLength(l.text); t = b + 0.28; let c = 0; const said = l.text.split(/\s+/).filter(Boolean), all = l.text.length + 1; return [a, b, said.map((w) => { const s = a + ((b - a) * c) / all; c += w.length + 1; return [w, s]; })]; });
 }
 
@@ -74,10 +77,10 @@ export async function produceHowto({ state, date, ep, teller, out, quality, tts,
   const lines = voiceLines(ep);
   const voice = await synthesize(lines, { outDir: dir, provider: tts, log, date, seed: Number(date.replace(/-/g, '')) % 2147483647, maxDuration: MAX });
   if (needVoice && voice.provider === 'none') throw new Error('no narrator voice for a "how it works" video');
-  const shots = planShots(ep, lines, lineTimes(lines, voice.words)), seconds = shots.at(-1).t1;
+  const delay = voiceDelay(ep), times = lineTimes(lines, voice.words, delay), shots = planShots(ep, lines, times), seconds = shots.at(-1).t1;
   log.log(`[howto] ${ep.id}, told by villager ${teller.id} (${teller.job}): ${seconds.toFixed(1)} s, voice ${voice.provider}`);
-  const data = sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, lineTimes(lines, voice.words), captionPhrases(voice.words, VOICE_DELAY)), quality });
-  const audio = async (stats) => mixSoundtrack({ narration: voice.file, outDir: dir, seed: state.seed, date, weather: 'clear', cues: stats?.cues || [], duration: seconds, hush: stats?.hush });
+  const data = sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captionPhrases(voice.words, delay)), quality });
+  const audio = async (stats) => mixSoundtrack({ narration: voice.file, outDir: dir, seed: state.seed, date, weather: 'clear', cues: stats?.cues || [], duration: seconds, hush: stats?.hush, delay });
   const result = await renderVideo(data, out, { audio, log, frames: Math.round(seconds * FPS) });
   if (result.errors.length) log.error(`[render] browser console errors: ${result.errors.join(' | ')}`);
   fs.writeFileSync(out.replace(/\.mp4$/, '.json'), JSON.stringify({ date, howto: ep.id, teller, script: lines.map((l) => l.text).join(' '), tts: voice.provider, seconds, stats: result.stats, renderSeconds: result.seconds }, null, 1));
@@ -90,7 +93,7 @@ export async function testHowto({ state, date, id, stills, quality, tts, out, lo
   if (!ep) throw new Error(`no such episode: ${id} (${Object.keys(EPISODE).join(', ')})`);
   const teller = tellerOf(state, ep) || { id: 0, name: 'Villager', job: ep.jobs[0] };
   if (!stills) return produceHowto({ state, date, ep, teller, quality, tts, log, out: out || path.join('output', `howto_${id}.mp4`) });
-  const lines = voiceLines(ep), times = estimatedTimes(lines), shots = planShots(ep, lines, times);
+  const lines = voiceLines(ep), times = estimatedTimes(lines, voiceDelay(ep)), shots = planShots(ep, lines, times);
   const captions = captionPhrases(lines.flatMap((l, i) => { const w = l.text.split(/\s+/), d = (times[i][1] - times[i][0]) / w.length; return w.map((x, k) => ({ w: x, s: times[i][0] + k * d, e: times[i][0] + (k + 1) * d })); }));
   const at = stills === 'each' ? shots.flatMap((s) => [0.45, 0.92].map((u) => Math.round((s.t0 + u * (s.t1 - s.t0)) * 10) / 10)) : stills.split(',').map(Number);
   const r = await renderStills(sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captions), quality }), at, path.join('output', `howto_${id}`));

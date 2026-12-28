@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import * as THREE from 'three';
 import { EPISODES, SPECIALS, EPISODE, END, PER_MONTH, GAP_DAYS, howtoDue, linesOf, queueOf, quietDay, shotsOf, tellerOf } from '../src/sim/howto.js';
-import { estimatedTimes, lineTimes, loadShown, planShots, takeHowto, voiceLines } from '../src/howto.js';
+import { estimatedTimes, lineTimes, loadShown, planShots, takeHowto, voiceDelay, voiceLines } from '../src/howto.js';
 import { baseStateFor } from '../src/sim/state.js';
 import { JOBS } from '../src/sim/tiers.js';
 import { metadata } from '../src/publish/index.js';
@@ -135,6 +135,16 @@ test('the voice sets the shots: each starts with its first word, after the pause
     const total = planShots(ep, lines, estimatedTimes(lines)).at(-1).t1;
     assert.ok(total > 35 && total < 75, `${ep.id} ${total}`);
   }
+});
+
+test('the King\'s Short speaks from the first frame (owner 2026-12-28); the other episodes after a breath of music', () => {
+  const ep = EPISODE.kingtalk, lines = voiceLines(ep), n = lines[0].text.split(/\s+/).length;
+  // (a line's file begins 0.03 s before its first sound, which is cut off)
+  const words = lines.flatMap((l, i) => l.text.split(/\s+/).map((w, k) => ({ w, s: 3 * i + 0.03 + 0.1 * k, e: 3 * i + 0.1 + 0.1 * k })));
+  const times = lineTimes(lines, words, voiceDelay(ep));
+  assert.ok(Math.abs(times[0][0]) < 1e-9 && times[0][2].length === n);
+  assert.equal(estimatedTimes(lines, voiceDelay(ep))[0][0], 0);
+  for (const e of EPISODES) assert.ok(voiceDelay(e) > 0.3, e.id);
 });
 
 test('the sets: every shot is there, plays to the end, and its camera and notes are real points', async () => {

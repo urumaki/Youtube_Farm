@@ -226,7 +226,7 @@ export function buildKingtalk({ M, seed }) {
     ask: S({
       cam: cut((t) => { const z = runZ(t), j = 0.02 * Math.sin(t * 34); return { pos: V(0.24, 1.46 + j, z - 2.25), look: V(-0.08, 1.7 + 0.6 * j, z), fov: 50 }; }, (t) => move(t, CUT, CUT + 0.7, [V(3.75, 1.75, -4.75), V(0, 1.62, -6.8), 47], [V(3.45, 1.7, -4.95), V(0, 1.62, -6.95), 43]), CUT), titled: true, shout: true,
       update(t) {
-        const g = this.line.word('give') * (this.t1 - this.t0), give = ramp(t, g + 0.05, g + 0.4), back = ramp(t, g + 0.45, g + 0.85), bow = [CUT + 0.45, g]; // (from his hands into the King's)
+        const g = this.line.word('give') * (this.t1 - this.t0), give = ramp(t, g + 0.05, g + 0.4), back = ramp(t, g + 0.45, g + 0.85), bow = [CUT + 0.3, g]; // (from his hands into the King's)
         show({ carried: give < 1, letter: give >= 1 }); burn(t); grey.value = -2; runs(t); carried(ramp(t, CUT + 0.2, CUT + 0.55));
         if (give >= 1) { reach(F, 'r', V(0.1, 1.62, 0.5).lerp(V(0.26, 0.95, 0.3), back)); reach(F, 'l', V(-0.1, 1.62, 0.5).lerp(V(-0.26, 0.95, 0.3), back)); }
         stands(HOME, V(0, 0, 9), { t, lean: 0.03 + 0.24 * ramp(t, ...bow) * (1 - back), tilt: 0.28 + says(t) * 0.5 });
