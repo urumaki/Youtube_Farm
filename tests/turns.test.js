@@ -1,5 +1,6 @@
 // Owner 2026-12-21: an event that comes back is never told twice running the same way (state.storyCount, story.nth: stories.js
 // pickStory, versionOf; the narrator's lines in turn: storyLine in src/audio/narration.js).
+import { RIDDLES } from '../src/sim/riddles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -77,6 +78,7 @@ test('the narrator says the line of the turn, another one the next time', () => 
     const said = [];
     for (let nth = 0; nth < 7; nth++) {
       const story = storyFor(structuredClone(s), `${id}#${nth}`);
+      if (id === 'riddle') story.riddle = RIDDLES[nth % RIDDLES.length].id; // (each time the next riddle: src/sim/stories.js)
       const diff = { date: '2026-12-22', day: 68, delta: 3, from: 3267, to: 3270, story, added: [], named: [], housesBuilt: [], housesRebuilt: [], housesRaised: [], housesAbandoned: [], housesRuined: [], buildingsStarted: [], buildingsCompleted: [], unlocked: [], events: [], next: { remaining: 130, goal: 'x' } };
       const script = buildScript({ ...s, date: diff.date }, diff);
       said.push([script.sentences.find((x) => x.role === 'story')?.text, script.sentences.find((x) => x.role === 'payoff')?.text]);

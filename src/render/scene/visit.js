@@ -89,6 +89,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   const givenKind = GIVEN[pair] || (pair === 'tools' ? TOOL_FOR[guest.job] || 'hammer' : pair === 'visit' ? visitItem(hostJob) : null);
   const broughtKind = BROUGHT[pair] || null;
   const given = givenKind ? item(givenKind, M) : null;
+  if (givenKind === 'sheaf') { given.rotation.x = 1.3; given.position.y = 0.2; } // (upright in the fist: it hung in the air beside it, day 73)
   if (givenKind === 'sword') given.rotation.y = Math.PI / 2; // (its flat toward the camera, not its edge)
   const brought = broughtKind ? item(broughtKind, M) : null;
   if (brought) G.r.hand.add(brought);
@@ -96,8 +97,12 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
   if (dropped) { dropped.visible = false; group.add(dropped); }
   const labelPos2 = new THREE.Vector3();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+  const bent = { r: null, l: null }; // (his elbows as the work had them, straightened while he gives: { set, was })
   let bentTo = null; // (the greeting bends the host's elbow: given back after, unless the work sets it itself)
   const span = t1 - t0;
+  // an act with a tool of its own puts it aside first (0 at work .. 1 aside); then his free hand fetches the gift from behind him
+  if (host.rests) host.giving = (t) => { const u = clamp01((t - t0) / span); return ease(clamp01((u - GIVE + 0.24) / 0.12)) * (1 - ease(clamp01((u - BACK - 0.03) / 0.12))); };
+  const own = given && { p: given.position.clone(), q: given.quaternion.clone() }, mA = new THREE.Matrix4(), pA = new THREE.Vector3(), qA = new THREE.Quaternion(), sA = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
   const inHandover = (t) => t > t0 + (GIVE - 0.04) * span && t < t0 + (BACK + 0.04) * span;
   return {
     group,
@@ -151,6 +156,7 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
       } else { G.r.g.rotation.set(0, 0, 0); G.l.g.rotation.set(0, 0, 0); }
       // the host stops work, turns to the guest and hands it over
       const P = host.rig;
+      for (const s of ['r', 'l']) { const e = P[s].elbow, b = bent[s]; if (b && e.rotation.x === b.x && e.rotation.y === b.y && e.rotation.z === b.z) e.rotation.copy(b.was); bent[s] = null; }
       if (bentTo !== null && P.r.elbow.rotation.x === bentTo) P.r.elbow.rotation.x = 0;
       bentTo = null;
       const h = clamp01((u - GIVE + 0.05) / 0.06) * (1 - clamp01((u - BACK) / 0.08));
@@ -164,7 +170,10 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         P.r.g.position.x = 0.3;
         P.r.g.rotation.set(lerp(P.r.g.rotation.x, given ? -1.25 : -0.2, h), 0, lerp(P.r.g.rotation.z, given ? 0 : 0.3, h));
         if (!given && pair === 'visit') { handTo(P, wave(t, tmp2).setY(1.46 + 0.1 * Math.sin(t * 9)), h); bentTo = P.r.elbow.rotation.x; } // a greeting, the arm out in front, below the chin (higher it crossed the face, seen from the camera)
-        P.l.g.rotation.set(lerp(P.l.g.rotation.x, host.tool ? -0.45 : -0.15, h), 0, lerp(P.l.g.rotation.z, 0.1, h));
+        // (day 73: the farmer's elbow stayed bent as on the hoe, and he gave the sheaf to his own face)
+        if (given) for (const s of host.rests ? ['r'] : ['r', 'l']) { const e = P[s].elbow, was = e.rotation.clone(); e.rotation.set(was.x * (1 - h), was.y * (1 - h), was.z * (1 - h)); bent[s] = { was, x: e.rotation.x, y: e.rotation.y, z: e.rotation.z }; }
+        if (!host.rests) P.l.g.rotation.set(lerp(P.l.g.rotation.x, host.tool ? -0.45 : -0.15, h), 0, lerp(P.l.g.rotation.z, 0.1, h));
+        if (host.rests && given) P.r.g.rotation.x = lerp(P.r.g.rotation.x, 0.85, Math.sin(Math.PI * clamp01((u - GIVE + 0.05) / 0.12)) * (u < PASS ? 1 : 0));
       }
       // the tool goes to the other hand meanwhile (2026-12-24: it vanished and came back)
       if (host.tool) { const to = h < 0.5 ? P.r.hand : P.l.hand; if (host.tool.parent !== to && (host.tool.parent === P.r.hand || host.tool.parent === P.l.hand)) to.add(host.tool); else if (host.tool.parent !== to) host.tool.visible = h < 0.5; }
@@ -186,6 +195,14 @@ export function buildVisit({ host, hostJob, guest, pair, away, M, yFn, t0, t1 })
         // in the host's hand from the turn to the pass, then in the guest's hand
         const holder = u < PASS ? (h > 0.5 ? P.r.hand : null) : G.r.hand;
         if (given.parent !== holder) { given.removeFromParent(); if (holder) holder.add(given); }
+        given.scale.setScalar(u < PASS ? Math.max(0.01, clamp01((h - 0.5) / 0.35)) : 1); // (it came out of nothing in one step)
+        given.position.copy(own.p); given.quaternion.copy(own.q);
+        const s = clamp01((u - PASS) / 0.08);
+        if (holder === G.r.hand && s < 1) { // from hand to hand, not in one step
+          P.root.updateWorldMatrix(true, true); G.root.updateWorldMatrix(true, true);
+          mA.compose(own.p, own.q, ONE).premultiply(P.r.hand.matrixWorld).premultiply(G.r.hand.matrixWorld.clone().invert()).decompose(pA, qA, sA);
+          given.position.lerp(pA, 1 - ease(s)); given.quaternion.slerp(qA, 1 - ease(s));
+        }
       }
       G.root.updateMatrixWorld(true);
       labelPos2.copy(G.root.getWorldPosition(tmp)).setY(G.root.position.y + 2.15);

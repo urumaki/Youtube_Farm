@@ -78,7 +78,7 @@ export function buildCaravan({ w, named, M, seed, yFn }) {
   const road = w.roads.find((r) => r.id === 'east') || w.roads[0];
   const pl = polyline(road.pts);
   // three abreast (owner 2026-10-23: many more names), up to 60 walking; the rest ride in the wagons
-  const FILES = 3;
+  const FILES = Math.min(3, named.length);
   const people = named.slice(0, 60);
   const nWagons = Math.ceil(named.length / 50);
   const group = new THREE.Group();

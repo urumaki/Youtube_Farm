@@ -159,9 +159,10 @@ function walkOf({ where, castle, w, state, pick }) {
 /**
  * @param where  'castle' | 'wall2'
  * @param mode   'day' | 'night' | 'change'
+ * @param later  the crow comes this much later in the shot (a new level is told first, then the crow: day 73)
  * @param hero   the named guard shown (or null); `tag` puts a small name tag on them (everyday shots)
  */
-export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, state, M, seed, hero, tag = true }) {
+export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, state, M, seed, hero, tag = true, later = 0 }) {
   const pick = rand01(seed, 'wallwatch', state.day, hero?.id ?? -1);
   const { a, dir, len, inside, lane, free } = walkOf({ where, castle, w, state, pick });
   const at = (s, side = lane) => a.clone().addScaledVector(dir, s).addScaledVector(inside, side);
@@ -208,9 +209,11 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
   // (2026-12-25, the critic: a guard who only stands there) a crow on the parapet: it flies up and settles on the helmet, and is waved off
   const bird = mode === 'day' ? crow() : null; if (bird) { bird.g.scale.multiplyScalar(1.1); group.add(bird.g); }
   const perch = at(post + 0.35, lane - 1.55).setY(a.y + 1.15), top = new THREE.Vector3(), gone = at(post + 1.5, -3).setY(a.y + 3.0);
+  const OFF = later ? 0.9 : 0.72; // (when she is waved off)
   const crowAt = (u, t) => {
-    top.set(0, 1.36, -0.02).applyMatrix4(H.body.matrixWorld); const f = ease(clamp01((u - 0.34) / 0.1)), g = clamp01((u - 0.84) / 0.14), fly = Math.max(Math.sin(Math.PI * f), u > 0.72 ? 1 : 0);
-    bird.g.position.lerpVectors(perch, top, f).lerp(gone, g * g); const hop = clamp01((u - 0.72) / 0.03) * (1 - g); bird.g.position.y += 0.5 * Math.sin(Math.PI * f) + hop * (0.16 + 0.16 * Math.abs(Math.sin(t * 9))); bird.g.rotation.y = faceOut + (f < 0.5 ? Math.PI : 0.6); const peck = u > 0.48 && u < 0.72 ? Math.max(0, Math.sin((u - 0.48) * 52)) ** 3 : 0; bird.g.rotation.order = 'YXZ'; bird.g.rotation.x = 0.75 * peck; bird.g.position.y -= 0.03 * peck; bird.pose(fly > 0.05 ? 0.8 * Math.sin(t * 24) : 0, 1 - Math.min(1, fly * 3));
+   
+    top.set(0, 1.36, -0.02).applyMatrix4(H.body.matrixWorld); const f = ease(clamp01((u - 0.34 - later) / 0.1)), g = clamp01((u - OFF - 0.12 + later / 2) / 0.14), fly = Math.max(Math.sin(Math.PI * f), u > OFF ? 1 : 0);
+    bird.g.position.lerpVectors(perch, top, f).lerp(gone, g * g); const hop = clamp01((u - OFF) / 0.03) * (1 - g); bird.g.position.y += 0.5 * Math.sin(Math.PI * f) + hop * (0.16 + 0.16 * Math.abs(Math.sin(t * 9))); bird.g.rotation.y = faceOut + (f < 0.5 ? Math.PI : 0.6); const peck = u > 0.48 + later && u < OFF ? Math.max(0, Math.sin((u - 0.48 - later) * 52)) ** 3 : 0; bird.g.rotation.order = 'YXZ'; bird.g.rotation.x = 0.75 * peck; bird.g.position.y -= 0.03 * peck; bird.pose(fly > 0.05 ? 0.8 * Math.sin(t * 24) : 0, 1 - Math.min(1, fly * 3));
   };
   return {
     group,
@@ -253,8 +256,8 @@ export function buildWallWatch({ where = 'castle', mode = 'day', castle, w, stat
           H.body.rotation.x = 0.14 * warm; stride(H, t * 7, 0.28 * warm, { arms: false }); // (he leans to the fire and stamps his cold feet: he stood still)
         }
         if (bird) {
-          const on = clamp01((u - 0.44) / 0.04) * (1 - clamp01((u - 0.88) / 0.05)), shoo = clamp01((u - 0.72) / 0.05), hand = H.free;
-          nod(H, -0.22 * on); H.head.rotation.y = 0.55 * Math.sin((u - 0.48) * 26) * on * (1 - shoo); if (u > 0.72) { hand.elbow?.rotation.set(0, 0, 0); hand.g.rotation.set(lerp(-0.2, -2.75, shoo), 0, -H.sd * (0.05 + 0.4 * Math.sin(t * 18)) * shoo); }
+          const on = clamp01((u - 0.44 - later) / 0.04) * (1 - clamp01((u - OFF - 0.16) / 0.05)), shoo = clamp01((u - OFF) / 0.05), hand = H.free;
+          nod(H, -0.22 * on); H.head.rotation.y = 0.55 * Math.sin((u - 0.48 - later) * 26) * on * (1 - shoo); if (u > OFF) { hand.elbow?.rotation.set(0, 0, 0); hand.g.rotation.set(lerp(-0.2, -2.75, shoo), 0, -H.sd * (0.05 + 0.4 * Math.sin(t * 18)) * shoo); }
           H.root.updateMatrixWorld(true); crowAt(u, t);
         }
       } else {

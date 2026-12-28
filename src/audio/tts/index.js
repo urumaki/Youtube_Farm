@@ -91,14 +91,28 @@ function chatterboxRaw(sentences, { outDir, seed }) {
   if (r.status !== 0) throw new Error(`chatterbox failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
 }
 
-function chatterboxAt(sentences, { outDir, tempo, limit }) {
-  const parts = sentences.map((_, i) => {
+/** The filter for a line at `tempo`; `pitch`: another voice, higher (above 1) or deeper, that takes as long (a second speaker, src/sim/howto.js). */
+const pitched = (pitch, tempo, file) => { if (!pitch) return `atempo=${tempo.toFixed(4)}`; const { rate } = readWav(file); return `asetrate=${Math.round(rate * pitch)},aresample=${rate},atempo=${(tempo / pitch).toFixed(4)}`; };
+
+function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
+  // how long each line is at the model's own pace, as `assemble` will cut it
+  let lines = sentences.map((s, i) => { const b = speechBounds(readWav(path.resolve(outDir, `raw_${i}.wav`))); return { s, i, raw: b.end - b.start + 0.09 }; });
+  for (;;) {
+    const at = lines.map((l) => l.s.at), pauses = lines.map((l) => l.s.pause), p = paces(lines.map((l) => l.raw), at, limit, pauses, tempo);
+    lines.forEach((l, k) => { l.tempo = p[k]; });
+    const drop = lineToDrop(lines.map((l) => l.s), schedule(lines.map((l) => l.raw / l.tempo), at, limit, pauses));
+    if (drop < 0) break;
+    log?.log?.(`[tts] no time for "${lines[drop].s.text}"`);
+    lines = lines.filter((_, k) => k !== drop);
+  }
+  sentences = lines.map((l) => l.s);
+  const parts = lines.map(({ s, i, tempo }) => {
     const out = path.resolve(outDir, `tts_${i}.wav`);
-    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `atempo=${tempo.toFixed(4)}`, '-c:a', 'pcm_s16le', out]);
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', pitched(s.pitch, tempo, path.resolve(outDir, `raw_${i}.wav`)), '-c:a', 'pcm_s16le', out]);
     if (r.status !== 0) throw new Error(`ffmpeg atempo failed: ${String(r.stderr).slice(-200)}`);
     return readWav(out);
   });
-  return assemble(sentences, parts, outDir, 'chatterbox', limit);
+  return { ...assemble(sentences, parts, outDir, 'chatterbox', limit), tempo: Math.max(...lines.map((l) => l.tempo)) };
 }
 
 /**
@@ -130,10 +144,42 @@ export function lateness(starts, anchors = []) {
 }
 // a line that starts more than this after its shot makes the voice a little faster (at most x1.3, as for a script too long)
 export const LATE = 0.6;
-/** The next tempo when the voice runs long or late, or null when it does not. */
+/** The next tempo when the voice runs long or late, or null when it does not (Kokoro, the fallback). */
 export function fasterTempo(out, tempo, maxDuration, max = 1.3) {
   const k = Math.max(out.speech > maxDuration ? (out.speech / maxDuration) * 1.03 : 1, out.late > LATE ? 1 + (out.late - LATE / 2) / out.speech : 1);
   return k > 1 && tempo < max ? Math.min(max, tempo * k) : null;
+}
+
+/**
+ * Owner 2026-12-28 (day 73: "the voice goes too fast, and in some scenes there is none"): one long line late on its shots made the whole
+ * video x1.3 fast. Now every stretch between two lines that wait for their shots has a pace of its own, never past MAX_TEMPO; only a
+ * stretch too long for its time goes faster. lengths: the lines at the model's own pace. Returns a tempo for each line.
+ */
+export const MAX_TEMPO = 1.17;
+export function paces(lengths, anchors = [], limit = Infinity, pauses = [], base = 1.085, max = MAX_TEMPO) {
+  const n = lengths.length, out = new Array(n).fill(base), waits = (i) => anchors[i] !== null && anchors[i] !== undefined;
+  for (let i = 0, t = 0; i < n;) {
+    let j = i + 1;
+    while (j < n && !waits(j)) j++;
+    let said = 0, still = 0;
+    for (let k = i; k < j; k++) { said += lengths[k]; still += GAP + (pauses[k] || 0); }
+    const from = waits(i) ? Math.max(t, anchors[i]) : t, room = (j < n ? anchors[j] + LATE / 2 : limit + GAP) - from - still;
+    const tempo = Math.min(max, Math.max(base, room > 0 ? said / room : max));
+    out.fill(tempo, i, j);
+    t = from + said / tempo + still;
+    i = j;
+  }
+  return out;
+}
+/**
+ * The line to leave out when even the fastest pace leaves another more than TOO_LATE after its shot (its place, or -1): the least
+ * important (`spare`, from the script) of those said before the late one.
+ */
+export const TOO_LATE = 1;
+export function lineToDrop(sentences, starts) {
+  const late = sentences.findIndex((s, i) => s.at !== null && s.at !== undefined && starts[i] - s.at > TOO_LATE);
+  const free = sentences.map((s, i) => i).filter((i) => i < late && sentences[i].spare !== undefined);
+  return late < 0 || !free.length ? -1 : free.reduce((a, b) => (sentences[b].spare <= sentences[a].spare ? b : a));
 }
 
 /** Trim each sentence to its audible span, place it at its scheduled start, time the words. */
@@ -237,20 +283,14 @@ export async function synthesize(sentences, { outDir, provider = process.env.TTS
       const limit = maxDuration;
       if (p === 'chatterbox') {
         chatterboxRaw(sentences, { outDir, seed });
-        let tempo = chatterboxConfig().tempo;
-        let out = chatterboxAt(sentences, { outDir, tempo, limit });
-        // too long for the video, or late on its shots: faster, like Kokoro (at most x1.3, where atempo still sounds natural)
-        for (let k = 0, next; k < 3 && (next = fasterTempo(out, tempo, maxDuration)); k++) {
-          tempo = next;
-          out = chatterboxAt(sentences, { outDir, tempo, limit });
-        }
-        if (out.late > LATE) log.log?.(`[tts] the voice is still ${out.late.toFixed(1)} s late on a shot (tempo x${tempo.toFixed(3)})`);
+        const out = chatterboxAt(sentences, { outDir, tempo: chatterboxConfig().tempo, limit, log });
+        log.log?.(`[tts] fastest line x${out.tempo.toFixed(3)}${out.late > LATE ? `; the voice is ${out.late.toFixed(1)} s late on a shot` : ''}`);
         return out;
       }
       if (p === 'kokoro') {
         let speed = kokoroConfig().speed;
         let out = kokoro(sentences, { outDir, speed, limit });
-        for (let k = 0, next; k < 3 && (next = fasterTempo(out, speed, maxDuration, 1.35)); k++) {
+        for (let k = 0, next; k < 3 && (next = fasterTempo(out, speed, maxDuration, 1.2)); k++) {
           speed = next;
           out = kokoro(sentences, { outDir, speed, limit });
         }

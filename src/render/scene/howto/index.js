@@ -37,8 +37,9 @@ import { buildShield } from './shield.js';
 import { buildPigface } from './pigface.js';
 import { buildLance } from './lance.js';
 import { buildFullplate } from './fullplate.js';
+import { buildKingtalk } from './kingtalk.js';
 
-export const BUILD = { arrowout: buildArrowout, gatetrap: buildGatetrap, cannon: buildCannon, halberd: buildHalberd, greatsword: buildGreatsword, linen: buildLinen, crossbow: buildCrossbow, shield: buildShield, pigface: buildPigface, lance: buildLance, fullplate: buildFullplate, coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep, moat: buildMoat, mail: buildMail, trebuchet: buildTrebuchet, helm: buildHelm, oil: buildOil, chest: buildChest, honey: buildHoney, crane: buildCrane, toilet: buildToilet, woodpecker: buildWoodpecker };
+export const BUILD = { kingtalk: buildKingtalk, arrowout: buildArrowout, gatetrap: buildGatetrap, cannon: buildCannon, halberd: buildHalberd, greatsword: buildGreatsword, linen: buildLinen, crossbow: buildCrossbow, shield: buildShield, pigface: buildPigface, lance: buildLance, fullplate: buildFullplate, coins: buildCoins, arrows: buildArrows, owl: buildOwl, sword: buildSword, arch: buildArch, leech: buildLeech, rock: buildRock, ink: buildInk, mill: buildMill, falcon: buildFalcon, stairs: buildStairs, sleep: buildSleep, moat: buildMoat, mail: buildMail, trebuchet: buildTrebuchet, helm: buildHelm, oil: buildOil, chest: buildChest, honey: buildHoney, crane: buildCrane, toilet: buildToilet, woodpecker: buildWoodpecker };
 const FPS = 30;
 
 /**
@@ -126,6 +127,8 @@ export async function setupHowto(data) {
     setupMs: Math.round(performance.now() - begun), howto: data.howto.id,
     cues: shots.map((s) => ({ kind: 'event', id: `howto_${data.howto.id}_${s.id}`, t0: s.t0, t1: s.t1, pan: 0, hits: (s.hits?.(s.line, s.t1 - s.t0) || []).map(([u, k]) => [s.t0 + u * (s.t1 - s.t0), k]) })),
   };
+  const at = (k) => { const s = shots.find((x) => x[k]); return s && s.t0 + s[k](s.line) * (s.t1 - s.t0); }, from = at('freeze');
+  if (from !== undefined) stats.hush = [from, at('thaw') + 0.25]; // the world stands still: so does the music
   window.__ctx = { data, scene, camera, renderer, env, shots, stats, frame };
   return stats;
 }

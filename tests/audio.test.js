@@ -270,6 +270,28 @@ test('a voice late on its shots speeds up (owner 2026-12-14: the voice ran 1-3 s
   assert.ok(fasterTempo({ speech: 30, late: 0 }, 1.085, 28.95) > 1.085, 'too long: faster, as before');
 });
 
+test('only the lines short of time go faster, never past x1.17; the least important one gives way (owner 2026-12-28, day 73)', async () => {
+  const { paces, schedule, lineToDrop, MAX_TEMPO } = await import('../src/audio/tts/index.js');
+  // 5 s of speech before a shot at 4.5 s, then all the time in the world
+  const at = [0, null, 4.5, null], p = paces([3, 2, 2, 2], at, 28.95);
+  assert.ok(MAX_TEMPO < 1.2 && p[0] > 1.085 && p[0] <= MAX_TEMPO && p[0] === p[1], 'the stretch that is late goes faster');
+  assert.deepEqual(p.slice(2), [1.085, 1.085], 'the others keep the voice\'s own pace');
+  const S = [{ at: 0 }, { at: null, spare: 6 }, { at: null, spare: 3 }, { at: 5 }], raw = [3, 2, 2, 2];
+  const starts = (list, len) => schedule(len.map((r, i) => r / paces(len, list.map((s) => s.at), 28.95)[i]), list.map((s) => s.at), 28.95);
+  assert.equal(lineToDrop(S, starts(S, raw)), 2, 'more than a second late: the least important line before it');
+  assert.equal(lineToDrop([S[0], S[3]], starts([S[0], S[3]], [3, 2])), -1, 'on time: nothing is left out');
+  assert.equal(lineToDrop([{ at: 0 }, { at: 1 }], [0, 5]), -1, 'nothing that may be left out');
+});
+
+test('the King\'s riddle: the riddle, a breath, the call; the goal is never lost to the count of words (day 73)', async () => {
+  const { RIDDLES } = await import('../src/sim/riddles.js');
+  const { leadSeconds, spokenLength } = await import('../src/audio/narration.js');
+  for (const q of RIDDLES) {
+    const s = leadSeconds({ story: { id: 'riddle', step: 'announce', riddle: q.id }, problem: { line: "Can anyone solve the King's riddle?" } });
+    assert.ok(s > spokenLength(q.text) + 4 && s < 12, `${q.id}: ${s} s`);
+  }
+});
+
 test('every story event bed uses sounds that exist (the honey hunt once asked for a missing "buzz")', async () => {
   const { makeSfxTrack } = await import('../src/audio/sfx.js');
   const fs = await import('node:fs');

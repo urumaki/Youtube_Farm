@@ -462,13 +462,34 @@ export const EPISODES = [
       { id: 'joke', say: ['And if the enemy is already on my stairs, I have a bigger problem.'], hold: 1.0 },
     ] },
 ];
-export const EPISODE = Object.fromEntries(EPISODES.map((e) => [e.id, e]));
-export const shotsOf = (ep) => [...ep.shots, END];
+/**
+ * Shorts told by the King himself (owner 2026-12-28), out of the queue: they come out only on a day the owner names (state/howto.json) and
+ * have an ending of their own (`end`). Their numbers are true on the day they are written: look at them again before they come out.
+ */
+export const SPECIALS = [
+  { id: 'kingtalk', king: true, draft: true, title: 'The kingdom is doomed!',
+    video: 'The King Stopped Time to Tell You This', tags: '#medieval #animation #story #kingdom #shorts',
+    answer: 'Our Shorts stop at about a thousand views, and from February 1, 2027 a new channel needs 20 million Shorts views in 90 days (or 8,000 watch hours) to earn from ads. Tell the King what you want to see.',
+    shots: [
+      // (owner 2026-12-28: a strong first second, what is happening said at once, short pauses between the shots; `pitch`: the messenger's own voice)
+      { id: 'ask', say: ['The kingdom is doomed!', 'Doomed? Give me that.'], pitch: [1.17], hold: 0.1 },
+      { id: 'read', say: ['Our videos are dying. Hardly anybody watches us any more.', 'Oh, no.'], hold: 1.0 },
+      { id: 'stop', say: ['Stop. Everybody, stop.', 'You, with the phone. Come closer. I will tell you everything.'], hold: 0.1 },
+      { id: 'views', say: ['Once, twelve thousand people watched one single day of my kingdom.', 'Now almost every video stops at about a thousand.'], hold: 0.15 },
+      { id: 'gate', say: ['And in February, the gate gets higher. To earn from Shorts, a new channel needs twenty million views in ninety days.', 'We have one hundred and fifty five thousand. In total.'], hold: 0.3 },
+      { id: 'same', say: ['And our videos must not all look the same.', 'Day sixty two. Day sixty three. Day sixty four.', 'Even I mix them up.'], hold: 0.15 },
+      { id: 'you', say: ['But this kingdom is yours too. So tell me, what do you want to see here?', 'Write it below. I am listening.'], hold: 0.3 },
+    ],
+    end: { id: 'end', say: ['Subscribe. Stay with us. And everybody else, as you were.'], hold: 2.4 } },
+];
+export const EPISODE = Object.fromEntries([...EPISODES, ...SPECIALS].map((e) => [e.id, e]));
+export const shotsOf = (ep) => [...ep.shots, ep.end || END];
 /** The lines in order, each with the shot it belongs to. */
-export const linesOf = (ep) => shotsOf(ep).flatMap((s, i) => s.say.map((text) => ({ text, shot: i })));
+export const linesOf = (ep) => shotsOf(ep).flatMap((s, i) => s.say.map((text, k) => ({ text, shot: i, ...(s.pitch?.[k] ? { pitch: s.pitch[k] } : {}) })));
 
 /** Who tells it: of the first of its trades that has any, the named villager who commented last; { id, name, job } or null. */
 export function tellerOf(state, ep, blocked = {}) {
+  if (ep.king) return { id: null, name: 'The King', job: 'guard' }; // (no name tag: everybody knows him)
   const no = new Set((blocked.names || []).map((n) => String(n).toLowerCase().replace(/^@/, ''))), authors = new Set(blocked.authors || []);
   for (const job of ep.jobs) {
     const [best] = Object.entries(state.names || {}).map(([id, n]) => ({ id: Number(id), n }))
@@ -505,7 +526,7 @@ export function queueOf(episodes, shown = []) {
 export function howtoDue(state, { date, shown = [], blocked = {}, episodes = EPISODES }) {
   const today = shown.find((s) => s.date === date);
   if (today) {
-    const ep = episodes.find((e) => e.id === today.id), teller = ep && tellerOf(state, ep, blocked);
+    const ep = episodes.find((e) => e.id === today.id) || EPISODE[today.id], teller = ep && tellerOf(state, ep, blocked);
     return teller ? { ep, teller } : null;
   }
   if (shown.filter((s) => s.date.slice(0, 7) === date.slice(0, 7)).length >= PER_MONTH) return null;

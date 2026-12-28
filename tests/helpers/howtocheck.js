@@ -16,7 +16,7 @@ const FPS = 30;
 const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
 export function shotsFor(id) {
-  const ep = EPISODE[id], lines = voiceLines(ep), teller = tellerOf({ villagers: [{ id: 0, job: ep.jobs[0] }], names: { 0: { name: 'Villager', author: 'a', day: 1 } } }, ep);
+  const ep = EPISODE[id], lines = voiceLines(ep), teller = tellerOf({ villagers: [{ id: 0, job: ep.jobs?.[0] }], names: { 0: { name: 'Villager', author: 'a', day: 1 } } }, ep);
   return buildShots({ id, teller, shots: planShots(ep, lines, estimatedTimes(lines)) }, { M: fakeMaterials(), seed: 7 });
 }
 

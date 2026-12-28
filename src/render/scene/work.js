@@ -646,7 +646,7 @@ Object.assign(JOB_SCENES, {
   explorer: ACT('chart', { period: 5, radius: 5.2 }),
   'explorer:chart': ACT('chart', { period: 5, radius: 5.2 }),
   physicist: ACT('roll', { radius: 6.4, arc: [0.35, 0.05] }),
-  'physicist:ramp': ACT('roll', { radius: 6.0, arc: [0.35, 0.05] }),
+  'physicist:ramp': ACT('roll', { radius: 6.5, arc: [0.35, 0.05] }),
   'stablehand:lunge': ACT('hatsteal', { radius: 6.5, arc: [0.3, 0.0], labelH: 2.6 }),
   'taxcollector:counting': ACT('tower', { queue: 'tax', stay: true, arc: [0.6, 0.3], radius: 5.0, shopYaw: 0 }),
   'farmer:hoe': ACT('mole', { period: 1.35, hit: 0.5, sound: 'hoe', radius: 6.2, arc: [0.4, 0.0] }),
@@ -656,7 +656,7 @@ Object.assign(JOB_SCENES, {
   cobbler: ACT('cobbler', { period: 0.8, hit: 0.6, sound: 'chisel', radius: 4.9 }),
   tailor: ACT('tailor', { period: 1.7, radius: 5.6 }),
   'fletcher:fletch': ACT('sneeze', { radius: 5.2, arc: [0.45, 0.1] }),
-  clockmaker: ACT('clock', { period: 3.8, radius: 5.8, focusH: 1.2 }),
+  clockmaker: ACT('clock', { period: 3.8, radius: 6.0, focusH: 1.2, frame: [0, 0.85] }),
   adviser: ACT('advise', { period: 3.4, radius: 5.6, arc: [0.45, 0.12] }),
   diplomat: ACT('treaty', { period: 3.4, radius: 5.8, arc: [0.4, 0.22] }),
   'woodcutter:cart': ACT('loadlogs', { walk: true, period: 1.7, hit: 0.7, sound: 'chop', radius: 7.0 }),
@@ -2533,6 +2533,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
     strikeTimes,
     rig: P,
     tool,
+    rests: !!act?.rests, // (an act that puts its own tool aside while it gives something: visit.js `giving`)
     juggled: act?.juggled ?? balls, // the juggler's balls or torches (visit.js: caught and held while the juggler greets a guest)
     props: propsG, // the scene's props (clipcheck.js)
     impact, // where the tool strikes, scene frame
@@ -2855,7 +2856,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
         const hand = propsG.worldToLocal(P.l.hand.getWorldPosition(V3(0, 0, 0))), d = iron.sub(hand);
         G.position.copy(hand); G.scale.set(1, d.length(), 1); G.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
       }
-      act?.update({ t, s: Math.max(0, t - t0), k: cycleK, u: cycleU, hit: cfg.hit ?? 0.5, period: cfg.period });
+      act?.update({ t, giving: this?.giving?.(t) ?? 0, s: Math.max(0, t - t0), k: cycleK, u: cycleU, hit: cfg.hit ?? 0.5, period: cfg.period });
     },
   };
   return withLevel(ws, job, ladder, level, M, toCam, variant, shop);

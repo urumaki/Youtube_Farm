@@ -1905,8 +1905,32 @@ Add new owner decisions here.
   (carpenter), `linen` (tailor), `halberd` and `greatsword` (guard), `crossbow` (fletcher), `pigface` and `lance` (knight), `fullplate`
   (blacksmith), `arrowout` (physician). Weapons, armour, riders and falls on hay are shared in `howto/arms.js`. What the critic kept finding is
   now looked for before a render: `docs/howto-scenes.md`, `tests/howtoscenes.test.js`.
+  Owner 2026-12-28: a Short in which the King himself tells the viewer how the channel is doing (`kingtalk`, list `SPECIALS` in
+  `src/sim/howto.js`, scene `howto/kingtalk.js`): a messenger brings a parchment, the King unrolls it, sighs, looks into the camera, and the
+  world stands still in grey while he talks (`freeze` and `thaw` of a shot; the music falls to 10%, `hush` in `src/audio/mix.js`). Specials are
+  never drawn: they come out only on the day the owner names in `state/howto.json`, have their own `end`, and their numbers are true on the
+  day they were written (2026-12-28: 155,000 views; YouTube's rules from 2027-02-01): look at them again before.
+  Owner, the same day, after the first version: the pauses between the scenes are too long, the length does not matter, say at once what is
+  happening, a strong scene in the first second ("The kingdom is doomed!"). So the messenger runs at the camera shouting it (`pitch` of a line in
+  `SPECIALS`: the narrator's voice made higher, a second speaker), and the shots follow one another after 0.1-0.3 s; only the sigh keeps a second.
+  After the critic (8.00): the line on the letter is drawn while he speaks; the days drop on their stand one by one, as he names them; our one coin
+  is in his hand, as big as each coin of the tower, with the number over it; the sign "Subscribe" goes away before the last joke (`ctaTo`).
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
+- Owner 2026-12-28 (day 73: "la voce va troppo veloce e in alcune scene non c'è"), the pace of the voice:
+  - Found: one long riddle line, late on its shot, had the whole video read at x1.30 (normal: x1.085; the same on 12-15 and 12-26), and the word
+    budget had thrown out the line of the day's goal, so its shot was mute.
+  - Never faster than x1.17 (`MAX_TEMPO`, `src/audio/tts/index.js`), and only the stretch that is late (`paces`); a line that would still be
+    more than a second late makes the least needed line before it (`spare`) go away. The line of the goal is never thrown out.
+  - Every shot has at least 2.2 s (`LEAST`, `timeline.js`); the everyday shot is left out when it would get less than 2.6 s (`CALM`).
+  - The riddle: the voice reads only the riddle, then "Scholars: comment exclamation mark answer!" after a breath (" | " in a story line). The riddle
+    stands written in place of the captions from the first picture on; each wrong guess gets a red cross on the board.
+  - In the shot of a new level the name tag stands low, clear of the new gear, and the crow lands on the guard after the line of the level.
+  - The beekeeper's comb hangs by a cord from a wooden arm behind the tub (owner: "il miele galleggiava quando l'apicoltore salutava").
+  - A caravan of at most three newcomers is seen from near, with small tags and without passers-by round it. It passes before the shots of those it
+    brings (`arrange`, `timeline.js`): the new farmer hoed first and arrived after.
+  - The guesses of the riddle lie on the scholars' palms; the mole ducks before the hoe comes down; a host whose act has its own tool (`rests`) stands
+    it aside in the left hand, takes the gift from behind him and hands it over (`giving`, `visit.js`).
 - Owner 2026-12-24 ("ci sono scene che non vedo da molto tempo negli shorts"), what comes out and how often:
   - Found: in the 30 days before, 41 of the 47 villager shots went to newcomers and granted requests (about 5 requests a day for 2-3
     shots). Trades nobody asks for were not seen for 40 days (baker, carpenter, stonemason, woodcutter) or never (18 trades with

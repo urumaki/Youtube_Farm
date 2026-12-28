@@ -166,8 +166,9 @@ const L = {
     pardon_gold: ['So the King pardons them all, and gives each of them one hundred gold!', 'Forgiven by the King, and one hundred gold each to make up for it!'],
     noble_manor: ['And every Noble needs a manor. Read the name on the sign!', 'A new manor for the new Noble, name and all!'],
     // owner 2026-11-07: the King's riddle, read out (scholars answer with "!answer"), then answered the next day
-    riddle: [(s) => `Hear ye! The King has a riddle, and a reward for whoever solves it. ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`,
-      (s) => `Quiet, please: the King asks a new riddle! ${RIDDLE[s.riddle].text} Scholars: comment exclamation mark answer, and your answer!`],
+    // (owner 2026-12-28, day 73: forty words in ten seconds. The problem has just said that the King has a riddle: the riddle itself, a breath, the call)
+    riddle: [(s) => `${RIDDLE[s.riddle].text} | Scholars: comment exclamation mark answer!`,
+      (s) => `${RIDDLE[s.riddle].text} | Do you know, scholars? Comment exclamation mark answer!`],
     riddle_answer: [(s) => (s.winners?.length
       ? `The answer to the King's riddle: ${RIDDLE[s.riddle].answer}! ${s.winners.length === 1 ? 'The scholar who solved it is' : 'The first two scholars to solve it are'} now Engineers!`.replace('is now Engineers', 'is now an Engineer')
       : `Nobody solved the King's riddle! The answer was ${RIDDLE[s.riddle].answer}.`)],
@@ -344,7 +345,7 @@ export function leadSeconds(diff) {
   const pool = own || (diff.story.court && L.story[`${cue}_court`]) || L.story[cue] || L.story[diff.story.id];
   if (!pool || !diff.problem) return 0;
   const all = diff.story.nth === undefined ? pool : [storyLine(L.story, diff.story)];
-  const line = Math.max(...all.map((f) => spokenLength(shortCall(typeof f === 'function' ? f(diff.story) : f))));
+  const line = Math.max(...all.map((f) => shortCall(typeof f === 'function' ? f(diff.story) : f).split(' | ').reduce((t, x, i) => t + spokenLength(x) + (i ? GAP + BREATH : 0), 0)));
   return Math.round((FIRST + spokenLength(diff.problem.line) + GAP + line + 0.3) * 10) / 10;
 }
 
@@ -469,7 +470,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
     shown.forEach((v, i) => add(pick(L.person)({ job: job(v.job) }), 'person', 6 - i, v.job));
   }
   const storyLines = diff.pace && splitOf(diff.story) && L.story[`${storyCue(diff.story)}_end`] || diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
-  if (storyLines) { const f = diff.story.nth === undefined || storyLines === L.story[`${storyCue(diff.story)}_end`] ? pick(storyLines) : storyLine(L.story, diff.story); add(typeof f === 'function' ? f(diff.story) : f, 'story', 9); }
+  if (storyLines) { const f = diff.story.nth === undefined || storyLines === L.story[`${storyCue(diff.story)}_end`] ? pick(storyLines) : storyLine(L.story, diff.story); (typeof f === 'function' ? f(diff.story) : f).split(' | ').forEach((x, i) => { add(x, 'story', 9); if (i) S.at(-1).pause = BREATH; }); }
   // (day 71, 2026-12-25) the first part of an event has a short word of its own after the problem: two seconds without a voice at the very start
   if (diff.pace && splitOf(diff.story) && FIRST_PART[storyCue(diff.story)]) { add(pick(FIRST_PART[storyCue(diff.story)]), 'story', 9); S.at(-1).at = 2.35; }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
@@ -482,6 +483,9 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
     const rank = rankOf(lv.job, lv.level);
     if (p && add(rank ? `A guard is now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}: ${p}!` : `A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null,
       [rank ? `${rank}: ${p}!` : `Level ${lv.level}: ${p}!`])) S[S.length - 1].levelJob = lv.job;
+    // (day 73: the crow on the new Spearman's helmet was told by nobody) how that shot goes on, when there is time left in it
+    const seen = shots.find((c) => c.kind === 'villager' && c.level && c.job === lv.job), then = seen && WORK_THEN[`${lv.job}:${seen.variant}`];
+    if (p && then) { addR(then, [], 'work', 4, 5); S.at(-1).over = seen.id; }
   }
   // the tavern interior is shown on these days (see makePlan in src/render/scene/timeline.js)
   // shots: the renderer's shot plan, when known (an everyday shot gets a short line)
@@ -568,8 +572,9 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   // and the lines with no shot of their own go before a line that is the only one over its shot
   const total = () => S.reduce((n, s) => n + words(s.text), 0);
   while (total() > (shots.length ? 85 : 68)) {
-    const victim = [...S].sort((a, b) => (shots.length ? own.has(a) - own.has(b) : 0) || a.priority - b.priority || own.has(a) - own.has(b))[0];
-    if (victim.priority >= 9) break;
+    // (day 73, 2026-12-28: the goal went first, and the wide shot had no voice for three seconds)
+    const victim = S.filter((s) => !shots.length || !must.has(s.role)).sort((a, b) => (shots.length ? own.has(a) - own.has(b) : 0) || a.priority - b.priority || own.has(a) - own.has(b))[0];
+    if (!victim || victim.priority >= 9) break;
     S.splice(S.indexOf(victim), 1);
   }
   // owner 2026-11-22: day 38's preview heard the shepherd 1.3 s and the bishop 1.8 s before their shots. The script was too
@@ -596,7 +601,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   }
   if (shots.length) closeGap(S, shots);
   const text = S.map((s) => s.text).join(' ');
-  return { sentences: S.map(({ text, role, job: about, building, free, levelJob, when, until, at }) => ({ text, role, ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(levelJob ? { levelJob } : {}), ...(when ? { when } : {}), ...(until ? { until } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
+  return { sentences: S.map(({ text, role, priority, job: about, building, free, levelJob, when, until, at, over, pause }) => ({ text, role, ...(must.has(role) ? {} : { spare: priority }), ...(over !== undefined ? { over } : {}), ...(pause ? { pause } : {}), ...(about ? { job: about } : {}), ...(building ? { building } : {}), ...(free ? { free } : {}), ...(levelJob ? { levelJob } : {}), ...(when ? { when } : {}), ...(until ? { until } : {}), ...(at !== undefined ? { at } : {}) })), text, words: words(text) };
 }
 
 /**
@@ -1126,6 +1131,7 @@ function takeoverScript(diff, pick) {
 
 // About how long a line takes to say (the voice of 2026-10-23: ~18 letters a second, numbers and pauses slower)
 export const spokenLength = (t) => 0.055 * (t.match(/\p{L}/gu) || []).length + 0.4 * (t.match(/\d/g) || []).length + 0.3 * (t.match(/[,:;?]/g) || []).length;
+const BREATH = 0.6; // before the second half of a line in two (" | "), more than the usual pause
 const GAP = 0.28, FIRST = 0.38; // the pause between sentences and the first word (src/audio/tts/index.js)
 // never dropped for time: the opening, the story event, the goal and the call to action
 const MUST = new Set(['open', 'delta', 'caravan', 'story', 'goal', 'cta']);
@@ -1187,12 +1193,12 @@ function fitShots(S, shots, r, must = MUST) {
   const out = [], kept = []; // kept: when each kept line is said ({ s, start, end, anchored })
   let t = FIRST;
   S.forEach((s, i) => {
-    const c = cues[i], start = Math.max(t, c?.at ?? t);
+    const c = cues[i], start = Math.max(t + (s.pause || 0), c?.at ?? t);
     const next = cues.slice(i + 1).find(Boolean);
     const end = Math.min(c?.end ?? Infinity, next?.at ?? Infinity);
     // (2026-12-27: "10 villagers packed their things and left" was heard over a level just bought, and the level's own line had no room left:
     // a line without a shot waits for a silence)
-    const nx = cues.findIndex((q, j) => j > i && q); if (!c && nx > 0 && S[nx].role === 'level' && start + spokenLength(s.text) > cues[nx].at) return;
+    const nx = cues.findIndex((q, j) => j > i && q); if (!c && !must.has(s.role) && nx > 0 && S[nx].role === 'level' && start + spokenLength(s.text) > cues[nx].at) return;
     if (s.alts && spokenLength(s.text) > end - start) {
       const fit = s.alts.filter((a) => spokenLength(a) <= end - start && !out.some((o) => o.text === a));
       s.text = fit.length ? r.pick(fit) : s.alts.reduce((a, b) => (spokenLength(b) < spokenLength(a) ? b : a));
@@ -1284,6 +1290,7 @@ function sentenceCues(sentences, cues = []) {
     if (s.at !== undefined) return { at: s.at }; // a line with a time of its own (the raid)
     if (FIXED_AT[s.role] !== undefined) return { at: FIXED_AT[s.role] };
     if (s.free) return null;
+    if (s.over !== undefined) { const c = cues.find((x) => x.kind === 'villager' && x.level && x.id === s.over); return c ? { at: c.t0 + 0.25, end: c.t1, second: true } : null; }
     // (the critic, 2026-12-24: "10 villagers packed their things and left" was heard over the bees) the count of those who left waits for the event's end
     if (s.role === 'delta' && /\bleft\b/.test(s.text)) { const e = cues.find(SHOT_OF.story); return e ? { at: e.t1 + 0.1 } : null; }
     const match = SHOT_OF[s.role];

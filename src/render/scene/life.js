@@ -180,7 +180,7 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
 
   // Walkers per loop proportional to its length, evenly spaced (>= SPACING) and all moving at the
   // same speed, so no two ever touch; loops never cross each other.
-  const walkers = [];
+  const walkers = [], clear = { at: null, r: 0 }; // (`clear`: nobody walks there now)
   const capacity = loops.map((l) => Math.floor(l.total / SPACING));
   const totalLen = loops.reduce((a, l) => a + l.total, 0);
   const want = Math.min(pop + 4, 420);
@@ -278,7 +278,7 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
       }
       const bob = amp * (0.09 * Math.abs(cs) - 0.02);
       const sway = amp * 0.06 * sn + (1 - k.speed) * 0.02 * Math.sin(t * 0.6 + i); // standing, the weight from foot to foot
-      m4.compose(v3.set(P.x, y + bob, P.z), q.setFromEuler(e.set(0, yaw, sway)), size.setScalar(wk.size));
+      m4.compose(v3.set(P.x, y + bob, P.z), q.setFromEuler(e.set(0, yaw, sway)), size.setScalar(clear.at && Math.hypot(P.x - clear.at.x, P.z - clear.at.z) < clear.r ? 0 : wk.size));
       // the body leans forward from the hips (the old ones stoop)
       body.copy(m4).multiply(joint.makeTranslation(0, 0.6, 0)).multiply(rx.makeRotationX(wk.stoop)).multiply(tm.makeTranslation(0, -0.6, 0));
       bodyIm.setMatrixAt(i, body); headIm.setMatrixAt(i, body); gearIm.setMatrixAt(i, body);
@@ -540,6 +540,8 @@ export function buildLife(w, state, M, castle, houses, buildings, opts = {}) {
     smokeSources: sources,
     /** The castle's walking guards off (a wall watch shot has its own guards up there). */
     hideGuards(off) { gBody.visible = gHead.visible = gSpear.visible = gThigh.visible = gShin.visible = !off; },
+    /** No walkers within `r` metres of `at` (null: everywhere again). */
+    clearRound(at, r) { clear.at = at; clear.r = r; },
     /** The people walking the streets off (the night of the raid has its own people only). */
     hideWalkers(off) { for (const m of [bodyIm, headIm, gearIm, thighIm, shinIm, sleeveIm, handIm]) m.visible = !off; },
     /** Where villager `id` walks at time t (null if they have no walker). dir is smoothed over ~12 m. */

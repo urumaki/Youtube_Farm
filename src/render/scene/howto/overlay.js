@@ -12,6 +12,7 @@ const OWN = `
 #ov .note{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:'Cinzel',serif;font-weight:700;font-size:46px;color:#fff4d6;padding:6px 20px 9px;border-radius:14px;background:rgba(18,12,6,.72);border:2px solid rgba(227,178,60,.85)}
 #ov .note.bad{color:#ffb3a1;border-color:#d2563c}
 #ov .note.good{color:#c9f2b0;border-color:#79b851}
+#ov .note.big{font-size:70px;padding:10px 28px 14px}
 #ov .note i{position:absolute;left:50%;top:100%;width:3px;height:26px;background:#e3b23c;transform:translateX(-50%)}
 #ov .note.down i{top:auto;bottom:100%}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -38,12 +39,14 @@ export function createHowtoOverlay(root, data) {
   return {
     update(t, s, u, camera) {
       const first = s.id === 'ask', into = t - s.t0;
-      ask.style.opacity = first ? Math.min(1, into * 6 + 0.4) : 0;
+      ask.style.opacity = first ? Math.min(1, into * 6 + (s.titled ? 1 : 0.4)) : 0;
+      ask.style.fontSize = s.shout ? '104px' : '';
       ask.style.transform = `scale(${1 + 0.06 * Math.max(0, 1 - into * 5)})`;
       const named = s.name && s.id !== 'end';
       label.style.display = named ? 'block' : 'none';
       if (named) { place(label, s.name(u), camera); label.style.opacity = Math.min(1, into * 5); }
-      cta.style.opacity = s.id === 'end' ? Math.min(1, into * 4) : 0;
+      if (s.ctaTop !== undefined) cta.style.top = `${s.ctaTop}px`; // (an ending whose joke lies on the ground keeps the sign above it)
+      cta.style.opacity = s.id === 'end' ? Math.max(0, Math.min(1, into * 4, s.ctaTo ? (s.ctaTo(s.line) - u) * (s.t1 - s.t0) * 4 : 1)) : 0; // (`ctaTo`: it gives way to the last joke)
       for (const [, el] of notes) el.style.display = 'none';
       for (const n of s.notes) {
         const [a, b] = noteSpan(n, s.line, s.t1 - s.t0);
@@ -51,7 +54,7 @@ export function createHowtoOverlay(root, data) {
         let el = notes.get(n);
         if (!el) {
           el = document.createElement('div');
-          el.className = `note ${n.kind || ''}${n.down ? ' down' : ''}`;
+          el.className = `note ${n.kind || ''}${n.down ? ' down' : ''}${n.big ? ' big' : ''}`;
           el.innerHTML = esc(n.text) + (n.free ? '' : '<i></i>');
           safe.appendChild(el);
           notes.set(n, el);

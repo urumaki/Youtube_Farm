@@ -35,6 +35,8 @@ export const CSS = `
 #ov .tag{position:absolute;transform:translate(-50%,-100%);padding:4px 10px 5px;border-radius:12px;background:rgba(18,29,71,.82);border:2px solid #e3b23c;white-space:nowrap;text-align:center;line-height:1.05}
 #ov .tag .t{font-family:'Cinzel',serif;font-weight:700;font-size:22px;color:#fff4d6}
 #ov .tag .s{font-weight:700;font-size:14px;color:#e3b23c;letter-spacing:1px;text-transform:uppercase}
+#ov .tag.near .t{font-size:34px}
+#ov .tag.near .s{font-size:22px}
 #ov .tag.small{padding:3px 7px 4px;border-radius:10px}#ov .tag.small .t{font-size:18px}#ov .tag.small .s{font-size:11px}
 /* owner 2026-11-25: the villager's gold coins (src/sim/coins.js) after the job: a coin and the number */
 #ov .gold{display:inline-flex;align-items:center;gap:.25em;margin-left:.55em;color:#ffe08a;letter-spacing:0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -73,6 +75,7 @@ export const CSS = `
 #ov .bracket .bx.out{opacity:.55}
 #ov .bracket .ttl{position:absolute;right:0;top:-6px;font-family:'Cinzel',serif;font-weight:700;font-size:44px;line-height:1;color:#fff4d6;text-align:right;text-shadow:0 3px 0 #6b4a12,0 5px 16px rgba(0,0,0,.85);padding-right:22px;border-right:10px solid #22c02c}
 #ov .foot{position:absolute;left:0;right:0;bottom:64px;padding:0 60px;line-height:1.25;text-align:center;font-weight:800;font-size:38px;letter-spacing:1px;color:#fff4d6;text-shadow:0 2px 0 #000,0 3px 12px rgba(0,0,0,.95)}
+#ov .foot.quote{bottom:26px;padding:0 10px;font-size:47px;line-height:1.22;letter-spacing:0;text-wrap:balance}
 #ov .cap span{display:inline-block;margin:0 8px;font-weight:900;font-size:64px;line-height:1.15;color:#fff;text-shadow:0 0 6px #000,0 4px 0 #000,0 6px 18px rgba(0,0,0,.9);paint-order:stroke fill;-webkit-text-stroke:2px #000}
 #ov .cap span.on{color:#ffd35a}
 #ov .premise{position:absolute;left:-20px;right:-20px;top:-170px;text-align:center}
@@ -245,7 +248,8 @@ export function createOverlay(root, data) {
         const wEl = el.offsetWidth, hEl = el.offsetHeight;
         const sw = W - SAFE.left - SAFE.right, sh = H - SAFE.top - SAFE.bottom;
         const cx = Math.min(sw - wEl / 2, Math.max(wEl / 2, x));
-        let cy = Math.min(sh - 260, Math.max(hEl + floor, y - 30));
+        // (day 73, 2026-12-28: the name covered the pennant that had just been bought) in the shot of a level the name stands low, clear of the new piece
+        let cy = tg.levelUp ? sh - 150 : Math.min(sh - 260, Math.max(hEl + floor, y - 30));
         // the two labels never cover each other: the second one moves below the first
         if (first && Math.abs(first.x - cx) < (first.w + wEl) / 2 && Math.abs(first.y - cy) < hEl + 6) cy = first.y + hEl + 8;
         first ??= { x: cx, y: cy, w: wEl, h: hEl };
@@ -272,7 +276,9 @@ export function createOverlay(root, data) {
       bracket.style.opacity = !bk || asks ? 0 : bk.mode === 'big' || bk.mode === 'roster' ? Math.max(0, Math.min(1, (u - 0.05) * 8, (0.97 - u) * 12))
         : late ? Math.max(0, Math.min(1, (u - bk.from) * 10, (0.995 - u) * 40)) : Math.max(0, Math.min(1, u * 40, (0.3 - u) * 10));
       foot.textContent = tg?.footer || '';
-      foot.style.opacity = tg?.footer ? Math.max(0, Math.min(1, (ev.activeU - 0.05) * 6, (0.97 - ev.activeU) * 12)) : 0;
+      // owner 2026-12-28 (day 73: the riddle was printed under the captions that read it out): it stands large in their place, from the first frame
+      foot.classList.toggle('quote', !!tg?.quote);
+      foot.style.opacity = tg?.footer ? Math.max(0, Math.min(1, tg.quote ? 1 : (ev.activeU - 0.05) * 6, ((tg.quote ? 1 : 0.97) - ev.activeU) * (tg.quote ? 40 : 12))) : 0; // (the riddle stays to the cut: it faded as they were asked to answer)
       // the builders' tags wait for the flight into the shot to end
       const tagFrom = site ? 0.3 : 0.08;
       if (tg && tg.labels && ev.activeU > tagFrom && ev.activeU < 0.97) {
@@ -296,7 +302,7 @@ export function createOverlay(root, data) {
         items.forEach((it, i) => {
           let el = tagEls[i];
           if (!el) { el = document.createElement('div'); ov.querySelector('.safe').appendChild(el); tagEls[i] = el; }
-          el.className = caravan ? 'tag small' : 'tag';
+          el.className = caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : 'tag';
           el.innerHTML = `<div class="t">${esc(it.lb.title)}</div><div class="s">${esc(it.lb.sub || '')}${gold(it.lb.title)}</div>`;
           el.style.display = 'block';
           const wEl = el.offsetWidth, hEl = el.offsetHeight;
@@ -349,7 +355,7 @@ export function createOverlay(root, data) {
       }
       // captions: the current phrase, the spoken word highlighted
       const c = (data.captions || []).find((p) => t >= p.start && t < p.end + 0.15);
-      cap.style.opacity = asks ? 0 : ''; // the line is already on screen
+      cap.style.opacity = asks || tg?.quote ? 0 : ''; // the line is already on screen
       if (c !== cap._cur) {
         cap._cur = c;
         cap.innerHTML = c ? c.words.map((w) => `<span>${esc(w.w)}</span>`).join('') : '';

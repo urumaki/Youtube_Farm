@@ -414,11 +414,12 @@ const fixedSeconds = (tg) => tg.paced ?? (tg.kind === 'caravan' ? CARAVAN_SECOND
  * - The event opens and stops before its ending (split.js); the ending comes near 20 s. An event of two shots (the race and the
  *   title, the Noble and the manor, the pardon and its gold, the new land and the map) keeps its second one for then. An event
  *   with no ending of its own (a call, an arrival) is one shot, long enough for the problem and its line (leadSeconds).
- * - The caravan is not the second shot; with fewer than SMALL_CARAVAN newcomers it passes in SMALL_SECONDS, before the ending.
+ * - The caravan is not the second shot; with fewer than SMALL_CARAVAN newcomers it passes in SMALL_SECONDS, before the ending
+ *   and before the shots of those it brings.
  * - One more shot comes after the ending, under the coin card (21.5-24.9 s, overlay.js).
  */
 const QUIET = new Set(['evening', 'prayer']);
-const SMALL_CARAVAN = 10, SMALL_SECONDS = 2, TAIL_SECONDS = 3.6, LEAST = 1.9;
+const SMALL_CARAVAN = 10, SMALL_SECONDS = 2, TAIL_SECONDS = 3.6, LEAST = 2.2, CALM = 2.6; // (LEAST was 1.9: too short for a line, and the bard of day 73 had 1.6 s and no voice)
 function arrange(targets, diff, start) {
   const [opener, ...out] = targets, ofDay = (tg) => tg.kind === 'event' && diff.story && tg.story.id === diff.story.id;
   let ending = null;
@@ -435,9 +436,9 @@ function arrange(targets, diff, start) {
   if (caravan) Object.assign(caravan, { cutIn: true, paced: caravan.count < SMALL_CARAVAN ? SMALL_SECONDS : CARAVAN_SECONDS });
   const loose = () => [opener, ...out].filter((tg) => fixedSeconds(tg) === null);
   const left = () => UPDATE_END - start - [opener, ...out, caravan, ending].reduce((s, tg) => s + ((tg && fixedSeconds(tg)) ?? 0), 0);
-  // everyday life gives its time to the others when they would get less than LEAST each
+  // everyday life gives its time to the others when they would get less than CALM each
   const idle = out.findIndex((tg) => tg.kind === 'ambient' || tg.rota);
-  if (idle >= 0 && loose().length > 1 && left() / loose().length < LEAST) out.splice(idle, 1);
+  if (idle >= 0 && loose().length > 1 && left() / loose().length < CALM) out.splice(idle, 1);
   // the shot after the ending: the last villager or interior; when it is the only one left it stays before the ending, and the
   // caravan closes
   // (the acts of the tavern and the church only when there is nothing else: the card would hide them)
@@ -449,7 +450,13 @@ function arrange(targets, diff, start) {
     tail = out.splice(last, 1)[0];
     if (n) tail.paced = Math.max(LEAST, Math.min(TAIL_SECONDS, free - n * LEAST)); // (never so long that the others get less)
   } else if (ending) tail = caravan;
-  targets.splice(0, targets.length, ...[opener, ...out, tail === caravan ? null : caravan, ending, tail].filter(Boolean));
+  // nobody gets less than LEAST: a line must fit over each shot (the weights share only what is left)
+  const free = loose(), rest = left() - (tail && tail !== caravan ? fixedSeconds(tail) : 0), each = Math.min(LEAST, rest / free.length), all = free.reduce((s, tg) => s + (tg.weight || 1), 0);
+  if (free.length > 1) for (const tg of free) tg.paced = each + (rest - each * free.length) * (tg.weight || 1) / all;
+  // a newcomer is seen at work after the caravan that brings them, not before (day 73: the new farmer hoed, then arrived)
+  const fresh = new Set((diff.named || []).map((n) => n.id)), at2 = tail === caravan ? -1 : out.findIndex((tg) => tg.kind === 'villager' && fresh.has(tg.id));
+  const early = caravan && at2 > 0 ? out.splice(at2) : [];
+  targets.splice(0, targets.length, ...[opener, ...out, tail === caravan ? null : caravan, ...early, ending, tail].filter(Boolean));
   // every length fixed: the time left goes to the last shot that can take it
   if (!loose().length && fixedSeconds(targets.at(-1)) !== null) {
     const into = targets.findLast((tg) => !tg.part) || targets.at(-1);
@@ -560,6 +567,10 @@ function poseOf(tg, u) {
     const h = tg.track(t);
     // ahead and to one side, so the column runs diagonally across the frame and the name tags spread
     const a = h.dir + 0.62 - 0.22 * u;
+    if (tg.count <= 3) return { // one, two or three: near, their faces and the name to be read (day 73: a dot in the snow)
+      pos: new THREE.Vector3(h.pos.x + Math.cos(a) * 5.4, h.pos.y + 2.3, h.pos.z + Math.sin(a) * 5.4),
+      look: h.pos.clone().add(new THREE.Vector3(-Math.cos(h.dir) * 2.4, 0.85, -Math.sin(h.dir) * 2.4)),
+    };
     return {
       pos: new THREE.Vector3(h.pos.x + Math.cos(a) * 10.5, h.pos.y + 4.3, h.pos.z + Math.sin(a) * 10.5),
       look: h.pos.clone().add(new THREE.Vector3(-Math.cos(h.dir) * 6.5, 0.6, -Math.sin(h.dir) * 6.5)),

@@ -19,6 +19,10 @@ export function buildRiddle(args) {
   } else {
     st.banner = "The King's riddle! Scholars: comment !answer";
     st.footer = `"${q.text}"`;
+    st.quote = true; // (large, in place of the captions)
+    // from the whole stage to the crier and the one who guesses, and back (day 73: one picture for thirteen seconds)
+    const far = st.cam;
+    st.cam = (u) => { if (u < 0.29 || u >= 0.61) return far(u); const p = far(0.45), k = (u - 0.29) / 0.32; return { pos: p.pos.clone().lerp(p.look, 0.15 + 0.1 * k), look: p.look.clone().setY(p.look.y - 0.05) }; };
   }
   return st;
 }

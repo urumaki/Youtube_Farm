@@ -31,12 +31,12 @@ export const MORE = {
     cloudy: ['Clouds roll in over the hills.', 'A grey sky hangs over the town.', 'The sun hides behind the clouds.'],
     fog: ['Fog swallows the towers.', 'Mist creeps through the streets.', 'The fog is thick as porridge.'],
     rain: ['Rain patters on the square.', 'Puddles fill the market square.', 'Wet boots all over town.'],
-    snow: ['Snow falls on the walls.', 'The streets turn white.', 'Snowflakes drift over the towers.'],
+    snow: ['And still the snow falls.', 'The streets turn white.', 'Snowflakes drift over the towers.'],
   },
 };
 
 // the second line over a villager at work, where something happens halfway through the shot (wallwatch.js: a crow lands on the helmet)
-const CROW = ['And a crow lands on the helmet!', 'Shoo! Not on the helmet!'];
+const CROW = ['A crow on the helmet!', 'Shoo! Not on the helmet!'];
 export const WORK_THEN = { 'guard:walls': CROW, 'knight:walls': CROW, 'cavalier:walls': CROW, 'warrior:walls': CROW };
 
 // owner 2026-12-26 ("la voce non descrive la scena e rimane bloccata ad altre scene"): how the act ends, said when it happens: [the
@@ -66,7 +66,7 @@ export const CARAVAN_QUIET = [
 ]
 
 // over a caravan of a few newcomers that passes in 2 s in the middle of the video (owner 2026-12-22, timeline.js `arrange`)
-export const CARAVAN_SHORT = ['Someone new in town!', 'Fresh from the road!', 'Make room, everyone!', 'A new home awaits!', 'Somebody just moved in!', 'Another cart, more friends!'];
+export const CARAVAN_SHORT = ['Someone new in town!', 'Fresh from the road!', 'Make room, everyone!', 'A new home awaits!', 'Somebody just moved in!', 'Another cart, another friend!'];
 
 // over the shot of a villager who got the job they asked for today
 const a = (j) => `${/^[aeiou]/i.test(j) ? 'an' : 'a'} ${j}`; // ("an explorer")

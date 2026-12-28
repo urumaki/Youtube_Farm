@@ -169,7 +169,10 @@ const SHOWS = {
     const roll = new THREE.Group(), ham = toolGeo('hammer', a.M); a.group.add(roll); a.add(cylGeo(0.07, 0.07, 0.7, 16).rotateZ(Math.PI / 2), paint('#efe0b8'), 0, 0, 0, roll); a.add(cylGeo(0.078, 0.078, 0.08, 16).rotateZ(Math.PI / 2), paint('#a8241f'), 0, 0, 0, roll); roll.visible = false;
     const answer = a.story.step === 'answer';
     // the wrong guesses: a goose, a fish, a stool
-    const guesses = answer ? [] : [goose().g, fish().g, toolGeo('tankard', a.M)]; guesses.forEach((g, i) => { g.scale.setScalar([1.15, 0.42, 1.7][i]); g.visible = false; a.group.add(g); });
+    const mug = new THREE.Group(), beer = toolGeo('tankard', a.M); beer.position.set(0, 0.14, -0.12); mug.add(beer); // (its foot at the origin)
+    const guesses = answer ? [] : [goose().g, fish().g, mug]; guesses.forEach((g, i) => { g.scale.setScalar([1.15, 0.42, 1.7][i]); g.visible = false; a.group.add(g); });
+    // a red cross over the question mark: that was not it
+    const cross = new THREE.Group(), red = paint('#c4231c'); a.front.add(cross); cross.position.set(0, 0.96, -0.09); for (const s of [1, -1]) a.add(boxGeo(1.15, 0.15, 0.03), red, 0, 0, 0, cross).rotation.z = s * 0.62; cross.visible = false;
     return acting(board(a, (g) => fitText(g, '?', 256, 180, 400, 300, '#1f4f9a'), answer && a.answer ? (g) => fitText(g, a.answer.toUpperCase(), 256, 170, 440, 150, '#a8241f') : null), (t, u, cheer, { crowd, K, C }) => {
       const win = crowd.filter((g) => g.hero), rest = crowd.filter((g) => !g.hero);
       if (cheer && answer) { // the hammer for one, the plan for the other
@@ -179,7 +182,7 @@ const SHOWS = {
         return;
       }
       roll.visible = false; if (cheer && answer) return;
-      if (!answer) return guessing(t, u, cheer, crowd, K, a.C, guesses);
+      if (!answer) { const no = guessing(t, u, cheer, crowd, K, a.C, guesses); cross.visible = no > 0; cross.scale.setScalar(Math.max(0.01, no) * (1 + 0.05 * Math.sin(t * 14))); return; }
       // thinking, each their own way: a scratched head, a hand at the chin and a pace to and fro, fingers counted; one has it... and has not
       const idea = span(u, 0.36, 0.4) * (1 - ease(span(u, 0.52, 0.56)));
       rest.forEach((g, i) => { const P = g.P, w = t * 2 + i; if (i % 4 === 0) { hands(P, V(0.12, 1.98 + 0.03 * Math.sin(t * 16), 0.06), V(-0.3, 1.0, 0.12)); P.body.rotation.set(0.05, 0.25 * Math.sin(w), 0.08); } else if (i % 4 === 1) { const n = Math.sin(t * 1.5); P.root.position.x += 0.1 * n; for (const j of [0, 1]) legPose(P, j, 0.3 * Math.sin(t * 6 + j * Math.PI), 0.15); hands(P, V(0.05, 1.5, 0.28), V(0.12, 1.12, 0.32)); P.body.rotation.set(0.16, 0.3 * n, 0); } else if (i % 4 === 2) { hands(P, V(0.12, 1.32 + 0.05 * Math.sin(t * 8), 0.42), V(-0.1, 1.28, 0.42)); P.body.rotation.set(0.22, 0, 0); } else { hands(P, V(0.3, 1.0, 0.12), V(-0.06, 1.62, 0.26)); P.body.rotation.set(-0.08, 0, 0.07 * Math.sin(w)); } });
@@ -207,7 +210,7 @@ const SHOWS = {
 };
 /** The riddle read out: three scholars step up, each with a guess held high; "no!" says the crier each time, and off they go, ashamed. */
 function guessing(t, u, cheer, crowd, K, C, guesses) {
-  const T = [[-0.05, 0.27], [0.29, 0.6], [0.62, 0.95]]; let no = 0;
+  const T = [[-0.05, 0.27], [0.29, 0.6], [0.64, 0.99]]; let no = 0; // (the last one goes with the cut: the stage stood empty for 0.8 s)
   crowd.forEach((g, i) => {
     calm(g); const P = g.P, [a, b] = T[i] || [2, 3], k = span(u, a, b), row = Math.floor(i / 2);
     const home = i < 3 ? [C.x + 1.45, C.z + 0.35 + 0.62 * i] : [C.x + (i % 2 ? -1 : 1) * (1.5 + 0.55 * (row - 1)), C.z + 1.9]; P.root.position.y = 0;
@@ -216,12 +219,15 @@ function guessing(t, u, cheer, crowd, K, C, guesses) {
     const go = ease(span(k, 0, 0.2)), back = ease(span(k, 0.82, 1)), wrong = span(k, 0.55, 0.62), s = go * (1 - back), up = ease(span(k, 0.16, 0.3)) * (1 - ease(span(k, 0.6, 0.72)));
     stand(g, lerp(home[0], C.x + 0.55, s), lerp(home[1], C.z - 1.0, s), Math.PI + (s < 1 ? (back ? 2.4 : -0.5) * (1 - s) : 0));
     if (s > 0 && s < 1) for (const j of [0, 1]) legPose(P, j, 0.45 * Math.sin(t * 11 + j * Math.PI), 0.3);
-    const y = lerp(1.05, 1.98, up) + 0.05 * Math.sin(t * 12) * up, z = lerp(0.42, 0.22, up); hands(P, V(0.22, y, z), V(-0.22, y, z)); P.root.position.y = 0.09 * Math.abs(Math.sin(t * 9)) * up; P.body.rotation.x = 0.3 * wrong * (1 - up);
-    const it = guesses[i]; it.visible = true; it.position.copy(from(P, 0, y + (i === 1 ? 0.12 : 0.02), z)); it.rotation.set(0, P.root.rotation.y + (i === 1 ? 0.25 * Math.sin(t * 20) : 0.9), 0);
+    const y = lerp(1.05, 1.98, up) + 0.05 * Math.sin(t * 12) * up, z = lerp(0.42, 0.22, up) + 0.14 * Math.sin(Math.PI * up), w = [0.07, 0.2, 0.1][i]; /* (round his face, not through it) */ hands(P, V(w, y, z), V(-w, y, z)); P.root.position.y = 0.09 * Math.abs(Math.sin(t * 9)) * up; P.body.rotation.x = 0.3 * wrong * (1 - up);
+    const it = guesses[i]; it.visible = true; P.root.updateWorldMatrix(true, true);
+    it.position.copy(it.parent.worldToLocal(P.r.hand.getWorldPosition(V(0, 0, 0)).add(P.l.hand.getWorldPosition(V(0, 0, 0))).multiplyScalar(0.5))).add(V(0, [0.05, 0.13, 0.05][i], 0)); // (on his two palms, wherever they are: it floated over them, the critic, 2026-12-28)
+    it.rotation.set(0, P.root.rotation.y + (i === 1 ? 0.25 * Math.sin(t * 20) : 0.9), 0);
     no = Math.max(no, span(k, 0.38, 0.44) * (1 - span(k, 0.8, 0.9)));
   });
   if (u > 0.25) { K.scroll.visible = no <= 0; K.r.g.rotation.set(-1.25, 0, -0.12); K.l.g.rotation.set(-1.25, 0, 0.12); }
   if (no > 0 && u > 0.25) { hands(K, V(-0.16 + 0.16 * Math.sin(t * 14), 1.5, 0.46), V(0.16 - 0.16 * Math.sin(t * 14), 1.35, 0.42)); K.body.rotation.y = 0.35 * no * Math.sin(t * 14); } // "no, no, no!": the arms crossed and opened
+  return no;
 }
 const acting = (f, act) => { const g = (...a) => f(...a); g.act = act; return g; };
 

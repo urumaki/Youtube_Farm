@@ -138,11 +138,11 @@ async function setup(data) {
       : id === 'sparring' ? buildSparring(a) : id === 'pasture' ? buildPasture(a) : id === 'laundry' ? buildLaundry(a)
         : id === 'wheat' ? buildWheat({ ...a, month: Number(state.date.slice(5, 7)) }) : buildFields(a);
   };
-  const awayScene = (variant, hero, home, guest = null) => {
+  const awayScene = (variant, hero, home, guest = null, later = 0) => {
     const ground = (x, z) => heightAt(w, x, z);
     // guards on the castle walls or the Second Wall: by day, at night, the changing of the guard
     const WATCH = { walls: ['castle', 'day'], wallnight: ['castle', 'night'], change: ['castle', 'change'], wall2: ['wall2', 'day'], wall2night: ['wall2', 'night'], wall2change: ['wall2', 'change'] };
-    if (WATCH[variant]) return buildWallWatch({ where: WATCH[variant][0], mode: WATCH[variant][1], castle, w, state, M, seed: state.seed, hero, tag: false });
+    if (WATCH[variant]) return buildWallWatch({ where: WATCH[variant][0], mode: WATCH[variant][1], castle, w, state, M, seed: state.seed, hero, tag: false, later });
     // an everyday shot as the villager's own scene (owner 2026-10-23): the big name label where the small tag would be
     if (['fields', 'wheat', 'laundry'].includes(variant)) {
       const st = ambientScene(variant, hero);
@@ -482,7 +482,7 @@ async function setup(data) {
       // away from the croft, with the big name label: a guard on the castle walls, sparring in the courtyard
       // or on the night watch; a fisherman out in a boat
       const hero = { id: tg.id, name: tg.label.title, job: tg.sceneJob, level: levelOf(tg.id), ladder: ladderOf(tg.id, tg.sceneJob) };
-      const st = awayScene(tg.variant, hero, houses.shapes.get(state.villagers[tg.id].house), tg.guest);
+      const st = awayScene(tg.variant, hero, houses.shapes.get(state.villagers[tg.id].house), tg.guest, tg.levelUp ? 0.17 : 0);
       if (!st) continue;
       // a guest the scene has no place for gets no name tag (only the river scenes take one)
       if (tg.guest) { if (st.labelPos2) tg.labelPos2 = st.labelPos2; else tg.label2 = null; }
@@ -571,7 +571,7 @@ async function setup(data) {
       // a small line at the bottom; "Subscribe to join..." only once, on the video's last story shot (owner 2026-11-07: not on
       // every shot)
       const lastEvent = Math.max(...plan.targets.filter((x) => x.kind === 'event').map((x) => x.t0));
-      if (st.footer && tg.part !== 'a' && (!/^Subscribe to join/.test(st.footer) || tg.t0 === lastEvent)) tg.footer = st.footer;
+      if (st.footer && tg.part !== 'a' && (!/^Subscribe to join/.test(st.footer) || tg.t0 === lastEvent)) { tg.footer = st.footer; tg.quote = st.quote; }
       // the big name label over one person (a villager's day, dayinlife.js), from a part of the shot on
       if (st.label) Object.assign(tg, { label: st.label, labelPos: st.labelPos, labelFrom: st.labelFrom });
       if (st.phaseAt) tg.phaseAt = whole(st.phaseAt); // the light changing through the shot
@@ -718,6 +718,8 @@ function applyFrame(ctx, t) {
   }
   const ct = ctx.caravan && plan.targets.find((x) => x.kind === 'caravan');
   if (ct) ctx.caravan.update(t, ct.t0, ct.t1);
+  // (one newcomer walked hidden behind a passer-by, day 73: with few of them nobody else is on that stretch of road)
+  life.clearRound(ct && ct.count <= 3 && t >= ct.t0 - 0.1 && t <= ct.t1 + 0.1 ? ctx.caravan.headAt((ct.t0 + ct.t1) / 2, ct.t0).pos : null, 13);
   let quiet = false; // a guard scene on the castle walls is on: no other guards walking through it
   let empty = false; // the night of the raid: nobody in the streets but its own people
   for (const { st, tg } of ctx.stories || []) {

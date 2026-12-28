@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import * as THREE from 'three';
-import { EPISODES, EPISODE, END, PER_MONTH, GAP_DAYS, howtoDue, linesOf, queueOf, quietDay, shotsOf, tellerOf } from '../src/sim/howto.js';
+import { EPISODES, SPECIALS, EPISODE, END, PER_MONTH, GAP_DAYS, howtoDue, linesOf, queueOf, quietDay, shotsOf, tellerOf } from '../src/sim/howto.js';
 import { estimatedTimes, lineTimes, loadShown, planShots, takeHowto, voiceLines } from '../src/howto.js';
 import { baseStateFor } from '../src/sim/state.js';
 import { JOBS } from '../src/sim/tiers.js';
@@ -113,6 +113,17 @@ test('every episode opens with its question on screen, has a title and hashtags 
   }
 });
 
+test('the King\'s own Shorts: a short title, at most five hashtags, an ending of their own, and only on the day the owner names', () => {
+  for (const ep of SPECIALS) {
+    assert.ok(EPISODE[ep.id] === ep && !EPISODES.includes(ep) && tellerOf(state(), ep).name === 'The King', ep.id);
+    assert.equal(shotsOf(ep).at(-1), ep.end);
+    const m = metadata({ state: { ...state(), subscriberCount: 3000 }, diff: { howto: ep } }), tags = m.description.match(/#\w+/g) || [];
+    assert.ok(m.title === ep.video && m.title.length <= 50 && !/Day \d|#/.test(m.title), m.title);
+    assert.ok(tags.length > 0 && tags.length <= 5 && new Set(tags).size === tags.length, `${ep.id} ${tags}`);
+    for (let i = 0; i < 90; i++) assert.notEqual(howtoDue(state(), { date: plus('2027-01-05', i) })?.id, ep.id);
+  }
+});
+
 test('the voice sets the shots: each starts with its first word, after the pause of the one before', () => {
   for (const ep of EPISODES) {
     const lines = voiceLines(ep), lengths = lines.map((l) => l.text.length / 15), starts = schedule(lengths, lines.map(() => undefined), 170, lines.map((l) => l.pause));
@@ -130,21 +141,21 @@ test('the sets: every shot is there, plays to the end, and its camera and notes 
   const { fakeMaterials } = await import('./helpers/scene.js');
   const { buildShots, play } = await import('../src/render/scene/howto/index.js');
   const everyTrade = state({ names: Object.fromEntries(JOB_LIST.map((job, i) => [i, { name: `The ${job}`, author: `u${i}`, day: 1 }])) });
-  for (const ep of EPISODES) {
+  for (const ep of [...EPISODES, ...SPECIALS]) {
     const lines = voiceLines(ep), teller = tellerOf(everyTrade, ep);
     assert.ok(teller, ep.id);
     const shots = buildShots({ id: ep.id, teller, shots: planShots(ep, lines, estimatedTimes(lines)) }, { M: fakeMaterials(), seed: 7 });
     assert.equal(shots.length, ep.shots.length + 1);
     const ok = (v) => [v.x, v.y, v.z].every(Number.isFinite);
     for (const s of shots) for (let k = 0; k <= 12; k++) {
-      const u = play(s, s.t0 + (k / 12) * (s.t1 - s.t0)), c = s.cam(u);
+      const u = play(s, s.t0 + (k / 12) * (s.t1 - s.t0)), c = s.cam(u, u * (s.t1 - s.t0));
       assert.ok(ok(c.pos) && ok(c.look) && c.pos.distanceTo(c.look) > 1, `${ep.id} ${s.id}`);
       for (const n of s.notes) assert.ok(ok(typeof n.pos === 'function' ? n.pos(u) : n.pos), `${ep.id} ${s.id} ${n.text}`);
       s.group.updateMatrixWorld(true);
       s.group.traverse((o) => { if (o.visible) assert.ok(o.matrixWorld.elements.every(Number.isFinite), `${ep.id} ${s.id} at ${u}`); });
     }
     for (const s of shots) for (const [u, kind] of s.hits?.(s.line, s.t1 - s.t0) || []) assert.ok(u >= 0 && u <= 1 && HIT_KINDS.has(kind), `${ep.id} ${s.id} ${u} ${kind}`);
-    assert.ok(shots[0].id === 'ask' && shots.at(-1).id === 'end' && shots.some((s) => s.name), 'the teller has a name tag');
+    assert.ok(ep.king || shots[0].id === 'ask' && shots.at(-1).id === 'end' && shots.some((s) => s.name), 'the teller has a name tag');
   }
 });
 

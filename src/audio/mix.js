@@ -14,7 +14,8 @@ function pickTrack(kind, dir, generate) {
   return custom || generate(path.join(dir, `${kind}.wav`));
 }
 
-export function mixSoundtrack({ narration, outDir, seed, date, weather, cues = [], duration = 30 }) {
+export function mixSoundtrack({ narration, outDir, seed, date, weather, cues = [], duration = 30, hush = null }) {
+  // hush [from, to]: the music all but stops (the King has stopped time, howto/kingtalk.js)
   // the night of the raid has its own drums (music.js makeRaidMusic)
   // (and the ambush in the forest, owner 2026-11-13)
   // (and the Crusade's quest and its way home, owner 2026-12-05)
@@ -26,7 +27,7 @@ export function mixSoundtrack({ narration, outDir, seed, date, weather, cues = [
   const ms = Math.round(VOICE_DELAY * 1000);
   const filter = [
     `[0:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},apad,volume=1.6,asplit=2[v][key]`,
-    `[1:a]aresample=48000,aformat=channel_layouts=stereo,aloop=loop=-1:size=2e9,volume=0.42[m]`,
+    `[1:a]aresample=48000,aformat=channel_layouts=stereo,aloop=loop=-1:size=2e9,volume=${hush ? `'0.42*(1-0.9*between(t,${hush[0].toFixed(2)},${hush[1].toFixed(2)}))':eval=frame` : '0.42'}[m]`,
     `[m][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350:makeup=1[md]`,
     `[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,volume=0.9[a]`,
     // amix divides by the input count; volume=3 undoes it (same as normalize=0, which ffmpeg < 4.4 lacks).
