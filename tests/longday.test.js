@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { planDay, advance } from '../src/sim/simulate.js';
+import { planDay, advance, writtenOrder } from '../src/sim/simulate.js';
 import { replanDay, morningOf } from '../src/sim/replan.js';
 import { daySeconds, LONG } from '../src/sim/long.js';
 import { STATE_DIR } from '../src/sim/state.js';
@@ -140,14 +140,15 @@ test('a saved day planned again keeps its story and leaves the saved files alone
   assert.deepEqual(read(), before);
 });
 
-test('the time of a comment is kept with the day, for the order of the scenes', () => {
+test('the order of the comments is kept with the day, for the order of the scenes', () => {
   const { state } = structuredClone(saved);
   const [id, n] = Object.entries(state.names).find(([i, x]) => x.author && Number(i) < 100);
   const at = '2026-12-18T09:00:00Z';
   const { diff } = advance(state, { subscribers: state.subscriberCount, date: '2026-12-19', commenters: [
     { author: n.author, name: n.name, at, wants: ['baker'], complains: true, call: 'Zed_the_new' }, { author: 'someone-new', name: 'Newcomer_77', at: '2026-12-18T10:00:00Z', wants: [] }] });
-  assert.equal(diff.requests.find((r) => r.id === Number(id)).at, at);
-  assert.equal(diff.complaints[0].at, at);
-  assert.equal(diff.named.find((p) => p.name === 'Newcomer_77').at, '2026-12-18T10:00:00Z');
+  const first = diff.requests.find((r) => r.id === Number(id)).at;
+  assert.equal(first, writtenOrder(state.day + 1, 0));
+  assert.equal(diff.complaints[0].at, first);
+  assert.equal(diff.named.find((p) => p.name === 'Newcomer_77').at, writtenOrder(state.day + 1, 1));
   assert.ok(Object.values(state.names).every((x) => x.at === undefined));
 });

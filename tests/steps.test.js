@@ -242,7 +242,17 @@ test('the workflow: the upload keys only where they are needed, six parts, nothi
   assert.match(jobs.close, /contents: write/);
   assert.equal(yml.match(/contents: write/g).length, 1);
   assert.match(jobs.close, /if: github\.event\.inputs\.trial != 'true'\n/); // (the commit)
-  assert.match(jobs.plan, /LONG: \$\{\{ github\.event\.inputs\.trial == 'true' && '1' \|\| '' \}\}/);
+  // the review of 2026-12-30: a trial can be of a 30 s day too, the one made whole in `close`
+  assert.match(jobs.plan, /LONG: \$\{\{ github\.event\.inputs\.trial == 'true' && \(github\.event\.inputs\.trial_day == '30 s' && '0' \|\| '1'\) \|\| '' \}\}/);
+  // ...every job works on the commit `check` saw, not on the one of when the run was queued
+  assert.match(jobs.check, /sha: \$\{\{ steps\.done\.outputs\.sha \}\}/);
+  for (const name of ['plan', 'frames', 'close']) {
+    assert.match(jobs[name], /actions\/checkout@v7\n +with:\n +ref: \$\{\{ needs\.check\.outputs\.sha \}\}/, name);
+    assert.match(jobs[name], /needs: (check|\[check, )/, name);
+  }
+  // ...and the record of the uploads is the branch's: read just before the upload, written right after it, before the state
+  const at = ['ledger.js pull', 'step.js close', 'ledger.js push', 'git add state/'].map((s) => jobs.close.indexOf(s));
+  assert.ok(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1])), String(at));
   assert.match(yml, /group: daily-kingdom-\$\{\{ github\.ref_name \}\}/);
   assert.match(yml, /cron: '17 3 \* \* \*'/);
   // every run: script, one line or a block

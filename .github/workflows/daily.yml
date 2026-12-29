@@ -13,9 +13,14 @@ on:
         type: boolean
         default: false
       trial:
-        description: 'A long day as a test: the video is made, nothing is saved, nothing is published'
+        description: 'A test: the video is made, nothing is saved, nothing is published'
         type: boolean
         default: false
+      trial_day:
+        description: 'The day of the test'
+        type: choice
+        options: ['long', '30 s']
+        default: 'long'
 
 permissions:
   contents: read # (only `close` writes: state/ and state/history/)
@@ -35,12 +40,16 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       done: ${{ steps.done.outputs.done }}
+      sha: ${{ steps.done.outputs.sha }} # every job works on this commit: a run that waited for the one before starts from its day
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref_name }} # the branch as it is now, not as it was when the run was queued
       - id: done
-        run: node scripts/day-done.js "$(date -u +%F)" >> "$GITHUB_OUTPUT"; cat "$GITHUB_OUTPUT"
+        run: |
+          node scripts/day-done.js "$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
   plan:
     needs: check
@@ -53,6 +62,8 @@ jobs:
       HF_HOME: ${{ github.workspace }}/tools/hf # the Chatterbox model (~3 GB) lives in tools/, cached with the other voices
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.sha }}
 
       - uses: actions/setup-node@v7.1.0
         with:
@@ -97,7 +108,7 @@ jobs:
           YT_OAUTH_REFRESH_TOKEN: ${{ vars.COUNT_MODE == 'exact' && secrets.YT_OAUTH_REFRESH_TOKEN || '' }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'kokoro' }}
-          LONG: ${{ github.event.inputs.trial == 'true' && '1' || '' }} # (here only: the tests above run as every day)
+          LONG: ${{ github.event.inputs.trial == 'true' && (github.event.inputs.trial_day == '30 s' && '0' || '1') || '' }} # (here only: the tests above run as every day)
           SUBS: ${{ github.event.inputs.subs }}
           TRIAL: ${{ github.event.inputs.trial }}
         run: |
@@ -121,7 +132,7 @@ jobs:
           retention-days: 2
 
   frames:
-    needs: plan
+    needs: [check, plan]
     if: needs.plan.outputs.kind != 'whole'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -131,6 +142,8 @@ jobs:
         part: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.sha }}
 
       - uses: actions/setup-node@v7.1.0
         with:
@@ -164,7 +177,7 @@ jobs:
           retention-days: 2
 
   close:
-    needs: [plan, frames]
+    needs: [check, plan, frames]
     # `frames` is skipped for a day made whole; a part that failed stops here
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.frames.result == 'success' || needs.frames.result == 'skipped') }}
     runs-on: ubuntu-24.04
@@ -175,6 +188,8 @@ jobs:
       HF_HOME: ${{ github.workspace }}/tools/hf
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.sha }}
 
       - uses: actions/setup-node@v7.1.0
         with:
@@ -221,6 +236,10 @@ jobs:
           path: .cache/job
           merge-multiple: true
 
+      # "Re-run failed jobs" has the files of the first start: what is uploaded already is read from the branch (scripts/ledger.js)
+      - name: What is uploaded already
+        run: node scripts/ledger.js pull
+
       - name: Close the day (join, check, save, publish)
         env:
           ELEVENLABS_API_KEY: ${{ github.event.inputs.trial != 'true' && secrets.ELEVENLABS_API_KEY || '' }}
@@ -237,12 +256,16 @@ jobs:
           if [ "$TRIAL" = "true" ]; then ARGS+=(--trial); fi
           node scripts/step.js close "${ARGS[@]}"
 
+      - name: Record the upload (before anything else can fail)
+        if: github.event.inputs.trial != 'true'
+        run: node scripts/ledger.js push
+
       - name: Commit state and history
         if: github.event.inputs.trial != 'true'
         run: |
           git config user.name "subscriber-kingdom-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/  # includes state/published.json (uploaded video ids)
+          git add state/  # (state/published.json is on the branch already; it goes from here only if that push failed)
           if git diff --cached --quiet; then echo "no state change"; exit 0; fi
           git commit -m "Kingdom day $(node -p "require('./.cache/job/job.json').date")"
           # the branch may have moved during the long render: rebase the state commit, retry

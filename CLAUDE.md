@@ -98,5 +98,5 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
   `am_adam` before and as fallback; procedural music, synced sfx.
 - `src/publish/` — YouTube upload; `state/published.json` prevents double uploads.
 - `.github/workflows/daily.yml` — runs at 03:17 UTC on `ubuntu-24.04` (often hours late) in three steps (`scripts/step.js`, `src/steps.js`: plan,
-  frames on 6 machines, close); skips a day already uploaded (`scripts/day-done.js`, input `force`); input `trial`: a long day, nothing saved or published.
+  frames on 6 machines, close); skips a day already uploaded (`scripts/day-done.js`, input `force`); input `trial`: a test day (`trial_day`: long or 30 s), nothing saved or published.
   `timelapse.yml` — the time-lapse by hand, as a test (artifact only).
