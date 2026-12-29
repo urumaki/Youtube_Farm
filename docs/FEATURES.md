@@ -2007,11 +2007,14 @@ arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12
   table "Every other case" of the design, each row with its test: `tests/longcases.test.js`); nothing goes to the main branch before it all works; longer events are a project of their own, later.
 - **Who is shown** (`src/sim/dayPeople.js`): `peopleOfDay` in order (complaints, at most 4 of the scenes; those who chose a trade, in the order they wrote; newcomers; the others), `castDay` gives 8 scenes at most, two of a trade sharing one where
   there is room, and puts the others in the group (24 at most; whoever is left waits for the next day and comes first). Calm days are filled with older villagers up to 10 scenes.
-- **The order** (`src/render/scene/longPlan.js`): the event's first part, the day's news, its ending at 18-32 s, the caravan, the people, the group, the quiet shot under the coin card, the close. A whole-video event comes first, whole.
+- **The order** (`src/render/scene/longPlan.js`): the event's first part, the day's news, its ending at 18-32 s, the caravan, the people, the group, the scenes of the night, the quiet shot under the coin card, the close. A whole-video event comes first, whole.
 - **The group** (`src/render/scene/group.js`): everybody stands with the tool of their trade in one row (two from 7 people) in the market square; the camera goes along, each name can be read for 1.5 s.
-- **The lines** (`src/audio/longScript.js`, new wordings at the end of `src/audio/lines.js`): one over every shot, a second one where the shot would be silent for more than 1.5 s, none twice, names never read; how many chose a trade opens the people's part;
+- **The lines** (`src/audio/longScript.js`, new wordings at the end of `src/audio/lines.js`): one over every shot, a second one where the shot would be silent for more than 1.5 s, none twice, names never read; how many chose a trade is said over the first who asked;
+  about half of those who chose a trade or arrived begin with what they do, not with the wish granted (the critic heard a list, 2026-12-29);
   "Find out tomorrow" is said at the close (`PROMISE`).
 - **The times** (`src/audio/timing.js`): the voice is made first, at its one pace, and sets the length of every shot; 90 s is a hard limit (second lines go, never a person).
+  Every shot carries its name (`shotName` in `capture.js`): a page that shows other shots than those the voice was made for stops the video.
+- **On GitHub** (`daily.yml`, `src/steps.js`): `plan` (simulate, voice, soundtrack), `frames` on 6 machines, `close` (join, check, save, publish); the state is saved only by `close`. Input `trial`: a long day, nothing saved or published.
 - **Tests:** `node --test tests/long.test.js tests/daypeople.test.js tests/longday.test.js tests/longplan.test.js tests/timing.test.js tests/group.test.js tests/longscript.test.js tests/longcases.test.js tests/longvideo.test.js`.
 - **Test renders:** `LONG=1` in the environment makes any test render a long day; `npm run render -- --day <date> --replan` plans a saved day again under these rules, read only, and makes it whole (`output/<date>_en_again.mp4`).
 
