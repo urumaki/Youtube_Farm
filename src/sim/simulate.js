@@ -369,7 +369,7 @@ function planLong(s, diff) {
   const fill = [];
   for (;;) {
     diff.featured = [...people, ...fill, quiet];
-    if (people.length + fill.length >= LONG.scenes || daySeconds(s, diff) >= LONG.aim) break;
+    if (people.length + fill.length >= LONG.fillScenes || daySeconds(s, diff) >= LONG.fill) break;
     const f = older({ slots: 1 });
     if (!f) break;
     fill.push({ ...f, part: 'fill' });

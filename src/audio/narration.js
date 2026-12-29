@@ -15,10 +15,10 @@ import { rankOf } from '../sim/levels.js';
 import { splitOf } from '../render/scene/split.js'; // owner 2026-12-22, the event in two parts
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
-const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
+export const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
 
 // the first part of a split event (split.js), right after the problem: 1.5 s at most
-const FIRST_PART = { rebel: ['With a crown made of paper!', 'And the crown is made of paper!'], riddle_answer: [(s) => RIDDLE[s.riddle]?.hint] };
+export const FIRST_PART = { rebel: ['With a crown made of paper!', 'And the crown is made of paper!'], riddle_answer: [(s) => RIDDLE[s.riddle]?.hint] };
 
 // owner 2026-12-11: the news of one place alone (a longer shot, timeline.js), two wordings each
 const NEWS_SOLO = {
@@ -45,7 +45,7 @@ const EXPLORE_FIND = {
   fallenfort: 'The Explorers found an old fort, burnt and silent!',
 };
 
-const L = {
+export const L = {
   open: [
     (d) => `Day ${d.day} in Subscriber Kingdom.`,
     (d) => `Welcome back to Subscriber Kingdom, day ${d.day}.`,
@@ -309,6 +309,16 @@ function trialVerdict(e) {
     : `The verdict! The accused's comment got ${n(a)}, the accuser's ${n(b)}: innocent! The accused walks free.`;
 }
 
+/** What is said over the apprentice `id`, who waits for a trade: when it comes, counted over every apprentice waiting for that goal, the longest way first; null if it is not known. */
+export function apprenticeLines(state, id) {
+  const wants = state.names?.[id]?.wants, wait = wants && waitingList(state).find((w) => w.tier === tierOfJob(wants)?.id);
+  if (!wait) return null;
+  const at = wait.at.toLocaleString('en-US'), job = (JOBS[wants]?.label ?? wants).toLowerCase();
+  const head = `${wait.count === 1 ? 'One apprentice waits' : `${wait.count} apprentices wait`} for ${BUILDINGS[goalBuilding(wait.tier)].label}`;
+  const short = `${head}, at ${at} subscribers.`;
+  return [wait.gold ? `${head}: ${at} subscribers, or ${wait.gold.toLocaleString('en-US')} gold in the Treasury.` : short, short, `The ${job} comes at ${at}!`, `${cap(job.replace(/y$/, 'ie') + 's')} at ${at}!`];
+}
+
 export function buildScript(state, diff, options = {}) {
   const script = dayScript(state, diff, options);
   return diff.problem ? openOnProblem(script, diff.problem.line) : script;
@@ -424,14 +434,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const app = v2 && people.find((p) => p.job === 'apprentice' && state.names?.[p.id]?.wants);
   const wait = app && waitingList(state).find((w) => w.tier === tierOfJob(state.names[app.id].wants)?.id);
   if (wait) {
-    const head = `${wait.count === 1 ? 'One apprentice waits' : `${wait.count} apprentices wait`} for ${bname(goalBuilding(wait.tier))}`;
-    const at = `${wait.at.toLocaleString('en-US')} subscribers`;
-    const short = `${head}, at ${at}.`;
-    const long = wait.gold ? `${head}: ${at}, or ${wait.gold.toLocaleString('en-US')} gold in the Treasury.` : short;
-    // a short shot (2.6 s on 2026-12-01; a number costs time, spokenLength) takes the shortest: "The judge comes at 3,400!", "Judges at 3,400!"
-    const tiny = `The ${job(state.names[app.id].wants)} comes at ${wait.at.toLocaleString('en-US')}!`;
-    const plural = job(state.names[app.id].wants).replace(/y$/, 'ie') + 's';
-    const tiniest = `${cap(plural)} at ${wait.at.toLocaleString('en-US')}!`;
+    const [long, short, tiny, tiniest] = apprenticeLines(state, app.id);
     // an apprentice's shot (its cue) carries the job they want, not 'apprentice' (timeline.js sceneJob): the line waits for it
     add(long, 'requests', 8, state.names[app.id].wants, null, [long, short, tiny, tiniest]);
   }

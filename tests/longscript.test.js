@@ -1,0 +1,127 @@
+// Owner 2026-12-29, the longer Short: a line over every shot (src/audio/longScript.js), on the saved days planned again and on every story.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as THREE from 'three';
+import { makePlan } from '../src/render/scene/timeline.js';
+import { cueOf } from '../src/render/scene/longPlan.js';
+import { longScript, estimate } from '../src/audio/longScript.js';
+import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_LINES, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
+import { spokenLength } from '../src/audio/narration.js';
+import { replanDay } from '../src/sim/replan.js';
+import { storyFor, stepKey } from '../src/sim/stories.js';
+import { LONG } from '../src/sim/long.js';
+
+const at = () => new THREE.Vector3();
+/** A map that has every id (makePlan only asks for the places it films). */
+class Any extends Map { constructor(make) { super([[-1, make()]]); this.make = make; } get() { return this.make(); } has() { return true; } }
+const any = (make) => new Any(make);
+const items = new Proxy({}, { get: () => ({ focus: at(), lot: { rot: 0, hw: 5, hd: 5 }, toWorld: at }), has: () => true });
+const shape = () => ({ x: 0, z: 0, rot: 0, side: 1, W: 8, D: 8, H: 6, matrix: new THREE.Matrix4(), chimneyTop: at(), top: 6, base: 0 });
+/** The cues of a day as the page gives them, without building anything. */
+const cuesOf = (state, diff) => makePlan({ state, diff, houses: { shapes: any(shape) }, animated: any(shape), buildings: { items }, castle: { keep: at(), signPos: at(), training: null } }).targets.map(cueOf);
+const DAYS = fs.readdirSync(new URL('../state/history/', import.meta.url)).map((f) => f.slice(0, 10)).sort().slice(1);
+const cache = new Map();
+/** A saved day made again as a long one (the time-lapse days, every 30th, stay as they are: no diff.long). */
+const saved = (date) => { if (!cache.has(date)) { const { state, diff } = replanDay(date, { long: true }); const cues = cuesOf(state, diff); cache.set(date, { state, diff, cues, script: longScript(state, diff, cues) }); } return cache.get(date); };
+const first = (l) => l.text.split(/\s+/)[0].toLowerCase();
+
+function check({ state, diff, cues, script }, who) {
+  const { lines } = script, own = cues.some((c) => c.whole), said = lines.map((l) => l.text);
+  const silent = cues.map((c, i) => [c, i]).filter(([c, i]) => !c.whole && !lines.some((l) => l.shot === i));
+  assert.deepEqual(silent.map(([c, i]) => `${i} ${c.kind} ${c.id}`), [], `${who}: shots with no voice`);
+  for (const l of lines) assert.ok(l.shot >= 0 && l.shot < cues.length + 2 && l.text && !/undefined|NaN|\[object|\{[Nn]\}/.test(l.text), `${who}: ${JSON.stringify(l)}`);
+  if (!own) assert.equal(new Set(said).size, said.length, `${who}: said twice`);
+  const names = Object.values(state.names || {}).map((n) => n.name).filter((n) => n && /^[A-Z][a-z]{3,}\d|_|\d{2}/.test(n));
+  for (const n of names) assert.ok(!said.some((t) => t.includes(n)), `${who}: the name ${n} is said`);
+  assert.equal(lines.at(-1).role, 'cta');
+  assert.equal(lines.at(-1).shot, cues.length + 1);
+  assert.ok(lines.some((l) => l.shot === cues.length), `${who}: nothing over the wide shot`);
+  lines.forEach((l, i) => { if (/exclamation mark (join|vote|answer)/i.test(l.text)) assert.ok(l.shot <= 1, `${who}: "${l.text}" in shot ${l.shot}`); assert.ok(!i || l.shot >= lines[i - 1].shot); });
+  return estimate(cues, lines).seconds;
+}
+
+test('the saved days: every shot has a line, no line twice, no name said, between 55 and 90 seconds', { concurrency: true }, () => {
+  const out = [], bad = [];
+  for (const date of DAYS) {
+    const day = saved(date); let s;
+    if (!day.diff.long) continue;
+    try { s = check(day, date); } catch (e) { bad.push(e.message.replace(/\s+/g, ' ')); continue; }
+    if (s > LONG.max || s < 55) out.push(`${date}: ${s.toFixed(1)} s, ${day.cues.map((c) => c.id ?? c.kind).join(' ')}`);
+  }
+  assert.deepEqual(bad, []);
+  assert.deepEqual(out, []);
+});
+
+test('the people: the count first, no two in a row that begin alike', () => {
+  let counted = 0;
+  for (const date of DAYS) {
+    const { diff, cues, script } = saved(date), people = !diff.long ? [] : cues.map((c, i) => [c, i]).filter(([c]) => c.slot === 'day' || c.slot === 'fill');
+    if (!people.length) continue;
+    const named = new Set((diff.named || []).map((n) => n.id)), n = new Set((diff.requests || []).filter((q) => q.granted && !named.has(q.id)).map((q) => q.id)).size;
+    const count = script.lines.find((l) => l.role === 'count');
+    assert.equal(count.shot, people[0][1], date);
+    if (!n) assert.ok(FIND_YOURSELF_QUIET.includes(count.text), date);
+    else if (n > 1) { counted++; assert.match(count.text.toLowerCase(), new RegExp(`\\b(${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] ?? n})\\b`), `${date}: ${count.text}`); }
+    const lines = people.map(([, i]) => script.lines.find((l) => l.shot === i && l.role === 'person'));
+    lines.slice(1).forEach((l, i) => { if (l && lines[i] && people[i + 1][1] === people[i][1] + 1) assert.notEqual(first(l), first(lines[i]), `${date}: "${lines[i].text}" "${l.text}"`); });
+  }
+  assert.ok(counted > 8);
+  assert.ok(FIND_YOURSELF.length >= 6 && FIND_YOURSELF_QUIET.length === 4 && GROUP_LINES.length === 6 && LEFT_LINES.length === 3);
+});
+
+const base = saved(DAYS.at(-1));
+const NEXT = Object.keys(PROMISE);
+/** The last saved day with another event. */
+function withStory(story) {
+  const diff = { ...base.diff, story, problem: null, scenes: { ...base.diff.scenes, opening: 'story' } }, cues = cuesOf(base.state, diff);
+  return { state: base.state, diff, cues, script: longScript(base.state, diff, cues) };
+}
+
+test('find out tomorrow: said over the wide shot only, before the call to action', () => {
+  for (const key of NEXT) {
+    const [id, step] = key.split(':'), second = step.endsWith('2');
+    const day = withStory({ ...storyFor(base.state, `${id}:${step.replace(/2$/, '')}`), nth: second ? 1 : 0 });
+    assert.equal(`${id}:${stepKey(day.diff.story)}`, key);
+    const { lines } = day.script, wide = day.cues.length;
+    assert.deepEqual(lines.filter((l) => /find out tomorrow/i.test(l.text)).map((l) => [l.shot, l.text]), [[wide, PROMISE[key]]], key);
+    check(day, key);
+  }
+});
+
+test('whole-video events keep their lines at their moments', () => {
+  for (const id of ['raid:attack', 'raid:rescue', 'dayinlife', 'eclipse', 'guild', 'joust:results']) {
+    const day = withStory({ ...storyFor(base.state, id), nth: 0 });
+    if (!day.cues.some((c) => c.whole)) continue;
+    const lines = day.script.lines.filter((l) => day.cues[l.shot]?.whole);
+    assert.ok(lines.length >= 3, `${id}: ${lines.length} lines`);
+    for (const l of lines) assert.ok(l.offset >= 0 && l.offset < day.cues[l.shot].table[1] - day.cues[l.shot].table[0], `${id}: ${JSON.stringify(l)}`);
+    check(day, id);
+  }
+});
+
+test('people who left and have no shot of their own get a line over the quiet shot', () => {
+  const diff = { ...base.diff, delta: -2, removed: [{ id: 1, job: 'farmer' }], housesAbandoned: [] }, cues = cuesOf(base.state, diff), { lines } = longScript(base.state, diff, cues);
+  assert.ok(lines.some((l) => LEFT_LINES.includes(l.text) && l.shot === cues.length - 1));
+});
+
+test("an apprentice's line says when the trade comes", () => {
+  let seen = 0;
+  for (const date of DAYS.slice(-14)) {
+    const { state, diff, cues, script } = saved(date);
+    cues.forEach((c, i) => {
+      const f = (diff.featured || []).find((x) => x.id === c.id);
+      if (!['day', 'fill'].includes(c.slot) || f?.job !== 'apprentice' || !state.names[c.id]?.wants) return;
+      seen++;
+      assert.ok(script.lines.every((l) => l.shot !== i || spokenLength(l.text) <= 6.5));
+      assert.ok(script.lines.some((l) => l.shot === i && l.role === 'person' && /\d,\d{3}/.test(l.text)), `${date}: ${script.lines.filter((l) => l.shot === i).map((l) => l.text)}`);
+    });
+  }
+  assert.ok(seen > 1, `${seen} apprentices`);
+});
+
+test('the line that opens the people does not come back within 6 days', () => {
+  const { state, diff, cues } = base, said = [];
+  for (let day = 80; day < 92; day++) said.push(longScript(state, { ...diff, day }, cues).lines.find((l) => l.role === 'count').text);
+  assert.ok(said.length === 12 && said.every((x, i) => !said.slice(Math.max(0, i - (FIND_YOURSELF.length - 1)), i).includes(x)));
+});

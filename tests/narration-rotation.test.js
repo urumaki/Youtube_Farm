@@ -170,6 +170,8 @@ test('no weather line over a story (2026-12-27: "Not a cloud over the kingdom" w
     s.sentences.forEach((x, i) => { if (sky.has(x.text) && starts[i] < 21) { said++; assert.ok(!flag, `day ${day}: "${x.text}" at ${starts[i].toFixed(1)} s`); } });
   }
   assert.ok(said > 0, 'without the mark the line is heard there: the test sees it');
-  // the shots given to the narration carry the mark (main.js)
-  assert.match(fs.readFileSync('src/render/scene/main.js', 'utf8'), /cues: plan\?\.targets\.map[\s\S]{0,120}story: t\.kind === 'event' && !!t\.story/);
+  // the shots given to the narration carry the mark (main.js, longPlan.js cueOf)
+  assert.match(fs.readFileSync('src/render/scene/main.js', 'utf8'), /cues: plan\?\.targets\.map[\s\S]{0,60}\.\.\.cueOf\(t\)/);
+  const { cueOf } = await import('../src/render/scene/longPlan.js');
+  assert.deepEqual([cueOf({ kind: 'event', id: 'pig', story: { id: 'pig' } }).story, cueOf({ kind: 'event', id: 'sign_1' }).story], [true, false]);
 });

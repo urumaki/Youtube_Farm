@@ -25,6 +25,7 @@ import { buildWallWatch } from './wallwatch.js';
 import { buildPasture, buildLaundry } from './everyday.js';
 import { buildSparring, buildDummyDrill } from './drills.js';
 import { buildGroup, buildMate, groupPlace } from './group.js';
+import { cueOf } from './longPlan.js';
 import { buildBoat, buildRiverbank, buildNightWatch, buildStroll } from './away.js';
 import { povCamera } from './pov.js';
 import { buildVisit } from './visit.js';
@@ -692,9 +693,9 @@ async function setup(data) {
     walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`), clock: plan?.clock,
     // what each shot shows, for the sound effects track
     cues: plan?.targets.map((t, i) => ({
-      kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, ...(t.min !== undefined ? { min: t.min, slot: t.slot ?? null, count: t.people?.length ?? t.count, ...(t.people ? { jobs: [...new Set(t.people.map((p) => p.sceneJob))].slice(0, 3) } : {}), ...(t.split ? { split: t.split } : {}), ...(t.whole ? { whole: true, table: t.table } : {}), ...(t.missing ? { missing: true } : {}) } : {}), completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
+      ...cueOf(t), pan: i % 2 ? 0.25 : -0.25,
       hasChapel: state.buildings.some((b) => (b.id === 'chapel' || b.id === 'cathedral') && b.status === 'done'),
-      job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
+      strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
     })) ?? [],
   };
   window.__ctx = ctx;

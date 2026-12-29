@@ -370,3 +370,27 @@ export const HOOK_LINES = [
   'Comment, and your villager earns gold.',
   'Each of these people is a real subscriber.',
 ];
+
+// Owner 2026-12-29, the longer Short (longScript.js). What opens the shots of the day's people: how many chose a trade ({N} the number at the
+// start of a line, {n} inside it), or, on a day when nobody did, a word to whoever looks for their name.
+export const FIND_YOURSELF = ['{N} of you chose a trade today. Find your name!', '{N} new trades today. Is one of them yours?', 'You asked, and {n} of you got to work.', '{N} of you picked a job. Look for yourself!',
+  'Who chose a trade today? {N} of you. Watch closely!', '{N} villagers start a new job today. Are you here?'];
+export const FIND_YOURSELF_ONE = ['One of you chose a trade today. Is it you?'];
+export const FIND_YOURSELF_QUIET = ['Now, look for your name.', 'Is one of these villagers you?', 'Meanwhile, the kingdom is at work.', 'Who is at work today? Maybe you.'];
+// over everybody in one row (group.js), over the quiet shot when somebody left, over a sign bought with gold
+export const GROUP_LINES = ['And there are more of you. Look closely!', "All together now. Can you find your name?", "The rest of today's villagers, all in a row!", 'Stand still, everybody. Who is missing?', 'So many of you today! Find yourself.', 'One row, and everyone has a name.'];
+// over one person's scene, when more of them chose a trade (or moved in) than the lists of the 30 s video have wordings: no two begin alike
+export const WISH_MORE = [(j) => `You wanted to be ${a(j)}? Here you are!`, (j) => `Somebody asked to be ${a(j)}. Done!`, (j) => `Look, our ${j} already knows the trade!`, (j) => `One comment, and here is a new ${j}.`,
+  (j) => `First day as ${a(j)}. So far, so good!`, (j) => `New clothes, new tools: ${a(j)}!`, (j) => `There goes ${a(j)}, straight to work.`, (j) => `Granted! The kingdom has another ${j}.`];
+export const WELCOME_MORE = [(v) => `Just moved in, and already ${a(v.job)}!`, (v) => `New in town: ${a(v.job)}.`, (v) => `Our new ${v.job} wastes no time.`, (v) => `Meet the new ${v.job}!`];
+export const LEFT_LINES = ['Some packed their things and left us today.', 'A few beds are empty tonight.', 'Not everybody stayed today.'];
+export const SIGN_LINES = ['A new sign over the door, paid in gold!', 'Somebody hangs up their own sign!', 'Sixty gold, and the house has a sign.'];
+// the last thing said before the call to action when the event goes on tomorrow, by the event and its step (stories.js stepKey)
+export const PROMISE = {
+  'raid:attack': 'What is left of the town? Find out tomorrow.', 'raid:attack2': 'Will the chief be back? Find out tomorrow.',
+  'ambush:ambush': 'Will they hold? Find out tomorrow.', 'ambush:ambush2': 'Where do the tracks lead? Find out tomorrow.',
+  'treasure:breach': 'What is down there? Find out tomorrow.', 'treasure:breach2': 'What is down there? Find out tomorrow.',
+  'treasure:tunnel': 'Will they get out? Find out tomorrow.', 'treasure:tunnel2': 'Will they get out? Find out tomorrow.',
+  'smugglers:watch': 'Caught, or found out? Find out tomorrow.', 'smugglers:watch2': 'Do they fall for it? Find out tomorrow.',
+  'crusade:quest': 'Will the Crusaders come home? Find out tomorrow.', 'crusade:quest2': 'Will the Crusaders come home? Find out tomorrow.',
+};

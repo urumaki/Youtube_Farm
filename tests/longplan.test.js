@@ -109,10 +109,10 @@ test('times are obeyed, and a split event plays as slowly as its lines need', ()
   assert.deepEqual(names(skipped), names(free).filter((_, i) => i !== 2));
 });
 
-test('the shortest lengths: a person 4 s, a building, a sign or a level 3.5, the group long enough to read', () => {
+test('the shortest lengths: a person 4.5 s, a building, a sign or a level 3.5, the group long enough to read', () => {
   const d = day({ story: { id: 'pig', cast: [] }, buildings: ['court'], group: range(20, 31), fresh: [1], signs: [{ id: 30, name: 'V30' }] });
   const min = Object.fromEntries(d.plan.targets.map((t) => [t.kind === 'villager' ? 'person' : t.kind === 'event' && t.id.startsWith('sign') ? 'sign' : t.kind, t.min]));
-  assert.equal(min.person, 4); assert.equal(min.building, 3.5); assert.equal(min.sign, 3.5); assert.equal(min.group, groupSeconds(12));
+  assert.equal(min.person, 4.5); assert.equal(min.building, 3.5); assert.equal(min.sign, 3.5); assert.equal(min.group, groupSeconds(12));
   const a = d.plan.targets[0];
   assert.ok(Math.abs(a.min - a.split.len * a.split.a) < 1e-9);
 });
