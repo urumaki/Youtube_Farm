@@ -787,6 +787,8 @@ function applyFrame(ctx, t) {
   // (a scene's own light, by day in place of the sun: in the evening it burnt a hat and the washing white)
   for (const { st } of ctx.stories || []) if (st.fill) st.fill.intensity = (st.fill.userData.full ??= st.fill.intensity) * (1 - 0.8 * night);
   workFill(ctx, ev.active?.kind === 'villager' && ev.section === 'update' && !inside && !pov && !ev.active.cam ? THREE.MathUtils.clamp((t - ev.active.t0) / 0.5, 0, 1) * THREE.MathUtils.clamp((ev.active.t1 - t) / 0.3, 0, 1) * (1 - 0.55 * night) : 0);
+  // (a longer Short's quiet shot is at dusk: near the camera the glow burnt the white sheep and the straw, 29 December)
+  if (plan.own && ['villager', 'ambient'].includes(ev.active?.kind)) env.bloom.strength *= 0.3;
   M.setNight(night);
   castle.update(t, { bridgeOpen: ev.bridge });
   for (const [id, a] of animated) a.set(ev.progress.has('h' + id) ? ev.progress.get('h' + id) : 1);
