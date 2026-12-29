@@ -1,6 +1,6 @@
 # The longer daily Short: 1:00 to 1:30, timed by the voice
 
-Owner 2026-12-29. Status: written, waiting for the owner's approval.
+Owner 2026-12-29. Status: written, read by a builder, waiting for the owner's approval.
 
 ## Intent
 The daily Short lasts 30 seconds whatever happened that day. Everything is squeezed to fit: the narrator speeds up, lines and shots are
@@ -36,40 +36,47 @@ GitHub is split into parts that run together.
 | Part | Length | What |
 |---|---|---|
 | Opening | 5-9 s | As today: the day's problem, over the shot that opens the video (first part of the event, or its one shot) |
-| News | 0-16 s | New buildings (at most 2), one trade level, the signs bought: as today, each with its line |
+| News | 0-16 s | New buildings (at most 2), a house that got a storey or was left, one trade level, the signs bought: as today, each with its line |
 | Ending of the event | 4-7 s | Only for events told in two parts. It comes about 20-30 s in; when there is too little news before it, the first people go before it |
 | Caravan | about 4 s | The newcomers, when there are any |
-| The people | 4-6 s each, up to 8 scenes | Those who chose a trade or arrived today, one after the other |
+| The people | 4-6 s each, up to 8 scenes | Those who chose a trade today, then the newcomers, one after the other |
 | The group | 6-10 s | Only when some are left |
-| Quiet shot | about 4 s | Tavern, church, everyday life or an older villager, under the coin card |
+| Tavern or church act | 5-6 s | On the days it has its turn (the wrestling, the choir...), as today: whole, never under the coin card |
+| Quiet shot | about 4 s | Under the coin card: the older villager whose trade has its turn, two days in three as today, else everyday life or the quiet tavern or church |
 | Close | about 5 s | As today: the kingdom from above with the gold list and the goal or the story's payoff, then the call to action |
 
 The people's part begins with one line that gives the number and invites them to look: "Nine of you chose a trade today. Find your name!"
-(a pool of at least 6 wordings, in turn). It holds the viewers who wrote.
+(a pool of at least 6 wordings, in turn). The number counts only those who chose, never the newcomers who were given a trade; on a day
+without any, another line opens the part. It holds the viewers who wrote.
 
 ### Example: 29 December, 17 people
-Problem and riddle, the winners, the caravan, 8 scenes, the other 9 together, the church under the coin card, the close: about 1:25.
+Problem and riddle, the winners, the caravan, 8 scenes, the other 9 together, the quiet shot under the coin card, the close: about 1:25.
+Of the 17, 6 chose a trade and 11 arrived: the 6 come first, then 2 newcomers; the other 9 are in the group.
 A typical day of 6 people: about 1:05 to 1:10.
 
 ## Who is shown
 - **People of the day:** everyone named today (`diff.named`), everyone whose request was read today, granted or waiting as an apprentice
   (`diff.requests`), and every apprentice who got the trade today (`diff.promoted`). Each counts once. As now, the people of a time-lapse day
   count for the day after.
-- **Order:** a shot set by the owner, then someone who wrote that they could not find themselves, then the people of the day in the order they
-  wrote.
+- **Order:** a shot set by the owner, then someone who wrote that they could not find themselves, then those who
+  chose a trade today, then the newcomers who did not ask for one (the caravan has already shown them); within each, in the order they wrote
+  (the comment time is kept with the day for this).
 - **Own scene:** the first 8 scenes. The scene is one of their trade not shown in the last 3 days; the trade itself may come back the next day
   with another scene (today a trade shown yesterday waits).
 - **Same trade twice:** they share one scene, both with name tags, where the scene has room for a second person at work. Where it has none (on
-  the walls, in a boat, in a room), the second gets another scene of the trade, or goes to the group. A third goes to the group. A shared scene
-  counts as one of the 8.
+  the walls, in a boat, in a room), the second gets another scene of the trade. A shared scene counts as one of the 8. A third and a fourth
+  get another scene of the trade, as long as there is one unseen and a place among the 8: nobody of the day stands in the group while a scene
+  of theirs and a place are free (11 December: 5 guards out of 7 people). Scenes of one trade never follow one another when others can go
+  between.
 - **Group:** everyone else of the day, and those whose trade has no scene free. They stand in a row (or two) in the kingdom, each holding or
   doing the work of their trade, as the named builders at a building site do; the camera goes along the row. Each name can be read for at least
   1.5 s. At least two people: one alone gets a scene even if it was seen lately. It takes 24; beyond that (never seen so far, the record is 17)
   the newest wait for the next day and come first.
-- People of one trade stay apart from one another; nobody passes through anybody or anything.
+- Everybody has room of their own in the group and in a shared scene; nobody passes through anybody or anything.
 - **Someone already in the day's story** has no second shot, as now, unless they chose a trade today.
 - **Whoever was only in the group** comes first when a quieter day within the next 5 has room for a scene.
-- **Quiet days:** with fewer than 8 people of the day, older villagers fill the video up to about a minute, chosen by today's rules (never
+- **The turn of the trades** (owner 2026-12-24) keeps its place, two days in three: it is the quiet shot.
+- **Quiet days:** with fewer than 8 people of the day, more older villagers fill the video up to about a minute, chosen by today's rules (never
   seen first, the trade out of sight the longest).
 - A visitor in somebody's scene stays possible only for the older villagers who fill a quiet day.
 
@@ -79,17 +86,20 @@ Raid, Grand Joust, a villager's day, escape, eclipse, Crusade, ambush, football,
   table's times are the shortest, never squeezed.
 - After them come the caravan, the people, the group, the quiet shot and the close, as on any day. This holds also for the days that end on a
   cliffhanger: "find out tomorrow" closes the event, then the people come.
-- The simulation today shows nobody at work on those days; it now picks the people of the day there too, without older villagers.
+- The simulation today shows nobody at work on those days; it now picks the people of the day there too, and the quiet shot.
+- Endings written for the end of the video change: the last line of a villager's day, which runs into the first as the video loops, and the
+  Grand Joust's, which has no goal or call to action. Action timed on the seconds of the video (the raid's fires) follows its own shot instead.
 
 ## The voice and the lengths
 - Every line at the narrator's usual pace (`CHATTERBOX_TEMPO`, 1.085), the same for all; nothing raises it.
 - A shot begins about 0.2 s before its first word and ends about 0.5 s after its last. Shortest lengths: a person 4 s, a building, a sign or a
   level 3.5 s, a part of an event what its action needs (`split.js`), the group 6 s.
-- No shot is silent for more than 1.5 s, and no line runs into the next shot.
+- No shot is silent for more than 1.5 s, and no line runs into the next shot. The events told in several shots or taking the whole video keep
+  the silences they were written with: no new lines are written for them.
 - One or two lines a shot. In one video no wording comes twice, and the people's scenes do not all begin alike: what they are doing (the
   `WORK` pools), a wish granted, a welcome, an apprentice's wait, mixed. Names are still never read aloud.
 - **1:30 is a hard limit.** The simulation plans for at most 85 s with estimated lengths (`spokenLength`), before the day is saved, so nobody
-  counted as shown is dropped later. To stay inside: first the act in the tavern or church becomes a short quiet shot, then a second sign waits
+  counted as shown is dropped later. To stay inside: first the act in the tavern or church waits for another day (it does not lose its turn), then a second sign waits
   for the next day, then the last of the 8 joins the group. If the real voice still passes 90 s, second lines go, never people.
 - **1:00 is an aim.** Under it, older villagers are added in the plan; if the real voice ends at 57 s, nothing is stretched.
 
@@ -108,7 +118,8 @@ steps:
 3. **Close:** joins the parts, checks length, frame count and sound, publishes, commits the state.
 
 The state is committed only at the end, as now: a run that fails leaves the kingdom as it was and can be started again, and a video is never
-uploaded twice. Only the first step has the key that reads YouTube, only the last the ones that upload. The files between steps hold what the
+uploaded twice. The upload keys go only to the last step (and to
+the first if `COUNT_MODE` is `exact`, which reads the count with them; it is `public` unless set), never to the six in the middle. The files between steps hold what the
 public state already holds, never comment text. The "how it works" Shorts go through the same steps; the time-lapse stays as it is. On the
 owner's PC nothing changes: one command, about 5-7 minutes on the graphics card.
 
@@ -119,7 +130,9 @@ owner's PC nothing changes: one command, about 5-7 minutes on the graphics card.
 - **It works when all of this is true:**
   1. All tests pass, the old ones for the 30 s days included.
   2. Five whole videos made on the PC from real saved days pass the format checks and the critic: calm (22 December, 3 people), typical
-     (18 December, 6), crowded (29 December, 17), a whole-video event with its people (21 December, the guild contest), a cliffhanger (5 December, the Crusade's quest, 9 requests). Those days are planned again under the new rules, read only (`scripts/replan-day.js` without `--save`).
+     (18 December, 6), crowded (29 December, 17), a whole-video event with its people (21 December, the guild contest), a cliffhanger (5 December, the Crusade's quest, 9 requests). Those days are planned again under the new rules, read only: a way to plan
+     a saved day again and render it without saving has to be made (`scripts/replan-day.js` only prints). It keeps the story published that
+     day and uses the opening of today (the problem, the event in two parts), which some of those days did not have yet.
      Checked in each: length, one pace, every person of the day on screen with a readable name, no line over the wrong shot.
   3. One whole run on GitHub from a separate trial branch, publishing nothing and saving nothing, in under 3 hours.
 - Then the owner sees the videos, and on their yes it goes to the main branch.
