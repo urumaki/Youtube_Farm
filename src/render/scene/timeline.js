@@ -294,7 +294,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const row = long ? (diff.group || []).map((p) => named.find((n) => n.id === p.id)).filter(Boolean) : [];
   if (row.length) {
     targets.push({ kind: 'group', id: 'group', pos: new THREE.Vector3(), radius: 12, front: 0, label: null, labels: [], cut: true,
-      people: row.map((n) => ({ id: n.id, name: n.name, job: n.job, sceneJob: n.job === 'apprentice' && n.wants ? n.wants : n.job, sub: jobSub(n) })) });
+      people: row.map((n) => ({ id: n.id, name: n.name, job: n.job, sceneJob: n.job === 'apprentice' && n.wants ? n.wants : n.job, sub: jobSub(n).split(' · at ')[0] })) });
   }
   if (tavern) {
     // owner 2026-10-23: more names at the tables, and the one playing the lute has a name: a named bard, else another

@@ -2,6 +2,9 @@
 // the news, its ending near 20-30 s, then everybody of the day. Pure arithmetic on the targets of timeline.js, which gives each its times.
 import { splitOf } from './split.js';
 import { LONG, groupSeconds } from '../../sim/long.js';
+import { NIGHT_VARIANTS } from '../../sim/scenes.js';
+
+const dark = (t) => (t.slot === 'day' || t.slot === 'fill') && NIGHT_VARIANTS.has(t.variant);
 
 const ENDING = [18, 32]; // when the second part of an event may begin
 const NEWS = new Set(['building', 'house', 'loss', 'story', 'gate']);
@@ -54,13 +57,16 @@ export function orderShots(targets, diff, { castle } = {}) {
     if (ending.length) {
       const length = () => out.reduce((s, t) => s + lengthsOf(t).est, 0);
       const early = (list, f) => { for (let i = 0; i < list.length && length() < ENDING[0];) if (f(list[i])) out.push(...list.splice(i, 1)); else i += 1; };
-      early(people, (t) => !newcomer(t));
+      early(people, (t) => !newcomer(t) && !dark(t));
       early(caravan, () => true);
-      if (!caravan.length) early(people, () => true);
+      if (!caravan.length) early(people, (t) => !dark(t));
       out.push(...ending, ...workshop);
     }
     out.push(...caravan, ...people, ...group, ...room, ...quiet);
   }
+  // one change from day to night in a video: scenes of the night (a guard's lantern) go last, before the shot at dusk
+  const night = out.filter((t, i) => i && dark(t));
+  if (night.length) { out = out.filter((t) => !night.includes(t)); out.splice(quiet.length ? out.indexOf(quiet[0]) : out.length, 0, ...night); }
   for (const t of out) Object.assign(t, lengthsOf(t));
   return out;
 }

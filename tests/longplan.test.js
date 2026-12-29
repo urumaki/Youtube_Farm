@@ -132,3 +132,19 @@ test('no scene reads the seconds of the video: only from its own shot', () => {
     .map((line, i) => [f, i + 1, line]).filter(([, , line]) => /update\(t, t0, t1\)/.test(line) === false && /[^\w.](t) (>|<|>=|<=) ?\d|\(t - [A-Z]{2,}/.test(line)));
   assert.deepEqual(bad.filter(([f]) => !['zones.js', 'masterpiece.js'].includes(f)).map(([f, i]) => `${f}:${i}`), []);
 });
+
+test('scenes of the night come after all those of the day, just before the evening (5 December: day, night, day, night, day)', () => {
+  const night = (extra) => day({ people: [1, 12, 3, 24, 5], group: [20, 21, 22], ...extra });
+  const variants = Object.fromEntries([1, 3, 5, 11].map((id) => [id, null]).concat([[12, 'night'], [24, 'wall2night']]));
+  const scenes = { variants, ambient: null, tavern: false, church: null };
+  assert.deepEqual(names(night({ scenes })), ['castle', 'day 1', 'day 3', 'day 5', 'group', 'day 12', 'day 24', 'quiet 11']);
+  const o = names(night({ scenes, story: { id: 'pig', cast: [] } }));
+  assert.ok(o.indexOf('event b') < o.indexOf('day 12') && o.indexOf('group') < o.indexOf('day 12') && o.at(-1) === 'quiet 11', o.join(' '));
+});
+
+test('in the group an apprentice has the trade alone under the name: "at 3,400 subs" was cut', () => {
+  const src = fs.readFileSync(new URL('../src/render/scene/timeline.js', import.meta.url), 'utf8');
+  assert.match(src, /sub: jobSub\(n\)\.split\(' · at '\)\[0\]/);
+  const main = fs.readFileSync(new URL('../src/render/scene/main.js', import.meta.url), 'utf8');
+  assert.match(main, /st\.footer && !\(plan\.own && \/\^Subscribe to see what happens\/\.test\(st\.footer\)\)/, 'the promise of tomorrow is said at the close, not in the middle');
+});

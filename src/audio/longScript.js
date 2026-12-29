@@ -9,7 +9,7 @@ import { LONG } from '../sim/long.js';
 import { turn, routineRoles } from './rotation.js';
 import { timeShots } from './timing.js';
 import { L, FIRST_PART, TREASURY_LINES, buildScript, storyLine, apprenticeLines, spokenLength } from './narration.js';
-import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -95,7 +95,10 @@ export function longScript(state, diff, cues) {
   cues.forEach((c, i) => {
     if (c.slot === 'day' || c.slot === 'fill') person(c, i);
     else if (c.kind === 'caravan') { add(i, pick([...L.caravan, ...CARAVAN_QUIET], [(diff.named || []).length], 4), 'caravan'); more(i, CARAVAN_SHORT); }
-    else if (c.kind === 'group') { const pool = GROUP_LINES.filter((l) => c.count <= LONG.oneRow || !/\brow\b/.test(l)); add(i, pick(pool), 'group'); more(i, pool); }
+    else if (c.kind === 'group') {
+      const later = cues.slice(i + 1).some((x) => x.slot === 'day' || x.slot === 'fill'); // (scenes of the night come after the group)
+      const pool = c.count <= 3 ? GROUP_FEW : GROUP_LINES.filter((l) => (c.count <= LONG.oneRow || !/\brow\b/.test(l)) && !(later && /rest of/.test(l)));
+      add(i, pick(pool), 'group'); more(i, pool); }
     else if (c.kind === 'building') {
       const label = BUILDINGS[c.id]?.label ?? c.id, patron = state.patrons?.[c.id];
       add(i, c.id === 'engineer_workshop' && story?.workshop ? 'And now, their own workshop!'

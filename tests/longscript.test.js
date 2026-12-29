@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { makePlan } from '../src/render/scene/timeline.js';
 import { cueOf } from '../src/render/scene/longPlan.js';
 import { longScript, estimate } from '../src/audio/longScript.js';
-import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_LINES, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
+import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_FEW, GROUP_LINES, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
 import { spokenLength } from '../src/audio/narration.js';
 import { replanDay } from '../src/sim/replan.js';
 import { storyFor, stepKey } from '../src/sim/stories.js';
@@ -152,4 +152,16 @@ test('no silence over 1.5 s in a shot, except in the events, which keep their ow
     });
   }
   assert.deepEqual(out, []);
+});
+
+test('a group of two or three is not spoken of as a crowd; nobody is "the rest" with scenes still to come', () => {
+  const { state, diff, cues } = base, g = cues.findIndex((c) => c.kind === 'group');
+  assert.ok(g >= 0);
+  const few = longScript(state, diff, cues.map((c, i) => (i === g ? { ...c, count: 2 } : c))).lines.filter((l) => l.shot === g);
+  assert.ok(few.length && few.every((l) => GROUP_FEW.includes(l.text)), few.map((l) => l.text).join(' | '));
+  const night = { ...cues.find((c) => c.slot === 'day'), id: -5, job: 'guard', variant: 'night' };
+  for (let day = 80; day < 90; day++) {
+    const { lines } = longScript(state, { ...diff, day }, [...cues.slice(0, g + 1), night, ...cues.slice(g + 1)]);
+    assert.ok(!lines.some((l) => l.shot === g && /rest of/.test(l.text)));
+  }
 });

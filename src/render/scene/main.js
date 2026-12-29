@@ -592,7 +592,8 @@ async function setup(data) {
       // a small line at the bottom; "Subscribe to join..." only once, on the video's last story shot (owner 2026-11-07: not on
       // every shot)
       const lastEvent = Math.max(...plan.targets.filter((x) => x.kind === 'event').map((x) => x.t0));
-      if (st.footer && tg.part !== 'a' && (!/^Subscribe to join/.test(st.footer) || tg.t0 === lastEvent)) { tg.footer = st.footer; tg.quote = st.quote; }
+      // (in a longer Short tomorrow is promised at the close, longScript.js PROMISE)
+      if (st.footer && !(plan.own && /^Subscribe to see what happens/.test(st.footer)) && tg.part !== 'a' && (!/^Subscribe to join/.test(st.footer) || tg.t0 === lastEvent)) { tg.footer = st.footer; tg.quote = st.quote; }
       // the big name label over one person (a villager's day, dayinlife.js), from a part of the shot on
       if (st.label) Object.assign(tg, { label: st.label, labelPos: st.labelPos, labelFrom: st.labelFrom });
       if (st.phaseAt) tg.phaseAt = whole(st.phaseAt); // the light changing through the shot

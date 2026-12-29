@@ -384,6 +384,8 @@ export const GROUP_LINES = ['And there are more of you. Look closely!', "All tog
 export const WISH_MORE = [(j) => `You wanted to be ${a(j)}? Here you are!`, (j) => `Somebody asked to be ${a(j)}. Done!`, (j) => `Look, our ${j} already knows the trade!`, (j) => `One comment, and here is a new ${j}.`,
   (j) => `First day as ${a(j)}. So far, so good!`, (j) => `New clothes, new tools: ${a(j)}!`, (j) => `There goes ${a(j)}, straight to work.`, (j) => `Granted! The kingdom has another ${j}.`];
 export const WELCOME_MORE = [(v) => `Just moved in, and already ${a(v.job)}!`, (v) => `New in town: ${a(v.job)}.`, (v) => `Our new ${v.job} wastes no time.`, (v) => `Meet the new ${v.job}!`];
+// (two or three of them are no crowd)
+export const GROUP_FEW = ['And look who else is here!', 'Did you spot your name?', 'Nobody is left out today.', 'Say hello to them as well!'];
 export const LEFT_LINES = ['Some packed their things and left us today.', 'A few beds are empty tonight.', 'Not everybody stayed today.'];
 export const SIGN_LINES = ['A new sign over the door, paid in gold!', 'Somebody hangs up their own sign!', 'Sixty gold, and the house has a sign.'];
 // the last thing said before the call to action when the event goes on tomorrow, by the event and its step (stories.js stepKey)
