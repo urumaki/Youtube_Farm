@@ -67,11 +67,13 @@ export function longScript(state, diff, cues) {
   // ---- the day's people
   const newcomers = new Set((diff.named || []).map((n) => n.id));
   const chose = new Set((diff.requests || []).filter((q) => q.granted && !newcomers.has(q.id)).map((q) => q.id));
+  // the count: also those who chose a trade that does not exist yet and wait for it (they are on screen as well)
+  const asked = new Set((diff.requests || []).filter((q) => !newcomers.has(q.id)).map((q) => q.id));
   const shown = new Map((diff.featured || []).map((f) => [f.id, f]));
   const people = cues.map((c, i) => [c, i]).filter(([c]) => c.slot === 'day' || c.slot === 'fill');
   if (people.length) {
-    const n = chose.size, fill = (l) => l.replace('{N}', cap(number(n))).replace('{n}', number(n));
-    add(people[0][1], n === 0 ? pick(FIND_YOURSELF_QUIET) : fill(turn(n === 1 ? FIND_YOURSELF_ONE : FIND_YOURSELF, day)), 'count');
+    const n = asked.size, all = FIND_YOURSELF.filter((l) => asked.size === chose.size || !/got to work|start a new job/.test(l)), fill = (l) => l.replace('{N}', cap(number(n))).replace('{n}', number(n));
+    add(people[0][1], n === 0 ? pick(FIND_YOURSELF_QUIET) : fill(turn(n === 1 ? FIND_YOURSELF_ONE : all, day)), 'count');
   }
   let before = '';
   const pools = (c) => WORK[`${c.job}:${c.variant}`] || WORK[c.job] || WORK[mergedJob(c.job)];

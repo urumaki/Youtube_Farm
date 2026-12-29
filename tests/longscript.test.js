@@ -58,11 +58,13 @@ test('the people: the count first, no two in a row that begin alike', () => {
   for (const date of DAYS) {
     const { diff, cues, script } = saved(date), people = !diff.long ? [] : cues.map((c, i) => [c, i]).filter(([c]) => c.slot === 'day' || c.slot === 'fill');
     if (!people.length) continue;
-    const named = new Set((diff.named || []).map((n) => n.id)), n = new Set((diff.requests || []).filter((q) => q.granted && !named.has(q.id)).map((q) => q.id)).size;
+    const named = new Set((diff.named || []).map((n) => n.id)), n = new Set((diff.requests || []).filter((q) => !named.has(q.id)).map((q) => q.id)).size;
     const count = script.lines.find((l) => l.role === 'count');
     assert.equal(count.shot, people[0][1], date);
     if (!n) assert.ok(FIND_YOURSELF_QUIET.includes(count.text), date);
     else if (n > 1) { counted++; assert.match(count.text.toLowerCase(), new RegExp(`\\b(${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] ?? n})\\b`), `${date}: ${count.text}`); }
+    const got = new Set((diff.requests || []).filter((q) => q.granted).map((q) => q.id));
+    if ((diff.requests || []).some((q) => !got.has(q.id) && !named.has(q.id))) assert.doesNotMatch(count.text, /got to work|start a new job/, `${date}: somebody still waits for the trade`);
     const lines = people.map(([, i]) => script.lines.find((l) => l.shot === i && l.role === 'person'));
     lines.slice(1).forEach((l, i) => { if (l && lines[i] && people[i + 1][1] === people[i][1] + 1) assert.notEqual(first(l), first(lines[i]), `${date}: "${lines[i].text}" "${l.text}"`); });
   }
