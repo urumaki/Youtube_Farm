@@ -6,8 +6,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import * as THREE from 'three';
-import { makePlan } from '../src/render/scene/timeline.js';
 import { cueOf } from '../src/render/scene/longPlan.js';
 import { longScript, CLOSING } from '../src/audio/longScript.js';
 import { timeShots } from '../src/audio/timing.js';
@@ -16,17 +14,10 @@ import { replanDay } from '../src/sim/replan.js';
 import { cutParts, joinParts } from '../src/render/parts.js';
 import { prepareLong, savedDay, parseArgs } from '../src/pipeline.js';
 import { publish } from '../src/publish/index.js';
+import { planOf, fakePages } from './helpers/fakepages.js';
 
 const DATE = '2026-12-29', quiet = { log() {}, error() {} };
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'longvideo-'));
-const at = () => new THREE.Vector3();
-/** A map that has every id (makePlan only asks for the places it films). */
-class Any extends Map { constructor(make) { super([[-1, make()]]); this.make = make; } get() { return this.make(); } has() { return true; } }
-const any = (make) => new Any(make);
-const items = new Proxy({}, { get: () => ({ focus: at(), lot: { rot: 0, hw: 5, hd: 5 }, toWorld: at }), has: () => true });
-const shape = () => ({ x: 0, z: 0, rot: 0, side: 1, W: 8, D: 8, H: 6, matrix: new THREE.Matrix4(), chimneyTop: at(), top: 6, base: 0 });
-const planOf = (state, diff, times = null) => makePlan({ state, diff, times, houses: { shapes: any(shape) }, animated: any(shape), buildings: { items }, castle: { keep: at(), signPos: at(), training: null } });
-
 /** The day of 29 December as a longer Short, its cues timed with the estimated lengths of the lines. */
 function day() {
   const { state, diff } = replanDay(DATE, { long: true });
@@ -105,19 +96,6 @@ test('published twice: the day already uploaded uploads nothing', async () => {
   assert.deepEqual(out, {});
   fs.rmSync(dir, { recursive: true, force: true });
 });
-
-/** A page that builds nothing: the plan of timeline.js, the shot `lost` with nothing to show. */
-function fakePages(lost) {
-  const pages = [];
-  const open = async (data) => {
-    const plan = planOf(structuredClone(data.state), structuredClone(data.diff), data.times ? structuredClone(data.times) : null);
-    const p = { data, closed: false, browser: { close: async () => { p.closed = true; } }, errors: [],
-      stats: { clock: plan.clock, cues: plan.targets.map((t, i) => ({ ...cueOf(t), ...(!data.times && i === lost ? { missing: true } : {}) })) } };
-    pages.push(p);
-    return p;
-  };
-  return { open, pages };
-}
 
 test('prepareLong: the voice gives the shots their times, a shot with nothing to show leaves with its lines', async () => {
   const dir = tmp(), { state, diff } = day(), { open, pages } = fakePages(3);

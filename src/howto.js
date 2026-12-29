@@ -78,7 +78,8 @@ export const sceneData = ({ state, date, ep, teller, shots, captions, quality, f
 /** The captions without those of a first line that is the title itself, which stands on the picture already. */
 const besideTitle = (ep, lines, times, captions) => (lines[0].text === ep.title ? captions.filter((c) => c.start > times[0][1] - 0.05) : captions);
 
-export async function produceHowto({ state, date, ep, teller, out, quality, tts, needVoice = false, log = console }) {
+/** All that comes before the frames: the voice, the shots timed on it, the page's data, and `audio` for the soundtrack once the page has said its cues. */
+export async function prepareHowto({ state, date, ep, teller, quality, tts, needVoice = false, log = console }) {
   const dir = path.join('.cache', 'work', `${date}_howto_${ep.id}`);
   fs.mkdirSync(dir, { recursive: true });
   const lines = voiceLines(ep);
@@ -88,9 +89,18 @@ export async function produceHowto({ state, date, ep, teller, out, quality, tts,
   log.log(`[howto] ${ep.id}, told by villager ${teller.id} (${teller.job}): ${seconds.toFixed(1)} s, voice ${voice.provider}`);
   const data = sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captionPhrases(voice.words, delay)), quality, film: dir, log });
   const audio = async (stats) => mixSoundtrack({ narration: voice.file, outDir: dir, seed: state.seed, date, weather: 'clear', cues: stats?.cues || [], duration: seconds, hush: stats?.hush, delay });
-  const result = await renderVideo(data, out, { audio, log, frames: Math.round(seconds * FPS) });
+  return { data, audio, shots, seconds, frames: Math.round(seconds * FPS), voice, script: lines.map((l) => l.text).join(' ') };
+}
+
+/** The .json beside the video. */
+export const howtoSidecar = (out, { date, id, teller, script, tts, seconds, stats, renderSeconds }) =>
+  fs.writeFileSync(out.replace(/\.mp4$/, '.json'), JSON.stringify({ date, howto: id, teller, script, tts, seconds, stats, renderSeconds }, null, 1));
+
+export async function produceHowto({ state, date, ep, teller, out, quality, tts, needVoice = false, log = console }) {
+  const { data, audio, frames, seconds, voice, script } = await prepareHowto({ state, date, ep, teller, quality, tts, needVoice, log });
+  const result = await renderVideo(data, out, { audio, log, frames });
   if (result.errors.length) log.error(`[render] browser console errors: ${result.errors.join(' | ')}`);
-  fs.writeFileSync(out.replace(/\.mp4$/, '.json'), JSON.stringify({ date, howto: ep.id, teller, script: lines.map((l) => l.text).join(' '), tts: voice.provider, seconds, stats: result.stats, renderSeconds: result.seconds }, null, 1));
+  howtoSidecar(out, { date, id: ep.id, teller, script, tts: voice.provider, seconds, stats: result.stats, renderSeconds: result.seconds });
   return { out, voice, result, seconds };
 }
 

@@ -12,14 +12,21 @@ on:
         description: 'Make the day again even if its video is already uploaded (it is not uploaded twice)'
         type: boolean
         default: false
+      trial:
+        description: 'A long day as a test: the video is made, nothing is saved, nothing is published'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write # commit state/ and state/history/
+  contents: read # (only `close` writes: state/ and state/history/)
 
 concurrency:
-  group: daily-kingdom
+  group: daily-kingdom-${{ github.ref_name }} # by branch: a trial never holds up the daily run
   cancel-in-progress: false
 
+# owner 2026-12-29: the day is made in three steps (scripts/step.js, src/steps.js), so that 1:30 of video fits the time
+# limits: `plan`, `frames` on six machines at once, `close`. A 30 s day and the time-lapse are made whole in `close`.
+# The files between the steps are artifacts of the run, kept 2 days: the repository is public.
 jobs:
   # owner 2026-12-02: GitHub starts the scheduled run hours late (2026-12-01: 17 h), so the owner starts it by hand; the late
   # scheduled run then made the same day again over the published state. A day whose video is already uploaded
@@ -35,11 +42,13 @@ jobs:
       - id: done
         run: node scripts/day-done.js "$(date -u +%F)" >> "$GITHUB_OUTPUT"; cat "$GITHUB_OUTPUT"
 
-  daily:
+  plan:
     needs: check
-    if: needs.check.outputs.done != 'true' || github.event.inputs.force == 'true'
+    if: needs.check.outputs.done != 'true' || github.event.inputs.force == 'true' || github.event.inputs.trial == 'true'
     runs-on: ubuntu-24.04 # pinned (2026-10-27): ubuntu-latest moved to Ubuntu 26, where Playwright 1.56 cannot install its browser deps
-    timeout-minutes: 340 # software rendering on a 4-core runner takes ~2-2.5 h
+    timeout-minutes: 120
+    outputs:
+      kind: ${{ steps.job.outputs.kind }}
     env:
       HF_HOME: ${{ github.workspace }}/tools/hf # the Chatterbox model (~3 GB) lives in tools/, cached with the other voices
     steps:
@@ -78,30 +87,164 @@ jobs:
       - name: Tests
         run: npm test
 
-      - name: Daily cycle (fetch, simulate, render)
+      # the upload keys come here only when the count is read with them (COUNT_MODE exact)
+      - name: Plan the day (fetch, simulate, voice, soundtrack)
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           COUNT_MODE: ${{ vars.COUNT_MODE || 'public' }}
-          YT_OAUTH_CLIENT_ID: ${{ secrets.YT_OAUTH_CLIENT_ID }}
-          YT_OAUTH_CLIENT_SECRET: ${{ secrets.YT_OAUTH_CLIENT_SECRET }}
-          YT_OAUTH_REFRESH_TOKEN: ${{ secrets.YT_OAUTH_REFRESH_TOKEN }}
+          YT_OAUTH_CLIENT_ID: ${{ vars.COUNT_MODE == 'exact' && secrets.YT_OAUTH_CLIENT_ID || '' }}
+          YT_OAUTH_CLIENT_SECRET: ${{ vars.COUNT_MODE == 'exact' && secrets.YT_OAUTH_CLIENT_SECRET || '' }}
+          YT_OAUTH_REFRESH_TOKEN: ${{ vars.COUNT_MODE == 'exact' && secrets.YT_OAUTH_REFRESH_TOKEN || '' }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'kokoro' }}
-          PUBLISH_TARGETS: ${{ vars.PUBLISH_TARGETS }}
+          LONG: ${{ github.event.inputs.trial == 'true' && '1' || '' }} # (here only: the tests above run as every day)
+          SUBS: ${{ github.event.inputs.subs }}
+          TRIAL: ${{ github.event.inputs.trial }}
+        run: |
+          ARGS=()
+          if [ -n "$SUBS" ]; then ARGS+=(--subs "$SUBS"); fi
+          if [ "$TRIAL" = "true" ]; then ARGS+=(--trial); fi
+          node scripts/step.js plan "${ARGS[@]}"
+
+      - id: job
+        name: What the day is
+        run: echo "kind=$(node -p "require('./.cache/job/job.json').kind")" >> "$GITHUB_OUTPUT"; cat "$GITHUB_OUTPUT"
+
+      - name: Upload the job
+        uses: actions/upload-artifact@v7
+        with:
+          name: job-${{ github.run_id }}
+          path: .cache/job/
+          include-hidden-files: true # (.cache is a hidden folder)
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  frames:
+    needs: plan
+    if: needs.plan.outputs.kind != 'whole'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false # a part that fails does not stop the others, and "Re-run failed jobs" makes only that one again
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: job-${{ github.run_id }}
+          path: .cache/job
+
+      - name: Frames of this part (tried twice)
+        env:
+          PART: ${{ matrix.part }}
+        run: node scripts/step.js frames "$PART" || node scripts/step.js frames "$PART"
+
+      - name: Upload the part
+        uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ matrix.part }}-${{ github.run_id }}
+          path: .cache/job/part_${{ matrix.part }}.mp4
+          include-hidden-files: true
+          if-no-files-found: ignore # (fewer shots than machines: fewer parts)
+          overwrite: true
+          retention-days: 2
+
+  close:
+    needs: [plan, frames]
+    # `frames` is skipped for a day made whole; a part that failed stops here
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.frames.result == 'success' || needs.frames.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340 # a day made whole: software rendering on a 4-core runner takes ~2-2.5 h
+    permissions:
+      contents: write # commit state/ and state/history/
+    env:
+      HF_HOME: ${{ github.workspace }}/tools/hf
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      # the voices, only for a day made whole: a long one brings its soundtrack
+      - uses: actions/setup-python@v7
+        if: needs.plan.outputs.kind == 'whole'
+        with:
+          python-version: '3.12'
+
+      - name: Cache TTS models
+        if: needs.plan.outputs.kind == 'whole'
+        uses: actions/cache@v6
+        with:
+          path: tools
+          key: tts-kokoro-v1.0-piper-2023.11.14-chatterbox-0.1.7-1
+
+      - name: Set up TTS (Kokoro + Piper fallback)
+        if: needs.plan.outputs.kind == 'whole'
+        run: npm run setup:tts
+
+      - name: Set up Chatterbox (narrator voice)
+        if: needs.plan.outputs.kind == 'whole'
+        continue-on-error: true
+        run: npm run setup:chatterbox
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: job-${{ github.run_id }}
+          path: .cache/job
+
+      - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.kind != 'whole'
+        with:
+          pattern: part-*-${{ github.run_id }}
+          path: .cache/job
+          merge-multiple: true
+
+      - name: Close the day (join, check, save, publish)
+        env:
+          ELEVENLABS_API_KEY: ${{ github.event.inputs.trial != 'true' && secrets.ELEVENLABS_API_KEY || '' }}
+          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'kokoro' }}
+          YT_OAUTH_CLIENT_ID: ${{ github.event.inputs.trial != 'true' && secrets.YT_OAUTH_CLIENT_ID || '' }}
+          YT_OAUTH_CLIENT_SECRET: ${{ github.event.inputs.trial != 'true' && secrets.YT_OAUTH_CLIENT_SECRET || '' }}
+          YT_OAUTH_REFRESH_TOKEN: ${{ github.event.inputs.trial != 'true' && secrets.YT_OAUTH_REFRESH_TOKEN || '' }}
+          PUBLISH_TARGETS: ${{ github.event.inputs.trial != 'true' && vars.PUBLISH_TARGETS || '' }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
           YT_PUBLISH_AT: ${{ vars.YT_PUBLISH_AT }}
+          TRIAL: ${{ github.event.inputs.trial }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.subs }}" ]; then ARGS="--subs ${{ github.event.inputs.subs }}"; fi
-          npm run daily -- $ARGS
+          ARGS=()
+          if [ "$TRIAL" = "true" ]; then ARGS+=(--trial); fi
+          node scripts/step.js close "${ARGS[@]}"
 
       - name: Commit state and history
+        if: github.event.inputs.trial != 'true'
         run: |
           git config user.name "subscriber-kingdom-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/  # includes state/published.json (uploaded video ids)
           if git diff --cached --quiet; then echo "no state change"; exit 0; fi
-          git commit -m "Kingdom day $(date -u +%F)"
+          git commit -m "Kingdom day $(node -p "require('./.cache/job/job.json').date")"
           # the branch may have moved during the long render: rebase the state commit, retry
           for i in 1 2 3 4; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
@@ -116,4 +259,5 @@ jobs:
           path: |
             output/*.mp4
             output/*.json
+          overwrite: true
           retention-days: 30

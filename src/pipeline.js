@@ -130,13 +130,13 @@ export async function prepareLong(state, diff, { dir, quality, tts, needVoice = 
       duration: timed.seconds, moodUntil: night.length ? night.at(-1).t1 : null, delay: 0 });
     log.log(`[audio] soundtrack mixed with ${cues.length} camera cues`);
     kept = keepPage;
-    return { data, soundtrack, seconds: timed.seconds, frames: Math.round(timed.seconds * FPS), cues, script, voice, ...(kept ? { prepared } : {}) };
+    return { data, soundtrack, seconds: timed.seconds, frames: Math.round(timed.seconds * FPS), cues, stats: prepared.stats, script, voice, ...(kept ? { prepared } : {}) };
   } finally {
     if (!kept) await prepared.browser.close();
   }
 }
 
-const sidecar = (out, state, { script, voice, captions, result, ...more }) =>
+export const sidecar = (out, state, { script, voice, captions, result, ...more }) =>
   fs.writeFileSync(out.replace(/\.mp4$/, '.json'), JSON.stringify({ date: state.date, subscribers: state.subscriberCount, script: script.text, tts: voice.provider, captions, stats: result.stats, renderSeconds: result.seconds, ...more }, null, 1));
 
 /** Narration -> TTS -> captions -> soundtrack -> frames -> MP4. */
@@ -214,7 +214,8 @@ export function loadBlocked(dir) {
   try { return JSON.parse(fs.readFileSync(path.join(dir, 'blocked.json'), 'utf8')); } catch { return {}; }
 }
 
-export async function daily(args, log = console) {
+/** The day worked out, nothing saved yet (for daily() and the first of GitHub's steps, steps.js): an episode of "how it works", or the next day of the kingdom. */
+export async function simulateDay(args, log = console) {
   const date = args.date || today();
   const dir = args.stateDir || STATE_DIR;
   // owner 2026-12-22: at most three days a month the Short explains how something works (src/sim/howto.js); the kingdom stands still, its next
@@ -223,12 +224,7 @@ export async function daily(args, log = console) {
   const howto = takeHowto(before, { date, dir, blocked, dryRun: args.dryRun });
   if (howto) {
     log.log(`[howto] ${howto.ep.title} (villager ${howto.teller.id}, ${howto.teller.job}); no day of the kingdom today`);
-    if (args.dryRun || args.noVideo) return { howto, saved: !args.dryRun };
-    const out = args.out || path.join('output', `${date}_en.mp4`);
-    // an explanation without its voice explains nothing: the run fails and is made again
-    await produceHowto({ state: before, date, ...howto, out, quality: args.quality, tts: args.tts, needVoice: args.tts !== 'none', log });
-    await publish({ video: out, state: { ...before, date }, diff: { howto: howto.ep }, log, stateDir: dir });
-    return { howto, saved: true, video: out };
+    return { date, dir, before, howto };
   }
   const { count, source, error } = await getSubscriberCount({ override: args.subs, lastKnown: lastKnownCount({ dir }), log });
   log.log(`[fetch] ${count} subscribers (${source})${error ? ` — ${error}` : ''}`);
@@ -239,6 +235,19 @@ export async function daily(args, log = console) {
   log.log(`[names] ${commenters.length} new commenter${commenters.length === 1 ? '' : 's'}`);
   const { state, diff } = advance(base, { subscribers: count, date, source, commenters, blocked: loadBlocked(dir) });
   log.log('[sim] ' + JSON.stringify(summarizeDiff(diff), null, 1));
+  return { date, dir, state, diff };
+}
+
+export async function daily(args, log = console) {
+  const { date, dir, before, howto, state, diff } = await simulateDay(args, log);
+  if (howto) {
+    if (args.dryRun || args.noVideo) return { howto, saved: !args.dryRun };
+    const out = args.out || path.join('output', `${date}_en.mp4`);
+    // an explanation without its voice explains nothing: the run fails and is made again
+    await produceHowto({ state: before, date, ...howto, out, quality: args.quality, tts: args.tts, needVoice: args.tts !== 'none', log });
+    await publish({ video: out, state: { ...before, date }, diff: { howto: howto.ep }, log, stateDir: dir });
+    return { howto, saved: true, video: out };
+  }
   if (args.dryRun) return { state, diff, saved: false };
   saveDay(state, diff, { dir });
   log.log(`[state] saved day ${state.day} (${date}) to ${dir}`);
