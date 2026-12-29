@@ -28,7 +28,7 @@ const GUARD = JOBS.guard.color;
 const FOLK = ['#8a6d4f', '#5f7a8a', '#9b5a3c', '#6f7d4a', '#7a5b7d', '#7b6a43'];
 export const NIGHT = 1; // the raid's night (the torches, the fires and a moonlight fill keep it readable)
 const MORNING = 0.12;
-// when the roofs catch fire (video seconds): the arrow's house, then the two next to it (more arrows, off screen)
+// when the roofs catch fire (seconds from the raid's first shot): the arrow's house, then the two next to it (more arrows, off screen)
 const IGNITE = [1.7, 0.62, 2.4];
 const BURNT = 24.4; // the narrator: "By morning, three houses were gone." (raidScript): the three houses turn black
 const WALL_H = 9; // the Second Wall's height (buildings.js buildWall2)
@@ -361,13 +361,15 @@ function arrowShot({ story, M, houses, animated, seed }) {
       return { pos: st.toWorld(W / 2 + 7 - 1.5 * u, wallH + 1.6 + 0.4 * u, -D / 2 - 12 + 1.2 * u), look: st.toWorld(-1, wallH - 0.6, 1) };
     },
     update(t, t0, t1) {
-      // the fires: lit in turn, burning low over the smoke at the end; the houses black once they are gone
+      // the fires: lit in turn, burning low over the smoke at the end; the houses black once they are gone. Counted from the raid's first
+      // shot, this one, and `s` in the seconds of its own table (a longer Short holds its shots, timeline.js)
+      const s = story.at ? story.at(t) : t;
       fires.forEach((f, k) => {
-        const lit = clamp01((t - IGNITE[k]) / 1.4);
-        const level = t > 24 ? 0.55 - 0.2 * clamp01((t - 24) / 6) : lit;
-        f.update(t, level, t > 24 ? 1.4 : 1);
+        const lit = clamp01((t - t0 - IGNITE[k]) / 1.4);
+        const level = s > 24 ? 0.55 - 0.2 * clamp01((s - 24) / 6) : lit;
+        f.update(t, level, s > 24 ? 1.4 : 1);
       });
-      const black = ease(clamp01((t - BURNT) / 1.2));
+      const black = ease(clamp01((s - BURNT) / 1.2));
       for (const id of story.houses) animated?.get(id)?.burn?.(black);
       shotGroup.visible = t >= t0 && t <= t1;
       if (!shotGroup.visible) return;

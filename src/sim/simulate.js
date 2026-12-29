@@ -516,7 +516,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
       // owner 2026-12-02: "!upgrade", the next level of the villager's trade (one a day, the full price only)
       if (c.upgrade && id !== undefined) { const lv = buyLevel(s, id, c.author); if (lv) diff.levelsBought.push({ id: Number(id), level: lv }); }
       if (call && id !== undefined && s.names[id].name !== call) {
-        diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call, ...(c.at ? { at: c.at } : {}) });
+        diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call });
         s.names[id].name = call;
         if (s.villagers[id]) s.villagers[id].name = call;
       } else if (call && q) q.name = call;

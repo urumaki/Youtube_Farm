@@ -148,7 +148,6 @@ test('the time of a comment is kept with the day, for the order of the scenes', 
     { author: n.author, name: n.name, at, wants: ['baker'], complains: true, call: 'Zed_the_new' }, { author: 'someone-new', name: 'Newcomer_77', at: '2026-12-18T10:00:00Z', wants: [] }] });
   assert.equal(diff.requests.find((r) => r.id === Number(id)).at, at);
   assert.equal(diff.complaints[0].at, at);
-  assert.equal(diff.renamed[0].at, at);
   assert.equal(diff.named.find((p) => p.name === 'Newcomer_77').at, '2026-12-18T10:00:00Z');
   assert.ok(Object.values(state.names).every((x) => x.at === undefined));
 });

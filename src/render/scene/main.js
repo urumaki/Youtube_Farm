@@ -106,7 +106,7 @@ async function setup(data) {
   const nature = buildNature(w, state, M, { season });
   scene.add(nature.group);
 
-  const plan = viewer || town ? null : makePlan({ state, diff, houses, animated, buildings, castle });
+  const plan = viewer || town ? null : makePlan({ state, diff, houses, animated, buildings, castle, times: data.times ?? null });
   // chimneys of animated houses start smoking once their roof is on
   const extraChimneys = [];
   if (plan) for (const tg of plan.targets) {
@@ -485,7 +485,7 @@ async function setup(data) {
       // or on the night watch; a fisherman out in a boat
       const hero = { id: tg.id, name: tg.label.title, job: tg.sceneJob, level: levelOf(tg.id), ladder: ladderOf(tg.id, tg.sceneJob) };
       const st = awayScene(tg.variant, hero, houses.shapes.get(state.villagers[tg.id].house), tg.guest, tg.levelUp ? 0.17 : 0);
-      if (!st) continue;
+      if (!st) { tg.missing = true; continue; }
       // a guest the scene has no place for gets no name tag (only the river scenes take one)
       if (tg.guest) { if (st.labelPos2) tg.labelPos2 = st.labelPos2; else tg.label2 = null; }
       st.setWindow?.(tg.t0, tg.t1);
@@ -527,7 +527,7 @@ async function setup(data) {
       }
     } else if (tg.kind === 'caravan') {
       caravan = buildCaravan({ w, named: diff.named.map((n) => ({ name: n.name, job: n.job })), M, seed: state.seed, yFn });
-      if (!caravan) continue;
+      if (!caravan) { tg.missing = true; continue; }
       scene.add(caravan.group);
       tg.labels = caravan.labels;
       tg.track = (t) => caravan.headAt(t, tg.t0);
@@ -549,7 +549,7 @@ async function setup(data) {
       // the event in two parts (split.js): one scene, built with its first shot, that both its shots film
       const second = tg.part === 'a' ? plan.targets.find((x) => x.part === 'b') : null;
       const st = tg.part === 'b' ? tg.scene : buildStory({ story: tg.story, w, state, M, buildings, houses, animated, nature, yFn, seed: state.seed, water });
-      if (!st) continue;
+      if (!st) { tg.missing = true; continue; } // (a shot with nothing to show and its lines leave the longer Short together)
       if (tg.part !== 'b') {
         scene.add(st.group);
         if (second) st.clock = sceneClock(tg, second);
@@ -583,7 +583,7 @@ async function setup(data) {
       stories.push({ st, tg });
     } else if (tg.kind === 'ambient') {
       const st = ambientScene(tg.id, tg.hero);
-      if (!st) continue;
+      if (!st) { tg.missing = true; continue; }
       scene.add(st.group);
       tg.labels = st.labels;
       tg.cam = st.cam;
@@ -671,7 +671,7 @@ async function setup(data) {
     walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`), clock: plan?.clock,
     // what each shot shows, for the sound effects track
     cues: plan?.targets.map((t, i) => ({
-      kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
+      kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, ...(t.min !== undefined ? { min: t.min, slot: t.slot ?? null, count: t.people?.length ?? t.count, ...(t.split ? { split: t.split } : {}), ...(t.whole ? { whole: true, table: t.table } : {}), ...(t.missing ? { missing: true } : {}) } : {}), completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
       hasChapel: state.buildings.some((b) => (b.id === 'chapel' || b.id === 'cathedral') && b.status === 'done'),
       job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
     })) ?? [],

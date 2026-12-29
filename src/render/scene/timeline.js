@@ -39,7 +39,8 @@ const EVENT_SHOTS = { football: [{ match: FOOTBALL_SHOTS, match2: MATCH2 }, 0.25
 import { BRAWL_SECONDS } from './stories/brawl.js';
 import { PAYDAY_SECONDS } from './stories/payday.js';
 import { ISLAND_SECONDS } from './stories/island.js';
-import { pickFeatured, shotCount } from '../../sim/featured.js';
+import { orderShots, expectedTimes } from './longPlan.js';
+import { pickFeatured, shotCount, featuredPeople } from '../../sim/featured.js';
 import { rand01 } from '../../sim/prng.js';
 import { BAKEHOUSE_VARIANTS } from './bakery.js';
 import { VARIANTS, AWAY_VARIANTS, NIGHT_VARIANTS, pickVariant, sceneReady, POV_ON, archerOf } from '../../sim/scenes.js';
@@ -74,7 +75,13 @@ export const barScene = (variant) => variant === 'inside' || variant === 'inn';
 // the croft shots move the camera in different ways, never the same way twice in a row
 export const CAM_STYLES = ['push', 'reveal', 'orbit', 'low'];
 
-export function makePlan({ state, diff, houses, animated, buildings, castle, maxTargets = 7 }) {
+/**
+ * The shots of the day and their times. `times` (a longer Short, diff.long, once its voice is made; src/audio/timing.js): { shots: [{ t0, t1 }], clock,
+ * skip? }, the shots in the order this function gave them the first time, less those of `skip` (scenes that could not be built).
+ */
+export function makePlan({ state, diff, houses, animated, buildings, castle, maxTargets = 7, times = null }) {
+  const long = !!diff.long;
+  if (long) maxTargets = 99;
   const targets = [];
   const addedByHouse = new Map();
   for (const a of diff.added) if (!addedByHouse.has(a.house)) addedByHouse.set(a.house, a);
@@ -102,7 +109,9 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       kind: 'event', id: `${diff.story.id}_${shot}`, story: { ...diff.story, shot, ...(shot === 'crown' ? { step: 'crown' } : {}) }, pos: castle.keep.clone(), radius: 12, front: 0,
       label: null, labels: [], cut: true, t0, t1, ...(diff.story.rounds ? { bracket: bracketAt(diff.story, shot) } : {}),
     }));
-    return { targets: own, ...kingdomBox(houses), story: null, dusk: OWN ? OWN[1] : day ? 0 : 0.8, start: 0, end: own.at(-1).t1, takeover: true, stats: !!day, clock: { ...CLOCK } };
+    // owner 2026-12-29: in a longer Short the day's people come after them
+    if (long) targets.push(...own.map((t) => ({ ...t, story: { ...t.story }, whole: true, table: [t.t0, t.t1] })));
+    else return { targets: own, ...kingdomBox(houses), story: null, dusk: OWN ? OWN[1] : day ? 0 : 0.8, start: 0, end: own.at(-1).t1, takeover: true, stats: !!day, clock: { ...CLOCK } };
   }
   // Days with named villagers follow the owner's order: the caravan opens the video (no castle hook),
   // then a few seconds of new buildings, then the named villagers at work. New houses are not shown
@@ -136,9 +145,10 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
   // 2) the caravan of villagers named today, then a few named villagers at work
   const today = diff.named || [];
+  const wholeVideo = long && ownShots;
   if (today.length) targets.unshift({ kind: 'caravan', id: 'caravan', pos: new THREE.Vector3(), radius: 14, front: 0, label: null, labels: [], weight: 2.8, count: today.length });
   // the day's story event (bandits, a quarrel, merchants, Halloween...) comes right after the caravan
-  if (diff.story) {
+  if (diff.story && !wholeVideo) {
     const night = NIGHT_STORIES.has(diff.story.id);
     targets.splice(today.length ? 1 : 0, 0, {
       kind: 'event', id: storyCue(diff.story), story: diff.story, pos: (buildings.items.market || buildings.items.well)?.focus.clone() ?? castle.keep.clone(),
@@ -179,7 +189,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
   // owner 2026-12-01, the coin shop: the signs bought with gold, one short shot each after the story (stories/sign.js)
   for (const sg of diff.signs || []) {
-    targets.push({ kind: 'event', id: `sign_${sg.id}`, story: { id: 'sign', sign: sg }, pos: castle.keep.clone(), radius: 12, front: 0, label: null, labels: [], weight: 1, seconds: 3.6, cut: true });
+    targets.push({ kind: 'event', id: `sign_${sg.id}`, sign: true, story: { id: 'sign', sign: sg }, pos: castle.keep.clone(), radius: 12, front: 0, label: null, labels: [], weight: 1, seconds: 3.6, cut: true });
   }
   const INTEREST = ['blacksmith', 'toolsmith', 'woodcutter', 'baker', 'stonemason', 'fisherman', 'carpenter', 'miller', 'guard', 'knight', 'farmer', 'peasant'];
   // requests granted today come first ("you asked, the Lord granted"), then the newest names
@@ -193,10 +203,11 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   const scenes = diff.scenes || null;
   // owner 2026-12-25: nobody in two shots (the newcomer asleep in the front pew at 9 s came with the caravan at 14 s): today's
   // newcomers and the story's people sit in no pew and at no table, unless too few others are left
-  const elsewhere = new Set([...today, ...(diff.story?.cast || [])].map((n) => n?.id));
+  const ofDay = new Set(long ? [...featuredPeople(diff.featured), ...(diff.group || [])].map((p) => p.id) : []); // each has a scene of their own, or a place in the group
+  const elsewhere = new Set([...today, ...(diff.story?.cast || []), ...[...ofDay].map((id) => ({ id }))].map((n) => n?.id));
   const free = (list) => { const rest = list.filter((n) => !elsewhere.has(n.id)); return rest.length >= 6 ? rest : list; };
   const tavern = people && named.length > 0 && buildings.items.tavern && (scenes ? scenes.tavern : tavernScene(state));
-  const keepers = tavern ? named.filter((n) => n.job === 'innkeeper' || n.job === 'brewer').slice(0, 2) : [];
+  const keepers = tavern ? named.filter((n) => (n.job === 'innkeeper' || n.job === 'brewer') && !ofDay.has(n.id)).slice(0, 2) : [];
   // or the church interior (owner 2026-10-23): named villagers praying in the pews, the priest or bishop at the altar
   const church = people && named.length > 0 && scenes?.church && buildings.items[scenes.church] ? scenes.church : null;
   const clergy = church ? named.filter((n) => (n.job === 'priest' || n.job === 'bishop') && !elsewhere.has(n.id)).sort((a, b) => (b.job === (church === 'cathedral' ? 'bishop' : 'priest')) - (a.job === (church === 'cathedral' ? 'bishop' : 'priest'))).slice(0, 2) : [];
@@ -227,7 +238,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
   const shots = featured.map((f) => ({ f, n: named.find((n) => n.id === f.id), g: f.with ? named.find((n) => n.id === f.with.id) : null }))
     .filter(({ n, g }) => n && !keepers.includes(n) && !clergy.includes(n) && !levelIds.has(n.id) && !(g && levelIds.has(g.id)))
-    .slice(0, tavern || church || people ? shotCount(featured, tavern || church) : Math.min(3, Math.max(2, maxTargets - targets.length - 2)));
+    .slice(0, long ? undefined : tavern || church || people ? shotCount(featured, tavern || church) : Math.min(3, Math.max(2, maxTargets - targets.length - 2)));
   const atWork = shots.flatMap(({ n, g }) => (g ? [n, g] : [n])); // everyone on screen at work
   const camFrom = Math.floor(rand01(state.seed, 'camstyle', state.day) * CAM_STYLES.length);
   const usedVariants = new Set();
@@ -245,7 +256,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     const castleShot = AWAY_VARIANTS.has(variant) && !pov;
     const indoor = (indoorScene(sceneJob, variant) || barScene(variant)) && !pov;
     targets.push({
-      kind: 'villager', id: n.id, job: n.job, sceneJob, variant, ...(f.rota ? { rota: true } : {}), pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.1, front: 0,
+      kind: 'villager', id: n.id, job: n.job, sceneJob, variant, ...(f.rota ? { rota: true } : {}), ...(long ? { slot: f.part } : {}), pos: new THREE.Vector3(), labelPos: new THREE.Vector3(), radius: 6.1, front: 0,
       // a hard cut into each villager (a flight down into a croft only shows roofs and grass)
       label: { title: n.name, sub: jobSub(n) }, work: null, weight: g ? 1.45 : 1.1, cut: castleShot || indoor || !!pov, cutIn: true, interior: indoor, phase: NIGHT_VARIANTS.has(variant) && !pov ? 1 : undefined,
       camStyle: castleShot || indoor || pov ? null : CAM_STYLES[(camFrom + crofts++) % CAM_STYLES.length], pov,
@@ -279,6 +290,12 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       hero: hero && { id: hero.id, name: hero.name, job: hero.job }, sceneJob: id === 'fields' || id === 'wheat' ? 'farmer' : null };
   }
   if (ambient) targets.push(ambient);
+  // everybody of the day who has no scene of their own (owner 2026-12-29, group.js), each with a name tag
+  const row = long ? (diff.group || []).map((p) => named.find((n) => n.id === p.id)).filter(Boolean) : [];
+  if (row.length) {
+    targets.push({ kind: 'group', id: 'group', pos: new THREE.Vector3(), radius: 12, front: 0, label: null, labels: [], cut: true,
+      people: row.map((n) => ({ id: n.id, name: n.name, job: n.job, sceneJob: n.job === 'apprentice' && n.wants ? n.wants : n.job, sub: jobSub(n) })) });
+  }
   if (tavern) {
     // owner 2026-10-23: more names at the tables, and the one playing the lute has a name: a named bard, else another
     // named villager who plays tonight
@@ -351,7 +368,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   // builders at every building going up (owner 2026-10-24): named villagers in front of it, one reading the plan, the
   // others hammering, sawing, cutting and laying stone, each with a name tag. Not anyone already on screen elsewhere;
   // engineers, carpenters and masons first, then those who have waited longest to be shown
-  const onScreen = new Set([...atWork, ...keepers, ...clergy].map((n) => n.id));
+  const onScreen = new Set([...atWork, ...keepers, ...clergy, ...row].map((n) => n.id));
   for (const tg of targets) {
     if (tg.hero) onScreen.add(tg.hero.id);
     for (const p of [...(tg.patrons || []), ...(tg.worshippers || []), ...(tg.clergy || []), tg.musician].filter(Boolean)) if (p.id !== undefined) onScreen.add(p.id);
@@ -372,6 +389,21 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
 
   const { center, extent } = kingdomBox(houses);
+
+  // overcast days keep more light at the end so the wide shot stays readable
+  const dusk = ['fog', 'rain', 'snow', 'cloudy'].includes(diff.weather) ? 0.55 : 0.8;
+  if (long) {
+    const all = orderShots(targets, diff, { castle: { kind: 'castle', id: 'castle', pos: castle.keep.clone(), radius: 62, front: 0.6, label: null, cutIn: true } });
+    const list = all.filter((_, i) => !times?.skip?.includes(i)), t = times ?? expectedTimes(list);
+    list.forEach((tg, i) => { tg.t0 = t.shots[i].t0; tg.t1 = t.shots[i].t1; });
+    if (times) for (const tg of list) if (tg.part === 'a') for (const x of list) if (x.split) x.split.len = (tg.t1 - tg.t0) / tg.split.a; // told as slowly as its lines need
+    const own = list.filter((tg) => tg.whole), quiet = list.at(-1);
+    // the second of the event's own table shown at second `t` of the video, whatever its shots last
+    const table = (s) => { const x = own.find((tg) => s < tg.t1) ?? own.at(-1); return s > x.t1 ? x.table[1] + s - x.t1 : x.table[0] + (s - x.t0) * (x.table[1] - x.table[0]) / (x.t1 - x.t0); };
+    for (const tg of own) tg.story.at = table;
+    return { targets: list, center, extent, story, dusk, start: 0, clock: { ...t.clock }, card: quiet?.slot === 'quiet' || quiet?.kind === 'ambient' ? [quiet.t0 + 0.1, quiet.t1 - 0.1] : null,
+      ...(own.length ? { takeover: true, stats: !!day, own: { end: own.at(-1).t1, dusk: OWN ? OWN[1] : day ? 0 : 0.8, table } } : {}) };
+  }
 
   // the shot that opens the video (owner 2026-11-10, diff.scenes.opening, src/sim/scenes.js): the story event (with the
   // shots that follow it: the throne room, the manor), the first new building, the caravan or the first villager at work
@@ -402,8 +434,6 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     tc += fixedLen(tg) ?? ((UPDATE_END - start - fixedTotal) * (tg.weight || 1)) / totalW;
     tg.t1 = tc;
   }
-  // overcast days keep more light at the end so the wide shot stays readable
-  const dusk = ['fog', 'rain', 'snow', 'cloudy'].includes(diff.weather) ? 0.55 : 0.8;
   return { targets, center, extent, story, dusk, start, clock: { ...CLOCK } };
 }
 
@@ -567,7 +597,7 @@ export function keepActor(tg, pose) {
 /** The camera of a shot at `u` (0-1); a villager's shot under the coin card looks lower, so the work is seen above the card (day 71, 2026-12-25). */
 export function orbitPose(tg, u) {
   const pose = poseOf(tg, u);
-  if (tg.kind !== 'villager' || !(tg.t0 > UNDER_CARD) || !pose?.look) return pose;
+  if (tg.kind !== 'villager' || !(tg.min ? tg.slot === 'quiet' : tg.t0 > UNDER_CARD) || !pose?.look) return pose;
   return { ...pose, look: pose.look.clone().setY(pose.look.y - LOWER * pose.pos.distanceTo(pose.look)) };
 }
 function poseOf(tg, u) {
@@ -650,11 +680,13 @@ export function evaluate(plan, t) {
   out.bridge = t < 1.8 ? ease(t / 1.8) : t > clock.end - 1.8 ? 1 - ease((t - (clock.end - 1.8)) / 1.8) : 1;
   let pose;
   const start = plan.start ?? HOOK, end = plan.end ?? clock.update;
-  out.takeover = !!plan.takeover && t < end; // the raid's own shots: no counter, credits or call to action over them
+  out.takeover = !!plan.takeover && t < (plan.own?.end ?? end);
+  if (plan.own && t < plan.own.end) out.phase = plan.own.dusk * smooth(CLOCK.update - 9, CLOCK.update, plan.own.table(t)); // the light the event has in its own video
+  // the raid's own shots: no counter, credits or call to action over them
   out.stats = !!plan.stats; // ...but a villager's day keeps the counter and the day line
   // the end of the video's first scene (the flight to the castle, or the shot that opens the video)
   // owner 2026-12-29 (day 74): the coin card covered the riddle's winners as they won: it waits for the end of the story's ending
-  out.cardFrom = plan.targets.find((x) => x.part === 'b' && x.t1 > clock.update - 3.5 && x.t1 <= clock.update - 2.4)?.t1 ?? 0;
+  out.cardFrom = plan.card ? 0 : plan.targets.find((x) => x.part === 'b' && x.t1 > clock.update - 3.5 && x.t1 <= clock.update - 2.4)?.t1 ?? 0;
   // the coin card's seconds (overlay.js): just before the wide shot, unless the plan gives them
   out.card = plan.card ?? [clock.update - 3.5, clock.update - 0.1];
   out.clock = clock;

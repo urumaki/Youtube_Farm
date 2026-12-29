@@ -123,7 +123,7 @@ function setUp(args) {
   if (mi > 1 || mi === 0) [cr[1], cr[mi]] = [cr[mi], cr[1]]; // the Master in the middle, where the first shot looks
   const benches = cr.map((c, i) => {
     // owner 2026-11-25: each makes a masterpiece for the King at a contest bench, not the everyday work (masterpiece.js)
-    const ws = contestBench({ job: c.job, M, x: BX[i], z: BZ, i, makePiece: piece });
+    const ws = contestBench({ job: c.job, M, x: BX[i], z: BZ, i, makePiece: piece, at: story.at });
     group.add(ws.group);
     // the Master of the last contest wears that rosette, on the other side of the chest (owner 2026-12-21)
     if (isMaster(story, c)) { const old = rosette(M); old.position.copy(chestAt(ws.rig, -0.11)); old.userData.rosette = true; ws.rig.body.add(old); }

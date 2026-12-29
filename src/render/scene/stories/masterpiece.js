@@ -446,7 +446,7 @@ const GENERIC = {
  * A craftsman of `job` at a contest bench, at (x, 0, z) facing the camera, with their masterpiece. Shaped like a work scene
  * for guild.js: { group, rig, update(t), rest(), finish() }. `makePiece(M, job)` makes any other trade's piece.
  */
-export function contestBench({ job, M, x, z, i = 0, makePiece }) {
+export function contestBench({ job, M, x, z, i = 0, makePiece, at = (t) => t }) { // `at`: the second of the contest's own table (GUILD_SHOTS) at a second of the video
   const group = new THREE.Group();
   group.position.set(x, 0, z);
   const T = TRADES[job] || { ...GENERIC, make: (MM) => anyPiece(MM, job, makePiece) };
@@ -471,13 +471,13 @@ export function contestBench({ job, M, x, z, i = 0, makePiece }) {
     group, rig: P, piece, tool,
     /** The work at time t. `stage`: how much is made (from the time when not given); `busy`: no pause to look the piece over. */
     update(t, { stage, busy = false } = {}) {
-      const s = made = stage ?? clamp01((t - START) / (END - START));
+      const s = made = stage ?? clamp01((at(t) - START) / (END - START));
       piece.stage(s);
       if (piece.setPull) piece.setPull(0);
       const c = (t + off) % CYCLE, k = t + off;
       restArms(P);
       for (const side of ['r', 'l']) if (tool[side]) tool[side].visible = true;
-      if (!busy && c > CYCLE - LOOK && t > START + 0.6) {
+      if (!busy && c > CYCLE - LOOK && at(t) > START + 0.6) {
         // the piece looked over: lifted from the bench and back (a short ease each way)
         const u = (c - (CYCLE - LOOK)) / LOOK;
         lean(P, 0.06, 0);
@@ -497,7 +497,7 @@ export function contestBench({ job, M, x, z, i = 0, makePiece }) {
       const r = T.work(P, k, w);
       // the bits fly from the work for half a second after each blow (sparks) or each push (flour)
       const age = ((k / T.period) % 1) * T.period;
-      bits.visible = bitList.length > 0 && age < 0.45 && t > START;
+      bits.visible = bitList.length > 0 && age < 0.45 && at(t) > START;
       if (bits.visible) {
         const from = T.sparks ? v3(0.12, TOP + 0.2, BENCH_Z) : v3(0, TOP + 0.1, BENCH_Z + 0.1);
         bitList.forEach((b) => { const d = b.userData.d; b.position.set(from.x + d.x * age, from.y + d.y * age - 4.9 * age * age * (T.sparks ? 1 : 0.15), from.z + d.z * age); });
