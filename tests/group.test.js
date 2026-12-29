@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import { buildGroup, buildMate, groupPlace, rows, tagWidth, tagOrder, tagSpot } from '../src/render/scene/group.js';
+import { buildGroup, buildMate, groupPlace, rows, tagWidth, tagClass, subWidth, tagOrder, tagSpot } from '../src/render/scene/group.js';
 import { orbitPose } from '../src/render/scene/timeline.js';
 import { sceneOf } from '../src/render/scene/work.js';
 import { SAFE } from '../src/render/scene/overlay.js';
@@ -132,4 +132,14 @@ test('two at the straw dummy (the drill has a scene of its own, drills.js)', asy
   const mate = buildMate({ host: make(V(0, 0, 0), 1), make, person: { id: 2, name: 'B', job: 'guard' }, sceneJob: 'guard', M, away: 0, yFn: () => 0, t0: 0, t1: 5 });
   mate.update(2);
   assert.ok(mate.labelPos2.length() > 2);
+});
+
+test('the trade and the gold are read whole too: a long trade takes smaller letters (5 December again, 2026-12-29: "Apprentice Prisoner" cut, a coin with no number)', () => {
+  const st = group(2);
+  assert.ok(st.room > 330, `two people have room: ${st.room}`);
+  assert.equal(tagClass('wind', 330, 'Guard'), 'tag near');
+  for (const room of [st.room, group(6).room]) for (const [name, sub] of [['wind23563', 'Apprentice Prisoner'], ['PremierAK56', 'Apprentice Judge'], ['Bob', 'Apprentice Mercenary']]) {
+    const cls = tagClass(name, room, sub);
+    assert.ok(subWidth(sub, cls) <= room, `${sub}: ${subWidth(sub, cls)} of ${room} as ${cls}`);
+  }
 });

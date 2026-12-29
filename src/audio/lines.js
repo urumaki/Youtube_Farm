@@ -399,7 +399,7 @@ export const PROMISE = {
 };
 // second lines, for a shot whose own line ends long before it does (no silence over 1.5 s): over somebody at work, over a building, over an empty house
 export const THEN_WORK = ['Look at those hands go!', 'The neighbors are impressed.', 'And that was only the morning.', 'Work first, supper after.', 'No time to wave at you today.', 'One more, and then a rest.', 'Not bad. Not bad at all!',
-  'The King would be proud.', 'Steady now, steady...', 'Somebody slept well last night.', 'It looks easier than it is.', 'Nobody dares to interrupt.', 'Every day, rain or shine.', 'That takes years to learn.', 'You can almost hear the whistling.', 'Back at it again tomorrow.'];
+  'The King would be proud.', 'Steady now, steady...', 'It looks easier than it is.', 'Nobody dares to interrupt.', 'Every day, rain or shine.', 'That takes years to learn.', 'You can almost hear the whistling.', 'Back at it again tomorrow.'];
 export const THEN_BUILDING = ['The whole town came to look.', 'It was only a drawing once.', 'Every beam in its place.', 'The builders can rest at last.'];
 export const THEN_SITE = ['Mind the ladders!', 'Stone by stone, beam by beam.', 'The builders roll up their sleeves.', 'Measure twice, cut once.'];
 export const THEN_LOSS = ['The door stays open, just in case.', 'Only the wind lives there now.', 'Come back any time!'];

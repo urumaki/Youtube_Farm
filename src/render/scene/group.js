@@ -112,8 +112,11 @@ export function groupPlace({ w, market }) {
 const LETTER = { 'tag near': 21, tag: 14.5, 'tag small': 12 }; // the width of a letter of a name in the overlay, in pixels
 const wide = (name, cls) => name.length * LETTER[cls] + 26;
 /** The class of a name's tag in the overlay: the largest that fits between two neighbours, `room` pixels apart (a name longer still is cut). */
-export const tagClass = (name, room) => ['tag near', 'tag'].find((c) => wide(name, c) <= room) ?? 'tag small';
-export const tagWidth = (name, sub, room) => { const cls = tagClass(name, room); return Math.min(room, Math.max(wide(name, cls), (sub.length * LETTER[cls]) / 1.4 + 100)); }; // (the trade and the gold under the name)
+export const tagClass = (name, room, sub = '') => ['tag near', 'tag'].find((c) => wide(name, c) <= room && subWidth(sub, c) <= room) ?? 'tag small';
+const GOLD = { 'tag near': 104, tag: 76, 'tag small': 62 }; // the coin, its number and the edges
+/** The width of the line under the name: the trade and the gold. */
+export const subWidth = (sub, cls) => (sub.length * LETTER[cls]) / 1.4 + GOLD[cls];
+export const tagWidth = (name, sub, room) => { const cls = tagClass(name, room, sub); return Math.min(room, Math.max(wide(name, cls), subWidth(sub, cls))); };
 /** Which tag is placed first (the others give way): in the middle of the picture before at its edges. Items { x, y }. */
 export const tagOrder = (a, b, sw) => Math.abs(a.x - sw / 2) - Math.abs(b.x - sw / 2);
 /** Where the tag of someone at `x` stands in a safe area `sw` wide: kept inside, but never far from who it names (null: not shown). */
@@ -142,7 +145,7 @@ export function buildGroup({ people, M, place, yFn }) {
   const labels = people.map((p, i) => ({ title: p.name, sub: p.sub ?? '', pos: world(spots[i].x, ground(spots[i].x, spots[i].z) + (spots[i].z ? 2.62 : n <= ONE && i % 2 ? 2.58 : 2.2), spots[i].z) }));
   const half = Math.max(...spots.map((s) => s.x)), left = Math.min(...spots.map((s) => s.x)), mid = (half + left) / 2;
   const far = n <= 3 ? 6.6 : n <= 5 ? 8.6 : 10.6;
-  const room = Math.round(Math.min(290, (STEP / (2 * (far + (n > ONE ? DEEP : 0)) * TAN)) * 1080 - 12)); // for a tag
+  const room = Math.round(Math.min(n <= 3 ? 400 : 290, (STEP / (2 * (far + (n > ONE ? DEEP : 0)) * TAN)) * 1080 - 12)); // for a tag
   // the safe area is not in the middle of the picture (the buttons of the app on the right)
   const off = (50 / 540) * far * TAN, end = Math.max(0, (half - left) / 2 - Math.max(0, far * TAN * 0.42));
   const rest = Math.max(0.06, (1 - (2 * end) / (PACE * far * groupSeconds(n))) / 2); // it waits at the first and at the last, and goes at one pace between

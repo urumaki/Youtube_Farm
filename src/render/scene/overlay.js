@@ -305,7 +305,7 @@ export function createOverlay(root, data) {
         items.forEach((it, i) => {
           let el = tagEls[i];
           if (!el) { el = document.createElement('div'); ov.querySelector('.safe').appendChild(el); tagEls[i] = el; }
-          el.className = row ? tagClass(it.lb.title, tg.room) : caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag'; // (the riddle's winners: their moment)
+          el.className = row ? tagClass(it.lb.title, tg.room, it.lb.sub || '') : caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag'; // (the riddle's winners: their moment)
           el.innerHTML = `<div class="t">${esc(it.lb.title)}</div><div class="s">${esc(it.lb.sub || '')}${gold(it.lb.title)}</div>`;
           el.style.display = 'block';
           el.style.maxWidth = row ? `${tg.room}px` : '';
