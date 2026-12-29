@@ -306,8 +306,9 @@ async function elevenlabs(sentences, { outDir, env = process.env }) {
   return { file, duration: readWav(file).duration, words, provider: 'elevenlabs' };
 }
 
-function silent(sentences, { outDir, limit, timing }) {
-  const lengths = sentences.map((s) => s.text.split(/\s+/).filter(Boolean).length / 2.7);
+function silent(sentences, { outDir, limit, timing, estimate }) {
+  // (the longer Short with no voice: its shots are timed with the narrator's own estimate, `estimate`)
+  const lengths = sentences.map((s) => (timing && estimate ? estimate(s.text) : s.text.split(/\s+/).filter(Boolean).length / 2.7));
   const starts = place(sentences, lengths, limit, timing);
   const words = sentences.flatMap((s, i) => (starts[i] === null ? [] : timeWords(s.text, starts[i], starts[i] + lengths[i])));
   const t = endOf(starts, lengths);
@@ -330,7 +331,7 @@ export function voiceChain(provider, date) {
  * A sentence with `at` (seconds on the narration track) waits until then, to line up with its shot.
  * `timing(lengths) -> { at }` (the longer Short, timing.js): every line at its usual pace, no limit, and the result has `lengths`.
  */
-export async function synthesize(sentences, { outDir, provider = process.env.TTS_PROVIDER || 'kokoro', maxDuration = 28.95, log = console, date = null, seed = 1, timing = null } = {}) {
+export async function synthesize(sentences, { outDir, provider = process.env.TTS_PROVIDER || 'kokoro', maxDuration = 28.95, log = console, date = null, seed = 1, timing = null, estimate = null } = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   const chain = voiceChain(provider, date);
   for (const p of chain) {
@@ -361,12 +362,12 @@ export async function synthesize(sentences, { outDir, provider = process.env.TTS
         if (out.speech > maxDuration) out = piper(sentences, { outDir, limit, lengthScale: Math.max(0.82, maxDuration / out.speech) });
         return out;
       }
-      return silent(sentences, { outDir, limit, timing });
+      return silent(sentences, { outDir, limit, timing, estimate });
     } catch (e) {
       log.error?.(`[tts] ${p} failed: ${e.message}`);
     }
   }
-  return silent(sentences, { outDir, limit: maxDuration, timing });
+  return silent(sentences, { outDir, limit: maxDuration, timing, estimate });
 }
 
 /**

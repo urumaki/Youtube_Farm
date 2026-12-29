@@ -13,12 +13,15 @@ import { baseStateFor, saveDay, lastKnownCount, migrate, STATE_DIR } from './sim
 import { getSubscriberCount } from './fetch/youtube.js';
 import { fetchCommenters, markRiddle } from './fetch/comments.js';
 import { jobsFromText, nameFromText, complainsFromText, giveFromText, buyFromText, headingFromText, deedsFromText } from './sim/requests.js';
-import { buildScript, sentenceAnchors } from './audio/narration.js';
+import { buildScript, sentenceAnchors, spokenLength } from './audio/narration.js';
+import { longScript, CLOSING } from './audio/longScript.js';
+import { timeShots } from './audio/timing.js';
+import { replanDay } from './sim/replan.js';
 import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
 import { hookOn } from './render/hook.js';
 import { setProblem } from './sim/problem.js';
-import { renderVideo, renderStills, renderGallery, preparePage } from './render/capture.js';
+import { renderVideo, renderStills, renderGallery, preparePage, FPS } from './render/capture.js';
 import { publish } from './publish/index.js';
 import { renderTimelapse } from './render/timelapse.js';
 import { HAS_LADDER } from './sim/levels.js';
@@ -54,6 +57,7 @@ export function parseArgs(argv) {
     else if (k === '--event') a.event = v(); // test renders: this timed event is on (passing, traders, banditcamp), near the last zone found or "traders:lake"
     else if (k === '--story') a.story = v(); // test renders: force today's story event (bandits, quarrel, merchants, halloween); `#n`: as told the n-th time (rebel#1, stories.js storyFor)
     else if (k === '--howto') a.howto = v(); // test renders: a "how it works" episode (src/sim/howto.js), with the villagers of the real state/ (read only)
+    else if (k === '--replan') a.replan = true; // test renders: with --day, the saved day planned again (sim/replan.js), read only
     else if (k === '--real') a.real = true; // test renders: start from the real state/ (read only)
     else if (k === '--pov') a.pov = v(); // test renders: the first villager shot ('work') or the first alone ('stroll') seen through their eyes
     else if (k === '--church' || k === '--tavern') a[k.slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? v() : true; // test renders: the church (or the tavern) closes the video, with this act (sim/scenes.js CHURCH_ACTS, TAVERN_ACTS)
@@ -86,10 +90,67 @@ export function summarizeDiff(diff) {
   };
 }
 
+// the date picks the voice (Chatterbox from 2026-11-26, VOICE_FROM) and seeds its takes, so a day made again sounds the same
+const voiceOf = (state, diff) => ({ date: diff.date || state.date, seed: Number(String(diff.date || state.date).replace(/-/g, '')) % 2147483647 });
+// owner 2026-10-29: a saved day made again always has the narrator (no silent video when the voice could not run)
+const NO_VOICE = 'no narrator voice (is PYTHON set in .env for Kokoro?); pass --tts none for a silent test';
+
+/**
+ * A longer Short (diff.long, owner 2026-12-29) made ready for its frames: the page says which shots there are, the script gives each
+ * its lines, the voice gives them their times, and the page set up again with those times gives the soundtrack its cues. `data` is
+ * plain JSON with no comment text, so the frames can be made on other machines (render/parts.js). `keepPage`: the second page is
+ * returned open as `prepared`, for renderVideo.
+ */
+export async function prepareLong(state, diff, { dir, quality, tts, needVoice = false, log = console, keepPage = false, open = preparePage }) {
+  fs.mkdirSync(dir, { recursive: true });
+  const base = JSON.parse(JSON.stringify({ mode: 'video', state, diff, quality, hook: hookOn(state.date) }));
+  const first = await open(base, { log });
+  const all = first.stats.cues || [];
+  await first.browser.close();
+  // a shot with nothing to show leaves with its lines (timeline.js `times.skip`)
+  const skip = all.flatMap((c, i) => (c.missing ? [i] : []));
+  const shots = all.filter((c) => !c.missing);
+  const script = longScript(state, diff, shots);
+  log.log(`[audio] script (${script.words} words): ${script.text}`);
+  const time = (lengths) => timeShots([...shots, ...CLOSING], script.lines, lengths);
+  let timed = null;
+  const voice = await synthesize(script.lines, { outDir: dir, provider: tts, log, ...voiceOf(state, diff), estimate: spokenLength, timing: (lengths) => (timed = time(lengths)) });
+  log.log(`[audio] ${voice.provider} narration ${voice.duration.toFixed(2)} s, video ${timed.seconds.toFixed(2)} s`);
+  if (needVoice && voice.provider === 'none') throw new Error(NO_VOICE);
+  // the times are the video's own seconds already: no VOICE_DELAY, neither for the captions nor in the mix
+  const data = JSON.parse(JSON.stringify({ ...base, captions: captionPhrases(voice.words),
+    times: { shots: timed.shots.slice(0, shots.length), clock: timed.clock, ...(skip.length ? { skip } : {}) } }));
+  const prepared = await open(data, { log });
+  let kept = false;
+  try {
+    const { cues = [], clock } = prepared.stats;
+    // the music of the night (mix.js) ends with the last shot of the night, the day goes on in its own
+    const night = cues.filter((c) => /^(raid_arrow|raid_hush)$|^(ambush|crusade)_/.test(c.id ?? ''));
+    const soundtrack = mixSoundtrack({ narration: voice.file, outDir: dir, seed: state.seed, date: state.date, weather: diff.weather, cues, clock,
+      duration: timed.seconds, moodUntil: night.length ? night.at(-1).t1 : null, delay: 0 });
+    log.log(`[audio] soundtrack mixed with ${cues.length} camera cues`);
+    kept = keepPage;
+    return { data, soundtrack, seconds: timed.seconds, frames: Math.round(timed.seconds * FPS), cues, script, voice, ...(kept ? { prepared } : {}) };
+  } finally {
+    if (!kept) await prepared.browser.close();
+  }
+}
+
+const sidecar = (out, state, { script, voice, captions, result, ...more }) =>
+  fs.writeFileSync(out.replace(/\.mp4$/, '.json'), JSON.stringify({ date: state.date, subscribers: state.subscriberCount, script: script.text, tts: voice.provider, captions, stats: result.stats, renderSeconds: result.seconds, ...more }, null, 1));
+
 /** Narration -> TTS -> captions -> soundtrack -> frames -> MP4. */
 export async function produceVideo(state, diff, { out, quality, tts, log = console, workDir, needVoice = false } = {}) {
   const dir = workDir || path.join('.cache', 'work', `${state.date}_en_${state.subscriberCount}`);
   fs.mkdirSync(dir, { recursive: true });
+  if (diff.long) {
+    const made = await prepareLong(state, diff, { dir, quality, tts, needVoice, log, keepPage: true });
+    const { data, soundtrack, seconds, frames, script, voice, prepared } = made;
+    const result = await renderVideo(data, out, { audioFile: soundtrack, frames, log, prepared }); // (closes the page)
+    if (result.errors.length) log.error(`[render] browser console errors: ${result.errors.join(' | ')}`);
+    sidecar(out, state, { script, voice, captions: data.captions, result, long: true, seconds });
+    return { out, script, voice, result };
+  }
   // the shot plan first, so each sentence can wait for the shot it talks about; the same page renders frames later
   const prepared = await preparePage({ mode: 'video', state, diff, quality, hook: hookOn(state.date) }, { log });
   let handed = false;
@@ -99,11 +160,9 @@ export async function produceVideo(state, diff, { out, quality, tts, log = conso
     log.log(`[audio] script (${script.words} words): ${script.text}`);
     const anchors = sentenceAnchors(script.sentences, cues);
     const sentences = script.sentences.map((s, i) => ({ ...s, at: anchors[i] === null ? null : anchors[i] - VOICE_DELAY }));
-    // the date picks the voice (Chatterbox from 2026-11-26, VOICE_FROM) and seeds its takes, so a day made again sounds the same
-    const voice = await synthesize(sentences, { outDir: dir, provider: tts, log, date: diff.date || state.date, seed: Number(String(diff.date || state.date).replace(/-/g, '')) % 2147483647 });
+    const voice = await synthesize(sentences, { outDir: dir, provider: tts, log, ...voiceOf(state, diff) });
     log.log(`[audio] ${voice.provider} narration ${voice.duration.toFixed(2)} s`);
-    // owner 2026-10-29: a saved day made again always has the narrator (no silent video when the voice could not run)
-    if (needVoice && voice.provider === 'none') throw new Error('no narrator voice (is PYTHON set in .env for Kokoro?); pass --tts none for a silent test');
+    if (needVoice && voice.provider === 'none') throw new Error(NO_VOICE);
     const captions = captionPhrases(voice.words, VOICE_DELAY);
     const data = { mode: 'video', state, diff, captions, quality, hook: hookOn(state.date) };
     const audio = async (stats) => {
@@ -114,7 +173,7 @@ export async function produceVideo(state, diff, { out, quality, tts, log = conso
     handed = true; // renderVideo closes it
     const result = await renderVideo(data, out, { audio, log, prepared });
     if (result.errors.length) log.error(`[render] browser console errors: ${result.errors.join(' | ')}`);
-    fs.writeFileSync(out.replace(/\.mp4$/, '.json'), JSON.stringify({ date: state.date, subscribers: state.subscriberCount, script: script.text, tts: voice.provider, captions, stats: result.stats, renderSeconds: result.seconds }, null, 1));
+    sidecar(out, state, { script, voice, captions, result });
     return { out, script, voice, result };
   } finally {
     if (!handed) await prepared.browser.close();
@@ -218,7 +277,7 @@ export async function testRender(args, log = console) {
   }
   if (!args.day && !Number.isFinite(args.subs)) throw new Error('--subs N is required');
   if (args.day) args.subs ??= 0;
-  const { state, diff } = args.day ? savedDay(args.day) : args.real ? realNextDay(args) : testKingdom({ subs: args.subs, from: args.from, date: args.date, seed: args.seed, names: args.names });
+  const { state, diff } = args.day ? (args.replan ? replanDay(args.day, { stateDir: args.stateDir || STATE_DIR }) : savedDay(args.day, args.stateDir || STATE_DIR)) : args.real ? realNextDay(args) : testKingdom({ subs: args.subs, from: args.from, date: args.date, seed: args.seed, names: args.names });
   for (const id of args.show || []) if (!(args.built ||= []).includes(id)) args.built.push(id);
   for (const id of args.built || []) {
     const b = state.buildings.find((x) => x.id === id);

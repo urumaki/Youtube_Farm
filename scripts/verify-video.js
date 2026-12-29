@@ -7,7 +7,9 @@ import path from 'node:path';
 
 const file = process.argv[2];
 const fi = process.argv.indexOf('--frames');
-const si = process.argv.indexOf('--seconds'), seconds = si > 0 ? Number(process.argv[si + 1]) : 30; // a "how it works" video has its own length
+// a "how it works" video has its own length (--seconds); a longer Short says its own in the .json beside it (owner 2026-12-29)
+const json = file.replace(/\.mp4$/, '.json'), made = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : {};
+const si = process.argv.indexOf('--seconds'), seconds = si > 0 ? Number(process.argv[si + 1]) : made.seconds ?? 30;
 const times = (fi > 0 ? process.argv[fi + 1] : '1,10,25').split(',').map(Number);
 const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', file], { encoding: 'utf8' }));
 const v = probe.streams.find((s) => s.codec_type === 'video'), a = probe.streams.find((s) => s.codec_type === 'audio');
@@ -21,6 +23,7 @@ const checks = {
   'aac audio track': !!a && a.codec_name === 'aac',
   [`frame count ${Math.round(seconds * 30)}`]: Number(v.nb_frames) === Math.round(seconds * 30),
 };
+if (made.long) checks['long day: 55 to 90.5 s'] = Number(probe.format.duration) >= 55 && Number(probe.format.duration) <= 90.5;
 const dir = path.join(path.dirname(file), path.basename(file, '.mp4') + '_frames');
 fs.mkdirSync(dir, { recursive: true });
 for (const t of times) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(t), '-i', file, '-frames:v', '1', path.join(dir, `t${t}.png`)]);

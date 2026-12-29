@@ -38,6 +38,17 @@ export async function setupScene(page, data) {
   return page.evaluate((d) => window.SK.setup(d), data);
 }
 
+/** How the picture is encoded: the same for a whole video and for its parts (parts.js), which are joined without encoding again. */
+export const videoArgs = () => [
+  // JPEG frames are full range; newer ffmpeg keeps that (yuvj420p). Convert to limited-range yuv420p for players.
+  '-vf', 'scale=in_range=full:out_range=limited',
+  '-c:v', 'libx264', '-preset', process.env.X264_PRESET || 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-r', String(FPS),
+  '-profile:v', 'high', '-level', '4.2', '-g', String(FPS * 2),
+];
+export const AUDIO_ARGS = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2'];
+export const frameName = (f) => `f${String(f).padStart(5, '0')}.jpg`;
+export const ffmpeg = (args) => new Promise((res, rej) => spawn('ffmpeg', args, { stdio: 'inherit' }).on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
+
 export async function captureFrame(page, f, type = 'jpeg') {
   await page.evaluate((n) => window.SK.frame(n), f);
   return page.screenshot({ type, quality: type === 'jpeg' ? 93 : undefined, clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT } });
@@ -132,7 +143,7 @@ export async function renderVideo(data, outFile, { audioFile, audio, log = conso
         } else st = await setupScene(page, data);
         if (w === 0) { stats = st; log.log?.(`[render] scene ready in ${st.setupMs} ms: ${JSON.stringify(st)}`); }
         for (let f = w * chunk; f < Math.min(frames, (w + 1) * chunk) && !failed; f++) {
-          fs.writeFileSync(path.join(tmp, `f${String(f).padStart(5, '0')}.jpg`), await captureFrame(page, f, 'jpeg'));
+          fs.writeFileSync(path.join(tmp, frameName(f)), await captureFrame(page, f, 'jpeg'));
           if (++done % 60 === 0) log.log?.(`[render] ${done}/${frames} frames (${((Date.now() - t0) / 1000).toFixed(0)} s, ${n} workers)`);
         }
       } catch (e) {
@@ -152,14 +163,11 @@ export async function renderVideo(data, outFile, { audioFile, audio, log = conso
     else args.push('-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000');
     args.push(
       '-map', '0:v:0', '-map', '1:a:0',
-      // JPEG frames are full range; newer ffmpeg keeps that (yuvj420p). Convert to limited-range yuv420p for players.
-      '-vf', 'scale=in_range=full:out_range=limited',
-      '-c:v', 'libx264', '-preset', process.env.X264_PRESET || 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-r', String(FPS),
-      '-profile:v', 'high', '-level', '4.2', '-g', String(FPS * 2),
-      '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+      ...videoArgs(),
+      ...AUDIO_ARGS,
       '-t', String(frames / FPS), '-movflags', '+faststart', outFile,
     );
-    await new Promise((res, rej) => spawn('ffmpeg', args, { stdio: 'inherit' }).on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
+    await ffmpeg(args);
     return { stats, errors, seconds: (Date.now() - t0) / 1000 };
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
