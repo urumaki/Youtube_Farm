@@ -9,7 +9,7 @@ import { readWav, writeWav, speechBounds } from '../wav.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const exe = process.platform === 'win32' ? '.exe' : '';
-const GAP = 0.28; // seconds between sentences
+export const GAP = 0.28; // seconds between sentences
 
 export function piperConfig(env = process.env) {
   const dir = path.join(ROOT, 'tools', 'piper');
@@ -52,7 +52,7 @@ export function kokoroConfig(env = process.env) {
  */
 export const sayForKokoro = (text) => text.replace(/\b(long)([\s-]+)live\b/gi, '$1$2liv');
 
-function kokoro(sentences, { outDir, speed, limit }) {
+function kokoro(sentences, { outDir, speed, limit, timing }) {
   const cfg = kokoroConfig();
   if (!fs.existsSync(cfg.model) || !fs.existsSync(cfg.voices)) throw new Error(`kokoro model not found in ${path.dirname(cfg.model)} (run npm run setup:tts)`);
   const script = path.join(ROOT, 'scripts', 'py', 'kokoro_tts.py');
@@ -60,7 +60,7 @@ function kokoro(sentences, { outDir, speed, limit }) {
     input: sentences.map((s) => sayForKokoro(s.text.replace(/\s+/g, ' '))).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24,
   });
   if (r.status !== 0) throw new Error(`kokoro failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
-  return assemble(sentences, sentences.map((_, i) => readWav(path.resolve(outDir, `tts_${i}.wav`))), outDir, 'kokoro', limit);
+  return assemble(sentences, sentences.map((_, i) => readWav(path.resolve(outDir, `tts_${i}.wav`))), outDir, 'kokoro', limit, timing);
 }
 
 /**
@@ -126,7 +126,22 @@ function kokoroRaw(sentences, outDir) {
   }
 }
 
-function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
+/** The takes of these lines (raw_<i>.wav), each at its tempo (tts_<i>.wav). */
+function atTempo(lines, outDir) {
+  return lines.map(({ s, i, tempo }) => {
+    const out = path.resolve(outDir, `tts_${i}.wav`);
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `atempo=${tempo.toFixed(4)}${VOICES[s.voice]?.kokoro ? ',volume=3dB,alimiter=limit=0.9:level=0' : ''}`, '-c:a', 'pcm_s16le', out]);
+    if (r.status !== 0) throw new Error(`ffmpeg atempo failed: ${String(r.stderr).slice(-200)}`);
+    return readWav(out);
+  });
+}
+
+function chatterboxAt(sentences, { outDir, tempo, limit, log, timing }) {
+  // a longer Short (owner 2026-12-29): every line at the narrator's usual pace, none left out here, the shots follow the voice
+  if (timing) {
+    const lines = sentences.map((s, i) => ({ s, i, tempo: s.voice ? 1 : tempo })); // (a second speaker: as the owner heard it)
+    return { ...assemble(sentences, atTempo(lines, outDir), outDir, 'chatterbox', limit, timing), tempo };
+  }
   // how long each line is at the model's own pace, as `assemble` will cut it
   let lines = sentences.map((s, i) => { const b = speechBounds(readWav(path.resolve(outDir, `raw_${i}.wav`))); return { s, i, raw: b.end - b.start + 0.09 }; });
   for (;;) {
@@ -138,12 +153,7 @@ function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
     lines = lines.filter((_, k) => k !== drop);
   }
   sentences = lines.map((l) => l.s);
-  const parts = lines.map(({ s, i, tempo }) => {
-    const out = path.resolve(outDir, `tts_${i}.wav`);
-    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `atempo=${tempo.toFixed(4)}${VOICES[s.voice]?.kokoro ? ',volume=3dB,alimiter=limit=0.9:level=0' : ''}`, '-c:a', 'pcm_s16le', out]);
-    if (r.status !== 0) throw new Error(`ffmpeg atempo failed: ${String(r.stderr).slice(-200)}`);
-    return readWav(out);
-  });
+  const parts = atTempo(lines, outDir);
   return { ...assemble(sentences, parts, outDir, 'chatterbox', limit), tempo: Math.max(...lines.map((l) => l.tempo)) };
 }
 
@@ -214,8 +224,18 @@ export function lineToDrop(sentences, starts) {
   return late < 0 || !free.length ? -1 : free.reduce((a, b) => (sentences[b].spare <= sentences[a].spare ? b : a));
 }
 
+/**
+ * Where the lines go and which words are heard. With `timing` (the longer Short) the measured lengths are given to it first and
+ * it answers with each line's start (null: left out, its words too); without it, `schedule` places them within `limit`.
+ */
+function place(sentences, lengths, limit, timing) {
+  if (!timing) return schedule(lengths, sentences.map((s) => s.at), limit, sentences.map((s) => s.pause));
+  return timing(lengths).at;
+}
+const endOf = (starts, lengths) => starts.reduce((m, t, i) => (t === null ? m : Math.max(m, t + lengths[i])), 0) + GAP;
+
 /** Trim each sentence to its audible span, place it at its scheduled start, time the words. */
-function assemble(sentences, parts, outDir, provider, limit) {
+function assemble(sentences, parts, outDir, provider, limit, timing) {
   const rate = parts[0].rate;
   const segs = parts.map((p) => {
     const b = speechBounds(p);
@@ -223,20 +243,23 @@ function assemble(sentences, parts, outDir, provider, limit) {
     return p.samples.subarray(a, z);
   });
   const lengths = segs.map((g) => g.length / rate);
-  const starts = schedule(lengths, sentences.map((s) => s.at), limit, sentences.map((s) => s.pause));
+  const starts = place(sentences, lengths, limit, timing), end = endOf(starts, lengths);
   const words = [];
-  const all = new Float32Array(Math.round((starts.at(-1) + lengths.at(-1) + GAP) * rate) + 1);
+  const all = new Float32Array(Math.round(end * rate) + 1);
   segs.forEach((g, i) => {
+    if (starts[i] === null) return;
     all.set(g, Math.min(all.length - g.length, Math.round(starts[i] * rate)));
     words.push(...timeWords(sentences[i].text, starts[i] + 0.03, starts[i] + lengths[i] - 0.06));
   });
   const file = path.join(outDir, 'narration.wav');
   writeWav(file, [all], rate);
   // speech: the length without the waits for the shots (what a faster voice can shorten)
-  return { file, duration: all.length / rate, speech: lengths.reduce((a, b) => a + b + GAP, 0), late: lateness(starts, sentences.map((s) => s.at)), words, provider };
+  const speech = lengths.reduce((a, b) => a + b + GAP, 0);
+  if (timing) return { file, duration: all.length / rate, speech, late: 0, words, provider, lengths };
+  return { file, duration: all.length / rate, speech, late: lateness(starts, sentences.map((s) => s.at)), words, provider };
 }
 
-function piper(sentences, { outDir, lengthScale = 1, limit }) {
+function piper(sentences, { outDir, lengthScale = 1, limit, timing }) {
   const cfg = piperConfig();
   if (!fs.existsSync(cfg.bin)) throw new Error(`piper binary not found at ${cfg.bin} (run npm run setup:piper)`);
   if (!fs.existsSync(cfg.model)) throw new Error(`piper voice not found at ${cfg.model}`);
@@ -249,7 +272,7 @@ function piper(sentences, { outDir, lengthScale = 1, limit }) {
     if (r.status !== 0 || !fs.existsSync(out)) throw new Error(`piper failed: ${r.stderr?.slice(-400)}`);
     parts.push(readWav(out));
   });
-  return assemble(sentences, parts, outDir, 'piper', limit);
+  return assemble(sentences, parts, outDir, 'piper', limit, timing);
 }
 
 async function elevenlabs(sentences, { outDir, env = process.env }) {
@@ -283,14 +306,14 @@ async function elevenlabs(sentences, { outDir, env = process.env }) {
   return { file, duration: readWav(file).duration, words, provider: 'elevenlabs' };
 }
 
-function silent(sentences, { outDir, limit }) {
+function silent(sentences, { outDir, limit, timing }) {
   const lengths = sentences.map((s) => s.text.split(/\s+/).filter(Boolean).length / 2.7);
-  const starts = schedule(lengths, sentences.map((s) => s.at), limit, sentences.map((s) => s.pause));
-  const words = sentences.flatMap((s, i) => timeWords(s.text, starts[i], starts[i] + lengths[i]));
-  const t = starts.at(-1) + lengths.at(-1) + GAP;
+  const starts = place(sentences, lengths, limit, timing);
+  const words = sentences.flatMap((s, i) => (starts[i] === null ? [] : timeWords(s.text, starts[i], starts[i] + lengths[i])));
+  const t = endOf(starts, lengths);
   const rate = 22050, file = path.join(outDir, 'narration.wav');
   writeWav(file, [new Float32Array(Math.round(t * rate))], rate);
-  return { file, duration: t, speech: lengths.reduce((a, b) => a + b + GAP, 0), words, provider: 'none' };
+  return { file, duration: t, speech: lengths.reduce((a, b) => a + b + GAP, 0), words, provider: 'none', ...(timing ? { lengths } : {}) };
 }
 
 /**
@@ -305,21 +328,25 @@ export function voiceChain(provider, date) {
 /**
  * Synthesize the script. maxDuration: if the voice runs long, retry faster before giving up.
  * A sentence with `at` (seconds on the narration track) waits until then, to line up with its shot.
+ * `timing(lengths) -> { at }` (the longer Short, timing.js): every line at its usual pace, no limit, and the result has `lengths`.
  */
-export async function synthesize(sentences, { outDir, provider = process.env.TTS_PROVIDER || 'kokoro', maxDuration = 28.95, log = console, date = null, seed = 1 } = {}) {
+export async function synthesize(sentences, { outDir, provider = process.env.TTS_PROVIDER || 'kokoro', maxDuration = 28.95, log = console, date = null, seed = 1, timing = null } = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   const chain = voiceChain(provider, date);
   for (const p of chain) {
     try {
+      // (ElevenLabs makes one file for all the lines: it cannot place them one by one, the next voice does)
+      if (p === 'elevenlabs' && timing) throw new Error('no line by line timing');
       if (p === 'elevenlabs') return await elevenlabs(sentences, { outDir });
-      const limit = maxDuration;
+      const limit = timing ? Infinity : maxDuration;
       if (p === 'chatterbox') {
         chatterboxRaw(sentences, { outDir, seed });
-        const out = chatterboxAt(sentences, { outDir, tempo: chatterboxConfig().tempo, limit, log });
+        const out = chatterboxAt(sentences, { outDir, tempo: chatterboxConfig().tempo, limit, log, timing });
         log.log?.(`[tts] fastest line x${out.tempo.toFixed(3)}${out.late > LATE ? `; the voice is ${out.late.toFixed(1)} s late on a shot` : ''}`);
         return out;
       }
       if (p === 'kokoro') {
+        if (timing) return kokoro(sentences, { outDir, speed: kokoroConfig().speed, limit, timing });
         let speed = kokoroConfig().speed;
         let out = kokoro(sentences, { outDir, speed, limit });
         for (let k = 0, next; k < 3 && (next = fasterTempo(out, speed, maxDuration, 1.2)); k++) {
@@ -329,16 +356,17 @@ export async function synthesize(sentences, { outDir, provider = process.env.TTS
         return out;
       }
       if (p === 'piper') {
-        let out = piper(sentences, { outDir, limit });
+        let out = piper(sentences, { outDir, limit, timing });
+        if (timing) return out;
         if (out.speech > maxDuration) out = piper(sentences, { outDir, limit, lengthScale: Math.max(0.82, maxDuration / out.speech) });
         return out;
       }
-      return silent(sentences, { outDir, limit });
+      return silent(sentences, { outDir, limit, timing });
     } catch (e) {
       log.error?.(`[tts] ${p} failed: ${e.message}`);
     }
   }
-  return silent(sentences, { outDir, limit: maxDuration });
+  return silent(sentences, { outDir, limit: maxDuration, timing });
 }
 
 /**
