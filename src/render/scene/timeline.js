@@ -441,10 +441,12 @@ function arrange(targets, diff, start) {
   if (idle >= 0 && loose().length > 1 && left() / loose().length < CALM) out.splice(idle, 1);
   // owner 2026-12-29 (day 74): the workshop of the riddle's new Engineers begins after the answer, not before it (it told who had won)
   const at3 = ending && diff.story?.workshop ? out.findIndex((tg) => tg.id === 'engineer_workshop') : -1, workshop = at3 < 0 ? null : out.splice(at3, 1)[0];
-  if (workshop) Object.assign(workshop, { paced: CALM, phase: 0 }); // (by day: the evening begins at 16 s and nobody saw the builders)
+  if (workshop) Object.assign(workshop, { paced: CALM, phase: 0, radius: 17, low: true }); // (by day: the evening begins at 16 s and nobody saw the builders; `low`: the camera looks down at them, between the sign and the coin card)
   // ...and when every shot would get less than LEAST (three of 1.6 s that day, their lines a shot late), the tavern or the church is left out
   const room = out.findIndex((tg) => tg.kind === 'tavern' || tg.kind === 'church'), time = left() - (workshop ? CALM : 0);
   if (room >= 0 && loose().length > 1 && time / loose().length < LEAST) out.splice(room, 1);
+  // a large caravan gives a second to the others when they would get less than CALM each (day 74: the adviser's line ended over the farmer)
+  if (caravan?.paced === CARAVAN_SECONDS && loose().length > 1 && (left() - (workshop ? CALM : 0)) / loose().length < LEAST + 0.2) caravan.paced = CARAVAN_SECONDS - 0.9;
   // the shot after the ending: the last villager or interior; when it is the only one left it stays before the ending, and the
   // caravan closes
   // (the acts of the tavern and the church only when there is nothing else: the card would hide them)
@@ -611,6 +613,10 @@ function poseOf(tg, u) {
   const small = tg.kind === 'house' || tg.kind === 'loss' || tg.kind === 'story' || tg.kind === 'villager';
   const a = tg.front + 0.55 - 0.7 * u;
   const h = r * (small ? 0.3 : 0.5);
+  if (tg.low) return {
+    pos: new THREE.Vector3(tg.pos.x + Math.cos(a) * r, tg.pos.y + h, tg.pos.z + Math.sin(a) * r),
+    look: tg.pos.clone().add(new THREE.Vector3(Math.cos(a) * r * 0.68, -0.5, Math.sin(a) * r * 0.68)),
+  };
   return {
     pos: new THREE.Vector3(tg.pos.x + Math.cos(a) * r, tg.pos.y + h, tg.pos.z + Math.sin(a) * r),
     look: tg.pos.clone().add(new THREE.Vector3(0, small ? -1 : -2, 0)),

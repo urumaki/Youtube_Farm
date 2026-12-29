@@ -166,7 +166,8 @@ test('levels: the worn pieces go on the rig, once, and only from level 1', () =>
   up(1.3);
 });
 
-test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips (waves 1 to 5; the prisoner has his in his cell)', async () => {
+// (in four parts, every fourth trade each, so that they can run side by side: together they are the slowest test)
+for (const part of [0, 1, 2, 3]) test(`levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and nothing clips (waves 1 to 5; the prisoner has his in his cell), part ${part + 1} of 4`, async () => {
   const bad = [];
   const { setsIn } = await import('../src/render/scene/levels.js');
   const WAVE4 = ['tailor', 'stablehand', 'bishop', 'woodcutter', 'librarian', 'fletcher', 'teacher', 'astronomer', 'philosopher', 'ratcatcher',
@@ -174,8 +175,9 @@ test('levels: the work scenes at levels 1, 5, 6 and 10 build, show more, and not
     'brewer', 'miller', 'sailor', 'knight', 'cavalier', 'bard', 'apothecary', 'potter', 'cooper', 'bellfounder', 'clockmaker', 'physicist',
     'falconer', 'chimneysweep', 'messenger', 'sweeper', 'diplomat', 'judge', 'bailiff', 'explorer'];
   const SHOP = new Set(['carpenter', 'taxcollector', 'cook', 'barber', 'brewer']); // at a shop front's counter (shopfronts.js): the pieces' shop spots
-  for (const job of ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason',
-    'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant', ...WAVE4]) {
+  const jobs = ['blacksmith', 'farmer', 'merchant', 'baker', 'physician', 'taxcollector', 'jester', 'carpenter', 'innkeeper', 'beggar', 'priest', 'stonemason',
+    'scholar', 'hunter', 'executioner', 'miner', 'cook', 'crier', 'shepherd', 'engineer', 'beekeeper', 'peasant', ...WAVE4];
+  for (const job of jobs.filter((_, i) => i % 4 === part)) {
     // wave 4 from its first scene too (most of its trades have no other)
     for (const variant of (WAVE4.includes(job) ? [null, ...(VARIANTS[job] || [])] : VARIANTS[job]).filter((v) => !['fields', 'wheat'].includes(v) && setsIn(job, v))) {
       let last = -1, base = new Set();

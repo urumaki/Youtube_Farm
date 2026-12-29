@@ -1292,7 +1292,11 @@ Add new owner decisions here.
   not before it; when every shot would get less than 2.2 s the tavern or the church is left out (`arrange` in `timeline.js`); no line at the
   bottom under the captions, only the crier and the winners have a tag, the winners' large, and none in the first part, where the narrator
   recalls the riddle in a second (`hint` in `riddles.js`); the winners hop down with their tools already in hand; the coin card waits for the
-  end of the story's ending (`cardFrom`); the guard shoos the crow as it lands. Test: `the riddle solved` in `tests/split.test.js`.
+  end of the story's ending (`cardFrom`); the guard shoos the crow as it lands; a large caravan gets 3.6 s instead of 4.5 s when the other
+  shots would be too short; the workshop after the answer has a short line of its own, begun just before its shot; the villagers who wait
+  for the answer sway on the spot (`stageProps.js`: they drifted a little each frame, until they stood before the board). After a second look (7.90): the
+  board carries the riddle in short until it turns over (`clue` in `riddles.js`), and the camera looks down at the new Engineers at work,
+  between the workshop's sign and the coin card (`low` in `timeline.js`). Test: `the riddle solved` in `tests/split.test.js`.
 - From a look at the comments and the video of day 69 (owner 2026-12-23). Comments: a joker is the jester; one villager who had asked
   for it was set right by hand (state/, both files), and lorenzo4797 is the Potato Merchant again (a guard since day 55 by a misread
   comment). Video: the guards on the Second Wall use only pieces with room between the towers

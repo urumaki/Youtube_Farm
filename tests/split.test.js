@@ -75,6 +75,7 @@ test('the riddle solved (day 74, 2026-12-29): a hint first, the workshop after t
   for (const t of d.targets) assert.ok(t.t1 - t.t0 >= 1.9, `${t.kind} ${t.t1 - t.t0}`);
   const { sentences } = buildScript(d.state, d.diff, { shots: d.cues });
   assert.equal(sentences[1].text, 'Colorful, and noisy!');
+  assert.ok(sentences.some((s) => s.text === 'And now, their own workshop!'));
   if (!d.targets.some((t) => t.kind === 'church')) assert.ok(!sentences.some((s) => s.role === 'church'));
   assert.ok(sentences.some((s) => /The first two to solve it are now Engineers/.test(s.text)) && !/scholars to solve/.test(sentences.map((s) => s.text).join(' ')));
 });

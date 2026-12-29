@@ -512,7 +512,12 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   // the raised house has its own shot: its sentence is kept, or the narrator is silent over it
   if (diff.housesRaised?.length) addT(L.raised, [diff.housesRaised.length], 'raised', shots.some((c) => c.raised) ? 8 : 7);
   for (const b of diff.buildingsStarted.slice(0, 2)) {
-    if (b === 'engineer_workshop' && diff.story?.workshop) add(pick(L.workshop), 'unlocked', 8, null, b);
+    if (b === 'engineer_workshop' && diff.story?.workshop) {
+      // (after the answer, the workshop is the last shot before the wide one, whose goal is long: a short line that begins over the winners. Day 74:
+      // there was no time for the long one, and the narrator was silent for two seconds)
+      const after = diff.pace && shots.find((c) => c.kind === 'building' && c.id === b && c.t0 > 20);
+      if (after) { add('And now, their own workshop!', 'unlocked', 8, null, b); S.at(-1).at = Math.round((after.t0 - 0.45) * 100) / 100; } else add(pick(L.workshop), 'unlocked', 8, null, b);
+    }
     else addT(L.unlocked, [bname(b)], 'unlocked', 8, null, b, fresh);
   }
   for (const b of diff.buildingsCompleted.slice(0, 2)) {

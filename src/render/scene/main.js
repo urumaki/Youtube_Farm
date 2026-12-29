@@ -606,7 +606,7 @@ async function setup(data) {
     const dir = new THREE.Vector3(-Math.cos(a), 0, -Math.sin(a)), side = new THREE.Vector3(-dir.z, 0, dir.x);
     // the ground 16 degrees below the middle of the frame for a small building, 11 for the others (their name tags stay
     // above the captions)
-    const H = f.y + r * 0.5 - floorOf(f.x, f.z), D = H / Math.tan(Math.atan((r * 0.5 + 2) / r) + (r < 20 ? 0.28 : 0.19));
+    const H = f.y + r * 0.5 - floorOf(f.x, f.z), D = H / Math.tan(Math.atan((r * 0.5 + 2) / r) + (tg.low ? 0.17 : r < 20 ? 0.28 : 0.19));
     const wide = Math.max(D / 8, 1.7), deep = Math.max(D / 10, 1.3);
     const labels = [];
     tg.builders.forEach((b, i) => {
