@@ -2013,7 +2013,11 @@ arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12
   about half of those who chose a trade or arrived begin with what they do, not with the wish granted (the critic heard a list, 2026-12-29);
   "Find out tomorrow" is said at the close (`PROMISE`).
 - **The times** (`src/audio/timing.js`): the voice is made first, at its one pace, and sets the length of every shot; 90 s is a hard limit (second lines go, never a person).
-  Every shot carries its name (`shotName` in `capture.js`): a page that shows other shots than those the voice was made for stops the video.
+  A person's shot, and a group of three at most, ends 1.3 s after its last word (3.5 s at least): nobody stands waiting for the cut. Captions leave at the cut.
+- **After an event that fills the video** the day line and a line that leads on ("And what else happened today?") keep the voice from falling silent; whoever rides with the
+  Crusaders that day is not shown at home; "some left us today" is said over a wide shot. The night's music lasts to the last shot of the event (`moodEnd`), the glow is lower at dusk (`glowShare`).
+- **A time-lapse day** shows nobody: who was promoted or renamed then (`promotedDay`, `renamedDay`) is in the next day's video.
+- **The guard:** every shot carries its name (`shotName` in `capture.js`): a page that shows other shots than those the voice was made for stops the video.
 - **On GitHub** (`daily.yml`, `src/steps.js`): `plan` (simulate, voice, soundtrack), `frames` on 6 machines, `close` (join, check, save, publish); the state is saved only by `close`. Input `trial`: a test, nothing saved or published; `trial_day` says which day, long or 30 s. The record of the uploads (`state/published.json`) is read from the branch just before the upload and pushed alone right after it (`scripts/ledger.js`), so "Re-run failed jobs" never uploads twice. The public state keeps the order of the day's comments (`writtenOrder`), never the second they were written.
 - **Tests:** `node --test tests/long.test.js tests/daypeople.test.js tests/longday.test.js tests/longplan.test.js tests/timing.test.js tests/group.test.js tests/longscript.test.js tests/longcases.test.js tests/longvideo.test.js`.
 - **Test renders:** `LONG=1` in the environment makes any test render a long day; `npm run render -- --day <date> --replan` plans a saved day again under these rules, read only, and makes it whole (`output/<date>_en_again.mp4`).
