@@ -1,0 +1,153 @@
+{
+ "2026-11-20": {
+  "story": [
+   "crusade",
+   "announce"
+  ],
+  "featured": [
+   {
+    "id": 634,
+    "name": "premierak56",
+    "job": "apprentice",
+    "today": false,
+    "with": null,
+    "pair": null
+   },
+   {
+    "id": 1126,
+    "name": "thatguydeathjj7977",
+    "job": "messenger",
+    "today": true,
+    "with": null,
+    "pair": null
+   }
+  ],
+  "scenes": {
+   "tavern": true,
+   "church": null,
+   "act": "wrestle",
+   "variants": {
+    "634": "library",
+    "1126": "letter"
+   },
+   "ambient": "fields",
+   "pov": null,
+   "opening": "caravan"
+  }
+ },
+ "2026-12-18": {
+  "story": [
+   "ship",
+   "leave"
+  ],
+  "featured": [
+   {
+    "id": 634,
+    "name": "premierak56",
+    "job": "apprentice",
+    "today": false,
+    "with": null,
+    "pair": null
+   },
+   {
+    "id": 1212,
+    "name": "NonkarVR",
+    "job": "guard",
+    "today": true,
+    "with": null,
+    "pair": null
+   },
+   {
+    "id": 584,
+    "name": "benblox29",
+    "job": "barber",
+    "today": false,
+    "with": null,
+    "pair": null,
+    "rota": true
+   }
+  ],
+  "scenes": {
+   "tavern": false,
+   "church": "cathedral",
+   "act": "snore",
+   "variants": {
+    "584": null,
+    "634": "library",
+    "1212": "wall2change"
+   },
+   "ambient": null,
+   "pov": null,
+   "opening": "caravan"
+  }
+ },
+ "2026-12-24": {
+  "story": [
+   "christmas",
+   null
+  ],
+  "featured": [
+   {
+    "id": 909,
+    "name": "JonalynMillare",
+    "job": "jester",
+    "today": false,
+    "with": {
+     "id": 776,
+     "name": "Alemgaming",
+     "job": "astronomer",
+     "today": false
+    },
+    "pair": "visit"
+   },
+   {
+    "id": 936,
+    "name": "lorenzo4797",
+    "job": "merchant",
+    "today": false,
+    "with": {
+     "id": 1179,
+     "name": "Soviet_Puppet",
+     "job": "tailor",
+     "today": false
+    },
+    "pair": "visit"
+   },
+   {
+    "id": 1056,
+    "name": "Mysterious_wind",
+    "job": "adviser",
+    "today": false,
+    "with": {
+     "id": 794,
+     "name": "xXxPhantomOG12xXxV4",
+     "job": "farmer",
+     "today": false
+    },
+    "pair": "visit"
+   },
+   {
+    "id": 1116,
+    "name": "Ghost",
+    "job": "priest",
+    "today": false,
+    "with": null,
+    "pair": null,
+    "rota": true
+   }
+  ],
+  "scenes": {
+   "tavern": false,
+   "church": null,
+   "variants": {
+    "909": "kids",
+    "936": null,
+    "1056": null,
+    "1116": "bless"
+   },
+   "ambient": null,
+   "pov": null,
+   "opening": "story"
+  }
+ }
+}

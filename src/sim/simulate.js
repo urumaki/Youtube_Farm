@@ -9,11 +9,13 @@ import { TIERS, BUILDINGS, JOBS, COMMISSIONS, COMMISSION_FROM, jobFor, houseCapa
 import { world } from './world.js';
 import { dailyEvents } from './events.js';
 import { pickStory, takesOver, GAMES, openEvent, canEnter, CRAFTS, markCast } from './stories.js';
-import { pickFeatured, shownJobs, markShown, timelapseDay } from './featured.js';
-import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob, rotaToday } from './scenes.js';
+import { pickFeatured, featuredPeople, shownJobs, markShown, timelapseDay } from './featured.js';
+import { planScenes, tavernToday, churchToday, staleJob, introVariant, jobLastShown, novelJob, rotaToday, freeVariants, interiorToday, sceneLook } from './scenes.js';
 import { exploreOn, withExplore, countMiles, exploreCard } from './explore.js';
 import { countHappening, happeningCard } from './happenings.js';
 import { setProblem } from './problem.js';
+import { LONG, longOn, daySeconds } from './long.js';
+import { castDay, markCast as markPeople } from './dayPeople.js';
 import { planWall2, wallBlockers, insideWall2, crossesFields } from './wall.js';
 import { obbOverlap, obbAabb, SpatialHash } from './geometry.js';
 
@@ -261,9 +263,10 @@ function signsToShow(s) {
  * The parts of the video the simulation picks (and remembers for the next days): at most one story event
  * with its own scene, the named villagers shown at work (not yesterday's jobs again;
  * those never shown first) and the scenes (none shown again within three days). Also used to plan a saved
- * day again (scripts/replan-day.js): `s` must then hold yesterday's storyLog, storyArc, lastShown and sceneLog.
+ * day again (src/sim/replan.js): `s` must then hold yesterday's storyLog, storyArc, lastShown and sceneLog. `story`: the day's
+ * story is this one (null: none), nothing is drawn. `long`: a longer Short (src/sim/long.js).
  */
-export function planDay(s, prev, diff) {
+export function planDay(s, prev, diff, { long = longOn(s.date), story } = {}) {
   const shownBuildings = new Set([...diff.buildingsStarted, ...diff.buildingsCompleted]).size;
   // owner 2026-11-11: a time-lapse day (featured.js). No story begins or goes on (state.storyArc waits for tomorrow), nobody
   // is shown at work and no scene is used up; the scenes are still planned, for the time-lapse's frame of this day
@@ -279,7 +282,7 @@ export function planDay(s, prev, diff) {
     s.sceneLog = log;
     return;
   }
-  diff.story = pickStory(s, { unlocked: diff.unlocked || [], buildingShots: shownBuildings });
+  diff.story = story !== undefined ? story : pickStory(s, { unlocked: diff.unlocked || [], buildingShots: shownBuildings });
   s.story = diff.story;
   markCast(s, diff.story); // the next days' casts take others first (owner 2026-12-01)
   beginWorkshop(s, diff);
@@ -292,6 +295,7 @@ export function planDay(s, prev, diff) {
   diff.avoidJobs = prev.day > 0 ? shownJobs(prev) : [];
   // (the hen in the tavern, and the brawl, owner 2026-11-17, are the tavern's shot that day); a story that takes the whole video (the raid) shows nobody at
   // work, so nobody loses their turn
+  if (long) return planLong(s, diff);
   const takeover = takesOver(diff.story);
   const tavern = !takeover && !['chicken', 'brawl'].includes(diff.story?.id) && tavernToday(s), church = !takeover && churchToday(s, tavern);
   diff.featured = takeover ? [] : pickFeatured(s, { cast: diff.story?.cast, rota: rotaToday(s, Math.min(2, shownBuildings)), avoidJobs: diff.avoidJobs, tavern, church, stale: (job) => staleJob(s, job), intro: (job) => !!introVariant(s, job),
@@ -305,6 +309,88 @@ export function planDay(s, prev, diff) {
   diff.scenes = planScenes(s, { featured: diff.featured, tavern, church, avoidJobs: diff.avoidJobs, buildingShots: Math.min(2, shownBuildings), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });
   s.scenes = diff.scenes;
   setProblem(s, diff); // owner 2026-12-18: the line that opens the video, and the shot it speaks of
+}
+
+/**
+ * The people and the scenes of a longer Short (owner 2026-12-29, src/sim/long.js): everybody of the day (dayPeople.js), older villagers up
+ * to about a minute, the quiet shot under the coin card, and the tavern or the church now and then. Too long: a second sign waits
+ * for tomorrow, then the last scenes join the group.
+ */
+function planLong(s, diff) {
+  const takeover = takesOver(diff.story);
+  diff.long = true;
+  diff.signs = takeover ? [] : signsToShow(s);
+  diff.levels = takeover ? [] : levelsToShow(s, SIGNS_A_DAY - diff.signs.length);
+  const quiet = { part: 'quiet' }; // counted before it is chosen
+  let slots = LONG.scenes, cast;
+  const fit = () => {
+    cast = castDay(s, diff, { slots });
+    diff.featured = [...cast.scenes, quiet];
+    diff.group = cast.group;
+    return daySeconds(s, diff) <= LONG.plan;
+  };
+  if (!fit() && diff.signs.length > 1) {
+    delete s.names[diff.signs.pop().id].signShown;
+    fit();
+  }
+  while (daySeconds(s, diff) > LONG.plan && slots > 1) { slots -= 1; fit(); }
+  // the older villagers: today's rules (featured.js), none of yesterday's trades nor of those on screen already while there are others
+  const people = cast.scenes, busy = new Set(featuredPeople(people).map((p) => p.job));
+  const skip = new Set([...featuredPeople(people), ...cast.group, ...cast.wait.map((id) => ({ id }))].map((p) => p.id));
+  const used = new Set(people.map((f) => sceneLook(s.names[f.id]?.wants && f.job === 'apprentice' ? s.names[f.id].wants : f.job, f.variant)));
+  const trade = (id) => { const job = s.villagers[id]?.job; return job === 'apprentice' ? s.names[id].wants ?? job : job; };
+  const ids = Object.keys(s.names).map(Number);
+  // asked again and again while a thousand villagers are put in order: each trade looked up once
+  const once = (f) => { const m = new Map(); return (job) => (m.has(job) || m.set(job, f(job)), m.get(job)); };
+  const known = { stale: once((job) => staleJob(s, job)), lastJob: once((job) => jobLastShown(s, job)), novel: once((job) => novelJob(s, job)) };
+  const older = (options) => {
+    for (const pass of [0, 1]) {
+      const avoid = new Set(pass ? [] : [...diff.avoidJobs, ...busy]), no = new Set(skip);
+      const some = once((job) => freeVariants(s, job, -1, { used }).length > 0); // trades with a scene left to show today
+      for (const id of ids) if (!some(trade(id))) no.add(id);
+      if (!pass) for (const id of ids) if (avoid.has(s.villagers[id]?.job)) no.add(id);
+      for (;;) {
+        const [f] = pickFeatured(s, { cast: diff.story?.cast, tavern: false, church: null, skip: no, avoidJobs: [...busy],
+          ...known, ...options });
+        if (!f) break;
+        const job = trade(f.id);
+        let [variant] = f.with ? freeVariants(s, job, f.id, { used, mate: true }) : [];
+        if (variant === undefined) { f.with = f.pair = null; [variant] = freeVariants(s, job, f.id, { used }); }
+        if (variant === undefined) { no.add(f.id); for (const id of ids) if (trade(id) === job) no.add(id); continue; } // nothing of that trade to show today
+        for (const p of featuredPeople([f])) { skip.add(p.id); busy.add(p.job); }
+        used.add(sceneLook(job, variant));
+        return { ...f, variant };
+      }
+    }
+    return null;
+  };
+  // the turn of the trades is chosen before the others, or its trade would be gone
+  const turn = rotaToday(s) ? older({ slots: 0, rota: true }) : null;
+  const fill = [];
+  for (;;) {
+    diff.featured = [...people, ...fill, quiet];
+    if (people.length + fill.length >= LONG.scenes || daySeconds(s, diff) >= LONG.aim) break;
+    const f = older({ slots: 1 });
+    if (!f) break;
+    fill.push({ ...f, part: 'fill' });
+  }
+  const inside = interiorToday(s, diff);
+  const scenes = (last) => {
+    diff.featured = [...people, ...fill, ...(last ? [{ ...last, part: 'quiet' }] : [])];
+    return planScenes(s, { featured: diff.featured, tavern: inside === 'tavern', church: inside === 'tavern' ? null : inside, avoidJobs: diff.avoidJobs, long: true,
+      buildingShots: takeover ? 0 : Math.min(2, new Set([...diff.buildingsStarted, ...diff.buildingsCompleted]).size), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });
+  };
+  const log = s.sceneLog;
+  diff.scenes = scenes(turn);
+  if (!turn && !diff.scenes.ambient) { // no everyday shot left to show: one older villager more
+    const one = older({ slots: 1 });
+    if (one) { s.sceneLog = log; diff.scenes = scenes(one); }
+  }
+  s.scenes = diff.scenes;
+  s.featured = diff.featured;
+  markShown(s, diff.featured);
+  markPeople(s, cast);
+  setProblem(s, diff);
 }
 
 /**
@@ -367,7 +453,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
   // a request sets the job if the kingdom has it, otherwise the villager is an apprentice until it does;
   // only the first job named counts (owner 2026-10-23: never a later one in its place)
   // owner 2026-11-15: an archer is a guard who always carries a bow (names[id].bow, the render's guards; requests.js 'archer')
-  const applyRequest = (id, wants) => {
+  const applyRequest = (id, wants, at) => { // (`at`: when they wrote it, the order of the longer Short's scenes)
     const n = s.names[id];
     const archer = wants[0] === ARCHER;
     const want = archer || JOBS[wants[0]].earned ? 'guard' : wants[0]; // a Knight or a Cavalier is won, not asked for (a request saved before)
@@ -377,7 +463,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
     if (pick) delete n.wants; else n.wants = want;
     n.requestDay = s.day;
     if (s.villagers[id]) s.villagers[id].job = n.job;
-    diff.requests.push({ id: Number(id), name: n.name, job: n.job, wanted: want, granted: !!pick });
+    diff.requests.push({ id: Number(id), name: n.name, job: n.job, wanted: want, granted: !!pick, ...(at ? { at } : {}) });
   };
   // owner 2026-10-28: a Knight or a Cavalier is only won at the Tournament Ground's games (names[id].knightDay, cavalierDay);
   // the villagers who asked to be one before are guards
@@ -430,12 +516,12 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
       // owner 2026-12-02: "!upgrade", the next level of the villager's trade (one a day, the full price only)
       if (c.upgrade && id !== undefined) { const lv = buyLevel(s, id, c.author); if (lv) diff.levelsBought.push({ id: Number(id), level: lv }); }
       if (call && id !== undefined && s.names[id].name !== call) {
-        diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call });
+        diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call, ...(c.at ? { at: c.at } : {}) });
         s.names[id].name = call;
         if (s.villagers[id]) s.villagers[id].name = call;
       } else if (call && q) q.name = call;
       // "I can't see myself": first in line for the next video (featured.js)
-      if (c.complains && id !== undefined) { s.names[id].complainDay = s.day; diff.complaints.push({ id: Number(id), name: s.names[id].name }); }
+      if (c.complains && id !== undefined) { s.names[id].complainDay = s.day; diff.complaints.push({ id: Number(id), name: s.names[id].name, ...(c.at ? { at: c.at } : {}) }); }
       if (c.rebel && id !== undefined) { s.names[id].rebelDay = s.day; diff.rebels.push({ id: Number(id), name: s.names[id].name }); }
       else if (c.rebel && q) q.rebel = true;
       // owner 2026-11-17: asked for a fight in the tavern (stories.js `brawl`: one of the two who fight)
@@ -461,7 +547,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
       const guardBefore = id !== undefined && jobBefore[id] === 'guard' && Number(id) !== s.guardCaptain;
       // (owner 2026-11-10: a villager who has a job changes it only when the comment asks, `asks` from requests.js; a
       // commenter made without it, in tests and test renders, asks)
-      if (id !== undefined && wants.length && c.asks !== false) applyRequest(id, wants);
+      if (id !== undefined && wants.length && c.asks !== false) applyRequest(id, wants, c.at);
       else if (wants.length && q) q.wants = wants;
       if (c.join && gameOpen && guardBefore && isGuard() && !s.gamesEntrants.includes(Number(id))) {
         s.gamesEntrants.push(Number(id));
@@ -486,7 +572,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
     s.namedAuthors.push(c.author);
     payComment(s, c.author, c.video, { first: true }); // 100 gold to start
     diff.newCommenters += 1;
-    s.nameQueue.push({ name, author: c.author, seenDay: s.day, ...(wants.length ? { wants } : {}), ...(c.rebel ? { rebel: true } : {}), ...(c.brawl ? { brawl: true } : {}), ...(c.pie ? { pie: true } : {}), ...(c.join && event ? { join: true } : {}), ...(riddleNow && solves(c, riddleNow) ? { solved: s.day } : {}) });
+    s.nameQueue.push({ name, author: c.author, seenDay: s.day, ...(c.at ? { at: c.at } : {}), ...(wants.length ? { wants } : {}), ...(c.rebel ? { rebel: true } : {}), ...(c.brawl ? { brawl: true } : {}), ...(c.pie ? { pie: true } : {}), ...(c.join && event ? { join: true } : {}), ...(riddleNow && solves(c, riddleNow) ? { solved: s.day } : {}) });
   }
   // names blocked after they were given are taken back
   for (const [id, n] of Object.entries(s.names)) {
@@ -499,18 +585,18 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
   for (const v of s.villagers) {
     if (!s.nameQueue.length) break;
     if (s.names[v.id]) continue;
-    const { wants, rebel, brawl, pie, join, solved, ...n } = s.nameQueue.shift();
+    const { wants, rebel, brawl, pie, join, solved, at, ...n } = s.nameQueue.shift();
     s.names[v.id] = { ...n, day: s.day, ...(rebel ? { rebelDay: s.day } : {}), ...(brawl ? { brawlDay: s.day } : {}), ...(pie ? { pieDay: s.day } : {}) };
     if (rebel) diff.rebels.push({ id: v.id, name: n.name });
     // a newcomer who solved today's riddle and asked for no job (owner 2026-12-29)
     if (solved === s.day && !n.job && !wants?.length) { s.riddleSolvers.push(v.id); diff.answers.push({ id: v.id, name: n.name }); }
     if (n.job) v.job = n.job; // a named villager who left and came back keeps the job they chose
     if (typeof wants === 'string') s.names[v.id].wants = wants; // still an apprentice
-    else if (wants?.length) applyRequest(v.id, wants);
+    else if (wants?.length) applyRequest(v.id, wants, at);
     v.name = n.name;
     // a newcomer's "!join" (owner 2026-11-23: everyone may play): entered once named, if the event still takes entries
     if (join && openEvent(s) && canEnter(openEvent(s), v.job) && !s.eventEntrants.includes(v.id)) { s.eventEntrants.push(v.id); diff.joins.push({ id: v.id, name: n.name, event: openEvent(s) }); }
-    diff.named.push({ id: v.id, name: n.name, job: v.job, house: v.house });
+    diff.named.push({ id: v.id, name: n.name, job: v.job, house: v.house, ...(at ? { at } : {}) });
     const added = diff.added.find((a) => a.id === v.id);
     if (added) { added.name = n.name; added.job = v.job; }
   }

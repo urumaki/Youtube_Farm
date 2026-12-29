@@ -130,7 +130,7 @@ function calmProblems(state, diff) {
   if (begun) out.push({ kind: 'begun', line: `We still have no ${bare(begun)}!`, opening: 'building' });
   else if (done) out.push({ kind: 'done', line: `${BUILDINGS[done].plural ? 'Are' : 'Is'} ${BUILDINGS[done].label} ready at last?`, opening: 'building' });
   const inside = diff.scenes?.tavern || diff.scenes?.church; // an interior takes the third villager's shot (scenes.js)
-  for (const f of (diff.featured || []).slice(0, shotCount(diff.featured, inside))) {
+  for (const f of (diff.featured || []).slice(0, diff.long ? undefined : shotCount(diff.featured, inside))) {
     const wants = f.job === 'apprentice' ? state.names?.[f.id]?.wants : null;
     const [b, place] = WORKPLACE[wants] || [];
     if (!b || state.buildings?.some((x) => x.id === b && x.status === 'done')) continue;

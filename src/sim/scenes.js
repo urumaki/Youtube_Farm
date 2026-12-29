@@ -5,6 +5,8 @@
 import { rand01 } from './prng.js';
 import { tavernScene, churchScene } from './tiers.js';
 import { featuredPeople, shotCount } from './featured.js';
+import { takesOver } from './stories.js';
+import { LONG, daySeconds } from './long.js';
 
 export const SCENE_GAP = 3;
 
@@ -239,19 +241,56 @@ export function pickOpening(state, has) {
 }
 
 /**
+ * The everyday shot of the day, or null: guards on the walls, sparring or changing the guard (odd days), else farmers in the
+ * field, a shepherd with the flock or washing day at the river; never a job already seen yesterday or
+ * today, never a scene shown in the last days
+ */
+function pickAmbient(state, shots, avoidJobs) {
+  const day = state.day;
+  const month = Number(state.date.slice(5, 7)), winter = month === 12 || month <= 2;
+  const seen = new Set([...avoidJobs, ...featuredPeople(shots).map((p) => p.job), ...shots.map((f) => state.names[f.id]?.wants).filter(Boolean)]);
+  const fresh = (id) => !recentScene(state, ambientKey(id));
+  const guardsOk = state.unlockedTiers.includes('guard') && !FIGHTERS.some((j) => seen.has(j));
+  const GUARDS = ['patrol', 'sparring', 'change'];
+  const k = Math.floor(rand01(state.seed, 'ambient', day) * GUARDS.length);
+  const guards = (guardsOk ? GUARDS.map((_, i) => GUARDS[(k + i) % GUARDS.length]) : []).filter(fresh);
+  // many farmers together in a wheat field (owner 2026-10-22): the harvest, or hoeing and sowing in spring
+  const country = [!winter && !seen.has('farmer') && !seen.has('peasant') && 'fields', !winter && !seen.has('farmer') && !seen.has('peasant') && 'wheat', !winter && !seen.has('peasant') && 'pasture', !seen.has('peasant') && 'laundry']
+    .filter((id) => id && fresh(id));
+  const life = country[Math.floor(rand01(state.seed, 'country', day) * country.length)];
+  return guards.length && (day % 2 === 1 || !life) ? guards[0] : life || null;
+}
+
+/**
+ * The church or the tavern in a longer Short (owner 2026-12-29: "la scena della taverna o chiesa non deve essere obbligatoria ogni
+ * giorno"): 'tavern', 'chapel', 'cathedral' or null. At least LONG.indoorGap days after the last one, in turns, with room left in
+ * the video (LONG.indoorPlan), never beside a story in the tavern, a story that takes the whole video or a villager's own scene there.
+ */
+export function interiorToday(state, diff) {
+  if (takesOver(diff.story) || ['chicken', 'brawl', 'pies'].includes(diff.story?.id)) return null;
+  const last = (k) => state.sceneLog?.[k] ?? -Infinity, church = churchScene(state), tavern = tavernScene(state);
+  if (state.day - Math.max(last('tavern'), last('church')) < LONG.indoorGap) return null;
+  if (daySeconds(state, { ...diff, scenes: { tavern: true } }) > LONG.indoorPlan) return null;
+  const pick = tavern && (!church || last('tavern') <= last('church')) ? 'tavern' : church || null;
+  return pick === 'tavern' && (diff.featured || []).some((f) => ['inside', 'inn'].includes(f.variant)) ? null : pick;
+}
+
+/**
  * The day's scenes: { tavern, church, variants: { villagerId: variant }, ambient, opening }. Call after the featured
  * villagers are picked (with `tavern` from tavernToday, `church` from churchToday). Records them in state.sceneLog.
  * `buildingShots`: how many new-building shots the video shows (they leave less room for an everyday shot).
+ * `long`: a longer Short (owner 2026-12-29): every villager in `featured` has a scene, `variant`; the everyday shot takes the quiet one's place.
  * `story`: the day's story event has a shot of its own; `arrivals`: how many villagers got a name today (the caravan).
  */
-export function planScenes(state, { featured, tavern, church = null, avoidJobs = [], buildingShots = 0, story = false, arrivals = 0 }) {
+export function planScenes(state, { featured, tavern, church = null, avoidJobs = [], buildingShots = 0, story = false, arrivals = 0, long = false }) {
   const inside = tavern || !!church; // an interior closes the video: one villager shot less
   const day = state.day;
   const named = Object.keys(state.names || {}).length > 0;
   const variants = {};
   const used = new Set();
-  const shots = featured.slice(0, shotCount(featured, inside));
+  const shots = long ? featured : featured.slice(0, shotCount(featured, inside));
   for (const f of shots) {
+    if (long) { variants[f.id] = f.variant; continue; } // chosen with the people (dayPeople.js, simulate.js)
     const n = state.names[f.id];
     const job = f.job === 'apprentice' && n?.wants ? n.wants : f.job;
     // no innkeeper or bard shot inside the tavern on the day the tavern interior closes the video
@@ -259,25 +298,11 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
     if (v) used.add(v);
     variants[f.id] = v;
   }
-  // an everyday shot when there is room: guards on the walls, sparring or changing the guard (odd days), else farmers in the
-  // field, a shepherd with the flock or washing day at the river; never a job already seen yesterday or
-  // today, never a scene shown in the last days
+  // an everyday shot when there is room (pickAmbient)
   // (owner 2026-12-24: not on the days with a turn of the trades, which takes its place: `rotaToday`)
   let ambient = null;
-  if (named && !shots.some((f) => f.rota) && buildingShots + shots.length <= (inside ? 3 : 4)) {
-    const month = Number(state.date.slice(5, 7)), winter = month === 12 || month <= 2;
-    const seen = new Set([...avoidJobs, ...featuredPeople(shots).map((p) => p.job), ...shots.map((f) => state.names[f.id]?.wants).filter(Boolean)]);
-    const fresh = (id) => !recentScene(state, ambientKey(id));
-    const guardsOk = state.unlockedTiers.includes('guard') && !FIGHTERS.some((j) => seen.has(j));
-    const GUARDS = ['patrol', 'sparring', 'change'];
-    const k = Math.floor(rand01(state.seed, 'ambient', day) * GUARDS.length);
-    const guards = (guardsOk ? GUARDS.map((_, i) => GUARDS[(k + i) % GUARDS.length]) : []).filter(fresh);
-    // many farmers together in a wheat field (owner 2026-10-22): the harvest, or hoeing and sowing in spring
-    const country = [!winter && !seen.has('farmer') && !seen.has('peasant') && 'fields', !winter && !seen.has('farmer') && !seen.has('peasant') && 'wheat', !winter && !seen.has('peasant') && 'pasture', !seen.has('peasant') && 'laundry']
-      .filter((id) => id && fresh(id));
-    const life = country[Math.floor(rand01(state.seed, 'country', day) * country.length)];
-    ambient = guards.length && (day % 2 === 1 || !life) ? guards[0] : life || null;
-  }
+  if (long) ambient = shots.some((f) => f.part === 'quiet') ? null : pickAmbient(state, shots, avoidJobs);
+  else if (named && !shots.some((f) => f.rota) && buildingShots + shots.length <= (inside ? 3 : 4)) ambient = pickAmbient(state, shots, avoidJobs);
   // one villager seen through their own eyes (owner 2026-10-29, pov.js), not again within SCENE_GAP days: at work in their
   // own place ('work', a visitor walking up to them too) or walking down the street near home ('stroll', alone in the shot);
   // never the scenes with a camera of their own (the walls, the boat, the tavern, the bakehouse), which take the walk instead
