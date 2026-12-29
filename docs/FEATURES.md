@@ -1999,6 +1999,22 @@ Add new owner decisions here.
     collector", mayor, reeve and landlord still do.
   - Tests: `tests/sim.test.js` ("a turn of the trades", "a bank owner").
 
+### The longer Short (owner 2026-12-29)
+"30 seconds are too few": a daily Short lasts between about one minute and 1:30, as long as its voice needs, and everybody who chose a trade,
+arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12-29-long-shorts-design.md`. It starts on `LONG_FROM` in
+`src/sim/long.js` (far in the future until the owner's yes); a day saved with `diff.long` takes the second path everywhere, any other day is made as before, at 30 s. Setting `LONG_FROM` back returns to 30 s.
+- **Owner's decisions:** the mix of scenes and one last group ("Misto"); every person of the day is seen; the tavern and the church are not in every video (`interiorToday`: about once a week); everything has an answer (the
+  table "Every other case" of the design, each row with its test: `tests/longcases.test.js`); nothing goes to the main branch before it all works; longer events are a project of their own, later.
+- **Who is shown** (`src/sim/dayPeople.js`): `peopleOfDay` in order (complaints, at most 4 of the scenes; those who chose a trade, in the order they wrote; newcomers; the others), `castDay` gives 8 scenes at most, two of a trade sharing one where
+  there is room, and puts the others in the group (24 at most; whoever is left waits for the next day and comes first). Calm days are filled with older villagers up to 10 scenes.
+- **The order** (`src/render/scene/longPlan.js`): the event's first part, the day's news, its ending at 18-32 s, the caravan, the people, the group, the quiet shot under the coin card, the close. A whole-video event comes first, whole.
+- **The group** (`src/render/scene/group.js`): everybody stands with the tool of their trade in one row (two from 7 people) in the market square; the camera goes along, each name can be read for 1.5 s.
+- **The lines** (`src/audio/longScript.js`, new wordings at the end of `src/audio/lines.js`): one over every shot, a second one where the shot would be silent for more than 1.5 s, none twice, names never read; how many chose a trade opens the people's part;
+  "Find out tomorrow" is said at the close (`PROMISE`).
+- **The times** (`src/audio/timing.js`): the voice is made first, at its one pace, and sets the length of every shot; 90 s is a hard limit (second lines go, never a person).
+- **Tests:** `node --test tests/long.test.js tests/daypeople.test.js tests/longday.test.js tests/longplan.test.js tests/timing.test.js tests/group.test.js tests/longscript.test.js tests/longcases.test.js tests/longvideo.test.js`.
+- **Test renders:** `LONG=1` in the environment makes any test render a long day; `npm run render -- --day <date> --replan` plans a saved day again under these rules, read only, and makes it whole (`output/<date>_en_again.mp4`).
+
 ## Open ideas the owner mentioned
 - Done 2026-11-25: a less robotic free voice (Chatterbox with am_adam's timbre from 2026-11-26, see `src/audio/`).
 - Done: comment text picks a job and a name (`src/sim/requests.js`), end credits roll in the wide shot
