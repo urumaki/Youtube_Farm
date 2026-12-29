@@ -33,9 +33,17 @@ export async function openPage({ log = console } = {}) {
   return { browser, page, errors, log };
 }
 
+/** What a shot is, whatever its times. */
+export const shotName = (c) => (c ? [c.kind, c.slot, c.id].filter((x) => x !== undefined && x !== null).join(':') : 'nothing');
+
 export async function setupScene(page, data) {
   page.setDefaultTimeout(0);
-  return page.evaluate((d) => window.SK.setup(d), data);
+  const stats = await page.evaluate((d) => window.SK.setup(d), data);
+  // the shots the voice of a longer Short was made for are the shots this page shows, or every line is over another scene
+  (data.times?.shots || []).forEach((s, i) => {
+    if (s.of && s.of !== shotName(stats.cues?.[i])) throw new Error(`shot ${i} is ${shotName(stats.cues?.[i])}, the voice was made for ${s.of}`);
+  });
+  return stats;
 }
 
 /** How the picture is encoded: the same for a whole video and for its parts (parts.js), which are joined without encoding again. */

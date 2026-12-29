@@ -21,7 +21,7 @@ import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
 import { hookOn } from './render/hook.js';
 import { setProblem } from './sim/problem.js';
-import { renderVideo, renderStills, renderGallery, preparePage, FPS } from './render/capture.js';
+import { renderVideo, renderStills, renderGallery, preparePage, FPS, shotName } from './render/capture.js';
 import { publish } from './publish/index.js';
 import { renderTimelapse } from './render/timelapse.js';
 import { HAS_LADDER } from './sim/levels.js';
@@ -119,7 +119,7 @@ export async function prepareLong(state, diff, { dir, quality, tts, needVoice = 
   if (needVoice && voice.provider === 'none') throw new Error(NO_VOICE);
   // the times are the video's own seconds already: no VOICE_DELAY, neither for the captions nor in the mix
   const data = JSON.parse(JSON.stringify({ ...base, captions: captionPhrases(voice.words),
-    times: { shots: timed.shots.slice(0, shots.length), clock: timed.clock, ...(skip.length ? { skip } : {}) } }));
+    times: { shots: timed.shots.slice(0, shots.length).map((t, i) => ({ ...t, of: shotName(shots[i]) })), clock: timed.clock, ...(skip.length ? { skip } : {}) } }));
   const prepared = await open(data, { log });
   let kept = false;
   try {

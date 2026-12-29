@@ -13,6 +13,7 @@ import { spokenLength } from '../src/audio/narration.js';
 import { replanDay } from '../src/sim/replan.js';
 import { cutParts, joinParts } from '../src/render/parts.js';
 import { prepareLong, savedDay, parseArgs } from '../src/pipeline.js';
+import { shotName } from '../src/render/capture.js';
 import { publish } from '../src/publish/index.js';
 import { planOf, fakePages } from './helpers/fakepages.js';
 
@@ -106,7 +107,7 @@ test('prepareLong: the voice gives the shots their times, a shot with nothing to
   assert.equal(pages[0].data.times, undefined);
   assert.deepEqual(out.data.times.skip, [3]);
   assert.equal(out.cues.length, all.length - 1);
-  assert.equal(out.data.times.shots.length, out.cues.length);
+  assert.deepEqual(out.data.times.shots.map((s) => s.of), out.cues.map(shotName));
   assert.equal(out.frames, Math.round(out.seconds * 30));
   assert.equal(out.data.times.clock.end, out.seconds);
   // no voice: the estimate, and the captions on the video's own seconds (no VOICE_DELAY)
@@ -125,4 +126,15 @@ test('prepareLong: a voice that is needed and fails throws, with no page left op
   await assert.rejects(prepareLong(state, diff, { dir, tts: 'none', needVoice: true, log: quiet, open }), /no narrator voice/);
   assert.ok(pages.length && pages.every((p) => p.closed));
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('the picture shows the shots the voice was made for, or the video stops (22 December, made again on 2026-12-29: the voice was one scene behind)', async () => {
+  const { setupScene } = await import('../src/render/capture.js');
+  const cues = [{ kind: 'castle', t0: 0, t1: 2 }, { kind: 'villager', slot: 'day', id: 7, t0: 2, t1: 5 }, { kind: 'villager', slot: 'fill', id: 9, t0: 5, t1: 8 }];
+  const page = { setDefaultTimeout() {}, evaluate: async () => ({ cues }) };
+  const shots = cues.map((c) => ({ t0: c.t0, t1: c.t1, of: shotName(c) }));
+  assert.equal((await setupScene(page, { times: { shots } })).cues, cues);
+  assert.equal((await setupScene(page, {})).cues, cues); // (a day of 30 s has no times)
+  await assert.rejects(setupScene(page, { times: { shots: [shots[0], shots[2], shots[1]] } }), /shot 1 is villager:day:7, the voice was made for villager:fill:9/);
+  await assert.rejects(setupScene(page, { times: { shots: [...shots, { ...shots[0] }] } }), /shot 3 is nothing/);
 });
