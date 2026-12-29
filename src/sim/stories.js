@@ -1010,11 +1010,11 @@ const BUILD = {
       const scholars = roleCast(state, r, ['scholar'], 5, crier ? [crier] : []);
       return { riddle: q.id, day: state.day, crier: crier && strip(crier), cast: [...(crier ? [crier] : []), ...scholars].map(strip) };
     }
-    // the first two who answered right and are scholars still: Engineers from today
+    // the first two who answered right and are scholars still, or never chose a job (owner 2026-12-29): Engineers from today
     const riddle = arc.data?.riddle;
     if (!RIDDLE[riddle]) return null;
     const named = namedVillagers(state);
-    const winners = (state.riddleSolvers || []).map((id) => named.find((n) => n.id === id)).filter((n) => n && n.job === 'scholar').slice(0, 2);
+    const winners = (state.riddleSolvers || []).map((id) => named.find((n) => n.id === id)).filter((n) => n && (n.job === 'scholar' || (!state.names[n.id].job && !state.names[n.id].wants))).slice(0, 2);
     for (const w of winners) promote(state, w.id, 'engineer');
     state.riddleSolvers = [];
     const others = roleCast(state, r, ['scholar'], 4, [...winners, ...(crier ? [crier] : [])]);

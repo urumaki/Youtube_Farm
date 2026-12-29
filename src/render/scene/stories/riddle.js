@@ -15,7 +15,10 @@ export function buildRiddle(args) {
     const won = new Set((story.winners || []).map((w) => w.id));
     for (const l of st.labels) if (story.cast.some((c) => won.has(c.id) && c.name === l.title)) l.sub = 'Now an Engineer!';
     st.banner = won.size ? (won.size === 1 ? 'Riddle solved! A new Engineer' : 'Riddle solved! Two new Engineers') : 'Nobody solved the riddle!';
-    st.footer = `The answer: ${q.answer}`;
+    // owner 2026-12-29 (day 74): the board and the narrator give the answer (a line at the bottom gave it two seconds before, under the
+    // captions); only the crier and the winners have a tag, large; none of them in the first part, that would tell who won
+    if (won.size) st.labels = st.labels.filter((l) => l.sub === 'Now an Engineer!' || l.P === st.crier);
+    st.firstLabels = st.labels.filter((l) => l.P === st.crier);
   } else {
     st.banner = "The King's riddle! Scholars: comment !answer";
     st.footer = `"${q.text}"`;

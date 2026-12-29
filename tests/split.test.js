@@ -12,7 +12,7 @@ import { captionPhrases } from '../src/audio/tts/index.js';
 
 const at = () => new THREE.Vector3();
 const JOBS = ['guard', 'farmer', 'baker', 'hunter', 'judge', 'merchant'];
-function day(extra = {}, { named = 1, date = '2026-12-22' } = {}) {
+function day(extra = {}, { named = 1, date = '2026-12-22', items = {} } = {}) {
   const state = {
     seed: 'split', date, day: 67, subscriberCount: 3270, weather: 'clear', buildings: [], houses: [], unlockedTiers: [], pendingConstruction: [],
     villagers: JOBS.map((job, id) => ({ id, job })), names: Object.fromEntries(JOBS.map((_, id) => [id, { name: `V${id}`, author: `a${id}`, day: 1 }])),
@@ -24,7 +24,7 @@ function day(extra = {}, { named = 1, date = '2026-12-22' } = {}) {
     featured: [1, 3, 5].map((id) => ({ id, job: JOBS[id] })), scenes: { variants: {}, ambient: 'patrol', tavern: false, church: null }, ...extra,
   };
   setProblem(state, diff, { on: true });
-  const plan = makePlan({ state, diff, houses: { shapes: new Map() }, animated: new Map(), buildings: { items: {} }, castle: { keep: at(), signPos: at() } });
+  const plan = makePlan({ state, diff, houses: { shapes: new Map() }, animated: new Map(), buildings: { items }, castle: { keep: at(), signPos: at() } });
   const cues = plan.targets.map((t) => ({ kind: t.kind, id: t.id, part: t.part, t0: t.t0, t1: t.t1, job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null }));
   return { state, diff, plan, targets: plan.targets, cues };
 }
@@ -62,6 +62,21 @@ test('few shots or many: the time is always filled, and the caravan is second on
     full(targets);
     if (targets.length > 2) assert.notEqual(targets[1].kind, 'caravan', kinds(targets).join(' '));
   }
+});
+
+test('the riddle solved (day 74, 2026-12-29): a hint first, the workshop after the answer, the church left out when no shot would have time for a line', () => {
+  const items = { engineer_workshop: { focus: at() }, cathedral: { focus: at() } };
+  const d = day({ story: { id: 'riddle', step: 'answer', riddle: 'jester', cast: [], winners: [{ id: 1 }, { id: 2 }], workshop: true }, buildingsStarted: ['engineer_workshop'],
+    scenes: { variants: {}, ambient: null, tavern: false, church: 'cathedral', act: 'candles' } }, { named: 12, date: '2026-12-29', items });
+  const b = d.targets.findIndex((t) => t.part === 'b');
+  assert.equal(d.targets[b + 1].id, 'engineer_workshop');
+  assert.ok(!d.targets.slice(0, b).some((t) => t.id === 'engineer_workshop'));
+  full(d.targets);
+  for (const t of d.targets) assert.ok(t.t1 - t.t0 >= 1.9, `${t.kind} ${t.t1 - t.t0}`);
+  const { sentences } = buildScript(d.state, d.diff, { shots: d.cues });
+  assert.equal(sentences[1].text, 'Colorful, and noisy!');
+  if (!d.targets.some((t) => t.kind === 'church')) assert.ok(!sentences.some((s) => s.role === 'church'));
+  assert.ok(sentences.some((s) => /The first two to solve it are now Engineers/.test(s.text)) && !/scholars to solve/.test(sentences.map((s) => s.text).join(' ')));
 });
 
 test('an event with two shots keeps the second for the end', () => {

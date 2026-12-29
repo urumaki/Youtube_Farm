@@ -390,6 +390,8 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
   // the jobs before today's comments: "a guard before today" (the games' "!join") and "a scholar before today" (the riddle's
   // "!answer") read them, not requestDay (owner 2026-11-24, day 40: a guard who wrote "I wish to join the joust", read as
   // asking for the job they already had, lost the "!join" written after it)
+  const riddleNow = s.storyArc?.id === 'riddle' && s.storyArc.step === 'answer' ? s.storyArc.data?.riddle : null;
+  const solves = (c, riddle) => (c.answers || []).includes(riddle) || (!!c.riddle && (c.guesses || []).includes(riddle));
   const jobBefore = Object.fromEntries(Object.keys(s.names).map((id) => [id, s.villagers[id]?.job ?? s.names[id].job]));
   for (const c of [...commenters].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
     if (c.at && (!s.commentsSeen || c.at > s.commentsSeen)) s.commentsSeen = c.at;
@@ -450,9 +452,11 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
         || (s.storyArc?.id === 'crusade' && s.storyArc.step === 'quest');
       // "!answer" (owner 2026-11-07): the comments on the riddle's day, from a villager who was a scholar before today and is
       // one still after this comment's own request; the first right answers come first (the comments are in time order)
-      const riddle = s.storyArc?.id === 'riddle' && s.storyArc.step === 'answer' ? s.storyArc.data?.riddle : null;
+      const riddle = riddleNow;
       const isScholar = () => (s.villagers[id]?.job ?? s.names[id].job) === 'scholar';
-      const scholarBefore = id !== undefined && jobBefore[id] === 'scholar';
+      // owner 2026-12-29: on the riddle's own video the word is enough, without "!answer"; and a villager who never chose a job wins too
+      const solved = riddle && solves(c, riddle);
+      const scholarBefore = id !== undefined && jobBefore[id] === 'scholar', noJobYet = () => !s.names[id].job && !s.names[id].wants;
       const isGuard = () => (s.villagers[id]?.job ?? s.names[id].job) === 'guard';
       const guardBefore = id !== undefined && jobBefore[id] === 'guard' && Number(id) !== s.guardCaptain;
       // (owner 2026-11-10: a villager who has a job changes it only when the comment asks, `asks` from requests.js; a
@@ -470,7 +474,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
         s.eventEntrants.push(Number(id));
         diff.joins.push({ id: Number(id), name: s.names[id].name, event });
       }
-      if (riddle && (c.answers || []).includes(riddle) && scholarBefore && isScholar() && !s.riddleSolvers.includes(Number(id))) {
+      if (solved && id !== undefined && ((scholarBefore && isScholar()) || noJobYet()) && !s.riddleSolvers.includes(Number(id))) {
         s.riddleSolvers.push(Number(id));
         diff.answers.push({ id: Number(id), name: s.names[id].name });
       }
@@ -482,7 +486,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
     s.namedAuthors.push(c.author);
     payComment(s, c.author, c.video, { first: true }); // 100 gold to start
     diff.newCommenters += 1;
-    s.nameQueue.push({ name, author: c.author, seenDay: s.day, ...(wants.length ? { wants } : {}), ...(c.rebel ? { rebel: true } : {}), ...(c.brawl ? { brawl: true } : {}), ...(c.pie ? { pie: true } : {}), ...(c.join && event ? { join: true } : {}) });
+    s.nameQueue.push({ name, author: c.author, seenDay: s.day, ...(wants.length ? { wants } : {}), ...(c.rebel ? { rebel: true } : {}), ...(c.brawl ? { brawl: true } : {}), ...(c.pie ? { pie: true } : {}), ...(c.join && event ? { join: true } : {}), ...(riddleNow && solves(c, riddleNow) ? { solved: s.day } : {}) });
   }
   // names blocked after they were given are taken back
   for (const [id, n] of Object.entries(s.names)) {
@@ -495,9 +499,11 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
   for (const v of s.villagers) {
     if (!s.nameQueue.length) break;
     if (s.names[v.id]) continue;
-    const { wants, rebel, brawl, pie, join, ...n } = s.nameQueue.shift();
+    const { wants, rebel, brawl, pie, join, solved, ...n } = s.nameQueue.shift();
     s.names[v.id] = { ...n, day: s.day, ...(rebel ? { rebelDay: s.day } : {}), ...(brawl ? { brawlDay: s.day } : {}), ...(pie ? { pieDay: s.day } : {}) };
     if (rebel) diff.rebels.push({ id: v.id, name: n.name });
+    // a newcomer who solved today's riddle and asked for no job (owner 2026-12-29)
+    if (solved === s.day && !n.job && !wants?.length) { s.riddleSolvers.push(v.id); diff.answers.push({ id: v.id, name: n.name }); }
     if (n.job) v.job = n.job; // a named villager who left and came back keeps the job they chose
     if (typeof wants === 'string') s.names[v.id].wants = wants; // still an apprentice
     else if (wants?.length) applyRequest(v.id, wants);

@@ -1604,6 +1604,23 @@ test('the riddle\'s video (owner 2026-12-29): an answer without "!answer" change
   assert.deepEqual(next.diff.requests.map((r) => r.name), ['Bo']);
 });
 
+test('the riddle\'s video (owner 2026-12-29): the answer\'s word is enough there; scholars and villagers who never chose a job are Engineers', async () => {
+  const { guessesFromText } = await import('../src/sim/requests.js');
+  assert.deepEqual([guessesFromText('A jester!'), guessesFromText('is it the bell?'), guessesFromText('a rainbow flag?')], [['jester'], ['bell'], []]);
+  const { state } = run([2600]);
+  const named = (id, job) => { state.names[id] = { name: `V${id}`, author: `a${id}`, day: 1, ...(job ? { job } : {}) }; state.namedAuthors.push(`a${id}`); if (job) state.villagers[id].job = job; };
+  named(15, 'scholar'); named(16, 'farmer'); named(17, 'scholar'); named(18, null); named(20, 'crier');
+  state.storyArc = { id: 'riddle', step: 'answer', day: state.day + 1, data: { riddle: 'jester', day: state.day } };
+  const c = (id, h, extra = {}) => ({ author: `a${id}`, name: `V${id}`, at: `${dateOf(2)}T${h}:00:00Z`, wants: ['jester'], asks: true, guesses: ['jester'], riddle: true, ...extra });
+  // 16 has a job of their own; 17 wrote the word on another video; 15 and the newcomer win
+  const r = advance(state, { subscribers: 2600, date: dateOf(2), commenters: [c(16, 10), c(17, 11, { riddle: undefined, wants: [] }), c(15, 12), c(99, 13), c(18, 14)] });
+  const newcomer = Number(Object.keys(r.state.names).find((k) => r.state.names[k].author === 'a99'));
+  assert.deepEqual(new Set(r.diff.answers.map((a) => a.id)), new Set([15, 18, newcomer]));
+  assert.deepEqual([r.state.names[16].job, r.state.names[17].job], ['farmer', 'scholar']);
+  assert.equal(r.diff.requests.length, 0);
+  if (r.diff.story?.id === 'riddle') assert.deepEqual(r.diff.story.winners.map((w) => w.job), ['engineer', 'engineer']);
+});
+
 test('the King\'s riddle (owner 2026-11-07): "!answer" read apart, scholars only, the first two right made Engineers', async () => {
   const { answerFromText, wantsFromText } = await import('../src/sim/requests.js');
   const { RIDDLES } = await import('../src/sim/riddles.js');

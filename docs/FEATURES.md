@@ -1286,6 +1286,13 @@ Add new owner decisions here.
   commenter still gets a villager, and a name asked for and every command still count. Nor are requests: a siege one would like to see (only
   siege engines, weapons and the like are the engineer's), a job denied with "ain't", "retire from being a baker" (the other job named
   is), an order placed with a tradesman, others named with "among the". Seven jobs given by mistake set right in the saved state.
+  Later that day, the owner: on the riddle's own video the answer's word is enough, without "!answer" (`guessesFromText` in `requests.js`,
+  `solves` in `simulate.js`). Who wins: a scholar, or a villager who never chose a job (a newcomer of that day too); one with a job they
+  chose keeps it. Day 74 was planned again and remade (a critic's 6.90): the workshop of the new Engineers begins after the answer, by day,
+  not before it; when every shot would get less than 2.2 s the tavern or the church is left out (`arrange` in `timeline.js`); no line at the
+  bottom under the captions, only the crier and the winners have a tag, the winners' large, and none in the first part, where the narrator
+  recalls the riddle in a second (`hint` in `riddles.js`); the winners hop down with their tools already in hand; the coin card waits for the
+  end of the story's ending (`cardFrom`); the guard shoos the crow as it lands. Test: `the riddle solved` in `tests/split.test.js`.
 - From a look at the comments and the video of day 69 (owner 2026-12-23). Comments: a joker is the jester; one villager who had asked
   for it was set right by hand (state/, both files), and lorenzo4797 is the Potato Merchant again (a guard since day 55 by a misread
   comment). Video: the guards on the Second Wall use only pieces with room between the towers

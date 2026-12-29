@@ -17021,6 +17021,14 @@
    "startedDay": 59,
    "doneDay": 61,
    "daysTotal": 2
+  },
+  {
+   "id": "engineer_workshop",
+   "tier": "riddle",
+   "status": "construction",
+   "startedDay": 74,
+   "doneDay": null,
+   "daysTotal": 2
   }
  ],
  "unlockedTiers": [
@@ -17045,7 +17053,13 @@
   "honey",
   "dungeon"
  ],
- "pendingConstruction": [],
+ "pendingConstruction": [
+  {
+   "building": "engineer_workshop",
+   "daysLeft": 2,
+   "daysTotal": 2
+  }
+ ],
  "weather": "cloudy",
  "events": [
   {
@@ -19122,10 +19136,11 @@
    "name": "isfren5482",
    "author": "UCy3D5Ga9zcDZnI_jTRqTf2A",
    "day": 8,
-   "job": "scholar",
+   "job": "engineer",
    "requestDay": 22,
    "complainDay": 17,
-   "seenDay": 74
+   "seenDay": 74,
+   "engineerDay": 74
   },
   "310": {
    "name": "KoolKedd",
@@ -25487,7 +25502,9 @@
    "name": "akadreku7327",
    "author": "UCW2MOqIwY5EUaFa7LVRkxjA",
    "seenDay": 74,
-   "day": 74
+   "day": 74,
+   "job": "engineer",
+   "engineerDay": 74
   },
   "1244": {
    "name": "NotABritishSpy",
@@ -26837,7 +26854,20 @@
   "id": "riddle",
   "step": "answer",
   "riddle": "jester",
-  "winners": [],
+  "winners": [
+   {
+    "id": 309,
+    "name": "isfren5482",
+    "job": "engineer",
+    "day": 8
+   },
+   {
+    "id": 1243,
+    "name": "akadreku7327",
+    "job": "engineer",
+    "day": 74
+   }
+  ],
   "crier": {
    "id": 211,
    "name": "OptionallySane",
@@ -26852,22 +26882,34 @@
     "day": 8
    },
    {
-    "id": 988,
-    "name": "theonlyshreddedcheese",
+    "id": 309,
+    "name": "isfren5482",
+    "job": "engineer",
+    "day": 8
+   },
+   {
+    "id": 1243,
+    "name": "akadreku7327",
+    "job": "engineer",
+    "day": 74
+   },
+   {
+    "id": 1000,
+    "name": "JavierJacobo",
     "job": "scholar",
     "day": 23
    },
    {
-    "id": 1194,
-    "name": "KordhasGD",
+    "id": 1103,
+    "name": "WolfQuest4Life",
     "job": "scholar",
-    "day": 54
+    "day": 31
    },
    {
-    "id": 690,
-    "name": "Bobi",
+    "id": 585,
+    "name": "Louies_antiques",
     "job": "scholar",
-    "day": 12
+    "day": 11
    },
    {
     "id": 967,
@@ -26876,18 +26918,19 @@
     "day": 22
    }
   ],
-  "nth": 0
+  "nth": 0,
+  "workshop": true
  },
  "featured": [
   {
    "id": 1056,
    "name": "Mysterious_wind",
-   "job": "scholar",
+   "job": "adviser",
    "today": false,
    "with": {
-    "id": 517,
-    "name": "Im_Reaper999",
-    "job": "adviser",
+    "id": 301,
+    "name": "RoyalHyrulean",
+    "job": "taxcollector",
     "today": false
    },
    "pair": "visit"
@@ -26898,9 +26941,9 @@
    "job": "farmer",
    "today": false,
    "with": {
-    "id": 301,
-    "name": "RoyalHyrulean",
-    "job": "taxcollector",
+    "id": 1095,
+    "name": "Trieuphu201",
+    "job": "prisoner",
     "today": false
    },
    "pair": "visit"
@@ -26980,7 +27023,6 @@
   "499": 27,
   "502": 15,
   "509": 10,
-  "517": 74,
   "519": 10,
   "522": 27,
   "532": 10,
@@ -27046,6 +27088,7 @@
   "1075": 62,
   "1083": 29,
   "1085": 29,
+  "1095": 74,
   "1098": 73,
   "1106": 33,
   "1116": 70,
@@ -27128,7 +27171,7 @@
   "merchant": 70,
   "farmer:fields": 38,
   "guard:wall2change": 69,
-  "scholar:desk": 74,
+  "scholar:desk": 41,
   "guard:dummy": 45,
   "beggar:hat": 45,
   "astronomer": 47,
@@ -27154,7 +27197,7 @@
   "hunter:stag": 68,
   "problem:short": 68,
   "jester:kids": 70,
-  "adviser": 70,
+  "adviser": 74,
   "priest:bless": 70,
   "church:snore": 71,
   "guard:shoot": 71,
@@ -27175,7 +27218,7 @@
   "variants": {
    "79": "pen",
    "245": "hoe",
-   "1056": "desk"
+   "1056": null
   },
   "ambient": null,
   "pov": null,
@@ -37352,6 +37395,7 @@
   "273": 56,
   "277": 64,
   "300": 69,
+  "309": 74,
   "387": 67,
   "389": 59,
   "390": 66,
@@ -37365,13 +37409,13 @@
   "554": 65,
   "564": 53,
   "584": 71,
-  "585": 73,
+  "585": 74,
   "634": 58,
   "640": 55,
   "654": 52,
   "655": 66,
   "667": 64,
-  "690": 74,
+  "690": 65,
   "708": 67,
   "723": 50,
   "735": 48,
@@ -37397,7 +37441,8 @@
   "968": 51,
   "979": 73,
   "982": 52,
-  "988": 74,
+  "988": 65,
+  "1000": 74,
   "1024": 52,
   "1034": 48,
   "1051": 48,
@@ -37408,7 +37453,7 @@
   "1088": 70,
   "1089": 54,
   "1095": 52,
-  "1103": 65,
+  "1103": 74,
   "1104": 62,
   "1111": 52,
   "1135": 51,
@@ -37426,7 +37471,7 @@
   "1191": 51,
   "1192": 52,
   "1193": 63,
-  "1194": 74,
+  "1194": 73,
   "1196": 63,
   "1200": 58,
   "1201": 62,
@@ -37456,7 +37501,8 @@
   "1231": 70,
   "1232": 70,
   "1233": 70,
-  "1234": 70
+  "1234": 70,
+  "1243": 74
  },
  "votesAsked": [
   "feast"

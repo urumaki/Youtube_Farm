@@ -116,7 +116,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
     const SMALL = ['crier_stand', 'pillory', 'tailor_stall', 'physician_booth', 'potter_stall', 'cobbler_stall', 'apiary', 'dungeon'];
     const big = ['cathedral', 'palace', 'tournament', 'harbor', 'wall2', 'university', 'colossus', 'townhall', 'stone_bridge'].includes(id);
     targets.push({
-      kind: 'building', id, pos: it.focus.clone(), radius: big ? 70 : SMALL.includes(id) ? 13 : 30, front: (it.lot?.rot ?? 0) + Math.PI / 2,
+      kind: 'building', id, pos: it.focus.clone(), radius: big ? 70 : SMALL.includes(id) ? 13 : id === 'engineer_workshop' ? 15 : 30, front: (it.lot?.rot ?? 0) + Math.PI / 2,
       label: { title: BUILDINGS[id].label.replace(/^the /, 'The '), sub: diff.buildingsCompleted.includes(id) ? 'Completed!' : 'Construction begins' },
       completed: diff.buildingsCompleted.includes(id), crew: big ? 5 : SMALL.includes(id) ? 3 : 4,
       weight: people ? 0.9 : 1, // "a few seconds" each when the caravan and the workers share the video
@@ -439,13 +439,20 @@ function arrange(targets, diff, start) {
   // everyday life gives its time to the others when they would get less than CALM each
   const idle = out.findIndex((tg) => tg.kind === 'ambient' || tg.rota);
   if (idle >= 0 && loose().length > 1 && left() / loose().length < CALM) out.splice(idle, 1);
+  // owner 2026-12-29 (day 74): the workshop of the riddle's new Engineers begins after the answer, not before it (it told who had won)
+  const at3 = ending && diff.story?.workshop ? out.findIndex((tg) => tg.id === 'engineer_workshop') : -1, workshop = at3 < 0 ? null : out.splice(at3, 1)[0];
+  if (workshop) Object.assign(workshop, { paced: CALM, phase: 0 }); // (by day: the evening begins at 16 s and nobody saw the builders)
+  // ...and when every shot would get less than LEAST (three of 1.6 s that day, their lines a shot late), the tavern or the church is left out
+  const room = out.findIndex((tg) => tg.kind === 'tavern' || tg.kind === 'church'), time = left() - (workshop ? CALM : 0);
+  if (room >= 0 && loose().length > 1 && time / loose().length < LEAST) out.splice(room, 1);
   // the shot after the ending: the last villager or interior; when it is the only one left it stays before the ending, and the
   // caravan closes
   // (the acts of the tavern and the church only when there is nothing else: the card would hide them)
   const lastOf = (kinds) => out.findLastIndex((tg) => kinds.includes(tg.kind) && !tg.levelUp && !(tg.act && !QUIET.has(tg.act))), some = lastOf(['villager', 'ambient', 'tavern', 'church']);
   const last = ending || caravan ? (some >= 0 ? some : out.findLastIndex((tg) => tg.act)) : -1;
   let tail = null;
-  if (last >= 0 && out.length > 1) {
+  if (workshop) tail = workshop;
+  else if (last >= 0 && out.length > 1) {
     const free = left(), n = loose().length - 1;
     tail = out.splice(last, 1)[0];
     if (n) tail.paced = Math.max(LEAST, Math.min(TAIL_SECONDS, free - n * LEAST)); // (never so long that the others get less)
@@ -637,6 +644,8 @@ export function evaluate(plan, t) {
   out.takeover = !!plan.takeover && t < end; // the raid's own shots: no counter, credits or call to action over them
   out.stats = !!plan.stats; // ...but a villager's day keeps the counter and the day line
   // the end of the video's first scene (the flight to the castle, or the shot that opens the video)
+  // owner 2026-12-29 (day 74): the coin card covered the riddle's winners as they won: it waits for the end of the story's ending
+  out.cardFrom = plan.targets.find((x) => x.part === 'b' && x.t1 > 21.5 && x.t1 <= 22.6)?.t1 ?? 0;
   out.firstEnd = start > 0 ? start : plan.targets[0]?.t1 ?? end;
   if (t < start) {
     pose = mixPose(HOOK_FROM, HOOK_TO, easeOut(t / HOOK));

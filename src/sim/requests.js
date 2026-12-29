@@ -536,6 +536,12 @@ export function joinFromText(text) {
 // of the comment before the job and name requests are read, so "!answer the jester" never asks to be a jester
 const ANSWER_RE = /!\s*answer\b[:\s-]*([^!\n]{0,80})/gi;
 
+/** The ids of the riddles whose answer the comment names anywhere, with or without "!answer" (owner 2026-12-29: on the riddle's own video only that word is looked for). */
+export function guessesFromText(text) {
+  const t = plainText(text).toLowerCase();
+  return RIDDLES.filter((q) => q.re.test(t)).map((q) => q.id);
+}
+
 /** The comment without its "!answer ..." parts, and the ids of the riddles those parts answer right. */
 export function answerFromText(text) {
   const t = plainText(text);

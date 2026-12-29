@@ -555,7 +555,7 @@ async function setup(data) {
         if (second) second.scene = st;
       }
       const whole = (f) => (f && tg.part ? (u) => f(partU(tg, u)) : f);
-      tg.labels = st.labels;
+      tg.labels = (tg.part === 'a' && st.firstLabels) || st.labels;
       tg.cam = tg.part ? whole((u) => st.cam(u)) : st.cam;
       tg.banner = tg.part === 'a' ? '' : st.banner; // (the title tells how it ends: on the second part only)
       tg.call = st.call; // (the large gold caption of the timed events: overlay.js)

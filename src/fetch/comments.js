@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_HANDLE } from './youtube.js';
 import { VIDEO_RE } from '../sim/coins.js';
-import { asksFromText, voteFromText, jobsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, pieFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, headingFromText, deedsFromText, answerFromText, plainText } from '../sim/requests.js';
+import { asksFromText, voteFromText, jobsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, pieFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, headingFromText, deedsFromText, answerFromText, guessesFromText, plainText } from '../sim/requests.js';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 // Everything in a comment is untrusted: the author id and time are checked for their shape, the display name
@@ -20,7 +20,8 @@ async function getJson(url, fetchImpl) {
 
 /**
  * Marks (`riddle: true`) the comments on the video in which the King asks his riddle (owner 2026-12-29: many answer without "!answer", and
- * "A jester!" made a scholar a jester): simulate.js reads no job request in them, on whatever day they are read. The video's id, and
+ * "A jester!" made a scholar a jester): simulate.js reads no job request in them, on whatever day they are read, only the word of
+ * the answer (`guesses`). The video's id, and
  * those it replaced, are in published.json under the day whose story is the riddle; the last `days` videos are looked at.
  */
 export function markRiddle(commenters, dir = 'state', days = 14) {
@@ -66,7 +67,7 @@ export async function fetchCommenters({ apiKey, handle = DEFAULT_HANDLE, channel
         if (typeof author !== 'string' || !AUTHOR_RE.test(author) || author === channelId) continue;
         // the text is only scanned for a job request and a chosen name here, and never kept
         // an answer to the King's riddle ("!answer the jester", owner 2026-11-07) is read apart and taken out of the text first
-        const { rest, answers } = answerFromText(plainText(c.textOriginal ?? c.textDisplay));
+        const { rest, answers } = answerFromText(plainText(c.textOriginal ?? c.textDisplay)), guesses = guessesFromText(c.textOriginal ?? c.textDisplay);
         const { rest: text, trade, fight } = deedsFromText(rest); // owner 2026-12-19: the timed events' commands, taken out as the answer is
         const call = nameFromText(text);
         const complains = complainsFromText(text), rebel = rebelFromText(text), brawl = brawlFromText(text), pie = pieFromText(text), join = joinFromText(text), vote = voteFromText(text);
@@ -77,7 +78,7 @@ export async function fetchCommenters({ apiKey, handle = DEFAULT_HANDLE, channel
         const likes = Number.isSafeInteger(c.likeCount) && c.likeCount >= 0 ? c.likeCount : 0;
         // owner 2026-11-25: the video the comment is on (its id only), for the gold coins (src/sim/coins.js)
         const video = typeof th.snippet?.videoId === 'string' && VIDEO_RE.test(th.snippet.videoId) ? th.snippet.videoId : null;
-        out.push({ author, name: String(c.authorDisplayName ?? '').slice(0, 100), at, likes, ...(video ? { video } : {}), wants: jobsFromText(rest), asks: asksFromText(text), ...(call ? { call } : {}), ...(complains ? { complains } : {}), ...(rebel ? { rebel } : {}), ...(brawl ? { brawl } : {}), ...(pie ? { pie } : {}), ...(join ? { join } : {}), ...(vote ? { vote } : {}), ...(give ? { give } : {}), ...(buy ? { buy } : {}), ...(upgrade ? { upgrade } : {}), ...(heading ? { heading } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}), ...(answers.length ? { answers } : {}) });
+        out.push({ author, name: String(c.authorDisplayName ?? '').slice(0, 100), at, likes, ...(video ? { video } : {}), wants: jobsFromText(rest), asks: asksFromText(text), ...(call ? { call } : {}), ...(complains ? { complains } : {}), ...(rebel ? { rebel } : {}), ...(brawl ? { brawl } : {}), ...(pie ? { pie } : {}), ...(join ? { join } : {}), ...(vote ? { vote } : {}), ...(give ? { give } : {}), ...(buy ? { buy } : {}), ...(upgrade ? { upgrade } : {}), ...(heading ? { heading } : {}), ...(trade ? { trade } : {}), ...(fight ? { fight } : {}), ...(answers.length ? { answers } : {}), ...(guesses.length ? { guesses } : {}) });
       }
       pageToken = body.nextPageToken;
       if (older || !pageToken) break;

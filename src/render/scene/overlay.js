@@ -204,7 +204,7 @@ export function createOverlay(root, data) {
         coins.style.opacity = on ? Math.min(1, (u - 0.2) * 8, (0.98 - u) * 12) : 0;
         coinRows.forEach((r, i) => { r.style.opacity = on ? Math.max(0, Math.min(1, (u - 0.22 - 0.2 * i) * 8)) : 0; });
       } else {
-        coins.style.opacity = ev.takeover || wide || ctaOn ? 0 : Math.max(0, Math.min(1, (t - COIN_CARD[0]) * 4, (COIN_CARD[1] - t) * 4));
+        coins.style.opacity = ev.takeover || wide || ctaOn ? 0 : Math.max(0, Math.min(1, (t - Math.max(COIN_CARD[0], ev.cardFrom ?? 0)) * 4, (COIN_CARD[1] - t) * 4));
       }
       // labels for the active target, projected and clamped to the safe zone
       for (const [, el] of labelEls) el.style.display = 'none';
@@ -302,7 +302,7 @@ export function createOverlay(root, data) {
         items.forEach((it, i) => {
           let el = tagEls[i];
           if (!el) { el = document.createElement('div'); ov.querySelector('.safe').appendChild(el); tagEls[i] = el; }
-          el.className = caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : 'tag';
+          el.className = caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag'; // (the riddle's winners: their moment)
           el.innerHTML = `<div class="t">${esc(it.lb.title)}</div><div class="s">${esc(it.lb.sub || '')}${gold(it.lb.title)}</div>`;
           el.style.display = 'block';
           const wEl = el.offsetWidth, hEl = el.offsetHeight;

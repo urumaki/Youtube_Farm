@@ -18,7 +18,7 @@ import { splitOf } from '../render/scene/split.js'; // owner 2026-12-22, the eve
 const TREASURY_LINES = [(b) => `Comment exclamation mark give: one gold a day builds ${b} sooner.`, (b) => `Your gold is on your name tag. Give it, and ${b} rises sooner!`];
 
 // the first part of a split event (split.js), right after the problem: 1.5 s at most
-const FIRST_PART = { rebel: ['With a crown made of paper!', 'And the crown is made of paper!'] };
+const FIRST_PART = { rebel: ['With a crown made of paper!', 'And the crown is made of paper!'], riddle_answer: [(s) => RIDDLE[s.riddle]?.hint] };
 
 // owner 2026-12-11: the news of one place alone (a longer shot, timeline.js), two wordings each
 const NEWS_SOLO = {
@@ -170,7 +170,7 @@ const L = {
     riddle: [(s) => `${RIDDLE[s.riddle].text} | Scholars: comment exclamation mark answer!`,
       (s) => `${RIDDLE[s.riddle].text} | Do you know, scholars? Comment exclamation mark answer!`],
     riddle_answer: [(s) => (s.winners?.length
-      ? `The answer to the King's riddle: ${RIDDLE[s.riddle].answer}! ${s.winners.length === 1 ? 'The scholar who solved it is' : 'The first two scholars to solve it are'} now Engineers!`.replace('is now Engineers', 'is now an Engineer')
+      ? `The answer to the King's riddle: ${RIDDLE[s.riddle].answer}! ${s.winners.length === 1 ? 'The one who solved it is' : 'The first two to solve it are'} now Engineers!`.replace('is now Engineers', 'is now an Engineer')
       : `Nobody solved the King's riddle! The answer was ${RIDDLE[s.riddle].answer}.`)],
     // owner 2026-11-10: the kingdom's vote, asked, then counted (what won happens the day after)
     vote: [(s) => `Hear ye! The people decide: ${VOTE[s.vote].a.label}, or ${VOTE[s.vote].b.label}? Comment exclamation mark vote A, or vote B!`,
@@ -472,7 +472,7 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const storyLines = diff.pace && splitOf(diff.story) && L.story[`${storyCue(diff.story)}_end`] || diff.story && ((diff.story.court && L.story[`${storyCue(diff.story)}_court`]) || L.story[storyCue(diff.story)] || L.story[diff.story.id]);
   if (storyLines) { const f = diff.story.nth === undefined || storyLines === L.story[`${storyCue(diff.story)}_end`] ? pick(storyLines) : storyLine(L.story, diff.story); (typeof f === 'function' ? f(diff.story) : f).split(' | ').forEach((x, i) => { add(x, 'story', 9); if (i) S.at(-1).pause = BREATH; }); }
   // (day 71, 2026-12-25) the first part of an event has a short word of its own after the problem: two seconds without a voice at the very start
-  if (diff.pace && splitOf(diff.story) && FIRST_PART[storyCue(diff.story)]) { add(pick(FIRST_PART[storyCue(diff.story)]), 'story', 9); S.at(-1).at = 2.35; }
+  if (diff.pace && splitOf(diff.story) && FIRST_PART[storyCue(diff.story)]) { const n = S.length; add(line(pick(FIRST_PART[storyCue(diff.story)]), [diff.story]), 'story', 9); if (S.length > n) S.at(-1).at = 2.35; }
   if (diff.story?.id === 'noble') add(pick(L.story.noble_manor), 'story', 9); // over the manor's shot
   if (diff.story?.id === 'pardon') add(pick(L.story.pardon_gold), 'story', 9); // over the gold's shot
   if (diff.story?.id === 'explore') add(L.story.explore_map[0](diff.story), 'story', 9); // over the map's shot
@@ -492,17 +492,19 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   const amb = shots.find((c) => c.kind === 'ambient');
   if (amb && L.ambient[amb.id]) addT(L.ambient[amb.id], [], 'ambient', 4); // the other line as an alt (a shorter one fits)
   const tavernToday = diff.scenes ? diff.scenes.tavern : tavernScene(state);
-  const act = v2 && MORE.act[diff.scenes?.act];
+  const act0 = v2 && MORE.act[diff.scenes?.act], out = diff.pace && shots.length > 0 && !shots.some((c) => c.kind === 'tavern' || c.kind === 'church');
+  const act = out ? null : act0, told = !!act0;
   if (act) {
     const [when, ends] = ACT_END[diff.scenes.act], role = tavernToday ? 'tavern' : 'church';
     add(act[0], role, 6);
     add(act[1], role, 3); S.at(-1).until = when; // when there is time for it before the end
     addR(ends, [], role, 5, 7); S.at(-1).when = when; // said when it happens (sentenceCues)
   }
+  else if (out) { /* the tavern or the church has no shot today */ }
   else if (tavernToday && !v2) add(pick(L.tavern), 'tavern', 6);
   else if (tavernToday) addR([...L.tavern, ...MORE.tavern], [], 'tavern', 6, 6);
-  if (act) { /* (told above) */ } else if (diff.scenes?.church && !v2) add(pick(L.church[diff.scenes.church]), 'church', 6);
-  else if (diff.scenes?.church) addR([...L.church[diff.scenes.church], ...MORE.church[diff.scenes.church]], [], 'church', 6, 7);
+  if (told) { /* (told above, or its shot left out: `arrange` in timeline.js) */ } else if (diff.scenes?.church && !v2) add(pick(L.church[diff.scenes.church]), 'church', 6);
+  else if (diff.scenes?.church && !(diff.pace && shots.length && !shots.some((c) => c.kind === 'church'))) addR([...L.church[diff.scenes.church], ...MORE.church[diff.scenes.church]], [], 'church', 6, 7);
   const nb = diff.housesBuilt.length;
   if (nb === 1) addT(L.houses1, [], 'houses', 5);
   else if (nb > 1) addT(L.houses, [nb.toLocaleString('en-US')], 'houses', 5);
@@ -1206,7 +1208,7 @@ function fitShots(S, shots, r, must = MUST) {
     // past its own shot, or (with no shot of its own) into the time of the next sentence that waits for a shot
     // (owner 2026-12-23: a second line on the work itself, the hiss or the hammer, must end with the shot: day 69's "A red-hot blade hits the water",
     // after "A blacksmith, as requested!", was heard over the guards on the wall)
-    const over = c ? (c.end ?? Infinity) + (s.until ? 0.2 : c.second && s.role === 'work' ? 0 : 0.6) : (next?.at ?? Infinity) + 0.3;
+    const over = c ? (c.end ?? Infinity) + (s.until ? 0.2 : c.second && s.role === 'work' ? (s.over === undefined ? 0 : 0.35) : 0.6) : (next?.at ?? Infinity) + 0.3;
     if (start + spokenLength(s.text) > over && !must.has(s.role)) return;
     // a line about a villager or a building whose shot another line took would be heard over some other shot
     if (!c && (s.job || s.building || SEEN.has(s.role)) && !must.has(s.role)) return;
@@ -1290,7 +1292,7 @@ function sentenceCues(sentences, cues = []) {
     if (s.at !== undefined) return { at: s.at }; // a line with a time of its own (the raid)
     if (FIXED_AT[s.role] !== undefined) return { at: FIXED_AT[s.role] };
     if (s.free) return null;
-    if (s.over !== undefined) { const c = cues.find((x) => x.kind === 'villager' && x.level && x.id === s.over); return c ? { at: c.t0 + 0.25, end: c.t1, second: true } : null; }
+    if (s.over !== undefined) { const c = cues.find((x) => x.kind === 'villager' && x.level && x.id === s.over); return c ? { at: c.t0 + 0.55 * (c.t1 - c.t0), end: c.t1, second: true } : null; } // (as the crow lands: day 74, he shooed it two seconds before)
     // (the critic, 2026-12-24: "10 villagers packed their things and left" was heard over the bees) the count of those who left waits for the event's end
     if (s.role === 'delta' && /\bleft\b/.test(s.text)) { const e = cues.find(SHOT_OF.story); return e ? { at: e.t1 + 0.1 } : null; }
     const match = SHOT_OF[s.role];

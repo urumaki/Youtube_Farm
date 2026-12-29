@@ -95,6 +95,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
   return {
     group,
     labels,
+    crier: K,
     banner: `Hear ye! ${title}!`,
     focus: st.toWorld(C.x, 1.6, C.z + 1.5),
     cam(u) {
@@ -200,7 +201,7 @@ export function buildProclaim({ story, M, buildings, seed }) {
         else { P.r.g.rotation.set(-0.2, 0, -0.05); P.l.g.rotation.set(-0.2, 0, 0.05); P.root.position.y = 0; }
         if (hero) P.root.position.y = 0.78 + (u > 0.3 ? 0.08 * Math.abs(Math.sin(t * 7)) : 0);
         if (hero && !cheer) { const k = ease(clamp01((u - 0.3) / 0.08)), w = 0.25 * Math.sin(t * 9); P.r.g.rotation.set(-0.2 - 2.5 * k, 0, -0.35 * k + w * k); P.l.g.rotation.set(-0.2, 0, 0.9 * k); } // a hand on the hip, the other waves
-        if (P.hat && i % 4 < 2) { /* (those beside the dais: a hat near the camera is a grey disc) */ const T = 1.15, q = cheer ? ((t + ph) % T) / T : 0, a = clamp01((u - (gag < 0 ? DONE : 0.7)) / 0.04) * (1 - clamp01((u - 0.96) / 0.03)); P.hat.position.y = (P.hat.userData.y0 ??= P.hat.position.y) + a * 5.2 * q * (1 - q); P.hat.rotation.x = a * TAU * q; } // a cap thrown up, turning over, and caught
+        if (P.hat && i % 4 < 2) { /* (those beside the dais: a hat near the camera is a grey disc) */ const T = 1.15, q = hero && show?.act ? 0 : cheer ? ((t + ph) % T) / T : 0, /* (day 74: the winners' caps flew before their faces) */ a = clamp01((u - (gag < 0 ? DONE : 0.7)) / 0.04) * (1 - clamp01((u - 0.96) / 0.03)); P.hat.position.y = (P.hat.userData.y0 ??= P.hat.position.y) + a * 5.2 * q * (1 - q); P.hat.rotation.x = a * TAU * q; } // a cap thrown up, turning over, and caught
       });
       if (show?.act || mimes) { for (const e of [K.r.elbow, K.l.elbow]) if (e) { e.userData.rest ??= e.rotation.clone(); e.rotation.copy(e.userData.rest); } show?.act?.(t, u, cheer, { crowd, K, T: t1 - t0, C }); mimes?.(t, u, crowd, DONE); }
       for (const l of labels) l.pos.copy(l.P.root.position).setY(l.P.root.position.y + (l.up ?? 2.3)).applyMatrix4(group.matrix);
