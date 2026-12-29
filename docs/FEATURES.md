@@ -1957,7 +1957,8 @@ Add new owner decisions here.
     menus and lists are Blender's own. He sets the hat askew and moves it again, turns the arm the wrong way up and turns it once more, looks round the man, copies arm and
     leg along X. The work is shown about 4 to 7 times faster, as people show it; from the last piece to the click it is real time. The man does not move in
     Blender: he stands a moment in its true rendered view, then the kingdom is there and he hops and waves. The page draws only the mouse, which no screenshot
-    has. Blind judges (chance that somebody who uses Blender believes in a person): 3% for the scripted version, 65% for the first one made with events.
+    has. Blind judges (chance that somebody who uses Blender believes in a person): 3% for the scripted version, 65% for the first one made with events,
+    82% for the last (60-65% if they pause; 93% of ordinary viewers). What is left: every piece goes a little too far and comes back, and the last orbit ends exactly on the axis.
   - He wears a blue that is no trade's colour (`CREATOR`) and has no name tag: he is no subscriber. The question about rebels against guards gets no answer:
     a guard puts a hand over his mouth and the picture goes black (no spoilers).
   - Critic's first look (2026-12-29, 7.40), corrected the same day: who asked before does not follow behind his back, he stays and waves; the answer has a camera of
