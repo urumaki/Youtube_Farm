@@ -370,7 +370,13 @@
   "uploadedAt": "2026-12-28T19:38:55.059Z"
  },
  "2026-12-29_en": {
-  "youtube": "T6pUif66Oh0",
-  "uploadedAt": "2026-12-29T12:52:34.416Z"
+  "replaced": [
+   {
+    "youtube": "T6pUif66Oh0",
+    "uploadedAt": "2026-12-29T12:52:34.416Z"
+   }
+  ],
+  "youtube": "VcPqThLe6U8",
+  "uploadedAt": "2026-12-29T17:58:33.048Z"
  }
 }
