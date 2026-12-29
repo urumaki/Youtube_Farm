@@ -48,6 +48,8 @@ export const DURATION = 30;
 // the wide shot with the goal and the end credits is short so the daily update keeps the time; owner 2026-12-04: the end
 // (wide shot and call to action) started at 0:23 and lasted too long, it starts at 0:25 (wide 2.8 s, call to action 2.2 s)
 const HOOK = 2, UPDATE_END = 25, WIDE_END = 27.8;
+// when the shots end (update), when the wide shot ends (wide) and the video's end: a longer Short (src/sim/long.js) has its own
+const CLOCK = { update: UPDATE_END, wide: WIDE_END, end: DURATION };
 // the whole-video events' shot tables (stories/*.js) were timed for the old end at 23.5 s: one that ends there is stretched to
 // end at UPDATE_END (and its narration's own times with it, narration.js ownSentences); one that runs to the end stays
 const OLD_UPDATE_END = 23.5;
@@ -100,7 +102,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
       kind: 'event', id: `${diff.story.id}_${shot}`, story: { ...diff.story, shot, ...(shot === 'crown' ? { step: 'crown' } : {}) }, pos: castle.keep.clone(), radius: 12, front: 0,
       label: null, labels: [], cut: true, t0, t1, ...(diff.story.rounds ? { bracket: bracketAt(diff.story, shot) } : {}),
     }));
-    return { targets: own, ...kingdomBox(houses), story: null, dusk: OWN ? OWN[1] : day ? 0 : 0.8, start: 0, end: own.at(-1).t1, takeover: true, stats: !!day };
+    return { targets: own, ...kingdomBox(houses), story: null, dusk: OWN ? OWN[1] : day ? 0 : 0.8, start: 0, end: own.at(-1).t1, takeover: true, stats: !!day, clock: { ...CLOCK } };
   }
   // Days with named villagers follow the owner's order: the caravan opens the video (no castle hook),
   // then a few seconds of new buildings, then the named villagers at work. New houses are not shown
@@ -402,7 +404,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
   // overcast days keep more light at the end so the wide shot stays readable
   const dusk = ['fog', 'rain', 'snow', 'cloudy'].includes(diff.weather) ? 0.55 : 0.8;
-  return { targets, center, extent, story, dusk, start };
+  return { targets, center, extent, story, dusk, start, clock: { ...CLOCK } };
 }
 
 /** The length of a shot that has one of its own (null: it shares the time left with the others). */
@@ -641,17 +643,21 @@ function fly(a, b, k) {
 }
 
 export function evaluate(plan, t) {
+  const clock = plan.clock ?? CLOCK;
   // stay in daylight through the update shots, then go to dusk for the wide shot
-  const out = { phase: (plan.dusk ?? 0.8) * smooth(16, 25, t), bridge: 1, labels: [], progress: new Map(), shadowRadius: 120 };
+  const out = { phase: (plan.dusk ?? 0.8) * smooth(clock.update - 9, clock.update, t), bridge: 1, labels: [], progress: new Map(), shadowRadius: 120 };
   // drawbridge lowers in the hook and rises again at the end so the video loops
-  out.bridge = t < 1.8 ? ease(t / 1.8) : t > 28.2 ? 1 - ease((t - 28.2) / 1.8) : 1;
+  out.bridge = t < 1.8 ? ease(t / 1.8) : t > clock.end - 1.8 ? 1 - ease((t - (clock.end - 1.8)) / 1.8) : 1;
   let pose;
-  const start = plan.start ?? HOOK, end = plan.end ?? UPDATE_END;
+  const start = plan.start ?? HOOK, end = plan.end ?? clock.update;
   out.takeover = !!plan.takeover && t < end; // the raid's own shots: no counter, credits or call to action over them
   out.stats = !!plan.stats; // ...but a villager's day keeps the counter and the day line
   // the end of the video's first scene (the flight to the castle, or the shot that opens the video)
   // owner 2026-12-29 (day 74): the coin card covered the riddle's winners as they won: it waits for the end of the story's ending
-  out.cardFrom = plan.targets.find((x) => x.part === 'b' && x.t1 > 21.5 && x.t1 <= 22.6)?.t1 ?? 0;
+  out.cardFrom = plan.targets.find((x) => x.part === 'b' && x.t1 > clock.update - 3.5 && x.t1 <= clock.update - 2.4)?.t1 ?? 0;
+  // the coin card's seconds (overlay.js): just before the wide shot, unless the plan gives them
+  out.card = plan.card ?? [clock.update - 3.5, clock.update - 0.1];
+  out.clock = clock;
   out.firstEnd = start > 0 ? start : plan.targets[0]?.t1 ?? end;
   if (t < start) {
     pose = mixPose(HOOK_FROM, HOOK_TO, easeOut(t / HOOK));
@@ -672,13 +678,13 @@ export function evaluate(plan, t) {
     out.activeU = u;
     if (tg.phase !== undefined) out.phase = tg.phase; // dusk scenes (cut in and out)
     if (tg.phaseAt) out.phase = tg.phaseAt(u); // a shot whose light changes (night to day, dayinlife.js)
-  } else if (t < WIDE_END) {
+  } else if (t < clock.wide) {
     const last = orbitPose(plan.targets.at(-1), 1);
-    const wide = widePose(plan, (t - UPDATE_END) / (WIDE_END - UPDATE_END));
-    pose = !plan.targets.at(-1).cut && t - UPDATE_END < 1.4 ? fly(last, wide, (t - UPDATE_END) / 1.4) : wide;
+    const wide = widePose(plan, (t - clock.update) / (clock.wide - clock.update));
+    pose = !plan.targets.at(-1).cut && t - clock.update < 1.4 ? fly(last, wide, (t - clock.update) / 1.4) : wide;
     out.shadowRadius = Math.max(260, plan.extent * 0.75);
   } else {
-    pose = fly(widePose(plan, 1), HOOK_FROM, (t - WIDE_END) / (DURATION - WIDE_END));
+    pose = fly(widePose(plan, 1), HOOK_FROM, (t - clock.wide) / (clock.end - clock.wide));
     out.shadowRadius = 260;
   }
   // construction progress for each target, tied to its segment
@@ -691,7 +697,7 @@ export function evaluate(plan, t) {
     }
   }
   out.camera = pose;
-  out.section = t < start ? 'hook' : t < end ? 'update' : t < WIDE_END ? 'wide' : 'cta';
+  out.section = t < start ? 'hook' : t < end ? 'update' : t < clock.wide ? 'wide' : 'cta';
   return out;
 }
 

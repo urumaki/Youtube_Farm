@@ -120,4 +120,4 @@ export function makeRaidMusic(seed, date, seconds = 31) {
   return [L, R];
 }
 
-export function writeMusic(file, seed, date, mood = null) { writeWav(file, mood === 'raid' ? makeRaidMusic(seed, date) : makeMusic(seed, date), RATE); return file; }
+export function writeMusic(file, seed, date, mood = null, seconds = 31) { writeWav(file, mood === 'raid' ? makeRaidMusic(seed, date, seconds) : makeMusic(seed, date, seconds), RATE); return file; }

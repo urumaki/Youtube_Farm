@@ -113,7 +113,7 @@ async function setup(data) {
     const a = tg.kind === 'house' && animated.get(tg.id);
     if (a?.chimneyTop) extraChimneys.push({ pos: a.chimneyTop, dark: false, rate: 1, startAt: tg.t0 + (tg.t1 - tg.t0) * 0.8 });
   }
-  for (const [id, a] of animated) if (a.chimneyTop && !plan?.targets.some((tg) => tg.id === id)) extraChimneys.push({ pos: a.chimneyTop, dark: false, rate: 1, startAt: 21 });
+  for (const [id, a] of animated) if (a.chimneyTop && !plan?.targets.some((tg) => tg.id === id)) extraChimneys.push({ pos: a.chimneyTop, dark: false, rate: 1, startAt: (plan?.clock.update ?? 25) - 4 });
   const life = buildLife(w, state, M, castle, houses, buildings, { weather: diff.weather, extraChimneys });
   scene.add(life.group);
   if (town) return setupQa({ data, w, scene, camera, renderer, M, water, castle, houses, buildings, nature, life, width, height, begun: t0 });
@@ -668,7 +668,7 @@ async function setup(data) {
   const ctx = { ...ctx0, renderer, scene, camera, env, plan, castle, houses, animated, buildings, nature, life, water, M, overlay, data, w, works, interiors, caravan, tavern, church, stories, crews, povs };
   ctx.stats = {
     setupMs: Math.round(performance.now() - t0), houses: state.houses.length, animated: animated.size, trees: nature.count,
-    walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`),
+    walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`), clock: plan?.clock,
     // what each shot shows, for the sound effects track
     cues: plan?.targets.map((t, i) => ({
       kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,

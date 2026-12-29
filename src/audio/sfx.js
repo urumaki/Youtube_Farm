@@ -839,7 +839,7 @@ function sceneFor(cue) {
  * Build the effects track. cues: [{kind, id, t0, t1, completed, rebuilt, pan}] from the renderer.
  * Returns the path of a 30 s stereo WAV.
  */
-export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 30, workDir }) {
+export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 30, clock = { update: 25, wide: 27.8, end: 30 }, workDir }) {
   const r = rng(seed, 'sfx', date);
   const N = Math.round(duration * RATE);
   const L = new Float32Array(N), R = new Float32Array(N);
@@ -883,11 +883,11 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
   for (const cue of cues.filter((c) => ['event', 'tavern', 'church'].includes(c.kind) && c.hits?.length)) {
     for (const [ts, kind] of cue.hits) place(hit(kind, r), ts - 0.005 - (kind === 'axe' ? AXE_LEAD : 0), ['axe', 'ram', 'crash'].includes(kind) ? 0.95 : 0.5, cue.pan ?? 0, 0.002, 0.3);
   }
-  // wide shot (from 25 s, timeline.js UPDATE_END): a distant bell if the kingdom has one; the chime with the call to action
-  // (27.8 s); chains again as the bridge rises for the loop
-  if (cues.some((c) => c.hasChapel) && !own) place(sound('bell', 4.5, r, workDir), 25.4, 0.18, -0.3, 0.2, 1.2);
-  if (!own) place(sound('chime', 1.2, r, workDir), 27.9, 0.4, 0, 0.005, 0.5);
-  if (!own) place(sound('chain', 1.7, r, workDir), 28.3, 0.25, 0.3, 0.1, 0.4);
+  // wide shot (from 25 s, or clock.update: timeline.js): a distant bell if the kingdom has one; the chime with the call to action
+  // (27.8 s, clock.wide); chains again as the bridge rises for the loop
+  if (cues.some((c) => c.hasChapel) && !own) place(sound('bell', 4.5, r, workDir), clock.update + 0.4, 0.18, -0.3, 0.2, 1.2);
+  if (!own) place(sound('chime', 1.2, r, workDir), clock.wide + 0.1, 0.4, 0, 0.005, 0.5);
+  if (!own) place(sound('chain', 1.7, r, workDir), clock.end - 1.7, 0.25, 0.3, 0.1, 0.4);
   // the arrow's whoosh into the roof at the start of the raid
   if (arrow) place(hit('axe', r), 0.62 - AXE_LEAD, 0.7, -0.3, 0.002, 0.3);
   // gentle limiter
