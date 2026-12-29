@@ -315,7 +315,9 @@ export async function testRender(args, log = console) {
     return r;
   }
   if (args.stills) {
-    const times = args.stills.split(',').map(Number);
+    // --stills each: past the middle of every shot, the long ones (the group) three times
+    const each = ({ cues = [] }) => cues.flatMap((c) => (c.kind === 'group' ? [0.1, 0.5, 0.9] : [0.6]).map((u) => Math.round((c.t0 + u * (c.t1 - c.t0)) * 10) / 10));
+    const times = args.stills === 'each' ? each : args.stills.split(',').map(Number);
     const r = await renderStills({ mode: 'video', state, diff, quality: args.quality, hook: hookOn(state.date) }, times, path.join("output", `stills_${args.day || args.subs}${args.story ? `_${args.story.replace(/\W+/g, "_")}` : ""}${args.church || args.tavern ? `_${diff.scenes.act}` : ""}`));
     log.log('[shots] ' + (r.stats.cues || []).map((c) => `${c.kind}:${c.id ?? ''} ${c.t0.toFixed(1)}-${c.t1.toFixed(1)}`).join(' | '));
     if (r.errors.length) log.error('[render] browser errors: ' + r.errors.join(' | '));

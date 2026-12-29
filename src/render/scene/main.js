@@ -24,6 +24,7 @@ import { buildFields, buildWheat } from './ambient.js';
 import { buildWallWatch } from './wallwatch.js';
 import { buildPasture, buildLaundry } from './everyday.js';
 import { buildSparring, buildDummyDrill } from './drills.js';
+import { buildGroup, buildMate, groupPlace } from './group.js';
 import { buildBoat, buildRiverbank, buildNightWatch, buildStroll } from './away.js';
 import { povCamera } from './pov.js';
 import { buildVisit } from './visit.js';
@@ -515,7 +516,17 @@ async function setup(data) {
       if (ws.radius) tg.radius = ws.radius;
       if (ws.arc) { tg.arc = ws.arc; tg.camStyle = null; }
       if (ws.levelRadius) tg.radius = Math.max(tg.radius, ws.levelRadius); // a shop front's pieces (levels.js)
-      if (tg.guest) {
+      if (tg.guest && tg.pair === 'mate') {
+        // two of one trade at the same work (owner 2026-12-29, group.js)
+        const job = tg.sceneJob || v.job, others = Object.values(buildings.items).filter((it) => it.lot?.hw > 0 && !it.lot.plaza);
+        const free = (x, z) => heightAt(w, x, z) > WATER_LEVEL + 0.3 && !inHouse(new THREE.Vector3(x, yFn(x, z), z), null, 0.5) && !others.some((it) => pointInObb(grow(it.lot, 0.2), x, z));
+        const mate = buildMate({ host: ws, person: tg.guest, sceneJob: job, M, away: tg.away, yFn: floorAt || yFn, free, t0: tg.t0, t1: tg.t1,
+          make: (at) => workScene({ job, variant: as ?? tg.variant, anchor: at, ax, az, away: tg.away, id: tg.guest.id, face, t0: tg.t0, t1: tg.t1, floorAt, onField }) });
+        scene.add(mate.group);
+        stories.push({ st: mate, tg });
+        Object.assign(tg, { labelPos2: mate.labelPos2, work: mate.work, radius: mate.radius, arc: mate.arc, camStyle: null, actor: null });
+        tg.pos.copy(mate.focus);
+      } else if (tg.guest) {
         // a second named villager walks in: frame them both, a little wider
         const visit = buildVisit({ host: ws, hostJob: tg.sceneJob || v.job, guest: tg.guest, pair: tg.pair, away: tg.away, M, yFn: ws.floorAt || floorAt || yFn, t0: tg.t0, t1: tg.t1 });
         scene.add(visit.group);
@@ -525,6 +536,13 @@ async function setup(data) {
         tg.pos.lerp(visit.stand.clone().setY(visit.stand.y + 1.1), 0.4);
         tg.radius = visitRadius(ws, visit);
       }
+    } else if (tg.kind === 'group') {
+      const st = buildGroup({ people: tg.people, M, yFn: floorOf, place: groupPlace({ w, market: !!buildings.items.market }) });
+      st.setWindow(tg.t0, tg.t1);
+      scene.add(st.group);
+      Object.assign(tg, { labels: st.labels, room: st.room, cam: st.cam });
+      tg.pos.copy(st.focus);
+      stories.push({ st, tg });
     } else if (tg.kind === 'caravan') {
       caravan = buildCaravan({ w, named: diff.named.map((n) => ({ name: n.name, job: n.job })), M, seed: state.seed, yFn });
       if (!caravan) { tg.missing = true; continue; }
@@ -665,13 +683,16 @@ async function setup(data) {
   // owner 2026-10-29: two villagers of a job with one workplace (two blacksmiths at the forge) get the same spot there
   // (PLACES): each is only seen in their own shot, never one inside the other
   for (const a of works) for (const b of works) if (a !== b && a.shot && b.shot && a.at.distanceTo(b.at) < 1.5) a.ownShotOnly = true;
+  // a longer Short has up to eight scenes (owner 2026-12-29): each is there in its own shot only, or the hunter stood behind the falconer and two
+  // bakers one inside the other in the same bakehouse
+  if (diff.long) for (const a of works) if (a.shot) a.ownShotOnly = true;
   const ctx = { ...ctx0, renderer, scene, camera, env, plan, castle, houses, animated, buildings, nature, life, water, M, overlay, data, w, works, interiors, caravan, tavern, church, stories, crews, povs };
   ctx.stats = {
     setupMs: Math.round(performance.now() - t0), houses: state.houses.length, animated: animated.size, trees: nature.count,
     walkers: life.walkers, guards: life.guards, targets: plan?.targets.map((t) => `${t.kind}:${t.id ?? ''}`), clock: plan?.clock,
     // what each shot shows, for the sound effects track
     cues: plan?.targets.map((t, i) => ({
-      kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, ...(t.min !== undefined ? { min: t.min, slot: t.slot ?? null, count: t.people?.length ?? t.count, ...(t.split ? { split: t.split } : {}), ...(t.whole ? { whole: true, table: t.table } : {}), ...(t.missing ? { missing: true } : {}) } : {}), completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
+      kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, ...(t.min !== undefined ? { min: t.min, slot: t.slot ?? null, count: t.people?.length ?? t.count, ...(t.people ? { jobs: [...new Set(t.people.map((p) => p.sceneJob))].slice(0, 3) } : {}), ...(t.split ? { split: t.split } : {}), ...(t.whole ? { whole: true, table: t.table } : {}), ...(t.missing ? { missing: true } : {}) } : {}), completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised, pan: i % 2 ? 0.25 : -0.25,
       hasChapel: state.buildings.some((b) => (b.id === 'chapel' || b.id === 'cathedral') && b.status === 'done'),
       job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null, strikes: t.work ? t.work.strikeTimes(t.t0, t.t1) : [], strikeSound: t.work?.sound ?? null, hits: t.work?.hits ? t.work.hits(t.t0, t.t1) : null,
     })) ?? [],
@@ -721,7 +742,9 @@ function applyFrame(ctx, t) {
   const ct = ctx.caravan && plan.targets.find((x) => x.kind === 'caravan');
   if (ct) ctx.caravan.update(t, ct.t0, ct.t1);
   // (one newcomer walked hidden behind a passer-by, day 73: with few of them nobody else is on that stretch of road)
-  life.clearRound(ct && ct.count <= 3 && t >= ct.t0 - 0.1 && t <= ct.t1 + 0.1 ? ctx.caravan.headAt((ct.t0 + ct.t1) / 2, ct.t0).pos : null, 13);
+  const gt = plan.targets.find((x) => x.kind === 'group' && t >= x.t0 - 0.1 && t <= x.t1 + 0.1);
+  if (gt) life.clearRound(gt.pos, 16); // (the group stands in the square: nobody walks through it)
+  else life.clearRound(ct && ct.count <= 3 && t >= ct.t0 - 0.1 && t <= ct.t1 + 0.1 ? ctx.caravan.headAt((ct.t0 + ct.t1) / 2, ct.t0).pos : null, 13);
   let quiet = false; // a guard scene on the castle walls is on: no other guards walking through it
   let empty = false; // the night of the raid: nobody in the streets but its own people
   for (const { st, tg } of ctx.stories || []) {
@@ -738,7 +761,10 @@ function applyFrame(ctx, t) {
   const inside = indoor > 0;
   if (ctx.tavern) ctx.tavern.update(t, ev.active?.kind === 'tavern', ctx.tavern.tg.t0, ctx.tavern.tg.t1);
   if (ctx.church) ctx.church.update(t, ev.active?.kind === 'church', ctx.church.tg.t0, ctx.church.tg.t1);
-  for (const { ws, tg } of ctx.interiors || []) ws.update(t, ev.active === tg, tg.t0, tg.t1);
+  for (const { ws, tg } of ctx.interiors || []) {
+    ws.update(t, ev.active === tg, tg.t0, tg.t1);
+    if (ctx.data.diff.long) for (const g of [ws.group, ws.room]) if (g) g.visible = ev.active === tg;
+  }
   // flights between shots can dip into a hill: keep the camera a few metres above the ground (less in the
   // villager shots, which film people from eye level and below)
   const low = !ev.flying && (ev.active?.kind === 'villager' || !!ev.active?.low);
@@ -757,6 +783,8 @@ function applyFrame(ctx, t) {
   camera.updateMatrixWorld();
   const eclipse = ev.active?.eclipseAt && ev.section === 'update' ? ev.active.eclipseAt(ev.activeU) : 0;
   const night = env.set(ev.phase, ev.camera.look, ev.shadowRadius, t, indoor, ev.flying ? 0 : ev.active?.fog || 0, eclipse, ev.flying ? 0 : ev.active?.deep || 0);
+  // (a scene's own light, by day in place of the sun: in the evening it burnt a hat and the washing white)
+  for (const { st } of ctx.stories || []) if (st.fill) st.fill.intensity = (st.fill.userData.full ??= st.fill.intensity) * (1 - 0.8 * night);
   workFill(ctx, ev.active?.kind === 'villager' && ev.section === 'update' && !inside && !pov && !ev.active.cam ? THREE.MathUtils.clamp((t - ev.active.t0) / 0.5, 0, 1) * THREE.MathUtils.clamp((ev.active.t1 - t) / 0.3, 0, 1) * (1 - 0.55 * night) : 0);
   M.setNight(night);
   castle.update(t, { bridgeOpen: ev.bridge });

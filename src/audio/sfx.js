@@ -879,6 +879,10 @@ export function makeSfxTrack(file, { cues = [], seed, date, weather, duration = 
     for (const [name, gain] of WORK_BEDS[`${cue.job}:${cue.variant}`] || WORK_BEDS[cue.job] || []) place(sound(name, len, r, workDir), cue.t0 - 0.2, gain, cue.pan ?? 0);
     for (const ts of cue.strikes || []) place(hit(cue.strikeSound, r), ts - 0.005, cue.strikeSound === 'anvil' || cue.strikeSound === 'clang' ? 0.6 : 0.75, cue.pan ?? 0, 0.002, 0.3);
   }
+  // everybody of the day in one row (the longer Short): a little of the work of the first three trades
+  for (const cue of cues.filter((c) => c.kind === 'group')) for (const job of cue.jobs ?? []) {
+    for (const [name, gain] of WORK_BEDS[job] || []) place(sound(name, cue.t1 - cue.t0 + 0.4, r, workDir), cue.t0 - 0.2, gain / 3, cue.pan ?? 0);
+  }
   // story shots with hits of their own kinds at their own times (the pillory: tomatoes, the axe on the block)
   for (const cue of cues.filter((c) => ['event', 'tavern', 'church'].includes(c.kind) && c.hits?.length)) {
     for (const [ts, kind] of cue.hits) place(hit(kind, r), ts - 0.005 - (kind === 'axe' ? AXE_LEAD : 0), ['axe', 'ram', 'crash'].includes(kind) ? 0.95 : 0.5, cue.pan ?? 0, 0.002, 0.3);

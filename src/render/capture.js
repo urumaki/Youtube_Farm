@@ -75,7 +75,7 @@ export async function renderStills(data, times, outDir, { log = console } = {}) 
     const stats = await setupScene(page, data);
     fs.mkdirSync(outDir, { recursive: true });
     const files = [];
-    for (const t of times) {
+    for (const t of typeof times === 'function' ? times(stats) : times) { // (a function: the seconds from the shots)
       const f = Math.round(t * FPS);
       const buf = await captureFrame(page, f, 'png');
       const file = path.join(outDir, `t${String(t).replace('.', '_')}.png`);

@@ -135,6 +135,7 @@ export function buildLaundry({ w, M, hero }) {
   const labels = hero ? [{ pos: washers[0].root.position.clone().setY(washers[0].root.position.y + 2.2), title: hero.name, sub: 'Washing day' }] : [];
   const focus = ground(-1.05, -0.05).add(new THREE.Vector3(0, 1.0, 0));
   return {
+    fill: sunny,
     group,
     labels,
     banner: 'Washing day',

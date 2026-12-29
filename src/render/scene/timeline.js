@@ -285,7 +285,7 @@ export function makePlan({ state, diff, houses, animated, buildings, castle, max
   }
   function makeAmbient(id) {
     const jobs = id === 'fields' || id === 'wheat' ? ['farmer', 'peasant'] : id === 'pasture' || id === 'laundry' ? ['peasant', 'farmer'] : ['guard', 'knight', 'warrior', 'cavalier'];
-    const hero = named.find((n) => jobs.includes(n.job) && !atWork.includes(n) && !keepers.includes(n)) || null;
+    const hero = named.find((n) => jobs.includes(n.job) && !atWork.includes(n) && !keepers.includes(n) && !ofDay.has(n.id)) || null;
     return { kind: 'ambient', id, pos: castle.keep.clone(), radius: 8, front: 0, label: null, labels: [], weight: 1.1, cut: true,
       hero: hero && { id: hero.id, name: hero.name, job: hero.job }, sceneJob: id === 'fields' || id === 'wheat' ? 'farmer' : null };
   }
@@ -578,7 +578,7 @@ const ACT_ANGLE = 0.128; // (2026-12-27: a small act, acts.js, has its joke besi
 const UNDER_CARD = 20.9; // a villager's shot from here on has the coin card over it (overlay.js COIN_CARD)
 const LOWER = 0.16; // ...and how much lower it looks (a share of the distance)
 // (2026-12-25, the critic's most common fault: a small villager over a third of empty ground) the common shot stands this much nearer
-const NEARER = 0.84;
+export const NEARER = 0.84;
 const _toA = new THREE.Vector3(), _toL = new THREE.Vector3();
 export function keepActor(tg, pose) {
   const A = tg.actor;

@@ -2395,7 +2395,7 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
   if (LIVE) {
     cyc = [];
     let s0 = -offset - 3 * cfg.period;
-    for (let k = -3; s0 < 45; k++) {
+    for (let k = -3; s0 < 110; k++) {
       const d = cfg.period * (cfg.act ? 1 : 1 + 0.18 * (rand01(seed, 'cyc', id, k) - 0.5)); // (an act keeps its own time: the boar's arrow was in the air and in the boar, 2026-12-27)
       const pause = cfg.rest !== false && !cfg.stir && !cfg.sweep && k > 0 && rand01(seed, 'rest', id, k) < 0.16 ? 0.45 + 0.45 * rand01(seed, 'restd', id, k) : 0; // (2026-12-28: it was up to 2.2 s, and in a shot of 3 s the hammer hung in the air)
       cyc.push({ k, s: s0, d, pause, kind: Math.floor(rand01(seed, 'restk', id, k) * 3), amp: 1 + 0.16 * (rand01(seed, 'amp', id, k) - 0.5) });

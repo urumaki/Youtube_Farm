@@ -1,5 +1,6 @@
 // DOM overlay (counter, labels, captions, goal, CTA). Everything stays inside the platform safe zone:
 // no key text in the top 220 px, the bottom 380 px or the right 160 px of the 1080x1920 frame.
+import { tagClass, tagOrder, tagSpot } from './group.js';
 import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
 import { START_GOLD, COIN_PER_VIDEO, SIGN_PRICE, goldBoard } from '../../sim/coins.js';
@@ -31,6 +32,7 @@ export const CSS = `
 #ov .label .prog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8862a,#ffe08a)}
 #ov .label .prog b{position:relative;display:block;font-weight:800;font-size:24px;line-height:34px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.95)}
 #ov .tag{position:absolute;transform:translate(-50%,-100%);padding:4px 10px 5px;border-radius:12px;background:rgba(18,29,71,.82);border:2px solid #e3b23c;white-space:nowrap;text-align:center;line-height:1.05}
+#ov .tag{box-sizing:border-box;overflow:hidden}#ov .tag .t{text-overflow:ellipsis;overflow:hidden}
 #ov .tag .t{font-family:'Cinzel',serif;font-weight:700;font-size:22px;color:#fff4d6}
 #ov .tag .s{font-weight:700;font-size:14px;color:#e3b23c;letter-spacing:1px;text-transform:uppercase}
 #ov .tag.near .t{font-size:34px}
@@ -278,8 +280,9 @@ export function createOverlay(root, data) {
       foot.classList.toggle('quote', !!tg?.quote);
       foot.style.opacity = tg?.footer ? Math.max(0, Math.min(1, tg.quote ? 1 : (ev.activeU - 0.05) * 6, ((tg.quote ? 1 : 0.97) - ev.activeU) * (tg.quote ? 40 : 12))) : 0; // (the riddle stays to the cut: it faded as they were asked to answer)
       // the builders' tags wait for the flight into the shot to end
-      const tagFrom = site ? 0.3 : 0.08;
-      if (tg && tg.labels && ev.activeU > tagFrom && ev.activeU < 0.97) {
+      const row = tg?.kind === 'group'; // (its tags stay from cut to cut: each is read for 1.5 s, group.js)
+      const tagFrom = site ? 0.3 : row ? 0.01 : 0.08, tagTo = row ? 0.99 : 0.97;
+      if (tg && tg.labels && ev.activeU > tagFrom && ev.activeU < tagTo) {
         // when the caravan opens the video, the banner waits for the counter to leave the top of the frame
         banner.style.opacity = hook || asks ? 0 : Math.max(0, Math.min(1, (ev.activeU - 0.08) * 6, (t - 2.2) * 6, (0.97 - ev.activeU) * 12));
         const sw = W - SAFE.left - SAFE.right, sh = H - SAFE.top - SAFE.bottom;
@@ -296,23 +299,24 @@ export function createOverlay(root, data) {
         const items = tg.labels.map((lb, i) => {
           v.copy(lb.pos).project(camera);
           return { lb, x: (v.x * 0.5 + 0.5) * W - SAFE.left, y: (-v.y * 0.5 + 0.5) * H - SAFE.top, z: v.z, rank: (i - lead + n) % n };
-        }).filter((it) => !it.lb.hidden && it.z < 1 && it.x > -40 && it.x < sw + 40 && it.y > 130 && it.y < sh - 200).sort((a, b) => (caravan ? a.rank - b.rank : 0) || a.z - b.z);
+        }).filter((it) => !it.lb.hidden && it.z < 1 && it.x > -40 && it.x < sw + 40 && it.y > 130 && it.y < sh - 200).sort((a, b) => (row ? tagOrder(a, b, sw) : (caravan ? a.rank - b.rank : 0) || a.z - b.z));
         items.forEach((it, i) => {
           let el = tagEls[i];
           if (!el) { el = document.createElement('div'); ov.querySelector('.safe').appendChild(el); tagEls[i] = el; }
-          el.className = caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag'; // (the riddle's winners: their moment)
+          el.className = row ? tagClass(it.lb.title, tg.room) : caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag'; // (the riddle's winners: their moment)
           el.innerHTML = `<div class="t">${esc(it.lb.title)}</div><div class="s">${esc(it.lb.sub || '')}${gold(it.lb.title)}</div>`;
           el.style.display = 'block';
+          el.style.maxWidth = row ? `${tg.room}px` : '';
           const wEl = el.offsetWidth, hEl = el.offsetHeight;
-          const cx = Math.min(sw - wEl / 2, Math.max(wEl / 2, it.x));
-          if (it.y - hEl < floor) { el.style.display = 'none'; return; }
+          const cx = row ? tagSpot(it.x, wEl, sw) : Math.min(sw - wEl / 2, Math.max(wEl / 2, it.x));
+          if (cx === null || it.y - hEl < floor) { el.style.display = 'none'; return; }
           // no name over the coin card (owner 2026-12-16: the cathedral's tags hid it)
           if (coins.style.opacity > 0 && it.y > coins.offsetTop - 8 && it.y - hEl < coins.offsetTop + coins.offsetHeight && Math.abs(cx - coins.offsetLeft - coins.offsetWidth / 2) < (coins.offsetWidth + wEl) / 2) { el.style.display = 'none'; return; }
           if (placed.some((p) => Math.abs(p.x - cx) < (p.w + wEl) / 2 - 6 && Math.abs(p.y - it.y) < hEl - 4)) { el.style.display = 'none'; return; }
           if (first && Math.abs(first.x - cx) < (first.w + wEl) / 2 && it.y > first.y - first.h - 4 && it.y - hEl < first.y + 4) { el.style.display = 'none'; return; }
           placed.push({ x: cx, y: it.y, w: wEl });
           el.style.left = `${cx}px`; el.style.top = `${it.y}px`;
-          el.style.opacity = Math.min(1, (ev.activeU - tagFrom) * 6, (0.97 - ev.activeU) * 12);
+          el.style.opacity = row ? 1 : Math.min(1, (ev.activeU - tagFrom) * 6, (0.97 - ev.activeU) * 12);
         });
       }
       // the hook (src/render/hook.js, from 2026-11-23): the idea of the channel at the top of the frame, and "IS THIS YOU?"
