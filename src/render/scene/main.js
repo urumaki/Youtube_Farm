@@ -11,7 +11,7 @@ import { buildBuildings } from './buildings.js';
 import { buildNature } from './nature.js';
 import { buildLife } from './life.js';
 import { buildEnvironment } from './env.js';
-import { makePlan, evaluate, orbitPose, indoorScene, barScene, dungeonScene, mineScene, courtScene, AWAY_VARIANTS } from './timeline.js';
+import { makePlan, evaluate, orbitPose, clearView, indoorScene, barScene, dungeonScene, mineScene, courtScene, AWAY_VARIANTS } from './timeline.js';
 import { createOverlay } from './overlay.js';
 import { buildWorkScene, sceneOf, rig, setStrideClock } from './work.js';
 import { buildCaravan } from './caravan.js';
@@ -537,6 +537,8 @@ async function setup(data) {
         tg.pos.lerp(visit.stand.clone().setY(visit.stand.y + 1.1), 0.4);
         tg.radius = visitRadius(ws, visit);
       }
+      // further back for two: not into the house next door (21 December made again, 2026-12-29)
+      if (tg.guest && !tg.cam) { const view = clearView(tg, (p) => inHouse(p, null, 0.3)); Object.assign(tg, view, view.arc === tg.arc ? {} : { camStyle: null }); }
     } else if (tg.kind === 'group') {
       const st = buildGroup({ people: tg.people, M, yFn: floorOf, place: groupPlace({ w, market: !!buildings.items.market }) });
       st.setWindow(tg.t0, tg.t1);

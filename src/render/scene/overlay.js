@@ -75,6 +75,7 @@ export const CSS = `
 #ov .bracket .bx.out{opacity:.55}
 #ov .bracket .ttl{position:absolute;right:0;top:-6px;font-family:'Cinzel',serif;font-weight:700;font-size:44px;line-height:1;color:#fff4d6;text-align:right;text-shadow:0 3px 0 #6b4a12,0 5px 16px rgba(0,0,0,.85);padding-right:22px;border-right:10px solid #22c02c}
 #ov .foot{position:absolute;left:0;right:0;bottom:64px;padding:0 60px;line-height:1.25;text-align:center;font-weight:800;font-size:38px;letter-spacing:1px;color:#fff4d6;text-shadow:0 2px 0 #000,0 3px 12px rgba(0,0,0,.95)}
+#ov .foot.high{bottom:192px} /* a longer Short speaks over every shot: above two lines of captions */
 #ov .foot.quote{bottom:26px;padding:0 10px;font-size:47px;line-height:1.22;letter-spacing:0;text-wrap:balance}
 #ov .cap span{display:inline-block;margin:0 8px;font-weight:900;font-size:64px;line-height:1.15;color:#fff;text-shadow:0 0 6px #000,0 4px 0 #000,0 6px 18px rgba(0,0,0,.9);paint-order:stroke fill;-webkit-text-stroke:2px #000}
 #ov .cap span.on{color:#ffd35a}
@@ -277,6 +278,7 @@ export function createOverlay(root, data) {
         : late ? Math.max(0, Math.min(1, (u - bk.from) * 10, (0.995 - u) * 40)) : Math.max(0, Math.min(1, u * 40, (0.3 - u) * 10));
       foot.textContent = tg?.footer || '';
       // owner 2026-12-28 (day 73: the riddle was printed under the captions that read it out): it stands large in their place, from the first frame
+      foot.classList.toggle('high', !!data.times && !tg?.quote);
       foot.classList.toggle('quote', !!tg?.quote);
       foot.style.opacity = tg?.footer ? Math.max(0, Math.min(1, tg.quote ? 1 : (ev.activeU - 0.05) * 6, ((tg.quote ? 1 : 0.97) - ev.activeU) * (tg.quote ? 40 : 12))) : 0; // (the riddle stays to the cut: it faded as they were asked to answer)
       // the builders' tags wait for the flight into the shot to end

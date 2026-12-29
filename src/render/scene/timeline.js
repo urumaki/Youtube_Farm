@@ -600,6 +600,36 @@ export function orbitPose(tg, u) {
   if (tg.kind !== 'villager' || !(tg.min ? tg.slot === 'quiet' : tg.t0 > UNDER_CARD) || !pose?.look) return pose;
   return { ...pose, look: pose.look.clone().setY(pose.look.y - LOWER * pose.pos.distanceTo(pose.look)) };
 }
+/**
+ * The turn of the camera round a scene at work, clear of the houses (`blocked`: a point is in one): the scenes of two people stand
+ * further back than those of one. As it is when nothing is in the way; else the widest open turn near it, or the same from nearer.
+ */
+export function clearView(tg, blocked) {
+  const [a0, a1, up] = tg.arc ?? [0.45, -0.45], STEP = 0.05, NEAR = 2.2; // (the last metres: their own house is behind them)
+  const sees = (a, radius) => {
+    const { pos } = poseOf({ ...tg, camStyle: null, arc: [a, a, up], radius }, 0), share = 1 - NEAR / Math.max(NEAR + 0.1, pos.distanceTo(tg.pos));
+    for (let k = 0; k <= 12; k++) if (blocked(pos.clone().lerp(tg.pos, (k / 12) * share))) return false;
+    return true;
+  };
+  const kept = { arc: tg.arc, radius: tg.radius }, from = Math.min(a0, a1), to = Math.max(a0, a1), mid = (from + to) / 2;
+  const angles = (x, y) => Array.from({ length: Math.round((y - x) / STEP) + 1 }, (_, i) => x + i * STEP);
+  if (angles(from, to).every((a) => sees(a, tg.radius))) return kept;
+  for (const k of [1, 0.9, 0.8, 0.7]) {
+    const radius = tg.radius * k, runs = [];
+    let run = null;
+    for (const a of angles(mid - 0.95, mid + 0.95)) {
+      if (!sees(a, radius)) run = null;
+      else if (run) run[1] = a;
+      else runs.push((run = [a, a]));
+    }
+    const best = runs.map(([x, y]) => {
+      const width = Math.min(to - from, y - x), centre = Math.min(y - width / 2, Math.max(x + width / 2, mid)); // as near the turn it had as it can be
+      return { width, centre };
+    }).filter((r) => r.width >= 0.25).sort((x, y) => y.width - x.width || Math.abs(x.centre - mid) - Math.abs(y.centre - mid))[0];
+    if (best) { const s = Math.sign(a0 - a1) || 1; return { arc: [best.centre + s * best.width / 2, best.centre - s * best.width / 2, up], radius }; }
+  }
+  return kept;
+}
 function poseOf(tg, u) {
   if (tg.cam) return tg.cam(u); // scenes with their own camera (tavern interior, story events)
   if (tg.kind === 'caravan' && tg.track) {
