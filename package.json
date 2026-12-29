@@ -2,7 +2,7 @@
   "name": "subscriber-kingdom",
   "version": "0.1.0",
   "private": true,
-  "description": "Procedural medieval kingdom that grows with YouTube subscribers; daily 30s vertical video renderer.",
+  "description": "Procedural medieval kingdom that grows with YouTube subscribers; daily vertical video renderer.",
   "type": "module",
   "engines": {
     "node": ">=20"
