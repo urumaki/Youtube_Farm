@@ -20,9 +20,10 @@ export function peopleOfDay(state, diff) {
   const fresh = (d) => d === day || (d === day - 1 && timelapseDay(d));
   const own = new Set([...(diff.signs || []), ...(diff.levels || [])].map((p) => p.id)); // the sign's or the level's shot is their scene
   const cast = new Set((diff.story?.cast || []).map((c) => c?.id));
+  const away = diff.story?.id === 'crusade' && diff.story.step === 'quest' ? cast : new Set(); // seen under the ruins: not at home in the same video
   const add = (id, rank, at, owed = false) => {
     const n = state.names?.[id], job = state.villagers?.[id]?.job ?? n?.job;
-    if (!n || !job || !(id < state.subscriberCount) || own.has(id) || (owed && cast.has(id))) return;
+    if (!n || !job || !(id < state.subscriberCount) || own.has(id) || away.has(id) || (owed && cast.has(id))) return;
     const p = out.get(id);
     if (p && p.rank <= rank) { p.owed &&= owed; return; }
     out.set(id, { id, name: n.name, job, scene: job === 'apprentice' && n.wants ? n.wants : job, rank, at: at ?? LATE, today: fresh(n.day), owed: owed && (p?.owed ?? true) });

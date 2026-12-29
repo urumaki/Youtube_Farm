@@ -91,7 +91,11 @@ export const CSS = `
 
 const STR = { villagers: 'VILLAGERS', villager: 'VILLAGER', day: 'Day', more: (n) => `+${n} more homes`, until: (n, g) => `<b>${n}</b> more villager${n === 1 ? '' : 's'} until <b>${g}</b>`, cta1: 'Subscribe to', cta2: 'become a villager', btn: 'SUBSCRIBE', cmt: 'Comment to name a villager', credits: 'Gold of those who commented', others: (n) => `and ${n} more`, realm: 'SUBSCRIBER KINGDOM', weather: { clear: 'Clear skies', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow' }, none: 'No change today' };
 
+/** The caption on screen at `t`: until a moment after its last word, or until the cut (`cuts`: the seconds where a shot begins) if it is over by then. */
+export const captionAt = (captions, t, cuts = []) => captions.find((p) => t >= p.start && t < p.end + 0.15 && !cuts.some((c) => t >= c && p.start < c - 0.1 && p.end < c + 0.35));
+
 export function createOverlay(root, data) {
+  const cuts = (data.times?.shots || []).map((s) => s.t0);
   const s = STR;
   const style = document.createElement('style');
   style.textContent = CSS;
@@ -358,7 +362,7 @@ export function createOverlay(root, data) {
         }
       }
       // captions: the current phrase, the spoken word highlighted
-      const c = (data.captions || []).find((p) => t >= p.start && t < p.end + 0.15);
+      const c = captionAt(data.captions || [], t, cuts);
       cap.style.opacity = asks || tg?.quote ? 0 : ''; // the line is already on screen
       if (c !== cap._cur) {
         cap._cur = c;

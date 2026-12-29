@@ -9,7 +9,7 @@ import { LONG } from '../sim/long.js';
 import { turn, routineRoles } from './rotation.js';
 import { timeShots } from './timing.js';
 import { L, FIRST_PART, TREASURY_LINES, buildScript, storyLine, apprenticeLines, spokenLength } from './narration.js';
-import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_SITE, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_SITE, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, LEAD_ON, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -68,7 +68,8 @@ export function longScript(state, diff, cues) {
   const newcomers = new Set((diff.named || []).map((n) => n.id));
   const chose = new Set((diff.requests || []).filter((q) => q.granted && !newcomers.has(q.id)).map((q) => q.id));
   // the count: also those who chose a trade that does not exist yet and wait for it (they are on screen as well)
-  const asked = new Set((diff.requests || []).filter((q) => !newcomers.has(q.id)).map((q) => q.id));
+  const away = new Set(story?.id === 'crusade' && story.step === 'quest' ? (story.cast || []).map((c) => c?.id) : []); // (dayPeople.js: not shown at home)
+  const asked = new Set((diff.requests || []).filter((q) => !newcomers.has(q.id) && !away.has(q.id)).map((q) => q.id));
   const shown = new Map((diff.featured || []).map((f) => [f.id, f]));
   const people = cues.map((c, i) => [c, i]).filter(([c]) => c.slot === 'day' || c.slot === 'fill');
   if (people.length) {
@@ -125,7 +126,6 @@ export function longScript(state, diff, cues) {
       if (act) { const [when, ends] = ACT_END[diff.scenes.act]; add(i, pick(ends, [], 7), c.kind, { offset: Math.round(when * (c.min ?? 5) * 100) / 100 }); }
     } else if (c.slot === 'quiet' || c.kind === 'ambient') {
       add(i, (c.kind === 'ambient' ? pick(L.ambient[c.id] ?? []) : work(c, c.id)) ?? pick(L.open, [diff]), 'quiet');
-      if (gone) add(i, pick(LEFT_LINES), 'left');
       more(i, diff.treasury && routineRoles(diff).has('comment') && TREASURY_LINES.map((f) => f(BUILDINGS[diff.treasury.building].label)), c.kind === 'ambient' ? L.ambient[c.id] : pools(c), c.kind === 'ambient' ? THEN_PLACE : THEN_WORK);
     } else if (['castle', 'gate', 'story'].includes(c.kind)) add(i, pick([...L.open, ...MORE.open], [diff]), 'open');
     if (!seconds.has(i) && c.kind !== 'event') more(i, THEN_PLACE);
@@ -135,14 +135,26 @@ export function longScript(state, diff, cues) {
   const cue = story && storyCue(story), promise = story && PROMISE[`${story.id}:${stepKey(story)}`];
   const payoff = !promise && cue && PAYOFF[cue] && (story.nth === undefined ? pick(PAYOFF[cue], [story], 10) : text(storyLine(PAYOFF, story), [story]));
   const goal = diff.next && pick([...L.goal, ...MORE.goal], [diff.next.remaining.toLocaleString('en-US'), diff.next.goal], 3);
+  if (gone) add(wide, pick(LEFT_LINES), 'left'); // over the whole town: over a scene of somebody at work it was about nobody there
   add(wide, promise || payoff || goal || pick([...L.open, ...MORE.open], [diff]), promise || payoff ? 'payoff' : 'goal');
   add(cta, pick([...L.cta, ...MORE.cta], [], 2), 'cta');
   // a second line over a shot that would stay silent longer than LONG.silent after its own; then, while the video is short, over the others
   const second = (shot) => {
-    const line = (seconds.get(shot) ?? []).reduce((l, pool) => l ?? pick(pool, [], shot, firstWord(lines.findLast((x) => x.shot === shot)?.text ?? '')), null);
+    const third = cues[shot]?.ends && lines.some((l) => l.shot === shot && l.second); // (a third one only fills the gap: it must be short)
+    const line = (seconds.get(shot) ?? []).reduce((l, pool) => l ?? pick(third ? pool.filter((x) => spokenLength(x) <= 1.6) : pool, [], shot, firstWord(lines.findLast((x) => x.shot === shot)?.text ?? '')), null);
     return add(shot, line, 'second', { second: true });
   };
   const silent = (shot) => { const e = estimate(cues, lines), last = lines.findLastIndex((l) => l.shot === shot); return e.shots[shot].t1 - e.at[last] - spokenLength(lines[last].text); };
+  // a whole-video event keeps its own silences, but not after its hook, nor at its end: there the video seemed to be over (the critic, 2026-12-29)
+  if (whole >= 0) {
+    const last = cues.findLastIndex((c) => c.whole);
+    if (last > 0 && silent(0) > LONG.silent + 0.5 && lines.filter((l) => l.shot === 0).length === 1) add(0, `Day ${day} in Subscriber Kingdom.`, 'open', { second: true });
+    if (last < cues.length - 1 && silent(last) > LONG.silent) {
+      const line = pick(LEAD_ON), e = estimate(cues, lines), i = lines.findLastIndex((l) => l.shot === last), t0 = e.shots[last].t0;
+      const after = i < 0 ? LONG.lead : e.at[i] - t0 + spokenLength(lines[i].text) + 0.35;
+      add(last, line, 'open', { second: true, offset: Math.round(Math.max(after, e.shots[last].t1 - t0 - spokenLength(line) - LONG.tail - 0.1) * 100) / 100 });
+    }
+  }
   for (const shot of seconds.keys()) while (silent(shot) + LONG.lead > LONG.silent && second(shot));
   for (const shot of seconds.keys()) if (estimate(cues, lines).seconds < LONG.aim && !lines.some((l) => l.shot === shot && l.second)) second(shot);
   lines.sort((a, b) => a.shot - b.shot || (a.offset ?? 0) - (b.offset ?? 0));

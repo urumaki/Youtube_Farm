@@ -20,7 +20,7 @@ export const LONG = {
 };
 
 /** The group shot's length for `n` people. */
-export const groupSeconds = (n) => Math.min(10, Math.max(LONG.group, 0.42 * n + 1));
+export const groupSeconds = (n) => (n <= 3 ? 3 + n / 2 : Math.min(10, Math.max(LONG.group, 0.42 * n + 1)));
 
 /** The estimated length of the day's video in seconds, before the voice is made: the plan keeps it under LONG.plan. */
 export function daySeconds(state, diff) {

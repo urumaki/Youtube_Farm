@@ -227,3 +227,12 @@ test('pickFeatured leaves out whoever it is told to', () => {
   const skip = new Set(ids(all));
   assert.ok(ids(pickFeatured(k.state, { slots: 3, tavern: false, skip })).every((id) => !skip.has(id)));
 });
+
+test('whoever is away on the crusade is not at home in the same video (5 December again, 2026-12-29: a crusader under the ruins, then on guard)', () => {
+  const k = kingdom();
+  [1, 2, 3].forEach((id) => k.asks(id, 'guard'));
+  k.diff.story = { id: 'crusade', step: 'quest', cast: [{ id: 1 }, { id: 9 }] };
+  assert.deepEqual(everybody(castDay(k.state, k.diff)), [2, 3]);
+  k.diff.story = { id: 'raid', step: 'attack', cast: [{ id: 1 }] };
+  assert.deepEqual(everybody(castDay(k.state, k.diff)), [1, 2, 3]); // (an event at home: they are seen at their trade as well)
+});

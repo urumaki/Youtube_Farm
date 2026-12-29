@@ -94,3 +94,11 @@ test('the voice with timing: every word at its line, a line left out has none', 
   assert.ok(out.duration > 40);
   fs.rmSync(outDir, { recursive: true, force: true });
 });
+
+test('a person is not left silent: the shot ends 1.3 s after the last word, never under 3.5 s; other shots keep their length', () => {
+  const shot = { ...person(1), min: 4.5, ends: true };
+  near(len(timeShots([shot], [line(0)], [2.8]).shots[0]), 0.2 + 2.8 + 1.3);
+  near(len(timeShots([shot], [line(0)], [1]).shots[0]), 3.5);
+  near(len(timeShots([shot], [line(0)], [6]).shots[0]), 6.7);
+  near(len(timeShots([{ ...shot, ends: undefined }], [line(0)], [1]).shots[0]), 4.5);
+});

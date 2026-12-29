@@ -24,7 +24,9 @@ function lay(shots, lines, lengths, kept) {
   const share = (shot) => (shot.part === 'b' ? 1 - shot.split.b : shot.split.a);
   let frame = 0;
   const times = shots.map((shot, s) => {
-    let length = Math.max((shot.min ?? CLOSE[shot.kind] ?? 0) + said[s].shift, CLOSE[shot.kind] ?? 0, said[s].need);
+    // a person's shot (`ends`) is over soon after the last word: nobody stands there waiting for the cut
+    const min = shot.ends && said[s].need ? Math.max(LONG.small, Math.min(shot.min, said[s].need - LONG.tail + LONG.silent - LONG.lead)) : shot.min ?? CLOSE[shot.kind] ?? 0;
+    let length = Math.max(min + said[s].shift, CLOSE[shot.kind] ?? 0, said[s].need);
     // the two parts of a split event are one scene, told slower for both when either needs it (split.js)
     if (shot.split) length = share(shot) * Math.max(shot.split.len, ...shots.map((o, k) => (o.split && o.id === shot.id ? said[k].need / share(o) : 0)));
     const t0 = frame / FPS;

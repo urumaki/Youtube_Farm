@@ -404,3 +404,5 @@ export const THEN_BUILDING = ['The whole town came to look.', 'It was only a dra
 export const THEN_SITE = ['Mind the ladders!', 'Stone by stone, beam by beam.', 'The builders roll up their sleeves.', 'Measure twice, cut once.'];
 export const THEN_LOSS = ['The door stays open, just in case.', 'Only the wind lives there now.', 'Come back any time!'];
 export const THEN_PLACE = ['A good day to be in the kingdom.', 'Nobody is in a hurry here.', 'Some days are just like this.', 'You could stay and watch for hours.'];
+/** After an event that took the first half of the video: the way back to the people. */
+export const LEAD_ON = ['And what else happened today?', 'Meanwhile, in the rest of the kingdom...', 'But that was not all of today.', 'And the rest of the kingdom?'];

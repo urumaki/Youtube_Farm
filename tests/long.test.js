@@ -37,3 +37,7 @@ test('a whole-video event counts 30 in place of the opening shot', () => {
   const d = daySeconds({}, day({ story: { id: 'raid', step: 'attack' } })) - daySeconds({}, day());
   assert.equal(d, 30 - 5);
 });
+
+test('two or three people do not need the time of a crowd', () => {
+  assert.deepEqual([2, 3, 4].map(groupSeconds), [4, 4.5, 6]);
+});

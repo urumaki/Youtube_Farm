@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { makePlan } from '../src/render/scene/timeline.js';
 import { cueOf } from '../src/render/scene/longPlan.js';
 import { longScript, estimate } from '../src/audio/longScript.js';
-import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_FEW, GROUP_LINES, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
+import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_FEW, GROUP_LINES, LEAD_ON, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
 import { spokenLength } from '../src/audio/narration.js';
 import { replanDay } from '../src/sim/replan.js';
 import { storyFor, stepKey } from '../src/sim/stories.js';
@@ -58,7 +58,7 @@ test('the people: the count first, no two in a row that begin alike', () => {
   for (const date of DAYS) {
     const { diff, cues, script } = saved(date), people = !diff.long ? [] : cues.map((c, i) => [c, i]).filter(([c]) => c.slot === 'day' || c.slot === 'fill');
     if (!people.length) continue;
-    const named = new Set((diff.named || []).map((n) => n.id)), n = new Set((diff.requests || []).filter((q) => !named.has(q.id)).map((q) => q.id)).size;
+    const named = new Set((diff.named || []).map((n) => n.id)), gone = new Set(diff.story?.id === 'crusade' && diff.story.step === 'quest' ? diff.story.cast.map((c) => c?.id) : []), n = new Set((diff.requests || []).filter((q) => !named.has(q.id) && !gone.has(q.id)).map((q) => q.id)).size;
     const count = script.lines.find((l) => l.role === 'count');
     const askers = new Set((diff.requests || []).map((q) => q.id).filter((id) => !named.has(id))), of = (c) => [c.id, (diff.featured || []).find((f) => f.id === c.id)?.with?.id];
     assert.equal(count.shot, (people.find(([c]) => of(c).some((id) => askers.has(id))) ?? people[0])[1], `${date}: over the first who asked`);
@@ -103,9 +103,9 @@ test('whole-video events keep their lines at their moments', () => {
   }
 });
 
-test('people who left and have no shot of their own get a line over the quiet shot', () => {
+test('people who left and have no shot of their own get a line over the whole town, not over a scene that has nothing to do with it', () => {
   const diff = { ...base.diff, delta: -2, removed: [{ id: 1, job: 'farmer' }], housesAbandoned: [] }, cues = cuesOf(base.state, diff), { lines } = longScript(base.state, diff, cues);
-  assert.ok(lines.some((l) => LEFT_LINES.includes(l.text) && l.shot === cues.length - 1));
+  assert.ok(lines.some((l) => LEFT_LINES.includes(l.text) && l.shot === cues.length));
 });
 
 test("an apprentice's line says when the trade comes", () => {
@@ -186,4 +186,24 @@ test('a line tied to a moment of the act is not said at another; a building just
     for (const l of script.lines) assert.doesNotMatch(l.text, /^No\. No\./, date);
     cues.forEach((c, i) => { if (c.kind === 'building' && !(diff.buildingsCompleted || []).includes(c.id)) for (const l of script.lines.filter((x) => x.shot === i)) assert.doesNotMatch(l.text, /drawing once|came to look/, date); });
   }
+});
+
+test('a third line over a person or a small group never makes the shot longer than 5.6 s (5 December, the critic: four fillers over two people who wave)', () => {
+  for (const date of DAYS) {
+    const { cues, script } = saved(date), { shots } = estimate(cues, script.lines);
+    cues.forEach((c, i) => { if (['day', 'fill'].includes(c.slot) || (c.kind === 'group' && c.count <= 3)) { const n = script.lines.filter((l) => l.shot === i && !['count', 'hook'].includes(l.role)).length; assert.ok(n <= 2 || shots[i].t1 - shots[i].t0 <= 5.6, `${date} ${c.id ?? c.kind}: ${n} lines, ${(shots[i].t1 - shots[i].t0).toFixed(1)} s`); } });
+  }
+});
+
+test('a whole-video event is not silent after its hook, nor before the people: the day, and a line that leads on', () => {
+  let led = 0;
+  for (const date of DAYS) {
+    const { diff, cues, script } = saved(date), last = cues.findLastIndex((c) => c.whole);
+    if (last < 0 || !diff.long) continue;
+    const e = estimate(cues, script.lines), tail = (s) => { const i = script.lines.findLastIndex((l) => l.shot === s); return e.shots[s].t1 - e.at[i] - spokenLength(script.lines[i].text); };
+    assert.ok(tail(last) <= 1.8, `${date}: ${tail(last).toFixed(2)} s after the event`);
+    if (script.lines.some((l) => l.shot === last && LEAD_ON.includes(l.text))) led++;
+    if (script.lines.filter((l) => l.shot === 0).length === 1) assert.ok(tail(0) <= 2.2, `${date}: ${tail(0).toFixed(2)} s after the hook`);
+  }
+  assert.ok(led > 0);
 });
