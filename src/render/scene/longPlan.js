@@ -83,3 +83,6 @@ export const cueOf = (t) => ({
   kind: t.kind, id: t.id ?? null, story: t.kind === 'event' && !!t.story, ...(t.part ? { part: t.part } : {}), t0: t.t0, t1: t.t1, ...(t.min !== undefined ? { min: t.min, slot: t.slot ?? null, count: t.people?.length ?? t.count, ...(['day', 'fill'].includes(t.slot) || t.people?.length <= 3 ? { ends: true } : {}), ...(t.people ? { jobs: [...new Set(t.people.map((p) => p.sceneJob))].slice(0, 3) } : {}), ...(t.split ? { split: t.split } : {}), ...(t.whole ? { whole: true, table: t.table } : {}), ...(t.missing ? { missing: true } : {}) } : {}), completed: t.completed ?? null, rebuilt: !!t.rebuilt, raised: !!t.raised,
   job: t.sceneJob ?? t.job ?? null, level: t.levelUp?.level ?? null, variant: t.variant ?? null, job2: t.guest?.job ?? null, pair: t.pair ?? null,
 });
+
+/** The glow of a scene near the camera on a longer day: its last shots are at dusk, where it burnt the white sheep and the straw (29 December). `night` 0-1. */
+export const glowShare = (diff, kind, night) => (diff.long && ['villager', 'ambient'].includes(kind) ? 1 - 0.7 * night : 1);

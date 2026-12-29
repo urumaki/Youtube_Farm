@@ -32,7 +32,7 @@ export const CSS = `
 #ov .label .prog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8862a,#ffe08a)}
 #ov .label .prog b{position:relative;display:block;font-weight:800;font-size:24px;line-height:34px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.95)}
 #ov .tag{position:absolute;transform:translate(-50%,-100%);padding:4px 10px 5px;border-radius:12px;background:rgba(18,29,71,.82);border:2px solid #e3b23c;white-space:nowrap;text-align:center;line-height:1.05}
-#ov .tag{box-sizing:border-box;overflow:hidden}#ov .tag .t{text-overflow:ellipsis;overflow:hidden}
+#ov .tag.fit{box-sizing:border-box;overflow:hidden}#ov .tag.fit .t{text-overflow:ellipsis;overflow:hidden}
 #ov .tag .t{font-family:'Cinzel',serif;font-weight:700;font-size:22px;color:#fff4d6}
 #ov .tag .s{font-weight:700;font-size:14px;color:#e3b23c;letter-spacing:1px;text-transform:uppercase}
 #ov .tag.near .t{font-size:34px}
@@ -91,6 +91,8 @@ export const CSS = `
 
 const STR = { villagers: 'VILLAGERS', villager: 'VILLAGER', day: 'Day', more: (n) => `+${n} more homes`, until: (n, g) => `<b>${n}</b> more villager${n === 1 ? '' : 's'} until <b>${g}</b>`, cta1: 'Subscribe to', cta2: 'become a villager', btn: 'SUBSCRIBE', cmt: 'Comment to name a villager', credits: 'Gold of those who commented', others: (n) => `and ${n} more`, realm: 'SUBSCRIBER KINGDOM', weather: { clear: 'Clear skies', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow' }, none: 'No change today' };
 
+/** `fit`: a tag of the group, never wider than its place. */
+export const tagLook = (cls, fit) => (fit ? `${cls} fit` : cls);
 /** The caption on screen at `t`: until a moment after its last word, or until the cut (`cuts`: the seconds where a shot begins) if it is over by then. */
 export const captionAt = (captions, t, cuts = []) => captions.find((p) => t >= p.start && t < p.end + 0.15 && !cuts.some((c) => t >= c && p.start < c - 0.1 && p.end < c + 0.35));
 
@@ -309,7 +311,7 @@ export function createOverlay(root, data) {
         items.forEach((it, i) => {
           let el = tagEls[i];
           if (!el) { el = document.createElement('div'); ov.querySelector('.safe').appendChild(el); tagEls[i] = el; }
-          el.className = row ? tagClass(it.lb.title, tg.room, it.lb.sub || '') : caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag'; // (the riddle's winners: their moment)
+          el.className = tagLook(row ? tagClass(it.lb.title, tg.room, it.lb.sub || '') : caravan ? (tg.kind === 'caravan' && n <= 3 ? 'tag near' : 'tag small') : tg.story?.id === 'riddle' && it.lb.sub === 'Now an Engineer!' ? 'tag near' : 'tag', row); // (the riddle's winners: their moment)
           el.innerHTML = `<div class="t">${esc(it.lb.title)}</div><div class="s">${esc(it.lb.sub || '')}${gold(it.lb.title)}</div>`;
           el.style.display = 'block';
           el.style.maxWidth = row ? `${tg.room}px` : '';

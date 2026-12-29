@@ -42,7 +42,9 @@ export function peopleOfDay(state, diff) {
     // the oldest complaint first: whoever was only in the group comes first the next day
     if (n.complainDay !== undefined && day - n.complainDay <= LONG.promised && since(n.complainDay)) add(id, 1, `${String(n.complainDay).padStart(6, '0')} ${complaintAt.get(id) ?? ''}`, !fresh(n.complainDay));
     if (n.requestDay !== undefined && n.requestDay < day && fresh(n.requestDay)) add(id, 2, '');
+    if (n.promotedDay < day && fresh(n.promotedDay)) add(id, 2, '');
     if (n.day !== undefined && n.day < day && fresh(n.day)) add(id, 3, '');
+    if (n.renamedDay < day && fresh(n.renamedDay)) add(id, 4, '');
     const g = state.lastGroup?.[id];
     if (g !== undefined && g < day && day - g <= LONG.owed && since(g)) add(id, 5, String(g).padStart(6, '0'), true);
   }

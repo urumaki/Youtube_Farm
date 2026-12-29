@@ -316,6 +316,11 @@ export function planDay(s, prev, diff, { long = longOn(s.date), story } = {}) {
  * to about a minute, the quiet shot under the coin card, and the tavern or the church now and then. Too long: a second sign waits
  * for tomorrow, then the last scenes join the group.
  */
+/** Who is on screen already, or waits: no older villager to fill the day. A sign or a level bought has a shot of its own. */
+export const olderSkip = (cast, diff) => new Set([...featuredPeople(cast.scenes), ...cast.group, ...cast.wait.map((id) => ({ id })), ...diff.signs, ...diff.levels].map((p) => p.id));
+/** The place of a comment among the day's, as text that sorts: the state is public and keeps the order, never the second it was written. */
+export const writtenOrder = (day, k) => `${String(day).padStart(5, '0')}.${String(k).padStart(5, '0')}`;
+
 function planLong(s, diff) {
   const takeover = takesOver(diff.story);
   diff.long = true;
@@ -336,7 +341,7 @@ function planLong(s, diff) {
   while (daySeconds(s, diff) > LONG.plan && slots > 1) { slots -= 1; fit(); }
   // the older villagers: today's rules (featured.js), none of yesterday's trades nor of those on screen already while there are others
   const people = cast.scenes, busy = new Set(featuredPeople(people).map((p) => p.job));
-  const skip = new Set([...featuredPeople(people), ...cast.group, ...cast.wait.map((id) => ({ id }))].map((p) => p.id));
+  const skip = olderSkip(cast, diff);
   const used = new Set(people.map((f) => sceneLook(s.names[f.id]?.wants && f.job === 'apprentice' ? s.names[f.id].wants : f.job, f.variant)));
   const trade = (id) => { const job = s.villagers[id]?.job; return job === 'apprentice' ? s.names[id].wants ?? job : job; };
   const ids = Object.keys(s.names).map(Number);
@@ -479,7 +484,8 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
   const riddleNow = s.storyArc?.id === 'riddle' && s.storyArc.step === 'answer' ? s.storyArc.data?.riddle : null;
   const solves = (c, riddle) => (c.answers || []).includes(riddle) || (!!c.riddle && (c.guesses || []).includes(riddle));
   const jobBefore = Object.fromEntries(Object.keys(s.names).map((id) => [id, s.villagers[id]?.job ?? s.names[id].job]));
-  for (const c of [...commenters].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
+  for (const [k, c] of [...commenters].sort((a, b) => String(a.at).localeCompare(String(b.at))).entries()) {
+    const at = c.at ? writtenOrder(s.day, k) : undefined;
     if (c.at && (!s.commentsSeen || c.at > s.commentsSeen)) s.commentsSeen = c.at;
     if (!c.author || blockedAuthors.has(c.author)) continue;
     { const v = villagerOf(c.author); walkers.push({ author: c.author, explorer: v !== undefined && jobBefore[v] === 'explorer', heading: c.heading, trade: !!c.trade, fight: !!c.fight }); }
@@ -517,11 +523,12 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
       if (c.upgrade && id !== undefined) { const lv = buyLevel(s, id, c.author); if (lv) diff.levelsBought.push({ id: Number(id), level: lv }); }
       if (call && id !== undefined && s.names[id].name !== call) {
         diff.renamed.push({ id: Number(id), from: s.names[id].name, name: call });
+        if (timelapseDay(s.day)) s.names[id].renamedDay = s.day; // (that video shows nobody: dayPeople.js, the next day)
         s.names[id].name = call;
         if (s.villagers[id]) s.villagers[id].name = call;
       } else if (call && q) q.name = call;
       // "I can't see myself": first in line for the next video (featured.js)
-      if (c.complains && id !== undefined) { s.names[id].complainDay = s.day; diff.complaints.push({ id: Number(id), name: s.names[id].name, ...(c.at ? { at: c.at } : {}) }); }
+      if (c.complains && id !== undefined) { s.names[id].complainDay = s.day; diff.complaints.push({ id: Number(id), name: s.names[id].name, ...(at ? { at } : {}) }); }
       if (c.rebel && id !== undefined) { s.names[id].rebelDay = s.day; diff.rebels.push({ id: Number(id), name: s.names[id].name }); }
       else if (c.rebel && q) q.rebel = true;
       // owner 2026-11-17: asked for a fight in the tavern (stories.js `brawl`: one of the two who fight)
@@ -547,7 +554,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
       const guardBefore = id !== undefined && jobBefore[id] === 'guard' && Number(id) !== s.guardCaptain;
       // (owner 2026-11-10: a villager who has a job changes it only when the comment asks, `asks` from requests.js; a
       // commenter made without it, in tests and test renders, asks)
-      if (id !== undefined && wants.length && c.asks !== false) applyRequest(id, wants, c.at);
+      if (id !== undefined && wants.length && c.asks !== false) applyRequest(id, wants, at);
       else if (wants.length && q) q.wants = wants;
       if (c.join && gameOpen && guardBefore && isGuard() && !s.gamesEntrants.includes(Number(id))) {
         s.gamesEntrants.push(Number(id));
@@ -572,7 +579,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
     s.namedAuthors.push(c.author);
     payComment(s, c.author, c.video, { first: true }); // 100 gold to start
     diff.newCommenters += 1;
-    s.nameQueue.push({ name, author: c.author, seenDay: s.day, ...(c.at ? { at: c.at } : {}), ...(wants.length ? { wants } : {}), ...(c.rebel ? { rebel: true } : {}), ...(c.brawl ? { brawl: true } : {}), ...(c.pie ? { pie: true } : {}), ...(c.join && event ? { join: true } : {}), ...(riddleNow && solves(c, riddleNow) ? { solved: s.day } : {}) });
+    s.nameQueue.push({ name, author: c.author, seenDay: s.day, ...(at ? { at } : {}), ...(wants.length ? { wants } : {}), ...(c.rebel ? { rebel: true } : {}), ...(c.brawl ? { brawl: true } : {}), ...(c.pie ? { pie: true } : {}), ...(c.join && event ? { join: true } : {}), ...(riddleNow && solves(c, riddleNow) ? { solved: s.day } : {}) });
   }
   // names blocked after they were given are taken back
   for (const [id, n] of Object.entries(s.names)) {
@@ -607,6 +614,7 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
     delete n.wants;
     if (s.villagers[id]) s.villagers[id].job = n.job;
     diff.promoted.push({ id: Number(id), name: n.name, job: n.job });
+    if (timelapseDay(s.day)) n.promotedDay = s.day;
   }
 }
 

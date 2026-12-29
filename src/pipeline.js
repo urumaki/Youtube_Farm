@@ -101,6 +101,9 @@ const NO_VOICE = 'no narrator voice (is PYTHON set in .env for Kokoro?); pass --
  * plain JSON with no comment text, so the frames can be made on other machines (render/parts.js). `keepPage`: the second page is
  * returned open as `prepared`, for renderVideo.
  */
+/** When the music of the night (mix.js) ends, the day goes on in its own: with the last shot of the event. */
+export const moodEnd = (cues) => cues.findLast((c) => c.whole || /^(ambush|crusade|raid)_/.test(c.id ?? ''))?.t1 ?? null;
+
 export async function prepareLong(state, diff, { dir, quality, tts, needVoice = false, log = console, keepPage = false, open = preparePage }) {
   fs.mkdirSync(dir, { recursive: true });
   const base = JSON.parse(JSON.stringify({ mode: 'video', state, diff, quality, hook: hookOn(state.date) }));
@@ -124,10 +127,8 @@ export async function prepareLong(state, diff, { dir, quality, tts, needVoice = 
   let kept = false;
   try {
     const { cues = [], clock } = prepared.stats;
-    // the music of the night (mix.js) ends with the last shot of the night, the day goes on in its own
-    const night = cues.filter((c) => /^(raid_arrow|raid_hush)$|^(ambush|crusade)_/.test(c.id ?? ''));
     const soundtrack = mixSoundtrack({ narration: voice.file, outDir: dir, seed: state.seed, date: state.date, weather: diff.weather, cues, clock,
-      duration: timed.seconds, moodUntil: night.length ? night.at(-1).t1 : null, delay: 0 });
+      duration: timed.seconds, moodUntil: moodEnd(cues), delay: 0 });
     log.log(`[audio] soundtrack mixed with ${cues.length} camera cues`);
     kept = keepPage;
     return { data, soundtrack, seconds: timed.seconds, frames: Math.round(timed.seconds * FPS), cues, stats: prepared.stats, script, voice, ...(kept ? { prepared } : {}) };
