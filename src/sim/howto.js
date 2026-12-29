@@ -8,6 +8,9 @@ import { timelapseDay } from './featured.js';
 
 export const PER_MONTH = 3, GAP_DAYS = 7, CHANCE = 0.2;
 
+/** The one who answers in the Q&A Short: a villager like any other (the plain rig and cap), in a blue nobody's trade wears. No subscriber. */
+export const CREATOR = { color: '#2f6fc4' };
+
 /**
  * The episodes, in the order of the queue: write a new one at the TOP (owner 2026-12-23, queueOf below). jobs: who can tell it, the first trade that has a named villager; title: the question, on screen;
  * video: the title on YouTube, tags: its hashtags, 5 at most (chosen 2026-12-23 from 67 like Shorts with more than a million views, docs/FEATURES.md);
@@ -484,6 +487,30 @@ export const SPECIALS = [
       { id: 'you', say: ['But this kingdom is yours too. So tell me, what do you want to see here?', 'Write it below. I am listening.'], hold: 0.3 },
     ],
     end: { id: 'end', say: ['Subscribe. Stay with us. And everybody else, as you were.'], hold: 1.9 } },
+  // owner 2026-12-29: the questions asked under the King's Short (in our own words) and the owner's answers. `town`: played in the whole kingdom
+  // (scene/qa.js); the shot of `screen` shows Blender, where the one who answers is made (scripts/blender/). `asks`: the villager who puts the question.
+  { id: 'qa', town: true, atOnce: true, title: 'You asked. I answer.',
+    video: 'You Asked, I Answer: War, Magic, Discord and More', tags: '#medieval #animation #blender #kingdom #shorts',
+    answer: 'Your questions under the last Short, answered on a walk through the kingdom. Wars and sieges come with the age of exploration, new jobs soon, the Hall of Justice at 3,400 subscribers. Ask the next one in the comments.',
+    shots: [
+      { id: 'ask', screen: true, say: ['You asked. I answer.', 'One second. I still need my legs.', "Good. Let's take a walk."], hold: 0.7 },
+      { id: 'war', asks: 1095, say: ['Will there be wars, sieges, rival kingdoms?', 'Yes, yes and yes. They all come with the age of exploration.'], voice: ['george'], hold: 0.25 },
+      { id: 'sea', asks: 300, say: ['And battles at sea?', "I hadn't thought of that one. But yes, for sure.", "After the battles on land, because I haven't modeled anything for it yet. Right now I'm fixing meshes, and making the old scenes better.", 'Did you notice? Better shadows. And I made all the animals again.'], voice: ['michael'], hold: 0.25 },
+      { id: 'choice', asks: 1056, say: ['Can we have more choices?', "Yes. But first I'm polishing the fights, and the whole kingdom. And the age of exploration is heavy to record."], voice: ['heart'], hold: 0.25 },
+      { id: 'less', asks: 1209, say: ['Why not fewer videos, but better ones?', "When we are busy, we use old scenes again. So that's not a problem."], voice: ['emma'], hold: 0.25 },
+      { id: 'rebel', asks: 113, say: ['Rebels against guards. One big battle?', 'No spoilers. Although...'], voice: ['fenrir'], hold: 2.0 },
+      { id: 'never', asks: 1001, say: ['I comment every day. Why am I never in a video?', 'So many of you join, or change jobs. My parser reads the comments, and writes your job and your name in a text file.', "That's why, sometimes, I get the job wrong.", "And you don't always all fit. So I split you over more Shorts."], voice: ['puck'], hold: 0.25 },
+      { id: 'discord', asks: 1056, say: ['Will there be a Discord?', "Ah, Discord. I don't know. Too much work. I'll think about it."], voice: ['heart'], hold: 0.25 },
+      { id: 'site', asks: 60, say: ['A website, to check on my villager?', 'After we are monetized. A website costs money to run.'], voice: ['bella'], hold: 0.25 },
+      { id: 'voices', asks: 60, say: ['And real voices?', "Yes, yes and yes! But I can't stand my own voice. And none of us wants to hear himself in a video."], voice: ['bella'], hold: 0.4 },
+      { id: 'crown', asks: 87, say: ['Can I steal the crown, and leave clues?', 'My friend makes stories like that, in our long videos.'], voice: ['lewis'], hold: 0.3 },
+      { id: 'jobs', asks: 1205, say: ['New jobs? A bank? A marching band?', 'Yes. And soon.'], voice: ['michael'], hold: 0.3 },
+      { id: 'hall', asks: 219, say: ['When does the Hall of Justice open?', 'At three thousand four hundred subscribers. Please, be patient! I read you under every Short.'], voice: ['emma'], hold: 0.3 },
+      { id: 'fly', asks: 245, say: ['Can I be the first man to fly?', "It's the Middle Ages."], voice: ['puck'], hold: 1.2 },
+      { id: 'guns', asks: 495, say: ['Will we get guns?', "Not for now. Probably in the future. We still can't decide what to discover, magic or firepower. But that is not our concern now."], voice: ['george'], hold: 0.4 },
+      { id: 'last', asks: 376, say: ['Will the kingdom end?', 'Not for now. We are all still focused on it.'], voice: ['lewis'], hold: 0.6 },
+    ],
+    end: { id: 'end', say: ["Now, let's see what bites."], hold: 7.5 } },
 ];
 export const EPISODE = Object.fromEntries([...EPISODES, ...SPECIALS].map((e) => [e.id, e]));
 export const shotsOf = (ep) => [...ep.shots, ep.end || END];
@@ -493,6 +520,7 @@ export const linesOf = (ep) => shotsOf(ep).flatMap((s, i) => s.say.map((text, k)
 /** Who tells it: of the first of its trades that has any, the named villager who commented last; { id, name, job } or null. */
 export function tellerOf(state, ep, blocked = {}) {
   if (ep.king) return { id: null, name: 'The King', job: 'guard' }; // (no name tag: everybody knows him)
+  if (ep.town) return { id: null, name: '', job: 'peasant' }; // (the one who answers is no villager with a name: scene/qa.js)
   const no = new Set((blocked.names || []).map((n) => String(n).toLowerCase().replace(/^@/, ''))), authors = new Set(blocked.authors || []);
   for (const job of ep.jobs) {
     const [best] = Object.entries(state.names || {}).map(([id, n]) => ({ id: Number(id), n }))

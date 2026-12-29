@@ -115,7 +115,7 @@ test('every episode opens with its question on screen, has a title and hashtags 
 
 test('the King\'s own Shorts: a short title, at most five hashtags, an ending of their own, and only on the day the owner names', () => {
   for (const ep of SPECIALS) {
-    assert.ok(EPISODE[ep.id] === ep && !EPISODES.includes(ep) && tellerOf(state(), ep).name === 'The King', ep.id);
+    assert.ok(EPISODE[ep.id] === ep && !EPISODES.includes(ep) && tellerOf(state(), ep).name === (ep.king ? 'The King' : ''), ep.id);
     assert.equal(shotsOf(ep).at(-1), ep.end);
     const m = metadata({ state: { ...state(), subscriberCount: 3000 }, diff: { howto: ep } }), tags = m.description.match(/#\w+/g) || [];
     assert.ok(m.title === ep.video && m.title.length <= 50 && !/Day \d|#/.test(m.title), m.title);
@@ -151,7 +151,7 @@ test('the sets: every shot is there, plays to the end, and its camera and notes 
   const { fakeMaterials } = await import('./helpers/scene.js');
   const { buildShots, play } = await import('../src/render/scene/howto/index.js');
   const everyTrade = state({ names: Object.fromEntries(JOB_LIST.map((job, i) => [i, { name: `The ${job}`, author: `u${i}`, day: 1 }])) });
-  for (const ep of [...EPISODES, ...SPECIALS]) {
+  for (const ep of [...EPISODES, ...SPECIALS.filter((e) => !e.town)]) {
     const lines = voiceLines(ep), teller = tellerOf(everyTrade, ep);
     assert.ok(teller, ep.id);
     const shots = buildShots({ id: ep.id, teller, shots: planShots(ep, lines, estimatedTimes(lines)) }, { M: fakeMaterials(), seed: 7 });

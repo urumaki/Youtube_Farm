@@ -40,6 +40,7 @@ import { pointInObb, grow } from '../../sim/geometry.js';
 import { shopsOf, shopOf, SHOP_SCENES, COUNTING_HOUSE } from '../../sim/shops.js';
 import { setCastLevels } from './stories/common.js';
 import { setupHowto } from './howto/index.js';
+import { setupQa } from './qa.js';
 
 const FPS = 30;
 
@@ -52,7 +53,7 @@ async function setup(data) {
   if (data.mode === 'howto') return setupHowto(data); // owner 2026-12-22: a "how it works" Short, sets of its own and no town
   const t0 = performance.now();
   const { state, diff } = data;
-  const viewer = data.mode === 'viewer';
+  const viewer = data.mode === 'viewer', town = data.mode === 'qa'; // (owner 2026-12-29: the Q&A Short, the whole town with shots of its own, qa.js)
   const width = viewer ? window.innerWidth : data.width || 1080, height = viewer ? window.innerHeight : data.height || 1920;
   await Promise.all([document.fonts.load('700 40px Cinzel'), document.fonts.load('800 40px Inter')]).catch(() => {});
 
@@ -105,7 +106,7 @@ async function setup(data) {
   const nature = buildNature(w, state, M, { season });
   scene.add(nature.group);
 
-  const plan = viewer ? null : makePlan({ state, diff, houses, animated, buildings, castle });
+  const plan = viewer || town ? null : makePlan({ state, diff, houses, animated, buildings, castle });
   // chimneys of animated houses start smoking once their roof is on
   const extraChimneys = [];
   if (plan) for (const tg of plan.targets) {
@@ -115,6 +116,7 @@ async function setup(data) {
   for (const [id, a] of animated) if (a.chimneyTop && !plan?.targets.some((tg) => tg.id === id)) extraChimneys.push({ pos: a.chimneyTop, dark: false, rate: 1, startAt: 21 });
   const life = buildLife(w, state, M, castle, houses, buildings, { weather: diff.weather, extraChimneys });
   scene.add(life.group);
+  if (town) return setupQa({ data, w, scene, camera, renderer, M, water, castle, houses, buildings, nature, life, width, height, begun: t0 });
   // named villagers are shown at work in their croft; today's named villagers arrive in a caravan
   const works = [];
   const ctx0 = {};

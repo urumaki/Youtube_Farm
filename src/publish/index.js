@@ -58,9 +58,9 @@ function withHashtags({ state, diff }) {
   // owner 2026-12-22: a "how it works" day (src/sim/howto.js): a title of its own, no day number and no count;
   // owner 2026-12-23: a title that makes one curious and hashtags on the subject, 5 at most
   if (diff.howto) {
-    const { title, video = title, tags, answer, king } = diff.howto;
+    const { title, video = title, tags, answer, king, town } = diff.howto;
     // owner 2026-12-28: the King's own Shorts come beside the day's video: nobody explains a trade in them
-    if (king) return { title: video, description: `${answer}\n\n${INTRO}\n\n${JOIN}\n\n${tags}`, tags: [...tags.replace(/#/g, '').split(' '), 'subscriber kingdom'] };
+    if (king || town) return { title: video, description: `${answer}\n\n${INTRO}\n\n${JOIN}\n\n${tags}`, tags: [...tags.replace(/#/g, '').split(' '), 'subscriber kingdom'] };
     return { title: video, description: `${answer}\n\n${INTRO} Today a villager explains how something works; tomorrow the kingdom goes on.\n\n${JOIN}\n\n${tags}`,
       tags: [...tags.replace(/#/g, '').split(' ').filter((t) => !['shorts', 'medieval'].includes(t)), 'how it works', 'middle ages', 'medieval history', 'subscriber kingdom', 'medieval', 'shorts'] };
   }

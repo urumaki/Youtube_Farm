@@ -1944,6 +1944,23 @@ Add new owner decisions here.
   Chatterbox (a person's), exaggeration 1.3, weight 0.4, seed 11. Changing a voice: let the owner hear takes first, in one mp4 with the numbers on it.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
+- **The Q&A Short** (owner 2026-12-29, `qa` in `SPECIALS`, scene `src/render/scene/qa.js`): the questions asked under the King's Short, told in our own
+  words, and the owner's own answers. The one who answers is put together in Blender's window, piece by piece, by a hand that is not perfect (it goes a
+  little too far and comes back); then the mouse asks for the rendered view and the kingdom stands round him exactly as he stood there. He walks through the
+  town with those who ask and answers on the way, sits on the Harbor's pier with the last two, casts a line, and the kingdom slowly shows in the water.
+  - Owner, the same day: only the little man is made in Blender, nothing else; he must be made exactly as the people of the kingdom are, so that all of it
+    looks made in Blender. So `scripts/blender/export-villager.js` writes out the geometry of `rig()` itself and `scripts/blender/littleman.py` assembles it.
+    `src/render/blender.js` runs both once for each plan of the shots: Blender's window (1080x1920) stands on the desktop for some seconds. It needs a PC with
+    Blender (`BLENDER=path` if it is not where Windows installs it), so this Short is never rendered on GitHub.
+  - He wears a blue that is no trade's colour (`CREATOR`) and has no name tag: he is no subscriber. The question about rebels against guards gets no answer:
+    a guard puts a hand over his mouth and the picture goes black (no spoilers).
+  - Critic's first look (2026-12-29, 7.40), corrected the same day: who asked before does not follow behind his back, he stays and waves; the answer has a camera of
+    its own (`ANSWER_CAM`), always from the front with him on the right; he gestures with the hand away from who asks; the first man to fly has room for his
+    wings; the guard comes from the side; he holds up the list his parser writes. The check `no black frames` of `verify-video.js` fails on purpose here (the black after "Although...").
+  - The askers speak with Kokoro's voices (`VOICES` in `src/audio/tts/index.js`), he with the narrator's. Finished takes are used again when the words, the
+    seed and the settings are the same (`takes.json` in the work folder).
+  - What the answers promise is listed in `to_implement.md`; a question left without an answer of the owner's is left out.
+  - Test: `npm run render -- --howto qa [--stills 3.6,3.8,24]`, `tests/qa.test.js`. It comes out like the King's: `node scripts/publish-special.js qa <video> [--at HH:MM]`.
 - Owner 2026-12-28 (day 73: "la voce va troppo veloce e in alcune scene non c'è"), the pace of the voice:
   - Found: one long riddle line, late on its shot, had the whole video read at x1.30 (normal: x1.085; the same on 12-15 and 12-26), and the word
     budget had thrown out the line of the day's goal, so its shot was mute.

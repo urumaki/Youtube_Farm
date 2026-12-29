@@ -480,7 +480,7 @@ export const SCENES = {
   ev_fogboat: [['water', 0.5], ['bell', 0.35], ['fire', 0.3], ['cheer', 0.25]],
   ev_census: [['chatter', 0.5]],
   // owner 2026-12-22, the "how it works" Shorts (howto/): quiet, the voice explains; the strikes are synced hits, the pigeon's air is heard and the owl's is not
-  ev_howto: [], ev_howto_kingtalk_ask: [['fire', 0.3], ['chatter', 0.25]], ev_howto_kingtalk_read: [['fire', 0.3]], ev_howto_kingtalk_friends: [['creak', 0.5]], ev_howto_owl_pigeon: [['breeze', 0.9]],
+  ev_howto: [], ...Object.fromEntries(['war', 'sea', 'choice', 'less', 'rebel', 'never', 'discord', 'site', 'voices', 'crown', 'jobs', 'hall', 'fly'].map((k) => [`ev_howto_qa_${k}`, [['chatter', 0.3], ['breeze', 0.2]]])), ...Object.fromEntries(['guns', 'last', 'end'].map((k) => [`ev_howto_qa_${k}`, [['water', 0.5], ['breeze', 0.2]]])), ev_howto_kingtalk_ask: [['fire', 0.3], ['chatter', 0.25]], ev_howto_kingtalk_read: [['fire', 0.3]], ev_howto_kingtalk_friends: [['creak', 0.5]], ev_howto_owl_pigeon: [['breeze', 0.9]],
   ev_howto_arrows_whistle: [['breeze', 0.6]], ev_howto_arrows_fire: [['fire', 0.5]],
   ev_howto_sword_ask: [['fire', 0.45]], ev_howto_sword_teller: [['fire', 0.3]], ev_howto_sword_carbon: [['fire', 0.4]], ev_howto_sword_colour: [['fire', 0.5]], ev_howto_sword_temper: [['fire', 0.35]],
   ev_howto_rock_fire: [['fire', 0.7]], ev_howto_rock_heat: [['fire', 0.8]], ev_howto_rock_wood: [['fire', 0.6]], ev_howto_rock_joke: [['fire', 0.45]], ev_howto_rock_end: [['fire', 0.45]],

@@ -84,18 +84,46 @@ export function chatterboxConfig(env = process.env) {
  * How a second speaker reads, with the voice that comes with Chatterbox (a person's, not the narrator's): the heart put into it (exaggeration), the
  * weight and the take (seed: the same on any day). The messenger's is the second of five the owner listened to (2026-12-28).
  */
-const VOICES = { messenger: { exaggeration: 1.3, cfg: 0.4, seed: 11 } };
+const VOICES = { messenger: { exaggeration: 1.3, cfg: 0.4, seed: 11 },
+  // the people who ask in the Q&A (owner 2026-12-29): voices of Kokoro's, one for each, so that nobody takes them for the one who answers
+  george: { kokoro: 'bm_george' }, lewis: { kokoro: 'bm_lewis' }, michael: { kokoro: 'am_michael' }, fenrir: { kokoro: 'am_fenrir' }, puck: { kokoro: 'am_puck' },
+  heart: { kokoro: 'af_heart' }, bella: { kokoro: 'af_bella' }, emma: { kokoro: 'bf_emma' } };
 
 /** Generate each sentence once (raw_<i>.wav, the model's pace); the tempo is applied by ffmpeg, so a retry is cheap. */
-function chatterboxRaw(sentences, { outDir, seed }) {
+function chatterboxRaw(all, { outDir, seed }) {
+  const mine = all.map((s, i) => i).filter((i) => !VOICES[all[i].voice]?.kokoro), sentences = mine.map((i) => all[i]), own = mine.length === all.length ? outDir : path.join(outDir, 'own'); // (the askers' lines are Kokoro's)
+  fs.mkdirSync(own, { recursive: true });
   const cfg = chatterboxConfig();
+  // the same words with the same seed and settings are the same takes: a video made again does not wait ten minutes for them (2026-12-29)
+  const stamp = path.join(outDir, 'takes.json'), made = takesKey(all, cfg, seed);
+  if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === made && all.every((_, i) => fs.existsSync(path.join(outDir, `raw_${i}.wav`)))) return;
+  fs.rmSync(stamp, { force: true });
   if (!fs.existsSync(cfg.python)) throw new Error(`chatterbox python not found at ${cfg.python} (run npm run setup:chatterbox)`);
   const script = path.join(ROOT, 'scripts', 'py', 'chatterbox_tts.py');
-  const r = spawnSync(cfg.python, [script, cfg.ref, String(cfg.exaggeration), String(cfg.cfg), String(seed), path.resolve(outDir)], {
+  const r = spawnSync(cfg.python, [script, cfg.ref, String(cfg.exaggeration), String(cfg.cfg), String(seed), path.resolve(own)], {
     // (`voice`: someone else speaks, VOICES)
-    input: sentences.map((s) => (s.voice ? `${VOICES[s.voice].exaggeration}\t${VOICES[s.voice].cfg}\t${VOICES[s.voice].seed}\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
+    input: sentences.map((s) => (VOICES[s.voice]?.exaggeration ? `${VOICES[s.voice].exaggeration}\t${VOICES[s.voice].cfg}\t${VOICES[s.voice].seed}\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
   });
   if (r.status !== 0) throw new Error(`chatterbox failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
+  if (own !== outDir) mine.forEach((i, k) => fs.copyFileSync(path.join(own, `raw_${k}.wav`), path.join(outDir, `raw_${i}.wav`)));
+  kokoroRaw(all, outDir);
+  fs.writeFileSync(stamp, made);
+}
+
+/** What the takes depend on. */
+export const takesKey = (all, cfg, seed) => JSON.stringify([all.map((s) => [s.text, VOICES[s.voice] || null]), cfg.ref, cfg.exaggeration, cfg.cfg, seed]);
+
+/** The lines of the speakers with a voice of Kokoro's, in place of the takes just made (one run of the model for each voice). */
+function kokoroRaw(sentences, outDir) {
+  const cfg = kokoroConfig(), dir = path.join(outDir, 'askers');
+  for (const voice of new Set(sentences.map((s) => VOICES[s.voice]?.kokoro).filter(Boolean))) {
+    const at = sentences.map((s, i) => (VOICES[s.voice]?.kokoro === voice ? i : -1)).filter((i) => i >= 0);
+    fs.mkdirSync(dir, { recursive: true });
+    const r = spawnSync(cfg.python, [path.join(ROOT, 'scripts', 'py', 'kokoro_tts.py'), cfg.model, cfg.voices, voice, voice[0] === 'b' ? 'en-gb' : 'en-us', '1.08', path.resolve(dir)], {
+      input: at.map((i) => sayForKokoro(sentences[i].text.replace(/\s+/g, ' '))).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24 });
+    if (r.status !== 0) throw new Error(`kokoro (${voice}) failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
+    at.forEach((i, k) => fs.copyFileSync(path.join(dir, `tts_${k}.wav`), path.join(outDir, `raw_${i}.wav`)));
+  }
 }
 
 function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
@@ -112,7 +140,7 @@ function chatterboxAt(sentences, { outDir, tempo, limit, log }) {
   sentences = lines.map((l) => l.s);
   const parts = lines.map(({ s, i, tempo }) => {
     const out = path.resolve(outDir, `tts_${i}.wav`);
-    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `atempo=${tempo.toFixed(4)}`, '-c:a', 'pcm_s16le', out]);
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.resolve(outDir, `raw_${i}.wav`), '-af', `atempo=${tempo.toFixed(4)}${VOICES[s.voice]?.kokoro ? ',volume=3dB,alimiter=limit=0.9:level=0' : ''}`, '-c:a', 'pcm_s16le', out]);
     if (r.status !== 0) throw new Error(`ffmpeg atempo failed: ${String(r.stderr).slice(-200)}`);
     return readWav(out);
   });

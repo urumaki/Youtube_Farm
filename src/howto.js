@@ -7,6 +7,7 @@ import { synthesize, captionPhrases } from './audio/tts/index.js';
 import { mixSoundtrack, VOICE_DELAY } from './audio/mix.js';
 import { spokenLength } from './audio/narration.js';
 import { renderVideo, renderStills, FPS } from './render/capture.js';
+import { filmBlender } from './render/blender.js';
 
 const LEAD = 0.15; // a shot begins this much before its first word
 const MAX = 170; // seconds: YouTube takes a Short of up to three minutes
@@ -62,7 +63,13 @@ export function planShots(ep, lines, times) {
   return shots.map(({ id, t0, t1, says }) => ({ id, t0, t1, says }));
 }
 
-export const sceneData = ({ state, date, ep, teller, shots, captions, quality }) => ({
+/** The Q&A's page: the whole kingdom on a clear day with nothing new in it (scene/qa.js), who asks what, and Blender's pictures (`film`: a folder for them). */
+const townData = ({ state, date, ep, shots, captions, quality, film, log }) => ({
+  mode: 'qa', quality, captions, state, date, diff: { weather: 'clear', housesBuilt: [], housesRebuilt: [], housesRaised: [], story: null },
+  howto: { id: ep.id, title: ep.title, screen: filmBlender({ shots, dir: film, log }), shots: shots.map((s, i) => ({ ...s, asks: shotsOf(ep)[i].asks, ask: shotsOf(ep)[i].say[0] })) },
+});
+
+export const sceneData = ({ state, date, ep, teller, shots, captions, quality, film, log }) => (ep.town ? townData({ state, date, ep, shots, captions, quality, film, log }) : {
   mode: 'howto', quality, captions,
   howto: { id: ep.id, title: ep.title, shots, teller: { ...teller, level: state.names?.[teller.id]?.level ?? 0 } },
   seed: state.seed, date,
@@ -79,7 +86,7 @@ export async function produceHowto({ state, date, ep, teller, out, quality, tts,
   if (needVoice && voice.provider === 'none') throw new Error('no narrator voice for a "how it works" video');
   const delay = voiceDelay(ep), times = lineTimes(lines, voice.words, delay), shots = planShots(ep, lines, times), seconds = shots.at(-1).t1;
   log.log(`[howto] ${ep.id}, told by villager ${teller.id} (${teller.job}): ${seconds.toFixed(1)} s, voice ${voice.provider}`);
-  const data = sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captionPhrases(voice.words, delay)), quality });
+  const data = sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captionPhrases(voice.words, delay)), quality, film: dir, log });
   const audio = async (stats) => mixSoundtrack({ narration: voice.file, outDir: dir, seed: state.seed, date, weather: 'clear', cues: stats?.cues || [], duration: seconds, hush: stats?.hush, delay });
   const result = await renderVideo(data, out, { audio, log, frames: Math.round(seconds * FPS) });
   if (result.errors.length) log.error(`[render] browser console errors: ${result.errors.join(' | ')}`);
@@ -96,7 +103,9 @@ export async function testHowto({ state, date, id, stills, quality, tts, out, lo
   const lines = voiceLines(ep), times = estimatedTimes(lines, voiceDelay(ep)), shots = planShots(ep, lines, times);
   const captions = captionPhrases(lines.flatMap((l, i) => { const w = l.text.split(/\s+/), d = (times[i][1] - times[i][0]) / w.length; return w.map((x, k) => ({ w: x, s: times[i][0] + k * d, e: times[i][0] + (k + 1) * d })); }));
   const at = stills === 'each' ? shots.flatMap((s) => [0.45, 0.92].map((u) => Math.round((s.t0 + u * (s.t1 - s.t0)) * 10) / 10)) : stills.split(',').map(Number);
-  const r = await renderStills(sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captions), quality }), at, path.join('output', `howto_${id}`));
+  const film = path.join('.cache', 'work', `${date}_howto_${ep.id}_stills`);
+  fs.mkdirSync(film, { recursive: true });
+  const r = await renderStills(sceneData({ state, date, ep, teller, shots, captions: besideTitle(ep, lines, times, captions), quality, film, log }), at, path.join('output', `howto_${id}`));
   log.log('[shots] ' + shots.map((s) => `${s.id} ${s.t0.toFixed(1)}-${s.t1.toFixed(1)}`).join(' | '));
   if (r.errors.length) log.error('[render] browser errors: ' + r.errors.join(' | '));
   log.log(r.files.join('\n'));

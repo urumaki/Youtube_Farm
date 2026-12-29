@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EPISODES, SPECIALS } from '../src/sim/howto.js';
 import { howtoFindings } from './helpers/howtocheck.js';
 
-for (const { id } of [...EPISODES, ...SPECIALS]) test(`${id}: labels can be read, nobody stands in another, the tools are in the hands`, () => {
+for (const { id } of [...EPISODES, ...SPECIALS.filter((e) => !e.town)]) test(`${id}: labels can be read, nobody stands in another, the tools are in the hands`, () => {
   const f = howtoFindings(id, { moves: false, fps: 10 });
   assert.deepEqual([...f.labels, ...f.people, ...f.hands].map((x) => `${x.at}s ${x.key}`), []);
 });
