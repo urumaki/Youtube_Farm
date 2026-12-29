@@ -219,7 +219,7 @@ export function createOverlay(root, data) {
       // owner 2026-12-14, from a critic's look at the last 10 videos: no name over the counter in the opening (the top 430 px
       // of the safe area) nor over the banner ("Level 1: ..." was covered by the villager's name tag): the highest a label's
       // top edge may go; never over the day and the weather either ("Day 58 · Clear skies" under a tag, 12-12)
-      const bannerOn = !!(tg?.labels && tg.banner && !hook && !asks);
+      const bannerOn = !!(tg?.labels && tg.banner && !hook && !asks) && !(tg.tagFrom && ev.activeU < tg.tagFrom);
       banner.textContent = bannerOn ? tg.banner : '';
       banner.classList.toggle('call', tg?.call || banner.textContent.includes('\n')); // (`call`: a caption of a timed event with one line only)
       const floor = Math.max(day.offsetTop + day.offsetHeight + 10, hook ? 430 : 0, asks ? problem.offsetTop + problem.offsetHeight + 16 : 0, bannerOn ? banner.offsetTop + banner.offsetHeight + 12 : 0);
@@ -281,7 +281,7 @@ export function createOverlay(root, data) {
       foot.style.opacity = tg?.footer ? Math.max(0, Math.min(1, tg.quote ? 1 : (ev.activeU - 0.05) * 6, ((tg.quote ? 1 : 0.97) - ev.activeU) * (tg.quote ? 40 : 12))) : 0; // (the riddle stays to the cut: it faded as they were asked to answer)
       // the builders' tags wait for the flight into the shot to end
       const row = tg?.kind === 'group'; // (its tags stay from cut to cut: each is read for 1.5 s, group.js)
-      const tagFrom = site ? 0.3 : row ? 0.01 : 0.08, tagTo = row ? 0.99 : 0.97;
+      const tagFrom = site ? 0.3 : row ? 0.01 : tg?.tagFrom ?? 0.08, tagTo = row ? 0.99 : 0.97;
       if (tg && tg.labels && ev.activeU > tagFrom && ev.activeU < tagTo) {
         // when the caravan opens the video, the banner waits for the counter to leave the top of the frame
         banner.style.opacity = hook || asks ? 0 : Math.max(0, Math.min(1, (ev.activeU - 0.08) * 6, (t - 2.2) * 6, (0.97 - ev.activeU) * 12));

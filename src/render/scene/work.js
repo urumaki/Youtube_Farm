@@ -2709,7 +2709,8 @@ export function buildWorkScene({ job, variant = null, anchor, face, M, seed, id,
       }
       if (cart) {
         // walking along, the cart rolling behind; the camera waits halfway along the way
-        const d = THREE.MathUtils.clamp(0.85 * (t - t0 - 1.6), -2.2, 2.2);
+        // (in a longer shot he walked out of the picture, 29 December: slower, so that the way lasts to the cut)
+        const last = (this?.shot?.t1 ?? t0 + 3) - t0, d = THREE.MathUtils.clamp(-1.36 + Math.min(0.85, 2.55 / last) * (t - t0), -2.2, 2.2);
         P.root.position.z = d;
         cart.position.z = d;
         for (const wh of cart.userData.wheels) wh.rotation.x = d / 0.42;

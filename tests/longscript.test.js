@@ -60,7 +60,8 @@ test('the people: the count first, no two in a row that begin alike', () => {
     if (!people.length) continue;
     const named = new Set((diff.named || []).map((n) => n.id)), n = new Set((diff.requests || []).filter((q) => !named.has(q.id)).map((q) => q.id)).size;
     const count = script.lines.find((l) => l.role === 'count');
-    assert.equal(count.shot, people[0][1], date);
+    const askers = new Set((diff.requests || []).map((q) => q.id).filter((id) => !named.has(id))), of = (c) => [c.id, (diff.featured || []).find((f) => f.id === c.id)?.with?.id];
+    assert.equal(count.shot, (people.find(([c]) => of(c).some((id) => askers.has(id))) ?? people[0])[1], `${date}: over the first who asked`);
     if (!n) assert.ok(FIND_YOURSELF_QUIET.includes(count.text), date);
     else if (n > 1) { counted++; assert.match(count.text.toLowerCase(), new RegExp(`\\b(${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] ?? n})\\b`), `${date}: ${count.text}`); }
     const got = new Set((diff.requests || []).filter((q) => q.granted).map((q) => q.id));
@@ -147,7 +148,7 @@ test('no silence over 1.5 s in a shot, except in the events, which keep their ow
       if (c.whole || (c.kind === 'event' && !/^sign_/.test(c.id))) return;
       let end = shots[i].t0, worst = 0;
       script.lines.forEach((l, k) => { if (l.shot === i) { worst = Math.max(worst, at[k] - end); end = at[k] + spokenLength(l.text); } });
-      worst = Math.max(worst, shots[i].t1 - end);
+      worst = Math.max(worst, shots[i].t1 - end + LONG.lead); // (the next line begins 0.2 s into its shot)
       if (worst > 1.55) out.push(`${date} ${c.slot ?? c.kind} ${c.job ?? c.id} ${c.variant ?? ''} ${worst.toFixed(1)} s: ${script.lines.filter((l) => l.shot === i).map((l) => l.text).join(' | ')}`);
     });
   }
@@ -163,5 +164,26 @@ test('a group of two or three is not spoken of as a crowd; nobody is "the rest" 
   for (let day = 80; day < 90; day++) {
     const { lines } = longScript(state, { ...diff, day }, [...cues.slice(0, g + 1), night, ...cues.slice(g + 1)]);
     assert.ok(!lines.some((l) => l.shot === g && /rest of/.test(l.text)));
+  }
+});
+
+test('not every scene is told the same way: of those who chose a trade or arrived, about half begin with what they do (the critic, 29 December: a list)', () => {
+  let wish = 0, doing = 0;
+  for (const date of DAYS) {
+    const { diff, cues, script } = saved(date);
+    if (!diff.long) continue;
+    const ids = new Set([...(diff.requests || []).filter((q) => q.granted), ...(diff.named || [])].map((q) => q.id));
+    const kinds = cues.flatMap((c, i) => (c.slot === 'day' && ids.has(c.id) ? [script.lines.find((l) => l.shot === i && l.role === 'person')?.about] : []));
+    kinds.forEach((k) => { if (k === 'wish') wish++; else doing++; });
+    for (let i = 2; i < kinds.length; i++) assert.ok(!(kinds[i] === 'wish' && kinds[i - 1] === 'wish' && kinds[i - 2] === 'wish'), `${date}: ${kinds}`);
+  }
+  assert.ok(doing > 0.3 * (wish + doing) && wish > 0.3 * (wish + doing), `${wish} ${doing}`);
+});
+
+test('a line tied to a moment of the act is not said at another; a building just begun is no "drawing once"', () => {
+  for (const date of DAYS) {
+    const { diff, cues, script } = saved(date);
+    for (const l of script.lines) assert.doesNotMatch(l.text, /^No\. No\./, date);
+    cues.forEach((c, i) => { if (c.kind === 'building' && !(diff.buildingsCompleted || []).includes(c.id)) for (const l of script.lines.filter((x) => x.shot === i)) assert.doesNotMatch(l.text, /drawing once|came to look/, date); });
   }
 });

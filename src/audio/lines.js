@@ -379,7 +379,7 @@ export const FIND_YOURSELF_ONE = ['One of you chose a trade today. Is it you?'];
 export const FIND_YOURSELF_QUIET = ['Now, look for your name.', 'Is one of these villagers you?', 'Meanwhile, the kingdom is at work.', 'Who is at work today? Maybe you.'];
 // over everybody in one row (group.js), over the quiet shot when somebody left, over a sign bought with gold
 export const GROUP_LINES = ['And there are more of you. Look closely!', "All together now. Can you find your name?", "The rest of today's villagers, all in a row!", 'Stand still, everybody. Who is missing?', 'So many of you today! Find yourself.', 'One row, and everyone has a name.',
-  'Front and back, find yourself!', 'Left to right: is that you?'];
+  'Front and back, everybody is here!', 'Left to right: is that you?'];
 // over one person's scene, when more of them chose a trade (or moved in) than the lists of the 30 s video have wordings: no two begin alike
 export const WISH_MORE = [(j) => `You wanted to be ${a(j)}? Here you are!`, (j) => `Somebody asked to be ${a(j)}. Done!`, (j) => `Look, our ${j} already knows the trade!`, (j) => `One comment, and here is a new ${j}.`,
   (j) => `First day as ${a(j)}. So far, so good!`, (j) => `New clothes, new tools: ${a(j)}!`, (j) => `There goes ${a(j)}, straight to work.`, (j) => `Granted! The kingdom has another ${j}.`];
@@ -400,6 +400,7 @@ export const PROMISE = {
 // second lines, for a shot whose own line ends long before it does (no silence over 1.5 s): over somebody at work, over a building, over an empty house
 export const THEN_WORK = ['Look at those hands go!', 'The neighbors are impressed.', 'And that was only the morning.', 'Work first, supper after.', 'No time to wave at you today.', 'One more, and then a rest.', 'Not bad. Not bad at all!',
   'The King would be proud.', 'Steady now, steady...', 'Somebody slept well last night.', 'It looks easier than it is.', 'Nobody dares to interrupt.', 'Every day, rain or shine.', 'That takes years to learn.', 'You can almost hear the whistling.', 'Back at it again tomorrow.'];
-export const THEN_BUILDING = ['Mind the ladders!', 'The whole town came to look.', 'Stone by stone, beam by beam.', 'It was only a drawing once.'];
+export const THEN_BUILDING = ['The whole town came to look.', 'It was only a drawing once.', 'Every beam in its place.', 'The builders can rest at last.'];
+export const THEN_SITE = ['Mind the ladders!', 'Stone by stone, beam by beam.', 'The builders roll up their sleeves.', 'Measure twice, cut once.'];
 export const THEN_LOSS = ['The door stays open, just in case.', 'Only the wind lives there now.', 'Come back any time!'];
 export const THEN_PLACE = ['A good day to be in the kingdom.', 'Nobody is in a hurry here.', 'Some days are just like this.', 'You could stay and watch for hours.'];

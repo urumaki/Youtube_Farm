@@ -18,7 +18,7 @@ import { buildCaravan } from './caravan.js';
 import { buildTavernInterior } from './tavern.js';
 import { buildChurchInterior } from './church.js';
 import { buildStory } from './stories/index.js';
-import { partU, sceneClock, partTimes } from './split.js'; // owner 2026-12-22: the event in two parts
+import { partU, shotU, sceneClock, partTimes } from './split.js'; // owner 2026-12-22: the event in two parts
 import { outsideGate } from './stories/raid.js';
 import { buildFields, buildWheat } from './ambient.js';
 import { buildWallWatch } from './wallwatch.js';
@@ -579,6 +579,7 @@ async function setup(data) {
       tg.labels = (tg.part === 'a' && st.firstLabels) || st.labels;
       tg.cam = tg.part ? whole((u) => st.cam(u)) : st.cam;
       tg.banner = tg.part === 'a' ? '' : st.banner; // (the title tells how it ends: on the second part only)
+      if (st.reveal && tg.part !== 'a') tg.tagFrom = shotU(tg, st.reveal);
       tg.call = st.call; // (the large gold caption of the timed events: overlay.js)
       // a banner that changes in the shot (the pie contest's winner, owner 2026-12-14)
       if (st.liveBanner && tg.part !== 'a') Object.defineProperty(tg, 'banner', { get: () => st.banner, configurable: true });

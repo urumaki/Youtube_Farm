@@ -39,6 +39,8 @@ export function splitOf(story) {
 
 /** How a part of a split shot (its target: part, split, t0, t1) reads the scene: `u` of the shot to `u` of the whole scene. */
 export const partU = (tg, u) => (tg.part === 'b' ? tg.split.b + u * (1 - tg.split.b) : u * tg.split.a);
+/** The moment `u` of the event, as a moment of the shot `tg` shows it in (0 before it). */
+export const shotU = (tg, u) => (tg.part === 'b' ? Math.max(0, (u - tg.split.b) / (1 - tg.split.b)) : tg.part === 'a' ? u / tg.split.a : u);
 /**
  * The scene's own clock for its two shots `A` and `B`: it always plays from A.t0 for `len` seconds. Between the two shots, and
  * after the second, it is over (its people are off the set).

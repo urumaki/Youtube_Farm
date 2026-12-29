@@ -19,6 +19,7 @@ export function buildRiddle(args) {
     // captions); only the crier and the winners have a tag, large; none of them in the first part, that would tell who won
     if (won.size) st.labels = st.labels.filter((l) => l.sub === 'Now an Engineer!' || l.P === st.crier);
     st.firstLabels = st.labels.filter((l) => l.P === st.crier);
+    st.reveal = 0.6; // the title and the tags of the winners after the board has turned (stageProps.js): they told who won before the answer (the critic, 2026-12-29)
   } else {
     st.banner = "The King's riddle! Scholars: comment !answer";
     st.footer = `"${q.text}"`;

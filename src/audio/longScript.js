@@ -9,7 +9,7 @@ import { LONG } from '../sim/long.js';
 import { turn, routineRoles } from './rotation.js';
 import { timeShots } from './timing.js';
 import { L, FIRST_PART, TREASURY_LINES, buildScript, storyLine, apprenticeLines, spokenLength } from './narration.js';
-import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_SITE, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -73,19 +73,25 @@ export function longScript(state, diff, cues) {
   const people = cues.map((c, i) => [c, i]).filter(([c]) => c.slot === 'day' || c.slot === 'fill');
   if (people.length) {
     const n = asked.size, all = FIND_YOURSELF.filter((l) => asked.size === chose.size || !/got to work|start a new job/.test(l)), fill = (l) => l.replace('{N}', cap(number(n))).replace('{n}', number(n));
-    add(people[0][1], n === 0 ? pick(FIND_YOURSELF_QUIET) : fill(turn(n === 1 ? FIND_YOURSELF_ONE : all, day)), 'count');
+    // over the first who really asked: one who only complained may come before them
+    const [, first] = people.find(([c]) => asked.has(c.id) || asked.has(shown.get(c.id)?.with?.id)) ?? people[0];
+    add(first, n === 0 ? pick(FIND_YOURSELF_QUIET) : fill(turn(n === 1 ? FIND_YOURSELF_ONE : all, day)), 'count');
   }
-  let before = '';
-  const pools = (c) => WORK[`${c.job}:${c.variant}`] || WORK[c.job] || WORK[mergedJob(c.job)];
+  let before = '', told = false; // told: the last one began with a wish or a welcome
+  // ("No. No. This plan gets the seal." is right at one moment of the act only: said at another, words and picture are reversed)
+  const pools = (c) => (WORK[`${c.job}:${c.variant}`] || WORK[c.job] || WORK[mergedJob(c.job)])?.filter((l) => !/^No\. No\./.test(l));
   const work = (c, k) => pools(c) && pick(pools(c), [], k, before);
   const person = (c, i) => {
     const f = shown.get(c.id), both = [f, f?.with].filter(Boolean), j = jobName(c.job);
     const waits = both.find((p) => p.job === 'apprentice' && state.names?.[p.id]?.wants), when = waits && apprenticeLines(state, waits.id)?.filter((l, k, all) => spokenLength(l) <= 5 || k === all.length - 1); // (the numbers take long to say: 11 s over one apprentice)
-    const line = when ? when.find((l) => firstWord(l) !== before) ?? when[0]
+    // the wish or the welcome for every other one, the others begin with what they do: the same words every time make a list
+    const news = !when && both.some((p) => chose.has(p.id) || newcomers.has(p.id)), plain = news && told ? work(c, c.id) ?? pick(THEN_WORK, [], i, before) : null;
+    const line = plain ? plain : when ? when.find((l) => firstWord(l) !== before) ?? when[0]
       : both.some((p) => chose.has(p.id)) ? pick([...WISH, ...WISH_MORE], [j], 5 + i, before)
         : both.some((p) => newcomers.has(p.id)) ? pick([...L.welcome, ...WELCOME_MORE], [{ job: j }], i, before) : work(c, c.id);
     const main = line && !said.has(line) ? line : work(c, c.id) ?? pick(WISH, [j], i, before);
-    add(i, main, 'person');
+    add(i, main, 'person', news && main && main !== plain ? { about: 'wish' } : {});
+    if (news) told = main !== plain;
     before = firstWord(main ?? before);
     more(i, WORK_THEN[`${c.job}:${c.variant}`], pools(c), THEN_WORK);
   };
@@ -104,7 +110,7 @@ export function longScript(state, diff, cues) {
       add(i, c.id === 'engineer_workshop' && story?.workshop ? 'And now, their own workshop!'
         : !(diff.buildingsCompleted || []).includes(c.id) ? pick(L.unlocked, [label], i) : c.id === 'fields' ? 'The fields are ready to sow!'
           : patron ? `${cap(label)} opens! Paid for by ${patron.givers} ${patron.givers === 1 ? 'villager' : 'villagers'}. Read the patron's name!` : pick(BUILDINGS[c.id]?.plural ? L.completedPlural : L.completed, [label], i), 'building');
-      more(i, THEN_BUILDING);
+      more(i, (diff.buildingsCompleted || []).includes(c.id) ? THEN_BUILDING : THEN_SITE);
     } else if (c.level) {
       const p = pieceName(c.job, c.level), rank = rankOf(c.job, c.level);
       add(i, p ? rank ? `A guard is now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}: ${p}!` : `A ${jobName(c.job)} reaches level ${c.level}: ${p}!` : work(c, 0), 'level');
@@ -137,7 +143,7 @@ export function longScript(state, diff, cues) {
     return add(shot, line, 'second', { second: true });
   };
   const silent = (shot) => { const e = estimate(cues, lines), last = lines.findLastIndex((l) => l.shot === shot); return e.shots[shot].t1 - e.at[last] - spokenLength(lines[last].text); };
-  for (const shot of seconds.keys()) while (silent(shot) > LONG.silent && second(shot));
+  for (const shot of seconds.keys()) while (silent(shot) + LONG.lead > LONG.silent && second(shot));
   for (const shot of seconds.keys()) if (estimate(cues, lines).seconds < LONG.aim && !lines.some((l) => l.shot === shot && l.second)) second(shot);
   lines.sort((a, b) => a.shot - b.shot || (a.offset ?? 0) - (b.offset ?? 0));
   const all = lines.map((l) => l.text).join(' ');

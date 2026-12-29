@@ -65,7 +65,7 @@ function wall(P, layer, { L, H, y0, timber, wallMat, openings, put }) {
 function windowAt(P, layer, put, x, y, w, h, shutters, damaged) {
   const T = 0.22;
   const f = (gw, gh, gx, gy, gz = T / 2 + 0.07) => P.add(layer, 'woodDark', put(boxGeo(gw, gh, 0.1, 1), x + gx, y + gy, gz));
-  P.add(layer, damaged ? 'dark' : 'glass', put(boxGeo(w, h, 0.05, 1), x, y, T / 2 + 0.01));
+  P.add(layer, damaged ? 'dark' : 'glass', put(boxGeo(w, h, 0.05, 1), x, y, T / 2 + 0.055)); // (clear of the wall: `unfight` grows it by up to 43 mm, and at 0.01 the two planes met)
   f(w + 0.24, 0.12, 0, h / 2 + 0.06); f(w + 0.3, 0.12, 0, -h / 2 - 0.06, T / 2 + 0.12);
   f(0.12, h, -w / 2 - 0.06, 0); f(0.12, h, w / 2 + 0.06, 0); f(0.07, h, 0, 0);
   if (shutters && !damaged) {

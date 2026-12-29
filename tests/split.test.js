@@ -2,6 +2,7 @@
 // shot it speaks of, "!join" in the captions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as THREE from 'three';
 import { makePlan } from '../src/render/scene/timeline.js';
 import { SPLIT, splitOf, partU, sceneClock, partTimes } from '../src/render/scene/split.js';
@@ -196,4 +197,11 @@ test('a level bought is always shown, in the trade\'s first scene too (owner 202
     const { targets } = day({ levels: [{ id: 0, name: 'V0', level: 1, job }] });
     assert.ok(targets.some((t) => t.levelUp?.level === 1), job);
   }
+});
+
+test('a moment of the event is found again in the shot that shows it: the winners of the riddle are told after the answer (the critic, 2026-12-29)', async () => {
+  const { partU, shotU } = await import('../src/render/scene/split.js');
+  for (const tg of [{ part: 'a', split: { a: 0.4, b: 0.36 } }, { part: 'b', split: { a: 0.4, b: 0.36 } }]) for (const u of [0.38, 0.4]) assert.ok(Math.abs(partU(tg, shotU(tg, u)) - u) < 1e-9);
+  assert.equal(shotU({}, 0.6), 0.6);
+  assert.match(fs.readFileSync(new URL('../src/render/scene/stories/riddle.js', import.meta.url), 'utf8'), /st\.reveal = 0\.6/); // the board has turned at 0.58
 });
