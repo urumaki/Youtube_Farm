@@ -133,6 +133,29 @@ export function recentScene(state, key) {
   return d !== undefined && d < state.day && state.day - d < (LONG_GAP[key] ?? SCENE_GAP);
 }
 
+// Owner 2026-12-29, the longer Short: up to eight villagers' scenes in one video. Trades that share their scenes (the two smiths, the
+// fighters...) count as one here, or the same place would be seen twice.
+const LOOKS = { toolsmith: 'blacksmith', knight: 'guard', warrior: 'guard', cavalier: 'guard', brewer: 'innkeeper', bishop: 'priest' };
+/** What a scene looks like on screen, whoever is in it: the key of `used` in `freeVariants`. */
+export const sceneLook = (job, variant) => sceneKey(LOOKS[job] || job, variant);
+// rooms with a place for one at work, besides those of SOLO_VARIANTS and POV_AWAY: the baker's bakehouse
+const ONE_ROOM = new Set(['baker']);
+/**
+ * The scenes a villager of this trade can have today: ready, not on screen already (`used`, a set of `sceneLook`), not shown in the
+ * last days, those never shown first; [null] for a trade with one scene and no name for it. `mate`: only those where a second
+ * villager of the trade can work beside the first (not up on the walls, in a boat, in a room).
+ */
+export function freeVariants(state, job, id, { used = new Set(), mate = false, recent = false } = {}) {
+  if (mate && ONE_ROOM.has(job)) return [];
+  const opts = archerOf(state, id, job) ? BOW_VARIANTS : VARIANTS[job] ?? [null];
+  const free = opts.filter((v) => (v === null || (sceneReady(state, v, job) && !(mate && (AWAY_VARIANTS.has(v) || SOLO_VARIANTS.has(v) || POV_AWAY.has(v)))))
+    && !used.has(sceneLook(job, v)) && (recent || !recentScene(state, sceneKey(job, v))));
+  const seen = (v) => state.sceneLog?.[sceneKey(job, v)] !== undefined;
+  const k = free.length ? Math.floor(rand01(state.seed, 'variant', state.day, id) * free.length) : 0;
+  const order = free.map((_, i) => free[(k + i) % free.length]);
+  return [...order.filter((v) => !seen(v)), ...order.filter(seen)];
+}
+
 /** True when every scene of the job was shown in the last days. */
 export function staleJob(state, job) {
   const opts = VARIANTS[job];

@@ -61,11 +61,12 @@ export const shotCount = (featured, inside) => (inside ? 2 : 3) + ((featured || 
  * today has an everyday scene of their own (src/sim/scenes.js INTRO): they get no visitor and visit nobody.
  * `lastJob(job)`: the last day a scene of that job was shown (undefined: never). `novel(job)`: 0, or 1 when the job has a
  * scene never shown yet, 2 when every such scene has no room for a visitor (src/sim/scenes.js novelJob).
+ * `skip`: the ids that already have their place in the video (the longer Short, dayPeople.js).
  * `rota` (owner 2026-12-24: "ci sono scene che non vedo da molto tempo negli shorts"): one shot more, last, for the trade out of
  * sight the longest, whatever the comments ask for. In the 30 days before, 41 of the 47 shots went to newcomers and granted
  * requests: bakers, carpenters and stonemasons were not seen for 40 days, 18 trades with named villagers never.
  */
-export function pickFeatured(state, { rota = false, avoidJobs = [], slots, tavern = tavernScene(state), church = null, stale = () => false, intro = () => false, lastJob = () => undefined, novel = () => 0, cast = [] } = {}) {
+export function pickFeatured(state, { rota = false, avoidJobs = [], slots, tavern = tavernScene(state), church = null, stale = () => false, intro = () => false, lastJob = () => undefined, novel = () => 0, cast = [], skip = new Set() } = {}) {
   const day = state.day;
   // the villagers named (or given a job) on a time-lapse day had no video: they count as today's on the day after
   const fresh = (d) => d === day || (d === day - 1 && timelapseDay(d));
@@ -93,7 +94,7 @@ export function pickFeatured(state, { rota = false, avoidJobs = [], slots, taver
         spot: n.showDay !== undefined && day >= n.showDay && !(last >= n.showDay && last < day) };
     })
     // innkeepers and brewers serve in the tavern scene when it closes the video
-    .filter((n) => n.id < state.subscriberCount && n.job && !(tavern && (n.job === 'innkeeper' || n.job === 'brewer')) && !(clergy && (n.job === 'priest' || n.job === 'bishop')));
+    .filter((n) => n.id < state.subscriberCount && n.job && !skip.has(n.id) && !(tavern && (n.job === 'innkeeper' || n.job === 'brewer')) && !(clergy && (n.job === 'priest' || n.job === 'bishop')));
   const others = everybody.filter((n) => n.spot || n.complained || !inStory.has(n.id)), people = others.length >= slots ? others : everybody;
   // someone who wrote they could not find themselves in the last video comes before everybody (owner 2026-10-21)
   const score = (n) => (n.spot ? 60 : 0) + (n.complained ? 30 : 0) + (n.today ? 8 : 0) + (n.asked ? 3 + 0.2 * (day - (n.req ?? day)) : 0) + (n.last === undefined ? 4 : Math.min(3, (day - n.last) / 3))
