@@ -2,14 +2,14 @@
 // in the hand, and the camera goes along (buildGroup); and a second villager of the same trade at work beside the first (buildMate).
 import * as THREE from 'three';
 import { JOBS } from '../../sim/tiers.js';
-import { groupSeconds } from '../../sim/long.js';
+import { groupSeconds, LONG } from '../../sim/long.js';
 import { MARKET, heightAt, WATER_LEVEL } from '../../sim/world.js';
 import { toolGeo, lute } from './work.js';
 import { NEARER } from './timeline.js';
 import { reach } from './stories/masterpiece.js';
 import { castPerson, clamp01, ease } from './stories/common.js';
 
-const STEP = 1.7, DEEP = 1.6, ONE = 6; // metres between neighbours and between the rows; the most people in one row
+const STEP = 1.7, DEEP = 1.6, ONE = LONG.oneRow; // metres between neighbours and between the rows
 const PACE = 0.225; // the camera goes along the row this many times its distance in a second, at most: each name is read in LONG.readable
 const TAN = Math.tan((52 / 2) * (Math.PI / 180)) * (9 / 16); // half the width of the picture, a metre from the camera
 

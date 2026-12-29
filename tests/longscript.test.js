@@ -67,7 +67,7 @@ test('the people: the count first, no two in a row that begin alike', () => {
     lines.slice(1).forEach((l, i) => { if (l && lines[i] && people[i + 1][1] === people[i][1] + 1) assert.notEqual(first(l), first(lines[i]), `${date}: "${lines[i].text}" "${l.text}"`); });
   }
   assert.ok(counted > 8);
-  assert.ok(FIND_YOURSELF.length >= 6 && FIND_YOURSELF_QUIET.length === 4 && GROUP_LINES.length === 6 && LEFT_LINES.length === 3);
+  assert.ok(FIND_YOURSELF.length >= 6 && FIND_YOURSELF_QUIET.length === 4 && GROUP_LINES.length >= 6 && LEFT_LINES.length === 3);
 });
 
 const base = saved(DAYS.at(-1));
@@ -124,4 +124,30 @@ test('the line that opens the people does not come back within 6 days', () => {
   const { state, diff, cues } = base, said = [];
   for (let day = 80; day < 92; day++) said.push(longScript(state, { ...diff, day }, cues).lines.find((l) => l.role === 'count').text);
   assert.ok(said.length === 12 && said.every((x, i) => !said.slice(Math.max(0, i - (FIND_YOURSELF.length - 1)), i).includes(x)));
+});
+
+test('the goal is said once, over the wide shot; two rows are not called one row', () => {
+  for (const date of DAYS) {
+    const { diff, cues, script } = saved(date);
+    if (!diff.long) continue;
+    if (diff.next) for (const l of script.lines) if (l.shot < cues.length) assert.ok(!(l.text.includes(diff.next.goal) && l.text.includes(diff.next.remaining.toLocaleString('en-US'))), `${date}: ${l.text}`);
+    cues.forEach((c, i) => { if (c.kind === 'group' && c.count > 6) assert.ok(!script.lines.some((l) => l.shot === i && /\brow\b/.test(l.text)), `${date}: ${c.count} in one row`); });
+  }
+});
+
+test('no silence over 1.5 s in a shot, except in the events, which keep their own', () => {
+  const out = [];
+  for (const date of DAYS) {
+    const { diff, cues, script } = saved(date);
+    if (!diff.long) continue;
+    const { shots, at } = estimate(cues, script.lines);
+    cues.forEach((c, i) => {
+      if (c.whole || (c.kind === 'event' && !/^sign_/.test(c.id))) return;
+      let end = shots[i].t0, worst = 0;
+      script.lines.forEach((l, k) => { if (l.shot === i) { worst = Math.max(worst, at[k] - end); end = at[k] + spokenLength(l.text); } });
+      worst = Math.max(worst, shots[i].t1 - end);
+      if (worst > 1.55) out.push(`${date} ${c.slot ?? c.kind} ${c.job ?? c.id} ${c.variant ?? ''} ${worst.toFixed(1)} s: ${script.lines.filter((l) => l.shot === i).map((l) => l.text).join(' | ')}`);
+    });
+  }
+  assert.deepEqual(out, []);
 });

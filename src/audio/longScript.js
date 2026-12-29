@@ -9,7 +9,7 @@ import { LONG } from '../sim/long.js';
 import { turn, routineRoles } from './rotation.js';
 import { timeShots } from './timing.js';
 import { L, FIRST_PART, TREASURY_LINES, buildScript, storyLine, apprenticeLines, spokenLength } from './narration.js';
-import { MORE, ACT_END, CARAVAN_QUIET, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -33,15 +33,16 @@ export function longScript(state, diff, cues) {
     const all = pool.map((_, i) => text(turn(pool, day, k + i), args)).filter((l) => l && !said.has(l));
     return all.find((l) => firstWord(l) !== after) ?? all[0] ?? null;
   };
-  const wide = cues.length, cta = wide + 1, extras = []; // extras: said while the video is shorter than LONG.aim
-  const more = (shot, line, role) => { if (line) extras.push([shot, line, role]); };
+  const wide = cues.length, cta = wide + 1, seconds = new Map(); // seconds: what else can be said over a shot, the lists in order
+  const more = (shot, ...pools) => seconds.set(shot, pools.filter(Boolean));
 
   // ---- the event
   const whole = cues.findIndex((c) => c.whole);
   if (whole >= 0) {
     // a whole-video event has a script of its own, each line at its moment: the same moment of the same shot
+    const closing = new Set([...L.cta, ...(diff.next ? L.goal.map((f) => f(diff.next.remaining.toLocaleString('en-US'), diff.next.goal)) : [])]); // (said at the close of this video)
     for (const s of buildScript(state, { ...diff, long: false }).sentences) {
-      if (s.at === undefined || ['goal', 'cta', 'payoff'].includes(s.role)) continue;
+      if (s.at === undefined || ['goal', 'cta', 'payoff'].includes(s.role) || closing.has(s.text)) continue;
       const shot = cues.findLastIndex((c) => c.whole && s.at >= c.table[0] - 1e-6);
       if (shot < 0 || s.at >= cues[shot].table[1]) continue;
       const line = s.text.split(/(?<=[.!?])\s+/).filter((x) => !TOMORROW.test(x)).join(' ');
@@ -73,7 +74,8 @@ export function longScript(state, diff, cues) {
     add(people[0][1], n === 0 ? pick(FIND_YOURSELF_QUIET) : fill(turn(n === 1 ? FIND_YOURSELF_ONE : FIND_YOURSELF, day)), 'count');
   }
   let before = '';
-  const work = (c, k) => { const pool = WORK[`${c.job}:${c.variant}`] || WORK[c.job] || WORK[mergedJob(c.job)] || MORE.work; return pool && pick(pool, [], k, before); };
+  const pools = (c) => WORK[`${c.job}:${c.variant}`] || WORK[c.job] || WORK[mergedJob(c.job)];
+  const work = (c, k) => pools(c) && pick(pools(c), [], k, before);
   const person = (c, i) => {
     const f = shown.get(c.id), both = [f, f?.with].filter(Boolean), j = jobName(c.job);
     const waits = both.find((p) => p.job === 'apprentice' && state.names?.[p.id]?.wants), when = waits && apprenticeLines(state, waits.id)?.filter((l, k, all) => spokenLength(l) <= 5 || k === all.length - 1); // (the numbers take long to say: 11 s over one apprentice)
@@ -83,36 +85,39 @@ export function longScript(state, diff, cues) {
     const main = line && !said.has(line) ? line : work(c, c.id) ?? pick(WISH, [j], i, before);
     add(i, main, 'person');
     before = firstWord(main ?? before);
-    more(i, pick(WORK_THEN[`${c.job}:${c.variant}`] ?? [], [], c.id) ?? work(c, c.id + 1), 'work');
+    more(i, WORK_THEN[`${c.job}:${c.variant}`], pools(c), THEN_WORK);
   };
 
   // ---- every other shot
   let gone = (diff.removed || []).length > 0 || diff.delta < 0;
   cues.forEach((c, i) => {
     if (c.slot === 'day' || c.slot === 'fill') person(c, i);
-    else if (c.kind === 'caravan') { add(i, pick([...L.caravan, ...CARAVAN_QUIET], [(diff.named || []).length], 4), 'caravan'); more(i, null); }
-    else if (c.kind === 'group') add(i, pick(GROUP_LINES), 'group');
+    else if (c.kind === 'caravan') { add(i, pick([...L.caravan, ...CARAVAN_QUIET], [(diff.named || []).length], 4), 'caravan'); more(i, CARAVAN_SHORT); }
+    else if (c.kind === 'group') { const pool = GROUP_LINES.filter((l) => c.count <= LONG.oneRow || !/\brow\b/.test(l)); add(i, pick(pool), 'group'); more(i, pool); }
     else if (c.kind === 'building') {
       const label = BUILDINGS[c.id]?.label ?? c.id, patron = state.patrons?.[c.id];
       add(i, c.id === 'engineer_workshop' && story?.workshop ? 'And now, their own workshop!'
         : !(diff.buildingsCompleted || []).includes(c.id) ? pick(L.unlocked, [label], i) : c.id === 'fields' ? 'The fields are ready to sow!'
           : patron ? `${cap(label)} opens! Paid for by ${patron.givers} ${patron.givers === 1 ? 'villager' : 'villagers'}. Read the patron's name!` : pick(BUILDINGS[c.id]?.plural ? L.completedPlural : L.completed, [label], i), 'building');
+      more(i, THEN_BUILDING);
     } else if (c.level) {
       const p = pieceName(c.job, c.level), rank = rankOf(c.job, c.level);
       add(i, p ? rank ? `A guard is now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}: ${p}!` : `A ${jobName(c.job)} reaches level ${c.level}: ${p}!` : work(c, 0), 'level');
-      more(i, pick(WORK_THEN[`${c.job}:${c.variant}`] ?? [], [], 5), 'work');
-    } else if (/^sign_/.test(c.id ?? '')) add(i, pick(SIGN_LINES, [], i), 'sign');
-    else if (c.kind === 'house') add(i, c.raised ? pick(L.raised, [diff.housesRaised.length]) : c.rebuilt ? pick(L.rebuilt, [diff.housesRebuilt.length]) : diff.housesBuilt.length === 1 ? pick(L.houses1) : pick(L.houses, [diff.housesBuilt.length.toLocaleString('en-US')]), 'houses');
-    else if (c.kind === 'loss') { gone = false; add(i, pick(L.abandoned, [diff.housesAbandoned.length || 1], i) ?? pick(LEFT_LINES), 'loss'); }
+      more(i, WORK_THEN[`${c.job}:${c.variant}`], THEN_WORK);
+    } else if (/^sign_/.test(c.id ?? '')) { add(i, pick(SIGN_LINES, [], i), 'sign'); more(i, SIGN_LINES); }
+    else if (c.kind === 'house') { more(i, THEN_BUILDING); add(i, c.raised ? pick(L.raised, [diff.housesRaised.length]) : c.rebuilt ? pick(L.rebuilt, [diff.housesRebuilt.length]) : diff.housesBuilt.length === 1 ? pick(L.houses1) : pick(L.houses, [diff.housesBuilt.length.toLocaleString('en-US')]), 'houses'); }
+    else if (c.kind === 'loss') { gone = false; more(i, THEN_LOSS); add(i, pick(L.abandoned, [diff.housesAbandoned.length || 1], i) ?? pick(LEFT_LINES), 'loss'); }
     else if (c.kind === 'tavern' || c.kind === 'church') {
       const act = MORE.act[diff.scenes?.act], pool = c.kind === 'tavern' ? [...L.tavern, ...MORE.tavern] : [...(L.church[c.id] || L.church.chapel), ...(MORE.church[c.id] || [])];
       add(i, act ? act[0] : pick(pool, [], 6), c.kind);
+      more(i, act ? null : pool);
       if (act) { const [when, ends] = ACT_END[diff.scenes.act]; add(i, pick(ends, [], 7), c.kind, { offset: Math.round(when * (c.min ?? 5) * 100) / 100 }); }
     } else if (c.slot === 'quiet' || c.kind === 'ambient') {
       add(i, (c.kind === 'ambient' ? pick(L.ambient[c.id] ?? []) : work(c, c.id)) ?? pick(L.open, [diff]), 'quiet');
       if (gone) add(i, pick(LEFT_LINES), 'left');
-      if (diff.treasury && routineRoles(diff).has('comment')) more(i, pick(TREASURY_LINES, [BUILDINGS[diff.treasury.building].label], 1), 'comment');
+      more(i, diff.treasury && routineRoles(diff).has('comment') && TREASURY_LINES.map((f) => f(BUILDINGS[diff.treasury.building].label)), c.kind === 'ambient' ? L.ambient[c.id] : pools(c), c.kind === 'ambient' ? THEN_PLACE : THEN_WORK);
     } else if (['castle', 'gate', 'story'].includes(c.kind)) add(i, pick([...L.open, ...MORE.open], [diff]), 'open');
+    if (!seconds.has(i) && c.kind !== 'event') more(i, THEN_PLACE);
   });
 
   // ---- the close
@@ -121,11 +126,14 @@ export function longScript(state, diff, cues) {
   const goal = diff.next && pick([...L.goal, ...MORE.goal], [diff.next.remaining.toLocaleString('en-US'), diff.next.goal], 3);
   add(wide, promise || payoff || goal || pick([...L.open, ...MORE.open], [diff]), promise || payoff ? 'payoff' : 'goal');
   add(cta, pick([...L.cta, ...MORE.cta], [], 2), 'cta');
-  // a second line over the shots, one at a time from the first, while the video is short
-  for (const [shot, line, role] of extras) {
-    if (estimate(cues, lines).seconds >= LONG.aim) break;
-    add(shot, line, role, { second: true });
-  }
+  // a second line over a shot that would stay silent longer than LONG.silent after its own; then, while the video is short, over the others
+  const second = (shot) => {
+    const line = (seconds.get(shot) ?? []).reduce((l, pool) => l ?? pick(pool, [], shot, firstWord(lines.findLast((x) => x.shot === shot)?.text ?? '')), null);
+    return add(shot, line, 'second', { second: true });
+  };
+  const silent = (shot) => { const e = estimate(cues, lines), last = lines.findLastIndex((l) => l.shot === shot); return e.shots[shot].t1 - e.at[last] - spokenLength(lines[last].text); };
+  for (const shot of seconds.keys()) while (silent(shot) > LONG.silent && second(shot));
+  for (const shot of seconds.keys()) if (estimate(cues, lines).seconds < LONG.aim && !lines.some((l) => l.shot === shot && l.second)) second(shot);
   lines.sort((a, b) => a.shot - b.shot || (a.offset ?? 0) - (b.offset ?? 0));
   const all = lines.map((l) => l.text).join(' ');
   return { lines, text: all, words: all.split(/\s+/).filter(Boolean).length };

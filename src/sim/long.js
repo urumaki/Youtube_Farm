@@ -10,11 +10,12 @@ export const longOn = (date, env = process.env.LONG) => (env === '1' ? true : en
 
 export const LONG = {
   lead: 0.2, tail: 0.5, // of a shot, before its first word and after its last
+  silent: 1.5, // the longest silence in a shot, the events apart
   tempo: 1.085, // the narrator's usual pace, for every line
   person: 4.5, small: 3.5, group: 6, close: 5, // shortest shots (small: a building, a sign or a level)
   max: 90, plan: 85, aim: 60, // the whole video: hard limit, what the plan stays under, what it tries to reach
   fill: 68, fillScenes: 10, // older villagers come in until the day is expected to be this long: `daySeconds` counts more than the voice takes on a day of short lines
-  scenes: 8, complaints: 4, groupMax: 24, readable: 1.5, // each name in the group is readable this long
+  scenes: 8, complaints: 4, groupMax: 24, oneRow: 6, readable: 1.5, // each name in the group is readable this long
   promised: 3, owed: 5, indoorGap: 5, indoorPlan: 75,
 };
 
