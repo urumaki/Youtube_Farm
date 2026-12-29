@@ -1,6 +1,6 @@
 # The longer daily Short: 1:00 to 1:30, timed by the voice
 
-Owner 2026-12-29. Status: written, read by a builder, completed after the owner's questions, waiting for the owner's approval.
+Owner 2026-12-29. Status: approved by the owner the same day ("si approvo").
 
 ## Intent
 The daily Short lasts 30 seconds whatever happened that day. Everything is squeezed to fit: the narrator speeds up, lines and shots are
@@ -19,6 +19,8 @@ heard over the wrong shot.
 - The voice sets the length (approach A below).
 - The tavern and the church are not in every video.
 - Those who complain, the events of several days and every other case have an answer here ("tutto deve avere una risposta").
+- The events themselves can become longer too, but last, after this work: how to lengthen them has to be thought out with the owner first ("Quelli
+  facciamoli per ultimi che bisogna pensare su come allungarli"). A design of its own; here they keep their shots.
 - Nothing goes to the main branch (`claude/gallant-fermat-pyz8n3`, the one GitHub runs from) before all of it works. Until then the daily
   Short comes out as it does now.
 
@@ -227,6 +229,8 @@ owner's PC nothing changes: one command, about 5-7 minutes on the graphics card.
 - Then the owner sees the videos, and on their yes it goes to the main branch.
 
 ## Limits and non-goals
+- Longer events: the next project. This one must not stand in its way: an event's length comes from its shots and lines, never from a fixed
+  second of the video.
 - Not touched: the "how it works" and special Shorts' content, the time-lapse, new scenes for the ten trades that have only one, the voice,
   the parser, the 18 draft videos, the critic round on the scenes.
 - The daily runs go on during the work and change the state on the main branch: it is brought in before going live.
