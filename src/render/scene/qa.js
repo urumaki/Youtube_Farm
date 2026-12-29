@@ -185,12 +185,12 @@ export async function setupQa({ data, w, scene, camera, renderer, M, water, cast
     const q = put(me, k, S, -0.45, amp, 0, 0, false);
     const mine = speaks(s, t, 'me');
     if (s.id === 'ask') {
-      // as he stood in Blender: one arm up, waving; it comes down as he sets off
-      const j = t - alive, q1 = clamp01((j - 0.4) / 0.4), hand = q1 < 0.72 ? 1.045 * ((x) => x * x * x * (x * (6 * x - 15) + 10))(q1 / 0.72) : 1.045 - 0.045 * ((x) => x * x * (3 - 2 * x))((q1 - 0.72) / 0.28);
+      // as he stood in Blender; now he is alive: a hop, one arm up, and it comes down as he sets off
+      const j = t - alive, hop = j > 0.1 && j < 0.42 ? 0.13 * Math.sin((Math.PI * (j - 0.1)) / 0.32) : 0, q1 = clamp01((j - 0.12) / 0.4), hand = q1 < 0.72 ? 1.045 * ((x) => x * x * x * (x * (6 * x - 15) + 10))(q1 / 0.72) : 1.045 - 0.045 * ((x) => x * x * (3 - 2 * x))((q1 - 0.72) / 0.28);
       const down = 1 - ramp(t, begins - 0.1, begins + 0.4), C = k.at(k.from, 0);
       if (t < begins) { me.root.position.copy(C.p); me.body.rotation.set(0, 0, 0); }
       else me.root.position.copy(k.at(S, -0.45 * ramp(t, begins, begins + 1.2)).p);
-      me.r.g.rotation.set(0, 0, (2.6 * hand + 0.24 * Math.sin((j - 0.8) * 12) * (j > 0.8 ? 1 : 0)) * down);
+      me.r.g.rotation.set(0, 0, (2.6 * hand + 0.24 * Math.sin((j - 0.52) * 12) * (j > 0.52 ? 1 : 0)) * down);
       return { S, q };
     }
     if (s.id === 'war') me.root.position.copy(k.at(S, -0.45 * ramp(t, begins, begins + 1.2)).p);
@@ -372,7 +372,7 @@ export async function setupQa({ data, w, scene, camera, renderer, M, water, cast
   };
 
   const at = (id) => shots.find((s) => s.id === id), HITS = {
-    ask: () => [[click, 'hoe']], rebel: (s) => [[s.t0 + over(s)(1) - 0.2, 'thud']], end: (s) => [[s.t0 + line(s)(0) + 0.9, 'straw'], [s.t0 + line(s)(0) + 1.72, 'splash']],
+    ask: () => [[screen?.press ?? click, 'hoe']], rebel: (s) => [[s.t0 + over(s)(1) - 0.2, 'thud']], end: (s) => [[s.t0 + line(s)(0) + 0.9, 'straw'], [s.t0 + line(s)(0) + 1.72, 'splash']],
   };
   const stats = { setupMs: Math.round(performance.now() - begun), howto: qa.id, cues: shots.map((s) => ({ kind: 'event', id: `howto_qa_${s.id}`, t0: s.t0, t1: s.t1, pan: 0, hits: HITS[s.id]?.(s) || [] })) };
   window.__ctx = { data, scene, camera, renderer, env, shots, stats, frame, at };
@@ -382,14 +382,14 @@ export async function setupQa({ data, w, scene, camera, renderer, M, water, cast
 // ------------------------------------------------ the words, Blender's pictures, the black
 const OWN = `
 #blender,#blenderui{position:absolute;inset:0;width:${W}px;height:${H}px;transform-origin:50% 46%}
-#mouse{position:absolute;left:0;top:0;width:38px;height:54px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+#mouse{position:absolute;left:-24px;top:-24px;width:48px;height:48px;overflow:visible}
 #dark{position:absolute;inset:0;background:#000}
 #ov .q{position:absolute;left:10px;right:10px;top:26px;display:flex;gap:20px;align-items:center;padding:22px 28px;border-radius:28px;background:rgba(18,29,71,.9);border:3px solid #e3b23c;box-shadow:0 8px 24px rgba(0,0,0,.45);transform-origin:50% 0}
 #ov .q .face{flex:none;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:50px;color:#fff4d6;border:3px solid #fff4d6}
 #ov .q .who{font-weight:700;font-size:28px;color:#e3b23c;letter-spacing:.5px}
 #ov .q .what{font-weight:800;font-size:46px;line-height:1.12;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 #ov .cta{top:20px}
-#ov .hook{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:112px;line-height:1.05;color:#fff4d6;paint-order:stroke fill;-webkit-text-stroke:10px #1c0f06}`;
+#ov .hook{position:absolute;left:0;right:0;top:1090px;text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:112px;line-height:1.05;color:#fff4d6;paint-order:stroke fill;-webkit-text-stroke:10px #1c0f06}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function createQaOverlay(root, data, { shots, cast }) {
@@ -397,7 +397,7 @@ function createQaOverlay(root, data, { shots, cast }) {
   style.textContent = CSS + OWN;
   document.head.appendChild(style);
   const screen = data.howto.screen, box = document.createElement('div');
-  box.innerHTML = `<img id="blender"><img id="blenderui"><svg id="mouse" viewBox="0 0 38 54"><path d="M3 2v40l9-8 7 17 8-3-7-17h13z" fill="#fff" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/></svg><div id="dark"></div>
+  box.innerHTML = `<img id="blender"><img id="blenderui"><svg id="mouse" viewBox="-16 -16 32 32"><path class="arrow" d="M0 0v17.5l4-3.8 2.7 6.3 2.9-1.2-2.7-6.2h5.5z" transform="scale(1.35)" fill="#fff" stroke="#000" stroke-width="1"/><path class="move" d="M0-12l4 5h-2.6v5.6h5.6v-2.6l5 4-5 4v-2.6h-5.6v5.6h2.6l-4 5-4-5h2.6v-5.6h-5.6v2.6l-5-4 5-4v2.6h5.6v-5.6h-2.6z" fill="#fff" stroke="#000" stroke-width="1"/></svg><div id="dark"></div>
     <div id="ov"><div class="safe"><div class="hook">${esc(data.howto.title).replace('. ', '.<br>')}</div><div class="q"><div class="face"></div><div><div class="who"></div><div class="what"></div></div></div>
     <div class="label"><div class="t"></div><div class="s"></div></div>
     <div class="cta"><div class="big">Subscribe<br>to move in</div><div class="btn">SUBSCRIBE</div><div class="cmt">Ask your question in the comments</div></div><div class="cap"></div></div></div>`;
@@ -416,7 +416,7 @@ function createQaOverlay(root, data, { shots, cast }) {
       if (uiOn) { await ui.decode().catch(() => {}); const k = ease(into); ui.style.transform = `scale(${1 + 0.35 * k})`; ui.style.opacity = 1 - k; }
       const m = screen?.mouse?.[Math.min(Math.round(t * FPS), Math.floor(click * FPS))];
       mouse.style.display = m && s.id === 'ask' && into < 0.3 ? 'block' : 'none';
-      if (m) mouse.style.transform = `translate(${m[0]}px,${m[1]}px) scale(${1 - 0.16 * Math.max(0, 1 - Math.abs(t - click) * 14)})`;
+      if (m) { mouse.style.transform = `translate(${m[0]}px,${m[1]}px)`; for (const k of ['arrow', 'move']) mouse.querySelector(`.${k}`).style.display = (m[2] || 'arrow') === k ? 'block' : 'none'; }
       // the guard's hand, and black
       dark.style.opacity = s.id === 'rebel' ? ramp(t, s.says[1][1] + 0.75, s.says[1][1] + 0.95) : 0;
       hook.style.opacity = s.id === 'ask' ? 1 - ramp(t, s.says[0][1] + 0.35, s.says[0][1] + 0.6) : 0;

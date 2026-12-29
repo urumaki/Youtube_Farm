@@ -1952,6 +1952,12 @@ Add new owner decisions here.
     looks made in Blender. So `scripts/blender/export-villager.js` writes out the geometry of `rig()` itself and `scripts/blender/littleman.py` assembles it.
     `src/render/blender.js` runs both once for each plan of the shots: Blender's window (1080x1920) stands on the desktop for some seconds. It needs a PC with
     Blender (`BLENDER=path` if it is not where Windows installs it), so this Short is never rendered on GitHub.
+  - Owner, the same evening: the part in Blender must look as if a person were doing it, and a critic tries to find out whether it is made by an AI. So nothing is
+    moved by the script any more: it is the hand. `littleman.py` sends Blender's window mouse and keys (`--enable-event-simulate`), and header numbers, axis lines,
+    menus and lists are Blender's own. He sets the hat askew and moves it again, turns the arm the wrong way up and turns it once more, looks round the man, copies arm and
+    leg along X. The work is shown about 4 to 7 times faster, as people show it; from the last piece to the click it is real time. The man does not move in
+    Blender: he stands a moment in its true rendered view, then the kingdom is there and he hops and waves. The page draws only the mouse, which no screenshot
+    has. Blind judges (chance that somebody who uses Blender believes in a person): 3% for the scripted version, 65% for the first one made with events.
   - He wears a blue that is no trade's colour (`CREATOR`) and has no name tag: he is no subscriber. The question about rebels against guards gets no answer:
     a guard puts a hand over his mouth and the picture goes black (no spoilers).
   - Critic's first look (2026-12-29, 7.40), corrected the same day: who asked before does not follow behind his back, he stays and waves; the answer has a camera of

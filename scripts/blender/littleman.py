@@ -1,93 +1,61 @@
-"""The opening of the Q&A Short (owner 2026-12-29): in Blender's own window, upright (1080x1920), the little man who will answer is put together
-from the kingdom's own pieces (export-villager.js): tunic, head, arms, colours, cap, and the legs last. Then he comes alive, the mouse asks for
-the rendered view, and the page (scene/qa.js) shows the kingdom round him as he stands.
-Every frame is set from its time (nothing is recorded live), drawn by Blender and saved as a picture.
-  blender --factory-startup --python scripts/blender/littleman.py -- PLAN.json VILLAGER.json OUT_DIR [t,t,...]
-PLAN.json: { shots: [{ id, t0, t1, says }] } as src/howto.js plans them; OUT_DIR gets f00000.png... and cursor.json (where the mouse is).
-Things move as a person's hand moves them: a late start, a little too far, back to the place, a pause to look."""
-import bpy, ctypes, json, math, os, sys
+"""The opening of the Q&A Short (owner 2026-12-29): the little man who will answer is put together in Blender's own window from the kingdom's
+own pieces (export-villager.js), and it must look like a person at work. So nothing is moved from here: this script is the hand. It sends the
+window the mouse and the keys of somebody who works (event_simulate), and Blender does the rest: selection, header, axis lines, menus, lists.
+The work is filmed at 15 pictures a second and shown faster, as people show it, up to the lines of the voice; then, in real time, the mouse
+asks for the rendered view. He stands still in it for a moment; from there the page (scene/qa.js) shows the kingdom round him, and he moves.
+  blender --factory-startup --enable-event-simulate --python scripts/blender/littleman.py -- PLAN.json VILLAGER.json OUT_DIR
+PLAN.json: { shots: [{ id, t0, t1, says }] } as src/howto.js plans them; OUT_DIR gets f00000.png... and cursor.json (where the mouse is, and
+its shape; a screenshot has no mouse in it)."""
+import bpy, ctypes, json, math, os, random, shutil, sys
 from ctypes import wintypes
 from mathutils import Vector, Euler
+from bpy_extras.view3d_utils import location_3d_to_region_2d as flat
 
-args = sys.argv[sys.argv.index('--') + 1:]
-PLAN, MAN, OUT = args[:3]
-ONLY = [float(x) for x in args[3].split(',')] if len(args) > 3 else None
-FPS, W, H = 30, 1080, 1920
+PLAN, MAN, OUT = sys.argv[sys.argv.index('--') + 1:][:3]
+FPS, W, H, DT = 30, 1080, 1920, 1 / 30
 os.makedirs(OUT, exist_ok=True)
+rnd = random.Random(29)
 shot = next(s for s in json.load(open(PLAN))['shots'] if s['id'] == 'ask')
 def at(line, k=0.0):
     a, b = shot['says'][line][:2]
     return a + (b - a) * k
+legs, alive, click = at(1, 0.42), at(2, 0.0), at(2, 0.6)
+SETTLE = 4  # frames he stands in the rendered view before the kingdom is there
 
 pref = bpy.context.preferences
-pref.view.show_splash = False
-pref.view.ui_scale = 1.2
-pref.view.smooth_view = 0
+pref.view.show_splash = False; pref.view.ui_scale = 1.25; pref.view.smooth_view = 0
 pref.filepaths.temporary_directory = OUT  # (the owner's own quit.blend stays as it is)
-for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+for o in list(bpy.data.objects):
+    if o.type != 'LIGHT': bpy.data.objects.remove(o)
 
+# ------------------------------------------------ the pieces, as somebody has them ready beside him
 def srgb(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
-GREY = (0.62, 0.62, 0.62, 1.0)
-paints = []  # (material, when, colour)
-
-p1, p2, p3 = at(1, 0.02), at(1, 0.16), at(1, 0.3)  # the tunic's colour, the skin's, the leather's
-WHEN = {'#e0b48f': p2, '#4a3526': p3}
+    return tuple(min(1, 1.8 * (x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4)) for x in c) + (1.0,)  # (as light as the kingdom's sun makes them)
 PIECES = {p['name']: p for p in json.load(open(MAN))}
-def made(name):
-    """One piece of the kingdom's villager, grey until its colours are given."""
+MATS = {}
+for name, col in (('hat', '#4a3526'), ('leather', '#4a3526'), ('skin', '#e0b48f'), ('tunic', next(c for c in PIECES['Tunic']['colors'] if c != '#4a3526'))):
+    m = bpy.data.materials.new(name); m.diffuse_color = srgb(col); m.use_nodes = True; next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = srgb(col); MATS.setdefault(col if name != 'hat' else 'hat', m)
+def mesh(name, bare=False):
     p = PIECES[name]; me = bpy.data.meshes.new(name); me.from_pydata(p['verts'], [], p['faces']); me.update()
-    for c in p['colors']:
-        m = bpy.data.materials.new(name); m.diffuse_color = GREY; me.materials.append(m); paints.append((m, WHEN.get(c, p1), tuple(min(1, x * 1.8) for x in srgb(c)[:3]) + (1.0,)))  # (as light as the kingdom's sun makes them)
-    for f, k in zip(me.polygons, p['mats']): f.material_index = k; f.use_smooth = True
+    if not bare:
+        for c in p['colors']: me.materials.append(MATS[c])
+        for f, k in zip(me.polygons, p['mats']): f.material_index = k
+    for f in me.polygons: f.use_smooth = True
     me.normals_split_custom_set([p['normals'][l.vertex_index] for l in me.loops])
-    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); return ob
-DOWN = 0.53  # without legs he sits on the ground
+    return me
+def put(name, label, loc, rot=0.0, bare=False):
+    o = bpy.data.objects.new(label, mesh(name, bare)); bpy.context.scene.collection.children[0].objects.link(o); o.location = loc; o.rotation_euler = (0, rot, 0); return o
+home = lambda n: Vector(PIECES[n]['at'])
+tunic = put('Tunic', 'body', home('Tunic'))
+head = put('Head', 'Sphere', home('Head') + Vector((0.42, 0, 0.3)))
+arm = put('Arm.R', 'arm', (1.06, 0, 0.62), math.radians(90))
+hat = put('Cap', 'Cone', (0.72, 0, 0.16), bare=True)
+leg = put('Leg.R', 'leg', (-0.68, 0, 0.72))
+for o in (tunic, arm, hat, leg): o.select_set(False)
+head.select_set(True); bpy.context.view_layer.objects.active = head
 
-class Thing:
-    """keys: [(time, seconds it takes, {loc, rot, scale})], one after the other; between them it stands still."""
-    def __init__(s, ob, on, loc, rot=(0, 0, 0), scale=(1, 1, 1)): s.ob, s.on, s.base, s.keys = ob, on, dict(loc=Vector(loc), rot=Vector(rot), scale=Vector(scale)), []
-    def go(s, t, d, **to): s.keys.append((t, d, {k: Vector(v) for k, v in to.items()})); return s
-    def pose(s, t):
-        cur = {k: v.copy() for k, v in s.base.items()}
-        for i, (a, d, to) in enumerate(s.keys):
-            if t < a: break
-            u = min(1, (t - a) / d); e = hand(u)
-            for k, v in to.items(): cur[k] = cur[k].lerp(v, e) if u < 1 else v.copy()
-            if u < 1: cur['loc'] += tremble(t, i + s.on) * 0.007 * math.sin(math.pi * u)
-        return cur
-def hand(u):
-    if u < 0.72: x = u / 0.72; return 1.045 * (x * x * x * (x * (6 * x - 15) + 10))
-    x = (u - 0.72) / 0.28; return 1.045 - 0.045 * x * x * (3 - 2 * x)
-def tremble(t, s): return Vector((math.sin(t * 23 + s) + math.sin(t * 13.7 + 2 * s), math.sin(t * 19 + 3 * s), math.sin(t * 17 + s) + math.sin(t * 29 + s))) * 0.5
-
-here = lambda n, dx=0, dy=0, dz=0: tuple(Vector(PIECES[n]['at']) + Vector((dx, dy, dz)))
-def bring(n, on, frm, t, d, rot=(0, 0, 0), **kw): return Thing(made(n), on, here(n, *frm), rot=rot, **kw).go(t, d, loc=here(n), rot=(0, 0, 0))
-tunic = Thing(made('Tunic'), 0, here('Tunic'), scale=(1.55, 1.55, 0.7)).go(0.05, 0.45, scale=(1, 1, 1))
-head = bring('Head', 0.3, (0.85, -0.1, -0.3), 0.42, 0.5)
-armR = bring('Arm.R', 0.92, (-0.65, -0.1, -0.2), 1.0, 0.45, rot=(0, 0.9, 0))
-armL = bring('Arm.L', 1.45, (-0.6, 0, 0), 1.5, 0.5)
-hat = bring('Cap', at(1, -0.05), (0.75, -0.1, 0.45), at(1, 0.02), 0.5, rot=(0, 0.5, 0))
-l1 = at(1, 0.5)
-legR = bring('Leg.R', l1, (-0.7, -0.3, 0), l1 + 0.06, 0.42)
-legL = bring('Leg.L', l1 + 0.55, (-0.18, 0, 0), l1 + 0.6, 0.32)
-UPPER, ALL = [tunic, head, armR, armL, hat], [tunic, head, armR, armL, hat, legR, legL]
-up0 = l1 - 0.15  # picked up, to put the legs under him
-alive = at(2, 0.0)
-click = at(2, 0.9)  # the mouse asks for the rendered view: from here on the page shows the kingdom
-BUTTON = Vector((1030, 42))
-
-# the view: (time, seconds, look at, distance, turn, height); it ends as the kingdom's camera stands (scene/qa.js)
-V = [(0, 0.01, (0, 0, 0.75), 3.4, -62, 13), (0.25, 1.5, (0, 0, 0.8), 3.2, -98, 11), (1.75, 1.3, (0, 0, 0.9), 3.1, -72, 14), (l1 - 0.2, 1.2, (0, 0, 0.85), 3.4, -108, 8), (alive - 0.35, 1.0, (0, 0, 1.0), 3.6, -90, 4)]
-def view(t):
-    cur = [Vector(V[0][2]), *V[0][3:]]
-    for (a, d, look, dist, turn, up) in V:
-        if t < a: break
-        u = min(1, (t - a) / d); e = u * u * (3 - 2 * u); e = e if u >= 1 else e + 0.014 * math.sin(u * 9) * (1 - u)
-        cur = [cur[0].lerp(Vector(look), e), cur[1] + (dist - cur[1]) * e, cur[2] + (turn - cur[2]) * e, cur[3] + (up - cur[3]) * e]
-    return cur
-
+# ------------------------------------------------ the window
 u32 = ctypes.windll.user32
 u32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
 u32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_uint]
@@ -100,75 +68,188 @@ def upright():
             u32.SetWindowLongPtrW(h, -16, 0x90000000); u32.SetWindowPos(h, 0, 0, 0, W, H, 0x0030)
         return True
     u32.EnumWindows(cb, 0)
-
-frames = [round(t * FPS) for t in ONLY] if ONLY else list(range(math.ceil(click * FPS) + 2))
-cursor, seen, st = {}, {}, dict(k=0, stage=0, mouse=Vector((620, 900)))
-def area3d():
-    w = bpy.context.window_manager.windows[0]
-    return w, next(a for a in w.screen.areas if a.type == 'VIEW_3D')
+def win(): return bpy.context.window_manager.windows[0]
+def view3d():
+    a = next(a for a in win().screen.areas if a.type == 'VIEW_3D')
+    return a, next(r for r in a.regions if r.type == 'WINDOW'), a.spaces.active.region_3d
+def spot(v):
+    """Where a point of the world is in the window (pixels from the lower left corner, as events count them)."""
+    a, r, r3 = view3d(); p = flat(r, r3, Vector(v)); return Vector((r.x + p.x, r.y + p.y))
+END = dict(look=(0, 0, 1.0), dist=3.6, turn=-90, up=4)
+def look(dist, up, persp):
+    r3 = view3d()[2]; r3.view_location = END['look']; r3.view_distance = dist
+    r3.view_rotation = Euler((math.radians(90 - up), 0, 0), 'XYZ').to_quaternion(); r3.view_perspective = 'PERSP' if persp else 'ORTHO'
 def setup():
-    s = area3d()[1].spaces.active
+    a, r, r3 = view3d(); s = a.spaces.active
     s.shading.type = 'SOLID'; s.shading.light = 'STUDIO'; s.shading.color_type = 'MATERIAL'; s.shading.show_cavity = True; s.shading.cavity_type = 'BOTH'
-    s.shading.show_shadows = True; s.shading.shadow_intensity = 0.4; s.lens = 42; s.clip_end = 200; s.show_region_tool_header = False
+    s.shading.show_shadows = True; s.shading.shadow_intensity = 0.4; s.lens = 42; s.clip_end = 200
     bpy.context.scene.display.light_direction = (-0.45, 0.35, 0.82)
-def draw(f):
-    from bpy_extras.view3d_utils import location_3d_to_region_2d as flat
-    t = f / FPS; w, a = area3d(); s = a.spaces.active; r3 = s.region_3d; region = next(r for r in a.regions if r.type == 'WINDOW')
-    look, dist, turn, up = view(t)
-    r3.view_perspective = 'PERSP'; r3.view_location = look; r3.view_distance = dist
-    r3.view_rotation = Euler((math.radians(90 - up), 0, math.radians(turn + 90)), 'XYZ').to_quaternion()
-    for m, when, col in paints: m.diffuse_color = col if t >= when else GREY
-    lift = DOWN * (1 - hand(max(0, min(1, (t - up0) / 0.5))))
-    # alive: a small hop on the new legs, then a wave
-    j = t - alive; hop = 0.13 * math.sin(math.pi * j / 0.32) if 0 < j < 0.32 else 0
-    act, best = None, -1
-    for th in ALL:
-        on = t >= th.on; th.ob.hide_viewport = not on; th.ob.select_set(False) if on else None
-        if not on: continue
-        p, o = th.pose(t), th.ob; o.location, o.rotation_euler, o.scale = p['loc'], Euler(p['rot']), p['scale']
-        if th in UPPER: o.location.z -= lift
-        o.location.z += hop
-        last = max([th.on] + [k[0] for k in th.keys if k[0] <= t])
-        if last > best: best, act = last, th
-    if j > 0.4:
-        q = hand(min(1, (j - 0.4) / 0.4)); armL.ob.rotation_euler = (0, -(2.6 * q + 0.24 * math.sin((j - 0.8) * 12) * (j > 0.8)), 0)
-    if j > 0: act = None
-    if act: act.ob.select_set(True); bpy.context.view_layer.objects.active = act.ob
-    # the mouse: at the thing in hand; when he moves by himself it backs away
-    bpy.context.view_layer.update()
-    aim = act.ob.matrix_world.translation if act else Vector((1.0, 0, 0.7))
-    p2 = flat(region, r3, aim) if t < alive + 0.3 else None; goal = Vector((region.x + p2.x + 26, H - (region.y + p2.y) + 20)) if p2 else BUTTON.copy()
-    if p2: goal += Vector((14 * math.sin(t * 1.3), 10 * math.sin(t * 1.9 + 1)))
-    if f == 0 or ONLY: st['mouse'] = goal.copy()
-    st['mouse'] += (goal - st['mouse']) * (0.2 if (goal - st['mouse']).length > 60 else 0.32) * (1 if p2 else 1.25)
-    cursor[f] = [round(min(W - 40, max(20, st['mouse'].x)), 1), round(min(H - 60, max(30, st['mouse'].y)), 1)]
-    seen.update(region=[region.x, H - region.y - region.height, region.width, region.height], tan=1 / r3.window_matrix[1][1], look=list(look), dist=dist, turn=turn, up=up)
-    with bpy.context.temp_override(window=w, area=a, region=region):
-        bpy.ops.wm.redraw_timer(type='DRAW_WIN_SWAP', iterations=1)
-        bpy.ops.screen.screenshot(filepath=os.path.join(OUT, 'f%05d.png' % f), check_existing=False)
+    next(a for a in win().screen.areas if a.type == 'PROPERTIES').spaces.active.context = 'MATERIAL'
+    look(2.5, 0, False)
+
+# ------------------------------------------------ the hand
+hand = dict(p=Vector((560, 1180)), kind='arrow')
+def ev(t, v='PRESS', **k): win().event_simulate(type=t, value=v, x=round(hand['p'].x), y=round(hand['p'].y), **k)
+def wait(s):
+    """Nobody's hand is quite still."""
+    for _ in range(max(1, round(s * rnd.uniform(0.8, 1.25) / DT))):
+        if rnd.random() < 0.12: hand['p'] += Vector((rnd.uniform(-1.5, 1.5), rnd.uniform(-1.5, 1.5))); ev('MOUSEMOVE', 'NOTHING')
+        yield
+def tap(t, uni='', hold=0.06, kind=None, **k):
+    keys = ['LEFT_' + m.upper() for m in k]  # (Ctrl, Alt and Shift go down before and up after, or the hints below stay theirs)
+    for m in keys: ev(m, 'PRESS', **k)
+    ev(t, 'PRESS', **({'unicode': uni} if uni else {}), **k); yield
+    if kind: hand['kind'] = kind
+    yield from wait(hold); ev(t, 'RELEASE', **k); yield
+    for m in keys: ev(m, 'RELEASE')
+    if keys: ev('MOUSEMOVE', 'NOTHING'); yield
+def press(kind='arrow'): yield from tap('LEFTMOUSE', hold=0.07); hand['kind'] = kind
+def to(goal, size=34, off=1.5, slow=1.0):
+    """The mouse to `goal`: a quick bent stroke that stops short or goes past it, a look, a small correction."""
+    a = hand['p'].copy(); goal = Vector(goal) + Vector((rnd.gauss(0, off), rnd.gauss(0, off))); d = goal - a; D = d.length
+    if D < 1: return
+    side = Vector((-d.y, d.x)).normalized() * D * rnd.uniform(0.03, 0.1) * rnd.choice((1, 1, -1))
+    first = a + d * (1 if D < 60 else rnd.choice((rnd.uniform(0.9, 0.97), rnd.uniform(1.02, 1.06)))) + Vector((rnd.gauss(0, 1), rnd.gauss(0, 1))) * min(9, D * 0.03)
+    n = max(3, round((0.1 + 0.12 * math.log2(D / size + 1)) * slow * rnd.uniform(0.85, 1.2) / DT)); peak = rnd.uniform(0.75, 1.0)
+    for i in range(1, n + 1):
+        u = (i / n) ** peak; e = u * u * u * (u * (6 * u - 15) + 10)
+        hand['p'] = a.lerp(first, e) + side * 4 * e * (1 - e) * 0.6 + Vector((rnd.gauss(0, 0.7), rnd.gauss(0, 0.7))) * (1 - e); ev('MOUSEMOVE', 'NOTHING'); yield
+    if D >= 60:
+        yield from wait(rnd.uniform(0.03, 0.1)); b = hand['p'].copy(); n = max(2, round((goal - b).length / 5))
+        for i in range(1, min(n, 7) + 1): u = i / min(n, 7); hand['p'] = b.lerp(goal, u * (2 - u)); ev('MOUSEMOVE', 'NOTHING'); yield
+def grab(o, dest, miss=(0, 0), axis=None, exact=True):
+    """G, the mouse, a click: the piece goes as far as the mouse does."""
+    yield from tap('G', 'g', kind='move'); yield
+    if axis: yield from wait(0.08); yield from tap(axis, axis.lower())
+    dest = Vector(dest); here = spot(o.matrix_world.translation); there = spot(dest + Vector((miss[0], 0, miss[1]))); start = hand['p'].copy()
+    go = there - here
+    if axis: go.y += rnd.uniform(8, 22)
+    yield from to(start + go, off=0.6, slow=1.25); yield from wait(0.12); yield from press()
+    if exact: o.location = dest
+    yield
+def pick(p): yield from to(spot(p), off=5); yield from wait(0.06); yield from press(); yield
+LIST = (955, H - 582)  # the button that opens the list of materials
+def work():
+    # he has the head in his hand when the picture begins
+    yield from grab(head, home('Head')); yield from wait(0.15)
+    # the hat: a little beside the head, look, once more
+    yield from pick((0.74, 0, 0.24)); yield from grab(hat, home('Cap'), miss=(0.055, 0.05), exact=False); yield from wait(0.25)
+    yield from grab(hat, home('Cap')); yield from wait(0.1)
+    # its colour, from the list
+    yield from to(LIST, off=3); yield from wait(0.08); yield from press(); yield from wait(0.3)
+    yield from to((LIST[0] - 130, LIST[1] - 38), off=3); yield from wait(0.15); yield from press(); yield from wait(0.15)
+    # the arm: a quarter turn, to the shoulder, and its brother on the other side
+    yield from pick((0.72, 0, 0.62)); yield from tap('R', 'r', kind='none'); yield from tap('NINE', '9'); yield from tap('ZERO', '0'); yield from wait(0.1); yield from tap('RET'); hand['kind'] = 'arrow'; yield from wait(0.35)
+    # (the wrong way up: again)
+    yield from tap('R', 'r', kind='none'); yield from tap('ONE', '1'); yield from tap('EIGHT', '8'); yield from tap('ZERO', '0'); yield from wait(0.12); yield from tap('RET'); hand['kind'] = 'arrow'; arm.rotation_euler = (0, 0, 0); yield
+    yield from grab(arm, home('Arm.R')); yield from wait(0.12)
+    yield from twin(arm, 'Arm.L'); yield from wait(0.2)
+    # round him, to see
+    yield from turn([(95, 14), (70, -12), (-38, 9)]); yield from tap('NUMPAD_1'); look(2.5, 0, False); yield from wait(0.7)
+    yield 'legs'
+    yield from pick((-0.68, 0, 0.4)); yield from grab(leg, home('Leg.R')); yield from wait(0.1); yield from twin(leg, 'Leg.L'); yield from wait(0.15)
+    # the whole window for him
+    yield from to(spot((0.75, 0, 0.9)), off=12); yield from tap('SPACE', ' ', ctrl=True); yield; yield
+    yield from tap('A', alt=True); yield from wait(0.1)
+    for _ in range(2): yield from tap('WHEELDOWNMOUSE', hold=0.03); yield from wait(0.05)
+    # a little from above: his own stroke ends at END's view (0.4 degrees a pixel), so that nothing jumps after it
+    ev('MIDDLEMOUSE', 'PRESS'); hand['kind'] = 'move'; yield; a = hand['p'].copy(); a = Vector((round(a.x), round(a.y)))
+    for x, y in ((1, -2), (3, -5), (4, -9), (3, -12), (1, -14), (0, -13), (0, -12)): hand['p'] = a + Vector((x, y)); ev('MOUSEMOVE', 'NOTHING'); yield
+    ev('MIDDLEMOUSE', 'RELEASE'); hand['kind'] = 'arrow'; yield
+    r3 = view3d()[2]; e = r3.view_rotation.to_euler(); print('VIEW up', 90 - math.degrees(e.x), 'turn', math.degrees(e.z), 'dist', r3.view_distance, r3.view_perspective); look(END['dist'], END['up'], True); yield
+def twin(o, name):
+    yield from tap('D', 'D', shift=True, kind='move'); yield from tap('X', 'x'); yield
+    new = bpy.context.view_layer.objects.active; start = hand['p'].copy(); go = spot(home(name)) - spot(new.matrix_world.translation)
+    yield from to(start + go + Vector((0, rnd.uniform(-20, 20))), off=0.6, slow=1.2); yield from wait(0.1); yield from press(); new.location = home(name); new.data = mesh(name); yield
+def turn(strokes):
+    ev('MIDDLEMOUSE', 'PRESS'); hand['kind'] = 'move'; yield
+    for x, y in strokes: yield from to(hand['p'] + Vector((x, y)), off=1, slow=1.3)
+    ev('MIDDLEMOUSE', 'RELEASE'); hand['kind'] = 'arrow'; yield
+
+# ------------------------------------------------ the film
+film, marks = [], {}  # film: [(picture, mouse, shape)], one for every second step
+def picture(path):
+    a, r, r3 = view3d()
+    with bpy.context.temp_override(window=win(), area=a, region=r):
+        bpy.ops.wm.redraw_timer(type='DRAW_WIN_SWAP', iterations=1); bpy.ops.screen.screenshot(filepath=path, check_existing=False)
+def mouse(): return [round(min(W - 2, max(2, hand['p'].x)), 1), round(min(H - 2, max(2, H - hand['p'].y)), 1)]
+def shown(f):
+    """Which picture of the work stands in the video's frame f: as fast as the voice asks."""
+    t = f / FPS; a, b = (0, marks['legs']) if t < legs else (marks['legs'], len(film)); u = t / legs if t < legs else (t - legs) / (alive - 0.05 - legs)
+    return min(b - 1, a + int(u * (b - a)))
+hands, step, st = work(), 0, dict(stage=0, f=0)
+def finish():
+    a, r, r3 = view3d(); s = a.spaces.active
+    seen = dict(region=[r.x, H - r.y - r.height, r.width, r.height], tan=1 / r3.window_matrix[1][1], look=list(r3.view_location), dist=r3.view_distance, turn=END['turn'], up=END['up'])
+    # the rendered view he asked for, with nothing in it: laid over the kingdom
+    f = os.path.join(OUT, 'empty.png'); picture(f)
+    img = bpy.data.images.load(f); i = (img.size[0] * int(img.size[1] * 0.8) + int(img.size[0] * 0.3)) * 4
+    grey = ''.join('%02x' % round(c * 255) for c in img.pixels[i:i + 3])
+    json.dump(dict(mouse=cursor, view=seen, press=click, click=click + SETTLE / FPS, alive=click + SETTLE / FPS, grey=grey, speed=[marks['legs'] / 15 / legs, (len(film) - marks['legs']) / 15 / (alive - legs)]), open(os.path.join(OUT, 'cursor.json'), 'w'))
+    print('DONE', len(film), 'pictures,', st['f'], 'frames,', grey); sys.stdout.flush(); os._exit(0)
+cursor = {}
+def last():
+    """From the last piece to the click, in real time: he looks, throws the mouse up to the buttons, misses, corrects, presses."""
+    n = round((click - alive) * FPS); a, goal = hand['p'].copy(), Vector((1032, H - 48)); miss = goal + Vector((-26, -31)); d = miss - a; side = Vector((-d.y, d.x)).normalized() * -58
+    # a throw that dies too soon, and a second one before the first is over
+    v = [48, 105, 131, 118, 79, 52, 66, 97, 84, 61, 27, 12]; v = [x * rnd.uniform(0.85, 1.15) for x in v]; throw = len(v)
+    go = [a + d * e + side * 4 * e * (1 - e) for e in (sum(v[:i + 1]) / sum(v) for i in range(throw))]
+    fix = [miss + Vector((1, -2)), miss + Vector((15, 12)), miss + Vector((21, 27)), goal + Vector((-1, 2)), goal]
+    p, i = a.copy(), 0
+    for k in range(n):
+        j = k - (n - throw - len(fix) - 5)
+        if j < 0 or j >= throw + len(fix):  # nobody's hand is quite still
+            p = (p if j < 0 else p) + (Vector((rnd.choice((-1, 0, 1)), rnd.choice((-1, 0, 1)))) if rnd.random() < 0.13 else Vector((0, 0)))
+            if k == n - throw - len(fix) - 6: go = [g + (p - a) * (1 - (q + 1) / throw) for q, g in enumerate(go)]
+        else: p = (go[j] + Vector((rnd.gauss(0, 1.2), rnd.gauss(0, 1.2))) if j < throw else fix[j - throw]).copy()
+        hand['p'] = p; ev('MOUSEMOVE', 'NOTHING'); yield
+    while True: yield
 def tick():
-    st['stage'] += 1
-    if st['stage'] == 1: upright(); return 0.8
-    if st['stage'] == 2:
-        w, a = area3d()
-        with bpy.context.temp_override(window=w, area=a): bpy.ops.screen.screen_full_area(use_hide_panels=False)
-        return 0.6
-    if st['stage'] == 3: setup(); return 0.4
-    if st['stage'] == 4: draw(frames[0]); return 0.1  # (the first picture comes before the window has settled)
-    for _ in range(12):
-        if st['k'] >= len(frames):
-            # the window with nothing in it, the fourth button pressed: laid over the kingdom
-            w, a = area3d(); s = a.spaces.active
-            for th in ALL: th.ob.hide_viewport = True
-            for k in ('show_floor', 'show_axis_x', 'show_axis_y', 'show_cursor', 'show_text'): setattr(s.overlay, k, False)
-            bpy.context.scene.world = None; s.shading.type = 'WIREFRAME'; s.shading.background_type = 'VIEWPORT'; s.shading.background_color = (0.05, 0.05, 0.05)
-            f = os.path.join(OUT, 'empty.png')
-            with bpy.context.temp_override(window=w, area=a):
-                for _ in range(3): bpy.ops.wm.redraw_timer(type='DRAW_WIN_SWAP', iterations=1)
-                bpy.ops.screen.screenshot(filepath=f, check_existing=False)
-            img = bpy.data.images.load(f); i = (img.size[0] * (img.size[1] // 2) + img.size[0] // 2) * 4
-            grey = ''.join('%02x' % round(c * 255) for c in img.pixels[i:i + 3])
-            json.dump(dict(mouse=cursor, view=seen, click=click, alive=alive, grey=grey), open(os.path.join(OUT, 'cursor.json'), 'w')); print('DONE', len(frames), grey); sys.stdout.flush(); os._exit(0)
-        draw(frames[st['k']]); st['k'] += 1
-    return 0.001
-bpy.app.timers.register(tick, first_interval=1.0)
+    global step
+    st['stage'] += 1; n = st['stage']
+    if n == 1: upright(); return 0.8
+    if n == 2: setup(); return 0.4
+    if n == 3: picture(os.path.join(OUT, 'warm.png')); ev('MOUSEMOVE', 'NOTHING'); ev('NUMPAD_1'); ev('NUMPAD_1', 'RELEASE'); return 0.3  # (the first picture comes before the window has settled)
+    if st['f'] == 0:
+        try:
+            got = next(hands)
+            if got: marks[got] = len(film)
+            step += 1
+            if step % 2 == 0:
+                p = os.path.join(OUT, 'w%05d.png' % len(film)); picture(p); film.append((p, mouse(), hand['kind']))
+            return 0.0
+        except StopIteration:
+            while st['f'] / FPS < alive - 0.03:
+                p, m, k = film[shown(st['f'])]; shutil.copyfile(p, os.path.join(OUT, 'f%05d.png' % st['f'])); cursor[st['f']] = m + [k]; st['f'] += 1
+            for p, *_ in film:
+                if not os.environ.get('KEEP'): os.remove(p)
+            st['last'] = last(); return 0.0
+    t = st['f'] / FPS
+    if t < click:
+        next(st['last']); picture(os.path.join(OUT, 'f%05d.png' % st['f'])); cursor[st['f']] = mouse() + [hand['kind']]; st['f'] += 1
+        return 0.0
+    # the click. Blender works out its first rendered pictures as long as it needs; in the film the finished one stands for a moment
+    st['end'] = e = st.get('end', 0) + 1; still = os.path.join(OUT, 'still.png'); s = view3d()[0].spaces.active
+    if e == 1: ev('LEFTMOUSE', 'PRESS'); return 0.1
+    if e == 2: ev('LEFTMOUSE', 'RELEASE'); return 0.2
+    if e in (3, 4): hand['p'] = Vector((900 - 20 * e, 900)); ev('MOUSEMOVE', 'NOTHING'); return 0.2  # (the button's hint closes as it does under a real click)
+    if e < 12: picture(still); return 0.5
+    if e == 12:
+        at_, drift = cursor[st['f'] - 1], Vector((0, 0))
+        for k in range(45):  # the film ends with him in the rendered view; the hand comes down from the button when the kingdom is there
+            if k < SETTLE + 2: shutil.copyfile(still, os.path.join(OUT, 'f%05d.png' % (st['f'] + k)))
+            u = max(0, min(1, (k - 7) / 13)); drift = Vector((-64, 88)) * u * u * (3 - 2 * u) + Vector((-14, 0)) * math.sin(math.pi * u)
+            cursor[st['f'] + k] = [round(at_[0] + drift.x, 1), round(at_[1] + drift.y, 1), 'arrow']
+        s.overlay.show_floor = s.overlay.show_axis_x = s.overlay.show_axis_y = s.overlay.show_cursor = False
+        for o in bpy.data.objects: o.hide_viewport = True
+        for n in bpy.context.scene.world.node_tree.nodes:
+            if n.type == 'BACKGROUND': n.inputs[0].default_value = (0.2, 0.2, 0.2, 1)
+        return 0.3
+    if e < 16: picture(os.path.join(OUT, 'empty.png')); return 0.3
+    finish()
+    return 0.0
+def safe():
+    try: return tick()
+    except Exception:
+        import traceback; traceback.print_exc(); sys.stdout.flush(); sys.stderr.flush(); os._exit(3)
+bpy.app.timers.register(safe, first_interval=1.0)
