@@ -1571,6 +1571,39 @@ test('the Nobles\' manors (owner 2026-11-07) lie on free ground, laid out after 
   }
 });
 
+test('comments of days 69-73 (owner 2026-12-29): a siege one would like to see, a job left or denied, an order, others named ask for nothing', async () => {
+  const { jobsFromText } = await import('../src/sim/requests.js');
+  // (the comments paraphrased)
+  for (const [text, jobs] of [
+    ['More battles please. And more say amongst the citizens and villagers', []], ['I would like to see a siege', []], ['I would love to watch the bakers race', []],
+    ['I ain\'t a scholar but I am an adviser', ['adviser']], ['Can I retire from being a baker, and instead can I be a jester', ['jester']],
+    ['I wish to make an order of a new pike for the blacksmith to replace my spear (I am a guard)', ['guard']],
+    ['I want to be among the guards', ['guard']], ['can I be a siege engineer', ['engineer']], ['I want to build siege engines', ['engineer']],
+    ['put in an order for me to be a guard', ['guard']], ['I\'d love to see a dragon, can I be a guard', ['guard']],
+  ]) assert.deepEqual(jobsFromText(text), jobs, text);
+});
+
+test('the riddle\'s video (owner 2026-12-29): an answer without "!answer" changes no job, whatever day it is read; the rest counts', async () => {
+  const { markRiddle } = await import('../src/fetch/comments.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'riddle-'));
+  fs.mkdirSync(path.join(dir, 'history'));
+  const day = (date, story) => fs.writeFileSync(path.join(dir, 'history', `${date}.json`), JSON.stringify({ diff: { story } }));
+  day('2026-12-28', { id: 'riddle', step: 'announce' }); day('2026-12-29', { id: 'riddle', step: 'answer' });
+  fs.writeFileSync(path.join(dir, 'published.json'), JSON.stringify({ '2026-12-27_en': { youtube: 'HOWTO' }, '2026-12-28_en': { youtube: 'RIDDLE2', replaced: [{ youtube: 'RIDDLE1' }] }, '2026-12-29_en': { youtube: 'ANSWER' }, kingtalk: { youtube: 'KING' } }));
+  const marks = (list) => markRiddle(list.map((video) => ({ author: 'x', video })), dir).map((c) => !!c.riddle);
+  assert.deepEqual(marks(['RIDDLE1', 'RIDDLE2', 'ANSWER', 'KING', 'HOWTO', undefined]), [true, true, false, false, false, false]);
+  assert.deepEqual(markRiddle([{ author: 'x', video: 'a' }], path.join(dir, 'none')), [{ author: 'x', video: 'a' }]);
+
+  const say = (author, more) => ({ author, name: author, at: '2026-01-02T10:00:00Z', wants: ['jester'], asks: true, video: 'aaaaaaaaaaa', ...more });
+  const base = advance(genesis({ seed: 7, date: '2025-12-31' }), { subscribers: 30, date: '2026-01-01', source: 'test', commenters: [say('Ada', { wants: ['guard'], at: '2026-01-01T10:00:00Z' }), say('Bo', { wants: ['guard'], at: '2026-01-01T10:00:00Z' })] }).state;
+  const next = advance(base, { subscribers: 32, date: '2026-01-02', source: 'test', commenters: [say('Ada', { riddle: true, call: 'Adelina' }), say('Bo', {}), say('Cy', { riddle: true })] });
+  const of = (author) => Object.values(next.state.names).find((n) => n.author === author);
+  assert.deepEqual([of('Ada').job, of('Ada').name], ['guard', 'Adelina']);
+  assert.notEqual(of('Bo').job, 'guard');
+  assert.ok(of('Cy') && !of('Cy').job && !of('Cy').wants);
+  assert.deepEqual(next.diff.requests.map((r) => r.name), ['Bo']);
+});
+
 test('the King\'s riddle (owner 2026-11-07): "!answer" read apart, scholars only, the first two right made Engineers', async () => {
   const { answerFromText, wantsFromText } = await import('../src/sim/requests.js');
   const { RIDDLES } = await import('../src/sim/riddles.js');

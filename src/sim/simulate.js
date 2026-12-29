@@ -402,7 +402,8 @@ function assignNames(s, commenters, blocked, diff, walkers = []) {
     }
     // owner 2026-11-13: a job only some commenters may have (the Diplomat, tiers.js `only`) is no request from anyone else
     // owner 2026-12-19: nobody asks to be an Explorer before the miles start (src/sim/explore.js)
-    const said = (Array.isArray(c.wants) ? c.wants : []).filter((j) => typeof j === 'string' && (j !== 'explorer' || exploreOn(s.date)) && (j === ARCHER || j === CRAFTSMAN || Object.hasOwn(JOBS, j)) && (j === ARCHER || j === CRAFTSMAN || !JOBS[j].only || JOBS[j].only.includes(c.author)));
+    // owner 2026-12-29: nor is anything on the riddle's video, where an answer without "!answer" reads as a job (comments.js markRiddle)
+    const said = (Array.isArray(c.wants) && !c.riddle ? c.wants : []).filter((j) => typeof j === 'string' && (j !== 'explorer' || exploreOn(s.date)) && (j === ARCHER || j === CRAFTSMAN || Object.hasOwn(JOBS, j)) && (j === ARCHER || j === CRAFTSMAN || !JOBS[j].only || JOBS[j].only.includes(c.author)));
     // "craftsman": the carpenter, but nothing for a villager who is a craftsman already (owner 2026-11-25)
     const craftsman = () => { const v = villagerOf(c.author); return v !== undefined && CRAFTS.includes(jobBefore[v]); };
     const wants = [...new Set(said.flatMap((j) => (j === CRAFTSMAN ? (craftsman() ? [] : ['carpenter']) : [j])))];

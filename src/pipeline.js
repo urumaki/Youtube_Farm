@@ -11,7 +11,7 @@ import { indoorAct } from './sim/scenes.js';
 import { AWAY_VARIANTS } from './sim/scenes.js';
 import { baseStateFor, saveDay, lastKnownCount, migrate, STATE_DIR } from './sim/state.js';
 import { getSubscriberCount } from './fetch/youtube.js';
-import { fetchCommenters } from './fetch/comments.js';
+import { fetchCommenters, markRiddle } from './fetch/comments.js';
 import { jobsFromText, nameFromText, complainsFromText, giveFromText, buyFromText, headingFromText, deedsFromText } from './sim/requests.js';
 import { buildScript, sentenceAnchors } from './audio/narration.js';
 import { synthesize, captionPhrases } from './audio/tts/index.js';
@@ -176,7 +176,7 @@ export async function daily(args, log = console) {
   const base = baseStateFor(date, { dir, seed: args.seed });
   const commenters = args.names
     ? args.names.map(fakeCommenter(date, 'manual'))
-    : await fetchCommenters({ apiKey: process.env.YOUTUBE_API_KEY, handle: process.env.YOUTUBE_HANDLE || undefined, since: base.commentsSeen, log });
+    : markRiddle(await fetchCommenters({ apiKey: process.env.YOUTUBE_API_KEY, handle: process.env.YOUTUBE_HANDLE || undefined, since: base.commentsSeen, log }), dir);
   log.log(`[names] ${commenters.length} new commenter${commenters.length === 1 ? '' : 's'}`);
   const { state, diff } = advance(base, { subscribers: count, date, source, commenters, blocked: loadBlocked(dir) });
   log.log('[sim] ' + JSON.stringify(summarizeDiff(diff), null, 1));

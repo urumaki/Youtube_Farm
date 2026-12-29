@@ -1,5 +1,7 @@
 // Commenters for villager names: public comment threads on the channel's videos (YouTube Data API v3,
 // commentThreads.list with the same API key as the subscriber count). Never throws.
+import fs from 'node:fs';
+import path from 'node:path';
 import { DEFAULT_HANDLE } from './youtube.js';
 import { VIDEO_RE } from '../sim/coins.js';
 import { asksFromText, voteFromText, jobsFromText, nameFromText, complainsFromText, rebelFromText, brawlFromText, pieFromText, joinFromText, giveFromText, buyFromText, upgradeFromText, headingFromText, deedsFromText, answerFromText, plainText } from '../sim/requests.js';
@@ -14,6 +16,22 @@ async function getJson(url, fetchImpl) {
   const res = await fetchImpl(url, { signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`${url.pathname.split('/').pop()} HTTP ${res.status}`);
   return res.json();
+}
+
+/**
+ * Marks (`riddle: true`) the comments on the video in which the King asks his riddle (owner 2026-12-29: many answer without "!answer", and
+ * "A jester!" made a scholar a jester): simulate.js reads no job request in them, on whatever day they are read. The video's id, and
+ * those it replaced, are in published.json under the day whose story is the riddle; the last `days` videos are looked at.
+ */
+export function markRiddle(commenters, dir = 'state', days = 14) {
+  const read = (...f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, ...f), 'utf8')); } catch { return null; } };
+  const ledger = Object.entries(read('published.json') || {}).filter(([k]) => /^\d{4}-\d{2}-\d{2}_en$/.test(k)).sort((a, b) => b[0].localeCompare(a[0])).slice(0, days);
+  const ids = new Set();
+  for (const [key, e] of ledger) {
+    const story = read('history', `${key.slice(0, 10)}.json`)?.diff?.story;
+    if (story?.id === 'riddle' && story.step === 'announce') for (const x of [e, ...(e.replaced || [])]) if (x.youtube) ids.add(x.youtube);
+  }
+  return commenters.map((c) => (c.video && ids.has(c.video) ? { ...c, riddle: true } : c));
 }
 
 /**

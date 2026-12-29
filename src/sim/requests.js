@@ -80,7 +80,7 @@ const KEYWORDS = [
   // new jobs asked for in the comments of 2026-10-22 (owner 2026-10-23, by request only)
   [/hunter|\bhunt(ing)?\b|\bga[mn]e\s*(warden|keeper)|cacciator|\bcaccia\b/, 'hunter'],
   [/butcher|slaughter|macellai|\bmeat\b/, 'butcher'],
-  [/engineer|egineer|enginn?e+r|mechanic|ingegner|\bsiege|trebuchet|catapult/, 'engineer'],
+  [/engineer|egineer|enginn?e+r|mechanic|ingegner|\bsiege\s*-?\s*(engine|weapon|machine|tower|master|maker|builder|craft|equipment|expert|specialist)|trebuchet|catapult/, 'engineer'],
   [/shep+h?[ae]rd|\bsheep|\bherd(ing)?\s+(the\s+)?(pigs?|swine|ducks?|geese|goats?|cows?|cattle)|swine\s*herd|goat\s*herd|cow\s*herd|rancher|(?<!\bthe\s)\bgoats?\b|\bbarn\b|livestock|raise animals|\bpastore|pecor|allevator/, 'shepherd'],
   [/\btanner|leather\s*worker|tannery|concia|cuoio/, 'tanner'],
   // no noble titles as jobs (owner): a lord or a landlord collects the taxes. "My lord", "my noble lord" and "signore" alone
@@ -159,7 +159,7 @@ const NOT_ASKED = new RegExp([
   /\b(numbers?|ranks|size)\s+of\s+(our\s+|the\s+)?(\w+\s+)?$/.source,
   // owner 2026-11-11, from the comments on the day 26 video: the job one leaves is no request ("I would like to quit my job as
   // guard and become a landlord" kept a guard a guard), nor is asking how ("How can I be a Noble?" made a tax collector)
-  /\b(quit|quitting|leave|leaving|resign|retire|stop being|no longer)\s+(my\s+|the\s+)?((job|work|post|role|position)\s+)?((as|of|at)\s+)?(a\s+|an\s+|the\s+)?$/.source,
+  /\b(quit|quitting|leave|leaving|resign|resigning|retire|retiring|stop being|no longer)\s+(from\s+)?(being\s+)?(my\s+|the\s+)?((job|work|post|role|position)\s+)?((as|of|at)\s+)?(a\s+|an\s+|the\s+)?$/.source,
   /\bhow\s+(can|could|do|would|does)\s+(i|we|one|you|someone)\s+(be|become|get|get to be)\s+(a\s+|an\s+|the\s+)?$/.source,
   // owner 2026-11-17, from the comments of 2026-11-16: cheering others is no request ("glory to our military might, hail thy brave
   // warriors" made a hunter a guard)
@@ -189,10 +189,17 @@ const NOT_ASKED = new RegExp([
   /\bwho\s*('ll|\s+will|\s+is|\s+shall|\s+would)\s+(be|become|win)\s+[^.!?]*$/.source,
   /\b(my|our)\s+fellow\s+$/.source,
   /\b(between|among|amongst)\s+(the\s+|our\s+)?((next|first|last|other|two|three|new)\s+){1,3}(\w+\s+)?$/.source,
+  // owner 2026-12-29, from the comments on days 69-73 (paraphrased): something wished for among others ("more say among the citizens" made
+  // a guard a peasant; to be, live or work among them still asks), something one would like to see ("I'd like to see a siege" made a
+  // sailor an engineer), and an order placed with a tradesman, the rest of that sentence included (a guard was made a blacksmith)
+  /(?<!\b(be|am|live|work|serve|stand|fight|join|one)\s+)\b(among|amongst)\s+(all\s+)?(the|our|your|these|those)\s+(\w+\s+)?$/.source,
+  /\b(see|seeing|watch|watching)\s+(a|an|some|more|the|our)\s+(\w+\s+){0,2}$/.source,
+  /\b(make|place|put\s+in|have|got)\s+an\s+order\b(?!\s+for\s+me\b)[^.!?(]*$/.source,
 ].join('|'));
 // owner 2026-12-22, the same comments: a job the writer says they do not have ("I will only watch, I'm not a craftsman" made a
 // prisoner a carpenter); "I'm not a guard yet" and "why am I not a guard" still ask for it
-const NOT_ONE = /(?<!\bwhy\s)\b(i'?m|i\s+am)\s+not\s+(really\s+)?(a|an|the)\s+$/, NOT_YET = /^[\w-]*\s*(yet\b|any\s*more\b|\?)/;
+// (owner 2026-12-29: "I ain't a scholar but an adviser" made an adviser a scholar)
+const NOT_ONE = /(?<!\bwhy\s)\b((i'?m|i\s+am)\s+not|(i|i'?m|i\s+am)\s+ain'?t)\s+(really\s+)?(a|an|the)\s+$/, NOT_YET = /^[\w-]*\s*(yet\b|any\s*more\b|\?)/;
 // owner 2026-12-23, from the comments on day 68 (paraphrased): the job one gives up ("bank owner instead of tax collector" made a priest
 // a tax collector), also with "job" after it ("instead of the baker job")
 const GIVEN_UP = /\b(inste?a?d\s+of|rather\s+than)\s+(being\s+|(working\s+)?as\s+|my\s+(job|role|work)\s+(as|of)\s+)?((just\s+)?(a|an|the|my|this)\s+)?(\w+\s+)?$/;

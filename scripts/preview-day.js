@@ -4,7 +4,7 @@
 // node scripts/preview-day.js 1600 [YYYY-MM-DD]
 import { loadEnv } from './env.js';
 import { produceVideo, loadBlocked, summarizeDiff, today } from '../src/pipeline.js';
-import { fetchCommenters } from '../src/fetch/comments.js';
+import { fetchCommenters, markRiddle } from '../src/fetch/comments.js';
 import { baseStateFor, STATE_DIR } from '../src/sim/state.js';
 import { advance } from '../src/sim/simulate.js';
 
@@ -13,7 +13,7 @@ const subs = Number(process.argv[2]);
 const date = process.argv[3] || today();
 if (!(subs > 0)) throw new Error('usage: node scripts/preview-day.js SUBSCRIBERS [YYYY-MM-DD]');
 const base = baseStateFor(date, { dir: STATE_DIR });
-const commenters = await fetchCommenters({ apiKey: process.env.YOUTUBE_API_KEY, handle: process.env.YOUTUBE_HANDLE || undefined, since: base.commentsSeen });
+const commenters = markRiddle(await fetchCommenters({ apiKey: process.env.YOUTUBE_API_KEY, handle: process.env.YOUTUBE_HANDLE || undefined, since: base.commentsSeen }), STATE_DIR);
 console.log(`[names] ${commenters.length} new commenters`);
 const { state, diff } = advance(base, { subscribers: subs, date, source: 'preview', commenters, blocked: loadBlocked(STATE_DIR) });
 console.log('[sim] ' + JSON.stringify(summarizeDiff(diff)));

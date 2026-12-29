@@ -1280,6 +1280,12 @@ Add new owner decisions here.
   the five come near 20 s. From 250 subscribers, with the Counting House and five commenters, at most every 21 days. The coins are synced
   hits (`coins` in `sfx.js`). Test: `npm run render -- --real --subs N --story payday --stills 2.9,3.6,17,20.6`; "payday" in
   `tests/split.test.js`.
+- From a look at the comments of days 69-73 (owner 2026-12-29). The riddle's video (day 73) made two villagers jesters: they had answered it
+  without "!answer". Owner: the comments on the video in which the King asks his riddle change nobody's job, on whatever day they are read
+  (`markRiddle` in `src/fetch/comments.js` finds the video in `published.json` and the day's story; `c.riddle` in `simulate.js`); a new
+  commenter still gets a villager, and a name asked for and every command still count. Nor are requests: a siege one would like to see (only
+  siege engines, weapons and the like are the engineer's), a job denied with "ain't", "retire from being a baker" (the other job named
+  is), an order placed with a tradesman, others named with "among the". Seven jobs given by mistake set right in the saved state.
 - From a look at the comments and the video of day 69 (owner 2026-12-23). Comments: a joker is the jester; one villager who had asked
   for it was set right by hand (state/, both files), and lorenzo4797 is the Potato Merchant again (a guard since day 55 by a misread
   comment). Video: the guards on the Second Wall use only pieces with room between the towers
