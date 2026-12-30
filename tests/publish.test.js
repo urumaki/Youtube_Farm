@@ -159,3 +159,11 @@ test('a day already uploaded is not made again (owner 2026-12-02: the late sched
   assert.equal(dayDone('2026-12-02', dir), false); // simulated but not uploaded: a run may try again
   assert.equal(dayDone('2026-12-03', dir), false);
 });
+
+test('a day the owner wants no video for is not made (owner 2026-12-30: state/skip-days.json)', async () => {
+  const { dayDone } = await import('../scripts/day-done.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dayskip-'));
+  fs.writeFileSync(path.join(dir, 'skip-days.json'), JSON.stringify(['2026-12-30'])); // (with no ledger too)
+  assert.equal(dayDone('2026-12-30', dir), true);
+  assert.equal(dayDone('2026-12-31', dir), false);
+});
