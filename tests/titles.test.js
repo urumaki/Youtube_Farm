@@ -2,6 +2,7 @@
 // "Potato Merchant"): the name tag shows it while the villager keeps that job. Never a royal or noble title.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 test("an owner's trade title shows on the tag while the villager keeps that job", async () => {
   const { tagSub } = await import('../src/sim/requests.js');
@@ -43,4 +44,13 @@ test('a guard rises in rank with each level, a Knight at 10 (owner 2026-12-14)',
   assert.equal(tagSub({ job: 'guard', level: 4, title: 'Gate Keeper', titleJob: 'guard' }), 'Gate Keeper · LV 4'); // the owner's title first
   assert.equal(rankOf('knight', 5), null);
   for (const r of GUARD_RANKS.slice(1, 10)) assert.ok(!/king|queen|prince|lord|duke|noble|royal|captain/i.test(r), r);
+});
+
+test("a guard's new level is told as a promotion in the longer Short (owner 2026-12-30)", async () => {
+  const { longScript } = await import('../src/audio/longScript.js');
+  const { state, diff } = JSON.parse(fs.readFileSync(new URL('../state/history/2026-12-29.json', import.meta.url), 'utf8')); // a guard bought level 2
+  const shot = { kind: 'villager', slot: 'level', id: diff.levels[0].id, job: 'guard', level: 2, variant: 'walls' };
+  const want = 'A guard rises in rank: now a Shieldbearer, with a painted shield!';
+  const { lines } = longScript(state, { ...diff, long: true }, [shot]);
+  assert.ok(lines.some((l) => l.text === want), lines.map((l) => l.text).join(' / '));
 });

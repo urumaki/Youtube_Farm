@@ -67,7 +67,8 @@ Add new owner decisions here.
     1 Spearman, 2 Shieldbearer, 3 Sentry, 4 Man-at-Arms, 5 Corporal, 6 Swordsman, 7 Sergeant, 8 Lieutenant, 9 Champion,
     10 Knight. Only the name changes: still a guard (the same scenes, pieces, stories; the tournaments' Knights and the
     Captain of the Guard as before, and the Captain's tag still wins). The level's shot: the banner "Level 7 · Sergeant: a
-    red plume", the voice "A guard is now a Sergeant: a red plume!". An owner's title still comes first. Test: "a guard rises
+    red plume", the voice "A guard rises in rank: now a Sergeant, with a red plume!" (owner 2026-12-30: it must be heard that this is a
+    promotion; `rankLine`; in the 30 s Short, whose shot is too short for it, "Promoted to Sergeant!"). An owner's title still comes first. Test: "a guard rises
     in rank" (`tests/titles.test.js`); stills `npm run render -- --real --subs N --level 7:guard --stills 3.2`. Each level adds a piece
     (`src/render/scene/levels.js` `LADDERS`): worn ones on the villager (W: a straw hat, a helmet, a cloak, plate
     armour at 10, a dog at heel) everywhere they are drawn, the work scene, the walls, the river, the stories (owner:

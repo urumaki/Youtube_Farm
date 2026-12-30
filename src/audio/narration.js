@@ -11,7 +11,7 @@ import { COIN_PER_VIDEO } from '../sim/coins.js';
 import { waitingList, tierOfJob } from '../sim/requests.js';
 import { goalBuilding } from '../sim/treasury.js';
 import { pieceName } from '../render/scene/levels.js'; // owner 2026-12-02, trade levels
-import { rankOf } from '../sim/levels.js';
+import { rankLine, rankOf } from '../sim/levels.js';
 import { splitOf } from '../render/scene/split.js'; // owner 2026-12-22, the event in two parts
 
 // owner 2026-12-01, the coin shop: how gold is given to the Treasury (the coin card shows the numbers)
@@ -482,10 +482,10 @@ function dayScript(state, diff, { seed = state.seed, shots = [] } = {}) {
   // owner 2026-12-02, trade levels: over the shot of a level bought with gold, the trade and the new piece (never the name)
   for (const lv of diff.levels || []) {
     const p = pieceName(lv.job, lv.level);
-    // (owner 2026-12-14: a guard's new rank, "A guard is now a Sergeant: a red plume!")
+    // (owner 2026-12-14: a guard's new rank)
     const rank = rankOf(lv.job, lv.level);
-    if (p && add(rank ? `A guard is now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}: ${p}!` : `A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null,
-      [rank ? `${rank}: ${p}!` : `Level ${lv.level}: ${p}!`])) S[S.length - 1].levelJob = lv.job;
+    if (p && add(rank ? rankLine(rank, p) : `A ${job(lv.job)} reaches level ${lv.level}: ${p}!`, 'level', 8, null, null,
+      [rank ? `Promoted to ${rank}!` : `Level ${lv.level}: ${p}!`])) S[S.length - 1].levelJob = lv.job;
     // (day 73: the crow on the new Spearman's helmet was told by nobody) how that shot goes on, when there is time left in it
     const seen = shots.find((c) => c.kind === 'villager' && c.level && c.job === lv.job), then = seen && WORK_THEN[`${lv.job}:${seen.variant}`];
     if (p && then) { addR(then, [], 'work', 4, 5); S.at(-1).over = seen.id; }

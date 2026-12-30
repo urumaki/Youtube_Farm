@@ -17,6 +17,9 @@ export const GUARD_RANKS = [null, 'Spearman', 'Shieldbearer', 'Sentry', 'Man-at-
 /** A guard's rank at a level (null for any other job or level 0). */
 export const rankOf = (job, level) => (job === 'guard' && level > 0 ? GUARD_RANKS[Math.min(LEVEL_MAX, level)] : null);
 
+/** The narrator's line over a guard's new level (owner 2026-12-30: it must be heard that this is a promotion). */
+export const rankLine = (rank, piece) => `A guard rises in rank: now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}, with ${piece}!`;
+
 /** The price of level n. */
 export const levelPrice = (n) => 100 * n;
 

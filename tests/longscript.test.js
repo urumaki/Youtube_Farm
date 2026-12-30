@@ -7,7 +7,7 @@ import { makePlan } from '../src/render/scene/timeline.js';
 import { cueOf } from '../src/render/scene/longPlan.js';
 import { longScript, estimate } from '../src/audio/longScript.js';
 import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_FEW, GROUP_LINES, LEAD_ON, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
-import { spokenLength } from '../src/audio/narration.js';
+import { buildScript, spokenLength } from '../src/audio/narration.js';
 import { replanDay } from '../src/sim/replan.js';
 import { storyFor, stepKey } from '../src/sim/stories.js';
 import { LONG } from '../src/sim/long.js';
@@ -206,4 +206,14 @@ test('a whole-video event is not silent after its hook, nor before the people: t
     if (script.lines.filter((l) => l.shot === 0).length === 1) assert.ok(tail(0) <= 2.2, `${date}: ${tail(0).toFixed(2)} s after the hook`);
   }
   assert.ok(led > 0);
+});
+
+test("the 30 s Short has 3.6 s for a guard's new level: the short line says too that it is a promotion (owner 2026-12-30)", () => {
+  for (const date of ['2026-12-22', '2026-12-29']) { // a guard bought a level
+    const { state, diff } = replanDay(date, { long: false });
+    const { targets } = makePlan({ state, diff, houses: { shapes: any(shape) }, animated: any(shape), buildings: { items }, castle: { keep: at(), signPos: at(), training: null } });
+    const said = buildScript(state, diff, { shots: targets.map((t) => ({ ...cueOf(t), t0: t.t0, t1: t.t1 })) }).sentences.filter((s) => s.role === 'level').map((s) => s.text);
+    assert.equal(said.length, 1, date);
+    assert.match(said[0], /rises in rank|^Promoted to /, date);
+  }
 });

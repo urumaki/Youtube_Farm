@@ -4,7 +4,7 @@ import { JOBS, BUILDINGS, mergedJob } from '../sim/tiers.js';
 import { storyCue, stepKey } from '../sim/stories.js';
 import { splitOf } from '../render/scene/split.js';
 import { pieceName } from '../render/scene/levels.js';
-import { rankOf } from '../sim/levels.js';
+import { rankLine, rankOf } from '../sim/levels.js';
 import { LONG } from '../sim/long.js';
 import { turn, routineRoles } from './rotation.js';
 import { timeShots } from './timing.js';
@@ -114,7 +114,7 @@ export function longScript(state, diff, cues) {
       more(i, (diff.buildingsCompleted || []).includes(c.id) ? THEN_BUILDING : THEN_SITE);
     } else if (c.level) {
       const p = pieceName(c.job, c.level), rank = rankOf(c.job, c.level);
-      add(i, p ? rank ? `A guard is now a${/^[AEIOU]/.test(rank) ? 'n' : ''} ${rank}: ${p}!` : `A ${jobName(c.job)} reaches level ${c.level}: ${p}!` : work(c, 0), 'level');
+      add(i, p ? rank ? rankLine(rank, p) : `A ${jobName(c.job)} reaches level ${c.level}: ${p}!` : work(c, 0), 'level');
       more(i, WORK_THEN[`${c.job}:${c.variant}`], THEN_WORK);
     } else if (/^sign_/.test(c.id ?? '')) { add(i, pick(SIGN_LINES, [], i), 'sign'); more(i, SIGN_LINES); }
     else if (c.kind === 'house') { more(i, THEN_BUILDING); add(i, c.raised ? pick(L.raised, [diff.housesRaised.length]) : c.rebuilt ? pick(L.rebuilt, [diff.housesRebuilt.length]) : diff.housesBuilt.length === 1 ? pick(L.houses1) : pick(L.houses, [diff.housesBuilt.length.toLocaleString('en-US')]), 'houses'); }
