@@ -20,9 +20,9 @@ const NAILS = ['Hold the nail, watch the hammer.', 'The nail is small. The hamme
 const LOG = ['Winter is long. So is the woodpile.', 'Stand back, and mind your toes!', 'The axe does half of the work.', 'A warm house starts here.'];
 const DOG = ['Watch the dog. Everybody watch the dog.', 'The dog is the best customer.', 'Somebody has been waiting all morning.', 'Four paws and no money.'];
 const REMEDY = ['It smells bad, so it must be good.', 'A pinch of this, a drop of that.', 'Sit still, this will not take long.', 'The cure is worse than the cough.'];
-const SHEEP = ['Wool everywhere, and no plan at all.', 'Who leads whom, exactly?', 'Sheep never read the signs.', 'All of them say the same thing: baa.'];
+const SHEEP = ['Wool everywhere, and no plan at all.', 'Who leads whom, exactly?', 'Sheep never read the signs.', 'Not one of them says thank you.'];
 const POUR = ['No empty mug on this side of town.', 'The foam is the best part.', 'Thirsty work, on both sides.', 'Put it on the bill, please.'];
-const KEGS = ['Round things like to roll.', 'Somebody should have tied them down.', 'Ale on the move!', 'The street is steep, the kegs are full.'];
+const KEGS = ['Round things like to roll.', 'Somebody should have tied them down.', 'Ale on the move!', 'Full kegs never listen.'];
 const VAT = ['The whole street smells of malt.', 'Not ready yet. Hands off!', 'A big spoon for a big soup of ale.', 'Slowly. Good ale hates a hurry.'];
 const ARROWS = ['A straight shaft and three feathers.', 'Every feather has its place.', 'Glue on the fingers, as usual.', 'The geese know this workshop well.'];
 const MASTER = ['Shoulders back, eyes in front!', 'That mace is heavier than it looks.', 'Two recruits, four left feet.', 'Again, from the beginning!'];
@@ -60,7 +60,7 @@ export const WORK_MORE = {
   'stonemason:block': MASON, 'stonemason:stack': ['Heavy, heavier, and one more.', 'Stone by stone, and mind the fingers.', 'A wall starts as a pile.', 'Bend the knees, not the back.'],
   'blacksmith:anvil': ANVIL, 'toolsmith:anvil': ANVIL, 'blacksmith:quench': QUENCH, 'toolsmith:quench': QUENCH, 'blacksmith:bellows': BELLOWS, 'toolsmith:bellows': BELLOWS,
   'carpenter:bench': NAILS, 'carpenter:saw': ['Sawdust in the hair, as always.', 'Straight, straight... nearly straight.', 'Measure first, saw later.', 'Half a plank is no use to anybody.'],
-  'carpenter:cart': ['Somebody is getting a new floor.', 'The cart squeaks at every turn.', 'Out of the way, planks coming!', 'It is uphill, of course.'],
+  'carpenter:cart': ['Somebody is getting a new floor.', 'The cart squeaks at every turn.', 'Out of the way, planks coming!', 'Two arms, two wheels, and off we go.'],
   'baker:oven': ['Hot in here, cold out there.', 'A long peel saves the eyebrows.', 'The first loaf never reaches the shop.', 'Up before the rooster, every day.'],
   'baker:knead': ['Flour on the nose, flour on the floor.', 'The dough fights back.', 'Push, fold, and push again.', 'It has to rest. The baker does not.'],
   'fisherman:rod': ['Quiet! You will scare them away.', 'Patience is the best bait.', 'Something is pulling down there.', 'The river keeps its secrets.'],
@@ -95,7 +95,7 @@ export const WORK_MORE = {
   'chimneysweep': ['Black hands, black face, big smile.', 'Do not wear white around here.', 'A clean flue is a warm house.', 'Everything in here needs a wash now.'],
   'hunter:boar': ['Not a sound. It has good ears.', 'Tusks like that need a brave heart.', 'One chance, one arrow.', 'It is big, and it is not friendly.'],
   'hunter:stag': ['Step softly, the leaves are dry.', 'Even the birds are holding still.', 'One arrow, and no second try.', 'What a crown it wears!'],
-  'shepherd:pen': SHEEP.slice(0, 1).concat('Breakfast is served, ladies.', 'All of them say the same thing: baa.', 'Count them. No, do not fall asleep!'), 'shepherd:pasture': SHEEP,
+  'shepherd:pen': SHEEP.slice(0, 1).concat('Breakfast is served, ladies.', 'Not one of them says thank you.', 'Count them. No, do not fall asleep!'), 'shepherd:pasture': SHEEP,
   'falconer:meadow': GLOVE,
   'scholar:desk': ['Ink on the fingers, ink on the nose.', 'One more page, then bed.', 'Every word is copied by hand.', 'The book is thick, the day is short.'],
   'scholar:lecture': ['Sit up straight, this is important.', 'Any questions? Anybody?', 'It will be in the test.', 'Listen well and write it down.'],
