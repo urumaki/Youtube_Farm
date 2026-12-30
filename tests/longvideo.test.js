@@ -111,7 +111,9 @@ test('prepareLong: the voice gives the shots their times, a shot with nothing to
   assert.equal(out.frames, Math.round(out.seconds * 30));
   assert.equal(out.data.times.clock.end, out.seconds);
   // no voice: the estimate, and the captions on the video's own seconds (no VOICE_DELAY)
-  const lines = out.script.lines, timed = timeShots([...out.cues, ...CLOSING], lines, lines.map((l) => spokenLength(l.text)));
+  // (timed on the first page's cues, as the pipeline does: on the second page a split event has the
+  // length it was given already, on whole frames, and timing it again can add one)
+  const shots = all.filter((c) => !c.missing), lines = out.script.lines, timed = timeShots([...shots, ...CLOSING], lines, lines.map((l) => spokenLength(l.text)));
   assert.equal(out.seconds, timed.seconds);
   assert.ok(Math.abs(out.data.captions[0].start - timed.at[0]) < 0.05);
   assert.deepEqual(JSON.parse(JSON.stringify(out.data)), out.data, 'plain JSON');
