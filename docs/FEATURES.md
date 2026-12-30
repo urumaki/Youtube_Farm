@@ -2015,6 +2015,8 @@ arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12
 `src/sim/long.js` (far in the future until the owner's yes); a day saved with `diff.long` takes the second path everywhere, any other day is made as before, at 30 s. Setting `LONG_FROM` back returns to 30 s.
 - **Owner's decisions:** the mix of scenes and one last group ("Misto"); every person of the day is seen; the tavern and the church are not in every video (`interiorToday`: about once a week); everything has an answer (the
   table "Every other case" of the design, each row with its test: `tests/longcases.test.js`); nothing goes to the main branch before it all works; longer events are a project of their own, later.
+  Owner 2026-12-30: the events are to be made again from scratch, each at least one minute long, not stretched with extra shots; not now, only when the
+  owner says so. To settle with the owner then: how a one-minute event and the people of the day fit under the 90 s limit.
 - **Who is shown** (`src/sim/dayPeople.js`): `peopleOfDay` in order (complaints, at most 4 of the scenes; those who chose a trade, in the order they wrote; newcomers; the others), `castDay` gives 8 scenes at most, two of a trade sharing one where
   there is room, and puts the others in the group (24 at most; whoever is left waits for the next day and comes first). Calm days are filled with older villagers up to 10 scenes.
 - **The order** (`src/render/scene/longPlan.js`): the event's first part, the day's news, its ending at 18-32 s, the caravan, the people, the group, the scenes of the night, the quiet shot under the coin card, the close. A whole-video event comes first, whole.
