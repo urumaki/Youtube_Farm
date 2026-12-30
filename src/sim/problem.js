@@ -79,7 +79,7 @@ export const STORY_PROBLEMS = {
   dream: 'The castle is falling down!',
   oath: 'No sleep for the new guards tonight!',
   'crusade:announce': 'The King needs Crusaders!', 'crusade:quest': 'Will the Crusaders ever come back?', 'crusade:home': 'They are still trapped underground!',
-  'riddle:announce': "Can anyone solve the King's riddle?", 'riddle:answer': "Did anyone solve the King's riddle?",
+  'riddle:announce': "Can anyone solve the King's riddle?", 'riddle:answer': "Did anyone solve yesterday's riddle?",
   'vote:announce': 'The King cannot decide!', 'vote:result': 'The votes are in. Who won?',
   'ambush:ambush': (e) => (e.decoy ? 'Nobody is guarding the royal cart!' : 'The royal cart is in danger!'), 'ambush:rescue': (e) => (e.decoy ? 'Where are the bandits hiding?' : 'Six guards, surrounded by bandits!'),
   'trial:trial': 'Who is telling the truth?', 'trial:verdict': 'Guilty or innocent?',

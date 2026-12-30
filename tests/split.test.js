@@ -205,3 +205,20 @@ test('a moment of the event is found again in the shot that shows it: the winner
   assert.equal(shotU({}, 0.6), 0.6);
   assert.match(fs.readFileSync(new URL('../src/render/scene/stories/riddle.js', import.meta.url), 'utf8'), /st\.reveal = 0\.6/); // the board has turned at 0.58
 });
+
+// owner 2026-12-30, on the long 29 December: "the riddle was asked and answered on the same day". It was asked the day before; nothing said so
+test("the riddle's answer says that the riddle was yesterday's: the opening line, the board, the voice", async () => {
+  const { recallLines } = await import('../src/render/scene/stories/stageProps.js');
+  const { RIDDLES } = await import('../src/sim/riddles.js');
+  for (const winners of [[{ id: 1 }, { id: 2 }], [{ id: 1 }], []]) {
+    const d = day({ story: { id: 'riddle', step: 'answer', riddle: 'jester', cast: [], winners } }, { named: 12, date: '2026-12-29' });
+    assert.match(d.diff.problem.line, /yesterday's riddle/);
+    assert.match(buildScript(d.state, d.diff, { shots: d.cues }).sentences.map((s) => s.text).slice(1).join(' '), /yesterday's riddle/);
+  }
+  for (const r of RIDDLES) {
+    const lines = recallLines(r.clue);
+    assert.equal(lines[0][0], "Yesterday's riddle:");
+    assert.deepEqual(lines.slice(1).map((l) => l[0]), r.clue);
+    lines.forEach(([, y, px], i) => assert.ok(y - px / 2 >= 20 && y + px / 2 <= 324 && (!i || y - px / 2 >= lines[i - 1][1] + lines[i - 1][2] / 2), `${r.id} ${i}`));
+  }
+});

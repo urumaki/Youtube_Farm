@@ -170,8 +170,8 @@ export const L = {
     riddle: [(s) => `${RIDDLE[s.riddle].text} | Scholars: comment exclamation mark answer!`,
       (s) => `${RIDDLE[s.riddle].text} | Do you know, scholars? Comment exclamation mark answer!`],
     riddle_answer: [(s) => (s.winners?.length
-      ? `The answer to the King's riddle: ${RIDDLE[s.riddle].answer}! ${s.winners.length === 1 ? 'The one who solved it is' : 'The first two to solve it are'} now Engineers!`.replace('is now Engineers', 'is now an Engineer')
-      : `Nobody solved the King's riddle! The answer was ${RIDDLE[s.riddle].answer}.`)],
+      ? `The answer to yesterday's riddle: ${RIDDLE[s.riddle].answer}! ${s.winners.length === 1 ? 'The one who solved it is' : 'The first two to solve it are'} now Engineers!`.replace('is now Engineers', 'is now an Engineer')
+      : `Nobody solved yesterday's riddle! The answer was ${RIDDLE[s.riddle].answer}.`)],
     // owner 2026-11-10: the kingdom's vote, asked, then counted (what won happens the day after)
     vote: [(s) => `Hear ye! The people decide: ${VOTE[s.vote].a.label}, or ${VOTE[s.vote].b.label}? Comment exclamation mark vote A, or vote B!`,
       (s) => `The King cannot choose, so you will: ${VOTE[s.vote].a.label}, or ${VOTE[s.vote].b.label}? Comment exclamation mark vote A, or vote B!`],

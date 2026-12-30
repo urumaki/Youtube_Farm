@@ -40,6 +40,9 @@ export function fitText(g, text, x, y, w, px, color = '#4a2e1a') {
   g.fillText(text, x, y);
 }
 
+/** The board the day after: whose riddle it is, then the riddle in short. Without the first line it looked asked and answered on one day (owner 2026-12-30). */
+export const recallLines = ([a, b, who]) => [["Yesterday's riddle:", 46, 46, '#a8241f'], [a, 122, 50, '#4a2e1a'], [b, 192, 50, '#4a2e1a'], [who, 285, 76, '#1f4f9a']];
+
 const SHOWS = {
   /** a table before the dais, a pie as wide as a cartwheel, steaming, and stacks of small ones */
   pies({ add, front, group, M }) {
@@ -173,7 +176,7 @@ const SHOWS = {
     const guesses = answer ? [] : [goose().g, fish().g, mug]; guesses.forEach((g, i) => { g.scale.setScalar([1.15, 0.42, 1.7][i]); g.visible = false; a.group.add(g); });
     // a red cross over the question mark: that was not it
     const cross = new THREE.Group(), red = paint('#c4231c'); a.front.add(cross); cross.position.set(0, 0.96, -0.09); for (const s of [1, -1]) a.add(boxGeo(1.15, 0.15, 0.03), red, 0, 0, 0, cross).rotation.z = s * 0.62; cross.visible = false;
-    return acting(board(a, (g) => { if (a.story.clue) a.story.clue.forEach((l, i) => fitText(g, l, 256, 80 + 92 * i, 460, i < 2 ? 54 : 84, i < 2 ? '#4a2e1a' : '#1f4f9a')); else fitText(g, '?', 256, 180, 400, 300, '#1f4f9a'); }, answer && a.answer ? (g) => fitText(g, a.answer.toUpperCase(), 256, 170, 440, 150, '#a8241f') : null), (t, u, cheer, { crowd, K, C }) => {
+    return acting(board(a, (g) => { if (a.story.clue) recallLines(a.story.clue).forEach(([l, y, px, color]) => fitText(g, l, 256, y, 460, px, color)); else fitText(g, '?', 256, 180, 400, 300, '#1f4f9a'); }, answer && a.answer ? (g) => fitText(g, a.answer.toUpperCase(), 256, 170, 440, 150, '#a8241f') : null), (t, u, cheer, { crowd, K, C }) => {
       const win = crowd.filter((g) => g.hero), rest = crowd.filter((g) => !g.hero);
       if (cheer && answer) { // the hammer for one, the plan for the other
         const go = ease(span(u, 0.65, 0.77)), hop = span(u, 0.62, 0.7); win.slice(0, 2).forEach((g, i) => { const s = i ? -1 : 1, b = g.base; stand(g, lerp(b.x, C.x + s * 0.95, ease(span(u, 0.62, 0.7))), lerp(b.z, C.z - 1.75, go), Math.PI - s * 0.15); g.P.root.position.y = go < 1 ? 0.78 * (1 - hop * hop) + 0.9 * hop * (1 - hop) : 0.1 * Math.abs(Math.sin(t * 8 + i)); }); rest.forEach((g) => { g.P.root.position.x = g.base.x + Math.sign(g.base.x - C.x) * 0.6 * ease(span(u, 0.62, 0.72)); }); // (the two who found it come to the front, before all the others)

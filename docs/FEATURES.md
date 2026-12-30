@@ -1296,7 +1296,8 @@ Add new owner decisions here.
   shots would be too short; the workshop after the answer has a short line of its own, begun just before its shot; the villagers who wait
   for the answer sway on the spot (`stageProps.js`: they drifted a little each frame, until they stood before the board). After a second look (7.90): the
   board carries the riddle in short until it turns over (`clue` in `riddles.js`), and the camera looks down at the new Engineers at work,
-  between the workshop's sign and the coin card (`low` in `timeline.js`). Test: `the riddle solved` in `tests/split.test.js`.
+  between the workshop's sign and the coin card (`low` in `timeline.js`). Owner 2026-12-30: it looked asked and answered on the same day. The opening line, the board and
+  the voice now say "yesterday's riddle" (`recallLines` in `stageProps.js`). Test: `the riddle solved` in `tests/split.test.js`.
 - From a look at the comments and the video of day 69 (owner 2026-12-23). Comments: a joker is the jester; one villager who had asked
   for it was set right by hand (state/, both files), and lorenzo4797 is the Potato Merchant again (a guard since day 55 by a misread
   comment). Video: the guards on the Second Wall use only pieces with room between the towers
