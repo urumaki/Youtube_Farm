@@ -385,11 +385,11 @@ function planLong(s, diff) {
     return planScenes(s, { featured: diff.featured, tavern: inside === 'tavern', church: inside === 'tavern' ? null : inside, avoidJobs: diff.avoidJobs, long: true,
       buildingShots: takeover ? 0 : Math.min(2, new Set([...diff.buildingsStarted, ...diff.buildingsCompleted]).size), story: !!diff.story && !takeover, arrivals: (diff.named || []).length });
   };
-  const log = s.sceneLog;
+  const log = s.sceneLog, count = s.sceneCount;
   diff.scenes = scenes(turn);
   if (!turn && !diff.scenes.ambient) { // no everyday shot left to show: one older villager more
     const one = older({ slots: 1 });
-    if (one) { s.sceneLog = log; diff.scenes = scenes(one); }
+    if (one) { s.sceneLog = log; s.sceneCount = count; diff.scenes = scenes(one); }
   }
   s.scenes = diff.scenes;
   s.featured = diff.featured;

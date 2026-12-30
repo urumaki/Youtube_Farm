@@ -1,3 +1,4 @@
+import { WORK_MORE } from './workLines.js';
 // Owner 2026-11-25 (docs/superpowers/specs/2026-11-25-narration-rotation-design.md): the narration's lines from 2026-11-26,
 // all written by hand (no names, nothing from a comment, medieval, nothing magic, nobody hurt).
 // WORK: what a villager on screen is doing ('job:variant' when the scene differs, else the job); short enough for a shot.
@@ -266,6 +267,12 @@ export const WORK = {
   bailiff: ["The bailiff trains two recruits.", "Watch the mace, recruits!"],
   'bailiff:doorway': ['The bailiff guards the court door.', 'The bailiff checks their papers.'],
   'bailiff:drill': ['The bailiff trains two recruits.', 'Watch the mace, recruits!'],
+};
+
+/** All the lines of a scene, those of the longer Short too (workLines.js). `merged`: the trade this one was merged into. */
+export const workLines = (job, variant, merged = null) => {
+  const of = (t, j) => t[`${j}:${variant}`] || t[j], own = of(WORK, job) || (merged && of(WORK, merged));
+  return own && [...new Set([...own, ...(of(WORK_MORE, job) || (merged && of(WORK_MORE, merged)) || [])])];
 };
 
 export const PAYOFF = {

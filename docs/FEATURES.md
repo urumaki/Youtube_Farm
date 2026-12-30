@@ -1670,7 +1670,7 @@ Add new owner decisions here.
   Owner 2026-11-24: Kokoro read "Long live" as "laiv"; `sayForKokoro` in `tts/index.js` spells it "liv" for the voice
   only (the subtitles keep "live"). Other words it gets wrong go in the same place.
   The narrator (owner 2026-12-30, "usa la 4 e togliamo chatterbox"): Pocket TTS (Kyutai, `pocket-tts` 4.0.1; code MIT, weights CC BY 4.0,
-  so every description ends with `VOICE_LINE`, `src/publish/index.js`) with the voice the channel has had since the video of 2026-11-26
+  so the description of a video it speaks in ends with `VOICE_LINE`, `src/publish/index.js`: the voice is read from the `.json` next to the video) with the voice the channel has had since the video of 2026-11-26
   (am_adam's timbre: `assets/audio/voice/narrator_ref.wav`, a Kokoro recording). It replaced Chatterbox, which its authors left in
   August 2026: 73 s of speech took it nine and a half minutes on the owner's PC, Pocket TTS takes less than one.
   The voice is a file, `assets/audio/voice/narrator.safetensors` (10.5 MB), read by the public weights: no account, on GitHub either. To
@@ -2022,6 +2022,13 @@ arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12
 - **The lines** (`src/audio/longScript.js`, new wordings at the end of `src/audio/lines.js`): one over every shot, a second one where the shot would be silent for more than 1.5 s, none twice, names never read; how many chose a trade is said over the first who asked;
   about half of those who chose a trade or arrived begin with what they do, not with the wish granted (the critic heard a list, 2026-12-29);
   "Find out tomorrow" is said at the close (`PROMISE`).
+- **Nothing seen or heard twice** (owner 2026-12-30, after the trial of day 75 on GitHub: a guard and a mercenary at the straw dummy, "Whack!" both times;
+  the jester's two lines the same as on the 29th): the scenes of different trades round the same thing count as one in a video (`THINGS` in
+  `scenes.js`: the dummy, the target, the grindstone, the library's shelf, the table of remedies, the sowing). Every scene of a trade has at least
+  six lines (`WORK` in `lines.js` and `WORK_MORE` in `workLines.js`, read by `workLines`): the longer Short says two over a shot and goes on from there
+  the next time (`state.sceneCount`), so three shots of a scene in a row say nothing twice. A new line must be true at any moment of the scene
+  and speak only of what is seen there; no "he" or "she" for a villager. The 30 s video keeps its two lines. Tests: `tests/daypeople.test.js`,
+  `tests/longscript.test.js`.
 - **The times** (`src/audio/timing.js`): the voice is made first, at its one pace, and sets the length of every shot; 90 s is a hard limit (second lines go, never a person).
   A person's shot, and a group of three at most, ends 1.3 s after its last word (3.5 s at least): nobody stands waiting for the cut. Captions leave at the cut.
 - **After an event that fills the video** the day line and a line that leads on ("And what else happened today?") keep the voice from falling silent; whoever rides with the

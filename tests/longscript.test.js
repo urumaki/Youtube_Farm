@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { makePlan } from '../src/render/scene/timeline.js';
 import { cueOf } from '../src/render/scene/longPlan.js';
 import { longScript, estimate } from '../src/audio/longScript.js';
-import { FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_FEW, GROUP_LINES, LEAD_ON, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
+import { workLines, FIND_YOURSELF, FIND_YOURSELF_QUIET, GROUP_FEW, GROUP_LINES, LEAD_ON, LEFT_LINES, PROMISE } from '../src/audio/lines.js';
 import { buildScript, spokenLength } from '../src/audio/narration.js';
 import { replanDay } from '../src/sim/replan.js';
 import { storyFor, stepKey } from '../src/sim/stories.js';
@@ -215,5 +215,28 @@ test("the 30 s Short has 3.6 s for a guard's new level: the short line says too 
     const said = buildScript(state, diff, { shots: targets.map((t) => ({ ...cueOf(t), t0: t.t0, t1: t.t1 })) }).sentences.filter((s) => s.role === 'level').map((s) => s.text);
     assert.equal(said.length, 1, date);
     assert.match(said[0], /rises in rank|^Promoted to /, date);
+  }
+});
+
+test('every scene of a trade has at least six lines, so three of its shots say nothing twice (owner 2026-12-30)', async () => {
+  const { VARIANTS } = await import('../src/sim/scenes.js'), { JOBS } = await import('../src/sim/tiers.js');
+  const few = [], long = [];
+  for (const job of Object.keys(JOBS)) for (const v of VARIANTS[job] ?? [null]) {
+    const lines = workLines(job, v);
+    if (new Set(lines).size < 6 || new Set(lines).size !== lines.length) few.push(`${job}:${v} ${lines.length}`);
+    for (const l of lines) if (spokenLength(l) > 2.2 || /\d|undefined/.test(l)) long.push(`${job}:${v} ${l}`);
+  }
+  assert.deepEqual(few, []);
+  assert.deepEqual(long, []);
+});
+
+test('a scene that comes back says something else, twice in a row (owner 2026-12-30: the jester said the same two lines on two days)', () => {
+  const cue = { kind: 'villager', slot: 'day', id: 1, job: 'jester', variant: 'kids', min: 3 }, pool = workLines('jester', 'kids');
+  const at = (n, day) => longScript({ names: {}, villagers: [], sceneCount: { 'jester:kids': n } }, { day, delta: 1, featured: [{ id: 1, job: 'jester', name: 'V', part: 'day' }], group: [], named: [], requests: [], complaints: [], removed: [] }, [cue])
+    .lines.map((l) => l.text).filter((l) => pool.includes(l));
+  for (const day of [75, 80, 91]) for (const start of [3, 76]) {
+    const said = [at(start, day), at(start + 1, day + 3), at(start + 2, day + 7)];
+    assert.ok(said.every((l) => l.length >= 1), JSON.stringify(said));
+    assert.equal(new Set(said.flat()).size, said.flat().length, JSON.stringify(said));
   }
 });

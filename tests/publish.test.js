@@ -134,9 +134,12 @@ test('the Crusade announcement says it in the title and asks the guards to join 
   assert.ok(m.title.length <= 100, m.title);
 });
 
-test('every description names who made the voice (Pocket TTS, CC BY 4.0: owner 2026-12-30)', () => {
+test('the description names who made the voice, when it is that voice (Pocket TTS, CC BY 4.0: owner 2026-12-30)', () => {
   const state = { day: 75, subscriberCount: 3300 };
-  for (const diff of [{ delta: 3 }, { delta: 3, timelapse: true }, { delta: 0, howto: { title: 'How?', answer: 'So.', tags: '#shorts' } }]) assert.match(metadata({ state, diff }).description, /Pocket TTS by Kyutai \(CC BY 4\.0\)/);
+  for (const diff of [{ delta: 3 }, { delta: 0, howto: { title: 'How?', answer: 'So.', tags: '#shorts' } }]) {
+    assert.match(metadata({ state, diff, tts: 'pocket' }).description, /Pocket TTS by Kyutai \(CC BY 4\.0\)/);
+    for (const tts of ['chatterbox', 'kokoro', undefined]) assert.ok(!/Pocket/.test(metadata({ state, diff, tts }).description), 'said by another voice, or not known by which');
+  }
 });
 
 test('the titles and descriptions have no emoji (owner 2026-12-04)', async () => {

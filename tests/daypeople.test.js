@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { peopleOfDay, castDay, markCast } from '../src/sim/dayPeople.js';
-import { freeVariants, sceneKey, AWAY_VARIANTS } from '../src/sim/scenes.js';
+import { freeVariants, sceneKey, sceneLook, planScenes, AWAY_VARIANTS } from '../src/sim/scenes.js';
 import { pickFeatured, markShown } from '../src/sim/featured.js';
 
 // trades with a scene in the croft that needs no building
@@ -235,4 +235,25 @@ test('whoever is away on the crusade is not at home in the same video (5 Decembe
   assert.deepEqual(everybody(castDay(k.state, k.diff)), [2, 3]);
   k.diff.story = { id: 'raid', step: 'attack', cast: [{ id: 1 }] };
   assert.deepEqual(everybody(castDay(k.state, k.diff)), [1, 2, 3]); // (an event at home: they are seen at their trade as well)
+});
+
+test('no two scenes of one video turn round the same thing: one straw dummy, one target, one grindstone (owner 2026-12-30, the trial of day 75)', () => {
+  for (const [a, b] of [['guard:dummy', 'mercenary:dummy'], ['knight:dummy', 'mercenary:dummy'], ['guard:shoot', 'fletcher:shoot'], ['executioner:grind', 'mercenary:grind'], ['librarian:library', 'judge:library'], ['farmer:sow', 'peasant:sow'], ['physician:booth', 'apothecary:shop']])
+    assert.equal(sceneLook(...a.split(':')), sceneLook(...b.split(':')), `${a} and ${b}`);
+  assert.notEqual(sceneLook('mercenary', 'escort'), sceneLook('guard', 'escort'));
+  const { state } = kingdom();
+  assert.ok(freeVariants(state, 'mercenary', 1, {}).includes('dummy'));
+  assert.ok(!freeVariants(state, 'mercenary', 1, { used: new Set([sceneLook('guard', 'dummy')]) }).includes('dummy'), 'a guard is at the dummy already');
+});
+
+test('a longer Short counts how often each scene was shown, so its lines go on where they stopped (owner 2026-12-30)', () => {
+  const { state } = kingdom(), f = { id: 1, job: 'guard', variant: 'dummy', part: 'day' };
+  state.names[1] = { name: 'V1' };
+  planScenes(state, { featured: [f], long: true });
+  const one = state.sceneCount['guard:dummy'];
+  planScenes(state, { featured: [f], long: true });
+  assert.equal(state.sceneCount['guard:dummy'], one + 1);
+  const before = JSON.stringify(state.sceneCount);
+  planScenes(state, { featured: [f] });
+  assert.equal(JSON.stringify(state.sceneCount), before, 'the 30 s video leaves it alone');
 });

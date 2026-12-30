@@ -30,6 +30,8 @@ export function morningOf(date, { keepStory = true, stateDir = STATE_DIR } = {})
   s.lastShown = { ...(prev.lastShown || {}) };
   s.lastGroup = { ...(prev.lastGroup || {}) };
   s.sceneLog = { ...(prev.sceneLog || {}) };
+  if (prev.sceneCount) s.sceneCount = { ...prev.sceneCount };
+  else delete s.sceneCount;
   if (!prev.sceneLog) {
     // saves from before the scene log: what the previous video showed (the old rule, see timeline.js)
     if (tavernScene(prev)) s.sceneLog.tavern = prev.day;

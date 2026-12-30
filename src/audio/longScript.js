@@ -6,10 +6,11 @@ import { splitOf } from '../render/scene/split.js';
 import { pieceName } from '../render/scene/levels.js';
 import { rankLine, rankOf } from '../sim/levels.js';
 import { LONG } from '../sim/long.js';
+import { sceneKey } from '../sim/scenes.js';
 import { turn, routineRoles } from './rotation.js';
 import { timeShots } from './timing.js';
 import { L, FIRST_PART, TREASURY_LINES, buildScript, storyLine, apprenticeLines, spokenLength } from './narration.js';
-import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_SITE, THEN_LOSS, THEN_PLACE, WISH, WORK, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, LEAD_ON, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
+import { MORE, ACT_END, CARAVAN_QUIET, CARAVAN_SHORT, THEN_WORK, THEN_BUILDING, THEN_SITE, THEN_LOSS, THEN_PLACE, WISH, workLines, WORK_THEN, PAYOFF, FIND_YOURSELF, FIND_YOURSELF_ONE, FIND_YOURSELF_QUIET, GROUP_LINES, GROUP_FEW, LEAD_ON, WISH_MORE, WELCOME_MORE, HOOK_LINES, LEFT_LINES, SIGN_LINES, PROMISE } from './lines.js';
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -34,6 +35,7 @@ export function longScript(state, diff, cues) {
     return all.find((l) => firstWord(l) !== after) ?? all[0] ?? null;
   };
   const wide = cues.length, cta = wide + 1, seconds = new Map(); // seconds: what else can be said over a shot, the lists in order
+  const inTurn = new WeakSet(); // the lines of a scene, already in the order of this time
   const more = (shot, ...pools) => seconds.set(shot, pools.filter(Boolean));
 
   // ---- the event
@@ -80,17 +82,26 @@ export function longScript(state, diff, cues) {
   }
   let before = '', told = false; // told: the last one began with a wish or a welcome
   // ("No. No. This plan gets the seal." is right at one moment of the act only: said at another, words and picture are reversed)
-  const pools = (c) => (WORK[`${c.job}:${c.variant}`] || WORK[c.job] || WORK[mergedJob(c.job)])?.filter((l) => !/^No\. No\./.test(l));
-  const work = (c, k) => pools(c) && pick(pools(c), [], k, before);
+  // a scene goes on with its lines where it stopped the last time, two for each time it was shown (owner 2026-12-30: with the turn by day the
+  // jester said the same two on two days)
+  const pools = (c) => {
+    const lines = workLines(c.job, c.variant, mergedJob(c.job))?.filter((l) => !/^No\. No\./.test(l)), n = lines?.length;
+    if (!n) return null;
+    const times = state.sceneCount?.[sceneKey(c.job, c.variant)] ?? day + 1, list = lines.map((_, i) => lines[(2 * (times - 1) + i) % n]);
+    inTurn.add(list);
+    return list;
+  };
+  const next = (list, after) => { const all = list.filter((l) => !said.has(l)); return all.find((l) => firstWord(l) !== after) ?? all[0] ?? null; };
+  const work = (c) => { const list = pools(c); return list && next(list, before); };
   const person = (c, i) => {
     const f = shown.get(c.id), both = [f, f?.with].filter(Boolean), j = jobName(c.job);
     const waits = both.find((p) => p.job === 'apprentice' && state.names?.[p.id]?.wants), when = waits && apprenticeLines(state, waits.id)?.filter((l, k, all) => spokenLength(l) <= 5 || k === all.length - 1); // (the numbers take long to say: 11 s over one apprentice)
     // the wish or the welcome for every other one, the others begin with what they do: the same words every time make a list
-    const news = !when && both.some((p) => chose.has(p.id) || newcomers.has(p.id)), plain = news && told ? work(c, c.id) ?? pick(THEN_WORK, [], i, before) : null;
+    const news = !when && both.some((p) => chose.has(p.id) || newcomers.has(p.id)), plain = news && told ? work(c) ?? pick(THEN_WORK, [], i, before) : null;
     const line = plain ? plain : when ? when.find((l) => firstWord(l) !== before) ?? when[0]
       : both.some((p) => chose.has(p.id)) ? pick([...WISH, ...WISH_MORE], [j], 5 + i, before)
-        : both.some((p) => newcomers.has(p.id)) ? pick([...L.welcome, ...WELCOME_MORE], [{ job: j }], i, before) : work(c, c.id);
-    const main = line && !said.has(line) ? line : work(c, c.id) ?? pick(WISH, [j], i, before);
+        : both.some((p) => newcomers.has(p.id)) ? pick([...L.welcome, ...WELCOME_MORE], [{ job: j }], i, before) : work(c);
+    const main = line && !said.has(line) ? line : work(c) ?? pick(WISH, [j], i, before);
     add(i, main, 'person', news && main && main !== plain ? { about: 'wish' } : {});
     if (news) told = main !== plain;
     before = firstWord(main ?? before);
@@ -114,7 +125,7 @@ export function longScript(state, diff, cues) {
       more(i, (diff.buildingsCompleted || []).includes(c.id) ? THEN_BUILDING : THEN_SITE);
     } else if (c.level) {
       const p = pieceName(c.job, c.level), rank = rankOf(c.job, c.level);
-      add(i, p ? rank ? rankLine(rank, p) : `A ${jobName(c.job)} reaches level ${c.level}: ${p}!` : work(c, 0), 'level');
+      add(i, p ? rank ? rankLine(rank, p) : `A ${jobName(c.job)} reaches level ${c.level}: ${p}!` : work(c), 'level');
       more(i, WORK_THEN[`${c.job}:${c.variant}`], THEN_WORK);
     } else if (/^sign_/.test(c.id ?? '')) { add(i, pick(SIGN_LINES, [], i), 'sign'); more(i, SIGN_LINES); }
     else if (c.kind === 'house') { more(i, THEN_BUILDING); add(i, c.raised ? pick(L.raised, [diff.housesRaised.length]) : c.rebuilt ? pick(L.rebuilt, [diff.housesRebuilt.length]) : diff.housesBuilt.length === 1 ? pick(L.houses1) : pick(L.houses, [diff.housesBuilt.length.toLocaleString('en-US')]), 'houses'); }
@@ -125,7 +136,7 @@ export function longScript(state, diff, cues) {
       more(i, act ? null : pool);
       if (act) { const [when, ends] = ACT_END[diff.scenes.act]; add(i, pick(ends, [], 7), c.kind, { offset: Math.round(when * (c.min ?? 5) * 100) / 100 }); }
     } else if (c.slot === 'quiet' || c.kind === 'ambient') {
-      add(i, (c.kind === 'ambient' ? pick(L.ambient[c.id] ?? []) : work(c, c.id)) ?? pick(L.open, [diff]), 'quiet');
+      add(i, (c.kind === 'ambient' ? pick(L.ambient[c.id] ?? []) : work(c)) ?? pick(L.open, [diff]), 'quiet');
       more(i, diff.treasury && routineRoles(diff).has('comment') && TREASURY_LINES.map((f) => f(BUILDINGS[diff.treasury.building].label)), c.kind === 'ambient' ? L.ambient[c.id] : pools(c), c.kind === 'ambient' ? THEN_PLACE : THEN_WORK);
     } else if (['castle', 'gate', 'story'].includes(c.kind)) add(i, pick([...L.open, ...MORE.open], [diff]), 'open');
     if (!seconds.has(i) && c.kind !== 'event') more(i, THEN_PLACE);
@@ -141,7 +152,10 @@ export function longScript(state, diff, cues) {
   // a second line over a shot that would stay silent longer than LONG.silent after its own; then, while the video is short, over the others
   const second = (shot) => {
     const third = cues[shot]?.ends && lines.some((l) => l.shot === shot && l.second); // (a third one only fills the gap: it must be short)
-    const line = (seconds.get(shot) ?? []).reduce((l, pool) => l ?? pick(third ? pool.filter((x) => spokenLength(x) <= 1.6) : pool, [], shot, firstWord(lines.findLast((x) => x.shot === shot)?.text ?? '')), null);
+    const line = (seconds.get(shot) ?? []).reduce((l, pool) => l ?? (() => {
+      const list = third ? pool.filter((x) => spokenLength(x) <= 1.6) : pool, after = firstWord(lines.findLast((x) => x.shot === shot)?.text ?? '');
+      return inTurn.has(pool) ? next(list, after) : pick(list, [], shot, after);
+    })(), null);
     return add(shot, line, 'second', { second: true });
   };
   const silent = (shot) => { const e = estimate(cues, lines), last = lines.findLastIndex((l) => l.shot === shot); return e.shots[shot].t1 - e.at[last] - spokenLength(lines[last].text); };

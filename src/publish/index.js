@@ -20,7 +20,7 @@ const DESCRIPTION_TAGS = '#subscriberkingdom #medieval #citybuilder #castle';
 // owner 2026-12-04: the description has no emoji, written as plain lines: what the kingdom is, how to join, then the gold
 const INTRO = 'Subscriber Kingdom is a medieval town where every subscriber is one villager. A new day of the kingdom every day.';
 const JOIN = 'Subscribe to move in. Comment and a villager takes your name; tell us the job you want (blacksmith, guard, baker...).';
-// owner 2026-12-30: the licence of the voice's model asks for its author's name
+// owner 2026-12-30: the licence of the voice's model asks for its author's name (on the videos that voice speaks in, not on those made before)
 export const VOICE_LINE = 'Voice made with Pocket TTS by Kyutai (CC BY 4.0).';
 // owner 2026-12-01, the coin shop: how the gold works, on every daily video
 export const COINS_LINE = [
@@ -45,7 +45,7 @@ const secondTitle = (e) => ({
 
 export function metadata(args) {
   const m = withHashtags(args);
-  m.description += `\n\n${VOICE_LINE}`;
+  if (args.tts === 'pocket') m.description += `\n\n${VOICE_LINE}`;
   if (args.diff.howto) return m; // (their hashtags are chosen one by one, owner 2026-12-23)
   return { ...m, title: hashtags(m.title), description: hashtags(m.description) };
 }
@@ -130,7 +130,9 @@ function readJson(file) {
 
 /** `key`: the video's entry in state/published.json, the day's own (it ends in _en) unless given (a Short that comes beside the day's video). */
 export async function publish({ video, state, diff, key = `${state.date}_en`, log = console, env = process.env, stateDir = 'state', fetchImpl = fetch, now = new Date() }) {
-  const meta = metadata({ state, diff });
+  const { tts } = readJson(video.replace(/\.mp4$/, '.json')); // the voice, written next to the video when it was made
+  if (!tts) log.log('[publish] the voice of this video is not known: no line about it in the description');
+  const meta = metadata({ state, diff, tts });
   fs.writeFileSync(video.replace(/\.mp4$/, '.publish.json'), JSON.stringify({ video, ...meta }, null, 1));
   const targets = (env.PUBLISH_TARGETS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (!targets.length) { log.log('[publish] skipped (PUBLISH_TARGETS not set; metadata written next to the video)'); return {}; }

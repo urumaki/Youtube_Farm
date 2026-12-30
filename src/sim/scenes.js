@@ -138,8 +138,12 @@ export function recentScene(state, key) {
 // Owner 2026-12-29, the longer Short: up to eight villagers' scenes in one video. Trades that share their scenes (the two smiths, the
 // fighters...) count as one here, or the same place would be seen twice.
 const LOOKS = { toolsmith: 'blacksmith', knight: 'guard', warrior: 'guard', cavalier: 'guard', brewer: 'innkeeper', bishop: 'priest' };
+// owner 2026-12-30 (the trial of day 75: a guard and a mercenary at the straw dummy, "Whack!" twice): the scenes of different trades round
+// the same thing count as one too: the dummy, the target, the grindstone, the library's shelf, the table of remedies, the sowing
+const THINGS = { 'mercenary:dummy': 'guard:dummy', 'fletcher:shoot': 'guard:shoot', 'mercenary:grind': 'executioner:grind', 'judge:library': 'librarian:library',
+  'peasant:sow': 'farmer:sow', 'apothecary:shop': 'physician:booth', 'physician:remedies': 'physician:booth', apothecary: 'physician:booth' };
 /** What a scene looks like on screen, whoever is in it: the key of `used` in `freeVariants`. */
-export const sceneLook = (job, variant) => sceneKey(LOOKS[job] || job, variant);
+export const sceneLook = (job, variant) => { const key = sceneKey(LOOKS[job] || job, variant); return THINGS[key] || key; };
 // rooms with a place for one at work, besides those of SOLO_VARIANTS and POV_AWAY: the baker's bakehouse
 const ONE_ROOM = new Set(['baker']);
 /**
@@ -324,6 +328,15 @@ export function planScenes(state, { featured, tavern, church = null, avoidJobs =
   for (const f of shots) {
     const n = state.names[f.id];
     state.sceneLog[sceneKey(f.job === 'apprentice' && n?.wants ? n.wants : f.job, variants[f.id])] = day;
+  }
+  // how many times a longer Short showed each scene: its lines go on from there (audio/longScript.js); it begins at the day's number, so
+  // that days made again from old saves differ
+  if (long) {
+    state.sceneCount = { ...(state.sceneCount || {}) };
+    for (const f of shots) {
+      const n = state.names[f.id], key = sceneKey(f.job === 'apprentice' && n?.wants ? n.wants : f.job, variants[f.id]);
+      state.sceneCount[key] = (state.sceneCount[key] ?? day) + 1;
+    }
   }
   if (ambient) state.sceneLog[ambientKey(ambient)] = day;
   const opening = pickOpening(state, { story, building: buildingShots > 0, caravan: arrivals > 0, villager: named && shots.length > 0 });
