@@ -20,6 +20,8 @@ const DESCRIPTION_TAGS = '#subscriberkingdom #medieval #citybuilder #castle';
 // owner 2026-12-04: the description has no emoji, written as plain lines: what the kingdom is, how to join, then the gold
 const INTRO = 'Subscriber Kingdom is a medieval town where every subscriber is one villager. A new day of the kingdom every day.';
 const JOIN = 'Subscribe to move in. Comment and a villager takes your name; tell us the job you want (blacksmith, guard, baker...).';
+// owner 2026-12-30: the licence of the voice's model asks for its author's name
+export const VOICE_LINE = 'Voice made with Pocket TTS by Kyutai (CC BY 4.0).';
 // owner 2026-12-01, the coin shop: how the gold works, on every daily video
 export const COINS_LINE = [
   'Gold: you earn 10 gold for each video you comment on, shown on your name tag. Spend it with a comment:',
@@ -43,6 +45,7 @@ const secondTitle = (e) => ({
 
 export function metadata(args) {
   const m = withHashtags(args);
+  m.description += `\n\n${VOICE_LINE}`;
   if (args.diff.howto) return m; // (their hashtags are chosen one by one, owner 2026-12-23)
   return { ...m, title: hashtags(m.title), description: hashtags(m.description) };
 }

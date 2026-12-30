@@ -1349,7 +1349,7 @@ Add new owner decisions here.
     librarian's place).
   - The voice behind the shots (1-3 s on 12-04, 12-07, 12-10, 12-11: the real voice took longer than the estimate and every
     line after it slid): `tts/index.js` `lateness` (the most a line that waits for its shot starts after it) and
-    `fasterTempo`: more than `LATE` (0.6 s) late, the voice is made a little faster, at most x1.3 (Chatterbox's atempo; x1.35
+    `fasterTempo`: more than `LATE` (0.6 s) late, the voice is made a little faster, at most x1.3 (x1.35
     Kokoro), as for a script too long. Test: "a voice late on its shots speeds up" (`tests/audio.test.js`).
   - The camera on a villager at work (`timeline.js` `keepActor`): it looked at the scene's middle, so the hunter stood at
     the edge of the frame (the middle is between him and the boar) and a 'reveal' started inside the farmer's coat (12-12).
@@ -1665,22 +1665,27 @@ Add new owner decisions here.
   that fronts a street (`placeFletcherWorkshop` in `world.js`, after the plots, so nothing moves).
   Once it stands, Fletchers work in its yard instead of their croft (`workPlace` in `main.js`: fletching at
   a bench, shooting at a target, visits), with the street and the camera in front.
-- `src/audio/` narration templates (names are never read aloud), Chatterbox TTS from 2026-11-26 (Kokoro `am_adam` before and as fallback), procedural
+- `src/audio/` narration templates (names are never read aloud), Pocket TTS (Kokoro `am_adam` before 2026-11-26 and as fallback), procedural
   music, camera-driven sound effects with strikes synced to the work animations (`sfx.js`).
   Owner 2026-11-24: Kokoro read "Long live" as "laiv"; `sayForKokoro` in `tts/index.js` spells it "liv" for the voice
   only (the subtitles keep "live"). Other words it gets wrong go in the same place.
-  The narrator from the video of 2026-11-26 (owner 2026-11-25: first planned for 11-30, moved to 11-26 so the owner hears it before four days away; after a comparison of 12 Kokoro voices and 5 Chatterbox
-  takes, sample 16 picked, "slightly faster"): Chatterbox TTS (Resemble AI, MIT, `chatterbox-tts` 0.1.7, CPU) with am_adam's
-  timbre (the reference `assets/audio/voice/narrator_ref.wav` is a Kokoro am_adam recording), read as a storyteller
-  (exaggeration 0.7, cfg 0.35), then sped up x1.085 by ffmpeg `atempo` (17.0 s, like Kokoro's take of the same line).
+  The narrator (owner 2026-12-30, "usa la 4 e togliamo chatterbox"): Pocket TTS (Kyutai, `pocket-tts` 4.0.1; code MIT, weights CC BY 4.0,
+  so every description ends with `VOICE_LINE`, `src/publish/index.js`) with the voice the channel has had since the video of 2026-11-26
+  (am_adam's timbre: `assets/audio/voice/narrator_ref.wav`, a Kokoro recording). It replaced Chatterbox, which its authors left in
+  August 2026: 73 s of speech took it nine and a half minutes on the owner's PC, Pocket TTS takes less than one.
+  The voice is a file, `assets/audio/voice/narrator.safetensors` (10.5 MB), read by the public weights: no account, on GitHub either. To
+  change it: `scripts/py/pocket_export.py RECORDING.wav VOICE.safetensors`, with the weights that can clone (the owner accepts the terms of
+  kyutai/pocket-tts with their Hugging Face account and downloads `model.safetensors`; `POCKET_WEIGHTS` names it). Of the ready voices,
+  Cosette and Jean may not be used on the channel (non-commercial licence).
   `VOICE_FROM` and `voiceChain` in `tts/index.js`: with `TTS_PROVIDER=kokoro` (the default) a day from 2026-11-26 tries
-  Chatterbox first, then Kokoro, Piper, silence; days before keep Kokoro (a saved day made again sounds as published).
-  `scripts/py/chatterbox_tts.py` writes one `raw_<i>.wav` per sentence, seeded by the date (the same take when a day is
-  made again), and draws again (up to 3 takes, the shortest kept) when a line runs far past its length; the speed is set
-  afterwards, so a script too long for the video only takes a faster `atempo` (at most x1.3). Install: `npm run
-  setup:chatterbox` (venv `tools/chatterbox-venv`, ~3 GB model; the daily workflow caches it in `tools/hf`, and if the
-  setup fails the video keeps Kokoro). `CHATTERBOX_PYTHON` points elsewhere (a worktree: the main checkout's venv).
-  `--tts chatterbox` forces it on any day. About 2 min of CPU per 15 s of speech on the owner's PC.
+  Pocket TTS first, then Kokoro, Piper, silence; days before keep Kokoro. A day between 2026-11-26 and the change made again has the new
+  voice, not the takes it was published with. `--tts pocket` forces it on any day.
+  `scripts/py/pocket_voice.py` writes one `raw_<i>.wav` per sentence, seeded by the date (the same take when a day is made again), and
+  draws again (up to 4 takes, the shortest kept) when a line runs far past its length; the speed is set afterwards by ffmpeg `atempo`
+  (none usually: the model's own pace is the pace of the voice before; at most x1.08, `MAX_TEMPO`, heard like the old x1.17). Install:
+  `npm run setup:pocket` (venv `tools/pocket-venv`, model ~220 MB; the daily workflow caches both in `tools/`, and if the setup fails the
+  video keeps Kokoro). Every version is fixed in `scripts/py/pocket_requirements.txt`: a newer `tokenizers` broke it on 2026-12-30.
+  `POCKET_PYTHON` points elsewhere (a worktree: another checkout's venv). Test: "the narrator is Pocket TTS" (`tests/audio.test.js`).
   The voice follows the shots: `produceVideo` first sets the scene up once to get the shot plan
   (`sceneCues`), `sentenceAnchors` gives each sentence the start of the shot it talks about (goal at
   23.7 s, call to action at 27.1 s), and `schedule` in `tts/index.js` waits for those times but never
@@ -1945,7 +1950,8 @@ Add new owner decisions here.
   Owner, the same day ("subito nell'istante in cui si apre lo short deve parlare", "usa la terza voce per il messaggero e fallo urlare"): this Short speaks
   from the first frame (`atOnce` of the episode: no music before the voice, `voiceDelay` in `src/howto.js`; the other videos keep their 0.35 s).
   The shout made with filters on that third voice sounded awful to them; from five takes without filters they chose the second: the voice that comes with
-  Chatterbox (a person's), exaggeration 1.3, weight 0.4, seed 11. Changing a voice: let the owner hear takes first, in one mp4 with the numbers on it.
+  Chatterbox (a person's), exaggeration 1.3, weight 0.4, seed 11. (Chatterbox was removed on 2026-12-30: made again, the messenger
+  speaks with Kokoro's `am_fenrir`.) Changing a voice: let the owner hear takes first, in one mp4 with the numbers on it.
   Test: `npm run render -- --howto <id> --stills each` (or `--stills 1,8,20`); `node --test tests/howto.test.js`; a finished video:
   `node scripts/verify-video.js output/x.mp4 --seconds <its length>`.
 - **The Q&A Short** (owner 2026-12-29, `qa` in `SPECIALS`, scene `src/render/scene/qa.js`): the questions asked under the King's Short, told in our own
@@ -1975,7 +1981,7 @@ Add new owner decisions here.
 - Owner 2026-12-28 (day 73: "la voce va troppo veloce e in alcune scene non c'è"), the pace of the voice:
   - Found: one long riddle line, late on its shot, had the whole video read at x1.30 (normal: x1.085; the same on 12-15 and 12-26), and the word
     budget had thrown out the line of the day's goal, so its shot was mute.
-  - Never faster than x1.17 (`MAX_TEMPO`, `src/audio/tts/index.js`), and only the stretch that is late (`paces`); a line that would still be
+  - Never faster than x1.17 (`MAX_TEMPO`, `src/audio/tts/index.js`; x1.08 with Pocket TTS, heard the same), and only the stretch that is late (`paces`); a line that would still be
     more than a second late makes the least needed line before it (`spare`) go away. The line of the goal is never thrown out.
   - Every shot has at least 2.2 s (`LEAST`, `timeline.js`); the everyday shot is left out when it would get less than 2.6 s (`CALM`).
   - The riddle: the voice reads only the riddle, then "Scholars: comment exclamation mark answer!" after a breath (" | " in a story line). The riddle
@@ -2027,7 +2033,7 @@ arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12
 - **Test renders:** `LONG=1` in the environment makes any test render a long day; `npm run render -- --day <date> --replan` plans a saved day again under these rules, read only, and makes it whole (`output/<date>_en_again.mp4`).
 
 ## Open ideas the owner mentioned
-- Done 2026-11-25: a less robotic free voice (Chatterbox with am_adam's timbre from 2026-11-26, see `src/audio/`).
+- Done 2026-11-25: a less robotic free voice (am_adam's timbre from 2026-11-26, see `src/audio/`).
 - Done: comment text picks a job and a name (`src/sim/requests.js`), end credits roll in the wide shot
   (`overlay.js`). Owner does not want royal family or noble titles (prince, princess) as jobs for now. Done: tavern interior with named patrons.
   Ideas not done: narrator jokes for refused requests ("clone me", "landlord").
@@ -2038,7 +2044,7 @@ arrived or complained that day is in it. Design: `docs/superpowers/specs/2026-12
   commenters a day.
 - More story events the owner may pick: wedding, villager leaving with a bundle on unsubscribe, carnival, May Day, harvest
   festival, a fair, a cooking contest, pilgrims, a visiting ambassador (done: the tournament and the events of 2026-10-25).
-- Voice: Kokoro `am_adam` until 2026-11-25, Chatterbox (am_adam's timbre, storyteller, x1.085) from 2026-11-26.
+- Voice: Kokoro `am_adam` until 2026-11-25, Chatterbox (am_adam's timbre, storyteller, x1.085) from 2026-11-26, the same voice with Pocket TTS from the first longer Short (2026-12-30).
 - Owner pinned (or will pin) a comment: "call me <name>" + a job, "watch the end credits".
 - Clean-up of 2026-10-25: the old Blender pipeline and Python uploaders (`legacy/`) are gone (in git history), unused exports
   removed, `state/kingdom.json` no longer stores the villagers (derived again on load, like the history snapshots),

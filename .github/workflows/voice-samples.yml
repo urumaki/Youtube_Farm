@@ -26,7 +26,7 @@ jobs:
           node-version: 24
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg && mkdir -p samples
 
       - name: Kokoro (current engine, Apache-2.0)
@@ -40,20 +40,13 @@ jobs:
             ffmpeg -y -loglevel error -i tmp/$v/tts_0.wav -b:a 128k samples/kokoro_$v.mp3
           done
 
-      - name: Chatterbox (Resemble AI, MIT)
+      - name: Pocket TTS (Kyutai, the narrator)
         continue-on-error: true
         run: |
-          pip install --quiet torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet chatterbox-tts
-          python - <<'EOF'
-          import os, torchaudio
-          from chatterbox.tts import ChatterboxTTS
-          m = ChatterboxTTS.from_pretrained(device="cpu")
-          for name, ex, cfg in [("neutral", 0.5, 0.5), ("storyteller", 0.7, 0.35)]:
-              wav = m.generate(os.environ["TEXT"], exaggeration=ex, cfg_weight=cfg)
-              torchaudio.save(f"samples/chatterbox_{name}.wav", wav, m.sr)
-          EOF
-          for f in samples/chatterbox_*.wav; do ffmpeg -y -loglevel error -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done
+          npm run setup:pocket
+          mkdir -p tmp/pocket
+          echo "$TEXT" | tools/pocket-venv/bin/python scripts/py/pocket_voice.py assets/audio/voice/narrator.safetensors 0.3 1 tmp/pocket
+          ffmpeg -y -loglevel error -i tmp/pocket/raw_0.wav -b:a 128k samples/pocket_narrator.mp3
 
       - name: Microsoft Edge neural voices (edge-tts, unofficial free endpoint)
         continue-on-error: true

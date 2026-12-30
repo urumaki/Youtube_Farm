@@ -67,8 +67,8 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 ## Owner's Windows PC (local renders)
 - ffmpeg 9.0.2 in `C:\ffmpeg\bin` (first on PATH; the 2020 build is kept in `C:\ffmpeg\bin_old_2020`).
   The code also works with ffmpeg older than 4.4 (`mix.js` does not use `amix normalize`).
-- Kokoro needs Python < 3.14: a Python 3.12 venv in `tools/venv`, set as `PYTHON` in `.env`. Chatterbox (the narrator
-  from 2026-11-26): Python 3.11 venv in `tools/chatterbox-venv` (`npm run setup:chatterbox`).
+- Kokoro needs Python < 3.14: a Python 3.12 venv in `tools/venv`, set as `PYTHON` in `.env`. Pocket TTS (the narrator):
+  a venv of its own in `tools/pocket-venv` (`npm run setup:pocket`).
 - Playwright needs its headless shell: `npx playwright install chromium-headless-shell`.
 - `RENDER_GL=d3d11` in the environment draws the frames on the graphics card (GTX 1660 Super) instead of the processor: about 0.1 s a
   frame instead of 1.3 s, and the pictures match (measured 2026-12-23 on the mill episode: SSIM 0.997). Without it, as on GitHub: SwiftShader.
@@ -94,7 +94,7 @@ often uses the `/caveman` skill (very short answers, Italian, until "stop cavema
 - The longer Short (1:00-1:30, from `LONG_FROM` in `src/sim/long.js`; days saved with `diff.long`): the voice sets the length of every shot. `docs/FEATURES.md`, "The longer Short".
 - `src/howto.js`, `src/sim/howto.js`, `src/render/scene/howto/` — the "how it works" Shorts (at most 3 a month, in place of the day's
   video; the kingdom stands still that day): the voice sets the length, small sets without the town.
-- `src/audio/` — narration templates (names never read aloud), TTS: Chatterbox from 2026-11-26 (am_adam's timbre), Kokoro
+- `src/audio/` — narration templates (names never read aloud), TTS: Pocket TTS (am_adam's timbre; before 2026-12-30 Chatterbox), Kokoro
   `am_adam` before and as fallback; procedural music, synced sfx.
 - `src/publish/` — YouTube upload; `state/published.json` prevents double uploads.
 - `.github/workflows/daily.yml` — runs at 03:17 UTC on `ubuntu-24.04` (often hours late) in three steps (`scripts/step.js`, `src/steps.js`: plan,

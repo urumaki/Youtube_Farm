@@ -64,54 +64,50 @@ function kokoro(sentences, { outDir, speed, limit, timing }) {
 }
 
 /**
- * Owner 2026-11-25: from the video of 2026-11-26 the narrator is Chatterbox (Resemble AI, MIT) with am_adam's timbre (a
- * Kokoro recording as the reference voice), read as a storyteller (exaggeration 0.7, cfg 0.35), sped up x1.085 (sample 16
- * of the comparison, 17.0 s like Kokoro's). Kokoro stays as the fallback, and is still the voice of the days before.
+ * Owner 2026-12-30: the narrator is Pocket TTS (Kyutai), about fifteen times faster on a processor than Chatterbox, which its authors
+ * left in August 2026. It speaks with the voice the channel has had since 2026-11-26: `voice` was made from the same recording
+ * (narrator_ref.wav, Kokoro's am_adam; scripts/py/pocket_export.py), number 4 of the comparison. The model's own pace is the pace
+ * of the voice before (17.0 s against 17.2 s for the same lines). Kokoro stays as the fallback, and the voice of the days before.
  */
 export const VOICE_FROM = '2026-11-26';
-export function chatterboxConfig(env = process.env) {
-  const venv = path.join(ROOT, 'tools', 'chatterbox-venv');
+export function pocketConfig(env = process.env) {
+  const venv = path.join(ROOT, 'tools', 'pocket-venv');
   return {
-    python: env.CHATTERBOX_PYTHON || path.join(venv, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
-    ref: env.CHATTERBOX_REF || path.join(ROOT, 'assets', 'audio', 'voice', 'narrator_ref.wav'),
-    exaggeration: Number(env.CHATTERBOX_EXAGGERATION || 0.7),
-    cfg: Number(env.CHATTERBOX_CFG || 0.35),
-    tempo: Number(env.CHATTERBOX_TEMPO || 1.085),
+    python: env.POCKET_PYTHON || path.join(venv, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
+    voice: env.POCKET_VOICE || path.join(ROOT, 'assets', 'audio', 'voice', 'narrator.safetensors'),
+    temp: Number(env.POCKET_TEMP || 0.3),
+    tempo: Number(env.POCKET_TEMPO || 1),
   };
 }
 
-/**
- * How a second speaker reads, with the voice that comes with Chatterbox (a person's, not the narrator's): the heart put into it (exaggeration), the
- * weight and the take (seed: the same on any day). The messenger's is the second of five the owner listened to (2026-12-28).
- */
-const VOICES = { messenger: { exaggeration: 1.3, cfg: 0.4, seed: 11 },
+/** Who else speaks: voices of Kokoro's. (The messenger of the King's Short shouted with a voice of Chatterbox's own, 2026-12-28; that Short is out.) */
+const VOICES = { messenger: { kokoro: 'am_fenrir' },
   // the people who ask in the Q&A (owner 2026-12-29): voices of Kokoro's, one for each, so that nobody takes them for the one who answers
   george: { kokoro: 'bm_george' }, lewis: { kokoro: 'bm_lewis' }, michael: { kokoro: 'am_michael' }, fenrir: { kokoro: 'am_fenrir' }, puck: { kokoro: 'am_puck' },
   heart: { kokoro: 'af_heart' }, bella: { kokoro: 'af_bella' }, emma: { kokoro: 'bf_emma' } };
 
 /** Generate each sentence once (raw_<i>.wav, the model's pace); the tempo is applied by ffmpeg, so a retry is cheap. */
-function chatterboxRaw(all, { outDir, seed }) {
+function pocketRaw(all, { outDir, seed }) {
   const mine = all.map((s, i) => i).filter((i) => !VOICES[all[i].voice]?.kokoro), sentences = mine.map((i) => all[i]), own = mine.length === all.length ? outDir : path.join(outDir, 'own'); // (the askers' lines are Kokoro's)
   fs.mkdirSync(own, { recursive: true });
-  const cfg = chatterboxConfig();
+  const cfg = pocketConfig();
   // the same words with the same seed and settings are the same takes: a video made again does not wait ten minutes for them (2026-12-29)
   const stamp = path.join(outDir, 'takes.json'), made = takesKey(all, cfg, seed);
   if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === made && all.every((_, i) => fs.existsSync(path.join(outDir, `raw_${i}.wav`)))) return;
   fs.rmSync(stamp, { force: true });
-  if (!fs.existsSync(cfg.python)) throw new Error(`chatterbox python not found at ${cfg.python} (run npm run setup:chatterbox)`);
-  const script = path.join(ROOT, 'scripts', 'py', 'chatterbox_tts.py');
-  const r = spawnSync(cfg.python, [script, cfg.ref, String(cfg.exaggeration), String(cfg.cfg), String(seed), path.resolve(own)], {
-    // (`voice`: someone else speaks, VOICES)
-    input: sentences.map((s) => (VOICES[s.voice]?.exaggeration ? `${VOICES[s.voice].exaggeration}\t${VOICES[s.voice].cfg}\t${VOICES[s.voice].seed}\t` : '') + s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
+  if (!fs.existsSync(cfg.python)) throw new Error(`Pocket TTS not found at ${cfg.python} (run npm run setup:pocket)`);
+  const script = path.join(ROOT, 'scripts', 'py', 'pocket_voice.py');
+  const r = spawnSync(cfg.python, [script, cfg.voice, String(cfg.temp), String(seed), path.resolve(own)], {
+    input: sentences.map((s) => s.text.replace(/\s+/g, ' ')).join('\n'), encoding: 'utf8', maxBuffer: 1 << 24, timeout: 40 * 60 * 1000,
   });
-  if (r.status !== 0) throw new Error(`chatterbox failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
+  if (r.status !== 0) throw new Error(`Pocket TTS failed: ${(r.stderr || r.error?.message || '').slice(-400)}`);
   if (own !== outDir) mine.forEach((i, k) => fs.copyFileSync(path.join(own, `raw_${k}.wav`), path.join(outDir, `raw_${i}.wav`)));
   kokoroRaw(all, outDir);
   fs.writeFileSync(stamp, made);
 }
 
 /** What the takes depend on. */
-export const takesKey = (all, cfg, seed) => JSON.stringify([all.map((s) => [s.text, VOICES[s.voice] || null]), cfg.ref, cfg.exaggeration, cfg.cfg, seed]);
+export const takesKey = (all, cfg, seed) => JSON.stringify([all.map((s) => [s.text, VOICES[s.voice] || null]), 'pocket', cfg.voice, cfg.temp, seed]);
 
 /** The lines of the speakers with a voice of Kokoro's, in place of the takes just made (one run of the model for each voice). */
 function kokoroRaw(sentences, outDir) {
@@ -136,11 +132,11 @@ function atTempo(lines, outDir) {
   });
 }
 
-function chatterboxAt(sentences, { outDir, tempo, limit, log, timing }) {
+function pocketAt(sentences, { outDir, tempo, limit, log, timing }) {
   // a longer Short (owner 2026-12-29): every line at the narrator's usual pace, none left out here, the shots follow the voice
   if (timing) {
     const lines = sentences.map((s, i) => ({ s, i, tempo: s.voice ? 1 : tempo })); // (a second speaker: as the owner heard it)
-    return { ...assemble(sentences, atTempo(lines, outDir), outDir, 'chatterbox', limit, timing), tempo };
+    return { ...assemble(sentences, atTempo(lines, outDir), outDir, 'pocket', limit, timing), tempo };
   }
   // how long each line is at the model's own pace, as `assemble` will cut it
   let lines = sentences.map((s, i) => { const b = speechBounds(readWav(path.resolve(outDir, `raw_${i}.wav`))); return { s, i, raw: b.end - b.start + 0.09 }; });
@@ -154,7 +150,7 @@ function chatterboxAt(sentences, { outDir, tempo, limit, log, timing }) {
   }
   sentences = lines.map((l) => l.s);
   const parts = atTempo(lines, outDir);
-  return { ...assemble(sentences, parts, outDir, 'chatterbox', limit), tempo: Math.max(...lines.map((l) => l.tempo)) };
+  return { ...assemble(sentences, parts, outDir, 'pocket', limit), tempo: Math.max(...lines.map((l) => l.tempo)) };
 }
 
 /**
@@ -196,9 +192,10 @@ export function fasterTempo(out, tempo, maxDuration, max = 1.3) {
  * Owner 2026-12-28 (day 73: "the voice goes too fast, and in some scenes there is none"): one long line late on its shots made the whole
  * video x1.3 fast. Now every stretch between two lines that wait for their shots has a pace of its own, never past MAX_TEMPO; only a
  * stretch too long for its time goes faster. lengths: the lines at the model's own pace. Returns a tempo for each line.
+ * (1.08 of Pocket TTS's pace is heard as fast as the 1.17 of Chatterbox's, whose own pace was slower and usually sped up x1.085.)
  */
-export const MAX_TEMPO = 1.17;
-export function paces(lengths, anchors = [], limit = Infinity, pauses = [], base = 1.085, max = MAX_TEMPO) {
+export const MAX_TEMPO = 1.08;
+export function paces(lengths, anchors = [], limit = Infinity, pauses = [], base = 1, max = MAX_TEMPO) {
   const n = lengths.length, out = new Array(n).fill(base), waits = (i) => anchors[i] !== null && anchors[i] !== undefined;
   for (let i = 0, t = 0; i < n;) {
     let j = i + 1;
@@ -319,11 +316,11 @@ function silent(sentences, { outDir, limit, timing, estimate }) {
 
 /**
  * The voices to try, in order. 'kokoro' (the default, TTS_PROVIDER in .env and the daily workflow) means the day's voice:
- * Chatterbox from VOICE_FROM, then Kokoro; 'chatterbox' forces it on any day.
+ * Pocket TTS from VOICE_FROM, then Kokoro; 'pocket' forces it on any day.
  */
 export function voiceChain(provider, date) {
-  const p = provider === 'kokoro' && date && date >= VOICE_FROM ? 'chatterbox' : provider;
-  return { elevenlabs: ['elevenlabs', 'kokoro', 'piper', 'none'], chatterbox: ['chatterbox', 'kokoro', 'piper', 'none'], kokoro: ['kokoro', 'piper', 'none'], piper: ['piper', 'none'], none: ['none'] }[p] || ['kokoro', 'piper', 'none'];
+  const p = provider === 'kokoro' && date && date >= VOICE_FROM ? 'pocket' : provider;
+  return { elevenlabs: ['elevenlabs', 'kokoro', 'piper', 'none'], pocket: ['pocket', 'kokoro', 'piper', 'none'], kokoro: ['kokoro', 'piper', 'none'], piper: ['piper', 'none'], none: ['none'] }[p] || ['kokoro', 'piper', 'none'];
 }
 
 /**
@@ -340,9 +337,9 @@ export async function synthesize(sentences, { outDir, provider = process.env.TTS
       if (p === 'elevenlabs' && timing) throw new Error('no line by line timing');
       if (p === 'elevenlabs') return await elevenlabs(sentences, { outDir });
       const limit = timing ? Infinity : maxDuration;
-      if (p === 'chatterbox') {
-        chatterboxRaw(sentences, { outDir, seed });
-        const out = chatterboxAt(sentences, { outDir, tempo: chatterboxConfig().tempo, limit, log, timing });
+      if (p === 'pocket') {
+        pocketRaw(sentences, { outDir, seed });
+        const out = pocketAt(sentences, { outDir, tempo: pocketConfig().tempo, limit, log, timing });
         log.log?.(`[tts] fastest line x${out.tempo.toFixed(3)}${out.late > LATE ? `; the voice is ${out.late.toFixed(1)} s late on a shot` : ''}`);
         return out;
       }

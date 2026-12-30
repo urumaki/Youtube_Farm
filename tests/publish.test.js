@@ -134,6 +134,11 @@ test('the Crusade announcement says it in the title and asks the guards to join 
   assert.ok(m.title.length <= 100, m.title);
 });
 
+test('every description names who made the voice (Pocket TTS, CC BY 4.0: owner 2026-12-30)', () => {
+  const state = { day: 75, subscriberCount: 3300 };
+  for (const diff of [{ delta: 3 }, { delta: 3, timelapse: true }, { delta: 0, howto: { title: 'How?', answer: 'So.', tags: '#shorts' } }]) assert.match(metadata({ state, diff }).description, /Pocket TTS by Kyutai \(CC BY 4\.0\)/);
+});
+
 test('the titles and descriptions have no emoji (owner 2026-12-04)', async () => {
   const { metadata } = await import('../src/publish/index.js');
   const emoji = /\p{Extended_Pictographic}/u;

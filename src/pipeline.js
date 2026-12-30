@@ -90,7 +90,7 @@ export function summarizeDiff(diff) {
   };
 }
 
-// the date picks the voice (Chatterbox from 2026-11-26, VOICE_FROM) and seeds its takes, so a day made again sounds the same
+// the date picks the voice (Pocket TTS from 2026-11-26, VOICE_FROM) and seeds its takes, so a day made again sounds the same
 const voiceOf = (state, diff) => ({ date: diff.date || state.date, seed: Number(String(diff.date || state.date).replace(/-/g, '')) % 2147483647 });
 // owner 2026-10-29: a saved day made again always has the narrator (no silent video when the voice could not run)
 const NO_VOICE = 'no narrator voice (is PYTHON set in .env for Kokoro?); pass --tts none for a silent test';

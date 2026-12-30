@@ -59,7 +59,7 @@ jobs:
     outputs:
       kind: ${{ steps.job.outputs.kind }}
     env:
-      HF_HOME: ${{ github.workspace }}/tools/hf # the Chatterbox model (~3 GB) lives in tools/, cached with the other voices
+      HF_HOME: ${{ github.workspace }}/tools/hf # the model of Pocket TTS (~220 MB) lives in tools/, cached with the other voices
     steps:
       - uses: actions/checkout@v7
         with:
@@ -84,16 +84,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: tools
-          key: tts-kokoro-v1.0-piper-2023.11.14-chatterbox-0.1.7-1
+          key: tts-kokoro-v1.0-piper-2023.11.14-pocket-4.0.1-1
 
       - name: Set up TTS (Kokoro + Piper fallback)
         run: npm run setup:tts
 
-      # owner 2026-11-25: the narrator from 2026-11-26 (src/audio/tts/index.js, VOICE_FROM); if it cannot be set up the
+      # owner 2026-12-30: the narrator (src/audio/tts/index.js, pocketConfig), in place of Chatterbox; if it cannot be set up the
       # video keeps Kokoro's voice
-      - name: Set up Chatterbox (narrator voice)
+      - name: Set up Pocket TTS (narrator voice)
         continue-on-error: true
-        run: npm run setup:chatterbox
+        run: npm run setup:pocket
 
       - name: Tests
         run: npm test
@@ -213,16 +213,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: tools
-          key: tts-kokoro-v1.0-piper-2023.11.14-chatterbox-0.1.7-1
+          key: tts-kokoro-v1.0-piper-2023.11.14-pocket-4.0.1-1
 
       - name: Set up TTS (Kokoro + Piper fallback)
         if: needs.plan.outputs.kind == 'whole'
         run: npm run setup:tts
 
-      - name: Set up Chatterbox (narrator voice)
+      - name: Set up Pocket TTS (narrator voice)
         if: needs.plan.outputs.kind == 'whole'
         continue-on-error: true
-        run: npm run setup:chatterbox
+        run: npm run setup:pocket
 
       - uses: actions/download-artifact@v8
         with:

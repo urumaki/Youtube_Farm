@@ -221,18 +221,31 @@ test('Kokoro says "Long live" as liv, not laiv (owner 2026-11-24); the subtitles
   assert.equal(sayForKokoro('where they live, a live show'), 'where they live, a live show');
 });
 
-test('the narrator is Chatterbox from 2026-11-26, Kokoro before and as its fallback (owner 2026-11-25)', async () => {
-  const { voiceChain, VOICE_FROM, chatterboxConfig } = await import('../src/audio/tts/index.js');
+test('the narrator is Pocket TTS with the voice the channel had, Kokoro before 2026-11-26 and as its fallback (owner 2026-12-30)', async () => {
+  const { voiceChain, VOICE_FROM, pocketConfig } = await import('../src/audio/tts/index.js');
   assert.equal(VOICE_FROM, '2026-11-26');
   assert.deepEqual(voiceChain('kokoro', '2026-11-25'), ['kokoro', 'piper', 'none']);
-  assert.deepEqual(voiceChain('kokoro', '2026-11-26'), ['chatterbox', 'kokoro', 'piper', 'none']);
+  assert.deepEqual(voiceChain('kokoro', '2026-11-26'), ['pocket', 'kokoro', 'piper', 'none']);
+  assert.deepEqual(voiceChain('pocket', null), ['pocket', 'kokoro', 'piper', 'none']);
   assert.deepEqual(voiceChain('kokoro', null), ['kokoro', 'piper', 'none']); // no date (old callers): as before
   assert.deepEqual(voiceChain('none', '2026-12-01'), ['none']); // --tts none stays silent
   assert.deepEqual(voiceChain('piper', '2026-12-01'), ['piper', 'none']);
-  const c = chatterboxConfig({});
-  assert.deepEqual([c.exaggeration, c.cfg, c.tempo], [0.7, 0.35, 1.085]); // sample 16, x1.085
+  const c = pocketConfig({});
+  assert.deepEqual([c.temp, c.tempo], [0.3, 1]); // number 4 of the comparison, at the model's own pace
   const fs = await import('node:fs');
-  assert.ok(fs.existsSync(c.ref), 'the reference voice is in the repository');
+  assert.ok(fs.statSync(c.voice).size > 1e6, 'the voice is in the repository');
+});
+
+test('Chatterbox is gone: no script, no install, no step of a workflow (owner 2026-12-30)', async () => {
+  const fs = await import('node:fs');
+  const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  for (const f of ['.github/workflows/daily.yml', '.github/workflows/voice-samples.yml', 'package.json', 'src/audio/tts/index.js', 'src/pipeline.js']) assert.ok(!/setup:chatterbox|chatterbox[-_](tts|venv)/i.test(read(f)), f);
+  const daily = read('.github/workflows/daily.yml');
+  assert.equal(daily.match(/npm run setup:pocket/g).length, 2, 'the plan, and the close of a 30 s day');
+  assert.equal(new Set(daily.match(/key: tts-.*/g)).size, 1, 'one cache for both');
+  // the versions are fixed, one by one: a newer `tokenizers` broke the voice on 2026-12-30
+  const pins = read('scripts/py/pocket_requirements.txt').split(/\r?\n/).filter((l) => l && !/^(#|--)/.test(l));
+  assert.ok(pins.length > 20 && pins.every((l) => /^[\w.-]+==[\w.+]+( *;.*)?$/.test(l)), pins.find((l) => !/==/.test(l)));
 });
 
 test('a building the Treasury paid for opens with its givers counted (owner 2026-12-01)', async () => {
@@ -270,12 +283,12 @@ test('a voice late on its shots speeds up (owner 2026-12-14: the voice ran 1-3 s
   assert.ok(fasterTempo({ speech: 30, late: 0 }, 1.085, 28.95) > 1.085, 'too long: faster, as before');
 });
 
-test('only the lines short of time go faster, never past x1.17; the least important one gives way (owner 2026-12-28, day 73)', async () => {
+test('only the lines short of time go faster, never past MAX_TEMPO; the least important one gives way (owner 2026-12-28, day 73)', async () => {
   const { paces, schedule, lineToDrop, MAX_TEMPO } = await import('../src/audio/tts/index.js');
   // 5 s of speech before a shot at 4.5 s, then all the time in the world
   const at = [0, null, 4.5, null], p = paces([3, 2, 2, 2], at, 28.95);
-  assert.ok(MAX_TEMPO < 1.2 && p[0] > 1.085 && p[0] <= MAX_TEMPO && p[0] === p[1], 'the stretch that is late goes faster');
-  assert.deepEqual(p.slice(2), [1.085, 1.085], 'the others keep the voice\'s own pace');
+  assert.ok(MAX_TEMPO < 1.1 && p[0] > 1 && p[0] <= MAX_TEMPO && p[0] === p[1], 'the stretch that is late goes faster');
+  assert.deepEqual(p.slice(2), [1, 1], 'the others keep the voice\'s own pace');
   const S = [{ at: 0 }, { at: null, spare: 6 }, { at: null, spare: 3 }, { at: 5 }], raw = [3, 2, 2, 2];
   const starts = (list, len) => schedule(len.map((r, i) => r / paces(len, list.map((s) => s.at), 28.95)[i]), list.map((s) => s.at), 28.95);
   assert.equal(lineToDrop(S, starts(S, raw)), 2, 'more than a second late: the least important line before it');

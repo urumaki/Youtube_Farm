@@ -38,7 +38,7 @@ test('the little man made in Blender is the villager of the kingdom, all of him'
 });
 
 test('a voice\'s takes are used again only for the same words, voices, seed and settings', () => {
-  const cfg = { ref: 'a.wav', exaggeration: 0.5, cfg: 0.5 }, all = [{ text: 'One.' }, { text: 'Two?', voice: 'emma' }], k = takesKey(all, cfg, 1);
+  const cfg = { voice: 'a.safetensors', temp: 0.3 }, all = [{ text: 'One.' }, { text: 'Two?', voice: 'emma' }], k = takesKey(all, cfg, 1);
   assert.equal(takesKey(all.map((l) => ({ ...l, pause: 1 })), cfg, 1), k);
-  for (const other of [takesKey(all, cfg, 2), takesKey(all, { ...cfg, cfg: 0.4 }, 1), takesKey([all[0], { ...all[1], voice: 'lewis' }], cfg, 1), takesKey([{ text: 'One!' }, all[1]], cfg, 1)]) assert.notEqual(other, k);
+  for (const other of [takesKey(all, cfg, 2), takesKey(all, { ...cfg, temp: 0.7 }, 1), takesKey(all, { ...cfg, voice: 'b.safetensors' }, 1), takesKey([all[0], { ...all[1], voice: 'lewis' }], cfg, 1), takesKey([{ text: 'One!' }, all[1]], cfg, 1)]) assert.notEqual(other, k);
 });
