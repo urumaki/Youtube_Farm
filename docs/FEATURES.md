@@ -1696,6 +1696,8 @@ Add new owner decisions here.
   kingdom, Run workflow). The workflow's first job (`check`, `scripts/day-done.js`) skips the day when its video is already
   uploaded (`state/published.json`), so the late scheduled run no longer makes the day again over the published state; a day
   simulated but not uploaded runs again. The `force` input of a run by hand makes the day again anyway (never a second upload).
+  Owner 2026-12-30, a day with no video: its date in `state/skip-days.json` (`["2026-12-30"]`), committed and pushed before the
+  run; the kingdom stands still that day (`force` makes it anyway).
 - `.github/workflows/daily.yml` runs at 03:17 UTC (GitHub often starts it hours late);
   `voice-samples.yml` renders TTS samples on demand.
 
