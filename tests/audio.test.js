@@ -294,6 +294,13 @@ test('only the lines short of time go faster, never past MAX_TEMPO; the least im
   assert.equal(lineToDrop(S, starts(S, raw)), 2, 'more than a second late: the least important line before it');
   assert.equal(lineToDrop([S[0], S[3]], starts([S[0], S[3]], [3, 2])), -1, 'on time: nothing is left out');
   assert.equal(lineToDrop([{ at: 0 }, { at: 1 }], [0, 5]), -1, 'nothing that may be left out');
+  // 2027-01-01 (day 76): the narrator was silent for 11 s. The second line over a shot counted as late for the shot's start, and the
+  // lines of the shots before it, which were on time, were left out one by one
+  const day76 = [{ at: 0 }, { at: 4.4, spare: 8 }, { at: 8, spare: 8 }, { at: 11.1, spare: 6 }, { at: 14.5, spare: 9 }, { at: 14.5, spare: 9 }, { at: 18.2 }], said = [2, 2.5, 2.6, 1.5, 1.8, 1.1, 1.3];
+  assert.equal(lineToDrop(day76, starts(day76, said)), -1, 'the second line over a shot is not late');
+  assert.deepEqual(paces(said, day76.map((s) => s.at), Infinity, [], 1), said.map(() => 1), 'nor does it hurry the first one');
+  const long = [{ at: 0 }, { at: 4, spare: 1 }, { at: 10, spare: 5 }, { at: 12 }];
+  assert.equal(lineToDrop(long, starts(long, [2, 1, 5, 2])), 2, 'only a line that makes the other late, not one of a shot before, on time');
 });
 
 test('the King\'s riddle: the riddle, a breath, the call; the goal is never lost to the count of words (day 73)', async () => {
