@@ -28,12 +28,17 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       done: ${{ steps.done.outputs.done }}
+      day: ${{ steps.done.outputs.day }} # decided once: a run past midnight, or started again the day after, stays one day
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref_name }} # the branch as it is now, not as it was when the run was queued
       - id: done
-        run: node scripts/day-done.js "$(date -u +%F)" >> "$GITHUB_OUTPUT"; cat "$GITHUB_OUTPUT"
+        run: |
+          DAY="$(date -u +%F)"
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          node scripts/day-done.js "$DAY" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
   daily:
     needs: check
@@ -42,8 +47,11 @@ jobs:
     timeout-minutes: 340 # software rendering on a 4-core runner takes ~2-2.5 h
     env:
       HF_HOME: ${{ github.workspace }}/tools/hf # the Chatterbox model (~3 GB) lives in tools/, cached with the other voices
+      DAY: ${{ needs.check.outputs.day }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # the branch as it is now: "Re-run failed jobs" finds there what is uploaded already
 
       - uses: actions/setup-node@v7.1.0
         with:
@@ -90,21 +98,27 @@ jobs:
           PUBLISH_TARGETS: ${{ vars.PUBLISH_TARGETS }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
           YT_PUBLISH_AT: ${{ vars.YT_PUBLISH_AT }}
+          SUBS: ${{ github.event.inputs.subs }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.subs }}" ]; then ARGS="--subs ${{ github.event.inputs.subs }}"; fi
-          npm run daily -- $ARGS
+          ARGS=(--date "$DAY")
+          if [ -n "$SUBS" ]; then ARGS+=(--subs "$SUBS"); fi
+          npm run daily -- "${ARGS[@]}"
+
+      - name: Record the upload (before anything else can fail)
+        run: node scripts/ledger.js push
 
       - name: Commit state and history
         run: |
           git config user.name "subscriber-kingdom-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/  # includes state/published.json (uploaded video ids)
+          git add state/  # (state/published.json is on the branch already; it goes from here only if that push failed)
           if git diff --cached --quiet; then echo "no state change"; exit 0; fi
-          git commit -m "Kingdom day $(date -u +%F)"
-          # the branch may have moved during the long render: rebase the state commit, retry
+          git commit -m "Kingdom day $DAY"
+          # the branch may have moved during the long render: rebase the state commit, retry. Lines changed on both sides keep the new
+          # day's (`theirs`, in a rebase, is the commit put on top): the video is out already, the day must be saved
           for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort || true
             sleep $((i * 10))
           done
           exit 1
@@ -116,4 +130,13 @@ jobs:
           path: |
             output/*.mp4
             output/*.json
+          overwrite: true # (a run started again)
           retention-days: 30
+
+      # an upload that fails only writes it in the log (the state is saved all the same): the run ends red, and GitHub sends an e-mail.
+      # "Re-run failed jobs" makes the day again and uploads it
+      - name: Is the video of the day up?
+        if: contains(vars.PUBLISH_TARGETS, 'youtube')
+        run: |
+          DONE="$(node scripts/day-done.js "$DAY")"
+          if [ "$DONE" != "done=true" ]; then echo "::error::The video of $DAY is not on YouTube: see [publish] in the log, then Re-run failed jobs"; exit 1; fi

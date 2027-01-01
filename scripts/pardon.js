@@ -7,6 +7,7 @@
 // commenter gets the gold that day. Commit and push state/ afterwards. --list shows the queue.
 import fs from 'node:fs';
 import path from 'node:path';
+import { noRun } from './no-run.js';
 
 const STATE = 'state';
 const args = process.argv.slice(2);
@@ -43,6 +44,7 @@ for (const name of names) {
   }
   ids.push(Number(matches[0][0]));
 }
+await noRun();
 const entry = { day: day !== undefined ? Number(day) : s.day + 1, ids: [...new Set(ids)] };
 if (!Number.isInteger(entry.day) || entry.day <= s.day) { console.error(`--day must be after the last saved day (${s.day})`); process.exit(1); }
 

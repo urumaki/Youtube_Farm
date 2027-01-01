@@ -4,6 +4,7 @@
 //   node scripts/title.js "<name>" "<Title>"     node scripts/title.js "<name>" --remove     node scripts/title.js --list
 import fs from 'node:fs';
 import path from 'node:path';
+import { noRun } from './no-run.js';
 import { giveTitle } from '../src/sim/requests.js';
 
 const STATE = 'state';
@@ -28,6 +29,7 @@ const [name, title] = args;
 if (!name || !title) { console.error('usage: node scripts/title.js "<name>" "<Title>" | "<name>" --remove | --list'); process.exit(1); }
 const matches = Object.entries(s.names || {}).filter(([, n]) => n.name?.toLowerCase() === name.toLowerCase());
 if (matches.length !== 1) { console.error(matches.length ? `"${name}" names ${matches.length} villagers` : `no villager named "${name}"`); process.exit(1); }
+await noRun();
 const id = matches[0][0];
 
 for (const [file, f, st] of [[kFile, k, s], ...(h ? [[hFile, h, h.json.state]] : [])]) {
