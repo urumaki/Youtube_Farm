@@ -175,3 +175,45 @@ test('a day the owner wants no video for is not made (owner 2026-12-30: state/sk
   assert.equal(dayDone('2026-12-30', dir), true);
   assert.equal(dayDone('2026-12-31', dir), false);
 });
+
+// 2027-01-02: YouTube had the whole file but its answer was lost; the next try began a second upload, and the video was up twice
+async function uploadTo(answer, attempts = 3) {
+  const { uploadVideo } = await import('../src/publish/youtube.js');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'up-')), 'v.mp4'), sent = [];
+  fs.writeFileSync(file, '0123456789');
+  const fetchImpl = async (url, { method, headers, body }) => {
+    if (method === 'POST') { sent.push('new'); return { ok: true, status: 200, headers: { get: () => `https://up.test/${sent.length}` } }; }
+    const range = headers['content-range'] ?? null;
+    sent.push(range === 'bytes */10' ? 'asked' : `${range ?? 'whole'}:${Buffer.from(body)}`);
+    return answer(sent.length, url);
+  };
+  return { sent, done: uploadVideo({ file, resource: {}, token: 'AT', fetchImpl, log: quiet, attempts, wait: 0 }) };
+}
+const uploaded = { ok: true, status: 200, json: async () => ({ id: 'vid1', status: {} }) }, lost = () => { throw new Error('terminated'); };
+const status = (code, range) => ({ ok: false, status: code, headers: { get: () => range ?? null }, text: async () => '' });
+
+test('a lost answer does not upload the video twice: the same upload is asked first', async () => {
+  const a = await uploadTo((n) => (n === 2 ? lost() : uploaded));
+  assert.equal((await a.done).id, 'vid1');
+  assert.deepEqual(a.sent, ['new', 'whole:0123456789', 'asked']);
+});
+
+test('an upload cut halfway goes on from where it was; one that YouTube no longer knows begins again', async () => {
+  const half = await uploadTo((n) => (n === 2 ? lost() : n === 3 ? status(308, 'bytes=0-3') : uploaded));
+  assert.equal((await half.done).id, 'vid1');
+  assert.deepEqual(half.sent, ['new', 'whole:0123456789', 'asked', 'bytes 4-9/10:456789']);
+  const none = await uploadTo((n) => (n === 2 ? status(503) : n === 3 ? status(308) : uploaded));
+  await none.done;
+  assert.deepEqual(none.sent, ['new', 'whole:0123456789', 'asked', 'bytes 0-9/10:0123456789']);
+  const gone = await uploadTo((n) => (n === 2 ? lost() : n === 3 ? status(404) : uploaded));
+  await gone.done;
+  assert.deepEqual(gone.sent, ['new', 'whole:0123456789', 'asked', 'new', 'whole:0123456789']);
+});
+
+test('while YouTube does not say how the upload went, no second one begins', async () => {
+  for (const answer of [lost, () => status(503), (n) => (n === 2 ? lost() : status(308, 'bytes=0-9'))]) {
+    const a = await uploadTo(answer, 4);
+    await assert.rejects(a.done);
+    assert.deepEqual(a.sent, ['new', 'whole:0123456789', 'asked', 'asked', 'asked']);
+  }
+});

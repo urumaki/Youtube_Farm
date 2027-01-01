@@ -36,43 +36,48 @@ export function videoResource({ title, description, tags, privacy = 'public', pu
   };
 }
 
-/** Upload one MP4. Returns the video id. Retries transient (5xx / network) errors. */
-export async function uploadVideo({ file, resource, token, fetchImpl = fetch, log = console, attempts = 4 }) {
-  const bytes = fs.readFileSync(file);
-  let lastErr;
+/**
+ * Upload one MP4. Returns the video id. Retries transient (5xx / network) errors: YouTube is asked first how far that same upload got
+ * (2027-01-02: the answer was lost after the whole file, a second upload began and the video was up twice).
+ */
+export async function uploadVideo({ file, resource, token, fetchImpl = fetch, log = console, attempts = 4, wait = 2000 }) {
+  const bytes = fs.readFileSync(file), total = bytes.length;
+  const failed = async (what, res) => Object.assign(new Error(`${what} HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`), { fatal: res.status >= 400 && res.status < 500 });
+  const put = (url, headers, body, timeout) => fetchImpl(url, { method: 'PUT', headers, body, signal: AbortSignal.timeout(timeout) });
+  let lastErr, location;
   for (let i = 0; i < attempts; i++) {
-    if (i) await new Promise((r) => setTimeout(r, 2000 * 2 ** i));
+    if (i) await new Promise((r) => setTimeout(r, wait * 2 ** i));
     try {
-      const init = await fetchImpl('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${token}`,
-          'content-type': 'application/json; charset=UTF-8',
-          'x-upload-content-type': 'video/mp4',
-          'x-upload-content-length': String(bytes.length),
-        },
-        body: JSON.stringify(resource),
-        signal: AbortSignal.timeout(30000),
-      });
-      if (!init.ok) {
-        const msg = `videos.insert init HTTP ${init.status}: ${(await init.text()).slice(0, 300)}`;
-        if (init.status < 500) throw Object.assign(new Error(msg), { fatal: true });
-        throw new Error(msg);
+      let from = 0, res = null, range = {};
+      if (location) {
+        const asked = await put(location, { 'content-range': `bytes */${total}`, 'content-length': '0' }, undefined, 30000);
+        if (asked.ok) res = asked;
+        else if (asked.status === 308) { // not finished: `range` is what has arrived
+          from = Number(/-(\d+)$/.exec(asked.headers.get('range') || '')?.[1] ?? -1) + 1;
+          if (from >= total) throw new Error('upload: all sent, not confirmed yet');
+          range = { 'content-range': `bytes ${from}-${total - 1}/${total}` };
+        } else if (asked.status === 404 || asked.status === 410) location = null; // YouTube no longer knows that upload: a new one
+        else throw await failed('upload status', asked);
       }
-      const location = init.headers.get('location');
-      if (!location) throw new Error('videos.insert: no upload URL returned');
-      const put = await fetchImpl(location, {
-        method: 'PUT',
-        headers: { 'content-type': 'video/mp4', 'content-length': String(bytes.length) },
-        body: bytes,
-        signal: AbortSignal.timeout(15 * 60 * 1000),
-      });
-      if (!put.ok) {
-        const msg = `upload HTTP ${put.status}: ${(await put.text()).slice(0, 300)}`;
-        if (put.status < 500) throw Object.assign(new Error(msg), { fatal: true });
-        throw new Error(msg);
+      if (!location) {
+        const init = await fetchImpl('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${token}`,
+            'content-type': 'application/json; charset=UTF-8',
+            'x-upload-content-type': 'video/mp4',
+            'x-upload-content-length': String(total),
+          },
+          body: JSON.stringify(resource),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!init.ok) throw await failed('videos.insert init', init);
+        location = init.headers.get('location');
+        if (!location) throw new Error('videos.insert: no upload URL returned');
       }
-      const body = await put.json();
+      res ??= await put(location, { 'content-type': 'video/mp4', 'content-length': String(total - from), ...range }, bytes.subarray(from), 15 * 60 * 1000);
+      if (!res.ok) throw await failed('upload', res);
+      const body = await res.json();
       if (!body.id) throw new Error('upload: response without video id');
       return { id: body.id, privacy: body.status?.privacyStatus, uploadStatus: body.status?.uploadStatus };
     } catch (e) {

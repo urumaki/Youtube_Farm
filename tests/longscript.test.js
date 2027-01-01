@@ -126,7 +126,7 @@ test("an apprentice's line says when the trade comes", () => {
 test('the line that opens the people does not come back within 6 days', () => {
   const { state, diff, cues } = base, said = [];
   for (let day = 80; day < 92; day++) said.push(longScript(state, { ...diff, day }, cues).lines.find((l) => l.role === 'count').text);
-  assert.ok(said.length === 12 && said.every((x, i) => !said.slice(Math.max(0, i - (FIND_YOURSELF.length - 1)), i).includes(x)));
+  assert.ok(said.length === 12 && said.every((x, i) => !said.slice(Math.max(0, i - 5), i).includes(x)));
 });
 
 test('the goal is said once, over the wide shot; two rows are not called one row', () => {

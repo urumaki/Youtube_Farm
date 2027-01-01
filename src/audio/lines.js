@@ -381,7 +381,9 @@ export const HOOK_LINES = [
 // Owner 2026-12-29, the longer Short (longScript.js). What opens the shots of the day's people: how many chose a trade ({N} the number at the
 // start of a line, {n} inside it), or, on a day when nobody did, a word to whoever looks for their name.
 export const FIND_YOURSELF = ['{N} of you chose a trade today. Find your name!', '{N} new trades today. Is one of them yours?', 'You asked, and {n} of you got to work.', '{N} of you picked a job. Look for yourself!',
-  'Who chose a trade today? {N} of you. Watch closely!', '{N} villagers start a new job today. Are you here?'];
+  'Who chose a trade today? {N} of you. Watch closely!', '{N} villagers start a new job today. Are you here?',
+  // (six of them stay on a day when somebody waits for the trade they asked for)
+  'Do you see yourself? {N} of you chose a trade.', '{N} of you wanted a trade. Spot your villager!'];
 export const FIND_YOURSELF_ONE = ['One of you chose a trade today. Is it you?'];
 export const FIND_YOURSELF_QUIET = ['Now, look for your name.', 'Is one of these villagers you?', 'Meanwhile, the kingdom is at work.', 'Who is at work today? Maybe you.'];
 // over everybody in one row (group.js), over the quiet shot when somebody left, over a sign bought with gold

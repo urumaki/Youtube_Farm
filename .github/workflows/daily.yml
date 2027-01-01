@@ -268,9 +268,11 @@ jobs:
           git add state/  # (state/published.json is on the branch already; it goes from here only if that push failed)
           if git diff --cached --quiet; then echo "no state change"; exit 0; fi
           git commit -m "Kingdom day $(node -p "require('./.cache/job/job.json').date")"
-          # the branch may have moved during the long render: rebase the state commit, retry
+          # the branch may have moved during the long render: rebase the state commit, retry. Lines changed on both sides keep the new
+          # day's (`theirs`, in a rebase, is the commit put on top): the video is out already, the day must be saved
           for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort || true
             sleep $((i * 10))
           done
           exit 1
@@ -284,3 +286,12 @@ jobs:
             output/*.json
           overwrite: true
           retention-days: 30
+
+      # an upload that fails only writes it in the log (the state is saved all the same): the run ends red, and GitHub sends an e-mail.
+      # "Re-run failed jobs" closes the same day again and uploads it
+      - name: Is the video of the day up?
+        if: github.event.inputs.trial != 'true' && contains(vars.PUBLISH_TARGETS, 'youtube')
+        run: |
+          DAY="$(node -p "require('./.cache/job/job.json').date")"
+          DONE="$(node scripts/day-done.js "$DAY")"
+          if [ "$DONE" != "done=true" ]; then echo "::error::The video of $DAY is not on YouTube: see [publish] in the log, then Re-run failed jobs"; exit 1; fi

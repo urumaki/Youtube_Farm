@@ -6,6 +6,7 @@
 // the name under it (src/sim/stories.js `noble`). Commit and push state/ afterwards. --list shows the Nobles and the queue.
 import fs from 'node:fs';
 import path from 'node:path';
+import { noRun } from './no-run.js';
 
 const STATE = 'state';
 const args = process.argv.slice(2);
@@ -43,6 +44,7 @@ const [idStr, n] = matches[0];
 const id = Number(idStr);
 if (n.noble !== undefined) { console.error(`${n.name} is a Noble already (since day ${n.noble})`); process.exit(1); }
 if ((s.ennoble || []).some((e) => e.id === id)) { console.error(`${n.name} is queued already`); process.exit(1); }
+await noRun();
 const entry = { id, day: day !== undefined ? Number(day) : s.day + 1 };
 if (!Number.isInteger(entry.day) || entry.day <= s.day) { console.error(`--day must be after the last saved day (${s.day})`); process.exit(1); }
 

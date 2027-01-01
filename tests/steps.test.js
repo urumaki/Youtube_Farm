@@ -24,7 +24,8 @@ const stateCopy = () => { const d = path.join(tmp(), 'state'); fs.cpSync('state'
 
 const SAID = ['zebra quartz, can I be a blacksmith please', 'mango trumpet, can I join the guard'];
 const NAMES = [`Alfa=${SAID[0]}`, `Bravo=${SAID[1]}`, 'Charlie'];
-const argsFor = (date, stateDir, out) => ({ date, stateDir, out, subs: 2000, names: NAMES, tts: 'none' });
+const SUBS = JSON.parse(fs.readFileSync('state/kingdom.json', 'utf8')).subscriberCount; // (a count far below it is refused)
+const argsFor = (date, stateDir, out) => ({ date, stateDir, out, subs: SUBS, names: NAMES, tts: 'none' });
 
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
 /** A part with the right frames and nothing drawn in them. */

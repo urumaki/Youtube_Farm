@@ -31,12 +31,19 @@ export function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** The count typed by hand: "3300", "3.300", "3,300" (2027-01-02: "3.300" was read as 3 villagers, "3,300" saved a day with no number). */
+function subsOf(text) {
+  const s = String(text ?? '').trim();
+  if (!/^(\d+|\d{1,3}([., '’]\d{3})+)$/.test(s)) throw new Error(`--subs: "${s}" is not a whole number`);
+  return Number(s.replace(/\D/g, ''));
+}
+
 export function parseArgs(argv) {
   const a = {};
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => argv[++i];
-    if (k === '--subs') a.subs = Number(v());
+    if (k === '--subs') a.subs = subsOf(v());
     else if (k === '--from') a.from = Number(v());
     else if (k === '--date') a.date = v();
     else if (k === '--out') a.out = v();
@@ -219,6 +226,9 @@ export function loadBlocked(dir) {
 export async function simulateDay(args, log = console) {
   const date = args.date || today();
   const dir = args.stateDir || STATE_DIR;
+  // a count typed by hand that empties the kingdom is a typing mistake (a dry run may ask for any)
+  const last = lastKnownCount({ dir });
+  if (!args.dryRun && args.subs < last * 0.8) throw new Error(`--subs ${args.subs}: the last saved day had ${last} subscribers, more than 20% fewer is refused`);
   // owner 2026-12-22: at most three days a month the Short explains how something works (src/sim/howto.js); the kingdom stands still, its next
   // day has the next number and reads the comments of both days
   const before = baseStateFor(date, { dir, seed: args.seed }), blocked = loadBlocked(dir);
@@ -227,7 +237,7 @@ export async function simulateDay(args, log = console) {
     log.log(`[howto] ${howto.ep.title} (villager ${howto.teller.id}, ${howto.teller.job}); no day of the kingdom today`);
     return { date, dir, before, howto };
   }
-  const { count, source, error } = await getSubscriberCount({ override: args.subs, lastKnown: lastKnownCount({ dir }), log });
+  const { count, source, error } = await getSubscriberCount({ override: args.subs, lastKnown: last, log });
   log.log(`[fetch] ${count} subscribers (${source})${error ? ` — ${error}` : ''}`);
   const base = baseStateFor(date, { dir, seed: args.seed });
   const commenters = args.names

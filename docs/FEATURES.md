@@ -1703,6 +1703,11 @@ Add new owner decisions here.
   simulated but not uploaded runs again. The `force` input of a run by hand makes the day again anyway (never a second upload).
   Owner 2026-12-30, a day with no video: its date in `state/skip-days.json` (`["2026-12-30"]`), committed and pushed before the
   run; the kingdom stands still that day (`force` makes it anyway).
+- The run's safety (audit, owner 2027-01-02; `tests/safety.test.js`, `tests/publish.test.js`, `tests/ledger.test.js`): the last step
+  ends the run red when the day's video is not in `state/published.json` ("Re-run failed jobs" makes it and uploads it; the day is
+  decided once, in `check`); an upload whose answer is lost is asked for (and goes on from where it was) before a second one begins;
+  the upload is recorded on the branch at once (`scripts/ledger.js`); `--subs` takes whole numbers only ("3.300" is 3300) and, unless
+  it is a dry run, refuses more than 20% below the last saved day; lines of `state/` changed on both sides keep the new day's.
 - `.github/workflows/daily.yml` runs at 03:17 UTC (GitHub often starts it hours late);
   `voice-samples.yml` renders TTS samples on demand.
 
