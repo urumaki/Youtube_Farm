@@ -166,12 +166,16 @@ export function schedule(lengths, anchors = [], limit = Infinity, pauses = []) {
   return starts;
 }
 
+/** The shots the lines wait for: of two lines over the same shot only the first does, the second follows it (day 76: it counted as late). */
+const firstOf = (anchors) => anchors.map((at, i) => (i && at === anchors[i - 1] ? null : at));
+
 /**
  * How late the voice is (seconds): the most a sentence that waits for its shot starts after it (owner 2026-12-14, a critic's
  * look at the last 10 videos: the voice ran 1-3 s behind the shots on 12-04, 12-07, 12-10, 12-11, when the real voice took
  * longer than the estimated lengths and every line after it slid).
  */
 export function lateness(starts, anchors = []) {
+  anchors = firstOf(anchors);
   return starts.reduce((m, t, i) => (anchors[i] === null || anchors[i] === undefined ? m : Math.max(m, t - anchors[i])), 0);
 }
 // a line that starts more than this after its shot makes the voice a little faster (at most x1.3, as for a script too long)
@@ -189,6 +193,7 @@ export function fasterTempo(out, tempo, maxDuration, max = 1.3) {
  */
 export const MAX_TEMPO = 1.17;
 export function paces(lengths, anchors = [], limit = Infinity, pauses = [], base = 1.085, max = MAX_TEMPO) {
+  anchors = firstOf(anchors);
   const n = lengths.length, out = new Array(n).fill(base), waits = (i) => anchors[i] !== null && anchors[i] !== undefined;
   for (let i = 0, t = 0; i < n;) {
     let j = i + 1;
@@ -205,12 +210,13 @@ export function paces(lengths, anchors = [], limit = Infinity, pauses = [], base
 }
 /**
  * The line to leave out when even the fastest pace leaves another more than TOO_LATE after its shot (its place, or -1): the least
- * important (`spare`, from the script) of those said before the late one.
+ * important (`spare`, from the script) of those that make it late: said since the last line that began on time.
  */
 export const TOO_LATE = 1;
 export function lineToDrop(sentences, starts) {
-  const late = sentences.findIndex((s, i) => s.at !== null && s.at !== undefined && starts[i] - s.at > TOO_LATE);
-  const free = sentences.map((s, i) => i).filter((i) => i < late && sentences[i].spare !== undefined);
+  const behind = firstOf(sentences.map((s) => s.at)).map((at, i) => (at === null || at === undefined ? null : starts[i] - at));
+  const late = behind.findIndex((b) => b > TOO_LATE), from = behind.findLastIndex((b, i) => i < late && b !== null && b <= 0.01);
+  const free = sentences.map((s, i) => i).filter((i) => i >= from && i < late && sentences[i].spare !== undefined);
   return late < 0 || !free.length ? -1 : free.reduce((a, b) => (sentences[b].spare <= sentences[a].spare ? b : a));
 }
 
