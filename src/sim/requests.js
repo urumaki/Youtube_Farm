@@ -268,9 +268,13 @@ export function plainText(raw) {
   return String(raw ?? '').slice(0, MAX_TEXT * 2).normalize('NFKC').replace(/[\p{Cf}\p{Co}\p{Cs}]+/gu, '').replace(/\p{Cc}+/gu, ' ').slice(0, MAX_TEXT);
 }
 
+// owner 2027-01-02, from the comments on the day 75 video: somebody getting drunk for the new year asks for no job (a hunter became a
+// beggar); what they ask after it in the same sentence counts
+const DRINKS = /\b((getting|got|gotten)\s+(\w+\s+)?drunk|(i'm|im|i\s+am|i'll|i\s+will|going\s+to|gonna)\s+((just|now|only|still)\s+)?drink(ing)?)\b[^.,!?]*?(?=\b(so|and|but|can|could|may|make|let|please)\b|[.,!?]|$)/g;
+
 /** Requested jobs in the order they appear in the comment (no duplicates). */
 export function wantsFromText(text) {
-  const t = plainText(text).toLowerCase().replace(/[’‘]/g, "'").replace(BRAWL_ALL, ' ');
+  const t = plainText(text).toLowerCase().replace(/[’‘]/g, "'").replace(BRAWL_ALL, ' ').replace(DRINKS, ' ');
   if (ADVICE.test(t) && !ASKS.test(t.replace(SUGGEST, ' '))) return [];
   if (RALLY.test(t) && !FOR_ME.test(t)) return [];
   // the name asked for is not a job: "call me Hunter, I want to bake" asks for the baker
