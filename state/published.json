@@ -388,7 +388,13 @@
   "uploadedAt": "2026-12-31T12:43:26.219Z"
  },
  "2027-01-01_en": {
-  "youtube": "HkWvJKDnywU",
-  "uploadedAt": "2027-01-01T12:52:24.996Z"
+  "replaced": [
+   {
+    "youtube": "HkWvJKDnywU",
+    "uploadedAt": "2027-01-01T12:52:24.996Z"
+   }
+  ],
+  "youtube": "8c_oM4D43yw",
+  "uploadedAt": "2027-01-02T00:37:28.385Z"
  }
 }
