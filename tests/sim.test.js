@@ -1361,6 +1361,15 @@ test('comments of 2026-11-03 (owner 2026-11-04): visiting, robbing, cursing, a c
     assert.ok(!complainsFromText(t), t);
 });
 
+test('drinking tonight asks for no job (owner 2027-01-02: it made a hunter a beggar on day 76); the drunkard is still a beggar', async () => {
+  const { jobsFromText } = await import('../src/sim/requests.js');
+  for (const [t, jobs] of Object.entries({
+    "I'm getting pretty drunk tonight": [], 'we got so drunk last night': [], "I'm drinking ale in the tavern": [], 'I will drink to that!': [], "I'm going to drink all night": [],
+    "I'm getting drunk so make me a guard": ['guard'], "I'm drinking, can I be a baker": ['baker'],
+    'can I be the town drunk': ['beggar'], 'make me a drunkard': ['beggar'], 'I want to be drunk all day': ['beggar'], 'i am the drunk of the village': ['beggar'], 'Let me drink all day': ['beggar'],
+  })) assert.deepEqual(jobsFromText(t), jobs, t);
+});
+
 test('comments of 2026-11-04 (owner 2026-11-05): fighting someone is no request, the job after "request to be" first, more words and complaints', async () => {
   const { wantsFromText, nameFromText, complainsFromText } = await import('../src/sim/requests.js');
   for (const [t, jobs] of Object.entries({

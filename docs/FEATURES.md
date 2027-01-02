@@ -1426,6 +1426,8 @@ Add new owner decisions here.
   `state/history/2026-11-05.json`: Voidvision crier (was left a tailor), lolstar2569 beggar (made a guard), tortermer
   renamed Torturle as asked, costcocrusaderking bishop (priest), Gnb13 miner; XiJi, Mr.EdwardEh and Gnb13 marked as
   complaints.
+- Drinking is no request (owner 2027-01-02, the comments of day 76 read again): "getting drunk", "I'm drinking" (`DRINKS`); "the town
+  drunk", "let me drink all day" still ask for the beggar. DiesAlotol set right in both files of `state/`: a hunter again.
 - The jobs given by the old keywords set right in `state/kingdom.json` (owner 2026-10-29, `ffd110a`): each villager's own
   requests read again by hand; 26 changed (14 tax collectors made by "my lord", guards made by "sir", thanks read as a
   request), 6 who never asked for a job back to the job they were born to. "Bozo" ("I come for bread") is the drunkard (beggar), the owner says.
